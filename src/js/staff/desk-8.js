@@ -93,7 +93,7 @@ async function _sxhDone(id,sid){
 // (_bnwOpen: the form the account window's New booking opens, with every guard of a desk add) on that session, with the
 // account linked and the riders of tonight's party (names, heights, the type each rode; one the next session does not
 // offer falls back to Any, as the booking editor's move does). Nothing else is carried: no code, no on the house, no price.
-const BNW_ONE=['event','snd96','runher','vlap','arena','defe5k','rm10k','blood','ktri','t100r','paint','ktbus','tyouth'],BNW_LIVE=['waiting','waitlist','active'];
+const BNW_ONE=['event','snd96','runher','vlap','arena','defe5k','rm10k','blood','ktri','t100r','paint','alula','ktbus','tyouth'],BNW_LIVE=['waiting','waitlist','active'];
 let _bnwM=null;
 function _bnwD(s){return String(s.session_date||s.id).slice(0,10);}
 function _bnwNextOf(sid){

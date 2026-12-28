@@ -46,6 +46,9 @@ const ART = {
     for(let i=0;i<9;i++)a+=`M${f(96+r()*150)} ${f(5+r()*62)}h${f(26+r()*84)}`;
     for(let i=0;i<7;i++)b+=`M${f(60+r()*200)} ${f(5+r()*62)}h${f(18+r()*60)}`;
     return `<g fill='none' stroke-linecap='round'><path d='${a}' stroke='#33312F' stroke-opacity='.22' stroke-width='5'/><path d='${b}' stroke='#fff' stroke-opacity='.28' stroke-width='1.6'/></g>`; },
+  // The AlUla Trail Race Trip (2026-12-28, the user's pick B, "Sandstone"): the sandstone layers of AlUla under a pale sun and
+  // Elephant Rock, where the 23 km race starts.
+  alu(){ return bg('#F3DDBC','#E9C79C')+`<circle cx='206' cy='20' r='11' fill='#FBEBCB'/><path d='M0 50L46 44 92 49 150 40 214 46 270 38 360 44V72H0Z' fill='#D49A63'/><g transform='translate(196 3) scale(.5)'><path d='M92 122L96 70C100 46 126 34 156 34L214 36C240 38 252 54 254 74L256 122H232L230 92C228 78 214 72 204 80 196 88 196 104 196 122H176C176 100 170 84 156 84 140 84 134 100 132 122Z' fill='#8A4A22'/></g><path d='M0 64L360 58V72H0Z' fill='#B9713F'/>`; },
   race(){ const w=(y,a,ph)=>{let d=`M0 ${y}`;for(let x=0;x<360;x+=60)d+=`q15 ${-a} 30 0t30 0`;return d};
     return bg('#02162D','#05274F')+`<g fill='none' stroke='#00FFCA'><path d='${w(22,5)}' stroke-opacity='.3'/><path d='${w(34,7)}' stroke-opacity='.5'/><path d='${w(46,9)}' stroke-opacity='.75' stroke-width='1.4'/><path d='${w(58,11)}' stroke='#00FFFF' stroke-width='1.8'/></g><path d='M296 0h40l-30 72h-40z' fill='#00FFCA' opacity='.9'/>`; },
 };
@@ -85,9 +88,10 @@ const K = [
   ['jcc','jcc','#1E3A8A','#E8ECF7','linear-gradient(to right,#0B1B3F,#1E3A8A)'],
   ['race','t100r','#02162D','#E6FFFA','linear-gradient(to right,#02162D 0 70%,#00FFCA 70%)'],
   ['rmb','rm10k','#C54800','#FFF1D6','linear-gradient(to right,#B3200F,#FF5E00 55%,#FFB81C)'],
+  ['alu','alula','#8A4A22','#F7E9D8','linear-gradient(to right,#E9C79C,#B9713F 60%,#8A4A22)'],
 ];
 // the band on a card: the colour its name's veil fades from, the ink of the name on it, and how the name is set (it = leaning forward; the rider app sets no capitals, so up says nothing yet)
-const ON = {'fri': ['#C2410C', '#FFFFFF', 'it'], 'sat': ['#077A4B', '#FFFFFF', ''], 'wed': ['#0B1F3F', '#FFFFFF', 'up'], 'pool': ['#0D7D8F', '#FFFFFF', 'up'], 'prep': ['#134E4A', '#FFFFFF', 'up'], 'yoga': ['#F5ECF7', '#40204F', ''], 'farm': ['#1C1410', '#FFFFFF', ''], 'paint': ['#FFFFFF', '#1F1F1F', 'up'], 'blood': ['#FFFFFF', '#4C0519', ''], 'bus': ['#EEF5FC', '#0B2F57', ''], 'pm': ['#111111', '#FFFFFF', 'up'], 'snd': ['#03301C', '#FFFFFF', 'up'], 'run': ['#C2416E', '#FFFFFF', 'up'], 'vl': ['#0D0D0D', '#FFFFFF', 'it'], 'defe': ['#FBEAF2', '#4A1230', ''], 'ktri': ['#F8FAFC', '#0B2F57', 'up'], 'jcc': ['#0B1B3F', '#FFFFFF', 'up'], 'race': ['#02162D', '#FFFFFF', 'up'], 'rmb': ['#B3200F', '#FFFFFF', '']};
+const ON = {'fri': ['#C2410C', '#FFFFFF', 'it'], 'sat': ['#077A4B', '#FFFFFF', ''], 'wed': ['#0B1F3F', '#FFFFFF', 'up'], 'pool': ['#0D7D8F', '#FFFFFF', 'up'], 'prep': ['#134E4A', '#FFFFFF', 'up'], 'yoga': ['#F5ECF7', '#40204F', ''], 'farm': ['#1C1410', '#FFFFFF', ''], 'paint': ['#FFFFFF', '#1F1F1F', 'up'], 'blood': ['#FFFFFF', '#4C0519', ''], 'bus': ['#EEF5FC', '#0B2F57', ''], 'pm': ['#111111', '#FFFFFF', 'up'], 'snd': ['#03301C', '#FFFFFF', 'up'], 'run': ['#C2416E', '#FFFFFF', 'up'], 'vl': ['#0D0D0D', '#FFFFFF', 'it'], 'defe': ['#FBEAF2', '#4A1230', ''], 'ktri': ['#F8FAFC', '#0B2F57', 'up'], 'jcc': ['#0B1B3F', '#FFFFFF', 'up'], 'race': ['#02162D', '#FFFFFF', 'up'], 'alu': ['#E9C79C', '#3A2416', ''], 'rmb': ['#B3200F', '#FFFFFF', '']};
 let tok='',arts='',maps='',sizes=[];
 for(const [n,cls,k,tint,motif] of K){
   if(k){const kk=darken(k,'#FFFFFF'),ink=darken(kk,tint);tok+=`  --k-${n}:${kk}; --k-${n}-tint:${tint}; --k-${n}-ink:${ink};\n`}

@@ -318,6 +318,7 @@
  "customer_set_gender",
  "customer_set_heard_from",
  "customer_set_height",
+ "customer_set_al_race",
  "customer_set_kt_gate",
  "customer_set_kt_trans",
  "customer_set_own_password",

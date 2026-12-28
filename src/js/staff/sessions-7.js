@@ -501,6 +501,7 @@ async function _saveSessionEdit(){
   {const st=await _staleAsk('sessions',oldId,S._esWas,SESS_EDIT_COLS,'*');
   if(st){await _sessReload([oldId]);if(st==='new'&&S.editSessionId===oldId){S._sessDraft=null;startEditSession(oldId);}return;}}
   const _esFb=S.editSessStatus==='fbk',newStatus=_esFb?'closed':(S.editSessStatus||sess.status);
+  {const _ao=(parseSlots(sess.bike_slots)||{})._out;if(_ao&&_isAl(sess)&&newDate===_prevDate)slots._out=_ao;} // the AlUla trip's check-out: carried while the date stays (a moved date is two nights again), as the rain warning below
   {const _rn=(parseSlots(sess.bike_slots)||{})._rain;if(_rn)slots._rain=_rn;} // a rain warning set on the date (_rnwOpen): the editor rebuilds bike_slots, so it is carried
   if(_esFb)slots._fbk=1; // Full, no waitlist: closed, and riders still see it (_sessFb); any other status leaves the mark off
   const dayNames=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -617,9 +618,9 @@ async function _saveSessionEdit(){
     // could not be deleted and made again, so a wrong price needed the developer. paid_ride follows the price, as the form that made it.
     // Victory Lap's and the Arena race's price per athlete as well (SS03): a wrong price meant deleting the session,
     // refused once anyone had booked. Their paid_ride stays as made; only the price moves.
-    const _wcEd=_kindEdit==='wed'||_kindEdit==='fri',_evEd=_kindEdit==='event',_tpEd=_kindEdit==='paint',_prEd=_kindIs(_kindEdit,'ownPrice'),_evPr=_prEd?Math.max(0,Math.min(5000,parseFloat(_asciiDigits(String(document.getElementById('es-price')?.value??S.editSessPrice??sess.price??'0')).replace(',','.'))||0)):0;
+    const _wcEd=_kindEdit==='wed'||_kindEdit==='fri',_evEd=_kindEdit==='event',_tpEd=_kindEdit==='paint',_alEd=_kindEdit==='alula',_prEd=_kindIs(_kindEdit,'ownPrice'),_evPr=_prEd?Math.max(0,Math.min(5000,parseFloat(_asciiDigits(String(document.getElementById('es-price')?.value??S.editSessPrice??sess.price??'0')).replace(',','.'))||0)):0;
     const _evAll=_evEd&&(typeof S.editSessOpenAll==='boolean'?S.editSessOpenAll:!!sess.open_to_all);
-    const _paidEdit=_kindEdit==='petromin'||_sndEdit||((_wcEd||_kindEdit==='ktbus')&&!!sess.paid_ride)||(_evEd?_evPr>0:((_isRace(sess)||_tpEd)&&!!sess.paid_ride)),_swimEdit=_kindEdit==='swim',_wsEdit=_kindEdit==='workshop';
+    const _paidEdit=_kindEdit==='petromin'||_sndEdit||((_wcEd||_kindEdit==='ktbus')&&!!sess.paid_ride)||(_evEd||_alEd?_evPr>0:((_isRace(sess)||_tpEd)&&!!sess.paid_ride)),_swimEdit=_kindEdit==='swim',_wsEdit=_kindEdit==='workshop';
     // A name staff actually typed is kept as typed. Otherwise the title is null and _evName()
     // names the ride in each viewer's language; the stock name used to be written here in the
     // language of whoever pressed Save, and every customer then read it in that language.
@@ -635,8 +636,8 @@ async function _saveSessionEdit(){
     // the Friday Ride: everyone sees it, its tag's holders book it (2026-12-10: the database's FRI_TAG), so no required_tag_id
     // the Triathlon Youth Session keeps its tag and stays open to every holder (2026-12-14): a null here would show it to everyone
     const _ce={event_kind:_sndEdit?null:'community',required_tag_id:_kindEdit==='tyouth'?TAG_TRI_NT:null,...(_kindEdit==='fri'?{open_to_all:false}:_kindEdit==='tyouth'?{open_to_all:true}:{}),title:_nameEdit,...(_titleArOk()?{title_ar:_titleArVal(true)}:{}),
-      needs_approval:!(_paidEdit||_evEdit||_runEdit||_ygEdit),hide_queue:(_evEdit||_runEdit||_ygEdit)?true:_paidEdit?false:(sess.hide_queue!==false),
-      spots:(_paidEdit&&!_evEdit&&!_ygEdit)?null:total,...(_runEdit?{open_to_all:false,location:sess.location||(_kindEdit==='defe5k'?'JCC':_kindEdit==='rm10k'?'Jeddah Promenade':'JYC')}:{}),...(_kindEdit==='vlap'?{open_to_all:false,location:sess.location||'JCC'}:{}),...(_kindEdit==='arena'?{open_to_all:false,location:sess.location||AR_LOC}:{})};
+      needs_approval:_alEd?true:!(_paidEdit||_evEdit||_runEdit||_ygEdit),hide_queue:(_evEdit||_runEdit||_ygEdit)?true:_paidEdit&&!_alEd?false:(sess.hide_queue!==false), // the AlUla trip: paid AND approved place by place (2026-12-28)
+      spots:(_paidEdit&&!_evEdit&&!_ygEdit&&!_alEd)?null:total,...(_alEd?{open_to_all:false,location:sess.location||'AlUla'}:{}),...(_runEdit?{open_to_all:false,location:sess.location||(_kindEdit==='defe5k'?'JCC':_kindEdit==='rm10k'?'Jeddah Promenade':'JYC')}:{}),...(_kindEdit==='vlap'?{open_to_all:false,location:sess.location||'JCC'}:{}),...(_kindEdit==='arena'?{open_to_all:false,location:sess.location||AR_LOC}:{})};
     // open_to_all rides with the kind: it is what lets a non-member into the workshop, and a
     // date move would otherwise re-insert the row gated.
     Object.assign(_patch,{ride_kind:_kindEdit,paid_ride:_paidEdit,...((_wsEdit||_sndEdit)?{open_to_all:true}:_evEd?{open_to_all:_evAll,price:_evPr}:_prEd?{price:_evPr}:{})});

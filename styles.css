@@ -11509,6 +11509,7 @@ body:not(.view-staff){
   --k-jcc:#1E3A8A; --k-jcc-tint:#E8ECF7; --k-jcc-ink:#1E3A8A;
   --k-race:#02162D; --k-race-tint:#E6FFFA; --k-race-ink:#02162D;
   --k-rmb:#C54800; --k-rmb-tint:#FFF1D6; --k-rmb-ink:#BD4500;
+  --k-alu:#8A4A22; --k-alu-tint:#F7E9D8; --k-alu-ink:#8A4A22;
   --veil:rgba(255,255,255,.86); --veil-0:rgba(255,255,255,0);
   --art-dawn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 200' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='140' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23232D4B'/%3E%3Cstop offset='.4' stop-color='%233B4870'/%3E%3Cstop offset='.64' stop-color='%238B7C9E'/%3E%3Cstop offset='.8' stop-color='%23E2AEAF'/%3E%3Cstop offset='.91' stop-color='%23C9B3BD'/%3E%3Cstop offset='1' stop-color='%23A7B2C8'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='140' x2='0' y2='180' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%237E7F9E'/%3E%3Cstop offset='.3' stop-color='%234A6382'/%3E%3Cstop offset='1' stop-color='%2327405A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='360' height='140' fill='url(%23a)'/%3E%3Crect y='140' width='360' height='40' fill='url(%23b)'/%3E%3Cpath d='M0 140.5H360' stroke='%23F3D3C9' stroke-opacity='.55' stroke-width='.8'/%3E%3Cpath d='M188 147h22M232 147h10M150 153h14M262 152h26M206 158h30M120 160h12M300 160h18M170 167h20M250 168h14' stroke='%23F1C4BA' stroke-opacity='.5' stroke-width='1.2' stroke-linecap='round'/%3E%3Cg fill='none' stroke='%23F7E6DE' stroke-linecap='round'%3E%3Cpath d='M296 140C295 122 294.5 104 296 84' stroke-width='1.7' stroke-opacity='.9'/%3E%3Cpath d='M296 84c-6 4-10 13-12 24M296 84c6 4 10 13 12 24M296 84c-3 6-5 16-5 26M296 84c3 6 5 16 5 26' stroke-width='.9' stroke-opacity='.5'/%3E%3C/g%3E%3Crect y='178' width='360' height='22' fill='%231D2740'/%3E%3Cpath d='M0 179.5H360' stroke='%233A4766' stroke-width='1.4'/%3E%3Cpath d='M20 179V157M80 179V157M140 179V157M200 179V157M260 179V157M320 179V157' stroke='%232E3A5A' stroke-width='1.6'/%3E%3Cg fill='%23F6D7A8'%3E%3Ccircle cx='20' cy='156' r='2.3'/%3E%3Ccircle cx='80' cy='156' r='2.3'/%3E%3Ccircle cx='140' cy='156' r='2.3'/%3E%3Ccircle cx='200' cy='156' r='2.3'/%3E%3Ccircle cx='260' cy='156' r='2.3'/%3E%3Ccircle cx='320' cy='156' r='2.3'/%3E%3C/g%3E%3C/svg%3E") center bottom/cover no-repeat #1D2740;
 
@@ -11551,6 +11552,7 @@ body:not(.view-staff){
 
   --art2-rmb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 72' preserveAspectRatio='xMaxYMid slice'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M147.2 14.6h28.9M145.3 63.2h101.4M99.4 27.5h37.3M120.2 22.4h88.1M231.2 26.2h26.1M110 26.9h67.9M118.7 36.2h58.7M134.6 13.8h63.2M223.2 34.4h33.5' stroke='%2333312F' stroke-opacity='.22' stroke-width='5'/%3E%3Cpath d='M184.3 19.3h37.6M211.4 63.3h34.1M63.8 55h43.9M181.6 39.6h20.7M126.8 54.4h66.4M86.7 54.9h24.5M104.9 25.9h53.7' stroke='%23fff' stroke-opacity='.28' stroke-width='1.6'/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat;
 
+  --art2-alu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 72' preserveAspectRatio='xMaxYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23F3DDBC'/%3E%3Cstop offset='1' stop-color='%23E9C79C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='360' height='72' fill='url(%23g)'/%3E%3Ccircle cx='206' cy='20' r='11' fill='%23FBEBCB'/%3E%3Cpath d='M0 50L46 44 92 49 150 40 214 46 270 38 360 44V72H0Z' fill='%23D49A63'/%3E%3Cg transform='translate(196 3) scale(.5)'%3E%3Cpath d='M92 122L96 70C100 46 126 34 156 34L214 36C240 38 252 54 254 74L256 122H232L230 92C228 78 214 72 204 80 196 88 196 104 196 122H176C176 100 170 84 156 84 140 84 134 100 132 122Z' fill='%238A4A22'/%3E%3C/g%3E%3Cpath d='M0 64L360 58V72H0Z' fill='%23B9713F'/%3E%3C/svg%3E") center/cover no-repeat;
   --rt-rmb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 421 127'%3E%3Cg transform='translate(0 109)rotate(-90)' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M76 138l-2 54 1 14 26 101 8 41-9 1 4-12-26 5 0 6 10 44 1 11-11-12-27-21-10-10-9-16-6-18-2-11-1-9 2-9 8-18 0-4-4-11-8-6-1-5 0-12 2-5 1-7 1-3 4-3 0-2 0-10-3-11-2-5-8-11-2-5-2-13 0-16-1-6-5-8-4-14-1-15 3-14 2-1 8 0 2-3 2-13 3-7 4-11 0-6-1-9-9-18-1-5 1-6 4-5 5-5 6-3 2 0 1-1 2 19 2 48-1 12-4 29 1 30-4 20 1 4 3 6 1 4 0 14 7 37 12 29 5 17 12 23 2 11 1 15 4 20 2 4' stroke='%2333312F' stroke-opacity='.6' stroke-width='11'/%3E%3Cpath d='M76 138l-2 54 1 14 26 101 8 41-9 1 4-12-26 5 0 6 10 44 1 11-11-12-27-21-10-10-9-16-6-18-2-11-1-9 2-9 8-18 0-4-4-11-8-6-1-5 0-12 2-5 1-7 1-3 4-3 0-2 0-10-3-11-2-5-8-11-2-5-2-13 0-16-1-6-5-8-4-14-1-15 3-14 2-1 8 0 2-3 2-13 3-7 4-11 0-6-1-9-9-18-1-5 1-6 4-5 5-5 6-3 2 0 1-1 2 19 2 48-1 12-4 29 1 30-4 20 1 4 3 6 1 4 0 14 7 37 12 29 5 17 12 23 2 11 1 15 4 20 2 4' stroke='%23fff' stroke-width='5.6'/%3E%3Ccircle cx='78' cy='129' r='6' fill='%23fff' stroke='%2333312F' stroke-opacity='.6' stroke-width='2.4'/%3E%3Ccircle cx='76' cy='138' r='5.6' fill='%2333312F' stroke='%23fff' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E");
   --rt-rmb-n:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 127 421'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M76 138l-2 54 1 14 26 101 8 41-9 1 4-12-26 5 0 6 10 44 1 11-11-12-27-21-10-10-9-16-6-18-2-11-1-9 2-9 8-18 0-4-4-11-8-6-1-5 0-12 2-5 1-7 1-3 4-3 0-2 0-10-3-11-2-5-8-11-2-5-2-13 0-16-1-6-5-8-4-14-1-15 3-14 2-1 8 0 2-3 2-13 3-7 4-11 0-6-1-9-9-18-1-5 1-6 4-5 5-5 6-3 2 0 1-1 2 19 2 48-1 12-4 29 1 30-4 20 1 4 3 6 1 4 0 14 7 37 12 29 5 17 12 23 2 11 1 15 4 20 2 4' stroke='%2333312F' stroke-opacity='.6' stroke-width='11'/%3E%3Cpath d='M76 138l-2 54 1 14 26 101 8 41-9 1 4-12-26 5 0 6 10 44 1 11-11-12-27-21-10-10-9-16-6-18-2-11-1-9 2-9 8-18 0-4-4-11-8-6-1-5 0-12 2-5 1-7 1-3 4-3 0-2 0-10-3-11-2-5-8-11-2-5-2-13 0-16-1-6-5-8-4-14-1-15 3-14 2-1 8 0 2-3 2-13 3-7 4-11 0-6-1-9-9-18-1-5 1-6 4-5 5-5 6-3 2 0 1-1 2 19 2 48-1 12-4 29 1 30-4 20 1 4 3 6 1 4 0 14 7 37 12 29 5 17 12 23 2 11 1 15 4 20 2 4' stroke='%23fff' stroke-width='5.6'/%3E%3Ccircle cx='78' cy='129' r='6' fill='%23fff' stroke='%2333312F' stroke-opacity='.6' stroke-width='2.4'/%3E%3Ccircle cx='76' cy='138' r='5.6' fill='%2333312F' stroke='%23fff' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E");
 }
@@ -11577,6 +11579,7 @@ body:not(.view-staff) .ev-jcc{--k:var(--k-jcc);--k-tint:var(--k-jcc-tint);--k-in
 body:not(.view-staff) .ev-t100r{--k:var(--k-race);--k-tint:var(--k-race-tint);--k-ink:var(--k-race-ink);--k-art:var(--art2-race);--kb:#02162D;--ko:#FFFFFF;}
 body:not(.view-staff) .ev-rm10k{--k:var(--k-rmb);--k-tint:var(--k-rmb-tint);--k-ink:var(--k-rmb-ink);--k-art:var(--art2-rmb),var(--bu-heat);--kb:#B3200F;--ko:#FFFFFF;}
 body:not(.view-staff) .ev-rm10k{--bu-side:right;--bu-turn:90deg;--bu-heat:linear-gradient(90deg,#B3200F,#FF5E00 52%,#FFB81C);}
+body:not(.view-staff) .ev-alula{--k:var(--k-alu);--k-tint:var(--k-alu-tint);--k-ink:var(--k-alu-ink);--k-art:var(--art2-alu);--kb:#E9C79C;--ko:#3A2416;}
 html[dir="rtl"] body:not(.view-staff) .ev-rm10k{--bu-side:left;--bu-turn:270deg;--bu-heat:linear-gradient(270deg,#B3200F,#FF5E00 52%,#FFB81C);}
 html[dir="rtl"] body:not(.view-staff) .ev-workshop .k-art,html[dir="rtl"] body:not(.view-staff) .k-art.ev-workshop{transform:none;} /* its drawing holds the T100 name */
 /* the drawing is an empty element, so Arabic turns it round without turning a word */
@@ -13827,13 +13830,13 @@ html[data-staff-theme="dark"] body.view-staff .code-k-sat,body:not(.view-staff) 
 /* ...but the white themed tickets (Saturday and every ordinary ride, Run for Her, events, Petromin, the pool, Victory Lap,
    Defe 5K, blood) keep the base inks: the pale ones are for dark screens and the dark tickets (the live night, JCC,
    Arena), and every rider page carries data-theme="dark", so the line above reached the white tickets too. */
-body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k) .code-k-rw{--code-k:#0a7a4b;}
-body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k) .code-k-rf{--code-k:#0f766e;}
-body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k) .code-k-rb{--code-k:#a16207;}
-body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k) .code-k-bd{--code-k:#c8102e;}
-body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k) .code-k-vl{--code-k:#1f7ae0;}
-body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k) .code-k-promo{--code-k:#8c3b6e;}
-body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k) .code-k-sat{--code-k:#1d4ed8;}
+body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k,.th-alula) .code-k-rw{--code-k:#0a7a4b;}
+body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k,.th-alula) .code-k-rf{--code-k:#0f766e;}
+body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k,.th-alula) .code-k-rb{--code-k:#a16207;}
+body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k,.th-alula) .code-k-bd{--code-k:#c8102e;}
+body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k,.th-alula) .code-k-vl{--code-k:#1f7ae0;}
+body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k,.th-alula) .code-k-promo{--code-k:#8c3b6e;}
+body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k,.th-alula) .code-k-sat{--code-k:#1d4ed8;}
 .code-full{display:inline-grid;grid-template-columns:auto minmax(0,1fr);column-gap:5px;align-items:center;padding:3px 8px;}
 .code-full .code-ic{grid-row:1;grid-column:1;}
 .code-full .code-c{grid-row:1;grid-column:2;font-weight:700;}
@@ -14067,6 +14070,47 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-rm10
 html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-rm10k,html[dir="rtl"] body:not(.view-staff) .land-today.tk-th.th-rm10k{
   background:radial-gradient(120% 60% at 0% 100%,rgba(255,94,0,.16) 0%,rgba(255,184,28,.1) 38%,rgba(255,255,255,0) 66%) #fff;}
 .ticket-card .defe-when.bu-when{margin:10px 0;}
+/* ════════════════════════════════════════════════════════════════════════
+   ALULA TRAIL RACE TRIP (the user, 2026-12-28) - two nights in villas at AlUla for the AlUla Trail Race, a date
+   inside MicroMobility Experiences. "Sandstone" (the user's pick B of four looks): AlUla's rock, warm sandstone
+   layers and Elephant Rock, where the 23 km race starts (--k-alu, --art2-alu above). Here: the flow from the
+   distance step on (body.alula-skin), the stay's box on the step and the ticket, the ticket, the badge, staff's row.
+   ════════════════════════════════════════════════════════════════════════ */
+:root{--al-rock:#8A4A22;--al-rock-dk:#6E3A1A;--al-clay:#B9713F;--al-wash:#F7E9D8;--al-paper:#FBF5EC;--al-ink:#3A2416;--al-line:rgba(138,74,34,.32);--al-g1:rgba(185,113,63,.22);--al-g2:rgba(233,199,156,.16);--al-g0:rgba(251,245,236,0);}
+.ev-alula{--ev:#8A4A22;--ev-rgb:138,74,34;}
+body:not(.view-staff) .ev-alula:not(.landing-event-card){--ev:#8A4A22;--ev-rgb:138,74,34;}
+html[data-staff-theme="dark"] body.view-staff .ev-alula{--ev:#E0A77C;--ev-rgb:224,167,124;}
+body.alula-skin:not(.view-staff){--go:#8A4A22;--go-2:#6E3A1A;--go-wash:rgba(138,74,34,.12);--neon:#E9C79C;--green-rgb:138,74,34;--accent2:rgba(138,74,34,.45);}
+body.alula-skin:not(.view-staff) .toggle-btn.active{background:var(--al-rock);border-color:var(--al-rock);color:#fff;}
+.al-know{display:grid;gap:6px;margin:10px 0;padding:10px 12px;background:var(--al-wash);border:1px solid rgba(138,74,34,.2);border-inline-start:3px solid var(--al-clay);color:var(--al-ink);font-size:var(--fs-13,13px);text-align:start;}
+.al-know-row{display:flex;gap:10px;align-items:baseline;min-width:0;}
+.al-know-k{font-weight:800;color:var(--al-rock-dk);min-width:84px;flex:none;}
+.al-know-v{min-width:0;overflow-wrap:anywhere;font-weight:600;}
+.al-know-n{display:block;font-weight:500;color:rgba(58,36,22,.8);}
+.al-step-msg{margin:0 0 12px;color:var(--al-ink);line-height:1.5;}
+.vt-tk.al-pay-wait{display:flex;gap:8px;align-items:flex-start;background:var(--al-wash);border-color:var(--al-line);color:var(--al-ink);}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-alula,body:not(.view-staff) .land-today.tk-th.th-alula{
+  --night:var(--al-paper);--night-2:var(--al-wash);--night-ink:var(--al-ink);--night-ink-2:rgba(58,36,22,.72);--night-line:rgba(138,74,34,.22);--neon:var(--al-rock);
+  --night-amber:#7A4A00;--night-red:#B42318;--night-red-line:rgba(180,35,24,.35);color:var(--night-ink);
+  background:radial-gradient(120% 60% at 100% 100%,var(--al-g1) 0%,var(--al-g2) 38%,var(--al-g0) 66%) var(--al-paper);
+  border:1px solid var(--al-line);}
+html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-alula,html[dir="rtl"] body:not(.view-staff) .land-today.tk-th.th-alula{
+  background:radial-gradient(120% 60% at 0% 100%,var(--al-g1) 0%,var(--al-g2) 38%,var(--al-g0) 66%) var(--al-paper);}
+.mr-badge.sp-alula,.badge-pop-box.sp-alula{--sp1:#F3DDBC;--sp2:#B9713F;--sp3:#6E3A1A;--spg:185,113,63;--sph:251,245,236;} /* the AlUla trip's badge: sand into clay into rock (BDG_SPECIAL.alula) */
+body.view-staff :is(#tab-queue,#tab-waitlist) .rq-ev-alula{--rq-ev:#8a4a22;}
+html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) .rq-ev-alula{--rq-ev:#e0a77c;}
+body.view-staff .al-villa-st{font-weight:600;}
+.defe-reg.al-reg{border-color:var(--al-rock);color:var(--al-ink);}
+:is(.al-reg,.al-gate) .defe-reg-sub{color:var(--al-ink);}
+body:not(.view-staff) :is(.al-reg,.al-gate) .defe-reg-yn .toggle-btn.active{background:var(--al-rock);border-color:var(--al-rock);color:var(--al-paper);}
+body:not(.view-staff) :is(.al-reg,.al-gate) .defe-reg-yn .toggle-btn.active::before{background:var(--al-wash);}
+body:not(.view-staff) :is(.defe-reg,#race-gate) .al-reg-link{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:0;text-decoration:none;text-align:center;background:var(--al-rock);border-color:var(--al-rock);color:var(--al-paper);}
+body:not(.view-staff) :is(.defe-reg,#race-gate) .al-reg-link:hover{background:var(--al-rock-dk);color:var(--al-paper);}
+.defe-reg.defe-reg-done.al-reg{border-color:var(--al-line);background:var(--al-paper);}
+.defe-reg.defe-reg-done.al-reg .cu-ic{color:var(--al-rock);}
+#race-gate .rr-box.al-gate{border-top:4px solid var(--al-clay);}
+#race-gate .rr-box.al-gate .pg-title{color:var(--al-rock-dk);}
+.ticket-card.th-alula .vt-tk:not(.vt-tk-done){background:var(--al-wash);border-color:var(--al-line);color:var(--al-ink);}
 /* ════════════════════════════════════════════════════════════════════════
    YOGA (the user, 2026-11-12) - Hatha Yoga for Cyclists with Jassim Alsaady, a date inside MicroMobility
    Experiences. "Sunset Hatha": hatha joins ha, the sun, and tha, the moon, and the first session ends just

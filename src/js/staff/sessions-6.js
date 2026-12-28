@@ -736,9 +736,9 @@ function renderSessions(){
             <button type="button" class="toggle-btn${S.editSessOpenAll?' active':''}" aria-pressed="${!!S.editSessOpenAll}" data-on-click="${_on("_esWho",true)}">${t('sessWhoAll')}</button>
             <button type="button" class="toggle-btn${S.editSessOpenAll?'':' active'}" aria-pressed="${!S.editSessOpenAll}" data-on-click="${_on("_esWho",false)}">${t('sessWhoMembers')}</button>
           </div></div>
-      </div>`:(_isRace(editSess)||_rideKind(editSess)==='paint')?`
+      </div>`:(_isRace(editSess)||_rideKind(editSess)==='paint'||_rideKind(editSess)==='alula')?`
       <div class="form-row ss-mb16">
-        <div class="form-group ss-f180"><label for="es-price">${t('sessPriceLabel')} <span class="label-hint">${t(_rideKind(editSess)==='arena'?'arPerAthlete':_rideKind(editSess)==='paint'?'tpPerPerson':'vlPerAthlete')}</span></label>
+        <div class="form-group ss-f180"><label for="es-price">${t('sessPriceLabel')} <span class="label-hint">${t(_rideKind(editSess)==='arena'?'arPerAthlete':_rideKind(editSess)==='paint'||_rideKind(editSess)==='alula'?'tpPerPerson':'vlPerAthlete')}</span></label>
           <input type="text" data-num id="es-price" inputmode="decimal" min="0" max="5000" step="0.5" value="${esc(String(S.editSessPrice??''))}" data-on-input="${_on("_on_renderSessions_esp",_EV,_EL)}"></div>
       </div>`:''}
       <div class="form-group ss-mb16">

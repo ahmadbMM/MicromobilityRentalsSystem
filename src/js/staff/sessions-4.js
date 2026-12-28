@@ -38,7 +38,7 @@ function _sessCalHtml(list){
 }
 // Clone a session's bike config into the new-session form (staff picks a fresh date)
 // The kind the form's buttons call a ride.
-function _nsKindOf(s){return _rideKind(s)==='snd96'?'snd96':!_isCommunity(s)?'jcc':(['petromin','swim','workshop','event','runher','vlap','arena','defe5k','rm10k','blood','yoga','farm','ktri','t100r','paint','wed','fri','tyouth','ktbus','testride'].includes(String(s.ride_kind||''))?String(s.ride_kind):'community');}
+function _nsKindOf(s){return _rideKind(s)==='snd96'?'snd96':!_isCommunity(s)?'jcc':(['petromin','swim','workshop','event','runher','vlap','arena','defe5k','rm10k','blood','yoga','farm','ktri','t100r','paint','alula','wed','fri','tyouth','ktbus','testride'].includes(String(s.ride_kind||''))?String(s.ride_kind):'community');}
 // A ride's fields as the form holds them, written on T: S for a clone, a scratch copy for _nsFill.
 function _nsCopy(s,T){
   const slots=parseSlots(s.bike_slots)||{};
@@ -265,7 +265,7 @@ const SS_FILL={all:'filterAll',empty:'ssFEmpty',low:'ssFLow',high:'ssFHigh',full
 const SS_FLAG={all:'filterAll',co:'ssFlCo',types:'ssFlTypes'};
 const SS_GROUP={none:'ssGNone',day:'colDay',week:'ssGWeek',month:'ssGMonth',kind:'ssKind',status:'colStatus',dow:'ssDow'};
 const SS_SORT={date:'colDate',time:'ssCTime',day:'colDay',kind:'ssKind',title:'ssCTitle',status:'colStatus',bookings:'colBookings',capacity:'colCapacity',left:'ssCLeft',fill:'ssCFill',wl:'ssCWl'};
-const SS_KIND_KEY={jcc:'evJccName',saturday:'evSatName',petromin:'evPetroName',swim:'evSwimName',workshop:'evWorkshopName',snd96:'evSnd96Name',event:'evEventName',runher:'evRunHerName',defe5k:'evDefeName',rm10k:'evBuName',vlap:'evVlapName',arena:'evArenaName',blood:'evBloodName',yoga:'evYogaName',farm:'evFarmName',ktri:'evKtriName',t100r:'evT1Name',paint:'evPaintName',wed:'evWedName',fri:'evFriName',tyouth:'evTyName'};
+const SS_KIND_KEY={jcc:'evJccName',saturday:'evSatName',petromin:'evPetroName',swim:'evSwimName',workshop:'evWorkshopName',snd96:'evSnd96Name',event:'evEventName',runher:'evRunHerName',defe5k:'evDefeName',rm10k:'evBuName',vlap:'evVlapName',arena:'evArenaName',blood:'evBloodName',yoga:'evYogaName',farm:'evFarmName',ktri:'evKtriName',t100r:'evT1Name',paint:'evPaintName',alula:'evAlName',wed:'evWedName',fri:'evFriName',tyouth:'evTyName'};
 function _ssKindName(k){return t(SS_KIND_KEY[k]||'evJccName');}
 function _ssList(v){return String(v||'').split(',').filter(Boolean);}
 function _ssCols(){const l=_ssList(S.sessCols).filter(c=>SS_COLS.includes(c));return l.length?l:_ssList(SS_COLS_DEF);}

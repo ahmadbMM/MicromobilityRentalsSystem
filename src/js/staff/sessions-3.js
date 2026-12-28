@@ -11,7 +11,7 @@ const NS_TPL_KEYS=['newSessOne','newSessMore','newSessPlace','newSessEvent','new
 // from whatever form was open before, so a 50 SAR members-only event does not become free and open,
 // and a pool session from an older template is mixed, not men or women only as the last form was (2026-10-27).
 const NS_TPL_BLANK={newSessTitleAr:'',newSessFewAt:'',newSessCiwF:'',newSessCiwT:'',newSessTypeCaps:{},newSessWlCollect:null,newSessRoute:'',newSessNrt:false,newSessDesc:'',newSessPrice:'',newSessOpenAll:true,newSessKm:{},newSessLvl:{},newSessOne:false,newSessMore:{},newSessPlace:'',newSessGender:''};
-const NS_EV_NAME={blood:'evBloodName',jcc:'evJccName',community:'evSatName',petromin:'evPetroName',swim:'evSwimName',workshop:'evWorkshopName',snd96:'evSnd96Name',event:'evEventName',runher:'evRunHerName',vlap:'evVlapName',arena:'evArenaName',defe5k:'evDefeName',rm10k:'evBuName',yoga:'evYogaName',farm:'evFarmName',ktri:'evKtriName',t100r:'evT1Name',paint:'evPaintName',wed:'evWedName',fri:'evFriName',tyouth:'evTyName'};
+const NS_EV_NAME={blood:'evBloodName',jcc:'evJccName',community:'evSatName',petromin:'evPetroName',swim:'evSwimName',workshop:'evWorkshopName',snd96:'evSnd96Name',event:'evEventName',runher:'evRunHerName',vlap:'evVlapName',arena:'evArenaName',defe5k:'evDefeName',rm10k:'evBuName',yoga:'evYogaName',farm:'evFarmName',ktri:'evKtriName',t100r:'evT1Name',paint:'evPaintName',alula:'evAlName',wed:'evWedName',fri:'evFriName',tyouth:'evTyName'};
 function _nsTpls(){return _optList('session_templates').filter(x=>x&&x.id&&x.label&&x.form&&typeof x.form==='object');}
 async function _nsTplSave(){
   const guess=`${t(NS_EV_NAME[S.newSessEvent||'jcc']||'evJccName')} ${S.newSessStartTime||''}`.trim();

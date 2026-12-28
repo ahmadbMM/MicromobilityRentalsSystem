@@ -1,0 +1,1 @@
+body.alula-skin:not(.view-staff){--go:#8A4A22;--go-2:#6E3A1A;--go-wash:rgba(138,74,34,.12);--neon:#E9C79C;--green-rgb:138,74,34;--accent2:rgba(138,74,34,.45)}body.alula-skin:not(.view-staff) .toggle-btn.active{background:var(--al-rock);border-color:var(--al-rock);color:#fff}

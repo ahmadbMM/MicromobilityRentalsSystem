@@ -319,6 +319,58 @@ MicroMobility Experiences (`_evMatch` community), featured as it is made (FEAT_K
   badge row, push words). Session: `supabase/checks/riyadh-buildup-session-2026-12-26.sql`, run after the app is live.
   Tests: `tests/riyadh-buildup.spec.ts`.
 
+## AlUla Trail Race Trip (2026-12-28, migration 20261228160000)
+The user: "create me a new session for a alula trip to participate in alula trail race it's gonna only contain the villas the
+members ae gonna sleep in the night of the race, check in 21 january and check out 23 january, theme it based on
+[experiencealula.com] ... this is the registration website for the race put it as the last step"; then "close the session
+don't open it until i do so". Their picks: a member books a place and staff assign the villa; villas for men and villas for
+women, as two sessions; a fixed price by bank transfer, paid after the approval; community members, each booking approved;
+the race's page as a link with a reminder until Yes; the booking asks the distance; a badge; the name "AlUla Trail Race
+Trip"; the look B, "Sandstone", of four (canvas SjtUFeNaD5HmEZdCo57rNq).
+The race (read from experiencealula.com, 2026-12-28): AlUla Trail Race, 21-22 January 2027, 100 km and 50 km (18+), 23 km
+(16+, from Elephant Rock), 10 km and the 3 km Sunset Run (13+), a 1.6 km kids run (5-12, not offered here); its "Book now"
+button holds no link of its own, so the race's page itself is the link (`AL_RACE_URL`, the /ar/ page in Arabic).
+`ride_kind 'alula'` (event_kind community, open_to_all false, needs_approval TRUE, hide_queue, `gender_only` male or female),
+id suffix `-al` (NC_ID). KIND_TRAITS: no bike, no breakfast, no gathering, one place per account (`_alula_entry_guard`
+ONE_PER_SESSION), ownPrice. `_isAl(s)`, `_alRow(e)` (by the id). Featured as made (FEAT_KINDS), members only (HX_MEM).
+- **A stay, not a time of day**: `session_date` is the check-in; the check-out is `bike_slots._out`, else `AL_NIGHTS` (2)
+  nights later (`_alIn`, `_alOut`; the editor carries `_out`). `sessionTime` says "Check-in 21 Jan · Check-out 23 Jan"
+  (`_alTimeTxt`), the home's Experiences card the two days (`_hxWhen`), and a booking is ahead until its check-out
+  (`_bookingAhead`). The calendar feed still writes one day.
+- **Men's villas, women's villas**: two dates, the pool sessions' rule (`SG_KINDS` takes the kind; `_gender_entry_guard`
+  refuses the other gender, both dates show to everyone with their chip). `_alVillaWord(s)` names whose villas. Staff put
+  each member in a villa by name: the row menu's Villa (`_alStEdit`, `staff_set_al_villa`, queue_entries.villa; the villas
+  already given on the date are offered); the ticket says it, until then "Our team will assign your villa."
+- **Step 2, the distance** (`_alPanelHtml`, S.regAlRace, `AL_RACES` with the race's age floors, or Not racing): saved right
+  after the booking (`_alSave` -> `customer_set_al_race`, queue_entries.al_race). The step also says the stay, whose
+  villas, the price and that the transfer comes after the approval.
+- **Approved, then paid**: the Saturday ride's approval (pending until staff approve and Publish). A place approved and
+  published (`_alOk`) shows the transfer on its ticket (`_vtTkHtml`, `_vtAsk`: `KTB_BANK`, MicroMobility's own account,
+  the reference `_ktbRef` with AL in front, `alBuySub`); the receipt and staff's Confirm are the KAUST transport's
+  (`customer_vl_ticket` refuses an alula row not yet approved; `vl_receipts`, `staff_vl_receipt`). Until the transfer is
+  confirmed the code is held (`_arHold`) and the ticket does not say "confirmed"; a community ticket says no money, this
+  one says its price (`_noMoney`). The transfer is our revenue (`_paidToOrg` false; `_mt_core`, `_report_snapshot_data`).
+  A date is paid once its price is above 0 (the editor: `_alEd`, which also keeps the approval and the places).
+- **The last step, the race's page**: the Build Up Race's pop-up and ticket line (`_isRaceRegSess` takes the kind,
+  `customer_set_race_reg`): asked right after the booking and on every visit until Yes; No shows the way there
+  (`_alRegNoHtml`). A member who is not racing (`_alNoRace`) is never asked. Staff: the "Registered for the race" column.
+- **Look "Sandstone"**: tokens `--k-alu*`, the drawing `--art2-alu` (sandstone layers, a pale sun, Elephant Rock;
+  `alu` in `scripts/session-themes-art.mjs`), the `--al-*` set and `body.alula-skin` from the distance step on
+  (`_syncAlTheme`), ticket `th-alula` with MicroMobility's mark, the pop-up `al-gate`. styles.css "ALULA TRAIL RACE TRIP".
+  AlUla's own faces (ProximaSera) and logo are not used: licensed, and none were given.
+- **Staff**: the roster's Race cell (`_alStCell`: distance, villa, reference, receipt chip), mark `flag`, short name
+  `snAl`. No entry in the new-session picker: the dates are made by SQL (copy one for a later trip); the editor sets the
+  price, the places, the gender and the dates. No Wallet pass, no announcement text of its own.
+- **Badge** `alula_trip`: Elephant Rock under the sun (glyph `alula`) on its own medal, sand into clay into rock
+  (`BDG_SPECIAL.alula`, `.sp-alula`), earned by a place checked in or finished on the trip, hidden until earned, popped
+  once (`cq_bdg_alu_`).
+- The rider part is `alula` (`_alPanelHtml`, `_alTkHtml`, `_alRegNoHtml`, `_alNext`, `_alSave`, skin `alula-skin`); the
+  rider budget went 640 -> 643 for it.
+- Migration `20261228160000_alula_trip` (the two columns, the three functions, 'alula' after 'paint' in seventeen
+  functions' lists, the receipt functions, the revenue reads, the badge row, push words). Sessions:
+  `supabase/checks/alula-trip-sessions-2027-01-21.sql`, both CLOSED with 20 places and no price until the user sets them
+  and opens the dates. Tests: `tests/alula-trip.spec.ts`.
+
 ## Yoga (2026-11-12)
 Hatha Yoga for Cyclists with Jassim Alsaady (a collaboration), Sat 21 Nov 2026 16:00-17:30 at SILKDEER, 15 places.
 `ride_kind 'yoga'` (event_kind community, open_to_all false, free, no approval, hide_queue), session id suffix `-yg`

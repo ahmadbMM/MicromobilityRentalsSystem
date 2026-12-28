@@ -441,7 +441,7 @@ function _rrHead(r){return r.q.overall!=null?r.q.overall:r.q.experience!=null?r.
 function _rrBike(r){return r.q.bike!=null?r.q.bike:r.q.ride_bike!=null?r.q.ride_bike:null;}
 function _rr1(v){return Math.round(v*10)/10;}
 function _rrVKey(v){return String(v||'').trim().toLowerCase();}
-function _rrKindName(k){return t({blood:'evBloodName',saturday:'evSatName',petromin:'evPetroName',swim:'evSwimName',workshop:'evWorkshopName',snd96:'evSnd96Name',event:'evEventName',runher:'evRunHerName',vlap:'evVlapName',arena:'evArenaName',defe5k:'evDefeName',rm10k:'evBuName',yoga:'evYogaName',farm:'evFarmName',ktri:'evKtriName',t100r:'evT1Name',paint:'evPaintName',wed:'evWedName',fri:'evFriName',tyouth:'evTyName'}[k]||'evJccName');}
+function _rrKindName(k){return t({blood:'evBloodName',saturday:'evSatName',petromin:'evPetroName',swim:'evSwimName',workshop:'evWorkshopName',snd96:'evSnd96Name',event:'evEventName',runher:'evRunHerName',vlap:'evVlapName',arena:'evArenaName',defe5k:'evDefeName',rm10k:'evBuName',yoga:'evYogaName',farm:'evFarmName',ktri:'evKtriName',t100r:'evT1Name',paint:'evPaintName',alula:'evAlName',wed:'evWedName',fri:'evFriName',tyouth:'evTyName'}[k]||'evJccName');}
 function _rrRide(r){return r.s?_evName(r.s):_rrKindName(r.kind);}
 function _rrTypeName(k){const m=typeLabel(k);return m===esc(k)?String(k||''):m;}
 function _rrTagName(k){return RATE_TAGS.includes(k)?_rateTagLabel(k):k;}

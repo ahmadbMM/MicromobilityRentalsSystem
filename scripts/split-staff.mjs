@@ -881,10 +881,11 @@ ${stubs}
 export const RIDER_PARTS = {
   blood: { html: ['_bldPanelHtml', '_bldHeadHtml', '_bldTkHtml'], run: ['_bldNext', '_bldAgeModal'], skin: ['bld-skin'] }, // the blood donation day
   runher: { html: ['_runPanelHtml'], run: ['_runNext', '_runAgeModal'], skin: [] }, // Run for Her
-  race: { html: ['_vlPanelHtml', '_arPanelHtml', '_arHeadHtml', '_vlReviewHtml', '_vlTkHtml', '_vlSideRows', '_vkGateHtml', '_vkTkHtml', '_vtBankHtml'], run: ['_vlStepNext', '_arStepNext', '_vlAgeModal', '_vlEditOpen', '_vlTeamsLoad'], skin: ['ar-skin'] }, // Victory Lap and the Arena race, which shares its step
-  ktri: { html: ['_ktPanelHtml', '_ktHeadHtml', '_ktSessCard', '_ktKnowHtml', '_ktRegNoHtml', '_defeHeadHtml', '_defeSessCard', '_defeRegHtml', '_defeRegNoHtml', '_defeKitHtml', '_buHeadHtml', '_buKitHtml', '_buRegPanelHtml', '_buRegNoHtml'], run: ['_ktNext', '_ktSaveRace', '_ktTeamAfter', '_defeRegSet', '_t1Info', '_buRegNext', '_buRegSave'], skin: ['ktri-skin', 't100-skin', 'bu-skin'] }, // the KAUST Triathlon and the Defe run, which share the race registration; the T100 race shares the triathlon's step (2026-12-09); the Riyadh Marathon Build Up Race, which asks the same question as a step (2026-12-24)
+  race: { html: ['_vlPanelHtml', '_arPanelHtml', '_arHeadHtml', '_vlReviewHtml', '_vlTkHtml', '_vlSideRows', '_vkGateHtml', '_vkTkHtml', '_vtBankHtml'], run: ['_vlStepNext', '_arStepNext', '_vlAgeModal', '_vlEditOpen', '_vlTeamsLoad', 'renderVtGate'], skin: ['ar-skin'] }, // Victory Lap and the Arena race, which shares its step
+  ktri: { html: ['_ktPanelHtml', '_ktHeadHtml', '_ktSessCard', '_ktKnowHtml', '_ktRegNoHtml', '_defeHeadHtml', '_defeSessCard', '_defeRegHtml', '_defeRegNoHtml', '_defeKitHtml', '_buHeadHtml', '_buKitHtml', '_buRegPanelHtml', '_buRegNoHtml'], run: ['_ktNext', '_ktSaveRace', '_ktTeamAfter', '_defeRegSet', '_t1Info', '_buRegNext', '_buRegSave', 'renderRaceGate'], skin: ['ktri-skin', 't100-skin', 'bu-skin'] }, // the KAUST Triathlon and the Defe run, which share the race registration; the T100 race shares the triathlon's step (2026-12-09); the Riyadh Marathon Build Up Race, which asks the same question as a step (2026-12-24)
   ktbus: { html: ['_ktbPanelHtml', '_ktbGateStepHtml', '_ktbTkHtml', '_ktbOfferHtml', '_ktbSessCard'], run: ['_ktbNext', '_ktbBook'], skin: [] }, // the KAUST transport
   more: { html: ['_fhHeadHtml', '_fhSessCard', '_tpHeadHtml', '_tpSessCard', '_tpKnowHtml', '_ygHeadHtml', '_ygSessCard', '_ygKnowHtml'], run: ['_fhDropOpen'], skin: ['farm-skin', 'paint-skin', 'yoga-skin'] }, // the farm night, the tee painting workshop, yoga
+  alula: { html: ['_alPanelHtml', '_alTkHtml', '_alRegNoHtml'], run: ['_alNext', '_alSave'], skin: ['alula-skin'] }, // the AlUla Trail Race Trip (2026-12-28): its distance step, its ticket block, the way to the race's page
   snd: { html: [], run: [], skin: ['snd96'] }, // the National Day ride: its skin only
   selfci: { html: [], run: ['_sr3mSelfOpen', '_satLink'], skin: [] }, // the Saturday ride's self check-in: the camera, the position and the answer (sr3, 2026-12-13)
   place: { html: ['_plTicksHtml', '_ptRowHtml', '_brTkHtml', '_brgListHtml'], run: ['_plOpen', '_plKeep', '_saRead'], skin: ['pl-pop', 'pl-ticks'] }, // not an event: the place's pop-up behind Directions and Map, its photo and what is there; what to bring on the ticket and in Details, and the bike set aside read again (2026-12-27)
@@ -1942,7 +1943,8 @@ export const SIZE_BUDGET_DEFAULT_KB = { customer: 416, staff: 1781, core: 468 };
 // 2026-12-28, Victory Lap 2nd Edition paid on the organiser's website: its last step (Singles, a Doubles team, an athlete still to be
 // paired), the ticket's lines and the bank rows the ticket pop-up shared rode into the race part, because app.js has no room left
 // (415.9 of 416 on CI). Local 637.6 KB read 640.4 on CI (run 52349619674), and the Doubles words came after: 640 -> 644.
-SIZE_BUDGET_DEFAULT_KB.rider = 644;
+// The AlUla Trail Race Trip (2026-12-28): a rider part of its own (1.6 KB + its skin) and its words in the fourteen packs, and the race pop-up and the transfer pop-up, which left app.js (no room: 415.9 of 416 on CI) for the ktri and race parts: 644 -> 648.
+SIZE_BUDGET_DEFAULT_KB.rider = 648;
 export const SIZE_BUDGET_ENV = { customer: 'SIZE_BUDGET_CUSTOMER_KB', staff: 'SIZE_BUDGET_STAFF_KB', core: 'SIZE_BUDGET_CORE_KB', rider: 'SIZE_BUDGET_RIDER_KB' };
 
 /** Bytes of the gzipped text, as zlib compresses it at its default level. */
