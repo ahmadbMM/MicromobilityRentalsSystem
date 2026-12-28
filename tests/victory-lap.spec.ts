@@ -286,6 +286,35 @@ test.describe('@customer:vlap Victory Lap', () => {
     expect(await page.evaluate(`_vlKamin({ride_kind:'vlap',event_kind:'community',vl:{pay_url:'javascript:alert(1)'}})`)).toBe(false);
   });
 
+  // Teams are found and joined as in the first edition (a code, or "find me a partner"); what differs is the last step:
+  // Kamin Sports takes ONE registration for a Doubles team, so one of the two pays for both, and an athlete our team has
+  // not paired yet is told to wait, with no link to pay alone.
+  test('paid on Kamin Sports, Doubles: one of the two registers the team, and an athlete waiting for a partner is not sent to pay', async ({ page }) => {
+    const team = row('m8', { race: 'wd', div: 'op', shirt: 'M', team: 'VL-AB12' }, { customer_id: 'c1', name: 'Sara Haddad', price: 0 });
+    const lone = row('m9', { race: 'xd', div: 'op', shirt: 'M', pair: true }, { customer_id: 'c1', name: 'Sara Haddad', price: 0 });
+    await custBoot(page, { sessions: [ed2, jcc], queue_entries: [team, lone], 'rpc:my_bookings': [team, lone], 'rpc:customer_vl_ticket': true, 'rpc:customer_vl_code': { code: 'TESTCODE30', pct: 30 } });
+    expect(await page.evaluate(`_vlCfg(_sessGet('${VL}')).pair`)).toBe(true); // "find me a partner" is on, as the first edition
+    const g = page.locator('#vl-ticket-gate');
+    await page.evaluate(`_vtAsk('m8',true)`);
+    await expect(g).toContainText('A Doubles team is one registration on Kamin Sports’ website: one of you registers and pays for both');
+    await expect(g.locator('a.vk-go')).toHaveAttribute('href', KAMIN);
+    await expect(g.locator('.vk-code .vt-v')).toHaveText('TESTCODE30');
+    await expect(g.locator('.vk-yn .toggle-btn').first()).toHaveText('Our team is registered and paid');
+    await g.locator('.vk-yn .toggle-btn').first().click();
+    await expect(g.locator('.vt-box')).toHaveCount(0);
+    expect(await page.evaluate(`renderBookingTicket([getQueue().find(e=>e.id==='m8')],{actions:true})`)).toContain('Your team is registered and paid with Kamin Sports.');
+    await page.evaluate(`_vtAsk('m9',true)`);
+    await expect(g).toContainText('Our team will pair you with a partner and let you know.');
+    await expect(g.locator('a.vk-go')).toHaveCount(0);
+    await expect(g.locator('.vk-code')).toHaveCount(0);
+    await expect(g.locator('.vk-yn .toggle-btn')).toHaveCount(1);
+    await g.locator('.vk-yn .toggle-btn').click();
+    await expect(g.locator('.vt-box')).toHaveCount(0);
+    const tk = await page.evaluate(`renderBookingTicket([getQueue().find(e=>e.id==='m9')],{actions:true})`) as string;
+    expect(tk).toContain('Once you are paired, one of you registers and pays for the team');
+    expect(tk).not.toContain(KAMIN);
+  });
+
   // Staff confirm each receipt (the owner, 2026-10-24): sent, the ticket says it waits for them; confirmed, it is paid.
   test('a receipt sent waits for staff on the ticket, and a confirmed one says the ticket is paid', async ({ page }) => {
     const sent = row('m6', { race: 'ws', div: 'so', shirt: 'M' }, { customer_id: 'c1', name: 'Sara Haddad', vl_ticket: 'buy', vl_receipt_at: '2099-10-20T10:00:00Z' });

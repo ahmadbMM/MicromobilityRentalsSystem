@@ -211,6 +211,11 @@ kind** (`ride_kind 'vlap'`), the same card, ticket, colours and machinery as the
   (staff only) holds it and `customer_vl_code` answers it to a signed-in Community member alone (`_vkLoad`, `_vkCodeHtml`); a
   Victory Lap tag holder who is not a member gets none. The code's row is written by hand in the database. The pop-up's bank
   rows (`_vtBankHtml`) moved to the race part to keep app.js inside its budget; `_riderPartPaint` draws the pop-up again.
+- **Teams** (the user, 2026-12-28: "find a way for teamfinding and group joining the same way as first edition") are the first
+  edition's, unchanged: a starter's code, the partner joining with it, "Find me a partner" and staff pairing (`vl.pair` true).
+  What differs is the last step, because Kamin Sports' Doubles form is ONE registration and payment for both: a Doubles place
+  with a team says one of the two registers the team (`_vkCase` 'd': `vkSubDbl`, `vkDoneDbl`, `vkNeedDbl`), and one still to be
+  paired ('p') is told to wait, with no link and no code (`vkPairFirst`). Each partner ticks their own place done.
 
 ## About this event and Details (2026-10-05)
 
