@@ -154,6 +154,77 @@ function _n6rGoCancel(sid){
   showCancelNight(sid);
 }
 
+// ── The rain warning, on demand (the owner, 2026-12-28: "add a button on the website on all sessions to do this on demand on any
+// session whenever this happens and make me choose the start time and date and end time and date") ──
+// A session's bike_slots._rain = {f,u}, two moments: between them riders see the warning (_rainWin and _rainSync: the
+// band over every page, the sign-in box, that session's booking cards), and so does the main website. One session from its detail,
+// the selected ones from the bulk bar. Riyadh time in the fields, as every time on this page.
+function _rnwBtn(sid){return _editOk('sessions')?`<button type="button" class="btn-sm btn-secondary" aria-haspopup="dialog" data-on-click="${_on('_rnwOpen',sid)}">${t('ssRainBtn')}</button>`:'';}
+function _rnwWhen(ms){return _revealWhen({reveal_at:new Date(ms).toISOString()});}
+function _rnwLine(s){
+  const w=_rainWin(s),n=Date.now();if(!w||n>=w.u)return''; // one that is over says nothing
+  return`<div class="n6r-line rnw-line"><span>${esc(t('ssRainLine').replace('{0}',_rnwWhen(w.f)).replace('{1}',_rnwWhen(w.u)))}</span> <span class="n6r-flag ${n>=w.f?'n6r-flag-full':'n6r-flag-low'}">${esc(t(n>=w.f?'ssRainOn':'ssRainSoon'))}</span>${_editOk('sessions')?` <button type="button" class="btn-sm btn-muted" data-on-click="${_on('_rnwOff',s.id)}">${t('ssRainOff')}</button>`:''}</div>`;
+}
+// The session's own end, as a moment: an end written before its start is on the next day (_sessEnded).
+function _rnwEndOf(s){
+  const p=String((parseSlots(s.bike_slots)||{})._time||'').split('-').map(x=>_hhmmToMin(x)),a=p[0],b=p[1]==null?p[0]:p[1],day=Date.parse(_ssDay(s)+'T00:00:00+03:00');
+  return a==null||!isFinite(day)?NaN:day+(b+(b<a?1440:0))*6e4;
+}
+function _rnwOpen(sid){
+  if(!_editOk('sessions'))return;
+  const ids=(sid?[sid]:(S.sessSel||[])).filter(id=>{const x=_sessGet(id);return x&&x.status!=='deleted';});
+  if(!ids.length)return;
+  S._rnwIds=ids;
+  const s=_sessGet(ids[0]),one=ids.length===1,n=Date.now(),w=one?_rainWin(s):null,live=!!w&&n<w.u;
+  // The fields start at the warning the session holds; else from now to the session's end, to 23:00 tonight, or three hours on.
+  let f=n,u;
+  if(live){f=w.f;u=w.u;}
+  else{const e=one?_rnwEndOf(s):NaN,late=Date.parse(todayStr()+'T23:00:00+03:00');u=e>n+6e4?e:late>n+6e4?late:n+3*36e5;}
+  const loc=ms=>_n6rRiyadhLocal(new Date(ms).toISOString()).split('T'),F=loc(f),U=loc(u);
+  const fld=(id,k,type,v)=>`<div class="form-group"><label for="${id}">${t(k)}</label><input id="${id}" type="${type}" dir="ltr" value="${esc(v)}"></div>`;
+  _n6rDlg('rnw',esc(t('ssRainBtn'))+' · '+esc(one?_evName(s)+' '+shortDate(_ssDay(s)):t('ssSelN').replace('{0}',ids.length)),
+    `<div class="ss-cust-sub">${t(one?'ssRainSub':'ssRainSubN')}</div>
+    <div class="rain-warn rnw-prev" role="note">${_cuIc('warn',28)}<div class="rain-warn-tx"><strong class="rain-warn-t">${esc(t('wetWarnTitle'))}</strong><span class="rain-warn-b">${esc(t('wetWarnBody'))}</span></div></div>
+    <div class="n6r-grid rnw-grid">${fld('rnw-fd','ssRainFromD','date',F[0])}${fld('rnw-ft','ssRainFromT','time',F[1])}${fld('rnw-ud','ssRainUntilD','date',U[0])}${fld('rnw-ut','ssRainUntilT','time',U[1])}</div>`,
+    `<button type="button" class="btn-secondary" data-on-click="${_on('closeConfirm')}">${t('cancelBtn')}</button>${live?`<button type="button" class="btn-muted" data-on-click="${_on('_rnwOffGo')}">${t('ssRainOff')}</button>`:''}<button type="button" class="btn-primary" data-on-click="${_on('_rnwSave')}">${t('ssRainShow')}</button>`);
+}
+function _rnwRead(){
+  const v=id=>_asciiDigits(String((document.getElementById(id)||{}).value||'').trim()),at=(d,tm)=>d&&tm?Date.parse(d+'T'+tm.slice(0,5)+':00+03:00'):NaN;
+  return{f:at(v('rnw-fd'),v('rnw-ft')),u:at(v('rnw-ud'),v('rnw-ut'))};
+}
+// The row's bike_slots as the server holds them now, with the warning laid in (win) or taken out (null): nothing else
+// of the session is written. Answers what stood there before, for the undo; null when the write did not go.
+async function _rnwWrite(id,win){
+  let r;try{r=await sb.from('sessions').select('bike_slots').eq('id',id).maybeSingle();}catch(e){r={error:e};}
+  if(r.error||!r.data){toast(t('errConnection'),'error');return null;}
+  const sl={...(parseSlots(r.data.bike_slots)||{})},was=sl._rain||null;
+  if(win)sl._rain=win;else delete sl._rain;
+  if(await _wr(sb.from('sessions').update({bike_slots:JSON.stringify(sl)}).eq('id',id),'rain warning'))return null;
+  return{id,was};
+}
+async function _rnwApply(ids,win){
+  const done=[];
+  for(const id of ids){const r=await _rnwWrite(id,win);if(!r)break;done.push(r);}
+  if(!done.length)return; // not written: the pop-up stays as it was, and the error has been said
+  closeConfirm();
+  const got=done.map(x=>x.id),names=got.map(id=>{const s=_sessGet(id);return s?_evName(s)+' '+shortDate(_ssDay(s)):id;}).join(', ');
+  await _sessReload(got);renderSessions();
+  pushUndo(win?t('ssRainLog').replace('{0}',names).replace('{1}',_rnwWhen(Date.parse(win.f))).replace('{2}',_rnwWhen(Date.parse(win.u))):t('ssRainLogOff').replace('{0}',names),async()=>{
+    for(const x of done){if(!await _rnwWrite(x.id,x.was))return false;}
+    await _sessReload(got);renderSessions();
+  });
+  toast(t(win?'ssRainSaved':'ssRainOffDone'),'success');
+}
+function _rnwSave(){
+  const w=_rnwRead();
+  if(!isFinite(w.f)||!isFinite(w.u)){toast(t('ssRainErrNeed'),'error');return;}
+  if(w.u<=w.f){toast(t('ssRainErrOrder'),'error');return;}
+  if(w.u<=Date.now()){toast(t('ssRainErrPast'),'error');return;}
+  return _busyRun('rnw',()=>_rnwApply(S._rnwIds||[],{f:new Date(w.f).toISOString(),u:new Date(w.u).toISOString()}));
+}
+function _rnwOffGo(){return _busyRun('rnw',()=>_rnwApply(S._rnwIds||[],null));}
+function _rnwOff(sid){if(!_editOk('sessions'))return;return _busyRun('rnw',()=>_rnwApply([sid],null));}
+
 // ── OT05 the rota (the add and remove of names; the list and its line are the core's) ──
 function _n6rStaffNames(){const set=new Set();(S._opPins||[]).forEach(o=>{if(o&&o.name)set.add(String(o.name));});if(S._n6rRota)S._n6rRota.forEach(l=>l.forEach(x=>set.add(x.name)));return[...set].sort();}
 function _n6rRotaHtml(s){
@@ -872,9 +943,9 @@ function renderSessions(){
         // One section header's shape (staff round s10): Edit and Open in Bookings in sight, the other fourteen or so as grouped
         // tiles in More (_shTools); the dangerous ones (Close, Cancel the night, Delete) at the sheet's foot.
         const id=_selSess.id,bk=_deskTabOk('queue')?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_ssToBookings',id)}">${t('ssOpenBk')}</button>`:'';
-        if(_simpleOn())return`<div class="ss-links">${bk}${_nlSlot(id)}</div><div class="sess-detail-actions">${d.stat}</div>`;
+        if(_simpleOn())return`<div class="ss-links">${bk}${_nlSlot(id)}${_rnwBtn(id)}</div><div class="sess-detail-actions">${d.stat}</div>`;
         const mu=(fn,arg,k)=>`<button type="button" class="btn-sm btn-muted" data-on-click="${_on(fn,arg)}">${k}</button>`;
-        return`<div class="sess-detail-actions">${_shTools('sh:sess',{title:_evName(_selSess),pri:`<button class="btn-sm btn-green" data-on-click="${_on("startEditSession",id)}">${t('editBtn2')}</button>`,vis:bk+_nlSlot(id),grp:[
+        return`<div class="sess-detail-actions">${_shTools('sh:sess',{title:_evName(_selSess),pri:`<button class="btn-sm btn-green" data-on-click="${_on("startEditSession",id)}">${t('editBtn2')}</button>`,vis:bk+_nlSlot(id)+_rnwBtn(id),grp:[
           ['rsGrpStatus',d.actions+(_n6sTimed(_selSess)&&_editOk('sessions')?mu('_n6sUntime',id,t('n6sUntimeBtn')):'')],
           ['shGrpShare',mu('_ssCopyLink',id,t('ssCopyLink'))+(_can('export')?mu('_ssRidersCsv',id,t('ssRidersCsv')):'')],
           ['shGrpSession',(_isBlood(_selSess)?'':`<button class="btn-sm btn-muted" data-on-click="${_on("cloneSession",id)}">${t('cloneSessBtn')}</button>`+(_editOk('sessions')?mu('fastCloneSession',id,t('fcBtn')):''))+_rmSessBtn(id)+_n6tVolBtn(id)
@@ -882,7 +953,7 @@ function renderSessions(){
             +(isAdmin()?`<button class="btn-sm btn-red" data-on-click="${d.booked>0?_on('_whyLocked','hasBookingsTitle'):_on("deleteSession",id)}" ${d.booked>0?`aria-disabled="true" title="${t('hasBookingsTitle')}"`:''}>${t('deleteBtn')}</button>`:'')],
         ]})}</div>`;
       })()}
-      ${_sfpSlot(_selSess)}${_simpleOn()?'':_n6rDetailHtml(_selSess)}<div data-nrc="${esc(_selSess.id)}"></div>
+      ${_rnwLine(_selSess)}${_sfpSlot(_selSess)}${_simpleOn()?'':_n6rDetailHtml(_selSess)}<div data-nrc="${esc(_selSess.id)}"></div>
       <div class="sess-detail-rtitle">${t('sessRidersTitle')} <span class="ss-c-muted">(${riders.length})</span></div>
       <div class="sess-detail-riders">${rr}</div>`;
   })():`<div class="sess-detail-empty">${emptyIllustration(ILLUS_CALENDAR,t('sessSelectMsg'))}</div>`;

@@ -123,7 +123,7 @@ test.describe('@staff:settings simple phone view', () => {
     await page.evaluate(`selectSessionDetail('${TODAY}')`);
     const acts = page.locator('#tab-sessions .sess-detail-actions button');
     expect(await acts.allTextContents()).toEqual(['Mark full', 'Full, no waitlist', 'Close']); // the three statuses that stop or limit bookings (Full, no waitlist: 2026-11-13)
-    expect(await page.locator('#tab-sessions .ss-links button').allTextContents()).toEqual(['Open in Bookings']);
+    expect(await page.locator('#tab-sessions .ss-links button').allTextContents()).toEqual(['Open in Bookings', 'Rain warning']); // and the rain warning, which every session carries (the owner, 2026-12-28)
     await expect(page.locator('#tab-sessions .n6r-box')).toHaveCount(0);
   });
 

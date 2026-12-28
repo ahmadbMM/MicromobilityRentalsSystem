@@ -501,6 +501,7 @@ async function _saveSessionEdit(){
   {const st=await _staleAsk('sessions',oldId,S._esWas,SESS_EDIT_COLS,'*');
   if(st){await _sessReload([oldId]);if(st==='new'&&S.editSessionId===oldId){S._sessDraft=null;startEditSession(oldId);}return;}}
   const _esFb=S.editSessStatus==='fbk',newStatus=_esFb?'closed':(S.editSessStatus||sess.status);
+  {const _rn=(parseSlots(sess.bike_slots)||{})._rain;if(_rn)slots._rain=_rn;} // a rain warning set on the date (_rnwOpen): the editor rebuilds bike_slots, so it is carried
   if(_esFb)slots._fbk=1; // Full, no waitlist: closed, and riders still see it (_sessFb); any other status leaves the mark off
   const dayNames=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   const newDay=dayNames[new Date(newDate+'T00:00:00').getDay()];

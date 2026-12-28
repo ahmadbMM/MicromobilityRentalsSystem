@@ -8895,6 +8895,8 @@ body.view-staff .come-0{padding-inline-start:14px;border-inline-start:1px solid 
 #confirm-modal .n6r-dlg .form-group .btn-sm{margin-top:6px;}
 #confirm-modal .n6r-ta{width:100%;}
 #confirm-modal .n6r-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px 12px;margin:8px 0;}
+#confirm-modal .rnw-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);} /* the rain warning's four fields: a date and a time, twice */
+#confirm-modal .rnw-prev{margin:8px 0 12px;}
 #confirm-modal .n6r-hint,#tab-sessions .n6r-hint{font-size:var(--sf-fs-sm);color:var(--muted);margin:6px 0;}
 #confirm-modal .n6r-warn{font-size:var(--sf-fs-sm);font-weight:600;color:var(--red);min-height:1em;margin:6px 0;}
 #confirm-modal .n6r-cp{display:flex;flex-direction:column;gap:6px;font-size:var(--sf-fs-md);margin:6px 0 4px;}
@@ -14318,6 +14320,7 @@ body:not(.view-staff) .feat-card.feat-yg:focus-visible{outline-color:var(--yg-cl
 @media(max-width:400px){body:not(.view-staff) .feat-card{gap:12px;padding:12px 14px;}.feat-date{min-width:50px;}.feat-date b{font-size:var(--fs-20,20px);}.feat-yg .feat-name.yg-card-title{font-size:var(--fs-17,18px);}}
 /* staff: the mark beside a featured date in every session list */
 body.view-staff .ssx-feat{font-weight:600;color:var(--sf-green-ink,var(--green));}
+body.view-staff .ssx-rain{font-weight:600;color:var(--orange);}
 /* MEMBERS BOOK FIRST (the user, 2026-11-18; sessions.public_at, _mfAt): a member's mark, the status everyone else reads
    on a held date (the not-open-yet card, greyed) with when everyone may book under it, the staff badge and the form's switch */
 body:not(.view-staff) .mf-mark{display:inline-flex;align-items:center;gap:5px;}

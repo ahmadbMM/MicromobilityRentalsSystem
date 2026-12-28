@@ -208,3 +208,42 @@ instead of On bike; no height and no size; "participants" instead of riders. Spe
   Road or Hybrid, and a value on a type other than Gravel is refused (`bkImportErrCounts`). The check-in's quick Add
   bike asks it too (`S.modalAddBikeCounts`, `_bkmCountsSet`).
 - Spec: tests/gravel-counts-as.spec.ts.
+
+## Rain warning on a session, on demand (2026-12-28, no migration)
+
+The owner, 2026-12-27: "put a warning today in the website until 11 pm that not to speed today in the circuit because
+of the rain ... on the website and on all booking cards"; 2026-12-28: "add a button on the website on all sessions to do
+this on demand on any session whenever this happens and make me choose the start time and date and end time and date".
+
+- **The data.** A session's `bike_slots` carries `_rain: {f, u}`, two moments as ISO strings (from, until). It is on
+  while `f <= now < u`, on a session that is neither deleted nor cancelled; anything else (no key, an end before its
+  start, words that are not moments) is no warning. No column, no function: riders' reads (`sessions_public`,
+  `my_gated_sessions`, `list_sessions`) hand `bike_slots` over whole, and the main website reads the same key
+  (mm-platform, `lib/rain-warning.ts`). A rider's page gets it with its next read of the sessions (the shared read is
+  cached for up to a minute at the edge).
+- **Staff.** Sessions: **Rain warning** stands in sight on every session's detail beside Open in Bookings (the simple
+  phone view too), and on the bulk bar of the Table for the selected sessions. Its pop-up (`_rnwOpen`, the sessions
+  part) shows the words riders will read and asks four fields: start date, start time, end date, end time, in Riyadh
+  time. They open on the warning the session holds; else from now to the session's own end, to 23:00 tonight, or three
+  hours on. Refused: a missing field, an end not after the start, an end already gone. The save (`_rnwWrite`) reads the
+  row's `bike_slots` from the server and lays the key in, so nothing else of the session is written; Undo puts back
+  what stood there. A session with a warning on or ahead says so on its detail (`_rnwLine`: the two times, On now or
+  Scheduled, Turn off) and on its row in the list (`_sessExtraBits`, `ssx-rain`). `_editOk('sessions')` holds all of it.
+- **Whatever writes `bike_slots` whole keeps or drops the key on purpose.** The editor's save carries it
+  (`saveSessionEdit`), a template pushed onto its dates keeps each date's own (`_nsTplPush`), a copy to another date
+  starts without one (`_n6sCopyRow`). A new writer of the whole object must do one or the other.
+- **Riders.** The core asks only whether one is on (`_rainWin`, `_rainSess`, `_rainSync`: after each read of the
+  sessions, on each draw of a rider page and every 20 seconds; not with no signal, when the part's file may not be here). What is drawn is the rider part `rain` (`_rainTk`, `_rainDraw`), fetched the first
+  time a warning is on: the band `#rain-warn` over every rider page while ANY session's is on, a block on the sign-in
+  box (the fixed sign-in backdrop covers the band, so a visitor reads it there), and a block on the booking cards of
+  THAT session (`data-rain` holds its id), not on a past card. Staff pages draw none of it. The words are
+  `wetWarnTitle` / `wetWarnBody`, in the sixteen languages; the Arabic speaks to women and men alike.
+- **Two names chosen for the build.** The staff words are `ssRain*`, not `rnw*`: the People part builds an id as
+  `'r'+…`, which the build reads as a key prefix, so every staff key starting with r that one other part says is held
+  in the desk core's pack. The riders' two words are `wetWarn*`, not `rainWarn*`, for the same reason on the riders'
+  side (a side file's `'r'+`): named so, their English rides in `rider-parts/rain.js`, not in `app.js`.
+- **The customer figure did not move** (frozen at 416: main read 415.9 on CI the day before): the drawing and the
+  words are in the part, and the core's lines replace the fixed-date warning of 27 December.
+- A second refusal at the same button now replaces the first one's words (`_actPaint`): the box used to keep the
+  first for its 12 seconds, which this pop-up's three refusals showed.
+- Spec: tests/rain-warning.spec.ts.

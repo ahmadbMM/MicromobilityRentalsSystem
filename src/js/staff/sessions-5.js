@@ -167,7 +167,7 @@ async function _n6sInsertAll(rows,ctx){
 const N6S_COPY_KEEP=['capacity','bike_slots','addons','title','spots','price','meet_url','meet_name','meet_name_ar','meet_lat','meet_lng','breakfast_name','breakfast_url','event_kind','needs_approval','ride_kind','paid_ride','open_to_all','required_tag_id','description','gender_only','member_cap','member_wl','title_ar','vl','location','template_id','route_slug','hide_queue','lockers']; // the meeting point's name and coordinate go with its link; a ride's status stays with its date
 function _n6sCopyRow(s,days){
   const o={};N6S_COPY_KEEP.forEach(k=>{if(k in s)o[k]=s[k];});
-  const d=_ssPlus(_ssDay(s),days),sl={...(parseSlots(s.bike_slots)||{})};delete sl._inv;delete sl._fbk;delete sl._few;delete sl._mfh;delete sl._bup;delete sl._pt; // what staff confirmed for a women's or men's date is that date's alone
+  const d=_ssPlus(_ssDay(s),days),sl={...(parseSlots(s.bike_slots)||{})};delete sl._inv;delete sl._fbk;delete sl._few;delete sl._mfh;delete sl._bup;delete sl._pt;delete sl._rain; // what staff confirmed for a women's or men's date is that date's alone
   if(_newRt(s)){delete sl._nrt;delete sl._km;o.route_slug=null;} // a new route, and its distances, are one date's too (card 52)
   // One ride is one date's (_friOne; the user, 2026-12-21: "for this date only"): a copy offers the 60 km / 80 km options again, as a
   // clone does (_nsCopy), so the mark and the one ride's own distance and level stay behind (full review 2026-12-22).
@@ -456,7 +456,7 @@ function _ssBulkHtml(){
   const n=(S.sessSel||[]).length;if(!n)return'';
   const ed=_editOk('sessions');
   return`<div class="bk-bulk-bar ss-bulk" role="group" aria-label="${esc(t('ssSelN').replace('{0}',n))}"><strong>${esc(t('ssSelN').replace('{0}',n))}</strong>
-    ${ed?`<button type="button" class="btn-sm btn-green" data-on-click="${_on('_ssBulk','open')}">${t('ssBOpen')}</button><button type="button" class="btn-sm btn-muted" data-on-click="${_on('_ssBulk','full')}">${t('ssBFull')}</button><button type="button" class="btn-sm btn-red" data-on-click="${_on('_ssBulk','closed')}">${t('ssBClose')}</button><button type="button" class="btn-sm btn-secondary" aria-haspopup="dialog" data-on-click="${_on('_n6sEditOpen')}">${t('n6sEditBtn')}</button><button type="button" class="btn-sm btn-secondary" aria-haspopup="dialog" data-on-click="${_on('_n6sCopyOpen')}">${t('n6sCopyBtn')}</button>`:''}
+    ${ed?`<button type="button" class="btn-sm btn-green" data-on-click="${_on('_ssBulk','open')}">${t('ssBOpen')}</button><button type="button" class="btn-sm btn-muted" data-on-click="${_on('_ssBulk','full')}">${t('ssBFull')}</button><button type="button" class="btn-sm btn-red" data-on-click="${_on('_ssBulk','closed')}">${t('ssBClose')}</button><button type="button" class="btn-sm btn-secondary" aria-haspopup="dialog" data-on-click="${_on('_n6sEditOpen')}">${t('n6sEditBtn')}</button><button type="button" class="btn-sm btn-secondary" aria-haspopup="dialog" data-on-click="${_on('_n6sCopyOpen')}">${t('n6sCopyBtn')}</button><button type="button" class="btn-sm btn-secondary" aria-haspopup="dialog" data-on-click="${_on('_rnwOpen')}">${t('ssRainBtn')}</button>`:''}
     <button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_ssCsv',true)}">${t('ssCsv')}</button>
     <button type="button" class="btn-sm btn-muted" data-on-click="${_on('_ssSelNone')}">${t('ssBClear')}</button></div>`;
 }

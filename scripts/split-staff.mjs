@@ -900,6 +900,7 @@ export const RIDER_PARTS = {
   badges: { html: [], run: ['_mrBadgeInfo'], shared: ['_mrBadgeInfo'], words: [/^bdg?[A-Z0-9]\w*A$/], skin: [] }, // not an event: a badge's pop-up, and what each badge means (key+'A', read by _bdgAbout), fetched the same way (2026-12-25)
   appfix: { html: [], run: ['_afxOpen'], skin: [] }, // not an event: an applicant's changes (/?appfix=, /?learnfix=), a page only a personal link opens (2026-12-25, 4 KB gzipped off every rider's page)
   wide: { html: [], run: ['_mr2Draw', '_mr2Pick', '_mr2Turn', '_mr2Phone'], skin: [] }, // not an event: Bookings on a computer, the list and the open ticket side by side (2026-12-25); _mr2On asks for it
+  rain: { html: ['_rainTk'], run: ['_rainDraw'], skin: [] }, // not an event: the rain warning staff put on a session (_rnwOpen, 2026-12-28): the band, the sign-in box's block and the booking cards', fetched the first time one is on (_rainSync)
   privacy: { html: [], run: ['showPrivacyNotice'], skin: [] }, // not an event: the privacy notice's text in English and Arabic (22 KB gzipped), read by the few who open it
 };
 /** The stand-ins and the loader the customer's core carries (splitSections' opts.loader). */
