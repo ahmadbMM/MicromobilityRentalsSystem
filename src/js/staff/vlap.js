@@ -221,9 +221,9 @@ function _vlCfPaint(){
 async function _vlCfSave(){
   const c=S._vlCf;if(!c||c.busy)return;const s=_sessGet(c.sid);if(!s)return;
   if(!c.races.length||!c.divs.length){toast(t('vlCfNeedOne'),'error');return;}
-  const price=Math.max(0,Math.min(5000,parseFloat(_asciiDigits(String(c.price||'0')).replace(',','.'))||0));
+  const price=_vlKamin(s)?0:Math.max(0,Math.min(5000,parseFloat(_asciiDigits(String(c.price||'0')).replace(',','.'))||0)); // paid on the organiser's website: no price of ours (2026-12-28)
   const w=(en,ar)=>{const o={};if(String(en).trim())o.en=String(en).trim();if(String(ar).trim())o.ar=String(ar).trim();return o;};
-  const K=_rk(s),vl={races:K.races.filter(r=>c.races.includes(r)),divs:K.divs.filter(d=>c.divs.includes(d)),pair:!!c.pair,pay:w(c.payEn,c.payAr),share:w(c.shEn,c.shAr),...(s.vl&&s.vl.ed?{ed:s.vl.ed}:{})}; // the edition's mark stays (2026-12-27)
+  const K=_rk(s),vl={races:K.races.filter(r=>c.races.includes(r)),divs:K.divs.filter(d=>c.divs.includes(d)),pair:!!c.pair,pay:w(c.payEn,c.payAr),share:w(c.shEn,c.shAr),...(s.vl&&s.vl.ed?{ed:s.vl.ed}:{}),...(s.vl&&s.vl.pay_url?{pay_url:s.vl.pay_url}:{})}; // the edition's mark and the organiser's payment link stay (2026-12-27, 2026-12-28)
   c.busy=true;_vlCfPaint();
   const bad=await _wr(sb.from('sessions').update({vl,price,paid_ride:price>0}).eq('id',c.sid),'Victory Lap settings');
   c.busy=false;

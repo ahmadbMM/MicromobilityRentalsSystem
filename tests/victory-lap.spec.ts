@@ -224,6 +224,68 @@ test.describe('@customer:vlap Victory Lap', () => {
     expect(paid).not.toContain('would you like to buy one');
   });
 
+  // Paid on the organiser's website (the user, 2026-12-28): a date whose settings hold a link asks for no ticket and no
+  // transfer. The last step is the link, and the members' discount code is whatever customer_vl_code answers: the page
+  // holds no code of its own.
+  const KAMIN = 'https://www.kaminsports.sa/events/victory-lap-2nd-edition/register';
+  const ed2 = { ...vl, paid_ride: false, price: null, vl: { divs: ['so', 'op', 'el'], pair: true, ed: 2, pay_url: KAMIN }, title: 'Victory Lap 2nd Edition' };
+  test('paid on Kamin Sports: the last step after booking is the link, with the code for a Community member, and no price of ours', async ({ page }) => {
+    await custBoot(page, { sessions: [ed2, jcc], 'rpc:customer_vl_ticket': true, 'rpc:customer_vl_code': { code: 'TESTCODE30', pct: 30 } });
+    const rows = await captureBookingRows(page);
+    const calls: Record<string, unknown>[] = [], asked: Record<string, unknown>[] = [];
+    page.on('request', (r) => { if (r.url().includes('/rpc/customer_vl_ticket')) calls.push(r.postDataJSON()); if (r.url().includes('/rpc/customer_vl_code')) asked.push(r.postDataJSON()); });
+    const facts: string[] = await page.evaluate(`_infoFacts(_sessGet('${VL}')).map(r=>r.join('|'))`);
+    expect(facts.find((r) => r.startsWith('Price'))).toBeUndefined();
+    await toStep2(page);
+    await page.locator('#vl-race-wrap .vl-race').first().click();
+    await page.locator('#vl-div-wrap .vl-div').first().click();
+    await page.locator('#vl-shirt-wrap .toggle-btn', { hasText: /^M$/ }).click();
+    await page.locator('#vl-next').click();
+    await page.locator('#share-gate .wg-cb').check();
+    await page.locator('#share-gate .pg-btn').click();
+    // the review says where it is paid, and no price or "Free" of ours
+    await expect(page.locator('#reg-sum')).toHaveText('Registration and payment are completed on Kamin Sports’ website, as the last step.');
+    await expect(page.locator('#tab-register .cu-rv-price')).toHaveText('');
+    await expect(page.locator('#tab-register')).not.toContainText(/Free|SAR|Total/);
+    await page.locator('#reg-waiver-cb').check();
+    await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
+    await expect.poll(() => rows.length).toBe(1);
+    const g = page.locator('#vl-ticket-gate');
+    await expect(g).toContainText('Last step: register and pay');
+    await expect(g).toContainText('complete your registration and payment on Kamin Sports’ website');
+    await expect(g.locator('.vt-x')).toHaveCount(0); // the booking just made: answer first
+    await expect(g.locator('a.vk-go')).toHaveAttribute('href', KAMIN);
+    await expect(g.locator('a.vk-go')).toHaveAttribute('target', '_blank');
+    await expect(g.locator('.vk-code')).toContainText('Community members get 30% off with this code');
+    await expect(g.locator('.vk-code .vt-v')).toHaveText('TESTCODE30');
+    await expect(g).not.toContainText(/bank|IBAN|receipt|150/i);
+    expect(asked[0]).toMatchObject({ p_id: 'c1', p_session: VL });
+    await g.locator('.vk-yn .toggle-btn').first().click();
+    await expect(g.locator('.vt-box')).toHaveCount(0);
+    expect(calls).toEqual([expect.objectContaining({ p_id: 'c1', p_answer: 'have', p_img: null })]);
+    await expect(page.locator('#tab-register')).toContainText('You are registered and paid with Kamin Sports.');
+    await expect(page.locator('#tab-register')).not.toContainText(/150|Free/);
+  });
+
+  test('paid on Kamin Sports: nobody but a Community member is shown a code, and "later" keeps the step on the ticket', async ({ page }) => {
+    const mine = row('m7', { race: 'ws', div: 'so', shirt: 'M' }, { customer_id: 'c1', name: 'Sara Haddad', price: 0 });
+    await custBoot(page, { sessions: [ed2, jcc], queue_entries: [mine], 'rpc:my_bookings': [mine], 'rpc:customer_vl_ticket': true, 'rpc:customer_vl_code': null });
+    await page.evaluate(`_vtAsk('m7',true)`);
+    const g = page.locator('#vl-ticket-gate');
+    await expect(g.locator('a.vk-go')).toHaveAttribute('href', KAMIN);
+    await expect(g.locator('.vk-code')).toHaveCount(0);
+    await expect(g).not.toContainText(/code|% off/i);
+    await g.locator('.vk-yn .toggle-btn').nth(1).click();
+    await expect(g.locator('.vt-box')).toHaveCount(0);
+    const tk = await page.evaluate(`renderBookingTicket([getQueue().find(e=>e.id==='m7')],{actions:true})`) as string;
+    expect(tk).toContain('Still to do: register and pay on Kamin Sports’ website.');
+    expect(tk).toContain(KAMIN);
+    expect(tk).not.toContain('vk-code');
+    // the page holds no code of its own: what it shows is what customer_vl_code answered (TESTCODE30 above, nothing here)
+    // a link that is not https is no link: the date asks as the first edition did
+    expect(await page.evaluate(`_vlKamin({ride_kind:'vlap',event_kind:'community',vl:{pay_url:'javascript:alert(1)'}})`)).toBe(false);
+  });
+
   // Staff confirm each receipt (the owner, 2026-10-24): sent, the ticket says it waits for them; confirmed, it is paid.
   test('a receipt sent waits for staff on the ticket, and a confirmed one says the ticket is paid', async ({ page }) => {
     const sent = row('m6', { race: 'ws', div: 'so', shirt: 'M' }, { customer_id: 'c1', name: 'Sara Haddad', vl_ticket: 'buy', vl_receipt_at: '2099-10-20T10:00:00Z' });

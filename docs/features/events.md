@@ -202,6 +202,15 @@ kind** (`ride_kind 'vlap'`), the same card, ticket, colours and machinery as the
   row on a date with the mark, hidden until earned, popped once (`cq_bdg_vl2_`); `victory_lap` is now the unmarked dates' alone.
   `customer_race_news` gives the edition's own medal after the race (the migration rebuilds it and `customer_race_seen` from
   their live text). The session row: `supabase/checks/victory-lap-2-session-2027-01-02.sql`. `tests/victory-lap.spec.ts`.
+- **Paid on the organiser's website** (the user, 2026-12-28, migration 20261228150000): a Victory Lap date whose settings hold an
+  https link (`sessions.vl.pay_url`, `_vlPayUrl`, `_vlKamin`) asks for no ticket, transfer or receipt. Right after the booking
+  `#vl-ticket-gate` is the last step (`_vkGateHtml`, step `kamin`): the link, "I have registered and paid" (`vl_ticket 'have'`) or
+  "I'll do it later" (`'buy'`; the ticket keeps the step, `_vkTkHtml`). The row is `paid_ride` false with no price, and no price,
+  "Free" or total of ours is said (`_sessFromPrice`, the review, the pay line `vkPay`); Race settings keep the link and save no
+  price. **The members' discount code is in no file of this repository, no page and no session row**: `session_member_codes`
+  (staff only) holds it and `customer_vl_code` answers it to a signed-in Community member alone (`_vkLoad`, `_vkCodeHtml`); a
+  Victory Lap tag holder who is not a member gets none. The code's row is written by hand in the database. The pop-up's bank
+  rows (`_vtBankHtml`) moved to the race part to keep app.js inside its budget; `_riderPartPaint` draws the pop-up again.
 
 ## About this event and Details (2026-10-05)
 

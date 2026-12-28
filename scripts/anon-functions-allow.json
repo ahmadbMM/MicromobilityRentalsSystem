@@ -349,6 +349,7 @@
  "customer_update_profile",
  "customer_updates",
  "customer_updates_unread",
+ "customer_vl_code",
  "customer_vl_teams",
  "customer_vl_ticket",
  "customer_vl_update",

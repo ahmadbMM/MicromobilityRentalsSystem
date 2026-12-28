@@ -5616,6 +5616,7 @@ html[dir="rtl"] .pg-field select{background-position:left 14px center;}
 .pg-net{margin-top:14px;padding:10px 12px;background:var(--card-2);border-radius:var(--r-chip,8px);font-weight:600;font-size:var(--fs-13,13px);line-height:1.4;color:var(--red);}
 .pg-btn{margin-top:20px;width:100%;height:48px;border-radius:var(--r-pill,999px);border:none;background:var(--go);color:var(--paper);font-family:var(--font-body);font-weight:700;font-size:var(--fs-15,15px);display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;padding:0;}
 .pg-btn:hover{background:var(--go-2);}
+a.pg-btn.vk-go{text-decoration:none;box-sizing:border-box;} .vt-tk-btns a.btn-sm{text-decoration:none;} /* the last step's link to the organiser's website, drawn as the pop-up's button (2026-12-28) */
 .pg-btn:focus-visible{outline:2px solid var(--go);outline-offset:3px;}
 .pg-btn:disabled{background:var(--card-3);color:var(--ink-3);cursor:default;}
 .pg-spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(251,249,244,.35);border-top-color:var(--paper);animation:pgspin .8s linear infinite;display:inline-block;flex-shrink:0;}
