@@ -92,6 +92,12 @@ test.describe('@staff:bookings s1009 desk: close out', () => {
     await expect(sum).toContainText('Still owing');
     await expect(sum).toContainText('Rider C');
     await expect(sum).toContainText('Card');
+    // the buttons' words stay inside them, the longest one included (a JCC night adds the hours button)
+    const spill = await page.evaluate(`(()=>{const act=document.querySelector('#eon-modal .eon-act');
+      if(act.children.length<4){const b=act.children[0].cloneNode();b.textContent=t('ptcTitle');act.children[0].after(b);}
+      return [...act.children].filter(b=>{const r=document.createRange();r.selectNodeContents(b);const w=r.getBoundingClientRect(),o=b.getBoundingClientRect();return w.left<o.left||w.right>o.right||w.top<o.top||w.bottom>o.bottom;}).map(b=>b.textContent);})()`);
+    expect(spill).toEqual([]);
+    if (process.env.EON_SHOT) await page.screenshot({ path: process.env.EON_SHOT + test.info().project.name + '.png' });
     // Count the drawer opens the till's count over it
     await sum.locator('#eon-count').click();
     await expect(page.locator('#confirm-modal')).toContainText(/drawer/i);

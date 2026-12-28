@@ -6340,6 +6340,9 @@ body:not(.view-staff) #reschedule-modal .dk-rs-head .dk-x{flex:none;min-width:44
 #eon-modal .eon-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:var(--sf-fs-sm);font-weight:600;}
 #eon-modal .eon-list li{display:flex;justify-content:space-between;gap:10px;}
 #eon-modal .eon-act button{min-height:44px;}
+/* Two buttons a row (2026-12-28): the staff rule for every dialog's buttons gives each an equal share of ONE row and no
+   minimum, so with four of them (a JCC or Petromin night) the hours button's words ran over Close. */
+body.view-staff #eon-modal .eon-act>button{flex:1 1 calc(50% - 4px);white-space:normal;line-height:1.2;}
 /* The part-timers' hours at a JCC or Petromin close-out (2026-11-08): over the night's summary, under the confirm
    dialog; one line per part-timer (who, kind of work, hours, remove), who on a line of its own on a phone. */
 #ptc-modal .modal-backdrop{z-index:var(--z-stack);}

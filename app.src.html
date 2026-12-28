@@ -55300,7 +55300,7 @@ function _eonOpen(sid,x){
         ${list('eonOwing',M.owing.map(e=>`<li>${who(e)} <b class="num">${_money(_brAmt(e))}</b></li>`))}
         ${list('eonDamaged',M.damaged.map(b=>`<li>${bk(b)}</li>`))}
         ${list('eonMissing',M.missing.map(b=>`<li>${bk(b)}</li>`))}
-        ${list('eonOut',M.out.map(({e,b})=>`<li>${bk(b)} · ${who(e)}</li>`))}
+        ${list('eonOut',M.out.map(({e,b})=>`<li>${bk(b)} ${who(e)}</li>`))}
         ${list('depEonHeld',dHeld.map(d=>`<li><bdi>${esc(d.customer_name||'')}</bdi> <b class="num">${_money(d.amount)}</b> · ${esc(_depMethodName(d.method))} ${_editOk('queue')||_editOk('cashier')?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_depSettleOpen',d.id,'_eonRedraw')}">${t('depSettleBtn')}</button>`:''}</li>`))}
         ${dBack.length?`<div class="eon-sec">${line('depEonBack',`${dBack.length} · ${_money(dSum(dBack))}`)}${dKept.length?line('depEonKept',_money(dKept.reduce((n,d)=>n+(Number(d.kept_amount)||0),0))):''}</div>`:''}
       </div>
