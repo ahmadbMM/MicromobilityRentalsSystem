@@ -119,13 +119,14 @@ test('digits from an Arabic keyboard find the dial code; Back closes the pop-up;
 });
 
 // The last look of 2026-12-25 (css-3): staff's Text size zooms the page, and with it a height measured on the window.
-test('on the staff page with a larger text size the box ends inside the window and its last country is in reach', async ({ page }) => {
-  await stubSupabase(page, { sessions: [], bikes: [], queue_entries: [], customers: [{ id: 'c1', name: 'Huda Saleh', email: 'huda@example.com', phone: '+966550000009', created_at: '2026-06-10T09:00:00Z' }] });
-  await unlockStaff(page);
-  await page.goto('/people');
-  await waitForSb(page);
-  await page.waitForFunction('(S.customers||[]).length>0');
-  for (const [w, h] of [[390, 700], [1440, 900]]) for (const fs of ['100', '115', '130']) {
+// A test for each window and size (2026-12-30): all six in one ran out of its 30 seconds on CI's WebKit, where a tap takes 2 to 5.
+for (const [w, h] of [[390, 700], [1440, 900]]) for (const fs of ['100', '115', '130']) {
+  test(`on the staff page at ${w}x${h} and text size ${fs} the box ends inside the window and its last country is in reach`, async ({ page }) => {
+    await stubSupabase(page, { sessions: [], bikes: [], queue_entries: [], customers: [{ id: 'c1', name: 'Huda Saleh', email: 'huda@example.com', phone: '+966550000009', created_at: '2026-06-10T09:00:00Z' }] });
+    await unlockStaff(page);
+    await page.goto('/people');
+    await waitForSb(page);
+    await page.waitForFunction('(S.customers||[]).length>0');
     await page.setViewportSize({ width: w, height: h });
     await page.evaluate(`localStorage.setItem('cq_text_size','${fs}');_uiApply();showEditCustomerModal('c1')`);
     await page.locator('#cf-nationality').click();
@@ -148,5 +149,5 @@ test('on the staff page with a larger text size the box ends inside the window a
     await expect(page.locator('.cpk')).toHaveCount(0);
     expect(await page.inputValue('#cf-nationality')).toBe('Zimbabwe');
     await page.evaluate('closeCustFormModal()');
-  }
-});
+  });
+}
