@@ -102,13 +102,4 @@ test.describe('@staff:bookings no group add on a Saturday ride, Run for Her or t
     await expect(addRider(page)).toHaveCount(0);
     expect(await page.evaluate('(S._beNewRiders||[]).length')).toBe(0);
   });
-
-  test('the Staff List add-rider opens the editor without a rider row on such a booking', async ({ page }) => {
-    await boot(page, [bk('q-sat', SAT, SAT)]);
-    await page.waitForFunction('S.dataLoaded===true');
-    await page.evaluate(`mwAddRider('q-sat')`);
-    await expect(page.locator('#booking-edit-modal [role="dialog"]')).toBeVisible();
-    await expect(addRider(page)).toHaveCount(0);
-    expect(await page.evaluate('(S._beNewRiders||[]).length')).toBe(0);
-  });
 });

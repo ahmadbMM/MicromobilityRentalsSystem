@@ -580,7 +580,7 @@ if (!/\/styles\.css\?v=[a-z0-9]+" data-staff-css/.test(out)) throw new Error('bu
   const sp = whole.match(/const STAFF_PATHS=\{([^}]+)\}/);
   const hd = whole.match(/\|\|\/\^\\\/\(\?:([a-z|-]+)\)\(\?:\\\/\|\$\)\/\.test\(location\.pathname\)/);
   if (!sp || !hd) throw new Error('build: STAFF_PATHS or the <head> staff-path test (_stw) was not found');
-  const want = [...new Set([...[...sp[1].matchAll(/:'([a-z/-]+)'/g)].map((m) => m[1].split('/')[0]), 'community', 'customers'])].sort();
+  const want = [...new Set([...[...sp[1].matchAll(/:'([a-z/-]+)'/g)].map((m) => m[1].split('/')[0]), 'community', 'customers', 'waitlist'])].sort(); // waitlist: gone since 2026-12-29, its links open Bookings
   const have = [...new Set(hd[1].split('|'))].sort();
   if (want.join('|') !== have.join('|')) throw new Error(`build: the <head> staff-path test (_stw) and STAFF_PATHS differ: missing ${want.filter((x) => !have.includes(x)).join(', ') || 'none'}; extra ${have.filter((x) => !want.includes(x)).join(', ') || 'none'}`);
 }

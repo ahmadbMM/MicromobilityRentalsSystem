@@ -97,14 +97,13 @@ test.describe('@staff:perf realtime merges and lighter reloads (2026-10-09)', ()
     expect(edited).toEqual({ kept: true, rebuilt: true });
   });
 
-  test('once the window is held, the light reload asks for recent nights and the live desk list; the full one for two months of sales', async ({ page }) => {
+  test('once the window is held, the light reload asks for recent nights; the full one for two months of sales', async ({ page }) => {
     await boot(page);
-    const ses = reads(page, 'sessions'), dw = reads(page, 'desk_waitlist'), cs = reads(page, 'cashier_sales');
+    const ses = reads(page, 'sessions'), cs = reads(page, 'cashier_sales');
     await page.evaluate(`S._fullWindow=true;S.sessions=[{id:'old',session_date:'2020-01-01',status:'closed'},...S.sessions]`);
     await page.evaluate(`loadDataLight()`);
     expect(ses.length).toBe(1);
     expect(ses[0]).toMatch(/session_date=gte\.\d{4}-\d{2}-\d{2}/);
-    expect(dw[0]).toMatch(/or=\(status\.eq\.waiting,created_at\.gte\.[^,]+,resolved_at\.gte\./); // _wlLightFetch (B9)
     // a night before the cut is kept as held
     expect(await page.evaluate(`S.sessions.some(s=>s.id==='old')&&S.sessions.some(s=>s.id===${JSON.stringify(DAY)})`)).toBe(true);
     // the full load: the year once, then two months laid over it

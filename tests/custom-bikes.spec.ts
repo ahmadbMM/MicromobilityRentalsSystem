@@ -263,10 +263,9 @@ test.describe('@build custom bikes', () => {
     const v = await page.evaluate(`_modIds(['queue','cashier','-forgotpw','-custombikes'])`) as string[];
     expect(v).not.toContain('forgotpw');
     expect(v).not.toContain('custombikes');
-    expect(v).toContain('waitlist');
     expect(v).toContain('lockers');
     expect(await page.evaluate(`JSON.stringify(_modIds(_modIds(['queue','cashier','-forgotpw','-custombikes'])))`)).toBe(JSON.stringify(v));
-    expect(await page.evaluate(`(()=>{setStaffRole('frontdesk');_accessSet({modules_view:['queue','cashier','-forgotpw','-custombikes'],modules_edit:['queue','cashier','-forgotpw','-custombikes']},'u1');const r=[_deskTabOk('custombikes'),_deskTabOk('waitlist'),_deskTabOk('lockers'),_deskTabOk('cashier')];setStaffRole('admin');return r;})()`)).toEqual([false, true, true, true]);
+    expect(await page.evaluate(`(()=>{setStaffRole('frontdesk');_accessSet({modules_view:['queue','cashier','-forgotpw','-custombikes'],modules_edit:['queue','cashier','-forgotpw','-custombikes']},'u1');const r=[_deskTabOk('custombikes'),_deskTabOk('lockers'),_deskTabOk('cashier')];setStaffRole('admin');return r;})()`)).toEqual([false, true, true]);
     // the Team toggle: switching Sales on brings Custom bikes back on
     expect(await page.evaluate(`(()=>{const T=_tm();T.accts=[{user_id:'x',email:'x@x.x',role:'frontdesk',modules_view:['queue'],modules_edit:['queue']}];T.more={x:{}};T.edit={};_tmDraft('x');_tmToggle('x','view','cashier');return _tm().edit.x.view.includes('custombikes');})()`)).toBe(true);
   });

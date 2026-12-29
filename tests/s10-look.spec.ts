@@ -112,13 +112,4 @@ test.describe('@staff:bookings the look pass on Bookings', () => {
     }).map((el) => el.className));
     expect(small).toEqual([]);
   });
-
-  test('the Waitlist says it is empty with an icon and its next action', async ({ page }) => {
-    await bookings(page);
-    await page.evaluate(`setStaffTab('waitlist')`);
-    const es = page.locator('#tab-waitlist .empty-state.es-staff').first();
-    await expect(es).toBeVisible();
-    await expect(es.locator('.es-ic svg')).toHaveCount(1);
-    await expect(es.locator('.es-act button')).toHaveText('Add to waitlist');
-  });
 });

@@ -15,7 +15,6 @@ const sess = {
   id: '2099-09-06', session_date: '2099-09-06', day: 'Sunday', status: 'open', capacity: 6,
   created_at: 1, bike_slots: '{"_time":"21:00 - 23:00","_total":6}',
 };
-const other = { ...sess, id: '2099-09-09', session_date: '2099-09-09', day: 'Wednesday' };
 const qe = (i: number, status: string) => ({
   id: 'e' + i, session_id: sess.id, session_day: 'Sunday', session_date: '2099-09-06',
   queue_num: i, waitlist_num: status === 'waitlist' ? i : null, name: 'Rider ' + i, size: 'M',
@@ -60,25 +59,4 @@ test('the roster keeps its place when a check-in rebuilds it', async ({ page }) 
   await page.evaluate(`(async()=>{S._ciId='e9';S._ciType='Road';S._ciPaid='pending';await confirmCheckinModal();})()`);
   await page.waitForTimeout(700);
   expect(await page.evaluate('window.scrollY') as number).toBeGreaterThan(before - 60);
-});
-
-test('a walk-up handed a bike goes to the session the Staff List is aimed at', async ({ page }) => {
-  await stubSupabase(page, {
-    sessions: [sess, other], bikes, queue_entries: [],
-    desk_waitlist: [{
-      id: 'm1', name: 'Walk Up', phone: '0500000000', bike_type: 'Road', status: 'waiting',
-      kind: 'managed', sort_order: 1, booking_id: null, created_at: '2099-01-01T11:00:00Z',
-    }],
-  });
-  await unlockStaff(page);
-  await page.goto('/');
-  await waitForSb(page);
-  const inserts: string[] = [];
-  page.on('request', (r) => {
-    if (r.method() === 'POST' && r.url().includes('/rest/v1/queue_entries')) inserts.push(r.postData() || '');
-  });
-  await page.evaluate(`setStaffTab('queue');S.queueView='managed';mwSetSess('2099-09-09');`);
-  await page.evaluate(`giveDeskBike('m1')`);
-  await expect.poll(() => inserts.length).toBe(1);
-  expect(inserts[0]).toContain('2099-09-09');               // not "the first open session"
 });

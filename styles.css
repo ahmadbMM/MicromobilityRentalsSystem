@@ -2475,8 +2475,8 @@
     :is(#tab-queue,#tab-waitlist,#tab-history) .rq-cc{display:flex;gap:5px;align-items:center;}
     :is(#tab-queue,#tab-waitlist,#tab-history) .rq-ccl{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:rgba(var(--green-rgb),.1);border:1px solid rgba(var(--green-rgb),.25);color:var(--green);text-decoration:none;transition:background var(--t-base),color var(--t-base),border-color var(--t-base),transform var(--t-base),box-shadow var(--t-base),opacity var(--t-base);}
     :is(#tab-queue,#tab-waitlist,#tab-history,#checkin-modal) .rq-nsflag{margin-inline-start:5px;font-size:var(--staff-fs-sm,12px);color:var(--orange);font-weight:600;white-space:nowrap;border:1px solid var(--orange);border-radius:var(--sf-r-xs);padding:1px 5px;}
-    :is(#tab-queue,#tab-waitlist,#wl-add-modal) .rq-fs0{flex-shrink:0;}
-    :is(#tab-queue,#tab-waitlist,#wl-add-modal,#tab-team) .rq-mb10{margin-bottom:10px;}
+    :is(#tab-queue,#tab-waitlist) .rq-fs0{flex-shrink:0;}
+    :is(#tab-queue,#tab-waitlist,#tab-team) .rq-mb10{margin-bottom:10px;}
     :is(#tab-queue,#tab-waitlist) .rq-mut12{color:var(--muted);font-size:var(--sf-fs-xs);}
     :is(#tab-queue,#tab-waitlist) .rq-c-green{color:var(--green);}
     :is(#tab-queue,#tab-waitlist) .rq-c-orange{color:var(--orange);}
@@ -2530,7 +2530,7 @@
     :is(#tab-queue,#tab-waitlist) .rq-flash-blue{animation:rowFlash_blue .75s ease forwards;}
     :is(#tab-queue,#tab-waitlist) .rq-flash-orange{animation:rowFlash_orange .75s ease forwards;}
     :is(#tab-queue,#tab-waitlist) .rq-w52{min-width:52px;}
-    :is(#tab-queue,#tab-waitlist) .rq-wnum{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--orange);margin-top:2px;white-space:nowrap;}
+    :is(#tab-queue,#tab-waitlist) .rq-wnum{display:inline-flex;align-items:center;flex:none;min-width:24px;min-height:24px;margin-inline-start:6px;padding:0 7px;border:1px solid rgba(var(--warn-rgb),.45);border-radius:var(--sf-r-xs);background:transparent none;font:inherit;font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--orange);white-space:nowrap;cursor:pointer;} /* the W number, a button that edits it (2026-12-29) */
     :is(#tab-queue,#tab-waitlist) .rq-fs22{font-size:var(--sf-fs-xl);}
     :is(#tab-queue,#tab-waitlist) .rq-qn15{font-size:var(--sf-fs-md);line-height:1.25;}
     :is(#tab-queue,#tab-waitlist) .rq-rn{display:flex;align-items:baseline;gap:6px;min-width:0;}
@@ -2579,7 +2579,7 @@
     :is(#tab-queue,#tab-waitlist) .rq-num16{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--green);color:#fff;font-size:var(--staff-fs-sm,12px);font-weight:600;flex-shrink:0;}
     /* The party numbers: white on the light and booth desk greens (#0c7a3d 5.4:1, #05522a 9.4:1; black was 3.9:1 and 2.25:1), black on the dark desk's bright #25d184. */
     html[data-staff-theme="dark"] :is(#tab-queue,#tab-waitlist) :is(.rq-num16,.rq-num17){color:#000;}
-    html[data-staff-theme="dark"] :is(#tab-waitlist .wl-ch-n,#wl-ask-modal .wla-n){color:#000;} /* the dark desk's Road accent is near-white */
+    html[data-staff-theme="dark"] #wl-ask-modal .wla-n{color:var(--bg);} /* the dark desk's Road accent is near-white */
     :is(#tab-queue,#tab-waitlist) .rq-cname{font-weight:600;font-size:var(--sf-fs-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px;}
     :is(#tab-queue,#tab-waitlist) .rq-cname2{font-weight:600;font-size:var(--sf-fs-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
     :is(#tab-queue,#tab-waitlist) .rq-cr{display:flex;align-items:center;gap:6px;flex-shrink:0;}
@@ -2622,58 +2622,12 @@
     .mw-sug-name{min-width:0;font-size:var(--sf-fs-sm);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .mw-sug-meta{margin-inline-start:auto;min-width:0;color:var(--muted);font-size:var(--sf-fs-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .mw-sug-empty{padding:10px 12px;color:var(--muted);font-size:var(--sf-fs-xs);font-weight:600;}
-    /* The Staff List (#tab-queue) and its Add dialog (#wl-add-modal) without inline styles
-       (2026-09-28, the roster's move; the classes are rq- like the roster's, scoped by those ids). */
-    :is(#tab-queue,#tab-waitlist) .rq-mwpos{width:52px;padding:6px 4px;text-align:center;font-weight:600;font-size:var(--sf-fs-md);background:var(--s3);border:1px solid rgba(var(--tint-rgb),.15);border-radius:var(--sf-r-xs);color:var(--green);}
-    :is(#tab-queue,#tab-waitlist) .rq-mwrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
-    :is(#tab-queue,#tab-waitlist) .rq-pt7{padding-top:7px;}
-    :is(#tab-queue,#tab-waitlist) .rq-mwl{display:flex;align-items:center;gap:9px;min-width:0;flex-wrap:wrap;}
-    :is(#tab-queue,#tab-waitlist) .rq-mwname{font-weight:600;font-size:var(--sf-fs-sm);}
-    :is(#tab-queue,#tab-waitlist) .rq-mwnum{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--orange);border:1px solid rgba(var(--warn-rgb),.4);border-radius:var(--sf-r-xs);padding:1px 7px;white-space:nowrap;}
-    :is(#tab-queue,#tab-waitlist) .rq-mwwl{width:46px;padding:4px 2px;text-align:center;font-weight:600;font-size:var(--sf-fs-xs);background:var(--s3);border:1px solid rgba(var(--warn-rgb),.4);border-radius:var(--sf-r-xs);color:var(--orange);}
-    :is(#tab-queue,#tab-waitlist) .rq-mwph{font-size:var(--staff-fs-sm,12px);color:var(--muted);}
-    :is(#tab-queue,#tab-waitlist) .rq-mwr{display:flex;gap:6px;flex-shrink:0;align-items:center;flex-wrap:wrap;}
-    :is(#tab-queue,#tab-waitlist) .rq-mwcard{margin:0;cursor:default;}
-    :is(#tab-queue,#tab-waitlist) .rq-mwcard-g{margin:0;cursor:grab;}
-    :is(#tab-queue,#tab-waitlist) .rq-mwhead{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding-bottom:7px;border-bottom:1px solid rgba(var(--tint-rgb),.08);}
-    :is(#tab-queue,#tab-waitlist) .rq-mwgname{font-weight:600;font-size:var(--sf-fs-sm);}
-    :is(#tab-queue,#tab-waitlist) .rq-msa{margin-inline-start:auto;}
-    :is(#tab-queue,#tab-waitlist) .rq-mwempty{padding:12px;font-size:var(--sf-fs-sm);}
-    :is(#tab-queue,#tab-waitlist) .rq-mwbar{display:flex;gap:6px;margin-top:10px;max-width:760px;flex-wrap:wrap;align-items:center;}
-    :is(#tab-queue,#tab-waitlist) .rq-mwq{flex:1;min-width:160px;}
-    :is(#tab-queue,#tab-waitlist) .rq-mwtel{width:130px;flex-shrink:0;}
-    :is(#tab-queue,#tab-waitlist) .rq-mwlist{margin-top:14px;display:flex;flex-direction:column;gap:8px;max-width:900px;}
     :is(#tab-queue,#tab-waitlist) .rq-avail{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--green);border:1px solid rgba(var(--green-rgb),.35);border-radius:var(--sf-r-xs);padding:1px 7px;white-space:nowrap;}
     :is(#tab-queue,#tab-waitlist) .rq-pen{background:transparent none;border:none;color:var(--muted);cursor:pointer;font-size:var(--sf-fs-xs);padding:6px;min-width:24px;min-height:24px;line-height:1;}
-    #wl-add-modal .rq-wlbox{max-width:440px;}
-    #wl-add-modal .rq-wlg1{margin:14px 0 10px;}
-    #wl-add-modal .rq-wlx{display:flex;gap:6px;margin-bottom:6px;align-items:center;}
-    #wl-add-modal .rq-f1m0{flex:1;min-width:0;}
-    #wl-add-modal .rq-wladd{width:100%;margin:2px 0 12px;}
-    /* The Waitlist by bike (2026-12-08): the Hybrid / Mountain / Road pages, each rider's choices in order with height and
-       fitted size, and the bike pop-up (#wl-ask-modal). Each bike page has one accent (--wl-ac), used as a dot and a rule. */
-    #tab-waitlist .wl-pages{margin-top:12px;margin-bottom:0;}
-    #tab-waitlist .wl-pg-hybrid,#wl-ask-modal .wla-ty.type-hybrid,#tab-waitlist .wl-ch.type-hybrid{--wl-ac:var(--green);}
-    #tab-waitlist .wl-pg-mountain,#wl-ask-modal .wla-ty.type-mountain,#tab-waitlist .wl-ch.type-mountain{--wl-ac:var(--orange);}
-    #tab-waitlist .wl-pg-road,#wl-ask-modal :is(.wla-ty.type-road,.wla-ty.type-roadcarbon),#tab-waitlist :is(.wl-ch.type-road,.wl-ch.type-roadcarbon){--wl-ac:var(--blue);}
-    #tab-waitlist .wl-page.wl-pg-hybrid::before,#tab-waitlist .wl-page.wl-pg-mountain::before,#tab-waitlist .wl-page.wl-pg-road::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--wl-ac);margin-inline-end:6px;vertical-align:1px;}
-    #tab-waitlist .wl-sum{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px;padding:9px 12px;border:1px solid var(--sf-line,rgba(var(--tint-rgb),.12));border-inline-start:3px solid var(--wl-ac,var(--green));border-radius:var(--sf-r-xs);background:var(--sf-card,var(--s1));max-width:900px;box-sizing:border-box;}
-    #tab-waitlist .wl-sum-h{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:var(--sf-fs-sm);}
-    #tab-waitlist .wl-sum-sz{display:flex;flex-wrap:wrap;gap:6px;}
-    #tab-waitlist .wl-sz{font-size:var(--staff-fs-sm,12px);padding:2px 8px;border-radius:var(--sf-r-xs);border:1px solid var(--sf-line,rgba(var(--tint-rgb),.12));color:var(--muted);white-space:nowrap;}
-    #tab-waitlist .wl-sz b{color:var(--text);margin-inline-end:4px;}
-    #tab-waitlist .wl-sz-none{border-color:rgba(var(--red-rgb),.35);}
-    #tab-waitlist .wl-bike{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;}
-    #tab-waitlist .wl-chs{display:inline-flex;flex-wrap:wrap;gap:4px;}
-    #tab-waitlist .wl-ch{display:inline-flex;align-items:center;gap:5px;font-size:var(--staff-fs-sm,12px);font-weight:600;padding:2px 8px;border-radius:var(--sf-r-xs);white-space:nowrap;}
-    #tab-waitlist .wl-ch-on{box-shadow:inset 0 -2px 0 var(--wl-ac,var(--green));}
-    #tab-waitlist .wl-ch-n{display:inline-grid;place-items:center;min-width:16px;height:16px;border-radius:50%;font-size:var(--wl-n-fs,10px);background:var(--wl-ac,var(--muted));color:#fff;}
-    #tab-waitlist .wl-ch-sz{color:var(--muted);font-weight:600;}
-    #tab-waitlist .wl-h{font-size:var(--sf-fs-sm);font-weight:600;white-space:nowrap;}
-    #tab-waitlist button.wl-h-none{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--orange);background:transparent none;border:1px dashed rgba(var(--warn-rgb),.6);border-radius:var(--sf-r-xs);padding:2px 8px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;min-height:28px;}
-    @media (pointer:coarse){#tab-waitlist button.wl-h-none{min-height:44px;}}
-    #tab-waitlist .rq-avail.wl-none{color:var(--red);border-color:rgba(var(--red-rgb),.35);}
-    #tab-waitlist .wl-chg{min-height:28px;padding:2px 10px;}
+    /* The bike pop-up (#wl-ask-modal) Move to waitlist asks: each type has one accent (--wl-ac). */
+    #wl-ask-modal .wla-ty.type-hybrid{--wl-ac:var(--green);}
+    #wl-ask-modal .wla-ty.type-mountain{--wl-ac:var(--orange);}
+    #wl-ask-modal :is(.wla-ty.type-road,.wla-ty.type-roadcarbon){--wl-ac:var(--blue);}
     /* Over the form that asked it (2026-12-24): a full type's Add to waitlist opens it from the group, Add rider and booking
        editor forms, whose hosts come after this one in the page, so at the forms' own layer it opened behind them. */
     #wl-ask-modal .modal-backdrop{z-index:var(--z-stack);}
@@ -15960,13 +15914,11 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st1{display:flex;align-items:c
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;margin-top:3px;overflow:hidden;white-space:normal;overflow-wrap:anywhere;font-size:var(--sf-fs-xs);line-height:16px;color:var(--muted);}
 body.view-staff :is(#tab-queue,#tab-waitlist) .queue-table .rq-st2{min-width:128px;max-width:220px;} /* bkx 8: two lines, no longer one cut at 128px */
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-el,body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-el-late,body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-held,body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-by,
-body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-wnum{display:inline;margin:0;padding:0;white-space:nowrap;}
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 :is(.cx-why,.rq-dnote,.n6p-pin){display:inline;margin:0;padding:0;white-space:normal;}
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-rnote{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;min-width:0;min-height:0;align-self:center;margin:0;margin-inline-start:4px;padding:0;border:0;border-radius:var(--sf-r-pill,999px);background:rgba(var(--blue-rgb),.12);color:var(--blue);cursor:pointer;vertical-align:middle;} /* the rider's note for the desk (2026-11-19) */
 body.view-staff :is(#tab-queue,#tab-waitlist) .q-card .rq-rnote{width:44px;margin-block:-16px;background:transparent none;} /* a card's buttons are 44px to touch: the mark takes no more of the line */
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-rnote{position:relative;z-index:1;} /* above the party toggle's 44px touch area, which reaches over the name line on a phone card */
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .pos-badge{display:inline;margin:0;padding:0;border:0;background:transparent;font:inherit;font-weight:600;color:var(--text);}
-body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-wnum{font-weight:600;color:var(--orange);}
 body.view-staff :is(#tab-queue,#tab-waitlist) .rq-st2 .rq-ltr{display:inline;margin:0;padding:0;white-space:nowrap;font-weight:600;color:var(--orange);} /* Late arrivals (2026-11-18) */
 /* bkx (2026-12-08): the WhatsApp icon of a rider already messaged wears a drawn dot (who and when in its title and the ⋯ pop-up);
    the pop-up's chip; a return's "held for" warning; a bike report's picture. Colours are the themed variables, so dark and booth hold. */
@@ -16260,7 +16212,7 @@ body.view-staff.view-staff .modal-box{max-width:min(var(--sf-dlg-l),calc(100vw /
 body.view-staff.view-staff .modal-box.bike-info-box,
 body.view-staff #walkin-modal .dk-mw420,body.view-staff #booking-edit-modal .dk-mw420,body.view-staff #return-modal .dk-mw420,
 body.view-staff #edit-price-modal .dk-mw380,body.view-staff #rider-modal .iv-mw440,body.view-staff #rider-walkin-modal .iv-mw460,
-body.view-staff #cashier-modal .sl-w440,body.view-staff #receipt-edit-modal .sl-w460,body.view-staff #wl-add-modal .rq-wlbox,
+body.view-staff #cashier-modal .sl-w440,body.view-staff #receipt-edit-modal .sl-w460,
 body.view-staff #team-mgr-modal .tm-w400,body.view-staff #comm-add-modal .cmy-mw460,body.view-staff #new-acct-modal .cmy-cf-box,
 body.view-staff #optlist-modal .flt-obox,body.view-staff #rider-report-modal .rp-box,body.view-staff #addon-picker-backdrop .dk-ap-box,
 body.view-staff #dep-modal .dep-box,body.view-staff #return-pay-modal .dk-rp-box,body.view-staff .sv-box,body.view-staff .tm-pwd-box,
@@ -18980,10 +18932,6 @@ body.view-staff .sec-tabs>:not(.filter-pill){margin-inline-start:8px;}
   body.view-staff .sec-tabs:not(.q-views){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
   body.view-staff .sec-tabs:not(.q-views)>*{width:100%;min-width:0;min-height:44px;margin:0;white-space:normal;line-height:1.15;text-align:center;justify-content:center;}
   body.view-staff .sec-tabs:not(.q-views)>:not(.filter-pill){grid-column:1/-1;}
-  /* The Waitlist's bike pages (2026-12-08): every page on one row (four, or five with Other); no dots, the room is the names'. */
-  body.view-staff #tab-waitlist .sec-tabs.wl-pages{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);}
-  body.view-staff #tab-waitlist .wl-page::before{display:none;}
-  body.view-staff #tab-waitlist .wl-chg{flex:0 0 auto;width:auto;}
   /* People and Analytics: the tab cells closer together, and Analytics' two group names left out (the cells say it),
      so the first figures come two rows sooner */
   body.view-staff :is(#tab-community,#tab-customers) .cmy-nav{gap:4px;}

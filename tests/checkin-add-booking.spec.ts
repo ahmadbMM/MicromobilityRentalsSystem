@@ -1,14 +1,12 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
-import { answerWlAsk } from './helpers/waitlist';
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }); // the camera takes today's tickets (KSA day)
 
 // Two more things the check-in modal's Status section can do (2026-09-28). "Add a booking" opens
 // the scanner on this check-in: each ticket scanned joins the run the way Scan several builds one
 // - steps, the next rider opening by itself - and the camera stays up for the next; it is a list
 // held in this tab, so nothing is written to group_id and each rider keeps their own payment and
-// bike. "To staff list" parks the rider on the Staff managed waitlist instead of a bike (the row
-// menu's button, from inside the modal) and the run moves on without them.
+// bike.
 const A1 = 'a1a1a1a1-0000-4000-8000-000000000001', B2 = 'b2b2b2b2-0000-4000-8000-000000000002';
 const E5 = 'e5e5e5e5-0000-4000-8000-000000000005';
 const row = (id: string, qn: number, name: string, groupId: string | null, status = 'waiting'): Record<string, unknown> => ({
@@ -196,56 +194,4 @@ test('a bike sticker scanned there still goes to this check-in, and the camera c
   await expect(modal).toContainText('Solo Amal'); // still this rider's check-in
   expect(await page.evaluate('_scanAddTo')).toBeNull();
   await expect(modal.getByRole('list')).toHaveCount(0); // nobody was added
-});
-
-test('To staff list parks the rider from the modal and the run moves on without them', async ({ page }) => {
-  await boot(page);
-  await page.evaluate(`localStorage.setItem('cq_ci_next','0')`); // "Open the next rider" is on by default since s1010; this run ends on Badr
-  const { patches, parks } = watchWrites(page);
-  await openCheckin(page, A1);
-  const modal = page.locator('#checkin-modal [role="dialog"]');
-  await modal.getByRole('button', { name: /Add a booking/ }).click();
-  await cameraSettled(page);
-  await scan(page, 'MMC-2-b2b2b2');
-  await page.locator('#scan-modal [role="dialog"]').getByRole('button', { name: 'Done' }).click();
-  await expect(modal.getByRole('list', { name: 'Riders checking in together' }).getByRole('button')).toHaveCount(2);
-
-  await modal.getByRole('button', { name: 'To staff list' }).click();
-  await answerWlAsk(page); // the bike pop-up (2026-12-08)
-  // One staff-list row for Amal's booking, said so, and the modal is on Badr - alone now.
-  await expect.poll(() => parks.length).toBe(1);
-  expect(parks[0].booking_id).toBe(A1);
-  expect(parks[0].kind).toBe('managed');
-  await expect(page.getByText('Solo Amal moved to the staff list')).toBeAttached(); // a quiet toast: said, not drawn (2026-09-29)
-  await expect(modal).toContainText('Solo Badr');
-  await expect(modal).not.toContainText('Solo Amal');
-  await expect(modal.getByRole('list')).toHaveCount(0);
-
-  await modal.locator('#ci-confirm').click();
-  await expect(modal).toBeHidden();
-  await expect.poll(() => patches.filter((w) => w.body.status === 'active').map((w) => w.id.slice(0, 2))).toEqual(['b2']);
-  expect(patches.some((w) => w.id.startsWith('a1') && 'status' in w.body)).toBe(false); // parked, not checked in
-  expect(patches.some((w) => w.id.startsWith('a1') && w.body.height === 170)).toBe(true); // it took the height the bike pop-up was given (2026-12-08)
-});
-
-test('a rider already on the staff list is not offered it again; a solo rider parked closes the modal', async ({ page }) => {
-  await boot(page, {
-    desk_waitlist: [{ id: 'w1', name: 'Solo Badr', phone: '', bike_type: 'Road', status: 'waiting', kind: 'managed',
-      sort_order: 1, booking_id: B2, author: null, created_at: '2099-01-01T10:00:00Z', resolved_at: null }],
-  });
-  const { parks } = watchWrites(page);
-  await openCheckin(page, B2);
-  const modal = page.locator('#checkin-modal [role="dialog"]');
-  await expect(modal).toContainText('Solo Badr');
-  await expect(modal.getByRole('button', { name: 'To staff list' })).toHaveCount(0);
-  await expect(modal.getByRole('button', { name: /Add a booking/ })).toBeVisible();
-
-  await page.evaluate('closeCheckinModal()');
-  await openCheckin(page, E5);
-  await expect(modal).toContainText('Solo Eid');
-  await modal.getByRole('button', { name: 'To staff list' }).click();
-  await answerWlAsk(page); // the bike pop-up (2026-12-08)
-  await expect(modal).toBeHidden();
-  await expect.poll(() => parks.map((p) => p.booking_id)).toEqual([E5]);
-  await expect.poll(() => page.evaluate('S._ciId')).toBeNull();
 });

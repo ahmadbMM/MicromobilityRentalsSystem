@@ -99,13 +99,3 @@ test('the queue box itself filters the rendered rows down to the party', async (
     return ['Party Head', 'Party Two', 'Party Three'].every((n) => html.includes(n)) && !html.includes('Solo Rider');
   }, { timeout: 4000 }).toBe(true);
 });
-
-test('the waitlist picker offers the party as one line, found by number', async ({ page }) => {
-  await boot(page);
-  await page.evaluate(`S.queueView='managed';renderStaffQueue()`);
-  await page.locator('#mw-name').fill('42');
-  const sug = page.locator('#mw-suggest');
-  await expect(sug).toBeVisible();
-  await expect(sug).toContainText('The Khan Family');   // the group's own name, not one rider's
-  await expect(sug).toContainText('+2');                // offered as a single three-rider line
-});

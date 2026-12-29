@@ -34,11 +34,11 @@ test.describe('accessibility gate (any violation fails the build)', () => {
 
   // The staff back office is the app's actual product. Every section of STAFF_PATHS (2026-10-09; it was
   // five), in English and again in Arabic, right to left, with the rules of WCAG 2.1 and 2.2 AA too.
-  // The seven sections added since October (Waitlist, Sessions, Lockers, Badge requests, Volunteers, Store, Payments) too
+  // The six sections added since October (Sessions, Lockers, Badge requests, Volunteers, Store, Payments) too
   // (staff round s10, item 43), and every list holds about twenty rows (officeFixtures), so the gate reads real tables.
   const STAFF_TABS = ['queue', 'forgotpw', 'dashboard', 'cashier', 'inventory', 'workshop', 'customers', 'community', 'ambassadors',
     'vendors', 'website', 'catalog', 'messages', 'analytics', 'history', 'team', 'settings',
-    'waitlist', 'satride', 'sessions', 'lockers', 'badgereq', 'volunteers', 'store', 'payments', 'ask', 'testimonials', 'chat',
+    'satride', 'sessions', 'lockers', 'badgereq', 'volunteers', 'store', 'payments', 'ask', 'testimonials', 'chat',
     // the sections and views added since, gated from the UX round of 2026-12-08 on (scripts/check-staff-sections.mjs fails lint on a section left out)
     'care', 'safety', 'market', 'reports', 'custombikes', 'merch', 'surveys', 'results'] as const; // Chat: 2026-11-20 (its edit box and history in tests/community-chat.spec.ts); Ask: 2026-11-13 (its page views are audited in tests/ask.spec.ts); Testimonials: 2026-11-18
   for (const lang of ['en', 'ar'] as const) {
@@ -233,8 +233,6 @@ function officeFixtures() {
     existing_account: null, account_oauth: null, profession: 'Architect', hidden_at: null, hidden_by: null }));
   const volunteers = ids.map((i) => ({ customer_id: `c${i}`, status: ['active', 'applied', 'active', 'ended'][i % 4], tags: [], auto_accept: false,
     agreed_version: '2026-11-05', agreed_at: at(i), days: [i % 7], profile_at: at(i), created_at: at(i) }));
-  const desk_waitlist = ids.slice(0, 8).map((i) => ({ id: `w${i}`, name: nm(i + 10), phone: ph(i + 10), bike_type: 'Road', status: 'waiting',
-    author: null, created_at: DAY + 'T10:00:00Z', resolved_at: null }));
   const lockers = Array.from({ length: 18 }, (_, i) => ({ id: `L${i + 1}`, code: String(i + 1), status: i === 5 ? 'out' : 'available', note: '', created_at: at(1) }));
   const locker_rentals = ids.slice(0, 10).map((i) => ({ id: `R${i}`, day: DAY, period: i % 2 ? 'late' : 'early', booking_id: `q${i}`, session_id: DAY,
     customer_id: `c${i}`, name: nm(i), locker_id: `L${i}`, price: 10, on_bill: true, status: i % 3 ? 'reserved' : 'in_use', created_at: at(i), created_by: 'rider' }));
@@ -244,7 +242,7 @@ function officeFixtures() {
     closes_at: i % 2 ? '2099-02-01T18:00:00Z' : null, after_close: 'results', pace: 'self', listed: true, round: 1, notes: '', look: {}, open: i % 3 === 0 && i % 6 !== 0,
     questions: 1 + (i % 3), answers: i * 3, people: i * 2, pending: i % 4 }));
   return { ...base, customers, queue_entries, bikes, workshop_jobs, workshop_job_events: [], site_messages, badges, customer_badges: [], badge_requests,
-    community_applications, learn_applications: [], volunteers, desk_waitlist, lockers, locker_rentals,
+    community_applications, learn_applications: [], volunteers, lockers, locker_rentals,
     'rpc:staff_store_ready': true, 'rpc:staff_store_orders': [], store_orders: [], payment_refunds: [],
     'rpc:staff_ask_pages': ask_pages, 'rpc:staff_ask_pending': 12,
     // Testimonials (2026-11-18): every state, some with photos, staff-added ones without an account

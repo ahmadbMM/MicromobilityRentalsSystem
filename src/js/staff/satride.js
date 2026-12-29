@@ -280,7 +280,7 @@ function _sr2StateHtml(e,stage,tm){
 function _sr2ActBtn(e,fn,lbl,cls,ic){return`<button type="button" class="btn-sm ${cls} sr2-act" aria-label="${esc(_rsText(lbl)+' · '+_rowWho(e))}" data-on-click="${_on(fn,e.id)}">${ic?_artIcon(ic,13)+' ':''}${lbl}</button>`;}
 // The booking's own ⋯ menu, as Bookings builds it (_entryMenu), less what this section leaves out: the waitlist moves
 // and the till.
-const SR2_MENU_OUT=/^(staffToWaitlist|commToWaitlist|staffFromWaitlist|mwFromBooking|showCashierModal)\(/;
+const SR2_MENU_OUT=/^(staffToWaitlist|commToWaitlist|staffFromWaitlist|showCashierModal)\(/;
 function _sr2Menu(e){return _rowMenu(e.id,()=>_entryMenu(e,{noPark:true}).filter(x=>!SR2_MENU_OUT.test(String(x.run||''))&&!(S._piiMin&&/^_runEmShow\(/.test(String(x.run||'')))),null,_rowWho(e));} // a first-names-only account: no contact card (sr3m)
 function _sr2Acts(e,stage){
   if(!_sr2Ed())return stage==='requests'||stage==='morning'?_sr2StateHtml(e,stage,_stcTm(_sessGet(e.sessionId))):'';

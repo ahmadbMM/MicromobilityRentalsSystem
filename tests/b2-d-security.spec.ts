@@ -285,71 +285,6 @@ test.describe('@staff:community b2-d a default payment on the house (P09)', () =
   });
 });
 
-test.describe('@staff:bookings b2-d the walk-up waitlist books Pending, then asks staff_set_house (P09)', () => {
-  const walkup = (id: string, x: Record<string, unknown> = {}) => ({
-    id, name: 'Walk Up', phone: '0511111111', bike_type: 'Road', status: 'waiting', author: null, created_at: '2026-10-28T10:00:00Z', resolved_at: null, ...x,
-  });
-  const give = async (page: Page, fx: Fixtures) => {
-    await boot(page, fx);
-    await page.evaluate(`window.showCheckinModal=()=>{};setStaffTab('queue');S.queueView='managed';renderStaffQueue()`);
-    const calls = watch(page);
-    await page.evaluate(`giveDeskBike('w1')`);
-    await expect.poll(() => named(calls, 'queue_entries', 'POST').length).toBe(1);
-    return calls;
-  };
-
-  test('a row marked on the house is booked Pending at its fare, then put on the house through staff_set_house', async ({ page }) => {
-    const calls = await give(page, { desk_waitlist: [walkup('w1', { paid: true, price: 0 })], 'rpc:staff_set_house': { ok: true, amount: 75 } });
-    const ins = row0(named(calls, 'queue_entries', 'POST')[0]);
-    expect(ins).toMatchObject({ paid: false, price: 75, name: 'Walk Up', session_id: 's1' });
-    await expect.poll(() => named(calls, 'staff_set_house').length).toBe(1);
-    expect(named(calls, 'staff_set_house')[0].body).toMatchObject({ p_booking_id: ins.id, p_on: true, p_op: 'Spec Staff' });
-    const order = calls.filter((c) => ['queue_entries', 'desk_waitlist', 'staff_set_house'].includes(c.name)).map((c) => `${c.name}:${c.method}`);
-    // the booking first, then the list row is closed, only while it still reads waiting (app20-1): closed first, a connection
-    // dropped in between lost the rider (review of 2026-12-25)
-    expect(order.slice(0, 3)).toEqual(['queue_entries:POST', 'desk_waitlist:PATCH', 'staff_set_house:POST']);
-    expect(named(calls, 'desk_waitlist', 'PATCH')[0].url).toContain('status=eq.waiting');
-    expect(named(calls, 'queue_entries', 'PATCH').filter((c) => (c.body as Record<string, unknown>).price === 0)).toHaveLength(0);
-  });
-
-  test('a rider another desk already served keeps one booking: the close lands on no row, and this desk takes its own off', async ({ page }) => {
-    await boot(page, { desk_waitlist: [walkup('w1')] });
-    await page.evaluate(`window.showCheckinModal=()=>{};setStaffTab('queue');S.queueView='managed';renderStaffQueue()`);
-    // the other desk closed the row a moment ago: the conditional update matches nothing and answers an empty list
-    await page.route(/\/rest\/v1\/desk_waitlist/, (route) => route.request().method() === 'PATCH'
-      ? route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '[]' })
-      : route.fallback());
-    const calls = watch(page);
-    await page.evaluate(`giveDeskBike('w1')`);
-    await expect.poll(() => named(calls, 'desk_waitlist', 'PATCH').length).toBe(1);
-    const made = row0(named(calls, 'queue_entries', 'POST')[0]);
-    await expect.poll(() => named(calls, 'queue_entries', 'DELETE').map((c) => c.url)).toEqual([expect.stringContaining(`id=eq.${made.id}`)]);
-  });
-
-  test('before the database update the house is the plain write after the insert, as before', async ({ page }) => {
-    const calls = await give(page, { desk_waitlist: [walkup('w1', { paid: true, price: 0 })] });
-    expect(row0(named(calls, 'queue_entries', 'POST')[0])).toMatchObject({ paid: false, price: 75 });
-    await expect.poll(() => named(calls, 'queue_entries', 'PATCH').map((c) => c.body)).toContainEqual({ paid: true, price: 0 });
-  });
-
-  test('an account that rides free on its own needs no approval: the booking is free from the insert', async ({ page }) => {
-    const calls = await give(page, {
-      desk_waitlist: [walkup('w1', { paid: true, price: 0, name: 'Vera Stone', phone: '+966500000011' })],
-      customer_tags: [ct('v1', 'tag_vip')], 'rpc:staff_set_house': { ok: true },
-    });
-    expect(row0(named(calls, 'queue_entries', 'POST')[0])).toMatchObject({ paid: true, price: 0, customer_id: 'v1' });
-    await page.waitForTimeout(400);
-    expect(named(calls, 'staff_set_house')).toHaveLength(0);
-  });
-
-  test('a row paid by card carries its payment onto the booking, no approval asked', async ({ page }) => {
-    const calls = await give(page, { desk_waitlist: [walkup('w1', { paid: true, price: 75, pay_method: 'card' })], 'rpc:staff_set_house': { ok: true } });
-    expect(row0(named(calls, 'queue_entries', 'POST')[0])).toMatchObject({ paid: true, price: 75 });
-    await page.waitForTimeout(400);
-    expect(named(calls, 'staff_set_house')).toHaveLength(0);
-  });
-});
-
 test.describe('@staff:bookings b2-d the customer password reset (P15)', () => {
   // Since 2026-12-08 the tool is at the foot of Team > Access (it was a tile in the Bookings header's More actions): whether Team would draw it.
   const keyN = (page: Page) => page.evaluate(`_tmPwdToolHtml()?1:0`);
@@ -447,7 +382,7 @@ test.describe('@staff:team b2-d a change of access asks a confirm, then the PIN 
     await desk.locator('.tmx-fold').click(); // the row unfolds to its card (Team round A, 2026-12-18)
     await desk.locator('.tm-chip[data-sec="view:cashier"]').click();
     await desk.getByRole('button', { name: 'Save' }).click();
-    await expect(page.locator('#confirm-modal')).toContainText('Can open: Bookings, Waitlist, Lockers, Forgot password, Workshop'); // Forgot password comes with Bookings (2026-12-11) // the Waitlist and Lockers since 2026-11-09
+    await expect(page.locator('#confirm-modal')).toContainText('Can open: Bookings, Lockers, Forgot password, Workshop'); // Forgot password comes with Bookings (2026-12-11) // Lockers since 2026-11-09
     await page.locator('#confirm-modal').getByRole('button', { name: 'Cancel' }).click();
     await page.waitForTimeout(300);
     expect(named(calls, 'staff_set_access')).toHaveLength(0);

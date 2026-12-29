@@ -1,6 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, loginCustomer, waitForSb } from './helpers/supabase';
-import { answerWlAsk } from './helpers/waitlist';
 
 // Bug hunt 2026-10-07 (registration fields to the row menus): the fixes that a spec can hold.
 
@@ -13,67 +12,6 @@ test.describe('@customer:reserve a link to a date', () => {
     await page.goto('/?ev=event&session=2099-01-11-ev-2');
     await waitForSb(page);
     expect(JSON.parse(await page.evaluate(`sessionStorage.getItem('cq_open_event')`) as string)).toEqual({ ev: 'event', session: '2099-01-11-ev-2' });
-  });
-});
-
-test.describe('@staff:bookings staff list: Enter acts on a search only', () => {
-  const sessions = [{ id: 's0', day: 'Sunday', session_date: DAY, capacity: 9, status: 'open', created_at: 1, bike_slots: null, location: 'JCC', addons: null }];
-  test('Enter in the empty box parks nobody, though the newest accounts are on show', async ({ page }) => {
-    await stubSupabase(page, { sessions, queue_entries: [], desk_waitlist: [] });
-    await unlockStaff(page);
-    await page.goto('/');
-    await waitForSb(page);
-    await page.evaluate(`S.customers=[{id:'c9',name:'Newest Account',phone:'0559990000',created_at:'2099-01-01T00:00:00Z'}];setStaffTab('queue');S.queueView='managed';renderStaffQueue()`);
-    const rows: Record<string, unknown>[] = [];
-    page.on('request', (r) => {
-      if (r.method() !== 'POST' || !r.url().includes('/rest/v1/desk_waitlist')) return;
-      const b = r.postDataJSON();
-      (Array.isArray(b) ? b : [b]).forEach((x: Record<string, unknown>) => rows.push(x));
-    });
-    await page.locator('#mw-name').click(); // the focus opens the newest accounts
-    await expect(page.locator('#mw-suggest .mw-sug')).toHaveCount(1);
-    await page.locator('#mw-name').press('Enter');
-    await expect(page.locator('#mw-name')).toHaveAttribute('aria-invalid', 'true'); // asks for a name
-    await page.waitForTimeout(300);
-    expect(rows).toHaveLength(0);
-    // a search parks the account it names in full
-    await page.locator('#mw-name').fill('newest account');
-    await page.locator('#mw-name').press('Enter');
-    await answerWlAsk(page); // the bike pop-up (2026-12-08)
-    await expect.poll(() => rows.length).toBe(1);
-    expect(rows[0].name).toBe('Newest Account');
-  });
-
-  // Bug hunt 2026-11-10: the suggestions are every name that holds the text, so a new walk-up's name typed and Enter
-  // parked somebody else and wiped the phone typed for the walk-up. Only a name in full parks an account, and never
-  // with a phone typed beside it.
-  test('Enter on a name that is only part of an account\'s, or with a phone, adds the walk-up by hand', async ({ page }) => {
-    await stubSupabase(page, { sessions, queue_entries: [], desk_waitlist: [] });
-    await unlockStaff(page);
-    await page.goto('/');
-    await waitForSb(page);
-    await page.evaluate(`S.customers=[{id:'c9',name:'Alia Saleh',phone:'0559990000',created_at:'2099-01-01T00:00:00Z'}];setStaffTab('queue');S.queueView='managed';renderStaffQueue()`);
-    const rows: Record<string, unknown>[] = [];
-    page.on('request', (r) => {
-      if (r.method() !== 'POST' || !r.url().includes('/rest/v1/desk_waitlist')) return;
-      const b = r.postDataJSON();
-      (Array.isArray(b) ? b : [b]).forEach((x: Record<string, unknown>) => rows.push(x));
-    });
-    await page.locator('#mw-name').fill('Ali');
-    await expect(page.locator('#mw-suggest .mw-sug')).toHaveCount(1); // Alia Saleh holds "ali"
-    await page.locator('#mw-name').press('Enter');
-    await answerWlAsk(page); // the bike pop-up (2026-12-08)
-    await expect.poll(() => rows.length).toBe(1);
-    expect(rows[0].name).toBe('Ali');
-    await expect(page.locator('#mw-name')).toHaveValue(''); // the first add has landed (it empties the form): type the next after it
-    // the account's name in full, but with a phone typed for the walk-up: still the walk-up, phone and all
-    await page.locator('#mw-name').fill('Alia Saleh');
-    await page.locator('#mw-phone').fill('0551234567');
-    await page.locator('#mw-name').press('Enter');
-    await answerWlAsk(page);
-    await expect.poll(() => rows.length).toBe(2);
-    expect(rows[1].name).toBe('Alia Saleh');
-    expect(rows[1].phone).toBe('+966551234567');
   });
 });
 

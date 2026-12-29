@@ -4,8 +4,7 @@ import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 // Undo check-in puts a rider who came off the waitlist back onto it (the owner, 2026-10-07: "back to
 // waitlist" - put back as waiting they held a place, and could over-fill a full night). The write sends
 // status 'waitlist' with the W number the row kept through the check-in (the queue number stays), the
-// add-ons' stock taken at the check-in comes back, and the Staff List row the check-in spent is on the
-// list again. A rider who was waiting before the check-in goes back to waiting, as before. Every path
+// add-ons' stock taken at the check-in comes back. A rider who was waiting before the check-in goes back to waiting, as before. Every path
 // that undoes a check-in: the row's Undo check-in (after a check-in in the modal), the party menu, the
 // Undo of a bulk check-in, of the bike picker, of Express, and a Petromin registration's.
 
@@ -32,7 +31,7 @@ function matches(row: Row, params: URLSearchParams) {
 async function stateful(page: Page, t: Record<string, Row[]>) {
   const hits: Hit[] = [];
   const head = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
-  await page.route(/\/rest\/v1\/(queue_entries|bikes|desk_waitlist|inventory)(\?|$)/, async (route) => {
+  await page.route(/\/rest\/v1\/(queue_entries|bikes|inventory)(\?|$)/, async (route) => {
     const req = route.request();
     const url = new URL(req.url());
     const table = url.pathname.split('/').pop() as string;
@@ -79,13 +78,9 @@ const row = (id: string, qn: number, status: string, x: Row = {}): Row => ({
   type_preference: 'Road', size: 'M', status, paid: false, price: 75, registered_at: '2099-01-01T10:00:00Z', ...x,
 });
 const gel = (qty: number) => JSON.stringify([{ id: 'gel', qty }]);
-const mw = (id: string, booking: string): Row => ({
-  id, name: 'R ' + booking, phone: '', bike_type: 'Road', status: 'waiting', paid: false, kind: 'managed', sort_order: 1,
-  booking_id: booking, created_at: '2099-01-01T10:00:00Z', resolved_at: null,
-});
 const bike = (id: string, status: string): Row => ({ id, name: 'Bike ' + id, type: 'Road', size: 'M', status, colors: [], color_names: [] });
-const tables = (queue_entries: Row[], desk_waitlist: Row[] = [], bikes: Row[] = []) => ({
-  queue_entries, desk_waitlist, bikes, inventory: [{ id: 'gel', name: 'Gel', category: 'EnergyGels', qty: 5, price: 8, low_threshold: 1 }],
+const tables = (queue_entries: Row[], bikes: Row[] = []) => ({
+  queue_entries, bikes, inventory: [{ id: 'gel', name: 'Gel', category: 'EnergyGels', qty: 5, price: 8, low_threshold: 1 }],
 });
 
 async function boot(page: Page, t: Record<string, Row[]>, fx: Record<string, unknown> = {}) {
@@ -101,14 +96,13 @@ const qPatch = (hits: Hit[], id: string, status: string) =>
   hits.filter((h) => h.table === 'queue_entries' && h.url.includes(`id=eq.${id}`) && h.body.status === status).pop();
 
 test.describe('@staff:bookings undo check-in, back to the waitlist', () => {
-  test('a rider checked in off the waitlist goes back onto it: W number, add-ons and Staff List row, and its redo', async ({ page }) => {
-    const t = tables([row('A', 1, 'waiting'), row('W1', 2, 'waitlist', { waitlist_num: 1, addons: gel(2) })], [mw('mw1', 'W1')]);
+  test('a rider checked in off the waitlist goes back onto it: W number and add-ons, and its redo', async ({ page }) => {
+    const t = tables([row('A', 1, 'waiting'), row('W1', 2, 'waitlist', { waitlist_num: 1, addons: gel(2) })]);
     const hits = await boot(page, t);
     const W1 = t.queue_entries[1];
     await page.evaluate(`(async()=>{S._ciId='W1';S._ciType='Road';S._ciPaid='pending';await confirmCheckinModal();})()`);
     await expect.poll(() => W1.status).toBe('active');
     await expect.poll(() => stock(hits)).toEqual([3]);                  // leaving the waitlist takes the stock
-    await expect.poll(() => t.desk_waitlist[0].status).toBe('done');    // and spends the Staff List row
 
     await page.evaluate(`doUndoCheckin('W1')`);
     const undo = qPatch(hits, 'W1', 'waitlist')!;
@@ -116,7 +110,6 @@ test.describe('@staff:bookings undo check-in, back to the waitlist', () => {
     expect(undo.url).toContain('status=eq.active');                     // guarded on still being on a bike
     expect(W1).toMatchObject({ status: 'waitlist', waitlist_num: 1, queue_num: 2, checked_in_at: null });
     expect(stock(hits)).toEqual([3, 5]);                                // given back
-    expect(t.desk_waitlist[0]).toMatchObject({ status: 'waiting', resolved_at: null }); // on the Staff List again
     expect(await page.evaluate(`getQueue().find(x=>x.id==='W1').status`)).toBe('waitlist');
     expect(t.queue_entries[0].status).toBe('waiting');                  // nobody else moved
 
@@ -126,23 +119,20 @@ test.describe('@staff:bookings undo check-in, back to the waitlist', () => {
     expect(W1.status).toBe('active');
     expect(W1.checked_in_at).toBe('2099-03-03T18:00:00.000Z');
     expect(stock(hits)).toEqual([3, 5, 3]);
-    expect(t.desk_waitlist[0].status).toBe('done');
   });
 
   test('a rider who was waiting before the check-in goes back to waiting, exactly as before', async ({ page }) => {
-    const t = tables([row('A', 1, 'waiting', { addons: gel(1) }), row('W1', 2, 'waitlist', { waitlist_num: 1 })], [mw('mwA', 'A')]);
+    const t = tables([row('A', 1, 'waiting', { addons: gel(1) }), row('W1', 2, 'waitlist', { waitlist_num: 1 })]);
     const hits = await boot(page, t);
     const audit = auditReads(page);
     await page.evaluate(`(async()=>{S._ciId='A';S._ciType='Road';S._ciPaid='pending';await confirmCheckinModal();})()`);
     await expect.poll(() => t.queue_entries[0].status).toBe('active');
-    await expect.poll(() => t.desk_waitlist[0].status).toBe('done');
     await page.evaluate(`doUndoCheckin('A')`);
     const undo = qPatch(hits, 'A', 'waiting')!;
     expect(undo.body).toEqual({ status: 'waiting', assigned_bike_id: null });
     expect(undo.url).toContain('status=eq.active');
     expect(t.queue_entries.map((r) => r.status)).toEqual(['waiting', 'waitlist']);
     expect(stock(hits)).toEqual([]);                                    // a waiting booking keeps what it took when booked
-    expect(t.desk_waitlist[0].status).toBe('done');                     // the Staff List row stays spent, as it did
     expect(audit).toHaveLength(0);                                      // never on the waitlist: nothing to look up
     await page.evaluate('S.undoStack[S.undoStack.length-1].fn()');
     expect(qPatch(hits, 'A', 'active')!.url).toContain('status=eq.waiting');
@@ -182,7 +172,7 @@ test.describe('@staff:bookings undo check-in, back to the waitlist', () => {
   });
 
   test('a bike handed straight off the waitlist: its Undo puts the rider back onto it and the bike back on the rack', async ({ page }) => {
-    const t = tables([row('A', 1, 'waiting'), row('W1', 2, 'waitlist', { waitlist_num: 1 })], [], [bike('b1', 'available')]);
+    const t = tables([row('A', 1, 'waiting'), row('W1', 2, 'waitlist', { waitlist_num: 1 })], [bike('b1', 'available')]);
     const hits = await boot(page, t);
     await page.evaluate(`(async()=>{openModal('W1');S.modalBikes=['b1'];await confirmAssign();})()`);
     await expect.poll(() => t.queue_entries[1].status).toBe('active');

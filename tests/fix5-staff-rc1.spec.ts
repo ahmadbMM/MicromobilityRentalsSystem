@@ -22,27 +22,6 @@ async function boot(page: Page, fixtures: Fixtures = {}) {
 }
 
 test.describe('@staff:bookings party paid', () => {
-  test("a party's Paid repaints from its writes and re-reads only the party's rows", async ({ page }) => {
-    await boot(page);
-    await page.evaluate(`(()=>{
-      S.queue=[{id:'b1',name:'A',sessionId:'${S1}',status:'waiting',queueNum:1,typePreference:'Road',price:60,paid:false,groupId:'g1'},
-               {id:'b2',name:'B',sessionId:'${S1}',status:'waiting',queueNum:2,typePreference:'Road',price:60,paid:false,groupId:'g1'}];
-      S.deskWaitlist=[{id:'d1',name:'A',status:'waiting',booking_id:'b1',sort_order:1},{id:'d2',name:'B',status:'waiting',booking_id:'b2',sort_order:2}];
-    })()`);
-    const reads: string[] = [], rows: string[] = [], writes: string[] = [];
-    page.on('request', (r) => {
-      const u = decodeURIComponent(r.url());
-      if (r.method() === 'GET' && /rest\/v1\/(sessions|customers|cashier_sales|inventory)/.test(u)) reads.push(u);
-      if (r.method() === 'GET' && /rest\/v1\/queue_entries/.test(u)) rows.push(u);
-      if (r.method() === 'PATCH' && /rest\/v1\/queue_entries/.test(u)) writes.push(u);
-    });
-    // The stub keeps no rows, so the re-read cannot be checked for its result: the paint before it is.
-    const painted = await page.evaluate(`(async()=>{let seen=null;const re=window._reloadRows;window._reloadRows=async(ids)=>{seen=['b1','b2'].map(id=>{const e=getQueue().find(x=>x.id===id);return !!e&&e.paid&&e.pay_method;});return re(ids);};try{await mwPartyPaid('d1');}finally{window._reloadRows=re;}return seen;})()`);
-    expect(painted).toEqual(['card', 'card']);
-    expect(writes).toHaveLength(2);
-    expect(rows.some((u) => /id=in\.\(.*b1.*b2|id=in\.\(.*b2.*b1/.test(u))).toBe(true); // only the party's rows are read again
-    expect(reads).toEqual([]); // no whole reload (loadData read sessions, customers, sales and stock)
-  });
 });
 
 test.describe('@staff:vendors vendors', () => {

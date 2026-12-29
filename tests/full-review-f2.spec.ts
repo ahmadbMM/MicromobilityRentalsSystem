@@ -2,7 +2,7 @@ import { test, expect, type Page, type Route } from '@playwright/test';
 import { stubSupabase, unlockStaff, loginCustomer, waitForSb, type Fixtures } from './helpers/supabase';
 
 // The review of the big fix round (2026-12-25), package f2: what those fixes had made worse next to what they fixed.
-// A rider kept for a missing waiver is asked once more, not on every open; Bike given books before it closes the list row;
+// A rider kept for a missing waiver is asked once more, not on every open;
 // a failed read of Safety feedback waits; the close-out comes back after its lockers question; a locker goes with the booking
 // of its own time; a locker's fee is taken once; the wallet is read again after a cancel; a session form typed in asks first.
 // All traffic stubbed; invented data.
@@ -82,101 +82,6 @@ test.describe('@customer:reserve f2: a booking kept for its waiver', () => {
     await page.evaluate('_bookOutboxFlush()');
     await expect.poll(() => kept(page)).toEqual([]);
     expect(await page.evaluate('S.custTab')).toBe('myrides');
-  });
-});
-
-test.describe('@staff:queue f2: Bike given', () => {
-  const sessions = [{ id: 's0', day: 'Friday', session_date: '2099-02-10', capacity: 12, status: 'open', created_at: 1 }];
-  const w1 = { id: 'w1', name: 'Walk Up', phone: '0511111111', bike_type: 'Road', status: 'waiting', author: null, created_at: '2099-01-01T10:00:00Z', resolved_at: null };
-  type Db = { bk: Record<string, unknown>[]; wl: string; log: string[]; failBk: boolean; failWl: boolean; lostWl: boolean; served: boolean; at: string | null };
-  async function desk(page: Page, o: Partial<Db> = {}) {
-    const db: Db = { bk: [], wl: 'waiting', log: [], failBk: false, failWl: false, lostWl: false, served: false, at: null, ...o };
-    await staff(page, { sessions });
-    await page.route(/\/rest\/v1\/(queue_entries|desk_waitlist)\b/, async (route) => {
-      const q = route.request(), m = q.method(), bk = q.url().includes('queue_entries');
-      if (m === 'OPTIONS') return route.fallback();
-      if (m === 'GET') return json(route, bk ? db.bk : [{ ...w1, status: db.wl, resolved_at: db.at }]);
-      if (bk && m === 'POST') {
-        db.log.push('book');
-        if (db.failBk) return route.abort();
-        const b = q.postDataJSON(); (Array.isArray(b) ? b : [b]).forEach((x: Record<string, unknown>) => db.bk.push(x));
-        return json(route, b, 201);
-      }
-      if (bk && m === 'DELETE') {
-        db.log.push('unbook');
-        const st = new URL(q.url()).searchParams.get('status'); // only the rows the delete names
-        db.bk = db.bk.filter((x) => st && st !== 'eq.' + x.status);
-        return json(route, []);
-      }
-      if (!bk && m === 'PATCH') {
-        db.log.push('close:' + (q.postDataJSON() || {}).status);
-        if (db.failWl) return route.abort();
-        if (db.served) { db.wl = 'done'; db.at = '2099-01-01T10:05:00+00:00'; return json(route, []); }
-        if (db.wl !== 'waiting') return json(route, []); // status=eq.waiting: closed already
-        db.wl = 'done'; db.at = String(q.postDataJSON().resolved_at).replace('Z', '+00:00'); // as the database writes it
-        if (db.lostWl) return route.abort();
-        return json(route, [{ id: 'w1' }]);
-      }
-      return route.fallback();
-    });
-    await up(page);
-    await page.evaluate(`setStaffTab('queue');S.queueView='managed';renderStaffQueue();window.showCheckinModal=id=>{window.__ci=id;}`);
-    await page.waitForFunction(`(S.deskWaitlist||[]).length===1`);
-    return db;
-  }
-
-  test('the booking goes first: a connection lost there leaves the rider on the Waitlist', async ({ page }) => {
-    const db = await desk(page, { failBk: true });
-    await page.evaluate(`giveDeskBike('w1')`);
-    expect(db.log.filter((x) => x === 'book').length).toBeGreaterThan(0);
-    expect(db.log.filter((x) => x.startsWith('close'))).toEqual([]);
-    expect(db.wl).toBe('waiting');
-    db.failBk = false; // the connection is back: the same button books them
-    await page.evaluate(`giveDeskBike('w1')`);
-    expect(db.bk).toHaveLength(1);
-    expect(db.wl).toBe('done');
-  });
-
-  test('a connection lost between the booking and the list keeps the booking, and the next tap makes no second one', async ({ page }) => {
-    const db = await desk(page, { failWl: true });
-    await page.evaluate(`giveDeskBike('w1')`);
-    expect(db.bk).toHaveLength(1);
-    expect(db.log).not.toContain('unbook');
-    db.failWl = false;
-    await page.evaluate(`giveDeskBike('w1')`);
-    expect(db.bk).toHaveLength(1);
-    expect(db.log.filter((x) => x === 'book')).toHaveLength(1);
-    expect(db.wl).toBe('done');
-    expect(await page.evaluate('window.__ci')).toBe(db.bk[0].id); // and the check-in opens on it
-  });
-
-  test('the list was closed but its answer was lost: the next tap keeps the booking and opens its check-in', async ({ page }) => {
-    const db = await desk(page, { lostWl: true });
-    await page.evaluate(`giveDeskBike('w1')`);
-    expect(db.wl).toBe('done');
-    db.lostWl = false;
-    await page.evaluate(`giveDeskBike('w1')`);
-    expect(db.log).not.toContain('unbook');
-    expect(db.log.filter((x) => x === 'book')).toHaveLength(1);
-    expect(db.bk).toHaveLength(1);
-    expect(await page.evaluate('window.__ci')).toBe(db.bk[0].id);
-  });
-
-  test('another desk served the rider first, and this desk\'s booking was checked in meanwhile: it is left alone', async ({ page }) => {
-    const db = await desk(page, { failWl: true });
-    await page.evaluate(`giveDeskBike('w1')`);
-    db.failWl = false; db.served = true; db.bk[0].status = 'active';
-    await page.evaluate(`giveDeskBike('w1')`);
-    expect(db.bk).toHaveLength(1);
-    expect(await page.evaluate('window.__ci')).toBeUndefined();
-  });
-
-  test('another desk served the rider first: this desk takes its own booking off', async ({ page }) => {
-    const db = await desk(page, { served: true });
-    await page.evaluate(`giveDeskBike('w1')`);
-    expect(db.log).toEqual(['book', 'close:done', 'unbook']);
-    expect(db.bk).toHaveLength(0);
-    expect(await page.evaluate('window.__ci')).toBeUndefined();
   });
 });
 

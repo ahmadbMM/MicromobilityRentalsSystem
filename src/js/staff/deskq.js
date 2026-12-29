@@ -226,7 +226,7 @@ async function _dqSend(op){
   }
   return{why:t('errSomethingWrong')};
 }
-// What the action does around the write once it has landed: the stock, the Staff List row, the other
+// What the action does around the write once it has landed: the stock, the other
 // reservations of the bike, the fleet's check after a return, the waitlist, and the log line.
 async function _dqAfter(op,res){
   const d=res.data||{},e=_qGet(op.bid)||{id:op.bid,name:'',sessionId:op.sid};
@@ -252,8 +252,8 @@ async function _dqAfter(op,res){
     logAction(`${t('noShowBtn')}: ${op.label||''}`,{k:'noshow',e:'booking',id:op.bid});
   }else if(op.kind==='move'){ // what the move does once it has landed, as the desk does after a direct one
     if(d.noop)return;
-    if(op.args.status==='waiting'){if(op.was==='waitlist')await _mwRetireLinked(op.bid);await _consumeAddonsOnEnter(e);}
-    else if(op.was==='waiting'){await _restockAddonsOnExit(e);if(op.args.status==='waitlist'&&op.wl)await _mwPark(op.bid,new Map([[op.bid,op.wl]]),true);} // the bike choices given offline go on the Waitlist's bike pages (bug hunt 2026-12-09)
+    if(op.args.status==='waiting')await _consumeAddonsOnEnter(e);
+    else if(op.was==='waiting'){await _restockAddonsOnExit(e);if(op.args.status==='waitlist'&&op.wl)await _wlTakeAns(op.bid,op.wl);} // the bike choices given offline go on the booking (bug hunt 2026-12-09)
     logAction(`${t(op.lk||'colStatus')}: ${op.label||''}`);
   }else if(op.kind==='walkin'){ // the riders a full type's Add to waitlist sent waitlisted: on the Waitlist's bike pages now (2026-12-24)
     if(op.wl&&op.wl.length)await _capWlPark(op.wl,op.ents); // a send that found its rows there already (noop) parks them too: nothing had, the first answer was lost

@@ -25,54 +25,27 @@ date from riders; this state stops bookings and keeps the date in sight.
 - Tests: `tests/full-no-waitlist.spec.ts`. Website: the same on micromobility.sa (mm-platform 32504b7e: `lib/rides.ts`
   `fbkOf`, Experiences and Events).
 
-## The Waitlist is a section of its own (2026-11-09)
+## The Waitlist section is gone; bookings take a W number (2026-12-29)
 
-The owner: "make the waitlist as a separate section not under the bookings page". The staff list that was Bookings'
-`managed` view (`renderManagedWl`, the desk's `desk_waitlist` rows and the waitlisted bookings) is the section
-`waitlist`: `data-stab="waitlist"` on the rail under Bookings, `#tab-waitlist`, `/waitlist` (STAFF_PATHS, and the
-route lists in functions/_middleware.js, service-worker.js, scripts/serve.mjs), G then Q, the `promote` mark.
-- **Who opens it**: whoever opens Bookings - `DESK_TABS`, `ROLE_TABS` (manager, leader, owner), admins through
-  `_staffSections()`, and `_modIds` adds it to an account list that names `queue` (view and edit), so an older list
-  keeps it. The simple phone view leaves it off (`SIMPLE_TABS`), as it left the view off.
-- **Drawing**: `renderWaitlist()` calls `renderStaffQueue()`, which draws the section (`_wlSecPaint`) while it is the
-  one open, after the work every queue repaint does (the open check-in window, the address, the outbox's overlay), so
-  every desk action that repaints the queue repaints the list. The list's title has no Bookings pills under it; the
-  roster's pills lost the Waitlist one.
-- **Old ways in**: `/bookings/waitlist` opens the section (`_parsePath`), a `queueView` of `managed` or `waitlist` (a
-  device that has not reloaded, a spec) sends `renderStaffQueue` there, and `_restoreQueueView` no longer restores it.
-  A walk-up handed a bike from the list goes to the list's picked ride while the section is open (`_aimedMw`).
-- `tests/desk-waitlist.spec.ts`, `tests/paths.spec.ts`, `tests/queue-view-memory.spec.ts`.
-
-## The Waitlist by bike (2026-12-08)
-
-The user: "divide it into hybrid mountain road pages, when staff adds a booking to waitlist ask him what type of bike do
-the customer want allow to select one or more selections and if more than one selection was chosen put them in all
-sections in order and make sure all bookings in waitlist show the bike size and customer height".
-- **Pages**: All, Hybrid, Mountain, Road, and Other (Kids, a rider's own bike, a ride with no bike; its pill shows only
-  while it holds someone or is open). `S._wlPage`, `_wlSetPage`, `SUB_PATHS.waitlist` (`/waitlist/hybrid`, `/mountain`,
-  `/road`, `/other`), the pills `_wlPagesHtml` (counts) in `#wl-pg-host`, which a list-only repaint redraws too. A bike
-  page has a summary under the pills (`_wlPageSumHtml`): riders waiting, bikes free, and per fitted size waiting vs free.
-- **Choices**: `desk_waitlist.bike_types` (text[], first choice first) and `desk_waitlist.height` (migration
-  20261209130000, both DBs 2026-12-08). `bike_type` keeps the first choice for every older reader. `_wlChoices(w)` falls
-  back to the parked booking's type, else `bike_type`. Road Carbon waits on Road (PREMIUM_TIERS); Any waits on every
-  bike page. `_mwGroups` filters by page (`_wlPageMatch`) after the session filter, so a rider keeps their list place
-  among the others on every page of theirs, and a position typed on a page moves them among that page's riders only.
-- **Every row** (`_wlBikeCell`): height (`_wlHeight`: the booking's, else the row's) or a "No height" button, the choices
-  numbered in order with the fitted size on each (`_wlFitTxt`, bikeFit; staff only), the page's choice underlined, bikes
-  free of that type and of that size (`_wlFreeBikes`; `_wlFree(sid)` is another, older function), and Change (`mwEditChoice`). The old one-type select is gone.
-- **The bike pop-up** (`_wlAsk`, `#wl-ask-modal`, resolves answers or null): one block per rider, type tiles in tap order
-  (Any and Own stand alone, `_wlaClean`), height 100-250 cm required unless Own, sizes shown live, Same for everyone on a
-  party. Asked by: Move to waitlist (`staffToWaitlist(id, ans)`: the booking then goes on the section too, quietly;
-  its undo takes the row off), the picker / ⋯ "To staff list" / check-in window (`mwFromBooking` asks, `_mwPark(id,
-  ansBy, quiet)` parks; with answers only the bookings answered for), a typed walk-up (`addManagedWl(ans)`), a saved
-  account (`mwPickCustomer(id, ans)`), and Add to waitlist (the form keeps names and phone; Add opens the pop-up, closing
-  it returns to the form). A parked booking takes the first choice (`_mwBookingType`, the roster's repricing rule) and
-  the height with its size (`_wlBookingTake`). A ride with no bike asks nothing. Passing `null` as the answer skips it.
-- **Hand-over** (`_giveDeskBike`): on a bike page the walk-up is booked on that page's choice (`_wlTypeOn`), else the
-  first; height from the row, else the account; an unpaid row at its first choice's fare takes the new type's fare
-  (`_wlGivePrice`).
-- Not folded in: bookings the capacity rule waitlisted stay on Bookings until staff park them (the 2026-09-16 rule).
-- `tests/waitlist-by-bike.spec.ts`; `tests/helpers/waitlist.ts` `answerWlAsk` answers the pop-up in specs.
+The user: "remove the whole staff list thing from the staff website, and add a way to assign a new booking card thst is
+only visible to staff that starts W1 W2 W3", then "make the w number editable". Their picks: the whole Waitlist section
+goes, and the W number is given to an existing booking.
+- **Removed**: the section (2026-11-09), its bike pages (2026-12-08), "To staff list", the walk-up rows and every read,
+  write and live channel of `desk_waitlist`. The table and its rows stay in the database, unread. `/waitlist`,
+  `/waitlist/<bike>` and `/bookings/waitlist` open Bookings, as does a saved `queueView` of `managed` or `waitlist`.
+  Waitlisted riders are handled in Bookings, under its Waitlist filter.
+- **The W number**: `queue_entries.waitlist_num` plus `w_given` (migration 20261229200000). `_wNo(e)` is the number to
+  show: a waitlisted booking's, or one staff gave (`w_given`) whatever the status. One series per session. On a
+  waitlisted booking it is also the place in line: W1 is promoted first, so editing it reorders the promotion.
+- **Giving and editing**: Give W number / Edit W number in a booking's menu, or a tap on the chip beside the name
+  (`_wChip`, `.rq-wnum`): `showWNumModal` offers the next free number, `saveWNum` writes it through
+  `staff_w_number(p_id, p_num)` (null = next, 0 = take it off, else that number; `W_TAKEN` when another live booking of
+  the session holds it), with a Log line and Undo. Remove is offered on a given number, not on a place in line.
+- **Riders never see it**: `my_bookings` leaves a given number out.
+- **The bike pop-up stays** (`_wlAsk`, `#wl-ask-modal`): Move to waitlist and an add over a type's places still ask for
+  type and height. `_wlTakeAns(id, ans)` puts the first choice and the height on the booking, and an unpaid rider's other
+  types in `wl_also` ("or Road").
+- `tests/w-number.spec.ts`; `tests/helpers/waitlist.ts` `answerWlAsk` answers the pop-up in specs.
 
 ## A circuit night's waitlist collects later (2026-11-03)
 

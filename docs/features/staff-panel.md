@@ -3,7 +3,7 @@
 ## How the staff panel stays in sync (learned 2026-09-13, performance pass)
 
 - **A realtime event is merged, not fetched.** `_onRt` merges the row a `postgres_changes`
-  event carries (`queue_entries`, `sessions`, `bikes`, `inventory`, `desk_waitlist` and, since
+  event carries (`queue_entries`, `sessions`, `bikes`, `inventory` and, since
   2026-10-09, `cashier_sales`) straight into `S.*` on a staff device and repaints the visible tab.
   Reloading the window per event made every phone re-fetch half a megabyte whenever any other
   phone did anything. Only a row the event could not carry whole takes the debounced reload. A
@@ -499,7 +499,7 @@ simplify and minimize as much as you think the staff using a phone won't need". 
   line, the second figures line, the filter panel (`#fm-q`), a card's select box and booked-at time; on Sessions the layouts,
   Customize, New Session, filters, booking window and promo codes; Sales' Close-out and Till; Workshop's Reports; Settings'
   Business / Pricing tabs and the message templates.
-- **What the script changes**: Bookings shows the roster (the Waitlist section is on the simple view's menu since 2026-12-08: `SIMPLE_TABS`) and a card's add-ons row only lists add-ons
+- **What the script changes**: Bookings shows the roster and a card's add-ons row only lists add-ons
   already there (no "+ Add-ons"; the pay pill's Edit price still adds them); Sessions is the cards layout, and a session's
   page keeps its figures, Open in Bookings and open / full / close (`d.stat`) and its riders; People is its find box alone
   (`S.communityTab` is left as it was for the full view); Volunteers is Shifts with no tabs.

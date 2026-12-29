@@ -85,7 +85,7 @@ test('the actions sit under headings, the rare ones last in theirs with no More 
   await expect(s.getByRole('group', { name: 'Booking' }).getByRole('menuitem', { name: 'Edit' })).toBeVisible();
   // no More fold (the user, 2026-11-10): a rarely used action shows under its own heading, after the everyday ones
   await expect(s.locator('.rmt-more')).toHaveCount(0);
-  await expect(s.getByRole('group', { name: 'Status' }).getByRole('menuitem', { name: 'To staff list' })).toBeVisible();
+  await expect(s.getByRole('group', { name: 'Status' }).getByRole('menuitem', { name: 'To waitlist' })).toBeVisible();
   // the dangerous one alone at the foot
   await expect(s.locator('.rmt-foot [role="menuitem"]')).toHaveText(['Cancel']);
   // the registry is stored in the order shown: group by group, the rare ones last in theirs, the dangerous one last

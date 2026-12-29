@@ -361,7 +361,6 @@ async function _wloGive(id,ty){
     if(_writeErr(r,'promote from waitlist'))return;
     if(!_landed(r)){await _lostRace();return;}
     e.status='waiting';S.queue=(S.queue||[]).slice();
-    await _mwRetireLinked(id);
     await _consumeAddonsOnEnter(e);
     if(VAPID_PUBLIC_KEY)pushNotify(e.customerId,t('pushPromotedTitle'),t('pushPromotedBody').replace('{0}',e.queueNum),'/','booking-'+e.id); // a push only once the site sends them
     g.given.push(e);

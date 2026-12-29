@@ -22,7 +22,6 @@
   {"sel":":is(#tab-queue,#tab-waitlist) .rq-num17","prop":"color","value":"#fff"},
   {"sel":":is(#tab-queue,#tab-waitlist) .rq-num16","prop":"color","value":"#fff"},
   {"sel":"html[data-staff-theme=\"dark\"] :is(#tab-queue,#tab-waitlist) :is(.rq-num16,.rq-num17)","prop":"color","value":"#000"},
-  {"sel":"#tab-waitlist .wl-ch-n","prop":"color","value":"#fff"},
   {"sel":"#wl-ask-modal .wla-n","prop":"color","value":"#fff"},
   {"sel":"#tab-analytics .an-dot-pend","prop":"background","value":"#e08828"},
   {"sel":".rs-dlg .rs-prev img","prop":"background","value":"#fff"},

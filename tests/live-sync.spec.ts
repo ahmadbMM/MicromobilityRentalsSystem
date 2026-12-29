@@ -131,7 +131,7 @@ test('realtime errors schedule one rebuild at a time, and a rejoin catches up', 
   expect(await page.evaluate('S._rtConnected')).toBe(true);
 });
 
-test('an edit that keeps the row count still repaints the tab (sales, desk waitlist)', async ({ page }) => {
+test('an edit that keeps the row count still repaints the tab (sales)', async ({ page }) => {
   const sale = { id: 's1', receipt_id: 'r1', session_id: SID, name: 'Gel', category: 'Food', qty: 1, price: 10, pay: 'pending', created_at: '2099-02-10T18:00:00Z' };
   await stubSupabase(page, { sessions, queue_entries: [row('e1', 1, 'First')], cashier_sales: [sale] });
   await unlockStaff(page);
@@ -150,15 +150,6 @@ test('an edit that keeps the row count still repaints the tab (sales, desk waitl
   }, { ...sale, pay: 'paid' });
   await expect.poll(() => page.evaluate('window.__paints'), { timeout: 5000 }).toBeGreaterThan(0);
   expect(await page.evaluate("S.cashSales.find(r=>r.id==='s1').pay")).toBe('paid');
-  // The print sees a waitlist status change and a sale's pay change, not only counts.
-  const moved = await page.evaluate(() => {
-    // @ts-expect-error app globals
-    S.deskWaitlist = [{ id: 'w1', status: 'waiting' }]; const a = _staffFingerprint();
-    // @ts-expect-error app globals
-    S.deskWaitlist = [{ id: 'w1', status: 'done' }]; const b = _staffFingerprint();
-    return a !== b;
-  });
-  expect(moved).toBe(true);
 });
 
 test('a poll that cannot reach the server says so and does not call the screen fresh', async ({ page }) => {

@@ -103,7 +103,7 @@ each application card. Until the table exists `S._scMissing` and the thread says
   with no group and a premium bike's deposit still to take (`_rscHeldWhy`: 'wl' / 'grp' / 'dep'), returns them as `.held`;
   `bulkSfCheckin` keeps them ticked, says "3 in · 2 held (deposit, group) · 1 still to pay" on the bar (`S._rscSaid`,
   `_rscBulkNote`, which says the forecast before the tap too) and opens the first held rider's drawer as a batch walk
-  (`_rscHeldGo`, `S._ciBatch`); the Staff List party's Check in does the same.
+  (`_rscHeldGo`, `S._ciBatch`).
 - **A waitlisted rider's drawer** says it gives them a place (and on a full ride that it goes over) under the title
   (`_rscWlNote`, `.rsc-wlnote`, C07). The drawer and return titles keep "#3 Name" in one `<bdi class="rsc-who">` (C12).
 - **Rows** (C05): the action button is solid (the primary's fill), louder than the payment pill; on a bike (yellow) and waitlist (orange) tints are

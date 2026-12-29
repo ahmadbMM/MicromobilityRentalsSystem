@@ -28,14 +28,14 @@ test.describe('roles', () => {
       setStaffRole('admin');
       return out;})()`) as Record<string, { role: string; admin: boolean; tabs: string[] }>;
     expect(r.admin.admin).toBe(true);
-    expect(r.admin.tabs.length).toBe(30); // the Saturday ride since 2026-12-12 (admins, and an account whose own list names it: no other role here has it), Forgot password since 2026-12-11, Surveys since 2026-12-08, Care since 2026-12-03, Merch since 2026-12-02, Custom bikes and Race results since 2026-12-01, Safety feedback since 2026-11-21, Chat since 2026-11-20, Testimonials since 2026-11-18, Ask since 2026-11-13, the Waitlist and Lockers since 2026-11-09, Vendors since 2026-10-03, Volunteers since 2026-11-05, Sessions since 2026-11-06, Badge requests since 2026-11-08; Customers 2026-10-07 to 2026-11-06 (now People's)
-    expect(r.frontdesk).toEqual({ role: 'frontdesk', admin: false, tabs: ['queue', 'waitlist', 'lockers', 'forgotpw', 'cashier', 'custombikes', 'workshop'] }); // Forgot password (2026-12-11): the desk's too // Custom bikes (2026-12-01): the website's requests, wherever Sales opens // the Waitlist: a section since 2026-11-09, wherever Bookings opens
-    expect(r.leader).toEqual({ role: 'leader', admin: false, tabs: ['queue', 'waitlist', 'lockers'] });
+    expect(r.admin.tabs.length).toBe(29); // the Saturday ride since 2026-12-12 (admins, and an account whose own list names it: no other role here has it), Forgot password since 2026-12-11, Surveys since 2026-12-08, Care since 2026-12-03, Merch since 2026-12-02, Custom bikes and Race results since 2026-12-01, Safety feedback since 2026-11-21, Chat since 2026-11-20, Testimonials since 2026-11-18, Ask since 2026-11-13, the Waitlist and Lockers since 2026-11-09, Vendors since 2026-10-03, Volunteers since 2026-11-05, Sessions since 2026-11-06, Badge requests since 2026-11-08; Customers 2026-10-07 to 2026-11-06 (now People's)
+    expect(r.frontdesk).toEqual({ role: 'frontdesk', admin: false, tabs: ['queue', 'lockers', 'forgotpw', 'cashier', 'custombikes', 'workshop'] }); // Forgot password (2026-12-11): the desk's too // Custom bikes (2026-12-01): the website's requests, wherever Sales opens
+    expect(r.leader).toEqual({ role: 'leader', admin: false, tabs: ['queue', 'lockers'] });
     expect(r.mechanic).toEqual({ role: 'mechanic', admin: false, tabs: ['inventory', 'workshop'] });
     expect(r.cashier).toEqual({ role: 'cashier', admin: false, tabs: ['cashier', 'custombikes', 'inventory'] });
     expect(r.owner.admin).toBe(false);
     // Messages, Vendors, the website and Team too since 2026-10-09 (read-only: an owner's edit list is empty); Volunteers since 2026-11-05; Badge requests since 2026-11-08; Ask since 2026-11-13; Testimonials since 2026-11-18
-    expect(r.owner.tabs).toEqual(['queue', 'waitlist', 'lockers', 'safety', 'care', 'dashboard', 'cashier', 'custombikes', 'merch', 'inventory', 'workshop', 'community', 'badgereq', 'ask', 'testimonials', 'surveys', 'chat', 'results', 'volunteers', 'vendors', 'website', 'messages', 'analytics', 'history', 'team']);
+    expect(r.owner.tabs).toEqual(['queue', 'lockers', 'safety', 'care', 'dashboard', 'cashier', 'custombikes', 'merch', 'inventory', 'workshop', 'community', 'badgereq', 'ask', 'testimonials', 'surveys', 'chat', 'results', 'volunteers', 'vendors', 'website', 'messages', 'analytics', 'history', 'team']);
     expect(r.bogus.role).toBe('admin'); // setStaffRole keeps the larger default for a name it does not know; the row's role is normalised on read
     expect(await page.evaluate(`_roleNorm('bogus','frontdesk')`)).toBe('frontdesk');
     expect(await page.evaluate(`_roleNorm('owner','frontdesk')`)).toBe('owner');
@@ -73,7 +73,7 @@ test.describe('roles', () => {
     await expect(acct.locator('.tm-chip[data-sec="view:inventory"]')).toBeVisible();
     // owner: every section on view, none on edit
     await page.evaluate(`_tmRole('u-mech','owner')`);
-    await expect(acct.locator('.tm-chip[data-sec^="view:"]')).toHaveCount(26); // Custom bikes' own chip since 2026-12-13; the Saturday ride's chip since 2026-12-12 (off until ticked); Surveys since 2026-12-08; Care since 2026-12-03; Merch since 2026-12-02; Race results since 2026-12-01; Safety feedback since 2026-11-21; Chat since 2026-11-20; Testimonials since 2026-11-18; Ask since 2026-11-13; the Waitlist and Lockers since 2026-11-09; Customers 2026-10-07 to 2026-11-06 (People's since); Messages, Vendors, website, Team since 2026-10-09; Volunteers since 2026-11-05; Badge requests since 2026-11-08
+    await expect(acct.locator('.tm-chip[data-sec^="view:"]')).toHaveCount(25); // Custom bikes' own chip since 2026-12-13; the Saturday ride's chip since 2026-12-12 (off until ticked); Surveys since 2026-12-08; Care since 2026-12-03; Merch since 2026-12-02; Race results since 2026-12-01; Safety feedback since 2026-11-21; Chat since 2026-11-20; Testimonials since 2026-11-18; Ask since 2026-11-13; the Waitlist and Lockers since 2026-11-09; Customers 2026-10-07 to 2026-11-06 (People's since); Messages, Vendors, website, Team since 2026-10-09; Volunteers since 2026-11-05; Badge requests since 2026-11-08
     await expect(acct.locator('.tm-chip[data-sec^="edit:"].active')).toHaveCount(0);
     const draft = await page.evaluate(`_tm().edit['u-mech']`) as { role: string; edit: string[] | null };
     expect(draft.role).toBe('owner');

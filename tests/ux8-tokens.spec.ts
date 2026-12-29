@@ -105,7 +105,7 @@ test.describe('the rider scale in rem', () => {
 });
 
 test.describe('@staff the sections share the patterns', () => {
-  const SECTIONS = ['dashboard', 'queue', 'waitlist', 'sessions', 'lockers', 'care', 'safety', 'volunteers', 'inventory', 'workshop', 'catalog', 'cashier',
+  const SECTIONS = ['dashboard', 'queue', 'sessions', 'lockers', 'care', 'safety', 'volunteers', 'inventory', 'workshop', 'catalog', 'cashier',
     'payments', 'store', 'custombikes', 'merch', 'community', 'market', 'vendors', 'ambassadors', 'website', 'messages', 'analytics', 'history', 'reports', 'team', 'settings',
     'chat', 'ask', 'badgereq', 'testimonials', 'surveys', 'results'];
   test('every section draws its header with _secHead, and Ctrl K offers Reports and the views added to it (the Store and Payments views are checked in the source)', async ({ page }) => {
@@ -118,7 +118,7 @@ test.describe('@staff the sections share the patterns', () => {
     await waitForSb(page);
     // The sections whose page still writes its header by hand (a .section-header or an h1 of its own, from before _secHead):
     // the list only shrinks; a section added after 2026-12-08 is not on it, so it fails here unless it uses _secHead.
-    const HAND = ['dashboard', 'queue', 'waitlist', 'sessions', 'volunteers', 'inventory', 'workshop', 'catalog', 'cashier', 'payments', 'community',
+    const HAND = ['dashboard', 'queue', 'sessions', 'volunteers', 'inventory', 'workshop', 'catalog', 'cashier', 'payments', 'community',
       'market', 'vendors', 'ambassadors', 'website', 'messages', 'analytics', 'history', 'team', 'settings'];
     const missing: string[] = [];
     for (const k of SECTIONS) {

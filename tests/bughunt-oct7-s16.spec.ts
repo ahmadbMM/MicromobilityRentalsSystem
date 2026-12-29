@@ -18,7 +18,7 @@ const pub = (id: string, qn: number) => ({
 
 test.describe('@staff:sync bug hunt 2026-10-07', () => {
   test('a light reload through the public view keeps the riders a staff device already knew', async ({ page }) => {
-    await stubSupabase(page, { sessions, queue_public: [pub('e1', 1)], queue_entries: [], desk_waitlist: [], cashier_sales: [] });
+    await stubSupabase(page, { sessions, queue_public: [pub('e1', 1)], queue_entries: [], cashier_sales: [] });
     await page.addInitScript(() => localStorage.setItem('cq_secure_auth', '1'));
     await page.goto('/');
     await waitForSb(page);
@@ -31,28 +31,6 @@ test.describe('@staff:sync bug hunt 2026-10-07', () => {
       return e?{name:e.name,phone:e.phone}:null;
     })()`);
     expect(out).toEqual({ name: 'Known Rider', phone: '0500000002' });
-  });
-
-  test('a desk-list change that lands while a light reload is in flight is not undone by it', async ({ page }) => {
-    await stubSupabase(page, { sessions, queue_entries: [row('e1', 1, 'First')], desk_waitlist: [] });
-    await unlockStaff(page);
-    await page.goto('/');
-    await waitForSb(page);
-    let release!: () => void;
-    const held = new Promise<void>((r) => { release = r; });
-    let seen = false;
-    await page.route(/\/rest\/v1\/desk_waitlist/, async (route) => {
-      if (route.request().method() !== 'GET') return route.fallback();
-      seen = true;
-      await held; // the answer is the list as it was before the walk-in below
-      return route.fallback();
-    });
-    await page.evaluate("window.__noWiden=false; S.view='staff'; window.__p=loadDataLight(); 0");
-    await expect.poll(() => seen).toBe(true);
-    await page.evaluate(`_onRt({table:'desk_waitlist',eventType:'INSERT',new:{id:'w1',name:'Walk In',created_at:'2099-03-12T17:00:00Z'},old:{}})`);
-    release();
-    await page.evaluate('window.__p');
-    expect(await page.evaluate('(S.deskWaitlist||[]).map(x=>x.id)')).toEqual(['w1']);
   });
 
   test('a background repaint dropped while the page is hidden is drawn when it comes back', async ({ page }) => {

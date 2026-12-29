@@ -37,7 +37,7 @@ test.describe('the three lists of addresses agree', () => {
     const boardPath = app.match(/const BOARD_PATH='([a-z-]+)'/)![1]; // the distance leaderboards' link (2026-11-27)
     const surveyPath = app.match(/const SURVEY_PATH='([a-z-]+)'/)![1]; // a survey's link (2026-12-08)
     const resetPath = app.match(/const RESET_PATH='([a-z-]+)'/)![1]; // a one-use sign-in link (2026-12-27)
-    const legacy = ['community', 'customers']; // People's addresses before 2026-11-06, still served and still opening it
+    const legacy = ['community', 'customers', 'waitlist']; // People's addresses before 2026-11-06, still served and still opening it; /waitlist opens Bookings (2026-12-29)
     const router = [...new Set([...staffPaths, ...legacy, ...custPaths, signupPath, boardPath, surveyPath, resetPath])].sort();
     const mw = names(read('functions/_middleware.js'), /const APP_ROUTE = \/\^\\\/\(\?:([a-z|-]+)\)/);
     const sw = names(read('service-worker.js'), /const APP_ROUTE = \/\^\\\/\(\?:([a-z|-]+)\)/);
@@ -120,8 +120,6 @@ test.describe('staff', () => {
     expect(at(page)).toBe('/bookings');
     await page.evaluate(`setStaffTab('cashier')`);
     expect(at(page)).toBe('/sales');
-    await page.evaluate(`setStaffTab('waitlist')`);
-    expect(at(page)).toBe('/waitlist'); // a section of its own since 2026-11-09
     await page.evaluate(`setStaffTab('sessions')`);
     expect(at(page)).toBe('/sessions');
     await page.evaluate(`setStaffTab('community');setCommTab('applications')`);
@@ -153,13 +151,12 @@ test.describe('staff', () => {
     }
   });
 
-  test('/bookings/waitlist, the Waitlist\'s address while it was a view of Bookings, opens its section at /waitlist', async ({ page }) => {
-    await staff(page, '/bookings/waitlist');
-    await page.waitForFunction(`S.staffTab==='waitlist'`);
-    expect(at(page)).toBe('/waitlist');
-    await staff(page, '/waitlist');
-    await page.waitForFunction(`S.staffTab==='waitlist'`);
-    expect(at(page)).toBe('/waitlist');
+  test('the Waitlist section\'s old addresses open Bookings (2026-12-29)', async ({ page }) => {
+    for (const path of ['/bookings/waitlist', '/waitlist', '/waitlist/road']) {
+      await staff(page, path);
+      await page.waitForFunction(`S.staffTab==='queue'`);
+      expect(at(page), path).toBe('/bookings');
+    }
   });
 
   test('a deep link opens on that section and sub-view', async ({ page }) => {
@@ -184,7 +181,7 @@ test.describe('staff', () => {
     // the section's id until 2026-10-03, as a saved tab or an account's section list may still hold it
     await page.evaluate(`setStaffTab('dashboard');setStaffTab('fnb')`);
     expect(await page.evaluate('S.staffTab')).toBe('vendors');
-    expect(await page.evaluate(`JSON.stringify(_modIds(['queue','fnb']))`)).toBe('["queue","vendors","sessions","lockers","waitlist","safety","forgotpw"]'); // Forgot password too (2026-12-11) // a list naming Bookings names Sessions too (a view of it until 2026-11-06), Lockers (2026-11-09) and the Waitlist (a view of it until 2026-11-09)
+    expect(await page.evaluate(`JSON.stringify(_modIds(['queue','fnb']))`)).toBe('["queue","vendors","sessions","lockers","safety","forgotpw"]'); // Forgot password too (2026-12-11) // a list naming Bookings names Sessions too (a view of it until 2026-11-06), Lockers (2026-11-09) and the Waitlist (a view of it until 2026-11-09)
   });
 
   test('Analytics: /analytics is the overview, each view is a second segment (2026-10-05)', async ({ page }) => {

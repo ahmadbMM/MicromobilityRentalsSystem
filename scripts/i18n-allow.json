@@ -9,7 +9,7 @@
     "cancelPartyNoteSess", "catCatModels", "cfnDays", "coXAskBody", "coXAskBodyNc", "commToNext", "csvNewestOnly", "custFlagFields", "dashOfPlaces",
     "eqnGroup", "errGroupCap", "errGroupCapSess", "fillPreview", "fixDlgSub", "frEndsIn", "hpLevel", "ibgReplaceBody", "ibgUnlinkBody", "igAvgOf",
     "igFollowers", "igTotOf", "jccCapNote", "joinAmany", "lkRpDays", "lkSwept", "lkUnitsAdded", "lkUnitsCount", "logCsvExport", "mksSeLong", "mrDurN",
-    "mrDurX", "mrbCopied", "mwPartyMovedToast", "mwRemovePartyBody", "mwRidersN", "n6bCoUnsent", "n6cFtDays", "n6cPrepHelp", "n6qAskDone",
+    "mrDurX", "mrbCopied", "n6bCoUnsent", "n6cFtDays", "n6cPrepHelp", "n6qAskDone",
     "n6qAskStopped", "n6qDaysAgo", "n6qDaysLeft", "n6qRidesN", "n6qSegNoteDone", "n6qSegNoteQ", "n6qSegWalDone", "n6qSegWalFail", "n6qSegWalGo",
     "n6qSegWalQ", "n6qStrikesLine", "n6qWaited", "n6rGoLine", "n6rLeadMsg", "n6rMoveRiders", "n6rOverBy", "n6sClashBikes", "n6sClashGap",
     "n6sClashTime", "n6sCopied", "n6sCopyPlus", "n6sCopyTitle", "n6sDelAsk", "n6sDeleted", "n6sEditSkipped", "n6sEditTitle", "n6sEdited",
@@ -25,7 +25,7 @@
     "ssBAsk", "ssBDone", "ssBUndo", "stoBulkDone", "stoDaysN", "stoImgMax", "stoWaitBadge", "svcDays", "svcEveryDays", "svcEveryN", "svsClearBody",
     "svsFewLine", "svsNAns", "svsSmallTip", "svsTRateSub", "svsWarnB", "svyMeta", "tcapOver", "toastRecurringCreated", "unsentTitle", "vlReps",
     "vndConfirmBody", "vndConfirmOthers", "vndEveryN", "vndNCompeting", "vndOpenedToast", "vndOver", "vndRgSees", "vndTierUsed", "webErrLong",
-    "wlFareDiffQ", "wloHintClaim", "wloPushBody", "wsBulkAssign", "wsBulkClose", "zbNOpps", "zdUndoAwardQ", "zvAllCount", "zvPplLine", "zvWaitD",
+    "wloHintClaim", "wloPushBody", "wsBulkAssign", "wsBulkClose", "zbNOpps", "zdUndoAwardQ", "zvAllCount", "zvPplLine", "zvWaitD",
     "zwAnNoShowSub", "zwSessGiven"
   ],
   "same": [

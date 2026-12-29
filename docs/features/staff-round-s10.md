@@ -26,14 +26,12 @@
   `nextWlNum` is a paint-time guess, never sent in an update. Prod held no duplicate (session_id, waitlist_num) among
   waitlisted rows on 2026-11-10; no unique index exists because `_wlApplyOrder` renumbers the line one update per row
   (a reorder RPC would have to come first).
-- **One-row actions read one row again.** `_reloadRows(ids, dw)` (dw: also the Staff List rows linked to those
-  bookings) after walk-in, To waitlist, Move to main list, park a request, Customer showed, No-show (the rider and the
+- **One-row actions read one row again.** `_reloadRows(ids)` after walk-in, To waitlist, Move to main list, park a request, Customer showed, No-show (the rider and the
   one it promoted), payment, approve / unapprove / reject, restore a cancel and Edit price. `loadDataLight` (two months
   of sales on every call) stays for actions that move other rows.
 - **Status moves paint first and wait offline**: `_deskMove(e, was, patch, lk, direct)` paints the row, sends the write
   guarded on the status it left (or queues it: outbox kind `move`, its words in `op.lk`), puts the row back and says
-  why on it when refused, and resolves 'sent' / 'kept' / null. What the move does after it lands (stock, Staff List
-  rows, the log) runs in the caller when sent and in `_dqAfter` when kept. `direct` is for the outbox's own way back
+  why on it when refused, and resolves 'sent' / 'kept' / null. What the move does after it lands (stock, the log) runs in the caller when sent and in `_dqAfter` when kept. `direct` is for the outbox's own way back
   from a no-show (`_n6bDqBack`): queued behind the check-in it rescues, it would deadlock.
 - **A walk-in waits in the outbox too** (kind `walkin`: `op.ids`, `op.rows` as inserted, `op.ents` as painted). Its
   riders stay on the roster through any reload (`_dqOverlay` adds them back), `_dqHas` / `_dqMark` / `_dqRun` treat every
@@ -65,7 +63,7 @@
   keeps its own Space). Waitlisted riders have a box (`_bulkChk`, `_dkYSelOk`): they count for Check in, not No-show.
 - **No row Undo after a check-in (the owner's D1).** Every check-in's Log line carries `kind 'checkin'`, `entity
   'booking'`, `entity_id` = ONE booking id (staff_actions columns, via `_saMeta`): the drawer's (pushUndo meta), the bike
-  picker's, the outbox replay's, the Petromin page's, and for several riders at once (bulk, a Staff List party, Express
+  picker's, the outbox replay's, the Petromin page's, and for several riders at once (bulk, a party, Express
   with a party) ONE LINE PER RIDER through `_ciLogEach(entries)`, "Check In: #n Name", sent in one insert. The group's
   topbar Undo line ("Undo Check-in · N", or Express's "Check In: #1 A, #2 B") carries no meta, so the Log offers no
   second undo for it. An id list in one `entity_id` is never written for check-ins (the column holds 200 characters).
@@ -119,7 +117,7 @@ Builder "flows" of the s10 round (items 6, 10, D2, D4 of `reports/Staff website 
   `#ci-money`; the primary button follows the outcome, see the sc round below), a deposit to
   take, the bike type, the collection area, a locker booked for the rider. `_ciMoreHtml` folds the rest under **More
   details** (`#ci-more-btn`, `S._ciMore`): the Previous/Next chain, Change bike…, the add-a-locker offer, the Status
-  radios, Emergency contact, then "Other actions": To staff list / Add a booking. The fold is closed for every rider opened, stands open
+  radios, Emergency contact, then "Other actions": Add a booking. The fold is closed for every rider opened, stands open
   while Status is not Check in, and closing it takes Status back to Check in. A spec that uses a folded block opens it
   first (`S._ciMore=true;renderCheckinModal()`). The desk keys `[` `]` `X` (`_kbDesk`) open the fold when what they press is
   in it. The Saturday ride keeps its three buttons (`_ciSatRender`).
@@ -536,7 +534,7 @@ The owner said yes ("do it all") to holding each bike type to its own places. Bu
     day), not the last night's; clones and templates keep their own. The fleet grows: change them there.
   - A rider who changes type frees the old type's place; a waitlisted one who changes to a type with room moves up.
 - **Staff inserts go through `_qIns(rows, c)`** (walk-in `_wiInsertRiders`, group `_saveJccGroup`, community add
-  `_commBook`, riders added in the booking editor, the Staff List's `_giveDeskBike`). It asks first when this desk already
+  `_commBook`, riders added in the booking editor). It asks first when this desk already
   counts the type full (`_capOver`, the riders being added counted too) and again when the server refuses one it did not
   see coming: the centred "Road is full (12 of 12). Add anyway?" (`_capAsk`, askConfirm) with **Add anyway** / **Pick
   another type**. Add anyway sends the header and logs "Added over the Road limit: <names>" (kind `typecap`); Pick another

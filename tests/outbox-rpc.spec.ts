@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { stubSupabase, loginCustomer, unlockStaff, waitForSb } from './helpers/supabase';
+import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 
 // A booking made while offline is queued and flushed on reconnect. It used to flush by
 // inserting straight into queue_entries, which works only while the anon "public insert
@@ -66,22 +66,4 @@ test('an older database without the function still flushes the old way', async (
   const seen = watchTransport(page);
   await bootWithQueued(page, { 'rpc:customer_create_booking': { __rpcError: { status: 404, code: 'PGRST202', message: 'Could not find the function' } } });
   await expect.poll(() => seen).toContain('insert');
-});
-
-test('a walk-up handed a bike is not marked served when the write is refused', async ({ page }) => {
-  // Marking it done locally regardless meant the rider came back on the next refresh and the
-  // booth handed them a second bike, with a second booking to match.
-  await stubSupabase(page, {
-    sessions, bikes: [], queue_entries: [],
-    desk_waitlist: [{
-      id: 'w1', name: 'Walk Up', phone: '0500000000', bike_type: 'Road', status: 'waiting',
-      kind: 'managed', sort_order: 1, booking_id: null, created_at: '2099-01-01T11:00:00Z',
-    }],
-  }, { table: 'desk_waitlist', methods: ['PATCH'] });
-  await unlockStaff(page);
-  await page.goto('/');
-  await waitForSb(page);
-  await page.evaluate(`giveDeskBike('w1')`);
-  await expect(page.locator('#err-bar-el')).toBeVisible();
-  expect(await page.evaluate(`(S.deskWaitlist||[]).find(w=>w.id==='w1').status`)).toBe('waiting');
 });

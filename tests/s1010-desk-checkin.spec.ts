@@ -76,19 +76,6 @@ test.describe('@staff:bookings s1010 desk', () => {
     expect(posts[0].every((r) => /^[\p{L} ]+$/u.test(String(r.name)))).toBe(true);
   });
 
-  test('B9: the light reload reads only the live Staff List rows and lays them over what is held', async ({ page }) => {
-    const live = { id: 'w1', name: 'Walk Up', phone: '0551', bike_type: 'Road', status: 'waiting', kind: 'walkup', created_at: '2020-01-01T10:00:00Z' };
-    await boot(page, { desk_waitlist: [live] });
-    const urls: string[] = [];
-    page.on('request', (r) => { if (r.method() === 'GET' && r.url().includes('/rest/v1/desk_waitlist')) urls.push(decodeURIComponent(r.url())); });
-    await page.evaluate(`S.deskWaitlist=[{id:'w0',name:'Old Done',status:'done',created_at:'2020-01-01T10:00:00Z',resolved_at:'2020-01-01T11:00:00Z'},{id:'wx',name:'Gone Elsewhere',status:'waiting',created_at:'2020-01-01T10:00:00Z'}]`);
-    await page.evaluate('loadDataLight()');
-    await expect.poll(() => urls.length).toBeGreaterThan(0);
-    expect(urls[0]).toContain('or=(status.eq.waiting,created_at.gte.');
-    expect(urls[0]).toContain('order=id');
-    expect(await page.evaluate(`S.deskWaitlist.map(w=>w.id).sort()`)).toEqual(['w0', 'w1']);
-  });
-
   test('D2: the check-in suggests free bikes that fit, never one held for a check or in maintenance; a tap fills the field', async ({ page }) => {
     await boot(page);
     await page.evaluate(`showCheckinModal('${A}')`);
