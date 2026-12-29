@@ -2696,5 +2696,14 @@
   "wvAgree": "Ich habe die Haftungserklärung gelesen und stimme ihr zu",
   "wvMsg": "Die Haftungserklärung zum Lesen und Zustimmen",
   "wvDone": "Haftungserklärung angenommen",
-  "wvSend": "Haftungserklärung senden"
+  "wvSend": "Haftungserklärung senden",
+  "wpTitle": "Arbeitspunkte",
+  "wpPts": "Punkte: {0}",
+  "wpOff": "{0} % Rabatt auf ein Rad",
+  "wpBtn": "{0} % Rabatt auf ein Rad (Punkte: {1})",
+  "wpAskT": "Punkte einlösen?",
+  "wpAskB": "Verwendete Punkte: {0}. Du erhältst einen Code für {1} % Rabatt auf dein eigenes Rad, gültig bis {2}, nicht für Carbon. Wird er bis dahin nicht genutzt, kommen die Punkte zurück.",
+  "codeKindWp": "Arbeitspunkte",
+  "errWpBike": "Dieser Code gilt für ein Renn-, Hybrid-, Mountain- oder Kinderrad, nicht für Carbon.",
+  "errWpShort": "Dafür reichen die Punkte nicht."
 }

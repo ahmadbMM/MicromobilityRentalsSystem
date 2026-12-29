@@ -13818,14 +13818,14 @@ html[dir="rtl"] :is(#tab-queue,#tab-waitlist) .satc-fold[aria-expanded="false"] 
 .code-k-rf{--code-k:#0f766e;}
 .code-k-rb{--code-k:#a16207;}
 .code-k-bd{--code-k:#c8102e;}
-.code-k-vl{--code-k:#1f7ae0;} /* the Volunteer badge's blue (2026-11-09) */
+:is(.code-k-vl,.code-k-wp){--code-k:#1f7ae0;} /* the Volunteer badge's blue (2026-11-09) */
 .code-k-promo{--code-k:#8c3b6e;}
 .code-k-sat{--code-k:#1d4ed8;}
 html[data-staff-theme="dark"] body.view-staff .code-k-rw,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-rw{--code-k:#6ee7b7;}
 html[data-staff-theme="dark"] body.view-staff .code-k-rf,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-rf{--code-k:#5eead4;}
 html[data-staff-theme="dark"] body.view-staff .code-k-rb,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-rb{--code-k:#fcd34d;}
 html[data-staff-theme="dark"] body.view-staff .code-k-bd,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-bd{--code-k:#ff8a9a;}
-html[data-staff-theme="dark"] body.view-staff .code-k-vl,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-vl{--code-k:#8fd0ff;}
+html[data-staff-theme="dark"] body.view-staff :is(.code-k-vl,.code-k-wp),body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) :is(.code-k-vl,.code-k-wp){--code-k:#8fd0ff;}
 html[data-staff-theme="dark"] body.view-staff .code-k-promo,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-promo{--code-k:#f0abd6;}
 html[data-staff-theme="dark"] body.view-staff .code-k-sat,body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .code-k-sat{--code-k:#93c5fd;}
 /* ...but the white themed tickets (Saturday and every ordinary ride, Run for Her, events, Petromin, the pool, Victory Lap,
@@ -13835,7 +13835,7 @@ body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th
 body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k,.th-alula) .code-k-rf{--code-k:#0f766e;}
 body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k,.th-alula) .code-k-rb{--code-k:#a16207;}
 body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k,.th-alula) .code-k-bd{--code-k:#c8102e;}
-body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k,.th-alula) .code-k-vl{--code-k:#1f7ae0;}
+body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k,.th-alula) :is(.code-k-vl,.code-k-wp){--code-k:#1f7ae0;}
 body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k,.th-alula) .code-k-promo{--code-k:#8c3b6e;}
 body:not(.view-staff) .ticket-card.tk-th:is(.th-comm,.th-saturday,.th-runher,.th-event,.th-petromin,.th-swim,.th-vlap,.th-defe5k,.th-blood,.th-yoga,.th-ktri,.th-paint,.th-rm10k,.th-alula) .code-k-sat{--code-k:#1d4ed8;}
 .code-full{display:inline-grid;grid-template-columns:auto minmax(0,1fr);column-gap:5px;align-items:center;padding:3px 8px;}
@@ -14263,7 +14263,7 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-farm
 html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-farm,html[dir="rtl"] body:not(.view-staff) .land-today.tk-th.th-farm{
   background:radial-gradient(120% 55% at 0% 100%,rgba(var(--fh-glow),.34) 0%,rgba(var(--fh-glow),.12) 38%,rgba(251,243,234,0) 66%) var(--fh-cream);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-farm .ticket-num{font-family:'Rubik',sans-serif;font-weight:800;}
-body:not(.view-staff) .ticket-card.tk-th.th-farm :is(.code-k-rw,.code-k-rf,.code-k-rb,.code-k-bd,.code-k-vl,.code-k-promo,.code-k-sat){--code-k:#8A3F27;}
+body:not(.view-staff) .ticket-card.tk-th.th-farm :is(.code-k-rw,.code-k-rf,.code-k-rb,.code-k-bd,.code-k-vl,.code-k-wp,.code-k-promo,.code-k-sat){--code-k:#8A3F27;}
 .ticket-card .tk-logo-ev .tk-logo-farm{height:46px;width:46px;border-radius:50%;object-fit:cover;}
 /* the featured card on the event picker */
 body:not(.view-staff) .feat-card.feat-fh{color:var(--fh-milk);background:linear-gradient(135deg,var(--fh-rust-lt) 0%,var(--fh-rust) 50%,var(--fh-rust-dk) 100%);}
@@ -15209,6 +15209,8 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-bloo
 .fr-c{margin:2px 0;font-size:var(--fs-20,20px);font-weight:800;letter-spacing:.04em;text-align:start;-webkit-user-select:all;user-select:all;}
 .fr-x{color:var(--muted);}
 .fr-go{flex-shrink:0;}
+#acc-wp .wp-btns{flex-wrap:wrap;}
+#acc-wp .fr-card{margin:12px 0 0;}
 /* the poster, which opens on any screen, so it carries the colours itself */
 #confirm-modal .bld-info-box{display:flex;flex-direction:column;width:min(calc(92vw / var(--sf-z,1)),560px);max-height:calc(100 * var(--dvh) / var(--sf-z,1) - 40px);overflow:hidden;box-sizing:border-box;
   --text:var(--bld-ink);--muted:var(--bld-ink2);background:var(--bld-card);border:1px solid var(--bld-line2);border-radius:var(--bld-r);color:var(--bld-ink);}

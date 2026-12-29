@@ -14760,5 +14760,22 @@
   "zkOutBody": "Cet appareil n’affiche plus les vélos jusqu’à une nouvelle connexion.",
   "zkLoadErr": "Chargement impossible. Nouvel essai.",
   "zkMaintNote": "Un vélo qui revient de maintenance est remis en service par le mécanicien.",
-  "zkFailed": "Enregistrement impossible. Réessaie."
+  "zkFailed": "Enregistrement impossible. Réessaie.",
+  "wpTitle": "Points de travail",
+  "wpPts": "Points : {0}",
+  "wpOff": "{0} % de réduction sur un vélo",
+  "wpBtn": "{0} % de réduction sur un vélo (points : {1})",
+  "wpAskT": "Échanger vos points ?",
+  "wpAskB": "Points utilisés : {0}. Vous recevez un code de {1} % de réduction sur votre propre vélo, valable jusqu’au {2}, sauf Carbon. S’il n’est pas utilisé d’ici là, les points vous reviennent.",
+  "codeKindWp": "Points de travail",
+  "errWpBike": "Ce code est valable sur un vélo de route, hybride, VTT ou enfant, pas sur un Carbon.",
+  "errWpShort": "Il n’y a pas assez de points.",
+  "wpBizSub": "Une heure de bénévolat ou de travail à temps partiel vaut un point. Les points s’échangent dans le compte cycliste lié contre une réduction sur un vélo, jamais Carbon. Les codes déjà donnés restent valables.",
+  "wpBizOn": "Points de travail activés",
+  "wpBizH1": "Première récompense : points",
+  "wpBizP1": "Première récompense : réduction %",
+  "wpBizH2": "Deuxième récompense : points",
+  "wpBizP2": "Deuxième récompense : réduction %",
+  "wpBizDays": "Jours de validité d’un code",
+  "wpBizFrom": "Compter les heures à partir du"
 }

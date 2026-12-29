@@ -14760,5 +14760,22 @@
   "zkOutBody": "Este dispositivo deja de mostrar bicis hasta que alguien vuelva a iniciar sesión.",
   "zkLoadErr": "No se pudo cargar. Reintentando.",
   "zkMaintNote": "Una bici que vuelve de mantenimiento la libera el mecánico.",
-  "zkFailed": "No se pudo guardar. Inténtalo de nuevo."
+  "zkFailed": "No se pudo guardar. Inténtalo de nuevo.",
+  "wpTitle": "Puntos de trabajo",
+  "wpPts": "Puntos: {0}",
+  "wpOff": "{0}% de descuento en una bici",
+  "wpBtn": "{0}% de descuento en una bici (puntos: {1})",
+  "wpAskT": "¿Canjear tus puntos?",
+  "wpAskB": "Puntos usados: {0}. Recibes un código de {1}% de descuento en tu propia bici, válido hasta el {2}, excepto Carbon. Si no se usa antes, los puntos vuelven.",
+  "codeKindWp": "Puntos de trabajo",
+  "errWpBike": "Este código vale para una bici de ruta, híbrida, de montaña o infantil, no para Carbon.",
+  "errWpShort": "No hay puntos suficientes.",
+  "wpBizSub": "Una hora de voluntariado o de trabajo a tiempo parcial es un punto. Los puntos se canjean en la cuenta de ciclista vinculada por un descuento en una bici, nunca Carbon. Los códigos ya dados siguen siendo válidos.",
+  "wpBizOn": "Puntos de trabajo activados",
+  "wpBizH1": "Primera recompensa: puntos",
+  "wpBizP1": "Primera recompensa: descuento %",
+  "wpBizH2": "Segunda recompensa: puntos",
+  "wpBizP2": "Segunda recompensa: descuento %",
+  "wpBizDays": "Días de validez de un código",
+  "wpBizFrom": "Contar las horas desde"
 }

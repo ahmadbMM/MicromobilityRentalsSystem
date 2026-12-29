@@ -702,5 +702,7 @@
  "xp_gift_view",
  "xp_kind_ratings",
  "xp_pack_start",
- "xp_packs_list"
+ "xp_packs_list",
+ "customer_work_points",
+ "customer_work_redeem"
 ]

@@ -14760,5 +14760,22 @@
   "zkOutBody": "Peranti ini berhenti menunjukkan basikal sehingga seseorang log masuk semula.",
   "zkLoadErr": "Tidak dapat dimuatkan. Mencuba lagi.",
   "zkMaintNote": "Basikal yang kembali dari penyelenggaraan dilepaskan oleh mekanik.",
-  "zkFailed": "Tidak dapat disimpan. Cuba lagi."
+  "zkFailed": "Tidak dapat disimpan. Cuba lagi.",
+  "wpTitle": "Mata kerja",
+  "wpPts": "Mata: {0}",
+  "wpOff": "Diskaun {0}% untuk basikal",
+  "wpBtn": "Diskaun {0}% untuk basikal (mata: {1})",
+  "wpAskT": "Tebus mata anda?",
+  "wpAskB": "Mata digunakan: {0}. Anda menerima kod diskaun {1}% untuk basikal anda sendiri, sah hingga {2}, kecuali Carbon. Jika tidak digunakan sehingga itu, mata dikembalikan.",
+  "codeKindWp": "Mata kerja",
+  "errWpBike": "Kod ini sah untuk basikal Road, Hybrid, Mountain atau Kids, bukan Carbon.",
+  "errWpShort": "Mata tidak mencukupi.",
+  "wpBizSub": "Satu jam kerja sukarela atau separuh masa ialah satu mata. Mata ditebus dalam akaun penunggang yang dipautkan untuk diskaun sebuah basikal, tidak sekali-kali Carbon. Kod yang telah diberikan kekal sah.",
+  "wpBizOn": "Mata kerja aktif",
+  "wpBizH1": "Ganjaran pertama: mata",
+  "wpBizP1": "Ganjaran pertama: diskaun %",
+  "wpBizH2": "Ganjaran kedua: mata",
+  "wpBizP2": "Ganjaran kedua: diskaun %",
+  "wpBizDays": "Tempoh sah kod (hari)",
+  "wpBizFrom": "Kira jam mulai"
 }

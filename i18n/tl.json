@@ -14760,5 +14760,22 @@
   "zkOutBody": "Hindi na magpapakita ng bisikleta ang device na ito hanggang may mag-sign in muli.",
   "zkLoadErr": "Hindi ma-load. Sinusubukang muli.",
   "zkMaintNote": "Ang mekaniko ang naglalabas ng bisikletang galing sa maintenance.",
-  "zkFailed": "Hindi ma-save. Subukang muli."
+  "zkFailed": "Hindi ma-save. Subukang muli.",
+  "wpTitle": "Puntos sa trabaho",
+  "wpPts": "Puntos: {0}",
+  "wpOff": "{0}% diskwento sa bike",
+  "wpBtn": "{0}% diskwento sa bike (puntos: {1})",
+  "wpAskT": "I-redeem ang mga puntos mo?",
+  "wpAskB": "Magagamit na puntos: {0}. Makakakuha ka ng code para sa {1}% diskwento sa sarili mong bike, valid hanggang {2}, hindi sa Carbon. Kung hindi ito magamit hanggang doon, babalik ang mga puntos.",
+  "codeKindWp": "Puntos sa trabaho",
+  "errWpBike": "Valid ang code na ito sa Road, Hybrid, Mountain o Kids na bike, hindi sa Carbon.",
+  "errWpShort": "Kulang ang puntos para dito.",
+  "wpBizSub": "Isang puntos ang bawat oras ng pagboboluntaryo o part-time na trabaho. Nire-redeem ang mga puntos sa naka-link na rider account para sa diskwento sa isang bike, hindi kailanman sa Carbon. Valid pa rin ang mga code na naibigay na.",
+  "wpBizOn": "Naka-on ang puntos sa trabaho",
+  "wpBizH1": "Unang reward: puntos",
+  "wpBizP1": "Unang reward: diskwento %",
+  "wpBizH2": "Ikalawang reward: puntos",
+  "wpBizP2": "Ikalawang reward: diskwento %",
+  "wpBizDays": "Ilang araw valid ang code",
+  "wpBizFrom": "Bilangin ang oras mula"
 }

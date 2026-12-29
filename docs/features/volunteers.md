@@ -313,3 +313,20 @@ IndexedDB opener, and a second declaration of a name wins silently), tables `id_
   `staff_volunteer_hours_add` to the linked rider account with no session (hours only), and one with no rider account gets
   the admins' Link rider account button. The close-out's tick is 22px (`.jv-tick input[type=checkbox]`): the row's input
   rule made it a full-width box that squeezed the names. `tests/jcc-volunteer-hours.spec.ts`.
+
+## Work points (2026-12-29)
+
+The user: "for every 5 hours of volunteering/part time work give 50% off a bike ...", "they act as points for 5 hours its 50%
+discount and for 10 hours its 100% discount". Migration `20261229230000_work_points`.
+
+- One hour is one point on the rider account: `volunteer_hours` on it, and `part_timer_shifts` of the staff account linked to it
+  (`staff.customer_id`), dated on or after `work_from`. A part-timer with no linked rider account has nowhere to redeem. Attendance
+  of regular staff gives none. An event's own VL- free ride is separate, and its hours count too (the user's pick).
+- No balance is stored: `_wpt_left` = hours earned less `promo_codes.work_hours` of the codes used or still open. An unused code
+  past its last day gives its points back.
+- `customer_work_points` / `customer_work_redeem(points)`: a personal one-use WP- code. `_wpt_code_guard` lets it pay for Road,
+  Hybrid, Mountain, Kids or Any at the bike fare on any paid ride; never Carbon, never a seat with its own price.
+- App: Account > Volunteering (`#acc-wp`, `_wpDraw` / `_wpAsk`, in the `locked` rider part; a part-timer's page is named Work
+  points); open codes sit with the free rides on the event picker and the bike step (`_bldOpenCodes`, `wp: true`).
+- The rule: Settings > Business > Work points (`BIZ_CARDS` 'workpts', keys `work_*`, admins only; `_wpt_conf` holds the defaults).
+- `tests/work-points.spec.ts`.

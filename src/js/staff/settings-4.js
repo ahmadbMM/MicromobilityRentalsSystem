@@ -458,6 +458,9 @@ const BIZ_CARDS=[
   // free ride lasts and how many one account can earn in a year.
   // Lockers (the owner, 2026-11-09; read by the database, _lk_price): one period, both periods.
   ['lockers','lkBizCard','lkBizCardSub',[['lk_price_one','lkBizOne','int',[1,1000]],['lk_price_both','lkBizBoth','int',[1,1000]]]],
+  // Work points (2026-12-29; read by the database, _wpt_conf): an hour volunteered or worked part time is a point.
+  ['workpts','wpTitle','wpBizSub',[['work_on','wpBizOn','boolOn'],['work_half_h','wpBizH1','int',[1,500]],['work_half_pct','wpBizP1','int',[1,100]],
+    ['work_full_h','wpBizH2','int',[1,500]],['work_full_pct','wpBizP2','int',[1,100]],['work_days','wpBizDays','int',[1,365]],['work_from','wpBizFrom','date']]],
   ['referral','refBizCard','refBizCardSub',[['ref_on','refBizOn','boolOn']]],
   // Staff sign-ins (2026-12-26): one nobody uses is suspended after so many days (empty: never), and the admins' second step.
   ['signins','acsCard','acsCardSub',[['suspend_days','bizSuspend','int',[14,730]],['mfa_rule','','mfarule']]],
@@ -469,7 +472,7 @@ const DEP_TYPES=['Road Carbon','Road','Hybrid','Mountain','Kids'];
 const BIZ_KPI=[['rides','kpiRides',[1,100000],1],['occupancy','kpiOccupancyPct',[1,100],1],['rating','kpiRatingOf10',[1,10],0.1],['revenue','kpiFaresSar',[1,10000000],1],['till','kpiTillSar',[1,10000000],1],['sales','kpiSalesSar',[1,10000000],1]];
 // The drawer's rule is the database's (till_close, 20261226100000): its field shows once the till's own table answers, as do the
 // two that need that migration's columns.
-const _BIZ_W26=['till_tol','hand_photo_types','sell_pct'],_BIZ_W26D={co_warn_min:5,co_late_min:10,rep_n:3,bike_gap_min:0,sell_pct:50};
+const _BIZ_W26=['till_tol','hand_photo_types','sell_pct'],_BIZ_W26D={work_half_h:5,work_half_pct:50,work_full_h:10,work_full_pct:100,work_days:30,co_warn_min:5,co_late_min:10,rep_n:3,bike_gap_min:0,sell_pct:50};
 function _bizTillOk(){
   if(S._bizTill===undefined&&sb){S._bizTill=null;Promise.resolve(sb.from('till_moves').select('id').limit(1)).then(r=>{S._bizTill=!!r&&!r.error;if(S._bizTill)_setAgain();},()=>{});}
   return S._bizTill===true;
@@ -481,6 +484,7 @@ function _bizFieldHtml(card,[k,l,kind,ex],ro){
   const lab=l?`<label for="${id}">${t(l)}</label>`:'';
   if(kind==='text')return`<div class="form-group">${lab}<input id="${id}" type="text" maxlength="160" value="${esc(cur||'')}"${dis}></div>`;
   if(kind==='vat')return`<div class="form-group">${lab}<input id="${id}" type="text" inputmode="numeric" maxlength="15" dir="ltr" value="${esc(cur||'')}"${ph('312555068900003')}${dis}></div>`;
+  if(kind==='date')return`<div class="form-group">${lab}<input id="${id}" type="date" value="${esc(/^\d{4}-\d\d-\d\d$/.test(cur||'')?cur:'2026-12-29')}"${dis}></div>`; // Work points' first day, the rule's own when unset
   if(kind==='time')return`<div class="form-group">${lab}<input id="${id}" type="time" step="900" value="${esc(_hhmmToMin(cur)!=null?cur:'21:45')}"${dis}></div>`;
   if(kind==='askmin'){const v=cur&&typeof cur==='object'?cur:{};return`<fieldset class="biz-checks"><legend>${t(l)}</legend><div class="biz-kpi">${Object.keys(SS_KIND_KEY).map(kk=>`<div class="form-group"><label for="${id}-${kk}">${esc(_ssKindName(kk))}</label><input id="${id}-${kk}" type="text" data-num inputmode="numeric" min="${ASK_MIN_LO}" max="${ASK_MIN_HI}" step="1" value="${v[kk]!=null?esc(String(v[kk])):''}"${ph(kk==='saturday'||kk==='fri'?1080:180)}${dis}></div>`).join('')}</div></fieldset>`;}
   if(kind==='int'||kind==='num'){const d=k==='vat_pct'?15:k==='reorder_mult'?2:k==='reorder_min'?4:k==='mgr_over'||k==='till_tol'?'':k==='pin_hold_s'?(def!=null?def:270):k==='wl_cutoff_min'?180:k==='quiet_from_h'?22:k==='quiet_to_h'?7:k==='come_keep_min'?15:_BIZ_W26D[k]??def;
@@ -539,6 +543,7 @@ function _bizRead(id){
     if(_BIZ_W26.includes(k)&&!document.getElementById(fid))continue; // not shown, not touched
     if(kind==='text'){patch[k]=val(fid).slice(0,160)||null;}
     else if(kind==='vat'){const v=_asciiDigits(val(fid));if(v&&!/^\d{15}$/.test(v))return{err:[fid,t('bizVatErr')]};patch[k]=v||null;}
+    else if(kind==='date'){const v=_asciiDigits(val(fid));patch[k]=/^\d{4}-\d\d-\d\d$/.test(v)?v:null;}
     else if(kind==='time'){const v=_asciiDigits(val(fid)).slice(0,5);patch[k]=/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?v:null;}
     else if(kind==='askmin'){const o={};for(const kk of Object.keys(SS_KIND_KEY)){const raw=_asciiDigits(val(`${fid}-${kk}`));if(!raw)continue;const n=Number(raw);
       if(!Number.isInteger(n)||n<ASK_MIN_LO||n>ASK_MIN_HI)return{err:[`${fid}-${kk}`,t('bizRangeErr').replace('{0}',ASK_MIN_LO).replace('{1}',ASK_MIN_HI)]};o[kk]=n;}patch[k]=Object.keys(o).length?o:null;}
