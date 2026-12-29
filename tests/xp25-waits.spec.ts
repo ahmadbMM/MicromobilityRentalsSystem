@@ -192,49 +192,15 @@ test.describe('@customer:bookings I would also take', () => {
     expect(named(c, 'customer_wl_told')).toHaveLength(0);
   });
 
-  test('in the booking step the row stands under a type that says Waitlist only', async ({ page }) => {
+  test('the booking step asks for one bike type: nothing else to tick under a type that says Waitlist (the user, 2026-12-29)', async ({ page }) => {
     await rider(page, [], { others: full(), tab: 'register' });
     await page.evaluate(`S.selSession='s1';S.regStep=2;S.regQty=1;S.regBikeHeights=['172'];renderRegister()`);
-    await expect(page.locator('#reg-also-0')).toBeEmpty();
-    await page.locator('[data-type-slot="0"][data-type="Hybrid"]').click();
-    const road = page.locator('#reg-also-0 [data-wt-ty="Road"]');
-    await expect(road).toBeVisible();
-    await expect(page.locator('#reg-also-0 button')).toHaveCount(1);
-    await road.click();
-    await expect(road).toHaveAttribute('aria-pressed', 'true');
-    expect(await page.evaluate(`S.regAlso`)).toEqual({ sid: 's1', by: [{ Road: 1 }] });
-  });
-
-  test('a type with a place is booked, so it is not in that row', async ({ page }) => {
-    await rider(page, [], { others: full().slice(0, 3), tab: 'register' });
-    await page.evaluate(`S.selSession='s1';S.regStep=2;S.regQty=1;S.regBikeHeights=['172'];renderRegister()`);
-    await page.locator('[data-type-slot="0"][data-type="Hybrid"]').click();
-    await page.clock.runFor(500);
-    await expect(page.locator('#reg-also-0')).toBeEmpty();
-  });
-
-  test('what was ticked is saved for the riders who came out waitlisted, and no others', async ({ page }) => {
-    const c = await rider(page, [qe('e1', 1), qe('e6', 6, { status: 'waiting' })], { rpc: { booking_wl_also: () => ({ ok: true, wl_also: null, status: 'waiting', type_preference: 'Road', size: 'M', price: 75 }) } });
-    const out = await page.evaluate(`(async()=>{S.regAlso={sid:'s1',by:[{Road:1},{Road:1}]};const L=[{..._qGet('e1')},{..._qGet('e6')}];await _wtAfterBook(L);return L.map(e=>e.status+e.typePreference);})()`);
-    expect(out).toEqual(['waitingRoad', 'waitingHybrid']);
-    expect(named(c, 'booking_wl_also').map((x) => x.body.p_entry_id)).toEqual(['e1']);
-  });
-
-  test('ticked, then a Kids bike: nothing is sent and nothing is said; booked without a signal: said, not dropped', async ({ page }) => {
-    const c = await rider(page, [qe('e1', 1)], { rpc: { booking_wl_also: () => ({ ok: false, error: 'bad' }) } });
-    const go = (ty: string, q: boolean) => page.evaluate(`(async()=>{S.regAlso={sid:'s1',by:[{Road:1}]};await _wtAfterBook([{..._qGet('e1'),typePreference:'${ty}'}],${q});})()`);
-    const said = page.getByText('Your other bike types were not saved');
-    await go('Kids', false);
-    await go('Kids', true);
-    await expect(said).toHaveCount(0);
-    await go('Hybrid', true);
-    await expect(said.first()).toBeVisible();
-    expect(named(c, 'booking_wl_also')).toHaveLength(0);
-  });
-
-  test('a rider taken off by the minus leaves no ticks to the next one added', async ({ page }) => {
-    await rider(page, [], { tab: 'register' });
-    expect(await page.evaluate(`(()=>{S.selSession='s1';S.regAlso={sid:'s1',by:[{Road:1},{Road:1}]};S.regQty=1;ensureBikeSizes();S.regQty=2;ensureBikeSizes();return S.regAlso.by;})()`)).toEqual([{ Road: 1 }]);
+    const hybrid = page.locator('[data-type-slot="0"][data-type="Hybrid"]');
+    await hybrid.click();
+    await expect(hybrid).toHaveAttribute('aria-checked', 'true');
+    await expect(hybrid).toContainText('Waitlist');
+    await expect(page.locator('#tab-register')).not.toContainText('I would also take');
+    await expect(page.locator('#tab-register [data-wt-ty]')).toHaveCount(0);
   });
 });
 

@@ -10812,7 +10812,7 @@ body:not(.view-staff) .rl-acts button{min-height:48px;min-width:0;padding-inline
 body:not(.view-staff) .rl-acts [aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink);}
 body:not(.view-staff) .rl-acts .rl-ontime{grid-column:1/-1;}
 /* Waiting for a place (the owner's picks 18, 24 and 57, 2026-12-25): what a waiting rider reads and taps under the riders of a
-   ticket, at the foot of Home's card and under a full bike type in the booking steps, and "You have a place" */
+   ticket, at the foot of Home's card, and "You have a place" */
 body:not(.view-staff) .wt-tk{display:grid;gap:12px;margin:14px 0;}
 body:not(.view-staff) .wt-tk .stc-row{margin:0;}
 body:not(.view-staff) .land-today .wt-here,body:not(.view-staff) .wt-b,body:not(.view-staff) .wt-here{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;min-width:0;padding-block:8px;line-height:1.3;white-space:normal;}
@@ -10820,8 +10820,6 @@ body:not(.view-staff) .land-today>.stc-row{margin:14px 0 0;}
 body:not(.view-staff) :is(.wt-b,.wt-here) svg,body:not(.view-staff) .wt-ok svg{flex:none;}
 body:not(.view-staff) .wt-ok{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px;border-radius:var(--r-pill);border:1px solid var(--line-2);font-size:var(--fs-15);font-weight:600;}
 body:not(.view-staff) .wt-ok.wt-go{justify-self:stretch;border-radius:var(--r-ctl);border-color:transparent;background:var(--go-2);color:var(--paper);}
-body:not(.view-staff) .wt-also:empty{display:none;}
-body:not(.view-staff) .form-group>.wt-also{margin-top:14px;}
 body:not(.view-staff) .wt-l{margin-bottom:8px;font-size:var(--fs-15);font-weight:600;}
 body:not(.view-staff) .wt-ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;}
 body:not(.view-staff) .wt-ch .toggle-btn{min-width:0;min-height:48px;white-space:normal;padding-block:6px;}

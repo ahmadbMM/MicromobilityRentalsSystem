@@ -1561,7 +1561,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   tkReservedSub:'Staff confirm each rider. Your code appears in Bookings once your place is confirmed.',
   tkWlSub:'No place is held yet. Keep this code: if one opens, staff check you in with it.',wlCollectAt:'Waitlisted riders collect bikes from {0}',
   tkShowTicket:'Show my ticket',tkShowBooking:'Show my booking',bkPayAt:'{0} at the booth',bkFrom:'from {0}',
-  wtPlace:'You have a place',wtGoDesk:'You have a place. Go to the desk',wtNone:'No place opened',wtAlso:'I would also take',wtTake:'{0}: take it',wtSize:', size {0}',wtTakeT:'Take this bike?',wtTakeGo:'Take it',wtHere:'I’m here',wtHereOk:'You’re here',wtAlsoErr:'Your other bike types were not saved.',wlOnList:'On the waitlist',
+  wtPlace:'You have a place',wtGoDesk:'You have a place. Go to the desk',wtNone:'No place opened',wtAlso:'I would also take',wtTake:'{0}: take it',wtSize:', size {0}',wtTakeT:'Take this bike?',wtTakeGo:'Take it',wtHere:'I’m here',wtHereOk:'You’re here',wlOnList:'On the waitlist',
   bikesN_one:'{0} bike',bikesN_two:'{0} bikes',bikesN_few:'{0} bikes',bikesN_many:'{0} bikes',bikesN_other:'{0} bikes',bikesN_zero:'{0} bikes',
   custOnHouse:'On the house',
   mtSend:'Send ticket',mtNew:'New link',mtEnd:'Withdraw the link',mtOut:'A link was sent before. A new one stops it.',mtEnded:'The link no longer works',mtNo:'This ticket cannot be sent any more',mtBusy:'Too many links. Try again in an hour.',gvNo:'No, thanks',gvOffer:'A place is offered to you',gvMany:'Too many offers today. Try again tomorrow.',gvNot:'This place can no longer be given',gvBack:'Take it back',gvWait:'Waiting for an answer from {0}',gvGo:'Offer my place',gvT:'Give my place',wvAgree:'I have read the waiver and agree to it',wvMsg:'The waiver, to read and accept',wvDone:'Waiver accepted',wvSend:'Send the waiver',mtMsg:'Your ticket',mtPlan:'Send the plan to my group',mtBeThere:'Be there at {0}',payDueLabel:'Pay at the booth',
@@ -2316,7 +2316,7 @@ ar:{landMainTitleHtml:'دراجتك <span>بانتظارك الآن</span>',spot
   tkReservedSub:'يؤكد الفريق كل مشارك على حدة. يظهر رمزك في الحجوزات بعد تأكيد مكانك.',
   tkWlSub:'لم يُحجز لك مكان بعد. يُرجى الاحتفاظ بهذا الرمز: إذا توفر مكان يسجّل الفريق حضورك به.',wlCollectAt:'استلام الدراجات لقائمة الانتظار من {0}',
   tkShowTicket:'عرض تذكرتي',tkShowBooking:'عرض حجزي',bkPayAt:'{0} عند الكشك',bkFrom:'من {0}',
-  wtPlace:'لديك مكان',wtGoDesk:'لديك مكان. يُرجى التوجّه إلى الكشك',wtNone:'لم يتوفر مكان',wtAlso:'يناسبني أيضًا',wtTake:'{0}: حجز',wtSize:'، مقاس {0}',wtTakeT:'حجز هذه الدراجة؟',wtTakeGo:'حجز',wtHere:'أنا هنا',wtHereOk:'علمنا بوصولك',wtAlsoErr:'لم تُحفظ أنواع الدراجات الأخرى.',wlOnList:'على قائمة الانتظار',
+  wtPlace:'لديك مكان',wtGoDesk:'لديك مكان. يُرجى التوجّه إلى الكشك',wtNone:'لم يتوفر مكان',wtAlso:'يناسبني أيضًا',wtTake:'{0}: حجز',wtSize:'، مقاس {0}',wtTakeT:'حجز هذه الدراجة؟',wtTakeGo:'حجز',wtHere:'أنا هنا',wtHereOk:'علمنا بوصولك',wlOnList:'على قائمة الانتظار',
   bikesN_one:'دراجة واحدة',bikesN_two:'دراجتان',bikesN_few:'{0} دراجات',bikesN_many:'{0} دراجة',bikesN_other:'{0} دراجة',bikesN_zero:'{0} دراجة',
   custOnHouse:'على حسابنا',
   mtSend:'إرسال التذكرة',mtNew:'رابط جديد',mtEnd:'سحب الرابط',mtOut:'يوجد رابط سابق. الرابط الجديد يوقفه.',mtEnded:'لم يعد الرابط يعمل',mtNo:'لم يعد إرسال هذه التذكرة ممكنًا',mtBusy:'روابط كثيرة. يمكن المحاولة بعد ساعة.',gvNo:'لا، شكرًا',gvOffer:'عُرض عليك مكان',gvMany:'عروض كثيرة اليوم. يمكن المحاولة غدًا.',gvNot:'لم يعد التنازل عن هذا المكان ممكنًا',gvBack:'سحب العرض',gvWait:'بانتظار الرد من {0}',gvGo:'عرض مكاني',gvT:'التنازل عن مكاني',wvAgree:'قرأت الإقرار وأوافق عليه',wvMsg:'الإقرار للقراءة والموافقة',wvDone:'تمت الموافقة على الإقرار',wvSend:'إرسال الإقرار',mtMsg:'تذكرتك',mtPlan:'إرسال الخطة إلى مجموعتي',mtBeThere:'الحضور عند {0}',payDueLabel:'الدفع عند الكشك',
@@ -21526,9 +21526,6 @@ function _regPillWl(s,ty,i){
 // "I would also take" (the owner's pick 24, 2026-12-25): one row under a rider's type that says Waitlist, with the other full types.
 // Painted into its own box, so a type picked or a height typed changes only it; the rest is the rider part waits.
 const WT_OWN=['Hybrid','Road','Mountain','Gravel','Road Carbon']; // the types a rider waits for who can name others
-function _regAlsoOn(s,i){const ty=S.regBikeTypes[i];return!!s&&!!ty&&WT_OWN.includes(ty)&&!S._wtNo&&!S.modifyEntryId&&!_isApprovalRide(s)&&_needsBike(s)&&_regTyWaits(s,i)&&_regPillWl(s,ty,i);}
-function _regAlsoHtml(s,i){return`<div class="wt-also" id="reg-also-${i}">${_regAlsoOn(s,i)?_wtRegHtml(s,i):''}</div>`;}
-function _regAlsoPaint(i){const el=document.getElementById('reg-also-'+i),s=_sessDisp(S.selSession);if(el)el.innerHTML=_regAlsoOn(s,i)?_wtRegHtml(s,i):'';}
 
 // A full type is shut to rider i (the riders before them who picked it count too) while the ride still has a place: on its
 // waitlist path every type is a preference again.
@@ -22031,7 +22028,7 @@ function renderRegister(){
   // on another event, filed a solo booking under it (2026-10-05). An edit keeps the booking's names. A circuit night says the one rider's name (_rdNamed).
   // The height and bike typed for somebody else go with their name: a child's 130 cm was booked, and saved, as the account holder's.
   if(_selSessObj&&!_rdNamed(_selSessObj)&&!isModifyMode&&S.regRiderNames[0]!==undefined){
-    if(!_rdMe()){S.regBikeHeights[0]='';S.regBikeTypes[0]=undefined;S._tyTap=null;S.regAlso=null;}
+    if(!_rdMe()){S.regBikeHeights[0]='';S.regBikeTypes[0]=undefined;S._tyTap=null;}
     S.regRiderNames[0]=undefined;
   }
   const qtyStepper=(_commSel&&!_grpSel)?'':`
@@ -22531,13 +22528,13 @@ function _mdtOk(s){return !!s&&_rideKind(s)==='jcc'&&s.status==='open'&&!_sessPa
 function _mdtIds(){return(S.selEvent||'jcc')==='jcc'&&Array.isArray(S._mdt)&&!S.modifyEntryId?S._mdt.filter(id=>_mdtOk(_sessGet(id))):[];}
 // What a booking that starts over (another event, Book again, my usual, Book another, the waiver asked again, a sign-out,
 // another account) leaves behind: the note for the desk typed, and the dates ticked.
-function _regDrop(){S._rdAt=S._tyTap=S._svr=S._bkLost=null;S.regAlso=null;S.regShirt=null;S.regNote='';S._dntMod=0;S._dntOwe=null;S._mdt=null;S._mdtFix=null;}
+function _regDrop(){S._rdAt=S._tyTap=S._svr=S._bkLost=null;S.regShirt=null;S.regNote='';S._dntMod=0;S._dntOwe=null;S._mdt=null;S._mdtFix=null;}
 // What a rider filled in survives a reload of the tab (2026-12-25): this tab's own storage, tied to the account, the event and the
 // date, twelve hours at most. Never the waiver's tick, an agreement, a code, a locker, a team or anything of the blood donation.
 // Written as the steps are drawn and as the page goes; read once, when the same event is opened again and that date can still
 // be picked; gone with the booking, a sign-out or another account. _drWas: what the tab held as the page opened, so a step
 // left and opened again in one visit is never written over.
-const DR_KEY='cq_reg_draft',DR_K=['regQty','regRiderNames','regBikeHeights','regBikeTypes','regAddons','regNote','regRideGroup','regRunKm','regTriRace','regKtbOpt','regKtbBike','regRaceReg','regShirt','regAlso','_tyTap','_mdt'];
+const DR_KEY='cq_reg_draft',DR_K=['regQty','regRiderNames','regBikeHeights','regBikeTypes','regAddons','regNote','regRideGroup','regRunKm','regTriRace','regKtbOpt','regKtbBike','regRaceReg','regShirt','_tyTap','_mdt'];
 let _drWas=(()=>{try{return JSON.parse(sessionStorage.getItem(DR_KEY)||'null');}catch(e){return null;}})();
 function _drDrop(){_drWas=null;try{sessionStorage.removeItem(DR_KEY);}catch(e){}}
 function _drSave(){
@@ -23157,7 +23154,7 @@ function validateRegInputs(){
 }
 
 function onBikeHeightInput(idx,value){
-  const v=_asciiDigits(value).replace(/[^0-9]/g,'').slice(0,3),was=_rdTall(idx);S.regBikeHeights[idx]=v;_rdHere(idx);_regAlsoPaint(idx);
+  const v=_asciiDigits(value).replace(/[^0-9]/g,'').slice(0,3),was=_rdTall(idx);S.regBikeHeights[idx]=v;_rdHere(idx);
   // A child's height (the owner's chart: KIDS_MAX_CM and under) picks the Kids bike when no bike is picked yet, and a grown
   // height takes a Kids bike back (the owner, 2026-11-10, Q1: "yes"). Any other bike the rider chose stays theirs.
   const h=parseInt(v),s=_sessDisp(S.selSession);S._kidsAuto=S._kidsAuto||[];
@@ -23229,7 +23226,6 @@ function _rdRowHtml(s,i,bike){
       <div class="bk-lbl"><label id="reg-ty-lbl-${i}">${t(oq?'ownQ':'bikeTypePref')}</label>${oq?'':_bikesBtn(i)}</div>
       ${(S._rdO.own&&i===0)?`<div class="mm-note mb-full-note" role="status">${t('mbFullMsg')}</div>`:(i===0&&!mod&&_mbWlFor(s.id))?`<div class="mm-note mb-full-note" role="status">${t('mbWlMsg')}</div>`:''}
       <div class="${oq?'toggle-group type-grid':'bk-tiles'}" role="radiogroup" aria-labelledby="reg-ty-lbl-${i}" data-on-keydown="${_on('_rgKey',_EV,_EL)}">${oq?_rdOwnQHtml(i):_rdTilesHtml(s,i)}</div>
-      ${_regAlsoHtml(s,i)}
     </div>
     ${(i===0&&_hasRideGroups(s))?`<div id="reg-group-wrap" class="form-group cu-mb8">
       <label>${t('rgLabel')}</label>
@@ -23297,7 +23293,7 @@ function _rdFocus(id){const e=document.getElementById(id);if(e)try{e.focus({prev
 // Change on one bike's name: the box empties, and the height and bike with it, so a child is never booked at a parent's height.
 // 144 cm or less then picks the Kids bike (onBikeHeightInput).
 function _rdOther(){
-  S._rdAt='n';S.regRiderNames[0]='';S.regBikeHeights[0]='';S.regBikeTypes[0]=undefined;S._tyTap=null;S._kidsAuto=[];S.regAlso=null;
+  S._rdAt='n';S.regRiderNames[0]='';S.regBikeHeights[0]='';S.regBikeTypes[0]=undefined;S._tyTap=null;S._kidsAuto=[];
   renderRegister();_rdFocus('reg-rider-name-0');
 }
 // The riders of the booking being changed who are still on the form.
@@ -23311,7 +23307,7 @@ function _rdOff(i){
     S._modKey=o.join(',');S.modifyEntryId=o[0];S._modRm={k:S._modKey,ids:rm};
   }
   ensureBikeSizes();S._kidsAuto=S._kidsAuto||[];S._kidsAuto.length=S.regQty;
-  [S.regRiderNames,S.regBikeHeights,S.regBikeTypes,S.regBikeSizes,S._kidsAuto,S.regAlso&&S.regAlso.by].forEach(a=>{if(Array.isArray(a)&&a.length>i)a.splice(i,1);});
+  [S.regRiderNames,S.regBikeHeights,S.regBikeTypes,S.regBikeSizes,S._kidsAuto].forEach(a=>{if(Array.isArray(a)&&a.length>i)a.splice(i,1);});
   if(!i&&!S.modifyEntryId&&!String(S.regRiderNames[0]||'').trim())S.regRiderNames[0]=undefined; // nobody named: the account holder
   S.regQty--;S._qtyCapNote=false;S._tyTap=null;
   S._rdAt=typeof S._rdAt==='number'&&S._rdAt!==i?S._rdAt-(S._rdAt>i?1:0):null;
@@ -23632,7 +23628,6 @@ function setBikeType(idx,type){
   _pills.forEach(b=>b.setAttribute('tabindex',b===_stop?'0':'-1'));
   const ft=document.getElementById('reg-foot-tot');if(ft)ft.innerHTML=_regFootTot(_sessDisp(S.selSession));
   _groupOk(document.getElementById(`reg-type-wrap-${idx}`));
-  for(let j=idx;j<S.regQty;j++)_regAlsoPaint(j);
 
   const _ss=_sessDisp(S.selSession);
   const sd=document.getElementById('reg-side-sum');if(sd)sd.textContent=_regGrandStr(_ss);
@@ -23649,7 +23644,6 @@ function ensureBikeSizes(){
   while(S.regBikeTypes.length>S.regQty)  S.regBikeTypes.pop();
   while(S.regRiderNames.length<S.regQty) S.regRiderNames.push(undefined);
   while(S.regRiderNames.length>S.regQty) S.regRiderNames.pop();
-  if(S.regAlso&&S.regAlso.by.length>S.regQty)S.regAlso.by.length=S.regQty;
 }
 
 function changeRegQty(delta){
@@ -24222,7 +24216,6 @@ async function _bkDone(entries,cust,sess,_queued){
     if(S.promoApplied&&S.promoApplied.code){const _pc=String(S.promoApplied.code);try{await Promise.all(entries.filter(e=>e.promoCode).map(e=>_ownEntryUpdate(e.id,{promo_code:_pc})));}catch(e){}} // fire-and-forget: the code's use is recorded where it can be; the booking stands either way
 
     await _lkAfterBook(entries,_sessDisp(S.selSession),_queued); // the locker picked on the review, before the wallet so it can pay that too (2026-11-09)
-    if(S.regAlso)await _wtAfterBook(entries,_queued); // I would also take, before the ticket reads the rows
     if(!_queued)await _cwAfterBook(entries,_sessDisp(S.selSession));else S._cwUse=false; // the Wallet switch, once the add-ons are on the row (2026-11-03)
     const _dnBad=await _dntAfter([entries[0].id],_queued); // the note for the desk on the booking's first row (item 9)
     if(_isAl(sess)&&!_queued)await _alSave(entries,S.regAlRace); // the AlUla trip: the distance on the new place (2026-12-28)
@@ -24233,7 +24226,7 @@ async function _bkDone(entries,cust,sess,_queued){
     _sendBookingEmail(entries[0]); // confirmation email (no-op unless Brevo is configured server-side)
     S.lastTickets=entries.map(e=>_qGet(e.id)||e);if(!_queued)_fbpArm(entries); // the first booking's pop-up: the pass and the Home Screen
     S._rHeight='';S._rDate='';S.selSession=null;S.regType=null;
-    S.regQty=1;S._rdAt=S._tyTap=null;S.regBikeSizes=[];S.regBikeHeights=[];S.regBikeTypes=[];S.regRideGroup=null;S.regRunKm=null;S.regRaceReg=null;S.regTriRace=null;S.regKtbOpt=null;S.regKtbGate=null;S.regKtbBike=null;S.regKtBike=null;S.regKtType=null;S.regKtMust=false;S.regKtTeam=null;S.regKtCode='';S.regKtLegs=[];S.regVl=null;S.regShare=null;S.regBldRole=null;S.regBldClub=null;S.regBldClubNone=false;S.regRiderNames=[];S._alreadyBookedSession=null;S.regStep=1;S.promoApplied=null;S._promoMsg='';S.regAddons=[];S.regAlso=null;
+    S.regQty=1;S._rdAt=S._tyTap=null;S.regBikeSizes=[];S.regBikeHeights=[];S.regBikeTypes=[];S.regRideGroup=null;S.regRunKm=null;S.regRaceReg=null;S.regTriRace=null;S.regKtbOpt=null;S.regKtbGate=null;S.regKtbBike=null;S.regKtBike=null;S.regKtType=null;S.regKtMust=false;S.regKtTeam=null;S.regKtCode='';S.regKtLegs=[];S.regVl=null;S.regShare=null;S.regBldRole=null;S.regBldClub=null;S.regBldClubNone=false;S.regRiderNames=[];S._alreadyBookedSession=null;S.regStep=1;S.promoApplied=null;S._promoMsg='';S.regAddons=[];
     S.waiverOk=false;S._waiverSess=null; // agreed for THIS booking; the next one asks again
     S._wlJoin=null;S._promoOpen=false;S._dntOpen=false;S.regReturn=null;S._mdt=null;
     _fnl(bookingStatus==='waitlist'&&!entries.some(e=>e.status!=='waitlist')?'waitlisted':'booked');_fnlNew(); // the attempt ends here (row 20)
@@ -25753,33 +25746,6 @@ async function _wtAskRun(){
 function _wtTys(s,own){return!s||_rideKind(s)==='petromin'||_isApprovalRide(s)?[]:['Hybrid','Road','Mountain','Gravel'].filter(ty=>ty!==own&&bikeTypeOpts(false,true).includes(ty)&&!_typeClosed(s,ty)&&!_regTypeHidden(ty)&&_n6rTypePlaces(s,ty)>0);}
 function _wtFare(s,ty,e){return _isFreeRide(s)?0:_evSeatPrice(s,e)??(_isTy(s)?0:e?priceForEntryType(e,ty):priceForType(ty));}
 function _wtChip(ty,size,price,on,h){return`<button type="button" class="toggle-btn${on?' active':''}" aria-pressed="${!!on}" data-wt-ty="${ty}" data-on-click="${h}"><span class="tp-txt">${typeLabel(ty)}${size?` <bdi>${esc(size)}</bdi>`:''}${price>0?` <span class="tp-price">${_sarA(esc(_sar(price)))}</span>`:''}</span></button>`;}
-// The booking step's row. S.regAlso {sid, by: a set of types for each rider}.
-function _wtRegOf(i){const a=S.regAlso;return a&&a.sid===S.selSession&&a.by[i]||{};}
-function _wtRegTys(s,i){return _wtTys(s,S.regBikeTypes[i]).filter(ty=>_regPillWl(s,ty,i));}
-function _wtRegHtml(s,i){
-  const L=_wtRegTys(s,i),on=_wtRegOf(i),h=S.regBikeHeights[i];if(!L.length)return'';
-  return`<div class="wt-l" id="reg-also-l-${i}">${t('wtAlso')}</div><div class="wt-ch" role="group" aria-labelledby="reg-also-l-${i}">${L.map(ty=>_wtChip(ty,h?heightToSize(h,ty):'',_wtFare(s,ty),on[ty],_on('_wtRegSet',i,ty))).join('')}</div>`;
-}
-function _wtRegSet(i,ty){
-  if(!S.regAlso||S.regAlso.sid!==S.selSession)S.regAlso={sid:S.selSession,by:[]};
-  const o=S.regAlso.by[i]=S.regAlso.by[i]||{};if(o[ty])delete o[ty];else o[ty]=1;
-  _regAlsoPaint(i);const b=document.querySelector(`#reg-also-${i} [data-wt-ty="${ty}"]`);if(b)b.focus({preventScroll:true});
-}
-// After Confirm: the riders who came out waitlisted, each with what they ticked. One whose other type has a place by now is seated
-// at once: the entry follows, and the ticket and the pop-up say which bike.
-async function _wtAfterBook(entries,queued){ // queued: kept on the phone without a signal, so there is no booking yet to save them on: said
-  const A=S.regAlso,s=A&&_sessDisp(A.sid);let bad=false;if(!A||!s)return;
-  for(let i=0;i<entries.length;i++){
-    const e=entries[i],o=A.by[i];if(!o||e.sessionId!==A.sid||e.status!=='waitlist'||!WT_OWN.includes(e.typePreference))continue; // ticked, then a Kids bike picked: the row went, and what it said with it
-    const also={};_wtTys(s,e.typePreference).forEach(ty=>{if(o[ty])also[ty]=e.height?heightToSize(e.height,ty):'';});
-    if(!Object.keys(also).length)continue;
-    if(queued){bad=true;continue;}
-    const d=await _wlCall('booking_wl_also',{p_entry_id:e.id,p_also:also});
-    if(!d.ok){if(d.error!=='gone')bad=true;continue;}
-    Object.assign(e,{wlAlso:d.wl_also||null,status:d.status,typePreference:d.type_preference,size:d.size,price:d.price});
-  }
-  if(bad)_errNote(t('wtAlsoErr'));
-}
 // Under the riders on a ticket: a place on offer, I'm here, the other types, or the next night when no place opened.
 function _wtTkHtml(s,g){
   const W=g.filter(e=>e.status==='waitlist'),off=W.filter(_wtOffLive),none=_wtNone(s,g);
