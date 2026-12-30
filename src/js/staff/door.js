@@ -55,7 +55,7 @@ function _doorPaint(){
   if(h.dataset.lang!==S.lang){h.dataset.lang=S.lang;const me=_opName();
     h.innerHTML=`<div class="zg-wrap"><header class="zg-top"><div><h1 id="zg-title" class="zg-title">${T('zgTitle')}</h1>${me?`<div class="zg-me"><bdi>${esc(me)}</bdi></div>`:''}</div>
       <div class="zg-tools"><button type="button" class="btn-sm btn-secondary zg-help" aria-haspopup="dialog" data-on-click="${_on('_hlpOpen')}">${_artIcon('hand',14)}${T('hlpBtn')}</button>
-      <button type="button" class="btn-sm btn-secondary" aria-haspopup="dialog" data-on-click="${_on('_atsOpen')}">${_artIcon('calendar',14)}${T('atsTitle')}</button>
+      <button type="button" class="btn-sm btn-secondary" aria-haspopup="dialog" data-on-click="${_on('_msfOpen')}">${_artIcon('calendar',14)}${T('msfTitle')}</button>
       <button type="button" class="btn-sm btn-secondary zg-out" data-on-click="${_on('_doorOut')}">${_artIcon('lock',14)}${T('zgOut')}</button></div></header>
       <div id="zg-sess"></div><div id="zg-figs"></div>
       <button type="button" id="zg-scan" class="btn-primary zg-scan" data-on-click="${_on('openScanModal')}">${_artIcon('camera',20)}${T('scanBtn')}</button>

@@ -139,7 +139,7 @@ test.describe('@staff:settings my shifts and days off', () => {
     const c = page.getByRole('region', { name: 'My shifts' });
     await expect(c).toContainText('With: Ali Bikes (Bikes)');
     await expect(c).toContainText('7.5 h');
-    const ics = String(await page.evaluate(`_atsIcs()`));
+    const ics = String(await page.evaluate(`_msfIcs()`));
     expect(ics).toContain('DTSTART:20990506T160000Z');
     expect(ics.split('\r\n').every((l) => Buffer.byteLength(l) <= 75)).toBe(true);
     const d = page.getByRole('region', { name: 'Days I cannot work' });
@@ -155,7 +155,7 @@ test.describe('@staff:settings my shifts and days off', () => {
     await expect(page.locator('#set-h-ats')).toBeVisible();
     await expect(page.locator('#set-h-atw')).toHaveCount(0);
     await page.route(/rpc\/staff_away_set/, (r) => r.fulfill({ status: 403, contentType: 'application/json', body: '{"code":"42501","message":"STAFF_ONLY"}' }));
-    await page.evaluate(`_ats().d.can_mark=true;_atsPaint()`);
+    await page.evaluate(`_ats().d.can_mark=true;_msfPaint()`);
     await page.locator('#atw-2099-05-13').click();
     await expect(page.locator('#atw-err')).not.toBeEmpty();
     await expect(page.locator('#atw-2099-05-13')).toHaveAttribute('aria-pressed', 'false');

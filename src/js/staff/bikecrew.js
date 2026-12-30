@@ -124,7 +124,7 @@ function _bcwPaint(){
   if(!h){h=document.createElement('main');h.id='bcw-page';h.setAttribute('aria-labelledby','zk-title');document.getElementById('view-staff').after(h);}
   if(h.dataset.lang!==S.lang){h.dataset.lang=S.lang;const me=_opName();
     h.innerHTML=`<div class="zk-wrap"><header class="zk-top"><div><h1 id="zk-title" class="zk-title">${T('zkTitle')}</h1>${me?`<div class="zk-me"><bdi>${esc(me)}</bdi></div>`:''}</div>
-      <div class="zk-tools"><span id="zk-undo"></span><span id="zk-inc"></span><button type="button" class="btn-sm btn-secondary" aria-haspopup="dialog" data-on-click="${_on('_atsOpen')}">${_artIcon('calendar',14)}${T('atsTitle')}</button><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_bcwOut')}">${_artIcon('lock',14)}${T('zgOut')}</button></div></header>
+      <div class="zk-tools"><span id="zk-undo"></span><span id="zk-inc"></span><button type="button" class="btn-sm btn-secondary" aria-haspopup="dialog" data-on-click="${_on('_msfOpen')}">${_artIcon('calendar',14)}${T('msfTitle')}</button><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_bcwOut')}">${_artIcon('lock',14)}${T('zgOut')}</button></div></header>
       <div id="zk-err" role="alert"></div><div id="zk-sess"></div>
       <div class="zk-tabs" role="tablist" aria-label="${T('zkTitle')}">${[['hand','zkTabHand'],['prep','zkTabPrep'],['fleet','zkTabFleet']].map(([k,l])=>`<button type="button" role="tab" id="zk-t-${k}" class="toggle-btn" data-on-click="${_on('_bcwTab',k)}">${T(l)}</button>`).join('')}</div>
       <button type="button" id="zk-scan" class="btn-primary zk-scan" data-on-click="${_on('openScanModal')}">${_artIcon('camera',20)}${T('zkScanBike')}</button>
