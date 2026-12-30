@@ -19,12 +19,14 @@ const VM_H_COLS='id,customer_id,session_id,hours,worked_on,source,note,added_by,
 // they withdrew and why staff declined them; on a certificate, the role, skills and partner it was issued with. A database
 // before it has none of them, and a read that names one fails whole (42703): the first such failure drops them for the visit.
 const VM_SH_NEW=',plan_leave,coming_at,withdraw_reason,decline_reason',VM_VC_NEW=',role,skills,skills_ar,partner,partner_ar';
+// On the day (20261231171800): how late they said they run, and an arrival kept on their phone (kept_in: the tap; kept_at: when it came in).
+const VM_SH_DAY=',late_min,late_at,kept_in,kept_at';
 function _vmColGone(e){return String(e&&e.code||'')==='42703'||/column .* does not exist/i.test(String(e&&e.message||''));}
 async function _vmColsGet(flag,cols,q){
   // cols: the base, then what each later migration added; S[flag]: how many of those, newest first, this database lacks
   for(let n=+S[flag]||0;;n++){const r=await _n6vGet(q(cols.slice(0,cols.length-n).join('')));if(!r.error||n>=cols.length-1||!_vmColGone(r.error)){S[flag]=n;return r;}}
 }
-const _vmShQ=q=>_vmColsGet('_vmShOld',[VM_SH_COLS,VM_SH_NEW,',slots'],q),_vmVcQ=q=>_vmColsGet('_vmVcOld',[VM_VC_COLS,VM_VC_NEW],q);
+const _vmShQ=q=>_vmColsGet('_vmShOld',[VM_SH_COLS,VM_SH_NEW,',slots',VM_SH_DAY],q),_vmVcQ=q=>_vmColsGet('_vmVcOld',[VM_VC_COLS,VM_VC_NEW],q);
 function _n6vSince(){return _ksaYmd(Date.now()-365*864e5);}
 function _n6vGet(q){return Promise.resolve(q).catch(e=>({error:e}));}
 async function _vmRead(W){

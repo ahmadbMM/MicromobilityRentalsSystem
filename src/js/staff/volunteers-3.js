@@ -1195,6 +1195,7 @@ function _vmSettingsHtml(){
       <label class="vm-full">${esc(t('zvTags'))}<input type="text" maxlength="400" value="${esc((c.tags||[]).join(', '))}" data-on-change="${_on("_vmCfgList","tags",_P("value"))}"></label>
       <label class="vm-full">${esc(t('zvCfgMilestones'))}<input type="text" maxlength="80" value="${esc((c.milestones||[]).join(', '))}" data-on-change="${_on("_vmCfgList","milestones",_P("value"))}"></label>
     </div></section>
+  ${_vmDayHtml(c)}
   <section class="vx-card vx-pad"><h3 class="vx-h">WhatsApp</h3><p class="am-meta">${esc(t('zvCfgWaHint'))}</p>
     <div class="vm-form"><label class="vm-full">${esc(t('zvCfgWa'))}<textarea rows="4" maxlength="600" data-on-change="${_on("_vmCfgSet","wa_tpl",_P("value"))}">${esc(c.wa_tpl||t('zvWaDefault'))}</textarea></label></div></section>
   </div>`;
@@ -1225,6 +1226,68 @@ function _vmCfg26(k,v){
 function _vmCfgCap(k,v){return _vmCfgSave({caps:{..._vmCfg().caps,[k]:!!v}});}
 function _vmCfgList(k,v){const L=String(v||'').split(',').map(x=>x.trim()).filter(Boolean);return _vmCfgSave({[k]:k==='milestones'?L.map(Number).filter(n=>n>0):L});}
 function _vmAskAgain(){confirmDialog({title:t('zvCfgAgreeAgain'),body:t('zvCfgAgreeAgainQ'),confirmLabel:t('zvCfgAgreeAgain'),confirmClass:'btn-primary',onConfirm:()=>_vmCfgSave({agreement_v:_ksaYmd(Date.now())+'-'+Date.now().toString(36)})});}
+// ─ what the portal says at each place and under each role (20261231171800): staff's words, nothing shows until they are written ─
+async function _vmPlLoad(force){
+  const W=_vm();if(W.plBusy||(W.pl&&!force))return;
+  W.plBusy=true;
+  const[r,p]=await Promise.all([_n6vGet(sb.from('volunteer_places').select('place_id,say,say_ar,aid,aid_ar,asks')),_n6vGet(sb.from('places').select('id,name,name_ar').order('name'))]);
+  W.plBusy=false;
+  if(r.error||p.error){W.pl={off:_vmMissing(r.error||p.error),err:true,rows:[],list:[]};if(!W.pl.off)setTimeout(()=>{if(W.pl&&W.pl.err)W.pl=null;},15000);} // asked again by the next look
+  else W.pl={rows:r.data||[],list:p.data||[]};
+  _vmSetDraw();
+}
+// Drawn again, unless a field of the page is being typed in (as _vmCfgSave).
+function _vmSetDraw(){
+  const a=document.activeElement;
+  if(a&&a.closest&&a.closest('#tab-volunteers .vx-set')&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'&&a.type!=='checkbox'))return;
+  if(S.view==='staff'&&S.staffTab==='volunteers')renderVolunteers();
+}
+function _vmSayOf(role){const m=_vm().cfg&&_vm().cfg.role_says;return(m&&typeof m==='object'&&m[String(role||'').trim().toLowerCase()])||{};}
+function _vmDayHtml(c){
+  const P=_vm().pl;if(!P){_vmPlLoad();return'';}
+  if(P.err)return'';
+  const say=(c.roles||[]).map((r,i)=>{const v=_vmSayOf(r),f=(l,dir)=>`<label>${esc(r)} · ${dir==='rtl'?'العربية':'English'}<input type="text" id="vm-say-${l}-${i}" dir="${dir}" maxlength="160" value="${esc(v[l]||'')}" data-on-change="${_on('_vmSaySave',r,i)}"></label>`;return f('en','ltr')+f('ar','rtl');}).join('');
+  const rows=P.list.map(p=>{const v=P.rows.find(x=>x.place_id===p.id)||{},n=(v.asks||[]).length;
+    return`<div class="vx-set-row"><b>${esc(_plName(p))}</b><span class="am-meta">${esc(t('zvPlCount').replace('{0}',String(n)))}</span><button type="button" class="btn-sm btn-secondary" aria-label="${esc(t('editBtn')+': '+_plName(p))}" data-on-click="${_on('_vmPlOpen',p.id)}">${esc(t('editBtn'))}</button></div>`;}).join('');
+  return(say?`<section class="vx-card vx-pad"><h3 class="vx-h">${esc(t('zvCfgSays'))}</h3><div class="vm-form">${say}</div></section>`:'')
+    +(rows?`<section class="vx-card vx-pad"><h3 class="vx-h">${esc(t('zvCfgPlaces'))}</h3>${rows}</section>`:'');
+}
+async function _vmSaySave(role,i){
+  const v=l=>document.getElementById('vm-say-'+l+'-'+i)?.value||'',r=await _vmRpc('staff_volunteer_role_say',{p_role:role,p_en:v('en'),p_ar:v('ar')},'zvSaved',true);
+  if(!r)return; // the words stay in the field, to be saved again
+  const W=_vm();W.cfg={...(W.cfg||{}),role_says:r.role_says||{}};W.rev++;
+}
+const VM_ASK_MAX=10;
+function _vmAskRow(x){
+  const f=(k,lbl,ar,max)=>`<label>${esc(t(lbl))} · ${ar?'العربية':'English'}<input type="text" data-k="${k}" dir="${ar?'rtl':'ltr'}" maxlength="${max}" value="${esc(x[k]||'')}"></label>`;
+  return`<div class="vm-form vm-ask">${f('q','zvPlQ',0,80)}${f('q_ar','zvPlQ',1,80)}${f('a','zvPlA',0,240)}${f('a_ar','zvPlA',1,240)}</div>`;
+}
+function _vmPlOpen(id){
+  const P=_vm().pl,p=P&&P.list.find(x=>x.id===id);if(!p)return;
+  const v=P.rows.find(x=>x.place_id===id)||{},asks=v.asks||[];
+  const f=(k,lbl,ar,max)=>`<label>${esc(t(lbl))} · ${ar?'العربية':'English'}<input type="text" id="vm-pl-${k}" dir="${ar?'rtl':'ltr'}" maxlength="${max}" value="${esc(v[k]||'')}"></label>`;
+  _vmDlg(_plName(p),`<div class="vm-form">${f('say','zvPlSay',0,160)}${f('say_ar','zvPlSay',1,160)}${f('aid','zvPlAid',0,200)}${f('aid_ar','zvPlAid',1,200)}</div>
+    <h3 class="vx-h">${esc(t('zvPlAsks'))}</h3><div id="vm-pl-asks">${(asks.length?asks:[{}]).map(_vmAskRow).join('')}</div>
+    <button type="button" class="btn-sm btn-secondary" id="vm-pl-add" data-on-click="${_on('_vmAskAdd')}"${asks.length>=VM_ASK_MAX?' hidden':''}>${esc(t('zvPlAdd'))}</button>
+    <div class="ss-form-acts"><button type="button" class="btn-primary" data-on-click="${_on('_vmPlSave',id)}">${esc(t('saveBtn'))}</button><button type="button" class="btn-secondary" data-on-click="${_on('closeConfirm')}">${esc(t('cancelBtn'))}</button></div>`,true);
+}
+function _vmAskAdd(){
+  const h=document.getElementById('vm-pl-asks');if(!h||h.children.length>=VM_ASK_MAX)return;
+  h.insertAdjacentHTML('beforeend',_vmAskRow({}));h.lastElementChild.querySelector('input').focus();
+  const b=document.getElementById('vm-pl-add');if(b)b.hidden=h.children.length>=VM_ASK_MAX;
+}
+// A question needs its answer: one without the other is said and nothing is saved. An emptied row goes.
+async function _vmPlSave(id){return _busyRun('vmPlSave',async()=>{
+  const val=k=>(document.getElementById('vm-pl-'+k)?.value||'').trim(),asks=[];
+  for(const r of document.querySelectorAll('#vm-pl-asks .vm-ask')){
+    const o={};r.querySelectorAll('input').forEach(i=>{o[i.dataset.k]=i.value.trim();});
+    const q=o.q||o.q_ar,a=o.a||o.a_ar;if(!q&&!a)continue;
+    if(!q||!a){toast(t('zvPlPair'),'error');(r.querySelector(q?'[data-k=a]':'[data-k=q]')).focus();return;}
+    asks.push(o);
+  }
+  if(!await _vmRpc('staff_volunteer_place_save',{p_place:id,p_data:{say:val('say'),say_ar:val('say_ar'),aid:val('aid'),aid_ar:val('aid_ar'),asks}},'zvSaved',true))return;
+  closeConfirm();await _vmPlLoad(true);
+});}
 // ─ the account editor: an account's hours, whichever section it was opened from ─
 function _cfVolMount(id){const h=document.getElementById('cf-vol-host');if(h)_cfVolPaint(id);}
 async function _cfVolPaint(id,force){
@@ -1514,6 +1577,9 @@ function _n6wChips(sid,w,x,v){
   if(x.reminded_at||_n6wRemLocal(sid,x.customer_id))yes('zwReminded');
   // They said on the portal they are coming (volunteer_coming, 20261111140000): when, on hover.
   if(x.status==='accepted'&&!x.clock_in&&x.coming_at)out.push(`<span class="vx-chip vx-c-yes vd-n6w vx-coming" title="${esc(_vmWhen(x.coming_at))}">${esc(t('zvComing'))}</span>`);
+  if(x.status==='accepted'&&!x.clock_in&&x.late_min)out.push(`<span class="vx-chip vx-c-no vd-n6w" title="${esc(_vmWhen(x.late_at))}">${esc(t('zvLateBy').replace('{0}',String(x.late_min)))}</span>`);
+  // Their arrival was kept on the phone and came in later: when it came in, the time they tapped on hover. Edit times corrects it.
+  if(x.clock_in&&x.kept_at)out.push(`<span class="vx-chip vd-n6w" title="${esc(_vmWhen(x.kept_in))}">${esc(t('zvKeptIn').replace('{0}',_ksaHm(x.kept_at)))}</span>`);
   if(_n6wPending(sid,x.customer_id))no('zwNotSent');
   return out.length?`<div class="vd-chips">${out.join('')}</div>`:'';
 }
