@@ -87,8 +87,37 @@ test.describe('@customer:account Riders I book for', () => {
     await expect(page.locator('#abf-host .abf-none')).toHaveText('The people you book for show here after a booking.');
     await expect(li).toHaveCount(0);
     expect(sent).toHaveLength(2);
-    // the booking's own copy of the list is told: the name is not offered again in this visit
-    expect(await page.evaluate(`!S._svr||S._svr.rows.length===0`)).toBe(true);
+  });
+
+  test('a rider removed in Account is not offered from a past booking in the next one; once booked again they are', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-12-25T12:00:00Z'));
+    const night = (id: string, x = {}) => ({ id, session_date: id, day: 'Tuesday', status: 'open', capacity: 100, created_at: 1, location: 'JCC', bike_slots: '{"_time":"21:00 - 23:00","_total":100}', ...x });
+    const past = (id: string, name: string, h: number) => ({ id, session_id: '2026-12-15', session_day: 'Tuesday', session_date: '2026-12-15', queue_num: 1, name, phone: '0500000001', customer_id: 'c1', type_preference: 'Road', height: h, status: 'done', paid: true, price: 75, registered_at: '2026-12-15T10:00:00Z' });
+    const all = [night('2026-12-29'), night('2026-12-15', { status: 'closed' })], rows = [past('q1', 'Spec Rider', 170), past('q2', 'Pal Two', 171), past('q3', 'Kid Three', 124)];
+    await rider(page, { fx: { sessions: all, 'rpc:list_sessions': all, queue_entries: rows, 'rpc:my_bookings': rows, 'rpc:customer_rider_save': { ok: true } } });
+    let list = SAVED.slice(0, 1);
+    await page.route('**/rpc/customer_riders_list*', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(list) }));
+    await page.route('**/rpc/customer_rider_remove*', (r) => { list = []; return r.fulfill({ status: 200, contentType: 'application/json', body: 'true' }); });
+    await page.evaluate(`_BIZ={..._BIZ,saved_riders:true};renderAccount();_accOpen('riders')`);
+    await page.getByRole('button', { name: 'Remove · Pal Two' }).click();
+    await page.locator('#confirm-modal [role=dialog]').getByRole('button', { name: 'Remove', exact: true }).click();
+    await expect(page.locator('#abf-host li')).toHaveCount(0);
+    expect(await page.evaluate(`S._svr||null`)).toBeNull(); // no booking was being made
+    const names = page.locator('#rd-ps-1 .rd-p');
+    const next = async () => { await page.evaluate(`_regDrop();S.selEvent='jcc';S.selSession='2026-12-29';S.regStep=2;S.regQty=1;S.regRiderNames=[];setCustTab('register');renderRegister()`); await page.evaluate(`setBikeType(0,'Road');changeRegQty(1)`); };
+    await next();
+    await expect(names.filter({ hasText: 'Kid Three' })).toHaveCount(1); // the other one from that booking still is
+    await expect(names.filter({ hasText: 'Pal Two' })).toHaveCount(0);
+    await next(); // another booking of the same visit
+    await expect(names.filter({ hasText: 'Kid Three' })).toHaveCount(1);
+    await expect(names.filter({ hasText: 'Pal Two' })).toHaveCount(0);
+    // typed and booked again: offered again
+    await page.evaluate(`_svrKeep([{name:'pal  two',height:171,typePreference:'Road'}])`);
+    await next();
+    await expect(names.filter({ hasText: 'Pal Two' })).toHaveCount(1);
+    // the next person on the phone starts with nothing removed
+    await page.evaluate(`S._rdOut=['c1|pal two'];doLogout()`);
+    expect(await page.evaluate(`S._rdOut`)).toBeNull();
   });
 
   test('a list that does not come says so with Try again; a refused Remove leaves the rider on the list and says why', async ({ page }) => {
@@ -283,6 +312,7 @@ test.describe('@customer:account Text size', () => {
   test('Larger on a phone: an Account row says its value under its name, whole; the tab bar\'s names stop growing', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await rider(page, { fs: '130' });
+    await expect(page.locator('#acc-v-contact')).toHaveText(/\d{9}/); // drawn, not only on the page
     const name = (await page.locator('#acc-r-contact .acc-row-t').boundingBox())!, val = (await page.locator('#acc-v-contact').boundingBox())!;
     expect(val.y).toBeGreaterThanOrEqual(name.y + name.height - 1); // under, not beside
     expect(Math.abs(val.x - name.x)).toBeLessThan(2);
@@ -302,6 +332,80 @@ test.describe('@customer:account Text size', () => {
     const num = page.locator('#acc-pg-contact .phone-num').first();
     await expect(num).toHaveValue(/^\d{9,10}$/);
     expect(await num.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+  });
+});
+
+test.describe('@customer:account Text size, the events', () => {
+  const ev = { status: 'open', created_at: 1, event_kind: 'community', hide_queue: true, open_to_all: false, needs_approval: false, capacity: 80, spots: 80, paid_ride: false };
+  const SAT = { ...ev, id: '2099-12-05-2', session_date: '2099-12-05', day: 'Saturday', ride_kind: 'saturday', needs_approval: true, bike_slots: '{"_time":"05:45 - 06:15"}' };
+  const T1 = { ...ev, id: '2099-04-16-t1', session_date: '2099-04-16', day: 'Thursday', ride_kind: 't100r', location: 'Jeddah', bike_slots: '{"_time":"06:00 - 18:00"}' };
+  const VL = { ...ev, id: '2099-10-26-vl', session_date: '2099-10-26', day: 'Monday', ride_kind: 'vlap', paid_ride: true, price: 150, location: 'JCC', bike_slots: '{"_time":"16:30 - 17:15"}' };
+  const mine = (s: { id: string; day: string; session_date: string }, o = {}) => ({ id: 'q1abc', name: 'Spec Rider', customer_id: 'c1', session_id: s.id, session_day: s.day, session_date: s.session_date, queue_num: 3, status: 'waiting', paid: false, price: 0, type_preference: 'Road', height: 168, size: '', registered_at: '2099-01-01T10:00:00Z', waiver_version: '2026-11-v4', ...o });
+  const open = async (page: Page, s: typeof SAT | typeof T1 | typeof VL, rows: unknown[], lang = 'en') => {
+    await rider(page, { fs: '130', lang, fx: { sessions: [s], 'rpc:list_sessions': [s], queue_entries: rows, 'rpc:my_bookings': rows, 'rpc:community_member': true, 'rpc:t100_member': true, 'rpc:vlap_member': true } });
+    if (lang !== 'en') await page.waitForFunction(`S.lang==='${lang}'&&_langLoaded('${lang}')`);
+  };
+
+  for (const [lang, name, w] of [['en', 'Saturday Social Ride', 360], ['ar', 'جولة السبت الاجتماعية', 360], ['pt', 'Passeio social de sábado', 320]] as const) test(`Larger on a ${w}px phone: the Saturday ticket keeps the whole of its name and its buttons' words (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: 760 });
+    await open(page, SAT, [mine(SAT, { approval: 'pending' })], lang);
+    await page.evaluate(`_loadQrcode().then(()=>setCustTab('myrides'))`);
+    const h = page.locator('#tab-myrides .ticket-num.tk-title');
+    await expect(h).toHaveText(name);
+    // every line of the words is inside the box that is drawn
+    expect(await h.evaluate((e) => { const g = document.createRange(); g.selectNodeContents(e); const b = e.getBoundingClientRect(); return [...g.getClientRects()].every((r) => (r.top + r.bottom) / 2 < b.bottom && r.right <= b.right + 1 && r.left >= b.left - 1); })).toBe(true);
+    const btns = page.locator('#tab-myrides .cu-tk-btns :is(a,button):visible');
+    expect(await btns.count()).toBeGreaterThan(0);
+    expect(await btns.evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))).toEqual([]);
+  });
+
+  test('Larger: T100\'s code stays on one line on the ticket and in its pop-up, down to 320px', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, T1, [mine(T1, { t1_race: 't100', type_preference: 'None' })]);
+    await page.evaluate(`_t1PubSet({on:true,at:'2099-04-16T00:00:00+03:00'});_loadQrcode().then(()=>setCustTab('myrides'))`);
+    const code = page.locator('.t1-code-v:visible');
+    await expect(code.first()).toHaveText('MICROMOBILITY15');
+    for (const w of [390, 360, 320]) {
+      await page.setViewportSize({ width: w, height: 760 });
+      const n = await code.evaluateAll((l) => l.map((e) => { const g = document.createRange(); g.selectNodeContents(e); return new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size; }));
+      expect(n.length, `at ${w}px`).toBeGreaterThan(0);
+      expect(n.every((x) => x === 1), `at ${w}px: ${n}`).toBe(true);
+      const out = await page.locator('.t1-code:visible').evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1 || e.querySelector('.t1-code-copy')!.getBoundingClientRect().right > e.getBoundingClientRect().right).length);
+      expect(out, `Copy code at ${w}px`).toBe(0);
+    }
+  });
+
+  test('Larger: Victory Lap\'s three 5 km times each keep their words inside their button', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 760 });
+    await open(page, VL, []);
+    await page.evaluate(`selectEvent(_evOf(allSessions()[0]))`);
+    await page.locator('#tab-register .mm-reg-foot').getByRole('button', { name: 'Continue' }).click();
+    const b = page.locator('.vl-t5 .toggle-btn');
+    await expect(b).toHaveCount(3);
+    expect(await b.evaluateAll((l) => l.every((e) => { const g = document.createRange(); g.selectNodeContents(e); const t = g.getBoundingClientRect(), x = e.getBoundingClientRect(); return t.left >= x.left && t.right <= x.right; }))).toBe(true);
+  });
+
+  test('Larger on a computer: the Account menu beside the page cuts no value', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await rider(page, { fs: '130', fx: { 'rpc:customer_emergency': [{ emergency_name: 'Pal Longname Two', emergency_phone: '+966551112222', emergency_relation: 'friend' }] } });
+    await expect(page.locator('#acc-r-emergency')).toContainText('Pal Longname Two');
+    expect(await page.locator('#tab-account .acc-menu :is(.acc-row-v,.acc-row-t)').evaluateAll((l) => l.filter((e) => (e as HTMLElement).offsetWidth && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))).toEqual([]);
+  });
+
+  test('the language list is never taller than the screen: its first language is on it, the last one a scroll away', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await rider(page, { lang: 'ar', fs: '130' });
+    await page.waitForFunction(`S.lang==='ar'&&_langLoaded('ar')`);
+    await page.locator('#acc-lang-btn').click();
+    const m = page.locator('.pay-menu-popup'), o = m.locator('.pay-menu-opt');
+    await expect(m).toBeVisible();
+    await expect.poll(async () => Math.round((await m.boundingBox())!.y)).toBeGreaterThanOrEqual(7);
+    expect((await o.first().boundingBox())!.y).toBeGreaterThanOrEqual(8);
+    const box = (await m.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(640);
+    await o.last().scrollIntoViewIfNeeded();
+    await expect(o.last()).toBeInViewport({ ratio: 0.9 });
+    await expect(m).toBeVisible();
   });
 });
 
