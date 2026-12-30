@@ -90,7 +90,7 @@ function _tmxMyHtml(){
     const hrs=_axhCall('Summary',S._myHours||null),nx=_tmxNextShift();
     body=`<dl class="tmx-dl">${row('tmInviteRole',_roleLabel(r,!!S._piiMin))}${row('tmCanSees',nm(sees))}${row('tmCanChanges',nm(ch))}${row('tmCanLimits',off.length?off.join(', '):t('tmCanNoLimit'))}${hrs!=null?row('axhRowLbl',hrs,true):''}${nx?row('tmxNextShift',nx):''}</dl>`;
   }
-  return`<section class="form-section set-card tmx-my" aria-labelledby="set-h-my"><h2 class="form-title" id="set-h-my">${t('tmxMyTitle')}</h2>${body}</section>`;
+  return`<section class="form-section set-card tmx-my" aria-labelledby="set-h-my"><h2 class="form-title" id="set-h-my">${t('tmxMyTitle')}</h2>${body}${_deskTabOk('queue')?`<button type="button" class="btn-secondary" aria-haspopup="dialog" data-on-click="${_on('_prcOpen')}">${esc(t('prcTitle'))}</button>`:''}</section>`;
 }
 // ── The work check-in's pop-up (2026-12-24; the bar's button and the state are the core's _pckBtn / _pckBoot) ──
 // Check in and Check out each read the device's position once and hand it to the server, which measures the distance to
