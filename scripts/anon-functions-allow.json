@@ -236,6 +236,7 @@
  "customer_booking_state",
  "customer_booking_update",
  "customer_cake",
+ "customer_came_from",
  "customer_care_mine",
  "customer_change_password",
  "customer_claim_get",
