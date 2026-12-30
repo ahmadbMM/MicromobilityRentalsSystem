@@ -149,7 +149,7 @@ function _bcwDlgPaint(){
   const nt=document.getElementById('zk-note');if(nt)D.note=nt.value;
   const r=D.id?B.rows.find(x=>x.id===D.id):null,busy=B.busy;
   const btns=(ok,lbl,dis)=>`<div class="modal-footer"><button type="button" class="btn-secondary" data-on-click="${_on('_bcwClose')}">${T('closeBtn')}</button><button type="button" id="zk-ok" class="btn-primary"${busy||dis?' disabled':''} data-on-click="${_on(ok)}">${esc(lbl)}</button></div>`;
-  const photo=l=>`<div class="form-group"><span id="zk-ph-l">${T(l||'retPhotoLabel')}</span><div class="flx-rt-prow">${D.photo?`<img src="${esc(D.photo)}" alt="${T('retPhotoAlt')}" class="flx-rt-thumb">`:''}
+  const photo=l=>`<div class="form-group"><span id="zk-ph-l">${T(l||'retPhotoLabel')}</span><div class="flx-rt-prow">${D.photo?`<img ${_sphA(D.photo,'src')} alt="${T('retPhotoAlt')}" class="flx-rt-thumb">`:''}
     <label class="btn-secondary btn-sm flx-rt-pbtn">${T(D.up?'retPhotoBusy':D.photo?'retPhotoAgain':'retPhotoAdd')}<input type="file" accept="image/*" capture="environment" class="flx-file-in" aria-labelledby="zk-ph-l" data-on-change="${_on('_bcwPhoto',_EL)}"${D.up?' disabled':''}></label></div></div>`;
   const msg=D.msg?`<p class="zk-msg zk-bad" role="alert">${esc(D.msg)}</p>`:'';
   let body='';
@@ -244,16 +244,13 @@ async function _bcwUndo(){
   if(r.error)toast(_bcwErr(r.error),'error');else toast(t('zkUndone'));
   await _bcwLoad();
 }
-// The damage photo: the photos bucket, as the desk's return picture (only its address is kept)
+// The damage photo: the private store, as the desk's return picture (only its address is kept)
 async function _bcwPhoto(el){
   const D=_bcw().dlg,f=el&&el.files&&el.files[0];if(!D||!f)return;
   D.up=true;_bcwDlgPaint();
   try{const{blob,type,ext,bmp}=await _webShrink(f);try{bmp&&bmp.close();}catch(_){}
     if(!blob||blob.size>5*1024*1024)throw new Error('big');
-    const path='p/crew-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
-    const{error}=await sb.storage.from('photos').upload(path,blob,{contentType:type,upsert:false,cacheControl:'31536000'});
-    if(error)throw error;
-    D.photo=sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
+    D.photo=await _sphPut(blob,type,ext);
   }catch(e){D.msg=t('webEdUploadErr');}
   D.up=false;_bcwDlgPaint();
 }

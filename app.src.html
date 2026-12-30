@@ -31674,7 +31674,7 @@ function _photoOut(c,cb){
 }
 // ── Profile photo: resize client-side to a small square; stored to Storage (URL) or as a data-URL fallback ──
 // onFail (optional) hears about an image that could not be read, after the toast.
-function pickImage(input,cb,max,square,onFail){
+function pickImage(input,cb,max,square,onFail,out){ // out: another way to keep the picture (_sphOut)
   const file=input.files&&input.files[0];if(!file)return;
   max=max||300;
   const reader=new FileReader();
@@ -31687,13 +31687,13 @@ function pickImage(input,cb,max,square,onFail){
         const sx=(img.width-side)/2,sy=(img.height-side)/2;
         const c=document.createElement('canvas');c.width=max;c.height=max;
         c.getContext('2d').drawImage(img,sx,sy,side,side,0,0,max,max);
-        _photoOut(c,cb);return;
+        (out||_photoOut)(c,cb);return;
       }
       let w=img.width,h=img.height;
       if(w>h){if(w>max){h=Math.round(h*max/w);w=max;}}else{if(h>max){w=Math.round(w*max/h);h=max;}}
       const c=document.createElement('canvas');c.width=w;c.height=h;
       c.getContext('2d').drawImage(img,0,0,w,h);
-      _photoOut(c,cb);
+      (out||_photoOut)(c,cb);
     };
     img.onerror=()=>{_errNote(t('photoErrToast'),1);if(onFail)onFail();};
     img.src=ev.target.result;
@@ -36363,13 +36363,13 @@ function _outHtml(e,b){
   if(!b||!_outOk())return'';
   const O=_outCur(e.id,b.id)||{};
   return`<div class="form-group flx-rt-photo out-ph"><span id="out-ph-lbl" class="flx-rt-plbl">${esc(t(_outNeed(e,b)?'outPhoto':'retPhotoLabel'))}</span>
-    <div class="flx-rt-prow">${O.url?`<img src="${esc(O.url)}" alt="${esc(t('outPhoto'))}" class="flx-rt-thumb">`:''}
+    <div class="flx-rt-prow">${O.url?`<img ${_sphA(O.url,'src')} alt="${esc(t('outPhoto'))}" class="flx-rt-thumb">`:''}
       <label class="btn-secondary btn-sm flx-rt-pbtn">${t(O.up?'retPhotoBusy':O.url?'retPhotoAgain':'retPhotoAdd')}<input type="file" accept="image/*" capture="environment" class="flx-file-in" aria-labelledby="out-ph-lbl" data-on-change="${_on('_outPick',_EL,e.id,b.id)}"${O.up?' disabled':''}></label></div></div>`;
 }
 function _outPick(el,id,bike){
   const O={id,bike,url:(_outCur(id,bike)||{}).url||'',up:true};S._ciOut=O;S._ciErr=null;
   const done=u=>{if(S._ciOut!==O)return;O.up=false;if(/^https:\/\//.test(u||''))O.url=u;else toast(t('retPhotoFail'),'warning');_outPaint();};
-  pickImage(el,done,960,false,()=>done(''));_outPaint();
+  pickImage(el,done,960,false,()=>done(''),_sphOut);_outPaint();
 }
 // Why the bike cannot go yet: its picture still uploading, or asked for and not taken. '' when it can.
 function _outWhy(e,b){const O=b&&_outCur(e.id,b.id);return O&&O.up?t('retPhotoBusy'):b&&!(O&&O.url)&&_outNeed(e,b)?t('outPhotoNeed'):'';}
@@ -36380,7 +36380,49 @@ async function _outSend(id,bike){
   let w;try{w=await sb.from('bike_assignments').update({out_photo:O.url}).eq('booking_id',id).eq('bike_id',bike).is('returned_at',null);}catch(e){w={error:e};}
   _writeErr(w,'hand-out photo');
 }
-function _outA(u){return`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" class="flx-inc-ph"><img loading="lazy" decoding="async" src="${esc(u)}" alt="${esc(t('outPhoto'))}"></a>`;}
+// ── Desk pictures open through a link of five minutes (2026-12-31, migration 20261231171300) ──
+// A bike's picture at hand-out and return, a fault's and an incident's go to a private store (staffphotos): the row keeps its address
+// there, which opens nothing by itself, and a staff page asks for a signed link when it draws one. An older picture has a public
+// address and is drawn as before; so is everything the riders and the website see.
+const SPH='/storage/v1/object/authenticated/staffphotos/';
+function _sphPath(u){const s=String(u||''),i=s.indexOf(SPH);return i>0?s.slice(i+SPH.length):'';}
+const _sphC=new Map();let _sphT=0,_sphTry=0,_sphB=false;
+// The attribute that opens a picture: at is src or href.
+function _sphA(u,at){
+  const p=_sphPath(u);if(!p)return`${at}="${esc(u)}"`;
+  const c=_sphC.get(p);_sphSoon(0);
+  return`data-sph="${esc(p)}" data-sph-at="${at}"${c&&c.till>Date.now()?` ${at}="${esc(c.u)}"`:''}`;
+}
+function _sphSoon(ms){clearTimeout(_sphT);_sphT=setTimeout(_sphRun,ms);}
+async function _sphRun(){
+  if(_sphB){_sphSoon(300);return;}
+  const all=()=>[...document.querySelectorAll('[data-sph]')],els=all();if(!els.length||!sb)return;
+  const need=[...new Set(els.map(e=>e.getAttribute('data-sph')))].filter(p=>{const c=_sphC.get(p);return!c||c.till-Date.now()<9e4;}).slice(0,100);
+  if(need.length){
+    _sphB=true;let r;try{r=await sb.storage.from('staffphotos').createSignedUrls(need,300);}catch(e){r={error:e};}
+    _sphB=false;const till=Date.now()+29e4;
+    ((r&&!r.error&&r.data)||[]).forEach(x=>{const u=x&&!x.error&&(x.signedUrl||x.signedURL);if(u&&x.path)_sphC.set(x.path,{u,till});});
+  }
+  let miss=false;
+  all().forEach(e=>{const c=_sphC.get(e.getAttribute('data-sph')),at=e.getAttribute('data-sph-at');if(!c||c.till<Date.now()){miss=true;return;}
+    if(e.getAttribute(at)!==c.u&&(at==='href'||!e.naturalWidth))e.setAttribute(at,c.u);}); // a picture on screen is left as it is
+  _sphTry=miss?_sphTry+1:0;
+  if(!miss||_sphTry<4)_sphSoon(miss?5000*_sphTry:18e4);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&document.querySelector('[data-sph]')){_sphTry=0;_sphSoon(0);}});
+// A staff picture kept: its address, or '' when it could not be sent. A database before the store: the public one, as it was.
+async function _sphPut(blob,type,ext){
+  const path='p/'+uid().replace(/[^A-Za-z0-9_-]/g,'')+'.'+ext;
+  const{error}=await sb.storage.from('staffphotos').upload(path,blob,{contentType:type,upsert:false,cacheControl:'300'});
+  if(!error)return SUPABASE_URL+SPH+path;
+  if(!/bucket.*not.*found|not found/i.test(String(error.message||'')))throw error;
+  const b=await sb.storage.from('photos').upload(path,blob,{contentType:type,upsert:false,cacheControl:'31536000'});if(b.error)throw b.error;
+  return sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
+}
+function _sphOut(c,cb){
+  try{c.toBlob(blob=>{if(!blob||!sb){cb('');return;}_sphPut(blob,'image/jpeg','jpg').then(cb,()=>cb(''));},'image/jpeg',.82);}catch(_){cb('');}
+}
+function _outA(u){return`<a ${_sphA(u,'href')} target="_blank" rel="noopener noreferrer" class="flx-inc-ph"><img loading="lazy" decoding="async" ${_sphA(u,'src')} alt="${esc(t('outPhoto'))}"></a>`;}
 // The check-in's deposit: what this rider leaves for the type being handed over (0 = none).
 function _ciDepNeed(e,ty){return _depOn()&&!_depHeld(e.id)?_depAmt(ty):0;}
 function _ciDepHtml(e,ty){
@@ -44042,7 +44084,7 @@ function renderReturnModal(){
       ${_retDepHtml(e)}
       ${(S._retOut||[]).length?`<div class="form-group flx-rt-photo" id="ret-out"><span class="flx-rt-plbl">${esc(t('outPhoto'))}</span><div class="flx-rt-prow">${S._retOut.map(_outA).join('')}</div></div>`:''}
       ${S._retCond!=='ok'?`<div class="form-group flx-rt-photo"><span id="ret-photo-lbl" class="flx-rt-plbl">${t('retPhotoLabel')}</span>
-        <div class="flx-rt-prow">${S._retPhoto?`<img src="${esc(S._retPhoto)}" alt="${esc(t('retPhotoAlt'))}" class="flx-rt-thumb">`:''}
+        <div class="flx-rt-prow">${S._retPhoto?`<img ${_sphA(S._retPhoto,'src')} alt="${esc(t('retPhotoAlt'))}" class="flx-rt-thumb">`:''}
           <label class="btn-secondary btn-sm flx-rt-pbtn">${t(S._retPhotoBusy?'retPhotoBusy':S._retPhoto?'retPhotoAgain':'retPhotoAdd')}<input type="file" accept="image/*" capture="environment" class="flx-file-in" aria-labelledby="ret-photo-lbl" data-on-change="${_on("_retPhotoPick",_EL)}"${S._retPhotoBusy?' disabled':''}></label></div></div>`:''}
       <div class="form-group"><label for="ret-notes">${t('retNotesLabel')}</label>
         <textarea id="ret-notes" rows="2" placeholder="${t('retNotesPh')}" class="dk-mt4">${esc(S._retNotes||'')}</textarea></div>
@@ -44081,7 +44123,7 @@ function _retPhotoDrop(){S._retPhotoTok=(S._retPhotoTok||0)+1;S._retPhotoBusy=fa
 function _retPhotoPick(el){const ta=document.getElementById('ret-notes');if(ta)S._retNotes=ta.value;S._retPhotoBusy=true;renderReturnModal();
   const rid=S._retId,tok=S._retPhotoTok=(S._retPhotoTok||0)+1;
   const done=u=>{if(S._retPhotoTok!==tok||S._retId!==rid)return;S._retPhotoBusy=false;const ok=/^https:\/\//.test(u||'');if(ok)S._retPhoto=u;else if(u)toast(t('retPhotoFail'),'warning');const t2=document.getElementById('ret-notes');if(t2)S._retNotes=t2.value;if(S._retId)renderReturnModal();};
-  pickImage(el,done,960,false,()=>done(''));}
+  pickImage(el,done,960,false,()=>done(''),_sphOut);}
 function _retSetPaid(v){const ta=document.getElementById('ret-notes');if(ta)S._retNotes=ta.value;S._retPaid=!!v;if(!v)S._retHow=null;renderReturnModal();}
 // The sale first; when the till closes, the return sheet comes back as it was, on Paid once something was
 // rung up (2026-10-09, D7: staff used to start the return again).

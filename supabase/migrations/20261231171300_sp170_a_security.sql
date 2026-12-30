@@ -415,7 +415,7 @@ grant execute on function public.staff_set_pii_min(uuid, boolean) to authenticat
 
 -- ── Staff pictures behind short links ───────────────────────────────────────────────────────────
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('staffphotos', 'staffphotos', false, 2097152, array['image/jpeg', 'image/png', 'image/webp'])
+values ('staffphotos', 'staffphotos', false, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do nothing;
 drop policy if exists "staff photos upload" on storage.objects;
 create policy "staff photos upload" on storage.objects for insert to authenticated

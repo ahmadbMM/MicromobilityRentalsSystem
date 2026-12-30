@@ -169,7 +169,7 @@ function _brRow(r){
       ${kv(t('brLblBooking'),[e&&e.queueNum?`<bdi dir="ltr">#${esc(e.queueNum)}</bdi>`:'',day?esc(shortDate(String(day).slice(0,10))):''].filter(Boolean).join(' · '))}
     </div>
     ${r.note?`<div class="ws-line"><span>${t('brLblNote')}</span>${esc(r.note)}</div>`:''}
-    ${_brOut(r)}${/^https:\/\//.test(r.photo||'')?`<a class="wsr-ph" href="${esc(r.photo)}" target="_blank" rel="noopener noreferrer"><img src="${esc(r.photo)}" alt="${esc(t('retPhotoAlt'))}" class="flx-rt-thumb" loading="lazy"></a>`:''}
+    ${_brOut(r)}${/^https:\/\//.test(r.photo||'')?`<a class="wsr-ph" ${_sphA(r.photo,'href')} target="_blank" rel="noopener noreferrer"><img ${_sphA(r.photo,'src')} alt="${esc(t('retPhotoAlt'))}" class="flx-rt-thumb" loading="lazy"></a>`:''}
     ${_editOk('workshop')?`<div class="ca-actions"><button type="button" class="${open?'btn-primary':'btn-secondary'} btn-sm br-set" data-on-click="${_on("_brSet",r.id,open?'resolved':'open')}">${t(open?'brResolveBtn':'wsReopenBtn')}</button></div>`:''}
   </div>`;
 }

@@ -72,7 +72,7 @@ async function _bpFleetFill(id){
         <span class="flx-inc-when">${esc(fmtStamp(x.returned_at))}</span></div>
       <div class="flx-inc-who">${e?_flxWho(e):''}${x.return_by_name?` · ${esc(t('incBy').replace('{0}',x.return_by_name))}`:''}</div>
       ${x.return_notes?`<div class="flx-inc-n">${esc(x.return_notes)}</div>`:''}
-      ${/^https:\/\//.test(x.out_photo||'')?_outA(x.out_photo):''}${incPh&&x.return_photo&&/^https:\/\//.test(x.return_photo)?`<a href="${esc(x.return_photo)}" target="_blank" rel="noopener" class="flx-inc-ph"><img loading="lazy" decoding="async" src="${esc(x.return_photo)}" alt="${esc(t('retPhotoAlt'))}"></a>`:''}
+      ${/^https:\/\//.test(x.out_photo||'')?_outA(x.out_photo):''}${incPh&&x.return_photo&&/^https:\/\//.test(x.return_photo)?`<a ${_sphA(x.return_photo,'href')} target="_blank" rel="noopener" class="flx-inc-ph"><img loading="lazy" decoding="async" ${_sphA(x.return_photo,'src')} alt="${esc(t('retPhotoAlt'))}"></a>`:''}
     </div>`;}).join(''):`<div class="flx-none">${t('incNone')}</div>`;
   const tot=(log||[]).reduce((a,x)=>{a.cost+=(Number(x.parts_cost)||0)+(Number(x.labour_cost)||0);a.down+=_svcDownH(x);return a;},{cost:0,down:0});
   const kindLbl=k=>t({service:'svcKService',repair:'svcKRepair',inspection:'svcKInspect'}[k]||'svcKService');
