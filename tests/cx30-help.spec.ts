@@ -60,15 +60,61 @@ test.describe('@customer:account Help answers a first-timer', () => {
     await expect(wa).toHaveAttribute('href', 'https://wa.me/966579543997');
     await expect(wa).toHaveAttribute('dir', 'ltr');
     await qs(page).nth(3).click();
-    await expect(ans(page, 'Who is each session for?').locator('a')).toHaveText('micromobility.sa/community/registration');
+    await expect(ans(page, 'Who is each session for?').locator('.rh-lnk')).toHaveText('micromobility.sa/community/registration');
     // the sentence's own full stop is not the address's, and what staff type is never markup
     expect(await page.evaluate(`_rhAns('Go to https://example.com/a. <b>Then</b> (https://example.com/b/).')`)).toBe('Go to <a href="https://example.com/a" target="_blank" rel="noopener noreferrer" dir="ltr">example.com/a</a>. &lt;b&gt;Then&lt;/b&gt; (<a href="https://example.com/b/" target="_blank" rel="noopener noreferrer" dir="ltr">example.com/b</a>).');
     // in Arabic the map's word is Arabic and the number still reads left to right
     await page.evaluate(`setLang('ar');_rhPage()`);
     await qs(page).nth(5).click();
     await expect(page.locator('#rh-help .rh-q').nth(5).locator('p a')).toHaveText(['الخريطة', 'الخريطة']);
-    const box = await page.locator('#rh-help .rh-q').nth(5).locator('p a').first().boundingBox();
-    expect(box!.height).toBeGreaterThanOrEqual(20);
+  });
+
+  // In Arabic both links end their line with the same word, one under the other: the second one's tap area lay over the
+  // first word, and a tap on the circuit's map opened the Saturday start's.
+  for (const [l, w] of [['ar', 390], ['ar', 1440], ['en', 320]] as const) {
+    test(`each Map link takes its own taps (${l}, ${w} px)`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 844 });
+      await help(page, DEC);
+      if (l !== 'en') await page.evaluate(`setLang('${l}');_rhPage()`);
+      await qs(page).nth(5).click();
+      const p = page.locator('#rh-help .rh-q').nth(5).locator('p');
+      await expect(p.locator('a')).toHaveCount(2);
+      await p.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      const seen = await p.evaluate((el) => {
+        const as = [...el.querySelectorAll('a')], b = as.map((a) => a.getBoundingClientRect());
+        const wrong = as.map((a) => {
+          const g = document.createRange(); g.selectNodeContents(a);
+          const t = g.getBoundingClientRect(); let n = 0;
+          for (const x of [0.1, 0.5, 0.9]) for (const y of [0.1, 0.3, 0.5, 0.7, 0.9]) if (document.elementFromPoint(t.left + t.width * x, t.top + t.height * y) !== a) n++;
+          return n;
+        });
+        return { wrong, apart: b[0].bottom <= b[1].top + 0.5 || b[0].right <= b[1].left || b[1].right <= b[0].left, high: b.every((x) => x.height >= 43.5) };
+      });
+      expect(seen).toEqual({ wrong: [0, 0], apart: true, high: true });
+    });
+  }
+
+  test("the community application opens as the app's own Apply does, with the language and the sign-in", async ({ page }) => {
+    const CODE = 'a1b2c3d4'.repeat(6);
+    await help(page, DEC, [], { 'rpc:customer_handoff_create': CODE });
+    await page.route(/^https:\/\/micromobility\.sa\//, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>Spec form</p>' }));
+    await page.evaluate(`setLang('ur');_rhPage()`);
+    await qs(page).nth(3).click();
+    const b = page.locator('#rh-help .rh-q').nth(3).locator('p .rh-lnk');
+    await expect(b).toHaveText('micromobility.sa/community/registration');
+    expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
+    await b.click();
+    await page.waitForURL(`https://micromobility.sa/community/registration?lang=ur&code=${CODE}`);
+  });
+
+  test('the accessibility answer says the text size of the iPhone only, and names the rows as Account does', async ({ page }) => {
+    await help(page, DEC);
+    const said = await page.evaluate(`(async()=>{const a=RH_QA[12].a,rows={};for(const c of ['de','id','ja','ru','zh'])rows[c]=(await fetch('/i18n/rows/'+c+'.json').then(r=>r.json()))[a[0]];
+      const all={...Object.fromEntries(RH_LANGS.slice(0,11).map((c,i)=>[c,a[i]])),...rows},out=[];
+      for(const c of Object.keys(all)){const w=c==='en'?LANG.en:await fetch((c==='ar'?'/lang/':'/i18n/')+c+'.json').then(r=>r.json());
+        if(!all[c].includes('iPhone'))out.push(c+' iPhone');for(const k of ['accPgRiding','harTitle'])if(!all[c].includes(w[k]))out.push(c+' '+k);}
+      return {n:Object.keys(all).length,out};})()`);
+    expect(said).toEqual({ n: 16, out: [] });
   });
 
   test('the weather questions are asked once staff have answered: bad weather all year, the heat from May to October', async ({ page }) => {
