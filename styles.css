@@ -20156,6 +20156,8 @@ body:not(.view-staff) .brp-ask-t b{font-size:var(--fs-15);font-weight:700;line-h
 body:not(.view-staff) .brp-ask-t small{font-size:var(--fs-13);font-weight:500;color:var(--ink-2);overflow-wrap:anywhere;}
 body:not(.view-staff) .brp-row>.brp-ask:focus-visible{outline:2px solid var(--go);outline-offset:3px;}
 body:not(.view-staff) #brp-modal .brp-sent{display:grid;gap:6px;margin:14px 0 4px;text-align:start;font-size:var(--fs-15);line-height:1.4;overflow-wrap:anywhere;}
+body:not(.view-staff) #brp-modal .brp-tag{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:var(--fs-15);font-weight:600;color:var(--ink);} /* the bike whose own tag the rider opened (2026-12-30) */
+body:not(.view-staff) #brp-modal .brp-tag .cu-ic{flex-shrink:0;color:var(--ink-2);}
 body:not(.view-staff) #brp-modal .brp-sent b{font-size:var(--fs-17,17px);font-weight:700;}
 body:not(.view-staff) #brp-modal .brp-call{text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;box-sizing:border-box;}
 
