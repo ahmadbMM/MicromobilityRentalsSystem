@@ -8166,6 +8166,8 @@ body.view-staff .web-ed-list .web-ed-orig{position:static;}
 body.view-staff .web-ed-item{border:1px solid var(--sf-line2);border-radius:var(--sf-r-ctl);padding:10px 12px;margin:8px 0;background:var(--sf-zebra);}
 body.view-staff .web-ed-item-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:var(--sf-fs-sm);}
 body.view-staff .web-ed-item-head span{display:flex;gap:4px;}
+body.view-staff .web-ed-over{background:var(--s2);}
+body.view-staff .web-ed-over .web-ed-field input,body.view-staff .web-ed-over .web-ed-field textarea,body.view-staff .web-ed-over .web-ed-item-head strong{color:var(--muted);}
 body.view-staff .web-ed-list-foot{display:flex;gap:10px;align-items:center;margin-top:6px;}
 @media(max-width:767px){
   body.view-staff .web-ed-bi{grid-template-columns:1fr;}
@@ -9085,6 +9087,10 @@ body.view-staff .mg-row{display:flex;align-items:center;justify-content:space-be
 .sess-card-soon{opacity:.62;cursor:default;pointer-events:none;}
 /* Full, no waitlist (_sessFb): on the list at full strength, so it does not read as called off; nothing to tap */
 .sess-card-fbk{cursor:default;pointer-events:none;}
+/* A date staff called off, in its place until it was to start: grey, with the reason (_sessOffs) */
+body:not(.view-staff) .sess-card-cx,body:not(.view-staff) .hx-d-cx .hx-d{cursor:default;pointer-events:none;}
+body:not(.view-staff) .sess-card-cx{background:#eceae4;filter:grayscale(1);}
+body:not(.view-staff) .sess-card-cx .sess-card-time,body:not(.view-staff) .hx-d-cx :is(.hx-d-t,.hx-d-day b){color:#5d625c;}
 .sess-card-spots.spots-soon{color:var(--muted);}
 
 /* A ticketed event (ride kind 'event', 2026-09-28): its own colour wherever a kind wears one. */
