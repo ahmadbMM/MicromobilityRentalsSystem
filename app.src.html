@@ -17200,7 +17200,7 @@ async function _pgSave(){
   // What the page does not ask is sent back as it is on file (customer_set_birth_nat writes both).
   g.errBirth=!g.ask.includes('birth')?'':!g.birth?t('pgErrBirth'):_dobErr(g.birth);
   g.errNat=g.nat||!g.ask.includes('nat')?'':t('pgErrNat');
-  if(g.errBirth||g.errNat){renderProfileGate();setTimeout(()=>{const f=document.getElementById(g.errBirth?'pg-birth-d':'pg-nat');if(f)f.focus();},120);return;}
+  if(g.errBirth||g.errNat){renderProfileGate();const eb=!!g.errBirth;/* read now: typing clears it, and the timer then pulled the rider out of the date and into the nationality */setTimeout(()=>{const f=document.getElementById(eb?'pg-birth-d':'pg-nat');if(f&&!(eb&&/^pg-birth-/.test(document.activeElement.id)))f.focus();},120);return;}
   g.saving=true;g.net=false;g.said='';renderProfileGate();
   try{
     let fresh={},cur=null;
