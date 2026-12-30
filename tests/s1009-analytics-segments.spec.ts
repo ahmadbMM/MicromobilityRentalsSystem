@@ -67,7 +67,7 @@ test.describe('@staff:customers acting on a selection', () => {
     await page.locator('#confirm-modal .seg-kind button', { hasText: 'Marketing' }).click();
     await expect(page.locator('#confirm-modal .seg-body')).toContainText('1 will get it · 1 did not agree to ride news · 1 have no number');
     await page.fill('#seg-text', 'Hi {first_name}, Saturday ride news');
-    await page.locator('#confirm-modal button', { hasText: 'Start (1 chats)' }).click();
+    await page.locator('#confirm-modal button', { hasText: 'Start (1 chat)' }).click();
     await expect(page.locator('#confirm-modal .seg-who')).toContainText('Lina Haddad');
     await page.locator('#confirm-modal button', { hasText: 'Open WhatsApp' }).click();
     await expect(page.locator('#confirm-modal .seg-prog')).toContainText('Done.');

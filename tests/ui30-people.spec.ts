@@ -109,8 +109,10 @@ test.describe('@staff:safety ui30', () => {
     await expect(tab.locator('.sfs-fine summary')).toHaveText('3 answered Yes');
     await expect(tab.locator('.sfs-fine .sfs-meta')).toBeHidden();
     await expect(tab.locator('details.sfs-tr')).not.toHaveAttribute('open', '');
-    await expect(tab.locator('.sv-bar[data-sv="safety"]')).toHaveCount(1);
-    const [file] = await Promise.all([page.waitForEvent('download'), tab.locator('.lt-csv').click()]);
+    await tab.locator('.ltp-more').click(); // a phone keeps the views and the export behind More (sp170, 131)
+    const more = page.locator('.row-sheet .pay-menu-opt');
+    await expect(more.first()).toContainText('Saved views');
+    const [file] = await Promise.all([page.waitForEvent('download'), more.filter({ hasText: 'Export' }).click()]);
     expect(file.suggestedFilename()).toBe('safety_feedback.csv');
   });
 });

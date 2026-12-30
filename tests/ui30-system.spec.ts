@@ -38,7 +38,7 @@ test.describe('@staff:ui30 one section header', () => {
     }
     // the Marketplace where the database has none yet: the same header over its empty state
     await page.evaluate(`S._mkMode='absent';renderMarket()`);
-    await expect(page.locator('#tab-market .sec-head h1')).toBeVisible();
+    await expect(page.locator('#tab-market .sec-head h1')).toHaveText('Marketplace');
     await expect(page.locator('#tab-market .sec-head .page-sub')).toHaveCount(0);
   });
 

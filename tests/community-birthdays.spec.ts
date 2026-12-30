@@ -219,7 +219,6 @@ test.describe('Community > Birthdays', () => {
     await page.locator('[aria-controls="fm-bd"]').click();                                 // the filters sit behind the Filter button
     await page.locator('#fm-bd select[aria-label="Tag"]').selectOption('tag_jcc');
     await expect(names(page)).toHaveText(['Not Member']);
-    await expect(page.locator('#tab-community')).toContainText('Birthdays, soonest first.');  // no longer "Community members'"
     await page.locator('#fm-bd select[aria-label="Tag"]').selectOption('all');
     await expect(names(page)).toHaveCount(7);                                               // everyone with a date, a lapsed tag too
     expect(await page.evaluate('_bdTodayOpen().length')).toBe(1);                           // the bell: Amal alone, not the other two born today

@@ -527,7 +527,7 @@ test.describe('@staff:surveys the Surveys section', () => {
     // by language: ar 3, en 4 answered q1, hi 1 is too few; the note about languages
     await tab(page).locator('#svs-rv-by').selectOption('lang');
     await expect(qc(page, 'q1').locator('.svs-cmp .svs-sm h4')).toHaveText([/English\s*n=4/, /العربية\s*n=3/]);
-    await expect(qc(page, 'q1').locator('.svs-fewline')).toHaveText('Other groups (too few to compare): 1 answers, under 2 each.');
+    await expect(qc(page, 'q1').locator('.svs-fewline')).toHaveText('Other groups (too few to compare): 1 answer, under 2 each.');
     await expect(qc(page, 'q1').locator('.svs-langnote')).toContainText('differently from one language to another');
     await tab(page).locator('#svs-rv-by').selectOption('none');
     await expect(tab(page).locator('.svs-cmp')).toHaveCount(0);

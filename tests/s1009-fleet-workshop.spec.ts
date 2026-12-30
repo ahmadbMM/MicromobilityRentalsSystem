@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
+import { jobPick, jobHas } from './helpers/job-more';
 
 // 2026-10-09 (M13): Take payment puts a workshop job's price into the till on the cashier path
 // (category workshop, receipt ws.<job>.*), parts come from the stock (workshop_part movements), a
@@ -37,7 +38,7 @@ const row = (page: Page) => page.locator('.ws-row[data-ws-id="42"]');
 test.describe('@staff:workshop money, parts and mechanic', () => {
   test('Take payment rings the final price into the till as a workshop sale and marks the job paid', async ({ page }) => {
     const calls = await open(page);
-    await row(page).getByRole('button', { name: 'Take payment' }).click();
+    await jobPick(page, row(page), 'Take payment');
     const d = page.locator('#confirm-modal .ws-dlg');
     await expect(d.locator('#ws-pa')).toHaveValue('350');
     await d.locator('#ws-pm').selectOption('card');
@@ -48,14 +49,14 @@ test.describe('@staff:workshop money, parts and mechanic', () => {
     expect(String(sale.receipt_id)).toMatch(/^ws\.42\./);
     expect(calls.map((c) => c.body as Record<string, unknown>).find((b) => b && b.category === '__cardmeta__')).toMatchObject({ price: 350 });
     await expect.poll(() => (calls.find((c) => c.name === 'workshop_jobs')?.body as Record<string, unknown>)?.paid_receipt).toBe(sale.receipt_id);
-    await expect(row(page).getByRole('button', { name: 'Take payment' })).toHaveCount(0);
+    await expect.poll(() => jobHas(page, 'Take payment')).toBe(false);
   });
 
   test('an estimate the visitor sent is not offered as the price paid (full review 2026-12-22, sql07-2)', async ({ page }) => {
     // the form's page works the estimate out and sends it with the request: any figure, 1 SAR for a full service too
     for (const by of ['website', 'Desk']) {
       const calls = await open(page, { workshop_jobs: [job({ price_quoted: 1, price_final: null, updated_by: by })] });
-      await row(page).getByRole('button', { name: 'Take payment' }).click();
+      await jobPick(page, row(page), 'Take payment');
       const d = page.locator('#confirm-modal .ws-dlg');
       await expect(d.locator('#ws-pa')).toHaveValue('');
       await d.getByRole('button', { name: 'Take payment' }).click();
@@ -79,13 +80,13 @@ test.describe('@staff:workshop money, parts and mechanic', () => {
       if (m === 'GET' && saved) return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify([job({ ...saved, updated_at: '2026-10-03T10:00:00Z' })]) });
       return r.fallback();
     });
-    await row(page).getByRole('button', { name: 'Take payment' }).click();
+    await jobPick(page, row(page), 'Take payment');
     await page.locator('#confirm-modal .ws-dlg').getByRole('button', { name: 'Take payment' }).click();
     const sales = () => calls.filter((c) => c.name === 'cashier_sales');
     await expect.poll(() => sales().length).toBe(1);
     expect(sales()[0].body).toMatchObject({ category: 'workshop', price: 350, pay: 'paid', receipt_id: saved!.paid_receipt });
     await expect(page.locator('#err-bar-el')).toHaveCount(0); // it did save: nothing left to try again
-    await expect(row(page).getByRole('button', { name: 'Take payment' })).toHaveCount(0);
+    await expect.poll(() => jobHas(page, 'Take payment')).toBe(false);
     await page.evaluate('_wsLoad()');
     await page.waitForTimeout(200);
     expect(sales()).toHaveLength(1);
@@ -103,7 +104,7 @@ test.describe('@staff:workshop money, parts and mechanic', () => {
       if (m === 'GET' && saved) return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify([job({ ...saved, updated_at: '2026-10-03T10:00:00Z' })]) });
       return r.fallback();
     });
-    await row(page).getByRole('button', { name: 'Take payment' }).click();
+    await jobPick(page, row(page), 'Take payment');
     await page.locator('#confirm-modal .ws-dlg').getByRole('button', { name: 'Take payment' }).click();
     await expect(page.locator('#err-bar-el')).toBeVisible();
     const sales = () => calls.filter((c) => c.name === 'cashier_sales');
@@ -137,7 +138,7 @@ test.describe('@staff:workshop money, parts and mechanic', () => {
       return r.fallback();
     });
     const pay = async () => {
-      await row(page).getByRole('button', { name: 'Take payment' }).click();
+      await jobPick(page, row(page), 'Take payment');
       await page.locator('#confirm-modal .ws-dlg').getByRole('button', { name: 'Take payment' }).click();
     };
     await pay();
@@ -164,7 +165,7 @@ test.describe('@staff:workshop money, parts and mechanic', () => {
       if (m === 'GET' && tried) return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify([job({ paid_at: '2026-10-03T10:00:00Z', paid_receipt: 'ws.42.other', updated_at: '2026-10-03T10:00:00Z' })]) });
       return r.fallback();
     });
-    await row(page).getByRole('button', { name: 'Take payment' }).click();
+    await jobPick(page, row(page), 'Take payment');
     await page.locator('#confirm-modal .ws-dlg').getByRole('button', { name: 'Take payment' }).click();
     await expect.poll(() => page.evaluate(`(_wsFind(42)||{}).paid_receipt`)).toBe('ws.42.other');
     await page.waitForTimeout(200);
@@ -173,7 +174,7 @@ test.describe('@staff:workshop money, parts and mechanic', () => {
 
   test('a part from stock is a workshop_part movement and adds its price', async ({ page }) => {
     const calls = await open(page, { 'rpc:staff_inventory_move': { ok: true, qty: 3, move_id: 12 } });
-    await row(page).getByRole('button', { name: 'Add part' }).click();
+    await jobPick(page, row(page), 'Add part');
     const d = page.locator('#confirm-modal .ws-dlg');
     await d.locator('#ws-pi').selectOption('pads');
     await d.locator('#ws-pq').fill('2');
@@ -186,7 +187,7 @@ test.describe('@staff:workshop money, parts and mechanic', () => {
 
   test('the mechanic is saved as letters and spaces', async ({ page }) => {
     const calls = await open(page);
-    await row(page).getByRole('button', { name: 'Mechanic' }).click();
+    await jobPick(page, row(page), 'Mechanic');
     await page.locator('#ws-me').fill('Omar Al-Saud');
     await page.locator('#confirm-modal .ws-dlg').getByRole('button', { name: 'Save' }).click();
     await expect.poll(() => calls.find((c) => c.name === 'workshop_jobs')?.body).toMatchObject({ mechanic: 'Omar Al Saud' });
@@ -223,7 +224,7 @@ test.describe('@staff:workshop money, parts and mechanic', () => {
     await waitForSb(page);
     await page.evaluate("setStaffTab('workshop');_wsSetFilter('all')");
     await expect(row(page)).toBeVisible();
-    await expect(row(page).getByRole('button', { name: 'Mechanic' })).toHaveCount(0);
-    await expect(row(page).getByRole('button', { name: 'Take payment' })).toHaveCount(1);
+    await expect.poll(() => jobHas(page, 'Mechanic')).toBe(false);
+    await expect.poll(() => jobHas(page, 'Take payment')).toBe(true);
   });
 });

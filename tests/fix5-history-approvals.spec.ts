@@ -182,7 +182,7 @@ test.describe('@staff:history customer activity', () => {
       const _a=document.createElement.bind(document);document.createElement=(t)=>{const el=_a(t);if(t==='a')el.click=()=>{};return el;};
       try{S._cactExport=[${JSON.stringify(act(1))}];exportCustActivityCSV();}finally{window.Blob=_B;document.createElement=_a;}return out;})()`) as string;
     expect(csv.replace(/^\uFEFF/, '').split('\n')[0]).toBe('Time,By,Action,Details,Site');
-    expect(await page.evaluate(`S.fullLog[S.fullLog.length-1].label`)).toBe('Exported Customer activity as CSV (1 rows)');
+    expect(await page.evaluate(`S.fullLog[S.fullLog.length-1].label`)).toBe('Exported Customer activity as CSV (1 row)');
   });
 });
 

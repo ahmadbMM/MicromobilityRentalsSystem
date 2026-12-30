@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
+import { jobPick } from './helpers/job-more';
 
 // Bug hunt 2026-10-14 (s14): a part added to a workshop job with no final price yet never becomes the
 // job's price alone; a ride time is not measured from 1970 when the check-in time is missing.
@@ -36,7 +37,7 @@ test.describe('@bh14 s14 workshop and riders', () => {
   // not cover a part from stock: Ready starts empty then, where it else starts from the estimate (the user, 2026-12-25).
   test('a part on a job with no final price writes no price, and Ready asks for one', async ({ page }) => {
     const calls = await open(page, { 'rpc:staff_inventory_move': { ok: true, qty: 3, move_id: 12 } });
-    await page.locator('.ws-row[data-ws-id="42"]').getByRole('button', { name: 'Add part' }).click();
+    await jobPick(page, page.locator('.ws-row[data-ws-id="42"]'), 'Add part');
     const d = page.locator('#confirm-modal .ws-dlg');
     await d.locator('#ws-pi').selectOption('pads');
     await d.locator('#ws-pq').fill('2');

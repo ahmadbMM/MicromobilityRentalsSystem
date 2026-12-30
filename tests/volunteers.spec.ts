@@ -340,7 +340,7 @@ test.describe('@staff:volunteers The Volunteers section', () => {
     await staff(page, more);
     await menu(page, page.locator('#tab-volunteers .vd-acts'), 'Accept every active volunteer');
     const box = page.locator('#confirm-modal');
-    await expect(box.locator('#vd-all-n')).toContainText('1 volunteers will be put on this session. 1 left out');
+    await expect(box.locator('#vd-all-n')).toContainText('1 volunteer will be put on this session. 1 left out');
     expect(decide).toHaveLength(0); // nothing until pressed
     await box.locator('#vd-all-role').selectOption('Guide');
     await box.getByRole('button', { name: 'Accept 1' }).click();
@@ -489,7 +489,7 @@ test.describe('@staff:volunteers The Volunteers section', () => {
     await tile(page).getByRole('button', { name: 'Hours and rewards' }).click();
     await expect(page.locator('#tab-volunteers')).toContainText('Showing the last twelve months.');
     await page.locator('#tab-volunteers .vx-seg').getByRole('button', { name: 'By person' }).click();
-    await expect(page.locator('#vmh-people .vm-res-row[data-cust="c1"]')).toContainText('3.5 hours · 1 sessions · did not come 0');
+    await expect(page.locator('#vmh-people .vm-res-row[data-cust="c1"]')).toContainText('3.5 hours · 1 session · did not come 0');
     await page.locator('[aria-controls="fm-vmh"]').click(); // the period sits behind the list's Filters button
     await page.locator('#vmh-per').selectOption('month');
     await expect(page.locator('#vmh-per')).toHaveValue('month');

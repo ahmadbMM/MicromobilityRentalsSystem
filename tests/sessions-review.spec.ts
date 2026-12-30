@@ -55,7 +55,7 @@ test.describe('@staff:sessions the Sessions review', () => {
     await page.waitForFunction(`!_busyKeys.has('ssBulk')`);
     await page.evaluate(`S.sessions=S.sessions.map(s=>({...s,status:'closed'}));S.sessSel=['2020-01-07','2099-03-03'];S.sessView='table';renderSessions()`);
     await page.locator('#tab-sessions .ss-bulk').getByRole('button', { name: 'Open', exact: true }).click();
-    await expect(page.locator('#confirm-modal')).toContainText('Change 1 sessions');
+    await expect(page.locator('#confirm-modal')).toContainText('Change 1 session');
     await expect(page.locator('#confirm-modal')).toContainText('1 past sessions left closed');
   });
 
@@ -119,7 +119,7 @@ test.describe('@staff:sessions the Sessions review', () => {
     const patches = writes(page, 'PATCH');
     await page.evaluate(`S.sessSel=['2099-03-03'];renderSessions()`);
     await page.locator('#tab-sessions .ss-bulk').getByRole('button', { name: 'Copy to another week' }).click();
-    await page.locator('#confirm-modal').getByRole('button', { name: '+1 weeks' }).click();
+    await page.locator('#confirm-modal').getByRole('button', { name: '+1 week' }).click();
     await expect.poll(() => posts.length).toBe(1);
     const row = JSON.parse(posts[0].slice(posts[0].indexOf(' ') + 1));
     expect(row.session_date).toBe('2099-03-10');

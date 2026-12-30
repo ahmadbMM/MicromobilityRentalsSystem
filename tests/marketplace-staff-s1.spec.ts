@@ -1120,12 +1120,13 @@ test.describe('@staff:market staff UI round ui30: groups, Needs action, View as 
     }
   });
 
-  test('a phone: the groups and their views are cells three to a row, the first row of the list near the top', async ({ page }) => {
+  test('a phone: every view is in one sliding row, the first row of the list near the top', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const db = fresh();
     await staff(page, db);
-    const cols = await sec(page).locator('.mk-views .mk-sub').evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length);
-    expect(cols).toBe(3);
+    await expect(sec(page).locator('.mk-views .mk-sub')).toHaveCount(0);
+    const tops = await sec(page).locator('.mk-views .mk-grp > *').evaluateAll((l) => new Set(l.map((e) => Math.round(e.getBoundingClientRect().top))).size);
+    expect(tops).toBe(1);
     const y = await sec(page).locator('.mk-row').first().evaluate((e) => e.getBoundingClientRect().top);
     expect(y).toBeLessThan(600);
   });

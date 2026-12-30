@@ -41,11 +41,9 @@ test.describe('@staff:shell one line of tools on a phone', () => {
     await tab(page, 'workshop');
     const more = page.locator('#tab-workshop .ltp-more:visible');
     await expect(more).toBeVisible();
-    const box = (await more.boundingBox())!;
-    const find = (await page.locator('#tab-workshop input[type="search"]:visible, #tab-workshop .search-input:visible').first().boundingBox())!;
-    expect(Math.abs(box.y + box.height / 2 - (find.y + find.height / 2))).toBeLessThan(6);
-    expect(Math.round(box.width)).toBeGreaterThanOrEqual(44);
-    expect(Math.round(box.height)).toBeGreaterThanOrEqual(44);
+    const size = () => page.evaluate(`(()=>{const m=document.querySelector('#tab-workshop .ltp-more'),f=document.querySelector('#tab-workshop .search-input');if(!m||!f)return null;const a=m.getBoundingClientRect(),b=f.getBoundingClientRect();
+      return{line:Math.abs(a.top+a.height/2-b.top-b.height/2)<6,w:Math.round(a.width)>=44,h:Math.round(a.height)>=44};})()`);
+    await expect.poll(size).toEqual({ line: true, w: true, h: true });
     await more.click();
     const said = (await page.locator('.row-sheet:visible').innerText()).replace(/\s+/g, ' ');
     const i = ['Saved views', 'Select', 'Export'].map((w) => said.indexOf(w));

@@ -167,7 +167,7 @@ test.describe('@staff:community badges', () => {
 
     // Champion: Omar holds it already, so only Lina is left to give it to.
     await champ.getByRole('button', { name: 'Give to a ride', exact: true }).click();
-    await expect(champ.getByRole('button', { name: 'Give to 1 riders' })).toBeVisible();
+    await expect(champ.getByRole('button', { name: 'Give to 1 rider' })).toBeVisible();
 
     // A new badge: an icon from the set and a colour, never an emoji.
     const made = writes(page, 'badges');

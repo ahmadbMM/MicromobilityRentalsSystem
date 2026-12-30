@@ -380,7 +380,7 @@ test.describe('@staff:store bulk edit through staff_store_bulk (SPM-S2)', () => 
     await page.locator('#tab-store .sto-prod-pick', { hasText: 'Bottle' }).locator('input').check();
     await page.locator('#sto-bulk-m').selectOption('delete');
     await page.locator('#sto-bulk-go').click();
-    await expect(page.locator('#confirm-modal')).toContainText('Delete 1 products?');
+    await expect(page.locator('#confirm-modal')).toContainText('Delete 1 product?');
     expect(seen.filter((c) => c.name === 'staff_store_bulk')).toHaveLength(2);
     await page.locator('#confirm-modal .btn-red').click();
     await expect.poll(() => seen.filter((c) => c.name === 'staff_store_bulk').length).toBe(3);
@@ -417,7 +417,7 @@ test.describe('@staff:store bulk edit through staff_store_bulk (SPM-S2)', () => 
     expect(seen.filter((c) => c.name === 'staff_store_bulk')).toHaveLength(0);
     await page.locator('#sps-bk-pdt').fill('');
     await page.locator('#sto-bulk-go').click();
-    await expect(page.locator('#confirm-modal')).toContainText('Clear the schedule of 1 products?');
+    await expect(page.locator('#confirm-modal')).toContainText('Clear the schedule of 1 product?');
     expect(seen.filter((c) => c.name === 'staff_store_bulk')).toHaveLength(0);
     await page.locator('#confirm-modal button', { hasText: 'Remove' }).click();
     await expect.poll(() => seen.filter((c) => c.name === 'staff_store_bulk').length).toBe(1);

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { jobTap } from './helpers/job-more';
 
 // Workshop requests from micromobility.sa/workshop land in the staff page (owner, 2026-09-24).
 // Staff confirm each one with a day and time, move the bike through the stages the customer
@@ -79,7 +80,7 @@ test('a new request shows what the customer sent, and the account with that mobi
 
 test('confirming sets the day and time, signs it, and offers the confirmation message', async ({ page }) => {
   const writes = await open(page);
-  await card(page, 42).getByRole('button', { name: 'Confirm booking' }).click();
+  await jobTap(page, card(page, 42), 'Confirm booking');
   await expect(dialog(page).locator('#ws-d')).toHaveValue('2099-05-06');
   await expect(dialog(page).locator('#ws-t')).toHaveValue('17:00');
   await dialog(page).locator('#ws-t').fill('18:30');
@@ -102,7 +103,7 @@ test('confirming sets the day and time, signs it, and offers the confirmation me
 
 test('a day without a time is refused', async ({ page }) => {
   const writes = await open(page);
-  await card(page, 42).getByRole('button', { name: 'Confirm booking' }).click();
+  await jobTap(page, card(page, 42), 'Confirm booking');
   await dialog(page).locator('#ws-t').fill('');
   await dialog(page).getByRole('button', { name: 'Confirm booking' }).click();
   await expect(dialog(page).locator('#ws-dlg-err')).toHaveText('Pick both the day and the time.');
@@ -112,11 +113,11 @@ test('a day without a time is refused', async ({ page }) => {
 test('the bike moves through the stages, and Ready sets the price the customer sees', async ({ page }) => {
   const writes = await open(page, { workshop_jobs: [job({ status: 'confirmed', scheduled_for: '2099-05-06T14:00:00Z' })] });
   await panel(page).locator('[data-ws-filter="booked"]').click();
-  await card(page, 42).getByRole('button', { name: 'Bike is in' }).click();
+  await jobTap(page, card(page, 42), 'Bike is in');
   await expect.poll(() => writes.length).toBe(1);
   expect(writes[0].body).toEqual({ status: 'in_workshop', updated_by: 'Spec Staff' });
   await panel(page).locator('[data-ws-filter="shop"]').click();
-  await card(page, 42).getByRole('button', { name: 'Ready for pickup' }).click();
+  await jobTap(page, card(page, 42), 'Ready for pickup');
   await expect(dialog(page).locator('#ws-p')).toHaveValue('409'); // starts from the estimate, for staff to keep or change (the user, 2026-12-25)
   await dialog(page).locator('#ws-p').fill('385');
   await dialog(page).getByRole('button', { name: 'Mark ready' }).click();
@@ -128,7 +129,7 @@ test('the bike moves through the stages, and Ready sets the price the customer s
 test('a price out of range is refused', async ({ page }) => {
   const writes = await open(page, { workshop_jobs: [job({ status: 'in_workshop' })] });
   await panel(page).locator('[data-ws-filter="shop"]').click();
-  await card(page, 42).getByRole('button', { name: 'Ready for pickup' }).click();
+  await jobTap(page, card(page, 42), 'Ready for pickup');
   await dialog(page).locator('#ws-p').fill('-5');
   await dialog(page).getByRole('button', { name: 'Mark ready' }).click();
   await expect(dialog(page).locator('#ws-dlg-err')).toContainText('from 0 to 100,000');
@@ -138,7 +139,7 @@ test('a price out of range is refused', async ({ page }) => {
 test('Edit keeps staff notes and can clear the time', async ({ page }) => {
   const writes = await open(page, { workshop_jobs: [job({ status: 'confirmed', scheduled_for: '2099-05-06T14:00:00Z' })] });
   await panel(page).locator('[data-ws-filter="booked"]').click();
-  await card(page, 42).getByRole('button', { name: 'Edit' }).click();
+  await jobTap(page, card(page, 42), 'Edit');
   await expect(dialog(page).locator('#ws-d')).toHaveValue('2099-05-06');
   await expect(dialog(page).locator('#ws-t')).toHaveValue('17:00'); // 14:00 UTC is 17:00 in Riyadh
   await expect(dialog(page).locator('.ws-delete')).toBeVisible(); // admins may delete spam
@@ -157,7 +158,7 @@ const otherDevice = (o: Record<string, unknown>) => `_ws().jobs=_ws().jobs.map(j
 test('Edit writes only what was changed in it, not the stage or price another device set meanwhile', async ({ page }) => {
   const writes = await open(page, { workshop_jobs: [job({ status: 'confirmed', scheduled_for: '2099-05-06T14:00:00Z' })] });
   await panel(page).locator('[data-ws-filter="booked"]').click();
-  await card(page, 42).getByRole('button', { name: 'Edit' }).click();
+  await jobTap(page, card(page, 42), 'Edit');
   await expect(dialog(page).locator('#ws-st')).toHaveValue('confirmed');
   await page.evaluate(otherDevice({ status: 'ready', price_final: 469, updated_at: '2099-05-02T10:00:00Z' }));
   await dialog(page).locator('#ws-n').fill('Customer will bring the old chain');
@@ -169,7 +170,7 @@ test('Edit writes only what was changed in it, not the stage or price another de
 test('Ready with the price left as shown takes the job\'s price as it is now', async ({ page }) => {
   const writes = await open(page, { workshop_jobs: [job({ status: 'in_workshop', price_final: 409 })] });
   await panel(page).locator('[data-ws-filter="shop"]').click();
-  await card(page, 42).getByRole('button', { name: 'Ready for pickup' }).click();
+  await jobTap(page, card(page, 42), 'Ready for pickup');
   await expect(dialog(page).locator('#ws-p')).toHaveValue('409');
   await page.evaluate(otherDevice({ price_final: 469, updated_at: '2099-05-02T10:00:00Z' })); // a part added with its price
   await dialog(page).getByRole('button', { name: 'Mark ready' }).click();
@@ -181,7 +182,7 @@ test('Ready with the price left as shown takes the job\'s price as it is now', a
 test('Ready emptied saves no price; the estimate is the price only where it is left in the box', async ({ page }) => {
   const writes = await open(page, { workshop_jobs: [job({ status: 'in_workshop', price_quoted: 1 }), job({ id: 44, status: 'in_workshop', price_quoted: 200 })] });
   await panel(page).locator('[data-ws-filter="shop"]').click();
-  await card(page, 42).getByRole('button', { name: 'Ready for pickup' }).click();
+  await jobTap(page, card(page, 42), 'Ready for pickup');
   await expect(dialog(page).locator('#ws-p')).toHaveValue('1');
   await dialog(page).locator('#ws-p').fill('');
   await dialog(page).getByRole('button', { name: 'Mark ready' }).click();
@@ -203,18 +204,18 @@ test('parts from stock show what they cost: on the card, in Ready and in Take pa
   await panel(page).locator('[data-ws-filter="shop"]').click();
   const said = 'Parts from stockChain ×1 (SAR 120) · Brake pads ×2 (SAR 120) · Bolt ×1';
   await expect(card(page, 42).locator('.ws-line', { hasText: 'Parts from stock' })).toHaveText(said);
-  await card(page, 42).getByRole('button', { name: 'Ready for pickup' }).click();
+  await jobTap(page, card(page, 42), 'Ready for pickup');
   const line = dialog(page).locator('.ws-line');
   await expect(line).toHaveText(said);
   await expect(dialog(page).locator('#ws-p')).toHaveValue(''); // the estimate does not cover them: staff work the price out
   const [above, box] = [await line.boundingBox(), await dialog(page).locator('label[for="ws-p"]').boundingBox()];
   expect(above!.y + above!.height).toBeLessThan(box!.y); // read before the price is typed
   await dialog(page).getByRole('button', { name: 'Cancel' }).click();
-  await card(page, 42).getByRole('button', { name: 'Take payment' }).click();
+  await jobTap(page, card(page, 42), 'Take payment');
   await expect(dialog(page).locator('#ws-pa')).toHaveValue('');
   await expect(line).toHaveText(said);
   await dialog(page).getByRole('button', { name: 'Cancel' }).click();
-  await card(page, 43).getByRole('button', { name: 'Take payment' }).click(); // a price is set: it is what is taken
+  await jobTap(page, card(page, 43), 'Take payment'); // a price is set: it is what is taken
   await expect(dialog(page).locator('#ws-pa')).toHaveValue('649');
   await expect(line).toHaveCount(0);
 });
@@ -222,14 +223,14 @@ test('parts from stock show what they cost: on the card, in Ready and in Take pa
 test('Front desk cannot delete a request', async ({ page }) => {
   await open(page);
   await page.evaluate(`S.staffRole='frontdesk';renderStaffTabs();setStaffTab('workshop')`);
-  await card(page, 42).getByRole('button', { name: 'Edit' }).click();
+  await jobTap(page, card(page, 42), 'Edit');
   await expect(dialog(page).locator('#ws-st')).toBeVisible();
   await expect(dialog(page).locator('.ws-delete')).toHaveCount(0);
 });
 
 test('cancelling asks first, then offers the message', async ({ page }) => {
   const writes = await open(page, { workshop_jobs: [job({ lang: 'ar', name: 'سارة علي', service_label: 'صيانة شاملة' })] });
-  await card(page, 42).getByRole('button', { name: 'Cancel request' }).click();
+  await jobTap(page, card(page, 42), 'Cancel request');
   await dialog(page).getByRole('button', { name: 'Cancel request' }).click();
   await expect.poll(() => writes.length).toBe(1);
   expect(writes[0].body).toEqual({ status: 'cancelled', updated_by: 'Spec Staff' });
@@ -244,7 +245,7 @@ test('cancelling lands only on the version shown; changed on another device, it 
   await page.route(/\/rest\/v1\/workshop_jobs\?/, r => r.request().method() === 'PATCH'
     ? r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '[]' })
     : r.fallback());
-  await card(page, 42).getByRole('button', { name: 'Cancel request' }).click();
+  await jobTap(page, card(page, 42), 'Cancel request');
   await dialog(page).getByRole('button', { name: 'Cancel request' }).click();
   await expect.poll(() => writes.length).toBe(1);
   expect(writes[0].url).toContain('updated_at=eq.2099-05-01T09:30:00Z');
@@ -277,12 +278,12 @@ test('History reads the database log in the viewer\'s words', async ({ page }) =
     ],
   });
   await panel(page).locator('[data-ws-filter="booked"]').click();
-  await card(page, 42).getByRole('button', { name: 'History' }).click();
+  await jobTap(page, card(page, 42), 'History');
   const hist = card(page, 42).locator('.ws-hist');
   await expect(hist).toContainText('Sent from the website');
   await expect(hist).toContainText('Time set to 2099-05-06 17:00');
   await expect(hist).toContainText('by Malik');
-  await card(page, 42).getByRole('button', { name: 'Hide history' }).click();
+  await jobTap(page, card(page, 42), 'Hide history');
   await expect(hist).toHaveCount(0);
 });
 
@@ -293,7 +294,7 @@ test('a failed save says so and leaves the request as it was', async ({ page }) 
   await waitForSb(page);
   await page.evaluate(`setStaffTab('workshop')`);
   await panel(page).locator('[data-ws-filter="booked"]').click();
-  await card(page, 42).getByRole('button', { name: 'Bike is in' }).click();
+  await jobTap(page, card(page, 42), 'Bike is in');
   await expect(page.locator('#err-bar-el')).toContainText('did not save'); // the error bar, like every refused write
   await expect(card(page, 42)).toContainText('Booked');
 });
