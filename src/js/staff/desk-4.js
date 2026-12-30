@@ -97,7 +97,7 @@ function _tvSessOpts(cur){
 }
 function _tvAreaOpts(cur){return['road','hm'].map(a=>`<option value="${a}"${a===cur?' selected':''}>${esc(_coAreaName(a))}</option>`).join('');}
 function _tvSeen(x){const at=Date.parse(x.last_seen_at||'');if(!isFinite(at))return t('tvNever');return Date.now()-at<3*60000?t('tvOnline'):t('tvSeen').replace('{0}',`${shortDate(_ksaYmd(at))} ${fmt12h(_ksaHm(at))}`);}
-async function _tvOpen(){S._tv={list:null,err:'',edit:null,busy:false};S._dkFrom=document.activeElement;_tvPaint();await _tvLoad();}
+async function _tvOpen(){S._tv={list:null,err:'',edit:null,busy:false,msg:null,mErr:''};S._dkFrom=document.activeElement;_tvPaint();_tvMsgLoad();await _tvLoad();}
 async function _tvLoad(){
   const T=S._tv;if(!T)return;
   let r;try{r=await sb.rpc('staff_screens');}catch(err){r={error:err};}
@@ -105,11 +105,50 @@ async function _tvLoad(){
   if(r.error){T.err=_rpcAbsent(r.error)?t('dbPending'):t('tvLoadErr');T.list=[];}else{T.err='';T.list=Array.isArray(r.data)?r.data:[];}
   _tvPaint();
 }
+// Message on the TVs (option 65, 2026-12-30): one line in English and Arabic across the top of every TV until an hour or until
+// it is taken off (screen_message, staff_screen_message / staff_screen_message_set, 20261231170800). An hour already past today
+// is tomorrow's: a night runs over midnight. Without the function (an older database) the part is not drawn.
+async function _tvMsgLoad(){
+  const T=S._tv;if(!T)return;
+  let r;try{r=await sb.rpc('staff_screen_message');}catch(err){r={error:err};}
+  if(S._tv!==T)return;
+  if(r.error){T.msg=null;T.mErr=_rpcAbsent(r.error)?'':t('tvMsgErr');}else{T.msg=r.data&&typeof r.data==='object'?r.data:{};T.mErr='';}
+  _tvPaint();
+}
+function _tvMsgUntil(v){
+  if(!/^\d{2}:\d{2}$/.test(v))return null;
+  let ms=Date.parse(todayStr()+'T'+v+':00+03:00');if(ms<=Date.now())ms+=864e5;
+  return new Date(ms).toISOString();
+}
+function _tvMsgHtml(){
+  const T=S._tv,m=T.msg;if(!m)return T.mErr?`<div class="inc-err" role="alert">${esc(T.mErr)}</div><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_tvMsgLoad')}">${t('retryBtn')}</button>`:'';
+  const on=!!(m.en||m.ar)&&!(m.until&&Date.parse(m.until)<=Date.now()),d=_editOk('queue')&&!T.busy?'':' disabled',f=(id,l,v,x)=>`<div><label class="snt-lbl" for="${id}">${esc(t(l))}</label><input id="${id}" ${x} value="${esc(v)}"${d}></div>`;
+  return`<section class="tv-msg-box" aria-labelledby="tv-msg-h"><h3 class="tv-h" id="tv-msg-h">${esc(t('tvMsgT'))}</h3>
+    ${on?`<div class="tv-sub tv-msg-on" role="status"><span class="tv-on">${esc(m.until?t('tvMsgOnUntil').replace('{0}',`${shortDate(_ksaYmd(Date.parse(m.until)))} ${fmt12h(_ksaHm(m.until))}`):t('tvMsgOn'))}</span>${m.by?` · ${esc(m.by)}`:''}</div>`:''}
+    <div class="tv-fields">${f('tv-m-en','tvMsgEn',on?m.en||'':'','type="text" maxlength="70" lang="en" dir="ltr" autocomplete="off"')}${f('tv-m-ar','tvMsgAr',on?m.ar||'':'','type="text" maxlength="70" lang="ar" dir="rtl" autocomplete="off"')}
+      ${f('tv-m-until','tvMsgUntil',on&&m.until?_ksaHm(m.until):'','type="time"')}</div>
+    <div class="inc-err" role="alert">${esc(T.mErr)}</div>
+    <div class="tv-acts">${on?`<button type="button" class="btn-sm btn-secondary" id="tv-m-off" data-on-click="${_on('_tvMsgSave',1)}"${d}>${esc(t('tvMsgOff'))}</button>`:''}<button type="button" class="btn-sm btn-primary" id="tv-m-go" data-on-click="${_on('_tvMsgSave',0)}"${d}>${esc(t('tvMsgGo'))}</button></div></section>`;
+}
+async function _tvMsgSave(off){
+  const T=S._tv;if(!T||T.busy||!T.msg)return;
+  if(!_editOk('queue')){_roRefusal();return;}
+  const en=off?'':_tvVal('tv-m-en'),ar=off?'':_tvVal('tv-m-ar'),tm=_tvVal('tv-m-until');
+  if(!off&&!en&&!ar){T.mErr=t('tvMsgNeed');_tvPaint();return;}
+  T.busy=true;T.mErr='';_tvPaint();
+  let r;try{r=await sb.rpc('staff_screen_message_set',{p_en:en,p_ar:ar,p_until:off?null:_tvMsgUntil(tm),p_by:_opName()||null});}catch(err){r={error:err};}
+  if(S._tv!==T)return;
+  T.busy=false;
+  if(r.error||!r.data||r.data.ok!==true){T.mErr=r.error&&_rpcAbsent(r.error)?t('dbPending'):t('coNotSaved');_tvPaint();return;}
+  T.msg=r.data;T.mClear=true;logAction(off?t('tvMsgOff'):`${t('tvMsgT')}: ${en||ar}`,{k:'collect'});_tvPaint();
+}
+const _TV_MSG=['tv-m-en','tv-m-ar','tv-m-until'];
 const _TV_FIELDS=['tv-code','tv-area','tv-sess','tv-label','tv-e-area','tv-e-sess','tv-e-label'];
 function _tvPaint(){
   const T=S._tv;if(!T)return;
   // what is typed survives the redraw (a refused code is corrected, not typed again); a pairing that landed clears it
   const kept={};if(!T.clear)_TV_FIELDS.forEach(id=>{const el=document.getElementById(id);if(el)kept[id]=el.value;});T.clear=false;
+  if(!T.mClear)_TV_MSG.forEach(id=>{const el=document.getElementById(id);if(el)kept[id]=el.value;});T.mClear=false;
   const sessName=id=>id?(_sessLabel(_sessGet(id))||id):t('tvAllToday');
   const item=x=>T.edit===x.id?`<li class="tv-item tv-editing">
       <div class="tv-fields"><div><label class="snt-lbl" for="tv-e-area">${esc(t('tvArea'))}</label><select id="tv-e-area">${_tvAreaOpts(x.area)}</select></div>
@@ -119,7 +158,7 @@ function _tvPaint(){
     :`<li class="tv-item"><div class="tv-name"><b>${esc(x.label||_coAreaName(x.area))}</b>${x.label?` · ${esc(_coAreaName(x.area))}`:''}</div>
       <div class="tv-sub">${esc(sessName(x.session_id))} · <span class="${_tvSeen(x)===t('tvOnline')?'tv-on':'tv-offl'}">${esc(_tvSeen(x))}</span></div>
       <div class="tv-acts"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_tvEdit',x.id)}">${esc(t('tvEdit'))}</button><button type="button" class="btn-sm btn-muted" data-on-click="${_on('_tvUnpair',x.id)}">${esc(t('tvUnpair'))}</button></div></li>`;
-  _dkSheet(t('tvTitle'),`<p class="tv-intro">${esc(t('tvSub'))}</p>
+  _dkSheet(t('tvTitle'),`<p class="tv-intro">${esc(t('tvSub'))}</p>${_tvMsgHtml()}
     ${T.list==null?skeletonList(2):T.list.length?`<ul class="tv-list">${T.list.map(item).join('')}</ul>`:`<p class="tv-intro">${esc(t('tvNone'))}</p>`}
     <h3 class="tv-h">${esc(t('tvPair'))}</h3>
     <div class="tv-fields"><div><label class="snt-lbl" for="tv-code">${esc(t('tvCode'))}</label><input id="tv-code" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="123 456"></div>

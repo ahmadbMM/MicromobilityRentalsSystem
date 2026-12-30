@@ -31,6 +31,11 @@ body.tv-offline .tv-off{display:flex;}
 body.tv-offline .tv-mid{display:none;}
 body.tv-offline .tv-board{opacity:.4;}
 
+/* staff's line across the top (20261231170800): English beside Arabic, two lines of each at most */
+.tv-msg{display:flex;align-items:center;gap:2vw;padding:.7vw 1.5vw;border-radius:.75vw;background:var(--text);color:#04140c;font-size:1.9vw;font-weight:700;line-height:1.2;}
+.tv-msg>div{flex:1 1 0;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere;}
+.tv-msg-ar{text-align:right;line-height:1.3;}
+
 /* the board: Booking | Rider | Height | Bike | Size | Waiting */
 .tv-board{flex:1;min-height:0;display:flex;gap:1.6vw;}
 .tv-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:.45vw;--cols:10.4vw minmax(0,1fr) 9vw 19.6vw 8.85vw 10.4vw;}
