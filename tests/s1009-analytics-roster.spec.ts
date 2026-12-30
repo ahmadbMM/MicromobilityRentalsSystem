@@ -65,6 +65,7 @@ test.describe('@staff:bookings employee lists', () => {
     page.on('request', (r) => { if (r.url().includes('/rpc/staff_roster_import')) sent.push(r.postData() || ''); });
     await boot(page, { corporate_roster, rider_registrations, 'rpc:staff_roster_import': { added: 1, updated: 0, deactivated: 0, skipped: 0 } });
     await page.evaluate(`setStaffTab('queue');S.queueView='petromin';renderStaffQueue();renderRiders();openRosterImport()`);
+    await expect.poll(() => page.evaluate('S._rosterBusy===false')).toBe(true); // the list's read draws the dialog once more, with a new file box
     const csv = ['Employee ID,Name,Mobile,Company', 'P100,,0551234567,Petromin', 'P600,Fahad Noor,,Petromin'].join('\n');
     await page.locator('#confirm-modal input[type=file]').setInputFiles({ name: 'petromin.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
     await expect(page.locator('#confirm-modal .rim-sum')).toHaveText('1 new · 0 updates · 0 repeated · 1 errors');
@@ -81,6 +82,7 @@ test.describe('@staff:bookings employee lists', () => {
   test('without the function the import says the database update is pending', async ({ page }) => {
     await boot(page, { corporate_roster, rider_registrations });
     await page.evaluate(`setStaffTab('queue');S.queueView='petromin';renderStaffQueue();renderRiders();openRosterImport()`);
+    await expect.poll(() => page.evaluate('S._rosterBusy===false')).toBe(true); // the list's read draws the dialog once more, with a new file box
     await page.locator('#confirm-modal input[type=file]').setInputFiles({ name: 'p.csv', mimeType: 'text/csv', buffer: Buffer.from('Employee ID,Name\nP700,Huda Ali') });
     await page.locator('#confirm-modal button', { hasText: 'Import 1' }).click();
     await expect(page.locator('#confirm-modal')).toContainText('Waiting for the database update.');
