@@ -109,7 +109,9 @@ function _ckLi(x,P,w){
     return`<div class="ck-owe-r"><span><bdi>${esc(_ckWho(e))}</bdi> <b class="num">${_money(_brAmt(e))}</b>${o?` <small class="ck-why">${esc(o.done_by_name||'')}</small>`:''}</span>${w?`<span class="ck-row-b"><button type="button" class="btn-sm btn-secondary" id="ck-p-${esc(e.id)}" aria-haspopup="dialog" data-on-click="${_on('showPayMenu',e.id,_EV)}">${_artIcon('wallet',13)} ${esc(t('scnTakePay'))}</button>${_ckWa(e.phone,e)}</span>`:''}<button type="button" class="btn-sm btn-muted ck-left" id="ck-o-${esc(e.id)}" aria-pressed="${!!o}"${w?` data-on-click="${_on('_ckTick','owe:'+e.id)}"`:' disabled'}>${_artIcon(o?'boxOn':'boxOff',14)} ${esc(t('ckLeaveOwing'))}</button></div>`;}).join('');
   const mk=x.m?`<button type="button" class="ck-tick" role="checkbox" aria-checked="${x.ok}" id="ck-t-${k}"${w&&!x.au?` data-on-click="${_on('_ckTick',k)}"`:' disabled'}>${_artIcon(x.ok?'boxOn':'boxOff',22)}<span class="ck-l">${esc(x.l)}</span></button>`
     :`<span class="ck-mk ck-${x.wait?'wait':x.ok?'ok':'no'}">${_artIcon(x.wait?'clock':x.ok?'boxOn':'warn',18)}<span class="sr-only">${esc(t(x.ok?'ckDoneSr':'ckOpenSr'))}</span></span><span class="ck-l">${esc(x.l)}</span>`;
-  return`<li class="ck-li${x.ok?' ck-done':''}">${mk}${why?`<div class="ck-why">${esc(why)}</div>`:''}${act?`<div class="ck-acts">${act}</div>`:''}${P.L==='close'&&!x.m&&!x.ok&&!x.wait?_ckOnHtml(x,sid,w):''}</li>`;
+  const on=P.L==='close'&&!x.m&&!x.ok&&!x.wait?_ckOnHtml(x,sid,w):'',who=on&&_ckRow(sid,'close','on:'+k);
+  if(who)why=[why,t('ckOn').replace('{0}',who.done_by_name||'')].filter(Boolean).join(' · ');
+  return`<li class="ck-li${x.ok?' ck-done':''}${on?' ck-can':''}">${mk}${on}${why?`<div class="ck-why">${esc(why)}</div>`:''}${act?`<div class="ck-acts">${act}</div>`:''}</li>`;
 }
 function _ckIncGo(){S.histView='incidents';setStaffTab('history');}
 // On to the close-out (closeOutSession reads S._ckPass once), with what was left open for its log line. With the switch on,

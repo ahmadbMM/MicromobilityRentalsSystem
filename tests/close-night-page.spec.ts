@@ -54,7 +54,7 @@ test.describe('@staff:bookings closing the night on one page', () => {
     await expect(step(page, 'Money owed').getByRole('button', { name: 'Leave owing' })).toBeVisible();
     await step(page, 'Money owed').getByRole('button', { name: 'Take payment' }).click();
     await expect(page.locator('.pay-menu-popup')).toBeVisible();
-    await page.locator('.pay-menu-popup').getByRole('button', { name: /Paid/ }).first().click();
+    await page.locator('.pay-menu-popup').getByRole('menuitemradio', { name: 'Paid', exact: true }).click();
     await expect(sheet(page)).toBeVisible();
     await expect(step(page, 'Money owed')).toContainText('Nobody owes');
     // a sheet that takes the page's place comes back to it

@@ -92,11 +92,12 @@ test.describe('@staff:bookings round s10b: night checklists', () => {
     await expect(auto.nth(2)).toContainText('No lockers tonight');
     await expect(auto.nth(2).locator('.ck-ok')).toHaveCount(1);
     const post = dlg.locator('.ck-list').nth(2).locator('.ck-li');              // the steps after the riders (2026-12-30)
-    await expect(post).toHaveCount(3);
+    await expect(post).toHaveCount(4);
     await expect(post.nth(0)).toContainText('Bookings still open: 2');
     await expect(post.nth(1)).toContainText('Cash drawer');
     await expect(post.nth(1)).toContainText('Counted');                        // the night's till was closed
-    await expect(post.nth(2)).toContainText('Night summary');
+    await expect(post.nth(2)).toContainText('Part-timers’ hours');               // a Tuesday is a JCC night
+    await expect(post.nth(3)).toContainText('Night summary');
     // the staff-ticked items: the four built-in ones, none ticked
     const man = dlg.locator('.ck-tick');
     await expect(man).toHaveCount(4);
@@ -143,7 +144,7 @@ test.describe('@staff:bookings round s10b: night checklists', () => {
     await page.evaluate(`closeOutSession('s0')`);
     const dlg = sheet(page);
     await expect(dlg.locator('.ck-open')).toHaveCount(0);
-    await expect(dlg.locator('.ck-prog')).toHaveText('8 of 10 done');          // the close-out itself and the summary come after
+    await expect(dlg.locator('.ck-prog')).toHaveText('8 of 11 done');          // the close-out itself, the hours and the summary come after
     await expect(dlg.getByRole('checkbox', { name: /Handover note written/ })).toHaveAttribute('aria-checked', 'true');
     await expect(dlg.locator('.ck-li').filter({ hasText: 'Handover note written' })).toContainText('The night has a handover note');
     await expect(dlg.locator('.ck-li').filter({ hasText: 'Helmets counted and back' })).toContainText('Sara');
@@ -295,8 +296,8 @@ test.describe('@staff:bookings round s10b: night checklists', () => {
     await page.evaluate(`_dkClose();setLang('ar')`);
     await page.waitForFunction(`_partLangsReady('ar')`);
     await page.evaluate(`_ckOpen('close','s1',1)`);
-    await expect(sheet(page)).toContainText('قائمة إنهاء الليلة');
+    await expect(sheet(page)).toContainText('إنهاء الليلة');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(sheet(page).getByRole('button', { name: 'رجوع' })).toBeVisible();
+    await expect(sheet(page).getByRole('button', { name: 'إغلاق' }).last()).toBeVisible();
   });
 });

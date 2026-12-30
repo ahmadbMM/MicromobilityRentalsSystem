@@ -18534,6 +18534,7 @@ function setCustTab(tab,part){if(tab!==S.custTab)_errNoteOff(); // another page:
 }
 // o.sid (2026-11-06, ST08): Bookings opens on that ride in one paint; opening it and then picking the ride drew the roster twice.
 function setStaffTab(tab,o){
+  if(tab==='cashier'&&S.staffTab!=='cashier')S._ctFoc=1; // Sales opened: on a laptop the cursor starts in Find an item
   if(S.staffRole==='volunteer')return; // a volunteer has one page and no sections
   if(S.staffRole==='bikecrew'){_bcwShow();return;} // the Bike crew screen too
   if(S.staffRole==='door'){_doorShow();return;} // and the Door role one screen: an address, Back or a call to a section stays on it

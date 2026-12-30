@@ -78,7 +78,7 @@ test('a tap picks the price and shows the new total; Save alone writes it', asyn
   const box = page.locator('#edit-price-modal [role="dialog"]');
   await box.getByRole('button', { name: '-10%' }).click();
   await expect(box.locator('.dk-ep-now')).toContainText('SAR 83');
-  await expect(box.locator('#ep-new')).toHaveText('SAR 74.7');
+  await expect(box.locator('#ep-new')).toHaveText('SAR 74.70');
   await expect(box.getByRole('button', { name: '-10%' })).toHaveAttribute('aria-pressed', 'true');
   expect(sent).toHaveLength(0);
   await box.locator('#ep-custom').fill('');

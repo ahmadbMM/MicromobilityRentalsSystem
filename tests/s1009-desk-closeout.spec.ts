@@ -30,7 +30,7 @@ function matches(r: Row, params: URLSearchParams) {
 }
 
 async function boot(page: Page, q: Row[], bikes: Row[]) {
-  await stubSupabase(page, { sessions, bikes });
+  await stubSupabase(page, { sessions, bikes, till_sessions: [], till_counts: [], session_checks: [] });
   const head = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
   const tables: Record<string, Row[]> = { queue_entries: q, bikes };
   const writes: { table: string; body: Row; url: string }[] = [];
@@ -99,10 +99,10 @@ test.describe('@staff:bookings s1009 desk: close out', () => {
       return [...act.children].filter(b=>{const r=document.createRange();r.selectNodeContents(b);const w=r.getBoundingClientRect(),o=b.getBoundingClientRect();return w.left<o.left||w.right>o.right||w.top<o.top||w.bottom>o.bottom;}).map(b=>b.textContent);})()`);
     expect(spill).toEqual([]);
     if (process.env.EON_SHOT) await page.screenshot({ path: process.env.EON_SHOT + test.info().project.name + '.png' });
-    // Closing steps goes back to the page, whose Drawer step opens the till's count over it
+    // Closing steps goes back to the page, whose Drawer step opens the till over it
     await sum.locator('#eon-steps').click();
-    await page.locator('#desk-sheet').getByRole('button', { name: 'Count the drawer' }).click();
-    await expect(page.locator('#confirm-modal')).toContainText(/drawer/i);
+    await page.locator('#desk-sheet').locator('.ck-li').filter({ hasText: 'Cash drawer' }).getByRole('button', { name: /Count the drawer|Till/ }).click();
+    await expect(page.locator('#mny-modal [role="dialog"]')).toContainText('No till is open');
   });
 
   test('B1: Damaged returns as damaged, Missing takes the bike out of the pool; Print opens the close-out report', async ({ page }) => {

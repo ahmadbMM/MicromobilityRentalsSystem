@@ -58,7 +58,8 @@ async function closeOut(page: Page, sid: string, hours = true) {
   await page.evaluate(`closeOutSession('${sid}')`);
   await page.locator('#desk-sheet .ck-go').click(); // the close-night checklist comes first (D10, 2026-11-11)
   await page.locator('#confirm-modal .confirm-box button').filter({ hasText: /close out/i }).click();
-  await expect(page.locator('#desk-sheet .ck-done').filter({ hasText: 'Every booking is closed' })).toBeVisible(); // back on the page that closes the night (2026-12-30)
+  await expect(page.locator('#confirm-modal .confirm-box')).toHaveCount(0);
+  await expect(page.locator('#desk-sheet .ck-body')).toBeVisible(); // back on the page that closes the night (2026-12-30)
   if (hours) await page.locator('#desk-sheet').getByRole('button', { name: 'Add hours' }).click();
 }
 const dlg = (page: Page) => page.locator('#ptc-modal .ptc-box');

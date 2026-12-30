@@ -60,7 +60,7 @@ async function _ckSum(sid){await _eonOpen(sid,(S._eonXs||{})[sid]);if(_editOk('q
 function _ckOnHtml(x,sid,w){
   if(_ck().miss)return'';
   const r=_ckRow(sid,'close','on:'+x.k),me=r&&_ckMe(r);
-  return`<div class="ck-on">${r?`<span>${esc(t('ckOn').replace('{0}',r.done_by_name||''))}</span>`:''}${w&&!me?`<button type="button" class="btn-sm btn-muted" id="ck-on-${x.k}" data-on-click="${_on('_ckOnMe',x.k)}">${_artIcon('hand',13)} ${esc(t(r?'ckTake':'ckMine'))}</button>`:''}</div>`;
+  return w&&!me&&x.k!=='Summary'?`<button type="button" class="btn-sm btn-muted ck-on" id="ck-on-${x.k}" data-on-click="${_on('_ckOnMe',x.k)}">${esc(t(r?'ckTake':'ckMine'))}</button>`:r?' ':'';
 }
 function _ckMe(r){return!!r.done_by&&r.done_by===_rtJoinUid;}
 async function _ckOnMe(k){
