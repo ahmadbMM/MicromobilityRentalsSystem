@@ -175,10 +175,12 @@ test.describe('@customer:account Help', () => {
     expect(asked).toHaveLength(1);
     expect(asked[0]).toMatch(/\/rider-help\.js\?v=[0-9a-f]{10}$/);
     // the file's own answers while staff have saved none
-    await expect(page.locator('#rh-help .rh-q summary')).toHaveText(['How do I book?', 'Can I cancel my booking?', 'Where do we meet?', 'Do I need my own helmet?', 'What if I need help during a ride?', 'I left something behind.']);
+    // (the six of 2026-11-16 among the fourteen of 2026-12-30, in the website's order: tests/cx30-help.spec.ts reads the new ones)
+    const own = ['How do I book?', 'How much does it cost, and what is included?', 'How do I pay?', 'Who is each session for?', 'What is the minimum age?', 'Where do we meet?', 'What should I bring?', 'Do I need my own helmet?', 'Can I reserve a locker?', 'Can I cancel my booking?', 'What if I need help during a ride?', 'I left something behind.', 'What accessibility help is there?', 'Where is the store, and when is it open?'];
+    await expect(page.locator('#rh-help .rh-q summary')).toHaveText(own);
     await expect(page.locator('#rh-help .rh-q p').first()).toBeHidden();
-    await page.locator('#rh-help .rh-q summary').nth(3).click();
-    await expect(page.locator('#rh-help .rh-q p').nth(3)).toHaveText('No. Helmets are required. One comes with every bike.');
+    await page.locator('#rh-help .rh-q summary').nth(7).click();
+    await expect(page.locator('#rh-help .rh-q p').nth(7)).toHaveText('No. Helmets are required. One comes with every bike.');
     await expect(page.locator('#rh-help .rh-talk-wa')).toHaveAttribute('href', 'https://wa.me/966566668818');
     await expect(page.locator('#rh-help .rh-talk-call')).toHaveAttribute('href', 'tel:+966566668818');
     await expect(page.locator('#rh-help').getByLabel('Your message')).toHaveCSS('font-size', /^1[67]px$/); // 16px or more: a phone's fields take the scale's 17px step since the token sweep (2026-12-08)
@@ -187,7 +189,7 @@ test.describe('@customer:account Help', () => {
     await page.goto('/account/help');
     await waitForSb(page);
     await expect(page.locator('#acc-pg-help')).toBeVisible();
-    await expect(page.locator('#rh-help .rh-q')).toHaveCount(6);
+    await expect(page.locator('#rh-help .rh-q')).toHaveCount(14);
   });
 
   test("staff's saved answers win; another language keeps the file's translation of an answer left as shipped", async ({ page }) => {
@@ -246,7 +248,7 @@ test.describe('@customer:account Help', () => {
 
   test('its words and answers are in all ten languages, with Latin digits and no emoji', async ({ page }) => {
     await help(page);
-    const ok = await page.evaluate(`RH_LANGS.length===16&&Object.values(RH_T).every(r=>r.length===11&&r.every(x=>typeof x==='string'&&x.trim()))&&RH_QA.length===6&&RH_QA.every(x=>[x.q,x.a].every(r=>r.length===11&&r.every(y=>typeof y==='string'&&y.trim())))`);
+    const ok = await page.evaluate(`RH_LANGS.length===16&&Object.values(RH_T).every(r=>r.length===11&&r.every(x=>typeof x==='string'&&x.trim()))&&RH_QA.length===14&&RH_QA.every(x=>[x.q,x.a].every(r=>r.length===11&&r.every(y=>typeof y==='string'&&y.trim())))`);
     expect(ok).toBe(true);
     const all = `[...Object.values(RH_T).flat(),...RH_QA.flatMap(x=>[...x.q,...x.a])]`;
     expect(await page.evaluate(`${all}.every(x=>!/[\\u0660-\\u0669\\u06F0-\\u06F9\\u0966-\\u096F\\u09E6-\\u09EF]/.test(x)&&!/\\p{Extended_Pictographic}/u.test(x))`)).toBe(true);
