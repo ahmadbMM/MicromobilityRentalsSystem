@@ -10979,7 +10979,7 @@ function _mfErrOf(err){const d=String((err&&(err.details||err.detail))||'');if(!
 // (BOOKINGS_STOPPED: the end in the detail, the words in the hint); bookings already made stay and staff still add riders.
 // A signed-in rider reads the line at the top of every page; past its end it comes off by itself. micromobility.sa reads the same key.
 function _bstNow(){const b=(_BIZ||{}).book_stop,u=b&&typeof b==='object'?Date.parse(b.until):NaN;return u>Date.now()?b:null;}
-function _bstWords(b){return [S.lang==='ar'?b.ar||b.en:b.en||b.ar,t('bstUntil').replace('{0}',_revealWhen({reveal_at:b.until}))];}
+function _bstWords(b){return [S.lang==='ar'?b.ar||b.en:b.en||b.ar,t('bstUntil').replace('{0}',_revealWhen({reveal_at:b.until}).replace(/^\p{Lu}(?=[^·]* · [^·]*$)/u,c=>c.toLowerCase()))];} // "until today · 11:30 PM": a weekday keeps its capital
 function _bstDraw(){
   const el=document.getElementById('book-stop');if(!el)return;
   const b=S.view!=='staff'&&(S.loggedIn||getSession())?_bstNow():null,w=b&&_bstWords(b),h=w?`${_cuIc('info',28)}<div class="rain-warn-tx"><strong class="rain-warn-t" dir="auto">${esc(w[0])}</strong><span class="rain-warn-b">${esc(w[1])}</span></div>`:'';
@@ -24491,8 +24491,8 @@ async function _cpyGo(event){
   const k=g.key.slice(0,12),refs=_cpyStore(k);if(!refs.includes(v.ref))_cpyStore(k,[...refs,v.ref].slice(-30)); // before it is sent: an answer lost on the way is found again
   let r=null;
   try{await _sbReady;const q=await sb.rpc('company_book',{p_key:g.key,p_ref:v.ref,p_session:x.id,p_name:_joinName(v.first,v.last),p_height:x.bikes?h:null,p_type:x.bikes?v.ty:null,p_size:x.bikes?heightToSize(h,v.ty):null,p_waiver:_waiverVersionFor(_cpyWv(x))});
-    if(q.error&&/WAIVER_OUTDATED/.test(q.error.message||'')){location.reload();return;}r=q.error?null:q.data;}catch(_){}
-  if(S._wvl!==g)return;g.busy=false;
+    if(q.error&&/WAIVER_OUTDATED/.test(q.error.message||'')){location.reload();return;}r=q.error?{say:_bstErr(q.error)}:q.data;}catch(_){}
+  if(S._wvl!==g)return;g.busy=false;g.say=(r&&r.say)||'';
   if(r&&r.ok){g.st='load';_cpyDraw();return _cpyRead(g);}
   const er=r&&r.error;
   if(er==='type_full')e.ty='errTypeFull';else if(er==='name'||er==='name_chars')e.name=er==='name'?'errEnterName':'errNameChars';
@@ -24513,7 +24513,7 @@ function _cpyAsk(g){
     <div class="${cl('ty')}"><span class="fx-lbl" id="cpy-ty">${t('bikeTypeLabel')}</span><div class="fx-seg" role="group" aria-labelledby="cpy-ty">${types.map(k=>`<button type="button" class="fx-opt${v.ty===k?' on':''}" aria-pressed="${v.ty===k}" data-on-click="${_on('_cpyPick',k)}"${dis}>${typeLabel(k)}</button>`).join('')}</div>${er('ty')}</div>`:''}
     </div><div class="fx-head">${esc(w.title)}</div><div class="wg-text" tabindex="0" role="region" aria-label="${esc(w.title)}">${esc(w.body)}</div>
     <label class="wg-agree${g.ok?' on':''}"><input type="checkbox" class="wg-cb"${g.ok?' checked':''}${dis} data-on-change="${_on('_cpyTick',_P('checked'))}"><span>${t('wvAgree')}</span></label>
-    ${g.net?`<div class="pg-net" role="alert">${t(g.net)}</div>`:''}
+    ${g.say||g.net?`<div class="pg-net" role="alert">${g.say?esc(g.say):t(g.net)}</div>`:''}
     <button type="submit" class="pg-btn"${g.ok&&!g.busy?'':' disabled'}>${t(g.busy?'pgSaving':g.edit?'saveBtn':'regBookBtn')}</button>
     ${g.mine.length?`<button type="button" class="afx-link" data-on-click="${_on('_cpyBack')}"${dis}>${t('regBackBtn')}</button>`:''}
     <button type="button" class="afx-link" data-on-click="${_on('showPrivacyNotice')}">${t('privacyNotice')}</button></form>`;

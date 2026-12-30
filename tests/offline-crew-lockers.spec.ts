@@ -109,6 +109,28 @@ test.describe('@staff:bikecrew the crew’s phone without signal', () => {
     await expect(line(page, 1)).toContainText('#3 Hybrid S 3');
   });
 
+  test('an incident with no signal is kept and sent once, also when the signal goes while the form is open', async ({ page }) => {
+    const db = await crew(page);
+    await page.route('**/rest/v1/rpc/bikecrew_prep*', (q) => db.off ? q.abort('internetdisconnected') : ok(q, { ok: true, ticks: [] }));
+    await page.route('**/rest/v1/rpc/bikecrew_incident_save*', (q) => q.abort('internetdisconnected'));
+    const dlg = page.locator('#bcw-modal'), menu = await page.evaluate(`t('incdMenu')`) as string, kind = await page.evaluate(`t(BKI_K.fall)`) as string;
+    await page.evaluate(`(()=>{const B=_bcw();B.inc=true;_bcwPaint();})()`);
+    const save = async () => { await dlg.locator('#zk-note').fill('Wet corner'); await dlg.locator('#zk-ok').click(); await expect(dlg).toHaveCount(0); await expect(chip(page)).toBeVisible(); };
+    await page.locator('#zk-inc').getByRole('button', { name: menu }).click();
+    await expect(dlg).toBeVisible();
+    await off(page, db, true);
+    await page.evaluate(`(()=>{const D=_bcw().dlg;D.np=true;})()`);
+    await dlg.locator('#incq-k-fall').click();
+    await expect(dlg.locator('#zk-ok')).toBeEnabled(); // the kind tapped is still picked
+    await save();
+    await page.locator('#zk-inc').getByRole('button', { name: menu }).click();
+    await dlg.getByRole('button', { name: kind }).first().click();
+    await save();
+    await off(page, db, false);
+    await expect.poll(() => db.sent.filter((x) => x.p_fn === 'incident').length, { timeout: 20000 }).toBe(2);
+    await expect(chip(page)).toHaveCount(0, { timeout: 15000 });
+  });
+
   test('another phone was first: nothing is written over, a person sees what stands now and decides', async ({ page }) => {
     const db = await crew(page);
     await off(page, db, true);

@@ -74,6 +74,15 @@ test.describe('@customer:reserve a company link', () => {
     await expect(box(page)).toContainText(await page.evaluate(`t('errTypeFull')`) as string);
   });
 
+  test('while new bookings are paused the page says why, in the words staff wrote', async ({ page }) => {
+    const go = await visit(page, 'co=' + KEY);
+    await rpc(page, 'company_open', () => ({ body: open() }));
+    await rpc(page, 'company_book', () => ({ status: 400, body: { code: 'P0001', message: 'BOOKINGS_STOPPED', details: '2099-02-01T20:30:00Z', hint: JSON.stringify({ en: 'The circuit is closed tonight.', ar: '' }) } }));
+    await go(); await fill(page); await box(page).locator('.wg-cb').check();
+    await box(page).locator('button[type="submit"]').click();
+    await expect(box(page).locator('.pg-net')).toHaveText('The circuit is closed tonight. New bookings are paused until today · 11:30 PM.');
+  });
+
   test('a full day and a closed link take nobody', async ({ page }) => {
     const go = await visit(page, 'co=' + KEY);
     let ans: object = open({ sessions: [{ id: 's1', ...when, bikes: true, closed_types: [], full: true }] });

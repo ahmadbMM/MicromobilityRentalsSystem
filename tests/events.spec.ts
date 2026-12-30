@@ -205,7 +205,7 @@ test.describe('@customer:reserve new bookings stopped by staff', () => {
   }
   test('a signed-in rider reads the line and until when, in Arabic too; past its end it is gone', async ({ page }) => {
     await rider(page, pub);
-    await expect(page.locator('#book-stop')).toHaveText('The circuit is closed tonight.New bookings are paused until Today · 11:30 PM.');
+    await expect(page.locator('#book-stop')).toHaveText('The circuit is closed tonight.New bookings are paused until today · 11:30 PM.');
     await page.evaluate(`setLang('ar')`);
     await expect(page.locator('#book-stop')).toContainText('الحلبة مغلقة الليلة.');
     await expect(page.locator('#book-stop')).toContainText('الحجوزات الجديدة متوقفة حتى');
@@ -225,7 +225,7 @@ test.describe('@customer:reserve new bookings stopped by staff', () => {
     await rider(page, {});
     await expect(page.locator('#book-stop')).toBeHidden();
     const said = await page.evaluate(`_errMessage({code:'P0001',message:'BOOKINGS_STOPPED',details:'${STOP.until}',hint:JSON.stringify({en:'${STOP.en}',ar:'${STOP.ar}'})})`);
-    expect(said).toBe('The circuit is closed tonight. New bookings are paused until Today · 11:30 PM.');
+    expect(said).toBe('The circuit is closed tonight. New bookings are paused until today · 11:30 PM.');
     await expect(page.locator('#book-stop')).toBeVisible();
   });
 });

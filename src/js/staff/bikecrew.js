@@ -230,7 +230,8 @@ function _bcwRepOpen(bike){_bcw().dlg={k:'rep',bike,fault:'',note:'',photo:'',up
 async function _bcwIncOpen(){
   const B=_bcw();
   if(B.incQ===undefined){let r;try{r=await sb.rpc('bikecrew_prep',{p_session:B.sid});}catch(e){r={error:e};}if(r&&!r.error&&r.data&&r.data.ok)B.incQ=true;else if(r&&r.error&&_rpcAbsent(r.error))B.incQ=false;}
-  B.dlg={k:'inc',kind:'',sev:'',who:'',note:'',msg:'',q:B.incQ===true,x:null,y:null,np:false,id:null,want:{},more:false};_bcwPaint();
+  // without signal the form of before is shown: it is kept on this phone and sent later, as every other tap (BCW_SYNC)
+  B.dlg={k:'inc',kind:'',sev:'',who:'',note:'',msg:'',q:B.incQ===true&&!_isOffline(),x:null,y:null,np:false,id:null,want:{},more:false};_bcwPaint();
 }
 // The circuit's own nights: the crew's list of sessions does not say where another ride meets or its route.
 function _bcwTrk(){const s=_bcw().sess.find(x=>x.id===_bcw().sid);return!!s&&(!_isCommunity(s)||s.ride_kind==='petromin')&&_incTrk(s);}
@@ -254,6 +255,7 @@ async function _bcwIqPut(){
   while(Object.keys(D.want).length){
     const w=D.want;D.want={};
     let r;try{r=await sb.rpc('bikecrew_incident_save',{p_session:sid,p_id:D.id,p_data:w});}catch(e){r={error:e||{message:'failed'}};}
+    if(!D.id&&r&&r.error&&_isNetErr(r.error)){Object.assign(D,{q:false,busy:false,want:{}});if(B.dlg===D)_bcwDlgPaint();return false;} // the signal went on the first tap: Save keeps it on this phone
     if(!r||r.error||!r.data||!r.data.ok){D.want={...w,...D.want};D.msg=_bcwErr(r&&r.error);ok=false;break;}
     D.id=r.data.id;
   }
