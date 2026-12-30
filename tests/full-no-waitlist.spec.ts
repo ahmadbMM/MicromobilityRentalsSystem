@@ -157,7 +157,7 @@ test.describe('@staff:full-no-waitlist the Sessions controls', () => {
     await staff(page, [ride()]);
     const l = patches(page);
     await page.evaluate(`S.selSessionDetail='${D1}-s';renderSessions()`);
-    await page.getByRole('button', { name: 'More actions' }).click();
+    await page.locator('#tab-sessions .sess-detail-actions').getByRole('button', { name: 'More actions' }).click();
     const btn = page.getByRole('menuitem', { name: 'Full, no waitlist', exact: true });
     await expect(btn).toBeVisible();
     await btn.click();
@@ -195,7 +195,7 @@ test.describe('@staff:full-no-waitlist the Sessions controls', () => {
     await staff(page, [ahead]);
     const more = async () => {
       await page.evaluate(`S.selSessionDetail='${D1}-s';renderSessions()`);
-      await page.getByRole('button', { name: 'More actions' }).click();
+      await page.locator('#tab-sessions .sess-detail-actions').getByRole('button', { name: 'More actions' }).click();
     };
     await more();
     await expect(page.getByRole('menuitem', { name: 'Full, no waitlist', exact: true })).toBeVisible();

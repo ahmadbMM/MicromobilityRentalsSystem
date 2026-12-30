@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { toolTap } from './helpers/phone-tools';
 
 // ID badges (2026-12-01, migrations 20261201150000 and 20261201180000). A card's QR is only <staff address>/?id=<code>.
 // A team card belongs to one person (a staff account, or a team member with no login typed in by an admin); a
@@ -380,11 +381,11 @@ test.describe('@staff:team ID badges', () => {
     expect(one.suggestedFilename()).toBe('id-0001-sara-desk.svg');
     const [vol] = await Promise.all([page.waitForEvent('download'), rows.nth(2).locator('.ibg-qr').click()]);
     expect(vol.suggestedFilename()).toBe('volunteer-0001.svg');
-    const [all] = await Promise.all([page.waitForEvent('download'), page.locator('#ibg-all').click()]);
+    const [all] = await Promise.all([page.waitForEvent('download'), toolTap(page, page.locator('#tab-team'), '#ibg-all')]);
     expect(all.suggestedFilename()).toBe('id-badge-qr-codes.zip');
 
     await page.evaluate(`window.__copied='';Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:(t)=>{window.__copied=t;return Promise.resolve();}}})`);
-    await page.locator('#ibg-list').click();
+    await toolTap(page, page.locator('#tab-team'), '#ibg-list');
     const txt = await page.evaluate('window.__copied') as string;
     // group | name, or a volunteer card's number | Arabic name | card colour | link; a dash for a detail not filled in
     expect(txt.split('\n')).toEqual([

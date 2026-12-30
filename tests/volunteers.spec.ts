@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, unlockStaff, waitForSb, goStaffTab } from './helpers/supabase';
 import { readFileSync } from 'node:fs';
 import { appSrc } from './helpers/app-src';
+import { toolTap, toolHas } from './helpers/phone-tools';
 
 // The Volunteers section and the volunteer switch (the owner, 2026-11-05; migration 20261105120000). The volunteers' own
 // pages are the portal, volunteer.micromobility.sa (mm-platform apps/volunteers); the access rules are in the database.
@@ -252,7 +253,7 @@ test.describe('@staff:volunteers The Volunteers section', () => {
   test('many at once: select, check in', async ({ page }) => {
     const times = rpcs(page, 'staff_volunteer_shift_times');
     await staff(page, { 'rpc:staff_volunteer_shift_times': { ok: true } });
-    await page.locator('#vd-bar').getByRole('button', { name: 'Select' }).click();
+    await toolTap(page, page.locator('#vd-bar'), 'Select');
     await page.locator('#vd-sel-bar').getByRole('button', { name: 'Select all' }).click(); // the team; the offers keep their Accept all
     await expect(page.locator('#vd-sel-bar')).toContainText('1 selected');
     await page.locator('#vd-sel-bar').getByRole('button', { name: 'Check in' }).click();
@@ -320,12 +321,12 @@ test.describe('@staff:volunteers The Volunteers section', () => {
     await page.locator('#tab-volunteers .vx-hacts .rq-more').first().click();
     await expect(page.getByRole('menuitem', { name: 'Copy numbers' })).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.locator('#vm-bar').getByRole('button', { name: 'Export CSV' })).toHaveCount(0); // the toolbar's, as on every list
+    expect(await toolHas(page.locator('#vm-bar'), 'Export CSV')).toBe(false); // the toolbar's, as on every list
     await page.evaluate(`_vmExport();_vbOpen('${SID}')`);
     await expect(page.locator('.toast, #toast-container').first()).toContainText('cannot export');
     await expect(page.locator('#vb-count')).toHaveCount(0);
     await page.evaluate(`S._myCaps={can_export:true};renderVolunteers()`);
-    await expect(page.locator('#vm-bar').getByRole('button', { name: 'Export CSV' })).toBeVisible();
+    expect(await toolHas(page.locator('#vm-bar'), 'Export CSV')).toBe(true);
   });
 
   // ── the 2026-11-06 staff review (migration 20261107130000) ──

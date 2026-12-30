@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Route } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
+import { toolTap, toolHas } from './helpers/phone-tools';
 
 // The Marketplace, the staff section, first half (MK-S1, 2026-11-20; migration 20261121300000). The user: "add a
 // marketplace section in the main website ... i want people to be able to sell products on this page". The website shows
@@ -184,6 +185,7 @@ async function staff(page: Page, db: Db, path = '/marketplace', fx: Fixtures = {
   await expect(sec(page).locator('.mk-views')).toBeVisible();
 }
 const sec = (page: Page) => page.locator('#tab-market');
+const onPhone = (page: Page) => page.viewportSize()!.width < 768;
 const pop = (page: Page) => page.locator('#mk-modal [role="dialog"]');
 const view = (page: Page, k: string) => sec(page).locator(`.mk-views .filter-pill[data-mkv="${k}"]`);
 // ui30: the views sit in two named groups; a view of the other group is reached through its group's pill first
@@ -249,8 +251,11 @@ test.describe('@staff:market the section', () => {
     expect(await page.evaluate(`['admin','manager','owner','frontdesk','leader','mechanic','cashier'].map(r=>_roleTabs(r).includes('market'))`)).toEqual([true, true, true, false, false, false, false]);
     expect(await page.evaluate(`[STAFF_PATHS.market,SECTION_KEY.market,_MOD_PARENT.market,STAFF_PART_TABS.market.join()]`)).toEqual(['marketplace', 'mkTitle', 'community', 'market']);
     // the views of this half, Listings first; the others are not offered while their functions are not there
+    if (onPhone(page)) await expect(sec(page).locator('.mk-views .mk-grp .filter-pill')).toHaveText([/^Needs action\s*6$/, /^Listings$/, /^Held\s*2$/, /^Reports\s*2$/, /^Sellers$/, /^Shops/, /^Our listings/, /^Commission/, /^Checks/, /^Categories/, /^Settings/]); // every view in one sliding row, each with its own number
+    else {
     await expect(sec(page).locator('.mk-views .mk-grp .filter-pill')).toHaveText(await page.evaluate(`typeof _mkShopsHtml`) === 'function' ? [/^Moderation/, /^Business/] : [/^Moderation/]);
     await expect(sec(page).locator('.mk-views .mk-sub .filter-pill')).toHaveText([/^Needs action/, /^Listings$/, /^Held\s*2$/, /^Reports\s*2$/, /^Sellers$/]);
+    }
     expect(await allViews(page)).toEqual(['Needs action', 'Listings', 'Held', 'Reports', 'Sellers'].concat(await page.evaluate(`typeof _mkShopsHtml`) === 'function' ? ['Shops', 'Our listings', 'Commission', 'Checks', 'Categories', 'Settings'] : []));
   });
 
@@ -811,7 +816,7 @@ test.describe('@staff:market Sellers', () => {
     await expect(sec(page).locator('.mk-row')).toHaveCount(1);
     await expect(sec(page).locator('.mk-count')).toHaveText('Listings: 6');
     await page.evaluate(`S._myCaps={can_export:true};renderMarket()`);
-    const [dl] = await Promise.all([page.waitForEvent('download'), sec(page).locator('.lt-csv').click()]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), toolTap(page, sec(page), '.lt-csv')]);
     const csv = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
     for (const title of ['Trek Domane SL 5', 'Running shoes', 'Giant Talon', 'Old helmet', 'Fleet road bike', 'Swim fins']) expect(csv).toContain(title);
     await expect(sec(page).locator('.mk-row')).toHaveCount(1); // the screen keeps its page
@@ -830,7 +835,7 @@ test.describe('@staff:market Sellers', () => {
     await sec(page).locator('.mk-pills .filter-pill', { hasText: /^All$/ }).click();
     await expect(sec(page).locator('.mk-rep')).toHaveCount(500);
     await page.evaluate(`S._myCaps={can_export:true};renderMarket()`);
-    const [dl] = await Promise.all([page.waitForEvent('download'), sec(page).locator('.lt-csv').click()]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), toolTap(page, sec(page), '.lt-csv')]);
     const csv = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
     expect(csv.trim().split('\n')).toHaveLength(762); // the last line says who took the file and when (2026-12-31)
     // a Show more that could not be read says so, and the rows stay
@@ -855,7 +860,7 @@ test.describe('@staff:market Sellers', () => {
     await sec(page).locator('.mk-pills .filter-pill', { hasText: /^All$/ }).click();
     await expect(sec(page).locator('.mk-rep')).toHaveCount(500);
     await page.evaluate(`S._myCaps={can_export:true};renderMarket()`);
-    const [dl] = await Promise.all([page.waitForEvent('download'), sec(page).locator('.lt-csv').click()]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), toolTap(page, sec(page), '.lt-csv')]);
     const csv = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
     expect(csv.trim().split('\n')).toHaveLength(502);
     await sec(page).locator('.mk-more button').click();
@@ -1077,7 +1082,8 @@ test.describe('@staff:market staff UI round ui30: groups, Needs action, View as 
     const db = fresh();
     await staff(page, db, '/marketplace/needs-action');
     await expect(view(page, 'needs')).toHaveAttribute('aria-pressed', 'true');
-    await expect(sec(page).locator('.mk-views [data-mk-grp="mod"]')).toHaveAttribute('aria-pressed', 'true');
+    if (onPhone(page)) await expect(view(page, 'needs').locator('.tab-badge')).toHaveText('6'); // no groups on a phone: the view's own pill counts, the shops waiting with it
+    else await expect(sec(page).locator('.mk-views [data-mk-grp="mod"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(sec(page).locator('.mk-need', { hasText: 'Held' }).locator('.mk-row')).toHaveCount(2);
     await expect(sec(page).locator('.mk-need', { hasText: 'Reports' }).locator('.mk-rep')).toHaveCount(2);
     await expect(lrow(page, 12).locator('.mk-r-acts button')).toHaveText(['Release', '']);
@@ -1106,13 +1112,13 @@ test.describe('@staff:market staff UI round ui30: groups, Needs action, View as 
   test('Listings and Reports take saved views and export; Sellers export; New listing sits in the head', async ({ page }) => {
     const db = fresh();
     await staff(page, db);
-    await expect(sec(page).locator('.mk-body .sv-bar')).toHaveCount(1);
+    await expect.poll(() => toolHas(sec(page), '.sv-pick, .sv-open')).toBe(true);
     await page.evaluate(`S._myCaps={can_export:true};renderMarket()`);
-    const [dl] = await Promise.all([page.waitForEvent('download'), sec(page).locator('.lt-csv').click()]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), toolTap(page, sec(page), '.lt-csv')]);
     expect(dl.suggestedFilename()).toBe('marketplace_listings.csv');
     await openView(page, 'reports');
-    await expect(sec(page).locator('.sv-bar')).toHaveCount(1);
-    const [d2] = await Promise.all([page.waitForEvent('download'), sec(page).locator('.lt-csv').click()]);
+    await expect.poll(() => toolHas(sec(page), '.sv-pick, .sv-open')).toBe(true);
+    const [d2] = await Promise.all([page.waitForEvent('download'), toolTap(page, sec(page), '.lt-csv')]);
     expect(d2.suggestedFilename()).toBe('marketplace_reports.csv');
     if (await page.evaluate(`typeof _mkOursHtml==='function'`)) {
       await openView(page, 'ours');

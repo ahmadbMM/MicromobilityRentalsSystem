@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
 import { jobPick, jobHas } from './helpers/job-more';
+import { toolTap } from './helpers/phone-tools';
 
 // 2026-10-09 (M13): Take payment puts a workshop job's price into the till on the cashier path
 // (category workshop, receipt ws.<job>.*), parts come from the stock (workshop_part movements), a
@@ -198,7 +199,7 @@ test.describe('@staff:workshop money, parts and mechanic', () => {
       workshop_jobs: [job({ id: 42, status: 'completed' }), job({ id: 43, status: 'awaiting_parts', created_at: '2026-10-02T09:00:00Z' })],
       workshop_job_events: [{ job_id: 42, at: '2026-10-04T09:30:00Z', status: 'completed' }],
     });
-    await page.locator('#tab-workshop').getByRole('button', { name: 'Reports' }).click(); // the rail has a Reports section too since 2026-11-13
+    await toolTap(page, page.locator('#tab-workshop'), '.ws-rep-btn'); // the rail has a Reports section too since 2026-11-13
     const d = page.locator('#confirm-modal .ws-dlg');
     await expect(d.locator('.flx-sum')).toContainText('3 days');
     await expect(d).toContainText('W-0043');

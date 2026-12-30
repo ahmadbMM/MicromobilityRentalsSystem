@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { toolTap } from './helpers/phone-tools';
 
 // Surveys, the staff section (the user, 2026-12-07: "create a new survey section in the staff website to ask customers
 // and all accounts to fill them ... i want you to visualize the results as much as possible and make me able to edit and
@@ -521,7 +522,9 @@ test.describe('@staff:surveys the Surveys section', () => {
     expect(await groups('version', 1)).toBe(JSON.stringify([['member', 5, 0], ['other', 3, 0]]));
     expect(await groups('age', 1)).toBe(JSON.stringify([['18-24', 1, 0], ['25-34', 4, 0], ['35-44', 2, 0], ['45-54', 1, 0]]));
     expect(await page.evaluate(`_svsGroups(Array.from({length:30},(_, i)=>({seg:{nat:'N'+(i%10)}})),'nat',1).map(g=>g.k).join()`)).toBe('N0,N1,N2,N3,N4,N5,N6,N7,~few');
-    // Split by gender (min_n 2 on this survey)
+    // Split by gender (min_n 2 on this survey); on a phone the choices are in Filters
+    const inFilters = !(await tab(page).locator('#svs-rv-by').isVisible());
+    if (inFilters) await tab(page).locator('.svs-rbar .f-show').click();
     await tab(page).locator('#svs-rv-by').selectOption('g');
     await expect(qc(page, 'q1').locator('.svs-cmp .svs-sm h4')).toHaveText([/Male\s*n=5/, /Female\s*n=3/]);
     // by language: ar 3, en 4 answered q1, hi 1 is too few; the note about languages
@@ -541,6 +544,7 @@ test.describe('@staff:surveys the Surveys section', () => {
     await tab(page).locator('#svs-rv-inc').check();
     // the filters sit behind the Filters button
     const fbtn = tab(page).locator('.svs-rbar .f-show');
+    if (inFilters) await fbtn.click(); // closed again
     await expect(fbtn).toHaveAttribute('aria-expanded', 'false');
     await expect(tab(page).locator('#fm-svsr')).not.toHaveClass(/open/);
     await fbtn.click();
@@ -577,7 +581,7 @@ test.describe('@staff:surveys the Surveys section', () => {
     await sheet.locator('.x-close').click();
     expect(await page.evaluate(`(()=>{const C=_svs().cur,r=_svsRes().responses[0],q=id=>C.row.def.versions.member.questions.find(x=>x.id===id);return [_svsAnsTxt(q('q2'),r.answers,'en'),_svsAnsTxt(q('q8'),r.answers,'en'),_svsAnsTxt(q('qy'),r.answers,'en'),_svsAnsTxt(q('q3'),r.answers,'en')];})()`)).toEqual(['Option A; Option B', 'Option A > Option B > Option C', 'Yes', '5']);
     // CSV: a row per sheet, a column per question, several picks as "a; b", names and mobiles while not anonymous
-    await tab(page).locator('.svs-x-csv').click();
+    await toolTap(page, tab(page), '.svs-x-csv');
     const csv = String(await page.evaluate(`S._svsCsvLast`)).split('\n');
     expect(csv).toHaveLength(10); // the last line says who took the file and when (2026-12-31)
     expect(csv[0]).toContain('Name,Mobile,Gender,Nationality,Age,Member since (year),1. What do you ride most?,2. Which rides do you join?');
@@ -587,7 +591,7 @@ test.describe('@staff:surveys the Surveys section', () => {
     expect(csv[4]).toContain('Other: Night rides');
     // the printable sheet goes through the reports' shell
     await page.evaluate(`S._rxTap=(h)=>{window.__rep=h;return true;}`);
-    await tab(page).locator('.svs-x-pdf').click();
+    await toolTap(page, tab(page), '.svs-x-pdf');
     const rep = String(await page.evaluate(`window.__rep`));
     expect(rep).toContain('Rider pulse');
     expect(rep).toContain('4. How likely are you to recommend us?');
@@ -743,7 +747,7 @@ test.describe('@staff:surveys the Surveys section', () => {
     await tab(page).locator('.svs-r[data-rid="1"] .svs-r-open').click();
     await expect(page.locator('#confirm-modal #svs-pop-t')).toHaveText('Response #1');
     await page.locator('#confirm-modal .svs-pop-h .x-close').click();
-    await tab(page).locator('.svs-x-csv').click();
+    await toolTap(page, tab(page), '.svs-x-csv');
     const csv = String(await page.evaluate(`S._svsCsvLast`));
     expect(csv.split('\n')[0]).not.toContain('Name');
     expect(csv.split('\n')[0]).not.toContain('Mobile');

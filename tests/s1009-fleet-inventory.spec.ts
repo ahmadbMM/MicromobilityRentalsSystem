@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
+import { toolTap } from './helpers/phone-tools';
 
 // 2026-10-09 (M9, M20): stock movements with a reason (inventory_moves through staff_inventory_move,
 // _set_count and _receive), stock in at a unit cost with supplier and expiry, an "Expiring soon" list,
@@ -112,10 +113,18 @@ test.describe('@staff:inventory stock movements', () => {
   });
 });
 
+// The computer's Import holds the file input; a phone's is in the list's ⋯ and opens the picker.
+async function importCsv(page: Page, file: { name: string; mimeType: string; buffer: Buffer }) {
+  const input = page.locator('#tab-inventory input[type=file][accept*=csv]');
+  if (page.viewportSize()!.width >= 768) return input.setInputFiles(file);
+  const [pick] = await Promise.all([page.waitForEvent('filechooser'), toolTap(page, page.locator('#tab-inventory'), /^Import/)]);
+  await pick.setFiles(file);
+}
+
 test.describe('@staff:inventory value, CSV out and in', () => {
   test('the stock value adds qty x cost by category and says what has no cost', async ({ page }) => {
     await open(page);
-    await page.locator('#tab-inventory').getByRole('button', { name: 'Stock value' }).click();
+    await toolTap(page, page.locator('#tab-inventory'), 'Stock value');
     const d = page.locator('#confirm-modal .ws-dlg');
     await expect(d.locator('.flx-sum')).toContainText('60'); // 10 x 6
     await expect(d.locator('.flx-sum')).toContainText('1 item(s) on the shelf have no cost');
@@ -130,7 +139,7 @@ test.describe('@staff:inventory value, CSV out and in', () => {
   test('a CSV import updates a known item (price, and the count as a stock-take) and adds a new one', async ({ page }) => {
     const calls = await open(page);
     const csv = 'name,brand,qty,price,cost\nEnergy gel,Maurten,15,13,6.5\nElectrolyte tab,,20,8,3\n,,1,1,1\n';
-    await page.locator('#tab-inventory input[type=file][accept*=csv]').setInputFiles({ name: 'stock.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+    await importCsv(page, { name: 'stock.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
     const d = page.locator('#confirm-modal');
     await expect(d).toContainText('Update');
     await expect(d).toContainText('New item');
@@ -152,7 +161,7 @@ test.describe('@staff:inventory value, CSV out and in', () => {
       return r.request().method() === 'GET' && /select=id,qty(&|$)/.test(u)
         ? r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify([{ id: 'gel', qty: 8 }]) }) : r.fallback();
     });
-    await page.locator('#tab-inventory input[type=file][accept*=csv]').setInputFiles({ name: 'stock.csv', mimeType: 'text/csv', buffer: Buffer.from('name,brand,qty\nEnergy gel,Maurten,10\n') });
+    await importCsv(page, { name: 'stock.csv', mimeType: 'text/csv', buffer: Buffer.from('name,brand,qty\nEnergy gel,Maurten,10\n') });
     const d = page.locator('#confirm-modal');
     await expect(d.locator('tbody tr').first()).toContainText('8 → 10');
     await d.locator('.btn-green').click();

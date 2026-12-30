@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, goStaffTab } from './helpers/supabase';
 import { readFileSync } from 'node:fs';
+import { toolTap, toolHas } from './helpers/phone-tools';
 
 // Volunteers, the staff review of 2026-11-06 part 2 (migration 20261107131000): Message team, Invite, the application and
 // availability, the certificate with a check code, one call for many, the shift outbox, the view with the account,
@@ -324,14 +325,14 @@ test.describe('@staff:volunteers Volunteers, review part 2', () => {
     const many = rpcs(page, 'staff_volunteer_shift_times_many'), one = rpcs(page, 'staff_volunteer_shift_times');
     const hrs = rpcs(page, 'staff_volunteer_hours_add_many'), hr1 = rpcs(page, 'staff_volunteer_hours_add');
     await staff(page, { 'rpc:staff_volunteer_shift_times_many': { ok: true, n: 2, failed: [] }, 'rpc:staff_volunteer_hours_add_many': { ok: true, n: 2, failed: [] } });
-    await page.locator('#vd-bar').getByRole('button', { name: 'Select' }).click();
+    await toolTap(page, page.locator('#vd-bar'), 'Select');
     await page.locator('#vd-sel-bar').getByRole('button', { name: 'Select all' }).click();
     await page.locator('#vd-sel-bar').getByRole('button', { name: 'Check in' }).click();
     await expect.poll(() => many.length).toBe(1);
     expect((many[0].p_rows as { customer_id: string }[]).map((r) => r.customer_id).sort()).toEqual(['c1', 'c2']);
     expect(one.length).toBe(0);
     await tab(page, 'People').click();
-    await page.locator('#tab-volunteers .vm-acts, #tab-volunteers .filter-row').getByRole('button', { name: 'Select', exact: true }).first().click();
+    await toolTap(page, page.locator('#tab-volunteers'), 'Select');
     await page.locator('#vm-sel-bar').getByRole('button', { name: 'Select all' }).click();
     await page.locator('#vm-sel-bar').getByRole('button', { name: 'Add hours' }).click();
     await page.locator('#vm-h').fill('2');
@@ -345,7 +346,7 @@ test.describe('@staff:volunteers Volunteers, review part 2', () => {
   test('hours for many say who reached a level', async ({ page }) => {
     await staff(page, { 'rpc:staff_volunteer_hours_add_many': { ok: true, n: 3, failed: [], reached: [{ customer_id: 'c2', hours: 10 }] } });
     await tab(page, 'People').click();
-    await page.locator('#tab-volunteers .vm-acts, #tab-volunteers .filter-row').getByRole('button', { name: 'Select', exact: true }).first().click();
+    await toolTap(page, page.locator('#tab-volunteers'), 'Select');
     await page.locator('#vm-sel-bar').getByRole('button', { name: 'Select all' }).click();
     await page.locator('#vm-sel-bar').getByRole('button', { name: 'Add hours' }).click();
     await page.locator('#vm-h').fill('2');
@@ -411,7 +412,7 @@ test.describe('@staff:volunteers Volunteers, review part 2', () => {
   test('offline, a check-in for many waits in the desk outbox, one change each', async ({ page, context }) => {
     const many = rpcs(page, 'staff_volunteer_shift_times_many'), one = rpcs(page, 'staff_volunteer_shift_times');
     await staff(page, { 'rpc:staff_volunteer_shift_times_many': { ok: true, n: 2, failed: [] }, 'rpc:staff_volunteer_shift_times': { ok: true } });
-    await page.locator('#vd-bar').getByRole('button', { name: 'Select' }).click();
+    await toolTap(page, page.locator('#vd-bar'), 'Select');
     await page.locator('#vd-sel-bar').getByRole('button', { name: 'Select all' }).click();
     await context.setOffline(true);
     await page.locator('#vd-sel-bar').getByRole('button', { name: 'Check in' }).click();
@@ -429,7 +430,7 @@ test.describe('@staff:volunteers Volunteers, review part 2', () => {
 
   test('the view goes with the account and into saved views', async ({ page }) => {
     await staff(page);
-    await expect(page.locator('#tab-volunteers .sv-bar[data-sv="volunteers"]').first()).toBeAttached();
+    await expect.poll(() => toolHas(page.locator('#tab-volunteers'), '.sv-pick, .sv-open')).toBe(true);
     await menu(page, acts(page), 'View');
     await page.getByRole('checkbox', { name: 'Mobile number and WhatsApp' }).uncheck();
     expect(await page.evaluate(`_pref('state.volunteers',null)`)).toEqual({ 'vdv.phone': false });

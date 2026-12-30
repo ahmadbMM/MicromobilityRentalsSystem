@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { stubSupabase, unlockStaff, waitForSb, staffReady, type Fixtures } from './helpers/supabase';
+import { toolTap } from './helpers/phone-tools';
 
 // Ask (the owner, 2026-11-13; migration 20261113010000): questions put to an audience under one link,
 // micromobility.sa/ask. Staff make a page that holds one or more questions, say who sees it and for how long, approve the
@@ -458,7 +459,7 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     await expect(pill('rejected')).toHaveText('Not approved 2');
     await expect(page.locator('.toast:not(.quiet), #err-bar-el')).toHaveCount(0);
     // several at once: Select, tick two, Approve 2 selected
-    await sec(page).locator('.lt-sel-btn').click();
+    await toolTap(page, sec(page), '.lt-sel-btn');
     await answer(page, 118).locator('.lt-box').check();
     await answer(page, 120).locator('.lt-box').check();
     await expect(sec(page).locator('.ask-ok-n')).toHaveText('Approve 2 selected');
@@ -487,7 +488,7 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     await pill('pending').click();
     await expect(sec(page).locator('.ask-a')).toHaveCount(2);
     // Approve all waiting asks first, then sends every one of them
-    await sec(page).locator('.ask-ok-all').click();
+    await toolTap(page, sec(page), '.ask-ok-all');
     await expect(confirmBox(page)).toContainText('Approve all 2 waiting answers?');
     await confirmBox(page).getByRole('button', { name: 'Approve' }).click();
     await expect.poll(() => sent.length).toBe(7);
@@ -1183,7 +1184,7 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     await page.evaluate(`_askPg().round=3;renderAsk()`); // a page on its third round: the round picker
     await page.locator('#ask-round').waitFor();
     await audit('answers');
-    await sec(page).locator('.lt-sel-btn').click();
+    await toolTap(page, sec(page), '.lt-sel-btn');
     await answer(page, 116).locator('.lt-box').check();
     await audit('answers, selecting');
     await page.evaluate(`_lsMode('askA');_askTab('results')`);

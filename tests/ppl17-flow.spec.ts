@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { toolTap, toolHas, viewSave, viewsOpen } from './helpers/phone-tools';
 
 // People round (2026-12-17), builder "flow": At risk on the server record as a to-do list with Contacted (items 5, 24),
 // Select + CSV + Act on these on the lists (26), the follow-up clock and "Next follow-up?" (25), Ask to complete's
@@ -97,11 +98,12 @@ test('@staff:people Select on At risk ticks rows, Act on these opens the group d
 test('@staff:people Birthdays, Flagged, Follow-ups and Wallets carry Select and CSV', async ({ page }) => {
   const fu = { id: 7, customer_id: 'c3', due_on: day(-1), note: 'Call about the club', created_at: '2026-12-01T10:00:00Z', created_by_name: 'Desk' };
   await staff(page, { account_followups: [fu], customer_flags: [{ id: 'f1', customer_id: 'c3', fields: ['gender'], status: 'pending', flagged_at: '2026-12-01T10:00:00Z' }] });
-  for (const [tab, k] of [['birthdays', 'bd'], ['flagged', 'fl'], ['followups', 'fup']]) {
+  for (const tab of ['birthdays', 'flagged', 'followups']) {
     await page.evaluate(`setStaffTab('community');setCommTab('${tab}')`);
-    await expect(page.locator(`#pb-bar-${k} .pb-sel`)).toBeVisible();
+    await expect.poll(() => toolHas(page.locator('#tab-community'), '.pb-sel')).toBe(true);
+    expect(await toolHas(page.locator('#tab-community'), '.pb-csv')).toBe(true);
   }
-  await page.locator('#pb-bar-fup .pb-sel').click();
+  await toolTap(page, page.locator('#tab-community'), '.pb-sel');
   await page.locator('#tab-community .pb-box[data-pb="fup"]').first().click();
   await expect(page.locator('#pb-bar-fup .am-seln')).toHaveText('Selected: 1');
 });
@@ -156,7 +158,7 @@ test('@staff:people Applications: search and pills first, the rest in Filters an
   await page.locator('[aria-controls="fm-caap"]').click();
   await expect(page.locator('#fm-caap .ca-sort')).toBeVisible();
   await expect(page.locator('#fm-caap [data-ca-lay="table"]')).toBeVisible();
-  await expect(page.locator('#ca-tb .sv-bar[data-sv="applications"] .sv-pick')).toBeVisible();
+  expect(await toolHas(page.locator('#ca-tb'), '.sv-pick, .sv-open')).toBe(true);
   const card = page.locator('.ca-row[data-app-id="a0002"]');
   await expect(card.locator('.ca-approve')).toBeVisible();
   await expect(card.locator('.ca-reject, .ap-hide, .ca-fix-btn')).toHaveCount(0);
@@ -170,8 +172,12 @@ test('@staff:people Accounts team views: shared ones under their own heading, Sh
   await staff(page, { staff_options: [{ key: 'views', items: [v] }] });
   await page.evaluate(`setStaffTab('community');setCommTab('accounts')`);
   const pick = page.locator('.sv-bar[data-sv="accounts"] .sv-pick');
-  await expect(pick.locator('optgroup[label="Team views (all staff)"] option')).toHaveText('Lapsing members · Malik');
-  await page.locator('.sv-bar[data-sv="accounts"] .sv-save').click();
+  if (page.viewportSize()!.width < 768) { // a phone's pop-up of views says which are the team's
+    await viewsOpen(page, page.locator('#tab-community'));
+    await expect(page.locator('#confirm-modal .sv-row')).toHaveText('Lapsing members · team');
+    await page.locator('#confirm-modal .sv-pop .x-close').click();
+  } else await expect(pick.locator('optgroup[label="Team views (all staff)"] option')).toHaveText('Lapsing members · Malik');
+  await viewSave(page, page.locator('#tab-community'));
   await expect(page.locator('#confirm-modal')).toContainText('Share with all staff');
 });
 

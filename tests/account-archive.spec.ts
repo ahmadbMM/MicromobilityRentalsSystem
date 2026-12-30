@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { toolTap } from './helpers/phone-tools';
 
 // Deleting an account archives it (the user, 2026-11-11; migration 20261111200000): the row and its history stay
 // under the rider's name, every staff list stops showing it, and an admin finds it under Customers > Archived, reads
@@ -37,6 +38,7 @@ async function openAccounts(page: Page, admin: boolean, extra: Record<string, un
 
 // Archived is in the Accounts head's ⋯ menu since ui30 (2026-11-30, one action and a menu), admins only.
 async function openArchived(page: Page) {
+  if (page.viewportSize()!.width < 768) return toolTap(page, page.locator('#tab-community'), 'Archived'); // on a phone they are in the list's ⋯
   await page.locator('#tab-community .cmy-am-acts .rq-more').click();
   await page.locator('.row-sheet .pay-menu-opt', { hasText: /^Archived$/ }).click();
 }
@@ -95,6 +97,12 @@ test('the archived list says when the database update is missing', async ({ page
 
 test('Front Desk has no Archived button', async ({ page }) => {
   await openAccounts(page, false);
+  if (page.viewportSize()!.width < 768) {
+    const more = () => page.evaluate(`JSON.stringify(Object.entries(S._shMenus || {}).filter(([k]) => k.startsWith('lt:')))`); // what the list's ⋯ holds
+    await expect.poll(more).toContain('Account report');
+    expect(await more()).not.toContain('Archived');
+    return;
+  }
   // Archived is an admin's item of the Accounts head's ⋯ (ui30): not in Front Desk's
   await expect.poll(() => page.evaluate(`JSON.stringify(Object.keys(S._rowMenus || {}).includes('am:tools'))`)).toBe('true');
   expect(await page.evaluate(`(S._rowMenus['am:tools'] || []).some((i) => /Archived/.test(i.label))`)).toBe(false);

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { toolTap } from './helpers/phone-tools';
 
 // Sessions is a section of its own (the owner, 2026-11-06: "separate the bookings and sessions pages, make them in
 // separate clickable sections and add more features to the sessions page and customizability as much as possible").
@@ -67,7 +68,7 @@ test.describe('@staff:sessions the Sessions section', () => {
     await open(page, '/sessions/table');
     const head = page.locator('#tab-sessions .ss-tbl thead th');
     await expect(head).toHaveCount(9); // the tick box and the eight default columns
-    await page.locator('#tab-sessions').getByRole('button', { name: 'Customize' }).click();
+    await toolTap(page, page.locator('#tab-sessions'), 'Customize');
     const dlg = page.getByRole('dialog', { name: 'Customize the Sessions page' });
     await dlg.getByLabel('Waitlist').uncheck();
     await dlg.getByLabel('Day', { exact: true }).check();
@@ -116,7 +117,7 @@ test.describe('@staff:sessions the Sessions section', () => {
     await open(page, '/sessions');
     await page.locator('#tab-sessions .ss-range .filter-pill', { hasText: 'Past' }).click();
     const dl = page.waitForEvent('download');
-    await page.locator('#tab-sessions .ss-search').getByRole('button', { name: 'Export CSV' }).click();
+    await toolTap(page, page.locator('#tab-sessions'), 'Export CSV');
     const d = await dl;
     expect(d.suggestedFilename()).toMatch(/^sessions-\d{4}-\d{2}-\d{2}\.csv$/);
     const body = String(await (await d.createReadStream()).toArray().then((c) => Buffer.concat(c)));

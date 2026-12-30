@@ -1,6 +1,7 @@
 import { test, expect, type Page, type Request } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
 import { sheetAct, sheetActs } from './helpers/store-sheet';
+import { toolTap } from './helpers/phone-tools';
 
 // Bulk edit is in the Products header's More menu (ui30): wait until it offers to turn bulk edit on, then take it.
 async function bulkOn(page: Page) {
@@ -472,9 +473,11 @@ test.describe('@staff:store products: low stock, bulk prices, Duplicate, the edi
     await view(page, 'orders');
     // ui30: Low stock is in the Catalogue group, whose pill carries its number
     const grp = page.locator('#tab-store [data-sto-grp="catalog"]');
-    await expect(grp.locator('.tab-badge')).toHaveText('2'); // the draft and the inactive variant are not counted
-    await grp.click();
-    const pill = page.locator('#tab-store .sto-sub .filter-pill', { hasText: 'Low stock' });
+    if (page.viewportSize()!.width >= 768) { // a phone has no groups: every view is in one row, with its own number
+      await expect(grp.locator('.tab-badge')).toHaveText('2'); // the draft and the inactive variant are not counted
+      await grp.click();
+    }
+    const pill = page.locator('#tab-store .sto-views .filter-pill', { hasText: 'Low stock' });
     await expect(pill.locator('.tab-badge')).toHaveText('2');
     await pill.click();
     await expect.poll(() => new URL(page.url()).pathname).toBe('/store/low-stock');
@@ -938,7 +941,7 @@ test.describe('@staff:store review fixes', () => {
     await expect(sec.locator('.sto-row')).toHaveCount(699); // 500 and the 199 the first page added (it starts at the last one held)
     await sec.locator('.sto-more').click();
     await expect(sec.locator('.sto-row')).toHaveCount(799);
-    const [dl] = await Promise.all([page.waitForEvent('download'), sec.locator('.lt-csv').click()]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), toolTap(page, sec, '.lt-csv')]);
     const csv = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
     expect(csv.match(/MM-\d+/g)).toHaveLength(1100);
     expect(new Set(csv.match(/MM-\d+/g)).size).toBe(1100);
@@ -994,7 +997,7 @@ test.describe('@staff:store review fixes', () => {
     const moved: Record<string, Record<string, unknown>> = {}, sec = page.locator('#tab-store');
     await manyOrders(page, true, moved);
     const file = async () => {
-      const [dl] = await Promise.all([page.waitForEvent('download'), sec.locator('.lt-csv').click()]);
+      const [dl] = await Promise.all([page.waitForEvent('download'), toolTap(page, sec, '.lt-csv')]);
       return (await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8')).split(/\r?\n/);
     };
     const row = (l: string[], no: number) => l.find((x) => x.includes('MM-' + no)) || '';
@@ -1019,7 +1022,7 @@ test.describe('@staff:store review fixes', () => {
     await sec.locator('.sto-pills .filter-pill', { hasText: 'All' }).click();
     await expect.poll(() => asked.length).toBe(1);
     await expect(sec.locator('.sto-count')).toContainText('100 of 500');
-    const [dl] = await Promise.all([page.waitForEvent('download'), sec.locator('.lt-csv').click()]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), toolTap(page, sec, '.lt-csv')]);
     const csv = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
     expect(csv.match(/MM-\d+/g)).toHaveLength(500);
     expect(asked).toHaveLength(1);
@@ -1031,7 +1034,7 @@ test.describe('@staff:store review fixes', () => {
     await page.evaluate(`_stoQ('')`);
     await expect(sec.locator('.sto-row')).toHaveCount(100);
     // the file is not made short: no download, and it says why
-    await sec.locator('.lt-csv').click();
+    await toolTap(page, sec, '.lt-csv');
     await expect(page.locator('#toast-container')).toContainText('Something went wrong on our side. Try again in a minute.');
   });
   const manyOrdersFail = (page: Page) => page.route(/\/rest\/v1\/rpc\/staff_store_orders_page/, (r) => r.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: 'XX000', message: 'spec: no answer' }) }));

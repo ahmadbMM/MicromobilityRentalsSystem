@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { toolTap, toolHas } from './helpers/phone-tools';
 
 // The Bookings page's report builder, pointed at accounts: every field an account carries
 // as a column, a filter on each of them — the tag above all — summaries drawn as charts,
@@ -51,6 +52,7 @@ async function staff(page: import('@playwright/test').Page) {
 
 // The report's items are in the Accounts head's ⋯ menu since ui30 (2026-11-30, one action and a menu).
 async function acMenu(page: import('@playwright/test').Page, name: string) {
+  if (page.viewportSize()!.width < 768) return toolTap(page, page.locator('#tab-community'), name); // on a phone they are in the list's ⋯
   await page.locator('#tab-community .cmy-am-acts .rq-more').click();
   await page.locator('.row-sheet .pay-menu-opt', { hasText: name }).click();
 }
@@ -532,9 +534,12 @@ test.describe('nationalities missing and the 1 or 2s', () => {
 
 test('Print default prints the saved community report: its own columns, community members only', async ({ page }) => {
   await staff(page);
-  await page.locator('#tab-community .cmy-am-acts .rq-more').click();
-  await expect(page.locator('.row-sheet .pay-menu-opt', { hasText: 'Print default' })).toBeVisible();
-  await page.keyboard.press('Escape');
+  if (page.viewportSize()!.width < 768) expect(await toolHas(page.locator('#tab-community'), 'Print default')).toBe(true);
+  else {
+    await page.locator('#tab-community .cmy-am-acts .rq-more').click();
+    await expect(page.locator('.row-sheet .pay-menu-opt', { hasText: 'Print default' })).toBeVisible();
+    await page.keyboard.press('Escape');
+  }
   // the builder is set up (VIP picked as the tag on purpose) and saved as the default
   await page.evaluate(`const o=_accOpts();o.cols.email=0;o.cols.spent=1;o.fTag='tag_vip';S.staffOptions={...(S.staffOptions||{}),acc_report_default:[JSON.parse(JSON.stringify(o))]}`);
   await page.evaluate(`_accReset()`);   // the device's own choices go back to the house defaults

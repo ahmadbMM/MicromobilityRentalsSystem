@@ -178,6 +178,7 @@ test.describe('Community > Birthdays', () => {
     // only an account with no mobile number has nothing to open
     expect(await page.evaluate(`_bdWishHtml({id:'x',name:'No Phone',phone:''},2026)`)).toContain('bd-wa off" role="img" title="No mobile number on this account."');
     // Arabic, by the staff pick
+    if (!(await page.locator('.bd-lang select').isVisible())) await page.locator('[aria-controls="fm-bd"]').click(); // on a phone the language is in Filters
     await page.locator('.bd-lang select').selectOption('ar');
     expect(decodeURIComponent((await page.locator('#bd-list .bd-row', { hasText: 'Amal Today' }).locator('a.bd-wa').getAttribute('href'))!)).toContain('كل عام وأنت بخير يا Amal!');
     await page.locator('.bd-lang select').selectOption('auto');

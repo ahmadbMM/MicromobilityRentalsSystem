@@ -82,9 +82,10 @@ async function staff(page: Page, fx: Fixtures = {}, url = '/?staff', role = 'adm
 const view = (page: Page, v: string) => page.evaluate(`S.stoView='${v}';setStaffTab('store')`);
 // ui30: the views sit in named groups (the open group's views in a second row); every view offered, in the groups' order
 const pills = (page: Page) => page.evaluate(`S._stoNav.flatMap(g=>g[2].map(k=>t(STO_VL[k])))`) as Promise<string[]>;
-const active = (page: Page) => page.locator('#tab-store .sto-views .sto-sub .filter-pill.active');
+// a phone has every view in one row, no groups
+const active = (page: Page) => page.locator(`#tab-store .sto-views ${page.viewportSize()!.width < 768 ? '.sto-grp' : '.sto-sub'} .filter-pill.active`);
 async function openView(page: Page, label: string) {
-  const pill = page.locator('#tab-store .sto-views .sto-sub .filter-pill', { hasText: new RegExp(`^${label}`) });
+  const pill = page.locator(`#tab-store .sto-views ${page.viewportSize()!.width < 768 ? '.sto-grp' : '.sto-sub'} .filter-pill`, { hasText: new RegExp(`^${label}`) });
   if (!(await pill.count())) await page.locator(`#tab-store [data-sto-grp="${await page.evaluate(`S._stoNav.find(g=>g[2].some(k=>t(STO_VL[k])===${JSON.stringify(label)}))[0]`)}"]`).click();
   await pill.click();
 }

@@ -174,20 +174,18 @@ test('Petromin: P-001 upward by default, any column on a tap, and two nights\' P
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-  test('the search bar is a search button that opens where it stands and folds back on ×', async ({ page }) => {
+  test('a list’s search stands open as a field, and × clears it', async ({ page }) => {
     await boot(page);
     await page.evaluate(`setStaffTab('history')`);
     const wrap = page.locator('[data-srch="hist"]');
     const input = page.locator('#hist-search-input');
-    await expect(input).toBeHidden();
-    await wrap.locator('.srch-btn').click();
     await expect(input).toBeVisible();
-    await expect(input).toBeFocused();
+    await expect(wrap.locator('.srch-btn')).toHaveCount(0);
     await input.fill('0577');
     await expect.poll(() => rendered(page, 'hist-results')).toContain('Done Rider');
     await wrap.locator('.search-clear').click();
-    await expect(input).toBeHidden();
-    await expect(wrap.locator('.srch-btn')).toBeVisible();
+    await expect(input).toBeVisible();
+    await expect(input).toHaveValue('');
     expect(await page.evaluate(`S.histSearch`)).toBe('');
   });
 });

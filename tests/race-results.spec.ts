@@ -2104,7 +2104,10 @@ test.describe('@staff:results the rework: the posts, the search, the inbox', () 
     await m.locator('.rxm-back').click();
     await expect(tab.locator('#rzl-q')).toHaveValue('spec');
     await srchOpen(tab.locator('#rzl-q'));
-    await tab.locator('#rzl-q').fill('');
+    await expect(async () => { // the page is drawn once more as the race closes: a selection made in that moment is lost
+      await tab.locator('#rzl-q').fill('');
+      await expect(tab.locator('#rzl-q')).toHaveValue('', { timeout: 500 });
+    }).toPass();
     await expect(tab.locator('.rzs-tabs')).toHaveCount(0);
     await expect(tab.locator('.rsx-row')).toHaveCount(3);
   });
@@ -2514,9 +2517,10 @@ test.describe('@staff:results the rework: a race', () => {
     await expect.poll(() => asks().at(-1)).toMatchObject({ sort: 'name', dir: 'asc', off: 0 });
     await m.locator('.rzt-s[data-sort="n"]').click();
     await expect.poll(() => asks().at(-1)).toMatchObject({ sort: 'name', dir: 'desc' });
+    if (!(await m.locator('#rzf-f-fk').isVisible())) await m.locator('.f-show').click(); // on a phone the contest is in Filters
     await m.locator('#rzf-f-fk').selectOption('h');
     await expect(rows).toHaveCount(50);
-    await m.locator('.f-show').click();
+    if (!(await m.locator('#rzf-f-fg').isVisible())) await m.locator('.f-show').click();
     await m.locator('#rzf-f-fg').selectOption('F');
     await expect.poll(() => asks().at(-1)).toMatchObject({ k: 'h', g: 'F' });
     await expect(rows).toHaveCount(25);

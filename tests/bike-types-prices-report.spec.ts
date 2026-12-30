@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 import { tapReports, waitReport } from './helpers/reports';
+import { toolTap } from './helpers/phone-tools';
 
 // Bike types and prices (the user, 2026-12-03: "add an option to extract a report builder out of all sessions applicable to
 // contain all bike types and sizes and prices"). Reports > Rides and bookings and the Sessions section's head open one builder:
@@ -81,7 +82,7 @@ test.describe('@staff:reports bike types and prices', () => {
   test('choices: a size a row, closed types left out, own bike, past sessions, one type; Excel and CSV', async ({ page }) => {
     await staff(page);
     await page.evaluate(`setStaffTab('sessions')`);
-    await page.locator('#tab-sessions .ss-bpr').click();
+    await toolTap(page, page.locator('#tab-sessions'), '.ss-bpr');
     await expect(dlg(page).locator('.modal-title')).toHaveText('Bike types and prices');
     await dlg(page).locator('[data-bpr-lay="z"]').click();
     await dlg(page).locator('[data-bpr="secs:prices"]').click();

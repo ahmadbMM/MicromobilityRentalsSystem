@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { toolTap, toolHas, viewsOpen } from './helpers/phone-tools';
 
 // Staff lists (2026-12-26): the office lists export the rows they show, five more open with the shared toolbar, and a tab row
 // follows the arrow keys. Invented people only.
@@ -26,7 +27,7 @@ async function open(page: Page, path: string, lang = '') {
 }
 async function csv(page: Page, tab: string) {
   const dl = page.waitForEvent('download');
-  await page.locator(tab).locator('.lt-csv, [aria-label="Export CSV"]').or(page.locator(tab).getByRole('button', { name: 'Export CSV' })).first().click();
+  await toolTap(page, page.locator(tab), (await toolHas(page.locator(tab), '.lt-csv')) ? '.lt-csv' : /Export CSV/);
   const d = await dl;
   return { name: d.suggestedFilename(), body: String(await (await d.createReadStream()).toArray().then((c) => Buffer.concat(c))) };
 }
@@ -43,7 +44,7 @@ for (const [path, tab, row, name, text] of [
   expect(f.name).toContain(name.replace('.csv', ''));
   expect(f.body).toContain(text);
   await page.evaluate(`isAdmin=()=>false;S._myCaps={can_export:false};({care:()=>renderCare(),custombikes:()=>renderCustomBikes(),team:()=>renderTeam(),catalog:()=>renderCatalog()})[S.staffTab]()`);
-  await expect(page.locator(tab).getByRole('button', { name: 'Export CSV' })).toHaveCount(0);
+  expect(await toolHas(page.locator(tab), /Export CSV/)).toBe(false);
 });
 
 for (const lang of ['', 'ar']) test(`@staff:lists the Care tabs follow the arrow keys${lang ? ', mirrored in Arabic' : ''}`, async ({ page }) => {
@@ -97,19 +98,19 @@ test("@staff:lists the lockers' history exports the rentals the search leaves, o
   expect(f.body).toContain('Desk One');
   expect(f.body).not.toContain('Huda Omar');
   await page.evaluate(`isAdmin=()=>false;S._myCaps={can_export:false};renderLockers()`);
-  await expect(tab.locator('.lt-csv')).toHaveCount(0);
+  expect(await toolHas(tab, '.lt-csv')).toBe(false);
   const none = await page.evaluate(`(()=>{let n=0;const d=_downloadCsv;_downloadCsv=()=>{n++;};_lkHistCsv();_vendorVenCsv();_crCsv();_ibgCsv();exportCustActivityCSV();_downloadCsv=d;return n;})()`);
   expect(none).toBe(0); // the right is asked for in the export itself too
 });
 
 test('@staff:lists History: Export stands in the toolbar; without the export right it is offered for one session only', async ({ page }) => {
   await staffDesk(page, `setStaffTab('history')`);
-  const bar = page.locator('#tab-history .lt-row');
-  await expect(bar.locator('.lt-csv')).toBeVisible();
-  await expect(bar.locator('.sv-pick')).toBeVisible();
+  const bar = page.locator('#tab-history').locator('.lt-row, .ltp');
+  await expect.poll(() => toolHas(bar, '.lt-csv')).toBe(true);
+  expect(await toolHas(bar, '.sv-pick, .sv-open')).toBe(true);
   await expect(bar.locator('#hist-sess-sel')).toHaveCount(1);
   await page.evaluate(`isAdmin=()=>false;S._myCaps={can_export:false};renderHistory()`);
-  await expect(bar.locator('.lt-csv')).toHaveCount(0);
+  expect(await toolHas(bar, '.lt-csv')).toBe(false);
   await page.evaluate(`setHistSess('${SID}')`);
   const f = await csv(page, '#tab-history');
   expect(f.body).toContain('Lina Haddad');
@@ -117,7 +118,7 @@ test('@staff:lists History: Export stands in the toolbar; without the export rig
 
 test('@staff:lists Bookings: search, Scan, Filters and saved views in the shared toolbar, all of them working', async ({ page }) => {
   await staffDesk(page, `setStaffTab('queue')`);
-  const bar = page.locator('#tab-queue .filter-bar .lt-row');
+  const bar = page.locator('#tab-queue .filter-bar').locator('.lt-row, .ltp');
   await expect(bar.locator('#sf-search-input')).toBeVisible();
   await bar.locator('#sf-search-input').fill('Omar');
   await expect(page.locator('#q-results')).not.toContainText('Lina Haddad');
@@ -125,15 +126,14 @@ test('@staff:lists Bookings: search, Scan, Filters and saved views in the shared
   await expect(bar.locator('#sf-search-input')).toBeFocused();
   await bar.locator('.f-show').click();
   await expect(bar.locator('#fm-q')).toBeVisible();
-  await bar.locator('.sv-open').click();
-  await expect(page.locator('#confirm-modal .sv-pop')).toBeVisible();
+  await viewsOpen(page, bar);
 });
 
 test("@staff:lists the customers' activity has Export in the toolbar, with the export right only", async ({ page }) => {
   await staffDesk(page, `S.communityTab='activity';setStaffTab('community')`);
   await expect(page.locator('#cact-host .ca-row')).toHaveCount(1);
-  await expect(page.locator('#cact-host .lt-row .lt-csv')).toBeVisible();
+  await expect.poll(() => toolHas(page.locator('#cact-host'), '.lt-csv')).toBe(true);
   await page.evaluate(`isAdmin=()=>false;S._myCaps={can_export:false};renderCustActivity()`);
   await expect(page.locator('#cact-host .ca-row')).toHaveCount(1);
-  await expect(page.locator('#cact-host .lt-csv')).toHaveCount(0);
+  expect(await toolHas(page.locator('#cact-host'), '.lt-csv')).toBe(false);
 });

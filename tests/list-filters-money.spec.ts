@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { viewSave, viewPick } from './helpers/phone-tools';
 
 // The owner, 2026-10-07: "in applications section add all types of filters and sorts possible" and
 // "i want a money spent filter and sort everywhere there are accounts and customers". Both
@@ -106,13 +107,12 @@ test.describe('@staff:community list filters and money spent', () => {
 
     // a saved view keeps the Filter panel's picks with its status, search and sort
     // (saved through the Choose a view bar Accounts uses, since the People round 2026-12-17)
-    await page.locator('.sv-bar[data-sv="applications"] .sv-save').click();
+    await viewSave(page, page.locator('#ca-tb'));
     await page.locator('#sv-name').fill('Big spenders');
     await page.locator('#sv-ok').click();
     await page.locator('#fm-caap .ap-reset').click();
     await expect(page.locator('.ca-row')).toHaveCount(3);
-    const pick = page.locator('.sv-bar[data-sv="applications"] .sv-pick');
-    await pick.selectOption((await pick.locator('option', { hasText: 'Big spenders' }).getAttribute('value')) || '');
+    await viewPick(page, page.locator('#ca-tb'), 'Big spenders');
     expect(await ids(page, '.ca-row', 'data-app-id')).toEqual(['a1']);
   });
 

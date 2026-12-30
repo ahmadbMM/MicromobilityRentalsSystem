@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
 import { sheetActs } from './helpers/store-sheet';
+import { toolTap, toolHas } from './helpers/phone-tools';
 
 // Staff UI round ui30 (the user, 2026-11-30: "do them all"), the Store and Payments: the views in named groups, the orders'
 // toolbar (Filters, saved views, export, "N of M" and Show more), the order sheet (no stray dot, no empty Deliver to, the
@@ -37,6 +38,7 @@ const spyAccount = (page: Page) => page.evaluate(`window.__ah=[];window.openAcco
 
 test.describe('@staff:store ui30 the Store', () => {
   test('the views sit in four named groups, the open group\'s views under them; a phone has every view in one sliding row', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
     await staff(page, { 'rpc:staff_store_orders': [order('o1', 1001, 'paid')] });
     await page.evaluate(`setStaffTab('store')`);
     await expect(sec(page).locator('.sto-grp .filter-pill')).toHaveText([/^Sales/, /^Catalogue/, /^Marketing/, /^Setup/, /^Custom bikes/, /^Merch/]); // the Store's two folded views end the row (2026-12-08): six cells, still two rows on a phone
@@ -75,8 +77,8 @@ test.describe('@staff:store ui30 the Store', () => {
     await sec(page).locator('.f-clr').click();
     await expect(sec(page).locator('.sto-pills .filter-pill.active')).toHaveText('Open');
     // saved views and export
-    await expect(sec(page).locator('.sv-bar[data-sv="store"]')).toHaveCount(1);
-    const [dl] = await Promise.all([page.waitForEvent('download'), sec(page).locator('.lt-csv').click()]);
+    expect(await toolHas(sec(page), '.sv-pick, .sv-open')).toBe(true);
+    const [dl] = await Promise.all([page.waitForEvent('download'), toolTap(page, sec(page), '.lt-csv')]);
     expect(dl.suggestedFilename()).toBe('store_orders.csv');
     // one item reads as one
     await expect(sec(page).locator('.sto-row').first()).toContainText('1 item');
@@ -168,8 +170,8 @@ test.describe('@staff:store ui30 Payments', () => {
     await expect(p.locator('.sto-count')).toContainText('100 of 105');
     await p.locator('.sto-more').click();
     await expect(p.locator('.pay-row')).toHaveCount(105);
-    await expect(p.locator('.sv-bar[data-sv="payments"]')).toHaveCount(1);
-    const [dl] = await Promise.all([page.waitForEvent('download'), p.locator('.lt-csv').click()]);
+    expect(await toolHas(p, '.sv-pick, .sv-open')).toBe(true);
+    const [dl] = await Promise.all([page.waitForEvent('download'), toolTap(page, p, '.lt-csv')]);
     expect(dl.suggestedFilename()).toBe('payments.csv');
     await spyAccount(page);
     await p.locator('.pay-row').first().locator('.sto-who').click();

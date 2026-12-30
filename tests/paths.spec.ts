@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { stubSupabase, unlockStaff, loginCustomer, waitForSb } from './helpers/supabase';
 import { appSrc } from './helpers/app-src';
+import { toolTap } from './helpers/phone-tools';
 
 // Every section and sub-view has its own address (owner, 2026-09-27): the staff sections are the
 // rail's words (/bookings, /sales, /website/bikes...), a sub-view is a second segment, the customer
@@ -226,13 +227,12 @@ test.describe('staff', () => {
     await page.waitForFunction(`S.staffTab==='sessions'`);
     expect(await page.evaluate('S.sessView')).toBe('cal');
     expect(at(page)).toBe('/sessions/calendar');
-    const toggle = page.locator('.sess-view-toggle .view-toggle-btn');
-    await toggle.nth(0).click(); // Cards
+    await toolTap(page, page.locator('#tab-sessions'), 'Cards');
     expect(await page.evaluate('S.sessView')).toBe('list');
     expect(at(page)).toBe('/sessions');
-    await toggle.nth(1).click(); // Table
+    await toolTap(page, page.locator('#tab-sessions'), 'Table');
     expect(at(page)).toBe('/sessions/table');
-    await toggle.nth(2).click(); // Calendar
+    await toolTap(page, page.locator('#tab-sessions'), 'Calendar');
     expect(at(page)).toBe('/sessions/calendar');
     await page.goBack();
     await page.waitForFunction(`S.sessView==='table'`);
@@ -244,7 +244,7 @@ test.describe('staff', () => {
     await page.waitForFunction(`S.staffTab==='sessions'&&S.sessView==='sum'`);
     expect(at(page)).toBe('/sessions/summary');
     await expect(page.locator('#tab-sessions .ss-figs')).toBeVisible();
-    await page.locator('.sess-view-toggle .view-toggle-btn').nth(0).click(); // Cards
+    await toolTap(page, page.locator('#tab-sessions'), 'Cards');
     expect(at(page)).toBe('/sessions');
     await expect(page.locator('#tab-sessions .ss-figs')).toHaveCount(0);
     await staff(page, '/people/summary'); // one page with the overview since the people round (2026-12-17): the old address opens it

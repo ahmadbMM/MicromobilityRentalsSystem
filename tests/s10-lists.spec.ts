@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Request } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
+import { toolTap, viewSave } from './helpers/phone-tools';
 
 // Staff round s10, builder "lists" (2026-11-10): one toolbar for the office lists (search, pills, Filters, saved views,
 // Select with its actions in the same row, Export), an exact Filters count with a Clear on the closed button, private
@@ -40,7 +41,7 @@ test.describe('@staff:lists one toolbar for the office lists', () => {
     await page.evaluate(`_wsSetFilter('all')`);
     await expect(tab.locator('.ws-row')).toHaveCount(3);
     const w = sent(page, /\/rest\/v1\/workshop_jobs$/);
-    await tab.locator('.lt-sel-btn').click();
+    await toolTap(page, tab, '.lt-sel-btn');
     const bar = tab.locator('.lt-row.lt-sel');
     await expect(bar).toBeVisible();
     await expect(bar.locator('.am-seln')).toHaveText('Selected: 0');
@@ -75,7 +76,7 @@ test.describe('@staff:lists one toolbar for the office lists', () => {
   test('Workshop, Messages, Ambassadors, Vendors and Badge requests export what they show', async ({ page }) => {
     await boot(page, { workshop_jobs: [job()], workshop_job_events: [] }, 'workshop');
     await page.evaluate(`_wsSetFilter('ready')`);
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#tab-workshop').getByRole('button', { name: 'Export CSV' }).click()]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), toolTap(page, page.locator('#tab-workshop'), '.lt-csv')]);
     expect(dl.suggestedFilename()).toBe('workshop_jobs.csv');
     for (const f of ['_smCsv', '_ambCsv', '_vendorBkCsv', '_bdrCsv', '_apCsv']) expect(await page.evaluate(`typeof ${f}`)).toBe('function');
   });
@@ -114,14 +115,14 @@ test.describe('@staff:lists saved views follow the account', () => {
     expect(await page.evaluate(`localStorage.getItem('cq_views')`)).toBeNull();
     // a new one goes in beside it, slim: only what differs from the section's defaults
     await page.evaluate(`_wsSetFilter('all')`);
-    await page.locator('#tab-workshop .sv-save').click();
+    await viewSave(page, page.locator('#tab-workshop'));
     await page.fill('#sv-name', 'Everything');
     await page.click('#sv-ok');
     await expect.poll(() => page.evaluate(`_pref('views.workshop',[]).map(v=>v.name)`)).toEqual(['Ready ones', 'Everything']);
     expect(await page.evaluate(`_pref('views.workshop',[])[1].state`)).toEqual({ filter: 'all' });
     await expect.poll(() => rpc.some((r) => Object.keys((r.postDataJSON() || {}).p_set || {}).includes('views.workshop')), { timeout: 8000 }).toBe(true);
     // Inventory and Analytics can save views too
-    expect(await page.evaluate(`!!SV_SECS.inventory&&!!SV_SECS.analytics&&_svBar('inventory').includes('sv-save')`)).toBe(true);
+    expect(await page.evaluate(`!!SV_SECS.inventory&&!!SV_SECS.analytics&&/sv-(save|open)/.test(_svBar('inventory'))`)).toBe(true);
   });
 });
 

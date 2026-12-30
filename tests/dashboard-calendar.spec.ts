@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { toolTap } from './helpers/phone-tools';
 
 // Claude Design #22 and #23: a Dashboard for today, and the sessions laid out as a month.
 
@@ -58,7 +59,7 @@ test('Front desk does not get the Dashboard', async ({ page }) => {
 test('the sessions calendar lays the month out by day, opens a session, and starts one on a free day', async ({ page }) => {
   await staff(page);
   await page.evaluate(`setStaffTab('sessions')`);
-  await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+  await toolTap(page, page.locator('#tab-sessions'), 'Calendar');
   await page.evaluate(`S._n6rCalMode='month';renderSessions()`); // a phone opens on the week (2026-11-06)
   const cal = page.locator('.sess-cal');
   await expect(cal.locator(`.cal-cell[data-day="${TODAY}"] .cal-sess`)).toContainText('21:00');

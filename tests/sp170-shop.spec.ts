@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
+import { toolTap } from './helpers/phone-tools';
 
 // The shop's round of 2026-12-30 (migration 20261231171100): a merch release line is Paid or To pay, the workshop's month,
 // stock lost, an order on its way, the store's low line in the bell, and the website editor's search, many photos at once and
@@ -99,7 +100,7 @@ test.describe('@staff:workshop the workshop by month', () => {
     await waitForSb(page);
     await page.waitForFunction(`(S.cashSales||[]).length===2&&(S.inventory||[]).length===2`);
     await page.evaluate(`setStaffTab('workshop')`);
-    await page.locator('.ws-rep-btn').click();
+    await toolTap(page, page.locator('#tab-workshop'), '.ws-rep-btn');
     const m = page.locator('#wsm');
     await expect(m).toContainText('Jobs finished: 4');
     await expect(m.locator('.wsm-sum')).toContainText('400');
@@ -127,7 +128,7 @@ test.describe('@staff:inventory losses and orders on their way', () => {
   };
   test('losses by reason and item; an unknown cost is said, never 0', async ({ page }) => {
     await go(page, { inventory_moves: [{ id: 1, item_id: 'gel', at: '2026-12-10T08:00:00Z', delta: -4, reason: 'expired' }, { id: 2, item_id: 'gel', at: '2026-12-11T08:00:00Z', delta: 1, reason: 'expired' }, { id: 3, item_id: 'bar', at: '2026-11-10T08:00:00Z', delta: -5, reason: 'damaged' }] });
-    await page.getByRole('button', { name: 'Losses' }).click();
+    await toolTap(page, page.locator('#tab-inventory'), 'Losses');
     const d = page.locator('#inv-loss');
     await expect(d.locator('.flx-sum')).toContainText('Pieces: 8');
     await expect(d.locator('.flx-sum')).toContainText('18');

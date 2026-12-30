@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Request } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { toolTap } from './helpers/phone-tools';
 
 // Team round A (2026-12-18): Access as folded rows with search, Filters and sort; the person window (profile, access,
 // work, badge, activity, actions); Leave the team; operators matched to accounts; the Grid; Settings > My access.
@@ -94,7 +95,7 @@ test.describe('@staff:team round A', () => {
 
   test('the Grid shows each person against each section and opens the person window', async ({ page }) => {
     await openTeam(page);
-    await page.locator('#tab-team .tmx-grid-btn').click();
+    await toolTap(page, page.locator('#tab-team'), '.tmx-grid-btn');
     const g = page.locator('#tab-team .tmx-grid');
     await expect(g).toBeVisible();
     const desk = g.locator(`tr[data-grid="${DESK}"]`);

@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 import { tapReports, waitReport } from './helpers/reports';
+import { toolTap } from './helpers/phone-tools';
 
 // The merch report builder and the Orders view (the user, 2026-12-03: "add a way to extract a report builder for merch and
 // include customizationn as much as possible in the report builder and in the merch page too"). Staff: Merch > Orders,
@@ -51,7 +52,7 @@ const dlg = (page: Page) => page.locator('#print-opts-modal [role="dialog"]');
 const count = (page: Page) => page.locator('#mrb-count');
 const field = (page: Page, label: string) => dlg(page).locator(`select[aria-label="${label}"], input[aria-label="${label}"]`);
 async function openBuilder(page: Page) {
-  await page.locator('#tab-merch .mrb-btn').click();
+  await toolTap(page, page.locator('#tab-merch'), '.mrb-btn');
   await expect(dlg(page).locator('.modal-title')).toHaveText('Merch report');
 }
 /** A report's title line, headings and tables, read from its page. */
@@ -206,7 +207,7 @@ test.describe('@staff:merch the merch report builder and the Orders view', () =>
     await expect(rows).toHaveCount(5);
     const refs = () => tab.locator('.mrc-row .mrc-ref').allTextContents();
     expect(await refs()).toEqual(['MK-003', 'MK-002', 'MK-004', 'MK-001', 'MK-005']);
-    await tab.locator('.mrv-btn').click();
+    await toolTap(page, tab, '.mrv-btn');
     await expect(dlg(page).locator('.modal-title')).toHaveText('Orders view');
     await dlg(page).locator('[data-rep="show:phone"]').click();
     await dlg(page).locator('[data-rep="show:lines"]').click();

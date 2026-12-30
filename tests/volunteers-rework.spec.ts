@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb, goStaffTab } from './helpers/supabase';
+import { toolTap } from './helpers/phone-tools';
 
 // The staff Volunteers section rebuilt with the rework of 2026-11-09 (the owner: "redesign the whole staff Volunteers
 // section"; migration 20261109120000): Applications (a profile waiting for staff's yes), the team lead of an opportunity,
@@ -100,7 +101,7 @@ test.describe('@staff:volunteers Volunteers, the rework of 2026-11-09', () => {
     const bulk = rpcs(page, 'staff_volunteers_bulk');
     await staff(page, { 'rpc:staff_volunteers_bulk': { ok: true, n: 2 } });
     await tab(page, /Applications/).click();
-    await page.locator('#va-bar').getByRole('button', { name: 'Select' }).click();
+    await toolTap(page, page.locator('#va-bar'), 'Select');
     await app(page, 'c3').getByRole('button', { name: /Select/ }).click();
     await app(page, 'c5').getByRole('button', { name: /Select/ }).click();
     await expect(page.locator('#va-sel-bar')).toContainText('2 selected');

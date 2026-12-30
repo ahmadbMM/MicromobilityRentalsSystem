@@ -1,6 +1,7 @@
 import { test, expect, type Page, type Route } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/supabase';
+import { toolTap } from './helpers/phone-tools';
 
 // Bulk edit is in the Products header's More menu (ui30): wait until it offers to turn bulk edit on, then take it.
 async function bulkOn(page: Page) {
@@ -310,12 +311,12 @@ test.describe('@staff:store the products list: search, a scanner gun, filters, r
     await staff(page, { store_products: prods, store_variants: vars, 'rpc:staff_store_sort': 4, 'rpc:staff_store_duplicate': 'new-id',
       'rpc:staff_store_stock_moves': [{ id: 3, at: NOW, variant_id: 'va1', product_id: 'pa', label: 'Bottle', delta: -2, stock_after: 9, reason: 'damaged', note: 'Dropped', supplier: null, unit_cost: null, ref: null, by_name: 'Spec Staff' }] });
     await view(page, 'products');
-    await page.locator('#tab-store button', { hasText: 'Reorder' }).click();
+    await toolTap(page, page.locator('#tab-store'), /Reorder/);
     await page.locator('#tab-store button[aria-label="Move Draft lamp up"]').click();
     await expect.poll(() => seen.filter((c) => c.name === 'staff_store_sort').length).toBe(1);
     expect(seen.find((c) => c.name === 'staff_store_sort')!.body).toEqual({ p_kind: 'products', p_keys: ['pb', 'pa', 'pc', 'pd'] });
     await expect(page.locator('#tab-store .sto-prods .sto-prod').first()).toContainText('Draft lamp');
-    await page.locator('#tab-store button', { hasText: 'Reorder' }).click();
+    await toolTap(page, page.locator('#tab-store'), /Reorder/);
     // Duplicate: the name and the address asked in a small pop-up
     await page.locator('#tab-store .sps-prow', { hasText: 'Gloves' }).locator('.rq-more').click();
     await page.locator('.row-sheet .pay-menu-opt', { hasText: 'Duplicate' }).click();
@@ -598,7 +599,7 @@ test.describe('@staff:store stock: adjust, count, receive, history; suppliers (S
     await d.locator('.f-show').click();
     await page.locator('#sps-mv-rsn').selectOption('receive');
     await expect.poll(() => seen.filter((c) => c.name === 'staff_store_stock_moves').pop()!.body.p_reason).toBe('receive');
-    const [dl] = await Promise.all([page.waitForEvent('download'), d.locator('button', { hasText: 'Export CSV' }).click()]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), toolTap(page, d, /Export CSV/)]);
     const csv = readFileSync((await dl.path())!).toString('utf8');
     expect(csv).toContain('Date,Time,Product,Change,Stock after,Reason,Note,Reference,Supplier,Unit cost,By');
     expect(csv).toContain('Bottle,10,10,Delivery received,,INV-1,Acme Cycles,11,Spec Staff');

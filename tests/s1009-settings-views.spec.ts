@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { viewSave } from './helpers/phone-tools';
 
 // Saved views, History's own dates, Messages assignment, the Dashboard's targets, retention and the
 // lists that used to live on one device (2026-10-09).
@@ -32,7 +33,7 @@ test.describe('@staff:history saved views and dates', () => {
     await page.evaluate(`setHistDates('histFrom','2026-01-31');setHistDates('histTo','2026-01-01')`);
     expect(await page.evaluate(`_histRows().filtered.map(e=>e.name)`)).toEqual(['January Rider']);
     // save it as a view, move away, pick it again
-    await page.locator('#tab-history .sv-save').click();
+    await viewSave(page, page.locator('#tab-history'));
     await page.fill('#sv-name', 'January');
     await page.click('#sv-ok');
     await expect.poll(() => page.evaluate(`_savedViews('history').map(v=>v.name)`)).toEqual(['January']);
@@ -52,7 +53,7 @@ test.describe('@staff:history saved views and dates', () => {
     const w = writes(page, 'staff_options');
     await page.evaluate(`setStaffTab('history')`);
     await page.evaluate(`S.histStatus='noshow';renderHistory()`);
-    await page.locator('#tab-history .sv-save').click();
+    await viewSave(page, page.locator('#tab-history'));
     await page.fill('#sv-name', 'No shows');
     await page.check('#sv-shared');
     await page.click('#sv-ok');
