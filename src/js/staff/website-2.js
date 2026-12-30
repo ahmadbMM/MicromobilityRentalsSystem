@@ -76,6 +76,7 @@ function _webEdList(k,op,i){
   const cur=JSON.parse(JSON.stringify(_webEdCur(k)||[]));
   if(op==='add'){if(cur.length>=f.maxItems)return;const it={};(f.item||[]).forEach(x=>{it[x.id]=_webDefStored(x);});cur.push(it);}
   else if(op==='del')cur.splice(i,1);
+  else if(op==='top'&&i>0)cur.unshift(...cur.splice(i,1));
   else if(op==='up'&&i>0)[cur[i-1],cur[i]]=[cur[i],cur[i-1]];
   else if(op==='down'&&i<cur.length-1)[cur[i+1],cur[i]]=[cur[i],cur[i+1]];
   E.edits[k]=cur;if(op==='del')_webEdSweep();renderWebsite();
@@ -182,21 +183,31 @@ async function _webVariant(bmp,w){
   const b=await new Promise(r=>c.toBlob(r,'image/webp',.78));
   return b&&b.type==='image/webp'?b:null;
 }
-async function _webEdUpload(file,k,i,fid){
-  const E=_webEd(),page=k.split('.')[0],sk=k.split('.').slice(0,2).join('.');
-  if(!/^image\/(jpeg|png|webp|avif)$/.test(file.type)){toast(t('webEdUploadType'),'error');return;}
-  // Counted, not a flag: of two photos on their way up in one list, the first to land let items be moved or
-  // removed under the second, which then went on another item (bug hunt 2026-11-10). Save and Discard wait too.
-  E.busy[k]=(E.busy[k]||0)+1;_webEdSyncSave(sk);toast(t('webEdUploading'),'info');
+// One photo into the site's bucket with its two smaller copies: {path}, or {why} it was not taken. For one photo and for many.
+async function _webPhPut(file,page){
+  if(!/^image\/(jpeg|png|webp|avif)$/.test(file.type))return{why:'webEdUploadType'};
   try{
     const{blob,type,ext,bmp}=await _webShrink(file);
-    if(!blob||blob.size>5*1024*1024){toast(t('webEdUploadBig'),'error');return;}
+    if(!blob||blob.size>5*1024*1024){try{bmp.close();}catch(_){}return{why:'webEdUploadBig'};}
     const path=page+'/'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
     const{error}=await sb.storage.from('site').upload(path,blob,{contentType:type,upsert:false,cacheControl:'31536000'});
     if(error)throw error;
     // The smaller copies are a convenience: one that fails to save only means the full photo is sent.
     for(const w of [640,1280]){try{const v=await _webVariant(bmp,w);if(v)await sb.storage.from('site').upload(path.replace(/\.(jpg|png)$/,'.w'+w+'.webp'),v,{contentType:'image/webp',upsert:false,cacheControl:'31536000'});}catch(_){}}
     try{bmp.close();}catch(_){} // the decoded photo held its full size in memory until collected
+    return{path};
+  }catch(e){try{_logError('website upload: '+((e&&e.message)||e),'website',true);}catch(_){}return{why:'webEdUploadErr'};}
+}
+async function _webEdUpload(file,k,i,fid){
+  const E=_webEd(),page=k.split('.')[0],sk=k.split('.').slice(0,2).join('.');
+  if((E.ph||{})[k]&&E.ph[k].on){toast(t('webEdUploading'),'info');return;} // many on their way: they move this item when they land
+  if(!/^image\/(jpeg|png|webp|avif)$/.test(file.type)){toast(t('webEdUploadType'),'error');return;}
+  // Counted, not a flag: of two photos on their way up in one list, the first to land let items be moved or
+  // removed under the second, which then went on another item (bug hunt 2026-11-10). Save and Discard wait too.
+  E.busy[k]=(E.busy[k]||0)+1;_webEdSyncSave(sk);toast(t('webEdUploading'),'info');
+  try{
+    const{path,why}=await _webPhPut(file,page);
+    if(!path){toast(t(why),'error');return;}
     // A reload still on its way (a Save just ended) holds the rows from before that save: the photo waits for it,
     // or it was put on the text from before the save, and on a new item it was dropped (bug hunt 2026-11-10).
     for(let n=0;_web().busy&&n<150;n++)await new Promise(r=>setTimeout(r,100));
@@ -272,13 +283,14 @@ const _webAbs=u=>/^\//.test(String(u||''))?SITE_URL+u:String(u||'');
 // in any of them; one left empty shows the website's own translation of the English. Not offered
 // for a field that is one value in every language (mono) or English and Arabic only (enArOnly).
 const WEB_TX_LANGS=[['id','Bahasa Indonesia','ltr'],['ms','Bahasa Melayu','ltr'],['de','Deutsch','ltr'],['es','Español','ltr'],['fr','Français','ltr'],['pt','Português','ltr'],['tl','Tagalog','ltr'],['ru','Русский','ltr'],['ur','اردو','rtl'],['hi','हिन्दी','ltr'],['ne','नेपाली','ltr'],['bn','বাংলা','ltr'],['zh','简体中文','ltr'],['ja','日本語','ltr']];
-function _webMoreLangs(f,v,id,call,tag){
+function _webMoreLangs(f,v,id,call,tag,k,fid){
+  const old=Object.fromEntries(WEB_TX_LANGS.map(([c])=>[c,v&&v[c]?_wlgSince(k,fid,c,v[c],v.en):''])),oldN=Object.values(old).filter(Boolean).length;
   const filled=WEB_TX_LANGS.filter(([c])=>v&&typeof v[c]==='string'&&v[c].trim()).length;
   const box=([c,name,dir])=>{const val=esc((v&&v[c])||'');const lid=id+'-'+c;
-    return`<label class="web-ed-lang" for="${lid}"><span>${esc(name)}</span>${tag==='textarea'
+    return`<label class="web-ed-lang" for="${lid}"><span>${esc(name)}${old[c]?' '+_wlgMark(old[c]):''}</span>${tag==='textarea'
       ?`<textarea id="${lid}" dir="${dir}" lang="${c}" rows="3" maxlength="${f.max}" data-on-input="${_on(...call(c,'value'))}">${val}</textarea>`
       :`<input id="${lid}" type="text" dir="${dir}" lang="${c}" maxlength="${f.max}" value="${val}" data-on-input="${_on(...call(c,'value'))}">`}</label>`;};
-  return`<details class="web-ed-more"${filled?' open':''}><summary>${esc(t('webEdMoreLangs').replace('{0}',String(filled)).replace('{1}',String(WEB_TX_LANGS.length)))}</summary>
+  return`<details class="web-ed-more"${filled?' open':''}><summary>${esc(t('webEdMoreLangs').replace('{0}',String(filled)).replace('{1}',String(WEB_TX_LANGS.length)))}${oldN?` · ${esc(t('wlgOldN').replace('{0}',String(oldN)))}`:''}</summary>
     <div class="web-hint">${esc(t('webEdMoreHint'))}</div><div class="web-ed-langs">${WEB_TX_LANGS.map(box).join('')}</div></details>`;
 }
 function _webFieldHtml(k,f,v,i,fid){
@@ -291,7 +303,7 @@ function _webFieldHtml(k,f,v,i,fid){
       const one=(lang,dir)=>tag==='textarea'
         ?`<textarea aria-label="${esc(_webLbl(f.label)+' - '+(lang==='en'?'English':'العربية'))}" id="${lang==='en'?id:id+'-ar'}" dir="${dir}" lang="${lang}" rows="${f.max>=1000?14:3}" maxlength="${f.max}" placeholder="${lang==='en'?'English':'العربية'}" data-on-input="${_on(...call(lang,'value'))}">${esc((v&&v[lang])||'')}</textarea>`
         :`<input aria-label="${esc(_webLbl(f.label)+' - '+(lang==='en'?'English':'العربية'))}" id="${lang==='en'?id:id+'-ar'}" type="text" dir="${dir}" lang="${lang}" maxlength="${f.max}" placeholder="${lang==='en'?'English':'العربية'}" value="${esc((v&&v[lang])||'')}" data-on-input="${_on(...call(lang,'value'))}">`;
-      return`<div class="web-ed-field">${lbl}<div class="web-ed-bi">${one('en','ltr')}${one('ar','rtl')}</div>${f.mono||f.enArOnly?'':_webMoreLangs(f,v,id,call,tag)}</div>`;
+      return`<div class="web-ed-field">${lbl}<div class="web-ed-bi">${one('en','ltr')}${one('ar','rtl')}</div>${f.mono||!v?'':(d=>d?`<div class="web-old-ar">العربية ${_wlgMark(d)}</div>`:'')(_wlgSince(k,fid,'ar',v.ar,v.en))}${f.mono||f.enArOnly?'':_webMoreLangs(f,v,id,call,tag,k,fid)}</div>`;
     }
     case 'link':return`<div class="web-ed-field">${lbl}<input id="${id}" type="text" dir="ltr" inputmode="url" value="${esc((v&&v.href)||'')}" placeholder="https://" data-on-input="${_on(...call('','value'))}"></div>`;
     case 'number':return`<div class="web-ed-field">${lbl}<input id="${id}" type="text" data-num inputmode="decimal" dir="ltr" value="${v===null||v===undefined||Number.isNaN(v)?'':esc(String(v))}"${f.min!==undefined?` min="${f.min}"`:''}${f.max!==undefined?` max="${f.max}"`:''}${f.step!==undefined?` step="${f.step}"`:''} data-on-input="${_on(...call('','value'))}"></div>`;
@@ -311,10 +323,10 @@ function _webEdFieldBlock(k,f){
   const items=Array.isArray(v)?v:[];
   return`<div class="web-ed-row web-ed-list${changed?' web-ed-changed':''}">
     <div class="web-ed-lbl">${esc(_webLbl(f.label))} <span class="web-muted num">${items.length} / ${f.maxItems}</span></div>
-    ${f.hint?`<div class="web-hint">${esc(_webLbl(f.hint))}</div>`:''}
+    ${f.hint?`<div class="web-hint">${esc(_webLbl(f.hint))}</div>`:''}${_webPhFoot(k,f,items.length)}
     ${items.length?items.map((it,i)=>`<div class="web-ed-item">
       <div class="web-ed-item-head"><strong>${t('webEdItem').replace('{0}',String(i+1))}</strong>
-        <span><button type="button" class="btn-sm btn-secondary" aria-label="${esc(t('webEdUp'))}" ${i===0?'disabled':''} data-on-click="${_on("_webEdList",k,"up",i)}">↑</button>
+        <span>${_webPhF(f)?`<button type="button" class="btn-sm btn-secondary" ${i===0?'disabled':''} data-on-click="${_on("_webEdList",k,"top",i)}">${esc(t('webPhTop'))}</button>`:''}<button type="button" class="btn-sm btn-secondary" aria-label="${esc(t('webEdUp'))}" ${i===0?'disabled':''} data-on-click="${_on("_webEdList",k,"up",i)}">↑</button>
         <button type="button" class="btn-sm btn-secondary" aria-label="${esc(t('webEdDown'))}" ${i===items.length-1?'disabled':''} data-on-click="${_on("_webEdList",k,"down",i)}">↓</button>
         <button type="button" class="btn-sm btn-red" data-on-click="${_on("_webEdList",k,"del",i)}">${t('webEdRemove')}</button></span></div>
       ${(f.item||[]).map(x=>_webFieldHtml(k,x,it[x.id]!==undefined?it[x.id]:_webDefStored(x),i,x.id)).join('')}
@@ -330,8 +342,9 @@ function _webEditorHtml(){
   const E=_webEd();
   if(!E.schema&&!E.loading&&!E.err)_webEdLoad();
   if(!E.schema)return`<div class="card web-card"><div class="section-label">${t('webEditor')}</div>${E.err?`<div class="web-note" role="alert">${t('webEdErr')} <button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_on__webEditorHtml_1",_EV,_EL)}">${t('retryBtn')}</button></div>`:`<div role="status">${t('loadingLabel')}…</div>`}</div>`;
+  _wlgLoad();const old=new Map(E.schema.map(p=>[p.page,_wlgOf(p)]));
   const pg=E.schema.find(p=>p.page===E.page)||E.schema[0];
-  const tabs=E.schema.map(p=>`<button type="button" class="filter-pill${p.page===pg.page?' active':''}" aria-pressed="${p.page===pg.page}" data-on-click="${_on("_on__webEditorHtml_2",_EV,_EL,p.page)}">${esc(_webLbl(p.label))}</button>`).join('');
+  const tabs=E.schema.map(p=>`<button type="button" class="filter-pill${p.page===pg.page?' active':''}" aria-pressed="${p.page===pg.page}" data-on-click="${_on("_on__webEditorHtml_2",_EV,_EL,p.page)}">${esc(_webLbl(p.label))}${old.get(p.page).length?` <span class="web-old-n" title="${esc(t('wlgOld'))}"><span class="sr-only">${esc(t('wlgOldN').replace('{0}',''))}</span>${old.get(p.page).length}</span>`:''}</button>`).join('');
   const secs=(pg.sections||[]).map((s,si)=>{
     const sk=pg.page+'.'+s.id,open=E.open[sk]!==undefined?E.open[sk]:si===0,dirty=_webEdDirty(pg.page,s);
     const saving=!!E.busy[sk],held=saving||_webEdUploading(pg.page,s); // saving, or a photo of it on its way up
@@ -346,7 +359,8 @@ function _webEditorHtml(){
     </div>`;
   }).join('');
   return`<div class="card web-card"><div class="section-label">${t('webEditor')}</div><div class="page-sub web-card-sub">${t('webEditorSub')}</div>
-    <div class="web-ed-tabs" role="group" aria-label="${esc(t('webEditor'))}">${tabs}</div>${secs}</div>`;
+    ${_webFindHtml()}
+    <div class="web-ed-tabs" role="group" aria-label="${esc(t('webEditor'))}">${tabs}</div>${_wlgPageHtml(old.get(pg.page))}${secs}</div>`;
 }
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
 function _on_renderWebsite_1(event,el){_web().loaded=false;renderWebsite()}
@@ -428,6 +442,6 @@ function renderWebsite(){
         <td>${h.old_value!==null||!/^(site|page)\./.test(h.key)?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_webPutBack",Number(h.id))}">${t('webPutBack')}</button>`:''}</td></tr>`).join('')}
     </tbody></table></div>`:`<div class="web-muted">${t('webHistoryEmpty')}</div>`}
   </div>`;
-  _webPaint(el,head+status+_pkWebCard()+texts+_webEditorHtml()+pages+history);
+  _webPaint(el,head+_webEditorHtml()+status+_pkWebCard()+texts+pages+history);
   _webSyncActions();
 }

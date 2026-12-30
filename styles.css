@@ -8171,6 +8171,24 @@ body.view-staff .web-ed-list .web-ed-orig{position:static;}
 body.view-staff .web-ed-item{border:1px solid var(--sf-line2);border-radius:var(--sf-r-ctl);padding:10px 12px;margin:8px 0;background:var(--sf-zebra);}
 body.view-staff .web-ed-item-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:var(--sf-fs-sm);}
 body.view-staff .web-ed-item-head span{display:flex;gap:4px;}
+/* Find a sentence, Add photos, and the languages older than the English (website-3.js) */
+body.view-staff .web-find{margin:0 0 12px;}
+body.view-staff .web-find>label{display:block;font-size:var(--sf-fs-sm);font-weight:600;margin-bottom:4px;}
+body.view-staff .web-find>input{width:100%;box-sizing:border-box;min-height:44px;}
+body.view-staff .web-find-out{max-height:46vh;overflow:auto;}
+body.view-staff .web-find-r{display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;padding:8px 4px;border:0;border-bottom:1px solid var(--sf-sep);background:none;font:inherit;font-size:var(--sf-fs-sm);color:var(--text);text-align:start;overflow-wrap:anywhere;cursor:pointer;}
+body.view-staff .web-find-w{font-size:var(--sf-fs-xs);color:var(--muted);}
+body.view-staff .web-old{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-weight:400;}
+body.view-staff .web-old-ar{margin-top:4px;font-size:var(--sf-fs-xs);color:var(--muted);}
+body.view-staff .web-old-n{display:inline-block;min-width:18px;padding:0 5px;border-radius:var(--sf-r-pill);background:rgba(var(--warn-rgb),.18);color:var(--text);font-size:var(--sf-fs-xs);text-align:center;}
+body.view-staff .web-old-list{margin:0 0 12px;padding:4px 12px;border:1px solid var(--sf-line2);border-radius:var(--sf-r-ctl);}
+body.view-staff .web-old-list>summary{display:flex;align-items:center;gap:6px;min-height:44px;font-size:var(--sf-fs-sm);font-weight:600;cursor:pointer;}
+body.view-staff .web-ph{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:var(--sf-fs-sm);}
+body.view-staff .web-ph .btn-sm{min-height:44px;}
+body.view-staff .web-ph-bad{color:var(--red);overflow-wrap:anywhere;}
+body.view-staff .web-ph-bad ul{margin:2px 0 0;padding-inline-start:18px;}
+body.view-staff .web-ed-item-head{flex-wrap:wrap;}
+body.view-staff .web-ed-item-head span{flex-wrap:wrap;}
 body.view-staff .web-ed-list-foot{display:flex;gap:10px;align-items:center;margin-top:6px;}
 @media(max-width:767px){
   body.view-staff .web-ed-bi{grid-template-columns:1fr;}

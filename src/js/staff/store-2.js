@@ -1564,7 +1564,7 @@ function _stoAqPaint(){if(S.view==='staff'&&S.staffTab==='store'&&!document.quer
 // The bell's one line for products low or sold out (2026-12-30): counted every five minutes by the rule of the Store's own Low
 // stock list (_stoLow), which a tap opens. A closed store says nothing: its counts are nobody's work yet.
 async function _slbTick(){
-  if(!sb||S._slbB||S._storeReady!==true||!_deskTabOk('store')||Date.now()-(S._slbAt||0)<3e5)return;
+  if(!sb||S._slbB||S._storeReady!==true||!isAdmin()||!_deskTabOk('store')||Date.now()-(S._slbAt||0)<3e5)return;
   S._slbB=1;S._slbAt=Date.now();let n;
   try{
     const k=await sb.from('site_content').select('key,value').in('key',['store.open','store.lowStock']);if(k.error)return;
