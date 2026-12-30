@@ -51,7 +51,7 @@ async function member(page: Page, o: { at?: string; sessions?: Record<string, un
   await expect(page.locator('#hub-body .hub-hero')).toBeVisible();
 }
 const card = (page: Page) => page.locator('#hub-body .hub-bup');
-const rowTexts = (page: Page) => card(page).locator('.hub-bup-r').evaluateAll((els) => els.map((e) => (e as HTMLElement).innerText.replace(/\s+/g, ' ').trim()));
+const rowTexts = async (page: Page) => { await expect(card(page).locator('.hub-bup-r').first()).toBeVisible(); return card(page).locator('.hub-bup-r').evaluateAll((els) => els.map((e) => (e as HTMLElement).innerText.replace(/\s+/g, ' ').trim())); };
 
 test.describe('@customer:members Build-up plan', () => {
   test('the card: right after the hero, the event by its own name, the Saturdays to go and one row per Saturday', async ({ page }) => {

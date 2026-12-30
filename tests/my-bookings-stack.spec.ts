@@ -48,6 +48,7 @@ test('past rides stack the latest first, each its strip, and one comes out whole
   await expect(stack.locator('.wl-open')).toHaveCount(1);
   await expect(stack.locator('#wl-p40.wl-open')).toBeVisible();
   await expect(stack.locator('#wl-p20 .wl-strip')).toHaveAttribute('aria-expanded', 'false');
+  await expect(stack.locator('#wl-p40 .wl-head')).toBeFocused();
 
   await page.keyboard.press('Enter'); // its top, from the keyboard, puts it back
   await expect(stack.locator('.wl-open')).toHaveCount(0);

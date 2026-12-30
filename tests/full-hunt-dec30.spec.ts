@@ -234,7 +234,9 @@ test.describe('@customer:bookings the ticket', () => {
     await page.evaluate(`goCustomer('myrides')`);
     await expect(page.locator('#tab-myrides .page-title')).toBeVisible();
   }
-  const ics = (page: Page, sid: string, id: string) => page.evaluate(`(async()=>{await _loadRiderPart('place').catch(()=>{});let t='';window._icsSave=x=>{t=x;};downloadBookingICS('${sid}','${id}');return t.replace(/\\r\\n /g,'');})()`) as Promise<string>;
+  // The file the page writes itself; an iPhone and an iPad ask the server for theirs (_icsPost), with the same two moments.
+  const ics = (page: Page, sid: string, id: string) => page.evaluate(`(async()=>{await _loadRiderPart('place').catch(()=>{});let t='';window._icsSave=x=>{t=x;};_isAppleTouch=()=>false;downloadBookingICS('${sid}','${id}');return t.replace(/\\r\\n /g,'');})()`) as Promise<string>;
+  const asked = (page: Page, sid: string, id: string) => page.evaluate(`(()=>{let o=null;_icsPost=x=>{o=x;};_isAppleTouch=()=>true;downloadBookingICS('${sid}','${id}');return o&&[o.st,o.en];})()`) as Promise<string[] | null>;
 
   // It fell to the top of the page: the pop-up takes the focus itself as it opens, and nothing remembered where it came from.
   test('closing More puts a keyboard reader back on More, however quickly it is closed', async ({ page }) => {
@@ -257,6 +259,7 @@ test.describe('@customer:bookings the ticket', () => {
     const f = await ics(page, '2099-01-02-vl', 'qa1bcdefg');
     expect(f).toContain('DTSTART:20990102T130000Z'); // it was 9 AM
     expect(f).toContain('DTEND:20990102T150000Z');
+    expect(await asked(page, '2099-01-02-vl', 'qa1bcdefg')).toEqual(['20990102T130000Z', '20990102T150000Z']);
   });
 
   const AL = off(20) + '-al', OUT = off(22);
@@ -269,6 +272,7 @@ test.describe('@customer:bookings the ticket', () => {
     expect(f).toContain('DTSTART;VALUE=DATE:' + off(20).replace(/-/g, ''));
     expect(f).toContain('DTEND;VALUE=DATE:' + off(23).replace(/-/g, '')); // the day after the check-out, as the format writes an end
     expect(f).toContain('TRIGGER:-PT4H');
+    expect(await asked(page, AL, 'qa1bcdefg')).toEqual([off(20).replace(/-/g, ''), off(23).replace(/-/g, '')]);
   });
 
   test('a trip booked without its distance asks for it on the ticket, and offers only the ones the runner is old enough for', async ({ page }) => {

@@ -19,7 +19,8 @@ async function open(page: Page, fx: Record<string, unknown>) {
 
 test.describe('@customer:landing the home in a fixed order', () => {
   test('the next ride to book sits above the experiences, and the promo row never above them', async ({ page }) => {
-    await open(page, { sessions: [jcc], 'rpc:community_member': true }); // a non-member's Open Sports Day card holds this date instead (home.spec)
+    const sat = { ...jcc, id: '2099-01-10-sat', day: 'Saturday', session_date: '2099-01-10', event_kind: 'community', ride_kind: 'saturday', needs_approval: false, bike_slots: '{"_time":"06:00 - 06:30"}' }; // the list is drawn once it holds a ride
+    await open(page, { sessions: [jcc, sat], 'rpc:community_member': true }); // a non-member's Open Sports Day card holds this date instead (home.spec)
     // the home of 2026-12-11: the next ride in the first column, the experiences after it, the promo row last
     const order = await page.evaluate(`[...document.querySelectorAll('#land-events :is(#osd-hero,.hx-xs,.hx-fy)')].map(e=>e.id||e.className.split(' ')[0])`) as string[];
     expect(order).toEqual(['osd-hero', 'hx-xs', 'hx-fy']);

@@ -17593,7 +17593,7 @@ function renderLandingAvail(){
       if(ok&&!w)_hxWkRead(cust);
       ev.innerHTML=`${_lqGreetHtml(cust)}${bad||ok&&S._qErr&&!getQueue().length?_loadErr(t('errConnection'),_on('_sessRetry')):''}${w?'<div class="hx-hold" id="hx-hold" aria-hidden="true"></div>':_todayCardHtml(cust)}${up?osd:''}${ok?_svyLandHtml()+_buLandHtml(bu)+_t1LandHtml():''}${up||mem?'':osd}<div class="hx${colA.trim()?'':' hx-1'}">${ok?`<div class="hx-a">${colA}</div>
         <div class="hx-b">${rows.length||tiles.length?`<h2 class="landing-events-title" id="hx-xp-h">${t('landXp')}</h2>`:''}
-        <div class="hx-xs" role="list" aria-labelledby="hx-xp-h">${_hxRowsHtml(rows)}</div>${tiles.length?`<div class="landing-events-grid hx-evs">${tiles.join('')}</div>`:''}</div>`:_skelHtml(3,'lq-skel-lec')}
+        ${rows.length?`<div class="hx-xs" role="list" aria-labelledby="hx-xp-h">${_hxRowsHtml(rows)}</div>`:''}${tiles.length?`<div class="landing-events-grid hx-evs">${tiles.join('')}</div>`:''}</div>`:_skelHtml(3,'lq-skel-lec')}
         <section class="hx-fy" aria-labelledby="hx-fy-h"><h2 class="landing-events-title" id="hx-fy-h">${t('landFy')}</h2>
           <div class="hx-fy-row" id="hx-fy-row" tabindex="0" role="group" aria-labelledby="hx-fy-h">${_mchCardHtml()}${_svyCardHtml()}${ok?`${_frLandHtml(cust)}${_featLand(bu).map(_featCardHtml).join('')}`:''}</div></section></div>`;
       _hxKeep(cust);if(ok){_lkPart();_idleParts();}

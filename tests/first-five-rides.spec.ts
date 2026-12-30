@@ -72,7 +72,7 @@ test.describe('@customer:rating the first five rides on the rating\'s last scree
     await fin.locator('button', { hasText: 'Book your next ride' }).click();
     await expect.poll(() => page.evaluate('[!!S._rg,S.view,S.custTab,S.selSession,S.regStep,S.regQty,(S.lastTickets||[]).length]')).toEqual([false, 'landing', 'register', null, 1, 1, 0]);
     await expect(m).toBeHidden();
-    await expect(page.locator('#land-events .hx')).toBeVisible();
+    await expect(page.locator('#osd-hero-go')).toBeVisible(); // the circuit card; the rows under it are empty once today's night is over
   });
 
   test('the first ride is already one mark; with a booking ahead there is no Book button', async ({ page }) => {

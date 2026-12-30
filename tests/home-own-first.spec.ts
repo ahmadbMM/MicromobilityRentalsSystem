@@ -308,6 +308,7 @@ test.describe('@customer:home-colour what can be booked stands out', () => {
     const row = page.locator('.hx-x[data-hx="saturday"]');
     await expect(row).toHaveClass(/hx-lock/);
     expect((await row.boundingBox())!.height).toBeLessThan(76);
+    await page.evaluate('renderLandingAvail=()=>{}'); // Home stands still while its row is dressed as one ride after another: a slow phone draws it again between two pictures
     for (const k of ['saturday', 'wed', 'fri', 'swim', 'workshop', 'yoga', 'farm', 'paint', 'blood', 'ktbus', 'petromin', 'runher', 'defe5k', 'ktri', 'tyouth', 'rm10k', 'jcc']) {
       const col = await row.evaluate((e, kind) => { e.setAttribute('class', 'hx-x hx-lock ev-' + kind); const c = e.querySelector('.hx-x-c') as HTMLElement; c.style.visibility = 'hidden'; return getComputedStyle(e).color; }, k);
       const png = (await row.screenshot({ animations: 'disabled' })).toString('base64');

@@ -293,7 +293,7 @@ test.describe('@staff:community helper path', () => {
     await row(page, 'c1').locator('select').selectOption('1');
     await expect.poll(() => sent.length).toBe(2);
     expect(sent[1].body).toMatchObject({ customer_id: 'c1', title_id: 'ttl_path_helper' });
-    expect(await page.evaluate(`S.custTitles.filter(ct=>ct.customer_id==='c1').map(ct=>ct.title_id)`)).toEqual(['ttl_path_helper']);
+    await expect.poll(() => page.evaluate(`S.custTitles.filter(ct=>ct.customer_id==='c1').map(ct=>ct.title_id)`)).toEqual(['ttl_path_helper']);
   });
 
   test('Rider takes the path titles back, and no other title', async ({ page }) => {

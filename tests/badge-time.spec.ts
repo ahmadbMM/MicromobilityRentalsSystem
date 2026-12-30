@@ -50,9 +50,9 @@ test.describe('@customer:account a race badge and its time', () => {
     await expect(pic(page)).not.toHaveAttribute('alt', /52:13/);
     await sw.click();
     await expect(page.locator('#shr-tm')).toBeChecked();
-    await expect(pic(page)).toHaveAttribute('alt', /^MicroMobility · Badge earned · Harbour 10K Finisher · 52:13 · /);
+    await expect(pic(page)).toHaveAttribute('alt', /^MicroMobility · Badge earned · Harbour 10K Finisher · 52:13 · /, { timeout: 20_000 }); // each picture is drawn anew: seconds on a busy machine
     await pop(page).locator('.shr-sw').click(); // and the name with it
-    await expect(pic(page)).toHaveAttribute('alt', /^MicroMobility · Lina · Badge earned · Harbour 10K Finisher · 52:13 · /);
+    await expect(pic(page)).toHaveAttribute('alt', /^MicroMobility · Lina · Badge earned · Harbour 10K Finisher · 52:13 · /, { timeout: 20_000 });
     await expect(pop(page).locator('#shr-go')).toBeEnabled();
     await pop(page).locator('#shr-go').click();
     await expect.poll(() => page.evaluate('!!window._shared')).toBe(true);
