@@ -155,6 +155,7 @@ function _dnaQ(st,pay,sid,od){
   renderStaffQueue();
 }
 function _dnaMk(){setStaffTab('market');setTimeout(()=>{const f=globalThis['_mk'+'View'];if(typeof f==='function')f('held');},0);}
+function _dnaCall(){Object.assign(_sm(),{filter:'call',kind:'all',who:'',q:''});setStaffTab('messages');}
 function _dnaRows(q){
   const ok=_deskTabOk,out=[],r=(sec,key,n,go,tone)=>{n=Number(n)||0;if(n>0&&ok(sec))out.push({key,n,go,tone:tone||'warn'});};
   const nw=globalThis['_dkY'+'NoWv'],noWv=typeof nw==='function'?nw:e=>!!e&&e.waiverVersion===null&&e.status==='waiting';
@@ -174,13 +175,14 @@ function _dnaRows(q){
   r('badgereq','dnaBadges',(S._bdrRows||[]).filter(x=>x.status==='pending'&&!x.hidden_at).length,['setStaffTab','badgereq'],'info');
   r('market','dnaHeld',S._mkCounts&&S._mkCounts.held,['_dnaMk']);
   r('safety','dnaSafety',S._sfsN,['setStaffTab','safety'],'bad');
+  r('messages','dnaCall',_smCalls().length,['_dnaCall']);
   r('care','dnaCare',S._crN,['setStaffTab','care'],S._crLate?'bad':'warn'); // Care (2026-12-03): cases still New; red when one is past its 24 hours
   {const f=globalThis['_fup'+'Due'];if(typeof f==='function')r('community','dnaFup',f(),['_on_goCommunity','followups']);}
   {const f=globalThis['_ar'+'Count'];if(typeof f==='function')r('community','dnaRisk',f(),['_on_goCommunity','atrisk'],'info');}
   return out;
 }
 function _dnaCard(q){
-  const secs=['queue','community','badgereq','market','safety','care'];if(!secs.some(_deskTabOk))return'';
+  const secs=['queue','community','badgereq','market','safety','care','messages'];if(!secs.some(_deskTabOk))return'';
   const rows=_dnaRows(q||[]);
   return`<div class="form-section dash-card dash-needs" data-dash="needs" aria-labelledby="dna-h"><h2 class="form-title" id="dna-h">${esc(t('dnaTitle'))}</h2>${rows.length?`<div class="dna-grid">${rows.map(x=>{const l=t(x.key)+(x.sub?' · '+x.sub:'');
     return`<button type="button" class="dna-tile dna-${x.tone}" data-dna="${esc(x.key)}" data-on-click="${_on(...x.go)}" aria-label="${esc(l+': '+x.n)}"><strong>${x.n}</strong><span>${esc(l)}</span></button>`;}).join('')}</div>`:_emptyState(t('dashAllClear'))}</div>`;
