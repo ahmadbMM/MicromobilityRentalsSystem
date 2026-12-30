@@ -6213,6 +6213,26 @@ body.view-staff .pm-ref input{width:100%;min-height:44px;}
 .dmo-pair figure{margin:0;min-width:0;}
 .dmo-pair figcaption{margin-bottom:4px;color:var(--muted);font-size:var(--sf-fs-xs);overflow-wrap:anywhere;}
 .dmo-pair img{display:block;width:100%;max-height:60vh;object-fit:contain;border:1px solid var(--border);border-radius:var(--sf-r-ctl);}
+/* A company's bill sent and paid; a promo code's riders; Money taken in Analytics */
+body.view-staff .dmo-bills{list-style:none;margin:8px 0 0;padding:0;}
+body.view-staff .dmo-bills li{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:10px 0;border-top:1px solid var(--border);font-size:var(--sf-fs-sm);}
+body.view-staff .dmo-bl-n{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;}
+body.view-staff .dmo-bl-n>span{color:var(--muted);font-size:var(--sf-fs-xs);}
+body.view-staff :is(.dmo-bl-n b,.dmo-bl-a){font-weight:600;}
+body.view-staff .dmo-late{color:var(--red);font-weight:600;}
+body.view-staff .dmo-bl-x{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+body.view-staff .dmo-bl-x .btn-sm{min-height:44px;}
+body.view-staff .dmo-bl-m{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;color:var(--muted);font-size:var(--sf-fs-xs);}
+body.view-staff .dmo-bl-m b{display:inline-flex;align-items:center;gap:4px;color:var(--green);font-weight:600;}
+body.view-staff .dmo-code{min-height:44px;padding:0;border:0;background:none;color:var(--green);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-align:start;cursor:pointer;overflow-wrap:anywhere;}
+body.view-staff .dmo-code:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+#mny-modal .dmo-figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px;}
+#mny-modal .dmo-figs>div{display:flex;flex-direction:column;padding:10px 12px;border:1px solid var(--border);border-radius:var(--sf-r-ctl);}
+#mny-modal .dmo-figs b{font-size:var(--sf-fs-xl);font-weight:600;font-variant-numeric:tabular-nums;}
+#mny-modal .dmo-figs span{color:var(--muted);font-size:var(--sf-fs-xs);}
+#mny-modal .dmo-back{display:inline-flex;align-items:center;gap:4px;color:var(--green);font-size:var(--sf-fs-xs);}
+body.view-staff .dmo-money{margin-bottom:16px;}
+body.view-staff .dmo-tot{border-top:1px solid var(--border);font-weight:600;}
 body.view-staff #tab-history .dmo-ago{color:var(--orange);white-space:nowrap;}
 .badge-closed.ss-cancelled{color:var(--red);}
 /* the rider's cancel reason and reschedule */

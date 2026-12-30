@@ -162,6 +162,7 @@ function _dnaGoEarlier(){
   Object.assign(S,{histView:'rides',histStatus:'all',histPay:'pending',histRange:'custom',histFrom:'',histTo:_isoAddDays(todayStr(),-1),histSess:'all',histType:'all',histSize:'all',histSearch:'',histSort:'date',histSortDir:-1,histLimit:60});
   setStaffTab('history');
 }
+function _dnaGoBills(){S._rp2Want='auto';setStaffTab('reports');}
 function _dnaRows(q){
   const ok=_deskTabOk,out=[],r=(sec,key,n,go,tone)=>{n=Number(n)||0;if(n>0&&ok(sec))out.push({key,n,go,tone:tone||'warn'});};
   const nw=globalThis['_dkY'+'NoWv'],noWv=typeof nw==='function'?nw:e=>!!e&&e.waiverVersion===null&&e.status==='waiting';
@@ -177,6 +178,7 @@ function _dnaRows(q){
   const amt=(L,f)=>_money(Math.round(L.reduce((a,x)=>a+f(x),0)*100)/100,_NOISO),sub=(m,v)=>{if(out.length>m)out[m].sub=v;};
   {const L=_deskTabOk('history')?_dnaEarlier():[],m=out.length;r('history','dnaEarlier',L.length,['_dnaGoEarlier'],'bad');sub(m,L.length?_money(_dueOf(L),_NOISO):'');}
   {const L=((S._dmo&&S._dmo.rf)||[]).filter(x=>!x.given_at),m=out.length;r('queue','dnaRefund',L.length,['_dmoRfOpen',''],'bad');sub(m,amt(L,x=>Number(x.amount)||0));}
+  if(isAdmin()){const L=((S._dmo&&S._dmo.bl)||[]).filter(_billLate),m=out.length;r('reports','dnaBillLate',L.length,['_dnaGoBills'],'bad');sub(m,amt(L,x=>Number(x.total)||0));}
   rq('dnaUnpaid',q.filter(e=>e.status==='waiting'&&!e.paid&&!_freeSessIds.has(e.sessionId)&&_brAmt(e)>0),'waiting','pending');
   rq('dnaOverdue',q.filter(e=>e.status==='active'&&!_ncEntry(e)&&(_activeMinutes(e)||0)>=OVERDUE_RIDE_MIN),'active','all','bad',1);
   rq('dnaWaiver',q.filter(noWv),'nowaiver','all');
@@ -190,7 +192,7 @@ function _dnaRows(q){
   return out;
 }
 function _dnaCard(q){
-  const secs=['queue','history','community','badgereq','market','safety','care'];if(!secs.some(_deskTabOk))return'';
+  const secs=['queue','history','reports','community','badgereq','market','safety','care'];if(!secs.some(_deskTabOk))return'';
   const rows=_dnaRows(q||[]);
   return`<div class="form-section dash-card dash-needs" data-dash="needs" aria-labelledby="dna-h"><h2 class="form-title" id="dna-h">${esc(t('dnaTitle'))}</h2>${rows.length?`<div class="dna-grid">${rows.map(x=>{const l=t(x.key)+(x.sub?' · '+x.sub:'');
     return`<button type="button" class="dna-tile dna-${x.tone}" data-dna="${esc(x.key)}" data-on-click="${_on(...x.go)}" aria-label="${esc(l+': '+x.n)}"><strong>${x.n}</strong><span>${esc(l)}</span></button>`;}).join('')}</div>`:_emptyState(t('dashAllClear'))}</div>`;

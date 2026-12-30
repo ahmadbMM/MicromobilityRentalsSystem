@@ -186,11 +186,38 @@ function _rpiDaysHtml(x){
   const row=d=>`<tr><td><bdi>${esc(_rpiDayName(d.date))}</bdi></td><td>${_rpiN(d,'rides')}</td>`+(dm?`<td>${m(_rpiN(d,'fares'))}</td><td>${m(_rpiN(d,'sales'))}</td><td>${m(_rpiN(d,'fares_card')+_rpiN(d,'sales_card'))}</td><td>${m(_rpiN(d,'fares_cash')+_rpiN(d,'sales_cash'))}</td>${du?`<td class="rpi-warn">${m(u(d))}</td>`:''}<td><b>${m(_rpiDayTot(d))}</b></td>`:'')+`</tr>`;
   return`<div class="rpi-days-h">${t('repByDay')}</div><table class="t-cards analytics-trend-table an-w100 rpi-days" data-nosort><thead><tr>${head}</tr></thead><tbody>${dd.map(row).join('')}</tbody></table>`;
 }
+// ── A company's bill, sent and paid (2026-12-30, 20261231170400) ──
+// Each company's line of a month's bill says when it was sent and paid, by whom, and how many days it has waited: from the day
+// it was sent, else from the day the bill was made. Not paid after BILL_LATE_DAYS it is late, here and on the Dashboard.
+function _rpiBillHtml(L,month){
+  return`<ul class="dmo-bills">${L.map(b=>{
+    const k=b.month+'|'+b.company,busy=S._dmo.blOn===k,n=_billDays(b);
+    const mark=(w,l)=>{const at=b[w+'_at'],by=b[w+'_by_name'];return at?`<span class="dmo-bl-m"><b>${_artIcon('check',12)} ${esc(t(l))}</b> <bdi>${esc(fmtStamp(at))}</bdi> · <bdi>${esc(by||'')}</bdi> <button type="button" class="btn-sm btn-muted" aria-label="${esc(t('undoBtn')+': '+t(l)+' · '+b.company)}" data-on-click="${_on('_rpiBillMark',b.month,b.company,w,false)}"${busy?' disabled':''}>${esc(t('undoBtn'))}</button></span>`
+      :`<button type="button" class="btn-sm ${w==='paid'?'btn-green':'btn-secondary'}" aria-label="${esc(t(l)+' · '+b.company)}" data-on-click="${_on('_rpiBillMark',b.month,b.company,w,true)}"${busy?' disabled':''}>${esc(t(l))}</button>`;};
+    return`<li><span class="dmo-bl-n"><b>${esc(b.company)}</b><span>${month?esc(_rpiMonth(b.month))+' · ':''}${Number(b.rides)||0} ${esc(t('anRidesLabel'))}${b.paid_at?'':` · <span class="${_billLate(b)?'dmo-late':''}">${esc(_tn('n6qWaited',n))}</span>`}</span></span><b class="dmo-bl-a">${_money(Number(b.total)||0)}</b><span class="dmo-bl-x">${mark('sent','amBlSent')}${mark('paid','amBlPaid')}</span></li>`;}).join('')}</ul>`;
+}
+async function _rpiBillMark(month,company,what,on){
+  const D=S._dmo;if(!D||D.blOn)return;D.blOn=month+'|'+company;_rp2Paint();
+  let r;try{r=await sb.rpc('staff_company_bill_set',{p_month:month,p_company:company,p_what:what,p_on:!!on,p_by:_opName()||null});}catch(e){r={error:e};}
+  D.blOn='';
+  if(!_writeErr(r,'company bill')){
+    if(!r.data||r.data.ok!==true)toast(t('errSomethingWrong'),'error');
+    else{const b=r.data.bill||{};D.s_bl='';D.bl=(D.bl||[]).map(x=>x.month===month&&x.company===company?{...x,sent_at:b.sent_at,sent_by_name:b.sent_by_name,paid_at:b.paid_at,paid_by_name:b.paid_by_name}:x);
+      logAction(`${on?'':t('undoBtn')+': '}${t(what==='sent'?'amBlSent':'amBlPaid')} · ${company} · ${_rpiMonth(month)}`);}
+  }
+  _rp2Paint();
+}
+// The bills still to be paid, every month's, the longest waiting first.
+function _rpiBillsOpen(){
+  const L=((S._dmo&&S._dmo.bl)||[]).filter(_billOwed).sort((a,b)=>_billDays(b)-_billDays(a));
+  return L.length?`<div class="chart-card dmo-bl-open"><h3 class="mny-h3">${esc(t('amBlT'))}</h3>${_rpiBillHtml(L,1)}</div>`:'';
+}
 function _rpiDetailHtml(x){
-  const lines=_rpiLines(x).map(([l,v,w])=>`<div class="rpi-line${w?' rpi-warn':''}"><span>${esc(l)}</span><b><bdi>${esc(v)}</bdi></b></div>`).join('');
+  const bills=x.kind==='month_bill'?((S._dmo&&S._dmo.bl)||[]).filter(b=>String(b.month).slice(0,10)===String(x.period_from).slice(0,10)):[];
+  const lines=_rpiLines(x).filter(([l])=>!bills.some(b=>b.company===l.trim())).map(([l,v,w])=>`<div class="rpi-line${w?' rpi-warn':''}"><span>${esc(l)}</span><b><bdi>${esc(v)}</bdi></b></div>`).join('');
   const ss=_rpiSessLines(x);
   const tbl=ss.length?`<table class="t-cards analytics-trend-table an-w100" data-nosort><thead><tr><th>${t('colSession')}</th><th>${t('anTotalRides')}</th><th>${t('statusNoshow')}</th><th>${t('statusCancelled')}</th><th>${t('repFares')}</th><th>${t('anMoTill')}</th></tr></thead><tbody>${ss.map(r=>`<tr><td>${esc(r.title||'')}${r.time?` <span class="an-c-muted"><bdi>${esc(_rpiTime(r))}</bdi></span>`:''}</td><td>${_rpiN(r,'rides')} / ${_rpiN(r,'capacity')}</td><td>${_rpiN(r,'noshows')}</td><td>${_rpiN(r,'cancelled')}</td><td>${_money(_rpiN(r,'fares'))}</td><td>${_money(_rpiN(r,'sales'))}</td></tr>`).join('')}</tbody></table>`:'';
-  return`<div class="rpi-lines">${lines}</div>${tbl}${_rpiDaysHtml(x)}`;
+  return`${bills.length?_rpiBillHtml(bills):''}${lines?`<div class="rpi-lines">${lines}</div>`:''}${tbl}${_rpiDaysHtml(x)}`;
 }
 // The printed automatic report (2026-11-13): the figures first (the collected money is look C's headline), how it compares
 // (S7: the week or month before and the same time a year ago; a day against the same day last week), the other lines,
@@ -264,7 +291,7 @@ function _rpiInboxHtml(){
   if(R.missing)return head+`<div class="empty-state">${t('dbPending')}</div>`;
   if(!R.rows)return head+`<div class="empty-state">${t(R.err?'errConnection':'loadingLabel')}</div>`;
   if(!R.rows.length)return head+`<div class="empty-state">${t('repNone')}</div>`;
-  return head+`<div class="rpi-list">${R.rows.map(x=>{const on=String(R.open)===String(x.id);return`<div class="chart-card rpi-item">
+  return head+_rpiBillsOpen()+`<div class="rpi-list">${R.rows.map(x=>{const on=String(R.open)===String(x.id);return`<div class="chart-card rpi-item">
     <div class="rpi-row"><button type="button" class="rpi-open" aria-expanded="${on}" data-on-click="${_on("_rpiToggle",x.id)}"><span class="rpi-kind">${esc(_rpiKind(x))}</span><span class="rpi-title">${esc(_rpiTitle(x))}</span><span class="an-c-muted">${esc(fmtStamp(x.created_at))}</span></button>
     <span class="rpi-acts"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_rpiPrint",x.id)}">${_artIcon('print',12)} ${t('repPrintBtn')}</button><button type="button" class="btn-sm btn-green" data-on-click="${_on("_rpiShare",x.id)}">${_artIcon('share',12)} WhatsApp</button></span></div>
     ${on?_rpiDetailHtml(x):''}</div>`;}).join('')}</div>${R.more?`<div class="hist-more"><button type="button" class="btn-secondary" data-on-click="${_on("_rpiOlder")}"${R.older?' disabled':''}>${t('cactMore')}</button></div>`:''}`;

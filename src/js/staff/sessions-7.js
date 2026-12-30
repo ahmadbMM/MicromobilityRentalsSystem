@@ -23,7 +23,7 @@ function renderPromoManager(){
   const rows=codes.length?codes.map(c=>{
     const spent=_promoSpent(c);
     return`<tr${c.active&&!spent?'':' class="pc-off"'}${S._pcEditId===c.id?' aria-current="true"':''}>
-    <td data-label="${t('promoCodeLabel')}" class="pc-code-td">${esc(c.code)}</td>
+    <td data-label="${t('promoCodeLabel')}" class="pc-code-td"><button type="button" class="dmo-code" aria-haspopup="dialog" data-on-click="${_on('_dmoPcOpen',c.code)}"><bdi>${esc(c.code)}</bdi></button></td>
     <td data-label="${t('promoValueLabel')}">${c.kind==='flat'?_money(c.value):`${c.value}%`}${c.applies_to?` · ${typeLabel(c.applies_to)}`:''}</td>
     <td data-label="${t('promoLimitsLabel')}" class="pc-lim">${_promoLimitsText(c)||'—'}</td>
     <td data-label="${esc(t('n6rPcUsage'))}" class="pc-lim">${_n6rPcUseCell(c)}</td>

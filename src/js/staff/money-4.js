@@ -143,3 +143,118 @@ async function _dmoTwinShow(kind,id,pic,i){
   p.innerHTML=(mine?fig(mine.getAttribute('src'),esc(t('amTwThis'))):'')+fig(u,nm?nm.innerHTML:'');
   p.hidden=false;if(mine)mine.hidden=true; // shown in the pair
 }
+
+// ── The accountant's file of a month ──
+// One workbook: a line per session with how its bookings were paid, then the shop's sales, the refunds, the deposits kept, the
+// tills' differences, the transfers with their references, the part-timers' pay and the companies' bills. Every figure is one the
+// site already shows: _mnySum and _revenueOf (Analytics, the close-out), _salesTotals, _salesCC and _mnyPurch (Sales),
+// _exLoad (History > Exceptions), till_sessions (History > Till), _ptSum (Team > payroll) and staff_company_bills (Reports).
+// VAT is the part of each amount at Settings' rate, prices holding it already, as Analytics' "excl. VAT" reads them.
+async function _dmoFar(part,n,...a){try{await _loadStaffPart(part);}catch(_){}const f=globalThis[n];return typeof f==='function'?f(...a):undefined;}
+function _dmoMonths(){
+  const out=[],cut=_ksaYmd(Date.now()-QUEUE_WINDOW_DAYS*DMO_DAY);let[y,m]=todayStr().split('-').map(Number);
+  for(let i=0;i<12;i++){const ym=`${y}-${String(m).padStart(2,'0')}`;if(ym+'-01'<cut)break;out.push(ym);m--;if(!m){m=12;y--;}}
+  return out;
+}
+function _dmoMonthName(ym){return _fmtD(new Date(ym+'-01T12:00:00Z'),{month:'long',year:'numeric',timeZone:'UTC'});}
+function _dmoAcOpen(){
+  if(!isAdmin()){toast(t('adminOnlyMsg'),'error');return;}
+  const L=_dmoMonths(),cur=S._dmoAcM&&L.includes(S._dmoAcM)?S._dmoAcM:L[1]||L[0]; // the month just closed
+  S._dmoAcM=cur;
+  _mnyOpen(_mnyFrame('dmo-ac-t',esc(t('amAcT')),`<label class="mny-lbl" for="dmo-ac-m">${esc(t('anMoMonth'))}</label>
+    <select id="dmo-ac-m" class="mny-in" data-on-change="${_on('_dmoAcSet',_P('value'))}">${L.map(x=>`<option value="${x}"${x===cur?' selected':''}>${esc(_dmoMonthName(x))}</option>`).join('')}</select>`,
+    `<button type="button" class="btn-secondary" data-on-click="${_on('_mnyClose')}">${esc(t('closeBtn'))}</button><button type="button" class="btn-primary" id="dmo-ac-go" data-on-click="${_on('_dmoAcGo')}">${_artIcon('download',14)} Excel</button>`),'#dmo-ac-m');
+}
+function _dmoAcSet(v){S._dmoAcM=v;}
+async function _dmoAcGo(){
+  const b=document.getElementById('dmo-ac-go');if(!b||b.disabled)return;
+  if(!_ntLoaded().year){toast(t('loadingLabel'),'info');return;}
+  b.disabled=true;b.setAttribute('aria-busy','true');
+  try{
+    const ym=S._dmoAcM,d=await _dmoAcData(ym),sh=_dmoAcSheets(d);
+    await _dmoFar('vlap','_vrb'+'Xlsx',sh,`accountant-${ym}.xlsx`);
+    logAction(t('logCsvExport').replace('{0}',()=>`${t('amAcT')} ${ym}`).replace('{1}',String(d.sess.length)));
+    _piiExport(t('amAcT'),d.tr.length,['name'],'export');
+    if(d.miss.length)toast(t('amAcMiss').replace('{0}',()=>d.miss.join(', ')),'warning');
+  }catch(e){console.error('accountant file',e);toast(t('errSomethingWrong'),'error');}
+  finally{const g=document.getElementById('dmo-ac-go');if(g){g.disabled=false;g.removeAttribute('aria-busy');}}
+}
+async function _dmoAcData(ym){
+  const r2=v=>Math.round(v*100)/100,rate=_vatRate(),vat=v=>r2(v-v/(1+rate)),from=ym+'-01',to=_isoAddDays(_isoAddDays(from,31).slice(0,7)+'-01',-1),miss=[];
+  await _dmoLoad(true);
+  const day=s=>String(s.session_date||s.id).slice(0,10),by=_qBySession();
+  const SS=allSessions().filter(s=>s.status!=='deleted'&&day(s)>=from&&day(s)<=to).sort((a,b)=>(day(a)+_sessStart(a)).localeCompare(day(b)+_sessStart(b)));
+  const paid=s=>(by.get(s.id)||[]).filter(e=>e.paid&&e.status!=='cancelled'&&e.status!=='removed'&&!_paidToOrg(e)); // the rows _revenueOf counts
+  const sess=SS.map(s=>{const L=paid(s),m=_mnySum(L),tot=_revenueOf(L);return{d:day(s),n:_evName(s),k:L.filter(e=>_bookingRevenue(e)>0).length,m,tot,vat:vat(tot)};}).filter(x=>x.tot>0);
+  // the shop: what was sold on each session, then on each day with none
+  const shopOf=(d,n,rows,lines)=>{const c=_salesCC(rows),p=_mnyPurch(lines),tot=r2(_salesTotals(lines).collected);return{d,n,card:r2(c.card+p.card),cash:r2(c.cash+p.cash),wallet:c.wallet,tot,vat:vat(tot)};};
+  const shop=SS.map(s=>shopOf(day(s),_evName(s),_salesOfSess(s.id),_cashSessionLines(s.id)));
+  for(let x=from;x<=to;x=_isoAddDays(x,1))shop.push(shopOf(x,t('tillShopCtx'),_shopSales(x),_shopLines(x)));
+  const tr=SS.flatMap(s=>paid(s).filter(e=>_mnySplit(e).transfer>0).map(e=>({d:day(s),n:_evName(s),q:e.queueNum,who:e.name||'',amt:_mnySplit(e).transfer,ref:_payRef(e)})));
+  // History > Exceptions' own reading of the month, on a range of its own; the one on that screen is put back at once
+  const keep=S._exS,E=S._exS={from,to,op:'',items:null,busy:false,err:null,key:''},p=_exLoad();S._exS=keep;
+  try{await p;}catch(_){E.err='x';}
+  if(E.err||E.partial||!E.items)miss.push(t('cashRefunds'));
+  const it=E.items||[],what=i=>[].concat(i.what||[]).join(', ');
+  const rf=it.filter(i=>i.type==='refund').map(i=>({d:_ksaDay(i.at),n:what(i),who:i.cust,amt:i.amt,how:'',by:i.op||'',st:''}));
+  ((S._dmo&&S._dmo.rf)||[]).filter(x=>{const k=_ksaDay(x.created_at);return k>=from&&k<=to;}).forEach(x=>{const e=_qGet(x.booking_id),h=globalThis['_cn'+'How'];
+    rf.push({d:_ksaDay(x.created_at),n:_dmoSess(x.session_id),who:e?e.name||'':'',amt:Number(x.amount),how:typeof h==='function'?h(x.method,x.card,x.amount):x.method||'',by:x.given_by_name||'',st:t(x.given_at?'amRfDone':'pendingLabel')});});
+  const inMonth=q=>q.gte('created_at',_ksaStartIso(from)).lt('created_at',_ksaEndIso(to)),get=async(mk,name)=>{let r;try{r=await _pagedCap(mk,'id',false,10);}catch(e){r={error:e};}if(r.error){if(!_absent(r.error))miss.push(name);return[];}return r.data||[];};
+  (await get(()=>inMonth(sb.from('payment_refunds').select('id,amount,dest,booking_id,by_name,created_at,status')).in('status',['done','pending']),t('payOnline'))).forEach(x=>{const e=x.booking_id&&_qGet(x.booking_id);
+    rf.push({d:_ksaDay(x.created_at),n:t('payOnline'),who:e?e.name||'':'',amt:Number(x.amount)||0,how:x.dest==='wallet'?t('cwTitle'):t('cashCard'),by:x.by_name||'',st:x.status==='done'?t('amRfDone'):t('pendingLabel')});});
+  rf.sort((a,b)=>a.d.localeCompare(b.d));
+  const dep=it.filter(i=>i.type==='dep_kept').map(i=>({d:_ksaDay(i.at),n:what(i),who:i.cust,amt:i.amt,why:i.reason||'',by:i.op||''})).sort((a,b)=>a.d.localeCompare(b.d));
+  const till=(await get(()=>sb.from('till_sessions').select('*').gte('day',from).lte('day',to),t('amAcTill'))).filter(x=>x.closed_at&&x.counted_cash!=null).sort((a,b)=>String(a.day).localeCompare(String(b.day)))
+    .map(x=>({d:x.day,n:_tillCtxName(x),exp:Number(x.expected_cash)||0,cnt:Number(x.counted_cash)||0,v:r2((Number(x.counted_cash)||0)-(Number(x.expected_cash)||0)),by:x.closed_by_name||_personName(x.closed_by)||''}));
+  // Team's own total of each part-timer's entries in the month
+  let pay=[];const P=_pt();
+  if(!P.shifts||P.loadErr)try{await _ptLoad();}catch(_){}
+  if(!P.shifts||P.loadErr||P.missing)miss.push(t('amAcPay'));
+  else for(const q of P.people||[]){const s=await _dmoFar('team','_pt'+'Sum',P.shifts.filter(x=>x.part_timer_id===q.user_id&&String(x.work_date||'').slice(0,7)===ym));if(s&&s.n)pay.push({n:q.name,h:s.h,m:s.m,paid:s.paid,owe:s.owe});}
+  pay.sort((a,b)=>String(a.n).localeCompare(String(b.n)));
+  if(S._dmo.no_bl||!S._dmo.bl)miss.push(t('amBlT'));
+  const bills=((S._dmo&&S._dmo.bl)||[]).filter(x=>String(x.month).slice(0,7)===ym);
+  return{ym,rate,vat,sess,shop:shop.filter(x=>x.tot),rf,dep,till,tr,pay,bills,miss};
+}
+function _dmoAcSheets(d){
+  const r2=v=>Math.round(v*100)/100,sum=(L,f)=>r2(L.reduce((a,x)=>a+(Number(f(x))||0),0)),V=t('amAcVat').replace('{0}',String(r2(d.rate*100)));
+  const D=v=>v?String(v).slice(0,10):'',T=t('anTotal');
+  // [name, [heading, width, value, summed?]...]: a bold total under the columns that add up
+  const mk=(name,L,cols)=>{const rows=L.map(x=>cols.map(c=>{const v=c[2](x);return v==null?'':v;})),n=rows.length;
+    if(n&&cols.some(c=>c[3]))rows.push(cols.map((c,i)=>c[3]?sum(L,c[2]):i===0?T:''));
+    return{name,head:cols.map(c=>c[0]),widths:cols.map(c=>c[1]),rows,st:rows.map((_,i)=>i>=n?5:0),filter:false};};
+  const dt=[t('colDate'),12,x=>x.d],nm=l=>[l,30,x=>x.n],amt=[t('ptColAmount')+' (SAR)',14,x=>x.amt,1],who=[t('colRider'),24,x=>x.who];
+  return[
+    mk(t('tabSessions'),d.sess,[dt,nm(t('colSession')),[t('anRiders'),10,x=>x.k,1],[t('cashCard'),12,x=>x.m.card,1],[t('cashCash'),12,x=>x.m.cash,1],[t('cwTransfer'),12,x=>x.m.transfer,1],[t('cwTitle'),12,x=>x.m.wallet,1],[t('payOnline'),12,x=>x.m.online,1],[t('mnyUnknown'),16,x=>x.m.unknown,1],[T,12,x=>x.tot,1],[V,18,x=>x.vat,1]]),
+    mk(t('amAcShop'),d.shop,[dt,nm(t('colSession')),[t('cashCard'),12,x=>x.card,1],[t('cashCash'),12,x=>x.cash,1],[t('cwTitle'),12,x=>x.wallet,1],[T,12,x=>x.tot,1],[V,18,x=>x.vat,1]]),
+    mk(t('cashRefunds'),d.rf,[dt,nm(t('rxItem')),who,amt,[t('payMethod'),18,x=>x.how],[t('logsColBy'),18,x=>x.by],[t('colStatus'),14,x=>x.st]]),
+    mk(t('exDepKept'),d.dep,[dt,nm(t('rxItem')),who,amt,[t('payReason'),24,x=>x.why],[t('logsColBy'),18,x=>x.by]]),
+    mk(t('amAcTill'),d.till,[dt,nm(t('tillCtx')),[t('drawerExpected'),14,x=>x.exp,1],[t('drawerCounted'),14,x=>x.cnt,1],[t('tillVariance'),14,x=>x.v,1],[t('tillClosedBy'),20,x=>x.by]]),
+    mk(t('amAcTr'),d.tr,[dt,nm(t('colSession')),['#',8,x=>x.q],who,amt,[t('amRefT'),26,x=>x.ref]]),
+    mk(t('amAcPay'),d.pay,[[t('ptWho'),26,x=>x.n],[t('ptTotHours'),12,x=>x.h,1],[t('ptColAmount')+' (SAR)',14,x=>x.m,1],[t('ptPaid'),12,x=>x.paid,1],[t('ptUnpaid'),12,x=>x.owe,1]]),
+    mk(t('amBlT'),d.bills,[[t('ridersCompany'),30,x=>x.company],[t('anRidesLabel'),10,x=>Number(x.rides)||0,1],[T,12,x=>Number(x.total)||0,1],[V,18,x=>d.vat(Number(x.total)||0),1],[t('amBlSent'),12,x=>D(x.sent_at&&_ksaDay(x.sent_at))],[t('amBlPaid'),12,x=>D(x.paid_at&&_ksaDay(x.paid_at))]]),
+  ];
+}
+
+// ── A promo code's riders ──
+// Everybody who booked with it (a cancelled booking gave its use back, as the code's own count reads it): a first-timer when
+// this device holds no ride of theirs before, what they paid on those bookings, and whether they came again without a code.
+function _dmoPcData(code){
+  const lc=String(code||'').toLowerCase(),who=e=>e.customerId?'c'+e.customerId:e.phone?'p'+_waDigits(e.phone):'e'+e.id,at=e=>String(e.sessionDate||e.sessionId||'').slice(0,10);
+  const P=new Map(),came=new Map();
+  getQueue().forEach(e=>{
+    const k=who(e);
+    if(e.promoCode&&String(e.promoCode).toLowerCase()===lc&&e.status!=='cancelled'&&e.status!=='removed'){const p=P.get(k)||P.set(k,{k,L:[]}).get(k);p.L.push(e);}
+    if(e.status==='done'||e.status==='active'){const L=came.get(k)||came.set(k,[]).get(k);L.push(e);}
+  });
+  return[...P.values()].map(p=>{
+    p.L.sort((a,b)=>at(a).localeCompare(at(b)));const f=p.L[0],d=at(f),R=came.get(p.k)||[];
+    return{e:f,n:p.L.length,at:d,first:!R.some(e=>at(e)<d),paid:_revenueOf(p.L),back:R.some(e=>at(e)>d&&!e.promoCode)};
+  }).sort((a,b)=>b.at.localeCompare(a.at)||String(a.e.name).localeCompare(String(b.e.name)));
+}
+function _dmoPcOpen(code){
+  const L=_dmoPcData(code),n=f=>L.filter(f).length,fig=(v,l)=>`<div><b>${v}</b><span>${esc(l)}</span></div>`;
+  _mnyOpen(_mnyFrame('dmo-pc-t',t('amPcT').split('{0}').map(esc).join(`<bdi>${esc(code)}</bdi>`),L.length?`<div class="dmo-figs">${fig(n(x=>x.first),t('n6cFtBtn'))}${fig(n(x=>!x.first),t('amPcReg'))}${fig(_money(Math.round(L.reduce((a,x)=>a+x.paid,0)*100)/100),t('paidLabel'))}${fig(n(x=>x.back),t('amPcBack'))}</div>
+    <ul class="dmo-list">${L.slice(0,300).map(x=>`<li class="dmo-row"><span class="dmo-who"><b><bdi>${esc(x.e.name||'')}</bdi></b><span class="dmo-ph">${esc(shortDate(x.at))}${x.n>1?` · ×${x.n}`:''}${x.first?` · ${esc(t('n6cFirstChip'))}`:''}</span>${x.back?`<span class="dmo-back">${_artIcon('check',12)} ${esc(t('amPcBack'))}</span>`:''}</span><span class="dmo-amt"><b>${_money(x.paid)}</b></span></li>`).join('')}</ul>`:_emptyState(t('anNoPromo')),
+    `<button type="button" class="btn-secondary" data-on-click="${_on('_mnyClose')}">${esc(t('closeBtn'))}</button>`),'.mny-x');
+}
