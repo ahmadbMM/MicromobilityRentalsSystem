@@ -577,16 +577,16 @@ window.mmLoading=(function(){
      (data-pre here, _PF_V there): the script keeps this form only when the mark is its own (_pfKeep), and draws its
      own otherwise.
      Until the script takes over (_pfGo calls window._pfEnd), this page answers the form itself: the Mobile / Email
-     switch works at once; Sign in, Create account, Forgot password, the eye and the language buttons are kept, the
-     last one tapped, and carried out then; the form is never sent by the browser itself. The dial code reads +966
-     until the script brings the countries. window.__noPre: the test
-     suite's stubs, whose specs wait for the script by other signs. -->
+     switch works at once; the other taps are kept and carried out then: the language last picked, the eye, and last
+     Sign in, Create account or Forgot password, whichever was tapped last (the logo replaces none of them). The form is
+     never sent by the browser itself, also when the script does not come at all. The dial code reads +966 until the
+     script brings the countries. window.__noPre: the test suite's stubs, whose specs wait for the script by other signs. -->
 <script>(function(){try{
   var D=document,L=localStorage,T=sessionStorage,am=D.getElementById('auth-modal'),ok=true;
   if(_stw||window.__noPre||window.mmLeft||window.mmSl||location.pathname!=='/'||location.hash||(typeof mmIn==='function'&&mmIn())||L.getItem('cq_session')!==null||T.getItem('cq_session')!==null||L.getItem('cq_kiosk')==='1'||T.getItem('mm_sl'))return;
   new URLSearchParams(location.search).forEach(function(v,k){if(!/^(ev|session|lang|from|utm_\w+|\w*clid|igshid|igsh|ScCid)$/.test(k))ok=false;});
   if(!ok)return;
-  var W=__PF_WORDS__,w=W[_bl]||W.en,m=L.getItem('cq_idk')!=='e',pend=null,dead=false;
+  var W=__PF_WORDS__,w=W[_bl]||W.en,m=L.getItem('cq_idk')!=='e',pend=null,lng=null,eye=null,dead=false;
   var ib=function(k,i){var on=(k==='m')===m;return'<button type="button" class="toggle-btn cu-f1'+(on?' active':'')+'" aria-pressed="'+on+'" data-idk="'+k+'" data-on-click=\'["_idkTap","'+k+'"]\'>'+w[i]+'</button>';};
   am.innerHTML='<div class="auth-backdrop"><div class="auth-box"><img class="auth-logo" src="/logo-dark.webp" alt="MicroMobility"><div class="auth-title" role="heading" aria-level="1">'+w[0]+'</div><div class="auth-err" id="auth-err" role="alert"></div>'
     +'<button type="button" class="auth-switch" data-auth-to="signup" data-on-click=\'["switchAuthMode","signup"]\'><span class="auth-switch-head">'+w[1]+'</span><span class="auth-switch-link">'+w[2]+'<svg aria-hidden="true" class="cu-ic cu-ic-flip" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 5.4L16 12l-6.4 6.6"/></svg></span></button>'
@@ -600,7 +600,7 @@ window.mmLoading=(function(){
     +'<button class="btn-secondary auth-cancel-btn cu-w100-mt10" data-on-click=\'["_on_authCancelHome"]\'></button><div id="mch-auth" class="mch-auth"></div></div></div>';
   var g=function(i){return D.getElementById(i);},box=g('a-identifier'),cc=g('a-lcc'),btn=am.querySelector('.auth-submit'),ld=g('loading-screen'),lb=g('landing-body'),tb=g('topbar'),lg=g('lang-btn');
   var busy=function(on){btn.disabled=on;btn.style.opacity=on?'.6':'';if(!on&&!btn.getAttribute('style'))btn.removeAttribute('style');};
-  var said=function(){var e=g('auth-err');if(e)e.textContent=w[14];busy(false);pend=null;}; // the script did not come: said in the form's own line
+  var said=function(){var e=g('auth-err');if(e)e.textContent=w[14];busy(false);pend=lng=eye=null;if(lg)lg.value=_bl||'en';}; // the script did not come: said in the form's own line
   var idk=function(k){
     var mm=k==='m';try{L.setItem('cq_idk',k);}catch(e){}
     try{box.blur();}catch(e){}
@@ -613,29 +613,36 @@ window.mmLoading=(function(){
     var t=e.target,ty=e.type,b;if(!t||!t.closest||!(am.contains(t)||(tb&&tb.contains(t))))return;
     if(ty==='submit'){e.preventDefault();e.stopImmediatePropagation();if(dead)said();else{pend=[g('auth-form'),'s'];busy(true);}return;}
     if(ty==='keydown'){if(e.key==='Enter'&&t===box&&!e.isComposing&&!g('a-pwd').value){e.preventDefault();e.stopImmediatePropagation();try{g('a-pwd').focus();}catch(x){}}return;}
-    if(ty==='change'){if(t===lg){e.stopImmediatePropagation();pend=[t,'c'];}return;}
+    if(ty==='change'){if(t===lg){e.stopImmediatePropagation();if(dead)said();else lng=[t,'c',t.value];}return;} // with what was picked: the start writes the old language back into the list
     b=t.closest('[data-idk]');if(b){e.stopImmediatePropagation();idk(b.getAttribute('data-idk'));return;}
-    b=t.closest('[data-on-click]');if(b){e.stopImmediatePropagation();if(dead)said();else pend=[b,'k'];}
+    b=t.closest('[data-on-click]');if(!b)return;
+    e.stopImmediatePropagation();
+    if(dead)said();else if(b.id==='lang-sw')lng=[b,'k'];else if(b.className==='pw-eye')eye=eye?null:[b,'k'];else if(!pend||am.contains(b)){pend=[b,'k'];busy(false);}
   };
-  var bad=function(e){var s=e.target;if(s&&s.tagName==='SCRIPT'&&/\/app\.js/.test(s.src||'')){dead=true;if(pend)said();}};
+  var bad=function(e){var s=e.target;if(s&&s.tagName==='SCRIPT'&&/\/app\.js/.test(s.src||''))gone();};
+  var gone=function(){dead=true;if(pend||lng||eye)said();};
   ['click','submit','keydown','change'].forEach(function(x){window.addEventListener(x,keep,true);});
   window.addEventListener('error',bad,true);
-  // The script's turn (_pfGo): this page lets go and hands back the tap it kept, for the script to carry out.
+  // The script's turn (_pfGo): this page lets go and hands back the taps it kept, for the script to carry out.
   window._pfEnd=function(){
     ['click','submit','keydown','change'].forEach(function(x){window.removeEventListener(x,keep,true);});
     window.removeEventListener('error',bad,true);
     busy(false);
-    var p=pend;pend=null;if(!p)return null;
-    // carried out on the form as it stands then: this one, or the script's own with the same button (a page of another build)
-    return function(){
+    var l=[lng,eye,pend].filter(Boolean);pend=lng=eye=null;if(!l.length)return null;
+    // carried out on the form as it stands then: this one, or the script's own with the same button (a page of another
+    // build, or drawn again by the language just before)
+    return function(){l.forEach(function(p){
       var el=p[0],how=el.getAttribute('data-on-click');
       if(p[1]==='s')el=g('auth-form');else if(!el.isConnected)el=[].filter.call(D.querySelectorAll('[data-on-click]'),function(x){return x.getAttribute('data-on-click')===how;})[0];
       if(!el)return;
+      if(p[1]==='c')el.value=p[2];
       if(p[1]==='k')el.click();else el.dispatchEvent(new Event(p[1]==='s'?'submit':'change',{bubbles:true,cancelable:true}));
-    };
+    });};
   };
-  // A start that never ends must not leave the form deaf: ten seconds after the page has loaded it lets go by itself.
-  window.addEventListener('load',function(){setTimeout(function(){var f=window._pfEnd,go;if(f){window._pfEnd=null;go=f();if(go)go();}},10000);});
+  // A start that never ends must not leave the form deaf: ten seconds after the page has loaded it lets go by itself. Only
+  // to a script that is here: without one (it did not come, or could not be read) the page keeps the form and says so, or
+  // the browser would send it, password and all.
+  window.addEventListener('load',function(){setTimeout(function(){var f=window._pfEnd,go;if(!f)return;if(typeof _pfGo!=='function')return gone();window._pfEnd=null;go=f();if(go)go();},10000);});
   // Last, the page as the app shows it to a visitor who is not signed in (renderLandingAvail): the form below the bar,
   // nothing else, and no loading screen over it.
   am.setAttribute('data-pre','__PF_V__');am.classList.add('as-page');am.style.display='flex';D.body.classList.add('auth-page');
@@ -6898,7 +6905,7 @@ function _bizPubBoot(){
     if(!_BIZ_FULL&&(b||sc))_BIZ=b;
     if(rows)_PRICE_ROWS=rows;
     if(sc){const tw=row(TST_KEY);_tstOnSet(!!tw&&tw.value===true);_t1PubSet({on:(row(T1_KEY)||{}).value===true,cd:(row(T1_CD_KEY)||{}).value===true,at:(row(T1_AT_KEY)||{}).value,pr:(row(T1_PR_KEY)||{}).value,bk:(row(T1_BK_KEY)||{}).value,tr:(row(T1_TR_KEY)||{}).value});} // and the T100 race's switch, timer and prices (2026-12-09)
-    if(sc){S._fgH=(row(FG_HRS_KEY)||{}).value||null;if(document.getElementById('fg-sub'))_signinPart(()=>_fgHrsPaint());} // when the tech support number is answered (the Forgot password page, _fgHrsPaint)
+    if(sc){S._fgH=(row(FG_HRS_KEY)||{}).value||null;if(document.getElementById(S._fgH?'a-identifier':'fg-sub'))_signinPart(()=>_fgHrsPaint());} // when the tech support number is answered (the Forgot password page, _fgHrsPaint)
     if(sc&&S._bw===undefined){S._bw=(row('booking.window')||{}).value||null;if(S._bw)try{_infoRepaint();}catch(_){}} // and the booking window: the home's cards say when a date opens from the first view, where it was read only once Reserve opened (2026-12-25)
     _bizApplyPub();_bizFootPaint();
     if(sc&&document.getElementById('abf-host')){_accRowsPaint();if(S.view==='customer'&&S.custTab==='account'&&_accView()==='account'&&_accPage()==='riders')_abfOpen(true);} // the Saved riders switch came after Account was drawn (a first visit)
@@ -9024,7 +9031,7 @@ function renderAuthModal(){
   const isLogin=mode==='login';
   const isForgot=mode==='forgot';
   // The sign-in form the page itself drew before this script came (_pfKeep): what is typed in it counts as this screen's.
-  const _pre=_am&&_am.dataset.pre;if(_pre)delete _am.dataset.pre;
+  const _pre=_am&&_am.dataset.pre;if(_pre){delete _am.dataset.pre;const r=_am.querySelector('#rm-cb');if(r)S.rememberMe=r.checked;}
   const _snap={},_same=(S._authRenderMode===mode||(_pre&&isLogin))&&_am&&_am.style.display!=='none';
   if(_same)_KEEP.forEach(id=>{const el=document.getElementById(id);if(el)_snap[id]=el.value;});
   else{S._lwSeq=(S._lwSeq||0)+1;_authFree();} // another screen: a sign-in still waiting for its answer is over (doLogin), and this one works at once
@@ -9150,7 +9157,7 @@ function renderAuthModal(){
   _idInput(document.getElementById('a-identifier'));
   S._authRenderMode=mode;S._authN=(S._authN||0)+1;
   if(!isLogin&&!isForgot)_signinPart(()=>_suInit());
-  if(isForgot&&S._fgH)_signinPart(()=>_fgHrsPaint()); // when the number is answered, once staff have said (the rider part 'signin')
+  if(S._fgH)_signinPart(()=>_fgHrsPaint()); // when the number is answered, once staff have said (the rider part 'signin'); from the sign-in form on, so that Forgot password opens with its whole sentence
   if(S._authBusy&&!isForgot)_authBtnBusy(true); // drawn again (a language switch) with a request on its way
   // Typing on the sign-in form: what a refused try is answered with is fetched now, and the next try need not wait for the last.
   if(isLogin){let got=0;document.getElementById('auth-form').addEventListener('input',()=>{if(!got){got=1;S._slGone=null;_signinPart(()=>{});}_authFree();});}
@@ -9167,16 +9174,16 @@ function renderAuthModal(){
 // word of the Cancel button this page never shows.
 const _PF_V='__PF_V__';
 function _pfKeep(am,cc,rain,staff,mch){
-  const b=am.querySelector('.auth-box'),c=am.querySelector('#a-lcc'),m=am.querySelector('#mch-auth'),r=am.querySelector('#rm-cb'),x=am.querySelector('.auth-cancel-btn');
-  if(!b||!c||!m||!r||!x)return false;
+  const b=am.querySelector('.auth-box'),c=am.querySelector('#a-lcc'),m=am.querySelector('#mch-auth'),x=am.querySelector('.auth-cancel-btn');
+  if(!b||!c||!m||!x)return false;
   const v=c.value;c.innerHTML=cc;c.value=v;
-  S.rememberMe=r.checked;x.textContent=t('authCancel');
+  x.textContent=t('authCancel');
   if(rain)b.insertAdjacentHTML('afterbegin',rain);
   if(staff)m.insertAdjacentHTML('beforebegin',staff);
   m.innerHTML=mch;
   return true;
 }
-// The start is over: the page's form answers to this script from here, and a tap it kept is carried out (window._pfEnd, the
+// The start is over: the page's form answers to this script from here, and the taps it kept are carried out (window._pfEnd, the
 // page's). A form the start never took (another view opened) goes.
 function _pfGo(){
   const am=document.getElementById('auth-modal'),f=window._pfEnd;window._pfEnd=null;
