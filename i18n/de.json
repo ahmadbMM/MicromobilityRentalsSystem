@@ -2771,5 +2771,8 @@
   "wpAskB": "Verwendete Punkte: {0}. Du erhältst einen Code für {1} % Rabatt auf dein eigenes Rad, gültig bis {2}, nicht für Carbon. Wird er bis dahin nicht genutzt, kommen die Punkte zurück.",
   "codeKindWp": "Arbeitspunkte",
   "errWpBike": "Dieser Code gilt für ein Renn-, Hybrid-, Mountain- oder Kinderrad, nicht für Carbon.",
-  "errWpShort": "Dafür reichen die Punkte nicht."
+  "errWpShort": "Dafür reichen die Punkte nicht.",
+  "bfaDoor": "Der Eingang",
+  "bfaBikes": "Wo die Räder stehen",
+  "plT_shade": "Schatten"
 }

@@ -16,16 +16,77 @@ function _vendorBkCard(b){
   const v=_vendorVen(b.venue_id),off=(b.status==='confirmed'||b.status==='pending')&&_vendorOff(b.day);
   const B=(cls,key,act,primary)=>`<button type="button" class="${primary?'btn-primary':'btn-secondary'} btn-sm ${cls}" data-on-click="${_on('_vendorDecide',b.id,act)}">${t(key)}</button>`;
   const tell=off||b.status==='confirmed'||b.status==='declined'||(b.status==='cancelled'&&b.cancelled_by==='mm')?`<button type="button" class="btn-secondary btn-sm vendor-tell" data-on-click="${_on('_vendorTellBk',b.id)}">${t('vndTell')}</button>`:'';
+  const M=(_vendor().more||{}).moves||{},mv=M[b.id],to=b.status==='confirmed'&&(_vendor().bk||[]).find(x=>x.status==='pending'&&M[x.id]&&String(M[x.id].from)===String(b.id));
+  const mvl=mv?t('vndMoveFor').replace('{0}',_vendorLong(mv.day)):to?t('vndMoveTo').replace('{0}',_vendorLong(to.day)):'';
   const acts=(b.status==='pending'?(off?'':B('vendor-confirm','vndConfirm','confirm',1))+B('vendor-decline','vndDecline','decline'):b.status==='confirmed'?B('vendor-cancel','vndCancelBk','cancel'):'')+tell;
   const why=b.status==='declined'&&b.staff_note==='another_venue'?t('vndAutoDeclined')
     :b.status==='cancelled'?[t(b.cancelled_by==='venue'?'vndByVenue':'vndByMm'),b.cancel_reason?_vendorRsLabel(b.cancel_reason):'',b.late_cancel?t('vndLate'):''].filter(Boolean).join(' · ')
     :b.staff_note||'';
   return`<div class="vendor-bk" data-vendor-bk="${esc(b.id)}" data-status="${esc(b.status)}">
     <div class="ca-head"><div class="ws-grow"><div class="ca-name">${esc(_vendorVName(v)||('#'+b.venue_id))}</div><div class="ca-when">${esc([v?_vendorTierName(v.tier_id):'',t(VENDOR_MODE_KEY[b.kind]||'vndModeSingle'),t('vndAsked').replace('{0}',fmtStamp(b.created_at))].filter(Boolean).join(' · '))}</div></div>${b.late_cancel&&b.status==='cancelled'?`<span class="vendor-late">${esc(t('vndLate'))}</span>`:''}${off?_vendorChip('cancelled','newsOff'):_vendorChip(b.status,VENDOR_BK_KEY[b.status]||'vndBkPending')}</div>
-    ${_vendorOver(b,v)}${b.note?`<div class="vendor-note" dir="auto">${esc(b.note)}</div>`:''}
-    ${why?`<div class="ca-when">${esc(why)}</div>`:''}
+    ${mvl?`<div class="ca-when vendor-mv">${esc(mvl)}</div>`:''}${_vendorOver(b,v)}${b.note?`<div class="vendor-note" dir="auto">${esc(b.note)}</div>`:''}
+    ${why?`<div class="ca-when">${esc(why)}</div>`:''}${_vendorCntHtml(b)}
     ${acts?`<div class="ca-actions">${acts}</div>`:''}
   </div>`;
+}
+// ── The count of riders both sides agree to (2026-12-30, staff_vendor_more): the riders who started stand until the venue
+// says another number; staff take that number or answer with one, which the venue then reads. No money is said here.
+function _vendorCnt(b){return b.status==='confirmed'?((_vendor().more||{}).counts||{})[b.id]||null:null;}
+function _vendorCntHtml(b){
+  const c=_vendorCnt(b);if(!c)return'';
+  const n=c.agreed??c.counted,said=c.open&&c.venue_n!=null,B=(cls,label,...a)=>`<button type="button" class="btn-secondary btn-sm ${cls}" data-on-click="${_on('_vendorCntGo',b.id,...a)}">${esc(label)}</button>`;
+  return`<div class="vendor-cnt"><div class="vendor-fb-turn"><span class="vendor-lbl">${t('vndFbTurnout')}</span> ${n==null?`<b class="ca-none">${t('vndFbNoCount')}</b>`:`<b>${esc(String(n))}</b>`} <span class="amb-dim">${esc(t(c.open?'vndCntOpen':'vndCntAgreed'))}</span></div>
+    ${said?`<div class="vendor-warn">${esc(t('vndCntSays').replace('{0}',c.venue_n))}</div>${c.reason?`<div class="vendor-note" dir="auto">${esc(c.reason)}</div>`:''}`:''}
+    ${c.open?`<div class="ca-actions">${said?B('vendor-cnt-ok',t('vndCntAccept').replace('{0}',c.venue_n),c.venue_n):''}${B('vendor-cnt-other',t('vndCntOther'))}</div>`:''}</div>`;
+}
+async function _vendorCntGo(id,n){
+  const W=_vendor(),b=(W.bk||[]).find(x=>String(x.id)===String(id));if(!b||S._vendorW)return;
+  if(n==null){
+    const r=await promptDialog({title:t('vndFbTurnout'),body:_vendorVName(_vendorVen(b.venue_id))+' · '+_vendorLong(b.day),numeric:true,value:'',confirmLabel:t('saveBtn')});
+    if(r===null){_vendorReopen();return;}
+    const v=_asciiDigits(r).trim();if(!/^\d{1,4}$/.test(v)||Number(v)>1000){toast(t('vndCntBad'),'error');_vendorReopen();return;}
+    n=Number(v);
+  }
+  S._vendorW=true;
+  let res;try{res=await sb.rpc('staff_vendor_count_answer',{p_booking:b.id,p_n:n,p_by:_opName()||''});}catch(e){res={error:e};}
+  S._vendorW=false;
+  if(_writeErr(res,'vendor count')){_vendorReopen();return;}
+  if(res.data)W.more.counts[b.id]=res.data;
+  logAction(t('vndFbTurnout')+' '+n+' · '+_vendorVName(_vendorVen(b.venue_id))+' · '+_vendorLong(b.day));
+  renderVendors();_vendorReopen();_vendorLoad();
+}
+// ── How riders arrive (2026-12-30): the photo, where the bikes go and the ticks a venue sends; riders read them on the
+// breakfast pass once staff approve. What staff looked at is what they approve (sent_at): a later change asks again.
+function _vendorArr(v){return((_vendor().more||{}).arrivals||{})[v.id]||null;}
+async function _vendorArrLoad(id){
+  let r;try{r=await sb.rpc('staff_vendor_arrival',{p_venue:id});}catch(e){r={error:e};}
+  const V=S._vendorVen;if(!V||String(V.id)!==String(id))return;
+  V.arr=r&&!r.error&&r.data?r.data:{bad:1};if(!S._vendorTell&&document.querySelector('.vendor-arr')){_vendorVenRender();if(V.toArr){V.toArr=false;_vendorArrShow();}}
+}
+// Its place in the venue's dialog, with focus there: a new dialog otherwise takes focus to its first control, and the scroll with it (_syncModalFocus).
+function _vendorArrShow(){const e=document.querySelector('.vendor-arr'),b=e&&e.querySelector('button');if(!e)return;if(b)b.focus({preventScroll:true});e.scrollIntoView({block:'center'});}
+function _vendorArrHtml(v){
+  if(!_vendorArr(v))return'';
+  const V=S._vendorVen,a=V.arr;if(!a&&!V.arrBusy){V.arrBusy=1;_vendorArrLoad(v.id);}
+  const pend=a&&a.state==='pending',d=a&&(pend?a.draft:a.live||a.draft),ph=d&&/^data:image\/(jpeg|png|webp);base64,/.test(d.photo||'')?d.photo:'';
+  const body=!a?skeletonList():a.bad?_loadErr(t('vndLoadErr'),_on('_vendorArrAgain'),{btnCls:'vendor-arr-retry'}):!d?`<div class="ca-none">${t('vndNone')}</div>`
+    :`${ph?`<img class="vendor-arr-ph" src="${esc(ph)}" alt="">`:''}${[['ltr',d.bikes_en],['rtl',d.bikes_ar]].map(([k,x])=>x?`<div class="vendor-note" dir="${k}">${esc(x)}</div>`:'').join('')}${(d.ticks||[]).length?`<div class="ca-when">${esc(d.ticks.map(k=>t('plT_'+k)).join(' · '))}</div>`:''}
+      ${!pend&&a.note?`<div class="ca-when" dir="auto">${esc(a.note)}</div>`:''}${pend?`<div class="ca-actions"><button type="button" class="btn-primary btn-sm vendor-arr-ok" data-on-click="${_on('_vendorArrGo',v.id,true)}">${t('vndArrOk')}</button><button type="button" class="btn-secondary btn-sm vendor-arr-no" data-on-click="${_on('_vendorArrGo',v.id,false)}">${t('vndDecline')}</button></div>`:''}`;
+  const st=a&&a.state;
+  return`<div class="vendor-sec-h">${t('vndArr')}</div><div class="vendor-arr" data-state="${esc(st||'')}">${st?_vendorChip(st==='approved'?'confirmed':st,st==='approved'?'vndArrLive':st==='pending'?'vndBkPending':'vndBkDeclined'):''}${body}</div>`;
+}
+function _vendorArrAgain(){const V=S._vendorVen;if(V){V.arr=null;V.arrBusy=0;_vendorVenRender();}}
+async function _vendorArrGo(id,ok){
+  const V=S._vendorVen,a=V&&V.arr;if(!a||S._vendorW)return;let note='';
+  if(!ok){_vendorVenGrab();const r=await promptDialog({title:t('vndArr'),body:t('vndNoteHint'),value:'',confirmLabel:t('vndDecline')});if(r===null){_vendorReopen();return;}note=String(r).trim().slice(0,300);}
+  S._vendorW=true;
+  let res;try{res=await sb.rpc('staff_vendor_arrival_decide',{p_venue:id,p_ok:ok,p_sent_at:a.sent_at,p_note:note,p_by:_opName()||''});}catch(e){res={error:e};}
+  S._vendorW=false;
+  if(res&&res.error&&/NOT_PENDING/.test(String(res.error.message||''))){toast(t('vndArrChanged'),'error');_vendorReopen();_vendorArrAgain();_vendorLoad();return;}
+  if(_writeErr(res,'vendor arrival')){_vendorReopen();_vendorArrShow();return;}
+  a.state=ok?'approved':'declined';a.note=note;if(ok)a.live=a.draft;const m=_vendorArr({id});if(m){m.state=a.state;if(ok)m.shown=true;}
+  logAction(t('vndArr')+': '+t(ok?'vndArrLive':'vndBkDeclined')+' · '+_vendorVName(_vendorVen(id)));
+  renderVendors();_vendorReopen();_vendorArrShow();
 }
 // ── Feedback (2026-10-03, migration 20261003180000) ── a venue rates the breakfast it hosted, from its
 // portal, for 14 days after a confirmed date; staff only read it. One row per booking (booking_id).
@@ -305,11 +366,11 @@ async function _vendorOpenSatsGo(){
 // Confirm (declines the date's other requests once it is full), decline, cancel a confirmed date.
 async function _vendorDecide(id,act){
   const W=_vendor(),b=(W.bk||[]).find(x=>String(x.id)===String(id));if(!b||S._vendorW)return;
-  const v=_vendorVen(b.venue_id),nm=_vendorVName(v)||('#'+b.venue_id),day=_vendorLong(b.day);
+  const v=_vendorVen(b.venue_id),nm=_vendorVName(v)||('#'+b.venue_id),day=_vendorLong(b.day),mv=((W.more||{}).moves||{})[b.id];
   let note='';
   if(act==='confirm'){
     const others=_vendorOnDay(b.day).filter(x=>x.status==='pending'&&x.id!==b.id).length;
-    const ok=await askConfirm({title:t('vndConfirmQ').replace('{0}',nm).replace('{1}',day),body:esc(t('vndConfirmBody').replace('{0}',nm))+(others?'<br><br>'+esc(t('vndConfirmOthers').replace('{0}',others)):''),confirmLabel:t('vndConfirm'),confirmClass:'btn-primary'});
+    const ok=await askConfirm({title:t('vndConfirmQ').replace('{0}',nm).replace('{1}',day),body:esc(t('vndConfirmBody').replace('{0}',nm))+(mv?'<br><br>'+esc(t('vndMoveBody').replace('{0}',nm).replace('{1}',_vendorLong(mv.day))):'')+(others?'<br><br>'+esc(t('vndConfirmOthers').replace('{0}',others)):''),confirmLabel:t('vndConfirm'),confirmClass:'btn-primary'});
     if(!ok){_vendorReopen();return;}
   }else{
     const r=await promptDialog({title:t(act==='decline'?'vndDeclineQ':'vndCancelQ').replace('{0}',nm).replace('{1}',day),body:t('vndNoteHint'),value:'',confirmLabel:t(act==='decline'?'vndDecline':'vndCancelBk')});
@@ -332,6 +393,9 @@ async function _vendorDecide(id,act){
     // a second venue on a date that takes two leaves the sessions as they are (bug hunt 2026-11-10).
     const first=!W.bk.some(x=>x.day===b.day&&x.status==='confirmed'&&String(x.id)!==String(b.id)&&x.decided_at);
     if(v&&first)_vendorSats(b.day).forEach(s=>{s.breakfast_name=v.name;s.breakfast_url=v.map_url||null;s.breakfast_name_ar=v.name_ar||null;s.breakfast_offer_en=v.offer_en||null;s.breakfast_offer_ar=v.offer_ar||null;});
+    // the date it moved from is given back with this confirm (_vendor_moved)
+    const o=mv&&W.bk.find(x=>String(x.id)===String(mv.from));
+    if(o&&o.status==='confirmed'){Object.assign(o,{status:'cancelled',cancelled_by:'venue',cancel_reason:'moved',late_cancel:false});_vendorStopSync(o.day,[v&&v.name]);}
   }else if(act==='decline'){b.status='declined';b.staff_note=note;}
   else{const was=b.status;b.status='cancelled';b.cancelled_by='mm';b.cancel_reason=note;if(was==='confirmed')_vendorStopSync(b.day,[v&&v.name]);}
   b.decided_by=_opName()||'';b.decided_at=new Date().toISOString();
@@ -340,9 +404,10 @@ async function _vendorDecide(id,act){
   _vendorTabLabelSync();renderVendors();_vendorReopen();_vendorLoad();
 }
 // ── Requests ──
+function _vendorCntAsk(b){const c=_vendorCnt(b);return!!c&&c.open&&c.venue_n!=null;} // the venue said another number: staff's turn
 function _vendorReqRows(f){
   const W=_vendor(),q=String(W.rq||'').trim().toLowerCase();
-  let rows=W.bk.filter(b=>f==='all'||(f==='late'?b.status==='cancelled'&&b.late_cancel:b.status===f));
+  let rows=W.bk.filter(b=>f==='all'||(f==='late'?b.status==='cancelled'&&b.late_cancel:f==='count'?_vendorCntAsk(b):b.status===f));
   if(q)rows=rows.filter(b=>{const v=_vendorVen(b.venue_id);return v&&_sxHit([v.name,v.name_ar],q);});
   return rows;
 }
@@ -378,7 +443,7 @@ function _vendorVenRow(v){
     <div class="ca-head"><div class="ws-grow"><div class="ca-name">${esc(v.name)}${v.name_ar?` <span class="amb-dim" dir="rtl">${esc(v.name_ar)}</span>`:''}</div><div class="ca-when">${esc([t(VENDOR_K_KEY[v.kind]||'vndKOther'),v.area,_vendorTierName(v.tier_id)].filter(Boolean).join(' · '))}</div></div>${_vendorChip(v.status,VENDOR_VS_KEY[v.status]||'vndVsActive')}</div>
     <div class="ca-grid">${kv(t('vndLblContact'),esc(v.contact_name||''))}${v.contact_phone?kv(t('wsLblPhone'),`<a class="ca-link" href="tel:${esc(v.contact_phone)}"><bdi dir="ltr">${esc(v.contact_phone)}</bdi></a>`):''}${v.seats?kv(t('vndLblSeats'),esc(String(v.seats))):''}${next?kv(t('vndNextDate'),esc(_vendorLong(next.day))):''}${pend?kv(t('vndBkPending'),esc(String(pend))):''}${kv(t('vndLogins'),esc(String(W.users.filter(u=>String(u.venue_id)===String(v.id)&&u.active).length)))}${kv(t('paySetCr'),v.cr_number?`<bdi dir="ltr">${esc(v.cr_number)}</bdi>`:'')}</div>
     ${_vendorLic(v)}${next?_vendorOver(next,v):''}
-    <div class="ca-actions"><button type="button" class="btn-secondary btn-sm vendor-ven-open" data-on-click="${_on('_vendorVenOpen',v.id)}">${t('vndOpenVenue')}</button></div>
+    <div class="ca-actions"><button type="button" class="btn-secondary btn-sm vendor-ven-open" data-on-click="${_on('_vendorVenOpen',v.id)}">${t('vndOpenVenue')}</button>${(_vendorArr(v)||{}).state==='pending'?`<button type="button" class="btn-secondary btn-sm vendor-arr-wait" data-on-click="${_on('_vendorVenOpen',v.id,1)}">${esc(t('vndArrWait'))}</button>`:''}</div>
   </div>`;
 }
 // The venues shown, with what each card says (design-staff-10).
@@ -389,9 +454,9 @@ function _vendorVenCsv(){
     ...L.map(v=>[v.name,v.name_ar,t(VENDOR_K_KEY[v.kind]||'vndKOther'),v.area,_vendorTierName(v.tier_id),t(VENDOR_VS_KEY[v.status]||'vndVsActive'),v.contact_name,v.contact_phone,v.seats,v.cr_number])],t('vndTitle'));
 }
 function _vendorVenListHtml(){return _vendorVenRows().map(_vendorVenRow).join('')||_emptyState(t(String(_vendor().vq||'').trim()?'vndNoMatch':'vndNoVen'));}
-function _vendorVenOpen(id){
+function _vendorVenOpen(id,arr){ // arr: at how riders arrive
   closeConfirm();const v=id==null?null:_vendorVen(id);
-  S._vendorDay=null;S._vendorVen={id:v?v.id:null,f:null,pw:null,lang:'en',err:'',add:{login:'',name:'',role:'manager'}};_vendorVenRender();
+  S._vendorDay=null;S._vendorVen={id:v?v.id:null,f:null,pw:null,lang:'en',err:'',add:{login:'',name:'',role:'manager'},toArr:arr===1};_vendorVenRender();
 }
 function _vendorVenGrab(){const V=S._vendorVen;if(!V||!document.getElementById('vendor-v-name'))return;V.f={};VENDOR_VF.forEach(k=>{const e=document.getElementById('vendor-v-'+k);if(e)V.f[k]=String(e.value||'');});}
 function _vendorAddSet(k,v){const V=S._vendorVen;if(V)V.add[k]=v;}
@@ -448,7 +513,7 @@ function _vendorVenInside(v){
   const list=(key,rows)=>`<div class="vendor-lbl">${t(key)}</div>${rows.length?`<ul class="vendor-blines">${rows.map(line).join('')}</ul>`:`<div class="ca-none">${t('vndNone')}</div>`}`;
   const ser=W.series.filter(s=>same(s)&&s.status==='active'&&s.until>=today);
   const sl=s=>`<li>${esc([t(VENDOR_ORD_KEY[s.ordinal]||'vndOrd1'),Number(s.interval_months)>1?t('vndEveryN').replace('{0}',s.interval_months):t('vndEvery1'),shortDate(s.starts_on)+' - '+shortDate(s.until)].join(', '))}</li>`;
-  return`<div class="ca-actions vendor-tell-row"><button type="button" class="btn-secondary btn-sm vendor-tell-ven" data-on-click="${_on('_vendorTellVen',v.id)}">${t('vndTell')}</button></div>
+  return`<div class="ca-actions vendor-tell-row"><button type="button" class="btn-secondary btn-sm vendor-tell-ven" data-on-click="${_on('_vendorTellVen',v.id)}">${t('vndTell')}</button></div>${_vendorArrHtml(v)}
     <div class="vendor-sec-h">${t('vndLogins')}</div>${V.pw?_vendorPwHtml(v):''}${table}${add}
     <div class="vendor-sec-h">${t('vndBookings')}</div>${list('vndUpcoming',up)}${list('vndRecent',rc)}${rgs.length?`<div class="vendor-sec-h">${t('vndRgHead')}</div>${rgs.map(b=>_vendorRgBlock(b,1)).join('')}`:''}
     <div class="vendor-sec-h">${t('vndPatterns')}</div>${ser.length?`<ul class="vendor-blines">${ser.map(sl).join('')}</ul>`:`<div class="ca-none">${t('vndNone')}</div>`}`;
@@ -729,8 +794,8 @@ function renderVendors(arg){
   const srch=(key,w,ph)=>`<div class="${_srchCls(key,W[w])}" data-srch="${key}">${_artIcon('search',13)}<input id="${key}-q" class="search-input" aria-label="${esc(ph)}" placeholder="${esc(ph)}" value="${esc(W[w])}" data-on-input="${_on('_vendorSearch',w,_P('value'))}">${_srchBtn()}</div>`;
   let body;
   if(view==='requests'){
-    const cnt=k=>(k==='all'?W.bk:k==='late'?W.bk.filter(b=>b.status==='cancelled'&&b.late_cancel):W.bk.filter(b=>b.status===k)).length;
-    body=`<div class="filter-bar">${listToolbar({key:'vendorr',q:{v:W.rq,fn:_on('_vendorSearch','rq',_P('value')),ph:t('vndSearchVenue')},csv:_on('_vendorBkCsv'),pills:['pending','confirmed','declined','cancelled'].map(k=>pill('rf',k,t(VENDOR_BK_KEY[k]),cnt(k))).join('')+pill('rf','late',t('vndLateF'),cnt('late'))+pill('rf','all',t('filterAll'),cnt('all'))})}</div><div id="vendor-list">${_vendorReqListHtml()}</div>`;
+    const cnt=k=>(k==='all'?W.bk:k==='late'?W.bk.filter(b=>b.status==='cancelled'&&b.late_cancel):k==='count'?W.bk.filter(_vendorCntAsk):W.bk.filter(b=>b.status===k)).length;
+    body=`<div class="filter-bar">${listToolbar({key:'vendorr',q:{v:W.rq,fn:_on('_vendorSearch','rq',_P('value')),ph:t('vndSearchVenue')},csv:_on('_vendorBkCsv'),pills:['pending','confirmed','declined','cancelled'].map(k=>pill('rf',k,t(VENDOR_BK_KEY[k]),cnt(k))).join('')+(W.rf==='count'||cnt('count')?pill('rf','count',t('vndCntF'),cnt('count')):'')+pill('rf','late',t('vndLateF'),cnt('late'))+pill('rf','all',t('filterAll'),cnt('all'))})}</div><div id="vendor-list">${_vendorReqListHtml()}</div>`;
   }else if(view==='venues'){
     const cnt=k=>(k==='all'?W.venues:W.venues.filter(v=>v.status===k)).length;
     body=`<div class="filter-bar">${listToolbar({key:'vendorv',q:{v:W.vq,fn:_on('_vendorSearch','vq',_P('value')),ph:t('vndSearchVenue')},csv:W.venues.length?_on('_vendorVenCsv'):'',pills:Object.keys(VENDOR_VS_KEY).map(k=>pill('vf',k,t(VENDOR_VS_KEY[k]),cnt(k))).join('')+pill('vf','all',t('filterAll'),cnt('all')),extra:`<span class="ws-flex1"></span><button type="button" class="btn-primary btn-sm vendor-add-ven" data-on-click="${_on('_vendorVenOpen',null)}">${t('vndAddVenue')}</button>`})}</div><div class="ca-list" id="vendor-list">${_vendorVenListHtml()}</div>`;

@@ -715,5 +715,11 @@
  "customer_work_points",
  "customer_work_redeem",
  "customer_device_seen",
- "customer_signin_news"
+ "customer_signin_news",
+ "customer_breakfast_arrival",
+ "vendor_arrival",
+ "vendor_arrival_save",
+ "vendor_count_say",
+ "vendor_move",
+ "vendor_team_off"
 ]

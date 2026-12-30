@@ -2771,5 +2771,8 @@
   "wpAskB": "Poin yang dipakai: {0}. Anda mendapat kode diskon {1}% untuk sepeda Anda sendiri, berlaku hingga {2}, kecuali karbon. Jika tidak dipakai sampai saat itu, poin kembali.",
   "codeKindWp": "Poin kerja",
   "errWpBike": "Kode ini berlaku untuk sepeda Road, Hybrid, Mountain, atau Kids, bukan karbon.",
-  "errWpShort": "Poin tidak cukup."
+  "errWpShort": "Poin tidak cukup.",
+  "bfaDoor": "Pintu masuk",
+  "bfaBikes": "Tempat menaruh sepeda",
+  "plT_shade": "Tempat teduh"
 }

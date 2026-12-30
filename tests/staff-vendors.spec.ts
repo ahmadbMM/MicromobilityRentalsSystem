@@ -41,7 +41,7 @@ async function open(page: Page, fixtures: Record<string, unknown> = {}) {
   const calls: Call[] = [];
   page.on('request', (r) => {
     const m = r.url().match(/\/rest\/v1\/rpc\/(staff_vendor_\w+)/);
-    if (m && m[1] !== 'staff_vendor_checkins' && r.method() === 'POST') calls.push({ fn: m[1], body: r.postDataJSON() });
+    if (m && !['staff_vendor_checkins', 'staff_vendor_more'].includes(m[1]) && r.method() === 'POST') calls.push({ fn: m[1], body: r.postDataJSON() });
   });
   await page.goto('/');
   await waitForSb(page);
@@ -651,5 +651,79 @@ test.describe('@staff:vendors Vendors, riders coming, our reply and the licence'
     await page.evaluate(`_vendorVenOpen(1)`);
     await expect(dialog(page).locator('#vendor-v-seats')).toBeVisible();
     await expect(dialog(page).locator('#vendor-v-cr_number')).toHaveCount(0);
+  });
+});
+
+// 2026-12-30 (migration 20261231171900): a date moved, the count both sides agree to, and how riders arrive.
+test.describe('@staff:vendors Vendors: moves, counts and arrivals', () => {
+  const pic = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkaPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  const more = (o: Record<string, unknown> = {}) => ({ 'rpc:staff_vendor_more': { moves: {}, counts: {}, arrivals: {}, ...o } });
+  const shot = async (page: Page, n: string) => { if (process.env.SHOT_DIR) await page.screenshot({ animations: 'disabled', path: `${process.env.SHOT_DIR}/${n}-${page.viewportSize()!.width}-${await page.evaluate('S.lang')}.png` }); };
+
+  test('a move names the date it replaces, and one Confirm agrees to both', async ({ page }) => {
+    const calls = await open(page, more({ moves: { 10: { from: 12, day: '2099-05-09' } } }));
+    await panel(page).locator('[data-vendor-view="requests"]').click();
+    await expect(panel(page).locator('[data-vendor-bk="10"] .vendor-mv')).toHaveText(/In place of Saturday,? 9 May 2099/);
+    await shot(page, '130-staff-move');
+    await panel(page).locator('[data-vendor-bk="10"] .vendor-confirm').click();
+    await expect(dialog(page)).toContainText(/Bean Box gives back Saturday,? 9 May 2099, with no late mark\./);
+    await dialog(page).getByRole('button', { name: 'Confirm' }).click();
+    await expect.poll(() => calls.map((c) => c.fn)).toEqual(['staff_vendor_decide']);
+    expect(calls[0].body).toMatchObject({ p_booking: 10, p_action: 'confirm' });
+  });
+
+  test('the venue said another number: the filter finds it, and Accept or another number answers', async ({ page }) => {
+    const cnt = { counted: 84, venue_n: 88, reason: 'Four came by the side door', agreed: null, agreed_at: null, open: true };
+    const calls = await open(page, { ...more({ counts: { 12: cnt } }), 'rpc:staff_vendor_count_answer': { ...cnt, venue_n: null, reason: '', agreed: 88, open: false } });
+    await panel(page).locator('[data-vendor-view="requests"]').click();
+    await panel(page).locator('[data-vendor-f="count"]').click();
+    const card = panel(page).locator('[data-vendor-bk="12"]');
+    await expect(card.locator('.vendor-cnt')).toContainText('84');
+    await expect(card.locator('.vendor-cnt')).toContainText('The venue says 88');
+    await expect(card.locator('.vendor-cnt')).toContainText('Four came by the side door');
+    await shot(page, '125-staff-count');
+    await card.locator('.vendor-cnt-other').click();
+    await page.locator('#prompt-input').fill('86');
+    await dialog(page).getByRole('button', { name: 'Save' }).click();
+    await expect.poll(() => calls.filter((c) => c.fn === 'staff_vendor_count_answer').map((c) => c.body)).toEqual([{ p_booking: 12, p_n: 86, p_by: 'Spec Staff' }]);
+    await page.waitForFunction('!S._vendor.busy');
+    await card.locator('.vendor-cnt-ok').click();
+    await expect.poll(() => calls.filter((c) => c.fn === 'staff_vendor_count_answer').length).toBe(2);
+    expect(calls[1].body).toMatchObject({ p_n: 88 });
+  });
+
+  test('how riders arrive: seen in the venue, shown to riders once approved, by what was looked at', async ({ page }) => {
+    const calls = await open(page, { ...more({ arrivals: { 1: { state: 'pending', shown: false } } }),
+      'rpc:staff_vendor_arrival': { draft: { photo: pic, bikes_en: 'Racks by the side gate', bikes_ar: '', ticks: ['shade', 'toilets'] }, live: null, state: 'pending', note: '', sent_at: '2099-05-01T09:00:00Z' } });
+    await panel(page).locator('[data-vendor-view="venues"]').click();
+    await expect(panel(page).locator('[data-vendor-ven="1"] .vendor-arr-wait')).toHaveText('Arrival details to check');
+    await panel(page).locator('[data-vendor-ven="1"] .vendor-arr-wait').click();
+    const box = dialog(page).locator('.vendor-arr');
+    await expect(box.locator('img')).toBeVisible();
+    await expect(box).toContainText('Racks by the side gate');
+    await expect(box).toContainText('Shade · Toilets');
+    await expect(box.getByRole('button', { name: 'Show to riders' })).toBeInViewport();
+    await expect.poll(() => page.evaluate(`document.querySelector('.vendor-arr').contains(document.activeElement)`)).toBe(true); // the dialog's own focus pass leaves it there
+    await page.waitForFunction('_mfStack.length>0');
+    await expect(box.getByRole('button', { name: 'Show to riders' })).toBeInViewport();
+    await shot(page, '128-staff-arrival');
+    await box.getByRole('button', { name: 'Show to riders' }).click();
+    await expect.poll(() => calls.filter((c) => c.fn === 'staff_vendor_arrival_decide').map((c) => c.body)).toEqual([{ p_venue: 1, p_ok: true, p_sent_at: '2099-05-01T09:00:00Z', p_note: '', p_by: 'Spec Staff' }]);
+    await expect(box.locator('.ca-status')).toHaveText('Shown to riders');
+    await expect(panel(page).locator('.vendor-arr-wait')).toHaveCount(0);
+  });
+
+  test('in Arabic; and a database without the functions shows none of it', async ({ page }) => {
+    await open(page, more({ moves: { 10: { from: 12, day: '2099-05-09' } }, counts: { 12: { counted: 84, venue_n: 88, reason: '', agreed: null, open: true } } }));
+    await page.evaluate(`setLang('ar')`);
+    await page.waitForFunction(`_langLoaded('ar')`);
+    await page.evaluate(`S.vendorView='requests';S._vendor.rf='all';renderVendors()`);
+    await expect(panel(page).locator('[data-vendor-bk="10"] .vendor-mv')).toContainText('بدلاً من');
+    await expect(panel(page).locator('[data-vendor-bk="12"] .vendor-cnt')).toContainText('عدد المكان: 88');
+    await shot(page, '125-130-staff');
+    await page.evaluate(`S._vendor.more={};renderVendors();_vendorVenOpen(1)`);
+    await expect(panel(page).locator('.vendor-mv,.vendor-cnt,[data-vendor-f="count"]')).toHaveCount(0);
+    await expect(dialog(page).locator('#vendor-v-name')).toBeVisible();
+    await expect(dialog(page).locator('.vendor-arr')).toHaveCount(0);
   });
 });
