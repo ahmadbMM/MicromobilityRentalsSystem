@@ -3168,7 +3168,7 @@
     #tab-history .hist-acts{display:flex;gap:5px;flex-wrap:nowrap;align-items:center;}
     :is(#tab-history,#cact-host,#tab-reports) .hist-more{margin-top:12px;text-align:center;}
     #receipt-modal .hist-rc-box{max-width:520px;}
-    #receipt-modal .hist-rc-mail{text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+    #receipt-modal :is(.hist-rc-mail,.hist-rc-wa){text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
     /* the Log view (renderLogs, in #hist-log-host); a chip's ink is one of three */
     :is(#tab-history,#cact-host) .lg-wrap{padding:16px 20px;}
     :is(#tab-history,#cact-host) .lg-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}

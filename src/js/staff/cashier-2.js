@@ -130,13 +130,34 @@ function _rcShown(r){return !!r&&r.category!=='__cardmeta__'&&!(r.category==='__
 // total, VAT and ZATCA QR (bug hunt 2026-12-09, app62-1).
 function _rcCharge(r){return r&&r.pay==='team'?0:_lineCharge(r);}
 function _rcLineAmt(r){return r.pay==='house'?t('onTheHouseLabel'):r.pay==='team'?t('payTeam'):_money(Math.round(_lineCharge(r)*100)/100,_NOISO);}
-async function _ctShareReceipt(key){
-  const rows=(S.cashSales||[]).filter(r=>(r.receipt_id||r.id)===key&&_rcShown(r));if(!rows.length)return;
+// A receipt's lines as text: what Share hands to the phone's share sheet and what Send on WhatsApp writes to its customer.
+function _rcpText(rows){
   const total=Math.round(rows.reduce((s,r)=>s+_rcCharge(r),0)*100)/100;
   const body=rows.map(r=>`${r.name}${Number(r.qty)>1?' x'+r.qty:''}: ${_rcLineAmt(r)}`).join('\n');
-  const txt=`MicroMobility ${t('cashReceiptWord')}\n${body}\n${t('repTotal')}: ${_money(total,_NOISO)}`;
+  return`MicroMobility ${t('cashReceiptWord')}\n${body}\n${t('repTotal')}: ${_money(total,_NOISO)}`;
+}
+async function _ctShareReceipt(key){
+  const rows=(S.cashSales||[]).filter(r=>(r.receipt_id||r.id)===key&&_rcShown(r));if(!rows.length)return;
+  const txt=_rcpText(rows);
   try{if(navigator.share){await navigator.share({title:'MicroMobility',text:txt});return;}}catch(e){return;}
   try{window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');}catch(e){}
+}
+// Send on WhatsApp (2026-12-30): a customer who asks for their receipt gets its lines in their own chat, one tap from the
+// receipt's ⋯. Share opens the phone's share sheet (or a chat staff must pick); this opens the chat of the account the
+// receipt was rung up for, on the number its WhatsApp is on (_waNum). A receipt with no account, with no number, or with a
+// line still pending or refunded has no such tile: Share is still there. Nothing is sent by the app, and no link to a receipt is made: the same
+// lines as Share, in Arabic on an Arabic desk and in English on any other (as every one-tap WhatsApp to a rider,
+// _waRiderMsg). The tap is recorded like every WhatsApp to a rider (_piiLog, _waLog: "WhatsApp: Receipt · name").
+function _rcpAcct(lines){return((lines||[]).find(r=>r&&r.customer_id&&r.pay!=='team')||{}).customer_id||'';} // an MM Team line is the team member's
+function _rcpWaNum(lines){if((lines||[]).some(r=>r.pay==='pending'||r.pay==='refunded'))return'';const id=_rcpAcct(lines),c=id?_custById(id):null;return c?_waDigits(_waNum(c)):'';}
+function _rcpWaSend(key){
+  const all=(S.cashSales||[]).filter(r=>(r.receipt_id||r.id)===key),rows=all.filter(_rcShown),ph=_rcpWaNum(all);
+  if(!rows.length||!ph)return;
+  const cid=_rcpAcct(all),was=S.lang;let txt='';
+  try{S.lang=was==='ar'?'ar':'en';txt=_rcpText(rows);}finally{S.lang=was;}
+  try{window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(txt),'_blank','noopener');}catch(_){}
+  _piiLog(cid,null,['phone'],'whatsapp'); // the number was used: recorded like a wa.me tap
+  _waLog('https://wa.me/'+ph,{t:'cashReceiptWord',c:cid}); // and the shared log's WhatsApp line
 }
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
 // The printed receipt as a simplified tax invoice (2026-10-09, M23): the seller's name, VAT number and
