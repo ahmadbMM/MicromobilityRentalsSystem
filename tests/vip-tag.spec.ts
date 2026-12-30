@@ -151,6 +151,45 @@ test('giving VIP puts the live bookings in their name on the house at once; taki
   expect(await page.evaluate(`_isVip({id:'v1'})`)).toBe(false);
 });
 
+// The Staff tag (2026-12-30): "acts the same way the VIP tag does".
+test('Staff has VIP\'s terms, its own chip and its own door', async ({ page }) => {
+  const staffTag = { id: 'tag_staff', slug: 'staff', name: 'Staff', color: '#067a48', locked: true, auto_grant: false };
+  await boot(page, {
+    tags: [...tags, staffTag], customer_tags: [],
+    queue_entries: [row('q1', 1, 'v1', 'Vera Vip'), row('q2', 2, 'v1', 'Vera Friend'), row('q3', 1, 'v1', 'Vera Vip', { session_id: PAINT, session_date: '2099-03-02', session_day: 'Monday', type_preference: 'None', price: 130 })],
+  });
+  const ps = patches(page), doors: string[] = [];
+  page.on('request', (r) => { const m = /rpc\/(staff_set_\w+)/.exec(r.url()); if (m) doors.push(m[1]); });
+  await page.evaluate(`showTagGrantModal('v1','tag_staff')`);
+  await page.evaluate(`saveTagGrant()`);
+  await expect.poll(() => ps.length).toBe(1); // their own bike rental only: not the friend, not Tee Painting
+  expect(ps[0].url).toContain('id=eq.q1');
+  expect(ps[0].body).toEqual({ paid: true, price: 0 });
+  expect(doors).toEqual(['staff_set_staff_tag']);
+  const has = (ty: string, sid: string) => page.evaluate(`_custHouseFor(S.customers.find(c=>c.id==='v1'),'${ty}',_sessGet('${sid}'))`);
+  expect([await has('Road', LIVE), await has('Own', LIVE), await has('None', PAINT)]).toEqual([true, false, false]);
+  expect(await page.evaluate(`_vipTier({id:'v1'})`)).toBe('vip'); // what hides Road Carbon from their own picker
+  expect(await page.evaluate(`_accPay(S.customers.find(c=>c.id==='v1'))`)).toBe('Bike rentals on the house · Staff');
+  // the chip on Accounts, and the account editor's note
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
+  const chip = page.locator('#am-cust-rows .am-chip.tag-brand', { has: page.locator('.tag-logo-staff') }).first();
+  await expect(chip).toHaveCSS('background-color', 'rgb(0, 229, 133)');
+  await expect(chip).toHaveAttribute('title', 'Staff');
+  await page.evaluate(`showEditCustomerModal('v1')`);
+  await expect(page.locator('#new-acct-modal .cmy-cf-staff')).toContainText('Bike rentals on the house on every session');
+  await page.evaluate(`closeCustFormModal()`);
+  // beside VVIP: VVIP's terms win, Staff stays, and both marks show on a booking
+  await page.evaluate(`_ctMerge([{customer_id:'v1',tag_id:'tag_vvip',added_by:'staff',added_at:1}])`);
+  expect(await page.evaluate(`[_vipTier({id:'v1'}),S.customerTags.map(ct=>ct.tag_id).sort().join()]`)).toEqual(['vvip', 'tag_staff,tag_vvip']);
+  await page.evaluate(`S.customerTags=S.customerTags.filter(ct=>ct.tag_id!=='tag_vvip')`);
+  // taken off: the booking pays again
+  ps.length = 0;
+  await page.evaluate(`toggleCustTag('v1','tag_staff');toggleCustTag('v1','tag_staff')`);
+  await expect.poll(() => ps.length).toBe(1);
+  expect(ps[0].body).toEqual({ paid: false, price: 75 });
+});
+
 test('the account editor says a VIP is on the house whatever its payment settings say', async ({ page }) => {
   await boot(page);
   await page.evaluate(`showEditCustomerModal('v1')`);

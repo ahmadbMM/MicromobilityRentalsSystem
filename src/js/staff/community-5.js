@@ -36,7 +36,7 @@ function _scYUnarm(was,cid){const p=was?String(was).split('|')[0]:'';if(p&&p!==S
 // database's customer_tags_vip_one_tier does (20261206150000). A lapsed grant takes nothing off.
 function _ctMerge(rows){
   const key=x=>x.customer_id+'\u0000'+x.tag_id,k=new Set((rows||[]).map(key));
-  const off=new Set((rows||[]).filter(x=>_isVipTid(x.tag_id)&&!_tagLapsed(x)).map(x=>x.customer_id+'\u0000'+(x.tag_id===TAG_VIP?TAG_VVIP:TAG_VIP)));
+  const off=new Set((rows||[]).filter(x=>(x.tag_id===TAG_VIP||x.tag_id===TAG_VVIP)&&!_tagLapsed(x)).map(x=>x.customer_id+'\u0000'+(x.tag_id===TAG_VIP?TAG_VVIP:TAG_VIP)));
   S.customerTags=[...(S.customerTags||[]).filter(x=>!k.has(key(x))&&!off.has(key(x))),...(rows||[])];
 }
 // A temporary grant whose window has closed. It stays on file (the chip reads "expired"), but it
@@ -70,10 +70,10 @@ async function _scYTagOff(cid,tid){
 // server wrote ({rows} given, {ids} taken), 'absent' (no function yet: the PIN was asked and the caller writes the
 // table as before) or null (refused or cancelled, said). Absence is asked each time: VIP is given rarely, and a page
 // open when the migration lands must not keep writing the table the database now refuses.
-// tid: TAG_VIP (when left out) or TAG_VVIP, whose own door is staff_set_vvip (2026-12-06).
+// tid: TAG_VIP (when left out), TAG_VVIP, whose own door is staff_set_vvip (2026-12-06), or TAG_STAFF (staff_set_staff_tag, 2026-12-30).
 async function _scYVipSet(cids,on,win,tid){
-  const vv=tid===TAG_VVIP,tg=(S.tags||[]).find(x=>x.id===(vv?TAG_VVIP:TAG_VIP)),what=(tg&&tg.name)||(vv?'VVIP':'VIP'),opt=on?{kind:'house',amount:_scYDearest(null)}:undefined;
-  const r=await _gatedRpc(what,a=>sb.rpc(vv?'staff_set_vvip':'staff_set_vip',{p_customers:cids,p_on:!!on,p_starts_at:win&&win.starts_at!=null?win.starts_at:null,p_expires_at:win&&win.expires_at!=null?win.expires_at:null,...a}),opt);
+  const what=_tierTag(tid||TAG_VIP).name,fn=tid===TAG_VVIP?'staff_set_vvip':tid===TAG_STAFF?'staff_set_staff_tag':'staff_set_vip',opt=on?{kind:'house',amount:_scYDearest(null)}:undefined;
+  const r=await _gatedRpc(what,a=>sb.rpc(fn,{p_customers:cids,p_on:!!on,p_starts_at:win&&win.starts_at!=null?win.starts_at:null,p_expires_at:win&&win.expires_at!=null?win.expires_at:null,...a}),opt);
   if(r===null)return null;
   if(r.error&&_rpcAbsent(r.error))return'absent';
   if(r.error){if(r.error.code!=='READONLY')toast(_scYSay(r.error),'error');return null;}
@@ -198,7 +198,7 @@ async function saveTagGrant(){
   st.busy=true;
   try{
     const _wasVip=_houseTier({id:st.cid});
-    // VIP and VVIP go through the on-the-house approval; the server writes it (a lapsed grant giving way there too).
+    // VIP, VVIP and Staff go through the on-the-house approval; the server writes it (a lapsed grant giving way there too).
     const vip=_isVipTid(st.tid)?await _scYVipSet([st.cid],true,row.starts_at!=null?{starts_at:row.starts_at,expires_at:row.expires_at}:null,st.tid):'absent';
     if(vip===null)return;
     if(vip!=='absent')_ctMerge(Array.isArray(vip.rows)?vip.rows:[]);

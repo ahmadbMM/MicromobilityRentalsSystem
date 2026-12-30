@@ -44,6 +44,11 @@ the VIP holders stay VIP, a VIP's own bike pays, VIP rows already free on a paid
 - Road Carbon stays hidden from both (`customer_profile`, `_vip_no_carbon`, `_type_room_else`, `_regTypeHidden`).
 - **Never both** (the user, same day: VVIP is the bigger VIP): giving one takes the other off. The database does it
   (`customer_tags_vip_one_tier`, migration 20261206150000), and `_ctMerge` drops the other tier's row on screen.
+- **Staff** (`tag_staff`, slug `staff`, locked; the user, 2026-12-30: "create a new Staff tag that acts the same way the VIP
+  tag does", migration 20261231160000): a team member's rider account on VIP's terms. In the database `_is_vip` answers for
+  both slugs, so there is one rule; in the app `_vipTier` is 'vip' for a holder and `_tierTid(c)` says which tag it is, for
+  the chip, the Pay column and the account editor's note. Given through `staff_set_staff_tag` (PIN, manager over the limit).
+  It may sit beside VIP or VVIP (VVIP wins). Chip: the letters STAFF (`assets/tag-staff.svg`) in deep green on #00e585.
 - Tests: tests/vip-tag.spec.ts.
 
 ## The influencer tag (2026-11-12, migration 20261112235800)

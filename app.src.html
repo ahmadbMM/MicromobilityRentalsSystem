@@ -4446,8 +4446,14 @@ function _isVip(c){return !!c&&!!c.id&&_hasTagNow(c.id,TAG_VIP);}
 // (_houseCovers). The tier is the higher of the two an account holds. A rider's own app reads it from customer_profile:
 // default_pay 'house' for a VVIP, 'vip' for a VIP (migration 20261206120000).
 function _isVvip(c){return !!c&&!!c.id&&_hasTagNow(c.id,TAG_VVIP);}
-function _vipTier(c){return _isVvip(c)?'vvip':_isVip(c)?'vip':'';}
-function _isVipTid(tid){return tid===TAG_VIP||tid===TAG_VVIP;}
+// The Staff tag (2026-12-30, the user: "create a new Staff tag that acts the same way the VIP tag does"): a team member's
+// rider account on VIP's own terms, through the same approval (staff_set_staff_tag). In the database _is_vip answers for
+// both (20261231160000). It may sit beside VIP or VVIP; VVIP's wider terms win. Nothing to do with a staff login.
+function _isStaffTg(c){return !!c&&!!c.id&&_hasTagNow(c.id,TAG_STAFF);}
+function _vipTier(c){return _isVvip(c)?'vvip':_isVip(c)||_isStaffTg(c)?'vip':'';}
+function _isVipTid(tid){return tid===TAG_VIP||tid===TAG_VVIP||tid===TAG_STAFF;}
+// The tag that gives those terms, by name on a screen: VVIP, VIP, else Staff; '' none.
+function _tierTid(c){return _isVvip(c)?TAG_VVIP:_isVip(c)?TAG_VIP:_isStaffTg(c)?TAG_STAFF:'';}
 // A tag's free rides (tags.settings.free, the user 2026-12-20: "add free rides as a tag setting too"): 'all' puts every
 // booking on the house (VVIP's terms), 'bikes' bike rentals only (VIP's terms), '' none. An archived tag gives nothing.
 // The database holds the same rule (_tag_free, read by _tag_house, customer_profile), so it applies however a booking is
@@ -19518,7 +19524,7 @@ function _shOpen(event,id){
   // partner (its shirt and code), community member, special needs, blacklist, VIP / VVIP, a blood donor's free ride,
   // first ride, still coming, low rating, the Saturday ride-count marks (the desk calls them out). The other tags and marks
   // (_rowMore: influencer, food, the work tags, IMC, ride lead, walk-in) are in the booking's menu (_rsChips) and its check-in pop-up. g: a folded party.
-  function _vipChip(e){const tr=e&&e.customerId?_vipTier({id:e.customerId}):'';if(!tr)return'';const id=tr==='vvip'?TAG_VVIP:TAG_VIP,tg=(S.tags||[]).find(x=>x.id===id)||{slug:tr,name:tr.toUpperCase()};return`<span class="vip-mk" title="${esc(tg.name)}"${_tagTap(id,e.customerId)}>${_tagLogo(tg)}</span>`;}
+  function _vipChip(e){const c=e&&e.customerId?{id:e.customerId}:null,one=_tierTid(c);if(!one)return'';return[one,one!==TAG_STAFF&&_isStaffTg(c)?TAG_STAFF:''].filter(Boolean).map(id=>{const tg=_tierTag(id);return`<span class="vip-mk" title="${esc(tg.name)}"${_tagTap(id,e.customerId)}>${_tagLogo(tg)}</span>`;}).join('');}
   function _rowMarks(e,g){
     if(g)return g.map(_wChip).join('')+_cmChip(e)+_snChip(g.find(_harOf)||g.find(_snOf))+_blkChip(g.find(_blkOf))+_vipChip(g.find(x=>_vipChip(x)))+_bdfChip(g.find(_bdfOf))+_lrChipG(g);
     return _wChip(e)+_cmChip(e)+_snChip(e)+_blkChip(e)+_vipChip(e)+_bdfChip(e)+_n6cFirstChip(e)+_stcChip(e)+_lrChip(e)+_srmChip(e);
@@ -35508,7 +35514,7 @@ function renderCustFormModal(){
       <div class="form-group cmy-mt8"><label for="cf-defpay">${t('defaultPayLabel')}</label>
         <select id="cf-defpay"${_scYDefPayOk()?'':' disabled aria-describedby="cf-defpay-hint"'} data-on-change="${_on("_on_renderCustFormModal_3",_EV,_EL)}"><option value=""${d.defpay?'':' selected'}>${t('defPayNormal')}</option><option value="house"${d.defpay==='house'?' selected':''}> ${t('onTheHouseLabel')}</option></select>
         ${_scYDefPayOk()?'':`<div id="cf-defpay-hint" class="label-hint scy-dp-hint">${esc(t('scYDefPayHint'))}</div>`}</div>
-      ${(()=>{const tr=isCreate?'':_vipTier({id:d.id});if(!tr)return'';const vv=tr==='vvip';return `<div class="cmy-cf-vip${vv?' cmy-cf-vvip':''}">${_tagLogo((S.tags||[]).find(x=>x.id===(vv?TAG_VVIP:TAG_VIP))||(vv?{slug:'vvip',name:'VVIP'}:{slug:'vip',name:'VIP'}))}<span>${esc(t(vv?'vvipTermsNote':'vipTermsNote'))}</span></div>`;})()}
+      ${(()=>{const id=isCreate?'':_tierTid({id:d.id});if(!id)return'';const vv=id===TAG_VVIP;return `<div class="cmy-cf-vip${vv?' cmy-cf-vvip':id===TAG_STAFF?' cmy-cf-staff':''}">${_tagLogo(_tierTag(id))}<span>${esc(t(vv?'vvipTermsNote':'vipTermsNote'))}</span></div>`;})()}
       <div class="form-group cmy-mt8" id="cf-defpay-types"><label>${t('housePayTypesLabel')}</label>
         <div class="cmy-row6w">${bikeTypeOpts(false).map(ty=>`<button type="button" class="toggle-btn${(d.defpayTypes||[]).includes(ty)?' active':''}" aria-pressed="${((d.defpayTypes||[]).includes(ty))?'true':'false'}"${_scYDefPayOk()?'':' disabled'} data-on-click="${_on("_cfDefTy",ty,_EL)}">${typeLabel(ty)}</button>`).join('')}</div></div>
       <div class="form-group cmy-mt8"><label>${t('hiddenTypesLabel')}</label>
@@ -54702,11 +54708,13 @@ function _tagDateFmt(ms){try{return _fmtD(new Date(ms),{timeZone:KSA_TZ,day:'num
 // The VVIP tag (2026-12-06): the letters VVIP drawn in champagne on a black chip edged in champagne (assets/tag-vvip.svg;
 // the user's picks: mark w-vvip, finish "black and colour", colour champagne #b08d57), for a rider who always rides on the
 // house, every session (_isVvip). VIP keeps its gold and is bike rentals only since that day.
+// The Staff tag (2026-12-30): the letters STAFF in deep green on the brand's bright green (assets/tag-staff.svg; no pick
+// page was asked for, so the look is mine), for a team member's rider account on VIP's terms (_isStaffTg).
 // The Petromin tag (2026-10-12) is the fifth: Petromin's own logo, in its colours, on a white chip
 // edged in Petromin's red (the owner: "change the petromin tag to include petromin logo instead"; it
 // was the word PETROMIN in white on red), for a rider who books the Petromin nights through Petromin Days.
-const TAG_BRANDS={jcc:{cls:'jcc',color:'#0466AF'},saturday:{cls:'mm',color:'#0c7a3d'},blacklist:{cls:'mm',color:'#0b0b0b',ban:true},vip:{cls:'vip',color:'#a67c00'},vvip:{cls:'vvip',color:'#b08d57',fill:'#121212'},petromin:{cls:'pm',color:'#d6202a',img:'/assets/petromin-logo.png',fill:'#fff'},vlap:{cls:'vl',color:'#0d0d0d',img:'/assets/victory-lap-white.webp',fill:'#0d0d0d'},special_needs:{cls:'sn',color:'#e8590c',svg:1},influencer:{cls:'inf',color:'#862e9c',svg:'inf'},food_blogger:{cls:'food',color:'#0b7285',svg:'food',nm:1},food_worker:{cls:'fwk',color:'#475569',svg:'fwk',nm:1},lawyer:{cls:'law',color:'#7d6b5d',svg:'law',nm:1},hr:{cls:'hrt',color:'#a61e4d',svg:'hrt'},senior:{cls:'snr',color:'#8a4b1f',svg:'snr',nm:1},marketing:{cls:'mkt',color:'#4c3fd1',svg:'mkt'},doctor:{cls:'doc',color:'#1971c2',svg:'doc',nm:1},pif:{cls:'pif',color:'#8c6a2c',img:'/assets/tag-pif.png',fill:'#fff'},imc:{cls:'imc',color:'#0e5592',img:'/assets/tag-imc.png',fill:'#fff'},raw_carbon:{cls:'rcb',color:'#24282f',svg:'rcb'},custom_bike:{cls:'cub',color:'#d9480f',svg:'cub'},banker:{cls:'bnk',color:'#14532d',svg:'bnk'},friday:{cls:'fri',color:'#c2410c',svg:'fri',fill:'#fff'},'tri-nt':{cls:'tnt',color:'#006c35',svg:'tnt',fill:'#fff'},t100:{cls:'t1t',color:'#02162d',svg:'t1t'},diplomat:{cls:'dip',color:'#1e3a6e',svg:'dip'}}; // imc: IMC's arch and letters on white, edged in IMC blue (2026-11-13, _imcChip); special_needs: a figure in a wheelchair, white on orange (the owner, 2026-10-23; it was blue) (2026-10-23, _SN_SVG); vlap: the race's logo in white on black (the owner picked T1, 2026-10-17)
-const TAG_COMMUNITY='tag_saturday',TAG_BLACKLIST='tag_blacklist',TAG_VIP='tag_vip',TAG_VVIP='tag_vvip',TAG_PETROMIN='tag_petromin',TAG_VLAP='tag_vlap';
+const TAG_BRANDS={jcc:{cls:'jcc',color:'#0466AF'},saturday:{cls:'mm',color:'#0c7a3d'},blacklist:{cls:'mm',color:'#0b0b0b',ban:true},vip:{cls:'vip',color:'#a67c00'},vvip:{cls:'vvip',color:'#b08d57',fill:'#121212'},staff:{cls:'staff',color:'#067a48',fill:'#00e585'},petromin:{cls:'pm',color:'#d6202a',img:'/assets/petromin-logo.png',fill:'#fff'},vlap:{cls:'vl',color:'#0d0d0d',img:'/assets/victory-lap-white.webp',fill:'#0d0d0d'},special_needs:{cls:'sn',color:'#e8590c',svg:1},influencer:{cls:'inf',color:'#862e9c',svg:'inf'},food_blogger:{cls:'food',color:'#0b7285',svg:'food',nm:1},food_worker:{cls:'fwk',color:'#475569',svg:'fwk',nm:1},lawyer:{cls:'law',color:'#7d6b5d',svg:'law',nm:1},hr:{cls:'hrt',color:'#a61e4d',svg:'hrt'},senior:{cls:'snr',color:'#8a4b1f',svg:'snr',nm:1},marketing:{cls:'mkt',color:'#4c3fd1',svg:'mkt'},doctor:{cls:'doc',color:'#1971c2',svg:'doc',nm:1},pif:{cls:'pif',color:'#8c6a2c',img:'/assets/tag-pif.png',fill:'#fff'},imc:{cls:'imc',color:'#0e5592',img:'/assets/tag-imc.png',fill:'#fff'},raw_carbon:{cls:'rcb',color:'#24282f',svg:'rcb'},custom_bike:{cls:'cub',color:'#d9480f',svg:'cub'},banker:{cls:'bnk',color:'#14532d',svg:'bnk'},friday:{cls:'fri',color:'#c2410c',svg:'fri',fill:'#fff'},'tri-nt':{cls:'tnt',color:'#006c35',svg:'tnt',fill:'#fff'},t100:{cls:'t1t',color:'#02162d',svg:'t1t'},diplomat:{cls:'dip',color:'#1e3a6e',svg:'dip'}}; // imc: IMC's arch and letters on white, edged in IMC blue (2026-11-13, _imcChip); special_needs: a figure in a wheelchair, white on orange (the owner, 2026-10-23; it was blue) (2026-10-23, _SN_SVG); vlap: the race's logo in white on black (the owner picked T1, 2026-10-17)
+const TAG_COMMUNITY='tag_saturday',TAG_BLACKLIST='tag_blacklist',TAG_VIP='tag_vip',TAG_VVIP='tag_vvip',TAG_STAFF='tag_staff',TAG_PETROMIN='tag_petromin',TAG_VLAP='tag_vlap';
 // The Community tag and the Petromin tag never sit on one account (the owner, 2026-10-12: "when giving a
 // petromin tag to a community member show an error that asks that only one of them must be given per
 // account and vice versa"); customer_tags_one_of_two refuses it in the database too (TAG_EXCLUSIVE).
@@ -54730,6 +54738,7 @@ function _tagOneOfTwoWarn(cid,tid,win){return `<div class="tag-ban-warn tag-riva
 function _hasTagNow(cid,tid){return _ctRowsFor(cid).some(ct=>ct.tag_id===tid&&_tagActive(ct));} // the account's rows, not all 4k (2026-10-31)
 function _isBlacklisted(cid){return _hasTagNow(cid,TAG_BLACKLIST);}
 function _tagBanWarn(){const tg=(S.tags||[]).find(x=>x.id===TAG_BLACKLIST);return `<div class="tag-ban-warn" role="alert">${tg?_tagLogo(tg):''}<span>${esc(t('tagBlacklistWarn'))}</span></div>`;}
+function _tierTag(id){return(S.tags||[]).find(x=>x.id===id)||(id===TAG_VVIP?{slug:'vvip',name:'VVIP'}:id===TAG_STAFF?{slug:'staff',name:'Staff'}:{slug:'vip',name:'VIP'});}
 function _tagBrand(tg){return (tg&&TAG_BRANDS[String(tg.slug||'').toLowerCase()])||null;}
 function _tagColor(tg){const b=_tagBrand(tg);return b?b.color:((tg&&tg.color)||'#00e585');}
 function _tagLogo(tg){

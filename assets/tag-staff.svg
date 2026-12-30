@@ -1,0 +1,9 @@
+<!-- The Staff tag's mark (2026-12-30): the letters STAFF, drawn as shapes so no font is needed, as tag-vip.svg. One
+     colour: the staff tag chips use it as a CSS mask and paint it. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 2 57 16" width="57" height="16" fill="none" stroke="#000" stroke-width="3.2">
+<path d="M10 6.7C9 5.2 7.7 4.6 5.9 4.6C3.6 4.6 2.2 5.6 2.2 7.2C2.2 11 10 8.6 10 12.8C10 14.5 8.4 15.4 6 15.4C3.9 15.4 2.4 14.7 1.4 13.1"/>
+<path d="M12.6 4.6H23.4M18 4.6V17"/>
+<path d="M25 17L29.6 4.2H30.8L35.4 17M26.8 12.9H33.6"/>
+<path d="M39 17V4.6H46M39 10.4H45"/>
+<path d="M50 17V4.6H57M50 10.4H56"/>
+</svg>
