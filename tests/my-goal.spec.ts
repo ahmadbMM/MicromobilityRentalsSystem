@@ -204,6 +204,39 @@ test.describe('@customer:account My goal on Stats', () => {
     await expect.poll(() => badges.length).toBeGreaterThan(0);
   });
 
+  test('a read that finds the goal reached while Change stands open: Save closes it, sends nothing and the card keeps Goal reached', async ({ page }) => {
+    const api = await open(page, { goal: running(7) });
+    await expect(card(page).locator('.rec-n')).toHaveText('7 of 8');
+    // Stats opened again six minutes later: the card asks again, and that answer is held until the pop-up is open
+    let release: (() => void) | null = null;
+    await page.route('**/rest/v1/rpc/customer_goal', async (route) => {
+      if (release) return route.fallback();
+      await new Promise<void>((r) => { release = r; });
+      api.goal = { ...running(8)!, reached: true, reached_at: '2099-03-10T09:05:00Z' };
+      return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(answer(api, { new_badge: true })) });
+    });
+    await page.clock.setFixedTime(new Date(TODAY + 'T12:06:00+03:00'));
+    await page.locator('#tab-account [data-acc-view="account"]').click();
+    await page.locator('#tab-account [data-acc-view="stats"]').click();
+    await expect.poll(() => !!release).toBe(true);
+    await card(page).locator('#gl-btn').click();
+    await pop(page).locator('#gl-n').fill('10');
+    release!();
+    await expect(card(page).locator('.rec-n')).toHaveText('8 of 8');
+    await expect(pop(page).locator('#gl-n')).toHaveValue('10'); // what is being typed is left alone
+    await pop(page).locator('#gl-save').click();
+    await expect(pop(page)).toHaveCount(0);
+    expect(api.calls.filter((c) => c.fn === 'customer_goal_set')).toHaveLength(0);
+    await expect.poll(() => text(card(page))).toBe('My goal 8 of 8 Sessions Goal reached Set a new goal');
+    // a new goal is then the rider's own choice, and is sent
+    await card(page).locator('#gl-btn').click();
+    await expect(pop(page).locator('#gl-n')).toHaveValue('');
+    await pop(page).locator('#gl-n').fill('10');
+    await pop(page).locator('.gl-ends .toggle-btn').first().click();
+    await pop(page).locator('#gl-save').click();
+    await expect.poll(() => text(card(page))).toBe('My goal 0 of 10 Sessions Until 31 Mar 2099 Change');
+  });
+
   test('a read asked before a save or a removal and answered after it never brings the old goal back', async ({ page }) => {
     const api = await open(page, { goal: running(5) });
     const n = card(page).locator('.rec-n');
