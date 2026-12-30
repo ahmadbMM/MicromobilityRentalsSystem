@@ -6612,6 +6612,63 @@ html[data-staff-theme="dark"] body.view-staff{--nwx-c:#6ea8ff;}
         html:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) :is(.chrome-av-txt,.chrome-rides){display:none;} /* a third icon: Bookings is a tab beside it */
       }
     }
+    /* Account > Text size grows the bars through --fs-u, which a width in rem does not see: the same rules again at 115% and 130%. */
+    @container mm-top (max-width:calc(102px + 5.606rem)){
+      html[data-rfs="115"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar .lang-sw{display:none;}
+      html[data-rfs="115"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body.arl-in:not(.view-staff) #topbar#topbar .lang-wrap{display:inline-flex;}
+    }
+    @container mm-top (max-width:calc(152px + 5.606rem)){
+      html[data-rfs="115"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) .lang-sw{display:none;}
+      html[data-rfs="115"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body.arl-in:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) .lang-wrap{display:inline-flex;}
+    }
+    @media (min-width:768px){
+      @container mm-top (max-width:calc(217px + 29.037rem)){
+        html[data-rfs="115"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar .lang-sw{display:none;}
+        html[data-rfs="115"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body.arl-in:not(.view-staff) #topbar#topbar .lang-wrap{display:inline-flex;}
+      }
+      @container mm-top (max-width:calc(269px + 29.037rem)){
+        html[data-rfs="115"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) .lang-sw{display:none;}
+        html[data-rfs="115"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body.arl-in:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) .lang-wrap{display:inline-flex;}
+      }
+      @container mm-top (min-width:1044px) and (max-width:calc(538px + 29.037rem)){
+        html[data-rfs="115"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar .lang-sw{display:none;}
+        html[data-rfs="115"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body.arl-in:not(.view-staff) #topbar#topbar .lang-wrap{display:inline-flex;}
+        html[data-rfs="115"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar .chrome-av-txt{display:none;}
+      }
+      @container mm-top (min-width:1044px) and (max-width:calc(590px + 29.037rem)){
+        html[data-rfs="115"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) .lang-sw{display:none;}
+        html[data-rfs="115"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body.arl-in:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) .lang-wrap{display:inline-flex;}
+        html[data-rfs="115"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) :is(.chrome-av-txt,.chrome-rides){display:none;}
+      }
+    }
+    @container mm-top (max-width:calc(102px + 6.338rem)){
+      html[data-rfs="130"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar .lang-sw{display:none;}
+      html[data-rfs="130"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body.arl-in:not(.view-staff) #topbar#topbar .lang-wrap{display:inline-flex;}
+    }
+    @container mm-top (max-width:calc(152px + 6.338rem)){
+      html[data-rfs="130"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) .lang-sw{display:none;}
+      html[data-rfs="130"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body.arl-in:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) .lang-wrap{display:inline-flex;}
+    }
+    @media (min-width:768px){
+      @container mm-top (max-width:calc(217px + 32.825rem)){
+        html[data-rfs="130"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar .lang-sw{display:none;}
+        html[data-rfs="130"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body.arl-in:not(.view-staff) #topbar#topbar .lang-wrap{display:inline-flex;}
+      }
+      @container mm-top (max-width:calc(269px + 32.825rem)){
+        html[data-rfs="130"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) .lang-sw{display:none;}
+        html[data-rfs="130"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body.arl-in:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) .lang-wrap{display:inline-flex;}
+      }
+      @container mm-top (min-width:1044px) and (max-width:calc(538px + 32.825rem)){
+        html[data-rfs="130"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar .lang-sw{display:none;}
+        html[data-rfs="130"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body.arl-in:not(.view-staff) #topbar#topbar .lang-wrap{display:inline-flex;}
+        html[data-rfs="130"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar .chrome-av-txt{display:none;}
+      }
+      @container mm-top (min-width:1044px) and (max-width:calc(590px + 32.825rem)){
+        html[data-rfs="130"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) .lang-sw{display:none;}
+        html[data-rfs="130"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body.arl-in:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) .lang-wrap{display:inline-flex;}
+        html[data-rfs="130"]:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) :is(.chrome-av-txt,.chrome-rides){display:none;}
+      }
+    }
 
     /* The header's right-hand group: one row, one gap, everything the same height,
        and it stays hard against the end edge in both directions. */
