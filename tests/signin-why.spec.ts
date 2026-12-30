@@ -146,7 +146,7 @@ test.describe('@customer:auth why a sign-in was refused', () => {
     await boot(page, { why: () => ({ ok: true, why: 'locked', until: '2026-12-27T18:41:20+00:00', n: 8 }) }, '/', 'ar');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await tryIn(page, 'sara@example.com');
-    expect(await plain(page, '#a-pwd-err')).toContain('9:42 م');
+    expect(await plain(page, '#a-pwd-err')).toContain('9:42\u00a0م'); // the mark stays with its hour (2026-12-30)
     await expect(fix(page)).toHaveText('طلب كلمة مرور جديدة على واتساب');
   });
 });
