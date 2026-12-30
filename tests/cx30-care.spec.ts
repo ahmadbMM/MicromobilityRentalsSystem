@@ -99,11 +99,18 @@ test.describe("@customer:bookings a bike's own tag opens Problem with the bike",
     await expect.poll(() => calls.map((c) => [c.p_booking, c.p_bike])).toEqual([['q2', 'k42']]);
   });
 
-  test('no ride today, or not checked in yet: Bookings as it is, nothing said', async ({ page }) => {
-    await open(page, 'bikeproblem=42', [bk({ status: 'waiting', checked_in_at: null })]);
+  test('no ride today, or not checked in yet: what the tag opens for everybody, the bike\'s page on the website', async ({ page }) => {
+    await page.route('https://micromobility.sa/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>bike</title>' }));
+    await open(page, 'bikeproblem=42', [bk({ status: 'waiting', checked_in_at: null })]).catch(() => []);
+    await page.waitForURL('https://micromobility.sa/bikes/42?from=app&lang=en', { timeout: 20000 });
+  });
+
+  test('signed in on the way with no ride today: Bookings as it is, nothing said', async ({ page }) => {
+    await open(page, '', [bk({ status: 'waiting', checked_in_at: null })]);
+    await page.evaluate(`sessionStorage.setItem('cq_bike_tag','42.'+Date.now());_btgLink()`);
     await expect(page.locator('#tab-myrides .ticket-card').first()).toBeVisible();
-    expect(page.url()).not.toContain('bikeproblem');
     await expect.poll(() => parked(page), { timeout: 15000 }).toBeNull(); // it looked, found nobody on a bike, and forgot the number
+    expect(page.url()).toContain('/my-bookings');
     await expect(dlg(page)).toHaveCount(0);
     await expect(page.locator('#toast-container .toast:not(.quiet)')).toHaveCount(0);
   });
