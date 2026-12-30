@@ -1,7 +1,7 @@
 # The customer-experience round (30 December 2026)
 
 The owner picked 107 of 111 options for the booking app and the website; this file holds what the app's half needs known. Migrations
-20261231160000 (care), 161000 (My goal), 162000 (the workshop's transfer, the night's name) and 163000 (photo captions).
+20261231164000 (care), 161000 (My goal), 162000 (the workshop's transfer, the night's name) and 163000 (photo captions).
 
 ## Locked rides, the riders step and movement between screens
 
