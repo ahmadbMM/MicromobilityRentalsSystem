@@ -5,11 +5,11 @@
 -- What it changes
 --  1. bike_report (the rider's "Problem with the bike"). A rider who opens a bike's own tag names that bike, and almost no
 --     circuit booking keeps a bike number, so the report could not say which bike. It took p_bike only when the booking
---     itself kept that bike. Now a booking that keeps NO bike number takes the bike its rider names, when the rider is
---     checked in on one of our bikes (not their own, not a session without bikes) and the bike is one of the fleet's that
---     is not retired. The report and the request for another bike then carry it (bike_reports.bike_id, bike_problem.bike).
---     A booking that keeps a bike number is answered as before: only its own bike, anything else 'none'. Same arguments,
---     same answers, same limits.
+--     itself kept that bike. Now it takes the bike its rider names, when the rider is checked in on one of our bikes (not
+--     their own, not a session without bikes) and the bike is one of the fleet's that is not retired. That holds too for a
+--     booking that keeps another bike's number: handing over a swapped bike leaves the first one's number on the booking.
+--     The report and the request for another bike then carry the named bike (bike_reports.bike_id, bike_problem.bike). A
+--     report that names no bike is taken as before, about the booking's own. Same arguments, same answers, same limits.
 --  2. safety_send and safety_mine (the safety feedback form). The form could be sent only once the session's last time had
 --     passed. A rider who has rated the ride is done with it, also when the night is still on (the return desk's code opens
 --     the rating there): a rated booking counts as over. safety_mine lists it under entries and safety_send takes it; a
@@ -63,7 +63,7 @@ begin
      $b$  if nullif(trim(p_bike), '') is not null and not (v_bike = any(v_bikes)) then
     /* the bike's own tag (20261231124000): a booking that keeps no bike number takes the bike its checked-in rider names,
        when the rider is on one of our bikes and the bike is one of the fleet's, not retired */
-    if cardinality(v_bikes) > 0 or q.status <> 'active' or coalesce(q.type_preference, 'Any') in ('Own', 'None')
+    if q.status <> 'active' /* a booking that keeps another number too: a swap leaves the first bike's on it */ or coalesce(q.type_preference, 'Any') in ('Own', 'None')
        or exists (select 1 from sessions x where x.id = q.session_id and _session_no_bike(x.event_kind, x.ride_kind))
        or not exists (select 1 from bikes b where b.id = v_bike and coalesce(b.status, '') <> 'retired') then
       return jsonb_build_object('ok', false, 'error', 'none');
@@ -100,7 +100,7 @@ begin
       raise exception '% changed its owner, its rights or its attributes', b.sig;
     end if;
   end loop;
-  if (select count(*) from (values ('bike_report', 'if cardinality(v_bikes) > 0 or q.status <> ''active'''),
+  if (select count(*) from (values ('bike_report', 'if q.status <> ''active'' /* a booking that keeps another number too'),
                                    ('safety_send', 'if v_end > now() and e.rated_at is null then'),
                                    ('safety_mine', 'e.rated_at is not null as rated,'),
                                    ('safety_mine', 'where (x.ended <= now() or x.rated)')) v(fn, x)

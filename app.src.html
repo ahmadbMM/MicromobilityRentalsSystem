@@ -25165,9 +25165,10 @@ async function _satLink(k,code,n,miss,said){
 function _satLinkSay(ttl,k,ok){if(_sr3mBox('',ttl))_sr3mSay(k,ok||1);}
 // A bike's own tag opened by its rider (2026-12-30; _readCareLink keeps the number): a rider checked in today on one of our
 // bikes gets "Problem with the bike" (bike-report.js) with that bike named, as the ticket's button opens it: one Send files
-// the report for the Workshop and, while the night is on, asks the crew for another bike. A booking that keeps a bike number
-// of its own keeps it. Anybody else sees Bookings as it is and nothing is said: signed out it is the sign-in page, and the
-// pop-up comes after the sign-in. It waits for the first read, then for a page that must come first; a rider it has a pop-up
+// the report for the Workshop and, while the night is on, asks the crew for another bike. The tag wins over the number the booking
+// keeps: after a swap that is the bike handed back. Anybody else sees Bookings as it is and nothing is said: signed out it is the sign-in page, and the
+// pop-up comes after the sign-in. "Nobody on a bike" is said only by the rider's own bookings read by this page (S._qMine), never by
+// the copy the phone saved before the check-in. It waits for a page that must come first; a rider it has a pop-up
 // for, who is not on Bookings (a reload on the way opened Home), is taken there once: the ticket is under the pop-up.
 // A phone that arrived signed in and has nobody on a bike today gets what the tag opens for everybody, the bike's page on the
 // website, marked ?from=app so that the website never sends it here twice.
@@ -25181,7 +25182,12 @@ function _btgLink(n,miss,went){
   if(!c||!c.session_token||!S.loggedIn||!S.dataLoaded||(S.view!=='customer'&&S.view!=='landing')||(S.view==='customer'&&S.custTab==='register'&&(S.regStep>1||S.modifyEntryId))||S._wg||S._pg||S._rg||document.getElementById('pwd-gate')||_visibleModals().length){again(0);return;} // Home is the view 'landing'; never over the booking steps
   const mine=getQueue().filter(e=>e.customerId===c.id),end=e=>_brpEnd(_sessDisp(e.sessionId))||0;
   const L=[...new Set(mine.map(e=>e.sessionId))].map(sid=>_brpRows(_sessDisp(sid),mine.filter(e=>e.sessionId===sid))).filter(g=>g.length).sort((a,b)=>end(b[0])-end(a[0]))[0];
-  if(!L){if(miss<6)again(miss+1);else{drop();if(site&&S.view==='customer'&&S.custTab==='myrides')_dkrOut('/bikes/'+code);}return;}
+  if(!L){
+    if(S._qMine!==c.id||S._sessErr){again(0);return;}
+    const my=S.view==='customer'&&S.custTab==='myrides';
+    if(site&&!my&&miss<6){again(miss+1);return;}
+    drop();if(site&&my)_dkrOut('/bikes/'+code);return;
+  }
   if(S.view!=='customer'||S.custTab!=='myrides'){if(!went)setCustTab('myrides');again(0,1);return;}
   drop();
   const b=getBikes().find(x=>x.bike_number!=null&&String(x.bike_number)===code&&x.status!=='retired'),id=L[0].id;
@@ -25197,24 +25203,24 @@ function _dkrOut(p){
   if(_isOffline())return; // no signal: the page stays where it is
   try{location.replace(SITE_URL+(p||'/feedback')+'?from=app'+(/^[a-z]{2}$/.test(S.lang||'')?'&lang='+S.lang:''));}catch(_){}
 }
-function _dkrLink(n,miss){
-  n=n||0;miss=miss||0;
+function _dkrLink(n){
+  n=n||0;
   if(S.view==='staff'||_isStaffHost()||n>850)return;
-  const again=m=>{setTimeout(()=>_dkrLink(n+1,m),700);};
+  const again=()=>{setTimeout(()=>_dkrLink(n+1),700);};
   const c=S.loggedIn||getSession();
   if(!c||!c.session_token){_dkrOut();return;}
-  if(!S.loggedIn||!S.dataLoaded||S.view!=='customer'||S.custTab!=='myrides'||S._wg||S._pg||document.getElementById('pwd-gate')){again(miss);return;}
+  if(!S.loggedIn||!S.dataLoaded||S.view!=='customer'||S.custTab!=='myrides'||S._wg||S._pg||document.getElementById('pwd-gate')){again();return;}
   const today=todayStr(),yest=new Date(Date.parse(today+'T12:00:00Z')-864e5).toISOString().slice(0,10),day=e=>String(e.sessionDate||e.sessionId||'').slice(0,10);
   const R=getQueue().filter(e=>{
     if(e.customerId!==c.id||(e.status!=='active'&&e.status!=='done'))return false;
     const s=_sessDisp(e.sessionId),d=day(e);
     return!!s&&_rideKind(s)!=='saturday'&&_needsBike(s)&&(d===today||(d===yest&&Date.now()<_brpEnd(s)+108e5)); // yesterday's: a night that ran past midnight
   });
-  if(!R.length){if(miss<6)again(miss+1);else _dkrOut();return;}
+  if(!R.length){if(S._qMine!==c.id||S._sessErr)again();else _dkrOut();return;} // "no ride" only from the bookings this page has read, never from the phone's saved copy
   // One rating per ride (a party rates once, on its first rider); of two rides in a day, the later one still to rate.
   const G={};R.forEach(e=>(G[e.sessionId]=G[e.sessionId]||[]).push(e));
   const P=Object.values(G).map(g=>g.sort((a,b)=>(a.queueNum||0)-(b.queueNum||0))).sort((a,b)=>_brpEnd(_sessDisp(b[0].sessionId))-_brpEnd(_sessDisp(a[0].sessionId))).find(g=>!g.some(_rgRated));
-  if(S._rg){if(!P||S._rg.id!==P[0].id)again(0);return;} // an older ride's rating is open: this one after it
+  if(S._rg){if(!P||S._rg.id!==P[0].id)again();return;} // an older ride's rating is open: this one after it
   if(!P){_satLinkSay('rateRideBtn','satLkRated','ok');return;}
   openRateModal(P[0].id);
 }
@@ -27387,7 +27393,7 @@ async function _rcxSfyFor(e){
   try{d=await Promise.race([_sfyMineGet(c,true),new Promise(r=>{tm=setTimeout(r,3000,null);})]);}catch(_){}
   clearTimeout(tm);
   if(!d||S._sfyM.err)return''; // only an answer read just now counts
-  const x=(d.entries||[]).find(x=>(_qGet(x.entry_id)||{}).sessionId===e.sessionId); // a rider of this booking: the form asks which
+  const L=(d.entries||[]).filter(x=>(_qGet(x.entry_id)||{}).sessionId===e.sessionId),x=L.find(x=>String(x.entry_id)===String(e.id))||L[0]; // the rider just rated, else another of this booking
   return x?String(x.entry_id):'';
 }
 function _rcxSfyGo(id){S._rg=null;renderRateModal();_sfyGo(id);setTimeout(()=>{if(_pendingRatingId())_forceRatingPrompt();},0);} // as Done, then the form with the ride filled in
