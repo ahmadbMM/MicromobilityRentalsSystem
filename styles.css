@@ -18280,6 +18280,9 @@ body.view-staff .ivt-box .ivt-add:disabled{opacity:.5;cursor:default;}
    or under or an incident), tonight's first-timers on the First-timers pop-up, the close-night list's rebook item. */
 #checkin-modal .lfb{margin:6px 0;padding:6px 10px;border-radius:var(--r-md,var(--sf-r-ctl));background:rgba(var(--warn-rgb),.12);color:var(--text);font-size:var(--sf-fs-sm);display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere;}
 #checkin-modal .lfb.lfb-bad{background:rgba(var(--red-rgb),.1);border:1px solid rgba(var(--red-rgb),.35);}
+.ack-key:empty{display:none;}
+.ack-kr{display:flex;flex-direction:column;gap:6px;}
+.dk-rp-box .ack-key,#return-modal .ack-key{margin:10px 0;text-align:start;}
 /* The height, corrected inside the check-in (2026-12-30) */
 #checkin-modal .ack-hb{min-height:44px;cursor:pointer;font-family:inherit;gap:8px;}
 #checkin-modal .ack-hb0{background:none;border-style:dashed;}

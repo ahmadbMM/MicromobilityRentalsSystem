@@ -63,3 +63,45 @@ async function _ackHCommit(e){
   if(own)c.height=h;
   logAction(`${t('ackHEdit')}: #${e.queueNum??''} ${e.name||''} · ${prev.height||'—'} → ${h}`,{k:'height',e:'booking',id:e.id});
 }
+// A locker key still out when the bike comes back (option 24): "Locker 12: key still out" with Key back beside it, on the
+// return sheet and the payment question; a return that asks nothing says it in a small window of its own (_ackKeyAsk).
+// The line is an empty holder until the evening's lockers are read; _lkRepaint fills it, and empties it once the key is back.
+function _ackKeyOut(e){
+  if(!e||_lkState().gone)return null;
+  const r=_lkAsRental(e,_lkDayOf(e));return r&&r.status==='in_use'?r:null;
+}
+function _ackKeyIn(e){
+  const r=_ackKeyOut(e);if(!r)return'';
+  const code=_lkCodeOf(r);
+  return`<span>${_artIcon('warn',13)} <b>${esc(t('ackKeyOut')).replace('{0}',()=>`<bdi>${esc(code)}</bdi>`)}</b></span>${_editOk('lockers')||_editOk('queue')?`<button type="button" class="btn-sm btn-secondary" aria-label="${esc(t('ackKeyBack')+' · '+code)}" data-on-click="${_on('_ackKeyBack',e.id,r.id)}">${esc(t('ackKeyBack'))}</button>`:''}`;
+}
+function _ackKeyLine(e){
+  if(!e||_lkState().gone)return'';
+  setTimeout(()=>_lkLoad(false,_lkDayOf(e)),0);
+  if(_ackKeyOut(e))S._ackKeySeen=e.id;
+  return`<div class="ack-owe ack-key" data-ack-key="${esc(e.id)}" role="note">${_ackKeyIn(e)}</div>`;
+}
+function _ackKeyPaint(){
+  document.querySelectorAll('[data-ack-key]').forEach(el=>{
+    const e=_qGet(el.dataset.ackKey),h=e?_ackKeyIn(e):'';
+    if(h&&e)S._ackKeySeen=e.id;
+    if(el.innerHTML!==h&&!(h&&el.querySelector('button[disabled]')))el.innerHTML=h;
+  });
+  const P=S._ackKeys;if(P&&!P.some(id=>_ackKeyOut(_qGet(id)))){S._ackKeys=null;if(document.getElementById('ack-keys'))_dkClose();}
+}
+async function _ackKeyBack(bid,rid){
+  const e=_qGet(bid);if(!e||S._ackKeyBusy)return;
+  S._ackKeyBusy=rid;
+  try{await _lkHandBack(rid,_lkDayOf(e));}finally{S._ackKeyBusy=null;}
+  _ackKeyPaint();
+}
+// After a return: the keys its riders still hold, unless the sheet already said so.
+async function _ackKeyAsk(ids){
+  const seen=S._ackKeySeen;S._ackKeySeen=null;
+  const es=ids.map(_qGet).filter(e=>e&&e.id!==seen);if(!es.length||_lkState().gone||_isOffline())return;
+  for(const d of new Set(es.map(_lkDayOf)))await _lkLoad(false,d);
+  const out=es.filter(_ackKeyOut);if(!out.length||S.view!=='staff')return;
+  S._ackKeys=out.map(e=>e.id);S._dkFrom=document.activeElement;
+  _dkSheet(t('ackKeyT'),`<div id="ack-keys" class="ack-owed">${out.map(e=>`<div class="ack-kr"><b><bdi dir="ltr">#${esc(String(e.queueNum??''))}</bdi> <bdi>${esc(e.name||'')}</bdi></b>${_ackKeyLine(e)}</div>`).join('')}</div>`);
+  S._ackKeySeen=null;
+}
