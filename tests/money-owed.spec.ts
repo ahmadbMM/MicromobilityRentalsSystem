@@ -52,7 +52,7 @@ test.describe('@staff:money owed, handed back and matched', () => {
     const badr = page.locator('#tab-history tr', { hasText: 'Badr Test' });
     await expect(badr.locator('.dmo-ago')).toHaveText('10 days ago');
     const wa = decodeURIComponent((await badr.locator('a[href^="https://wa.me/"]').getAttribute('href'))!).replace(/[\u2066-\u2069]/g, '');
-    expect(wa).toContain('Hi Badr! This is MicroMobility. SAR 75 is still open for your booking on 08/11/2026.');
+    expect(wa).toContain('Hi Badr, this is MicroMobility. SAR 75 is still open for your booking on 08/11/2026.');
     expect(wa).toContain('مرحباً');
   });
 
