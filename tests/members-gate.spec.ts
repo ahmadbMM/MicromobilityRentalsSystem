@@ -33,8 +33,8 @@ test('non-member clicking the Saturday card in Reserve gets the members-only dia
   await expect(modal.locator('#cm-title')).toHaveText('Saturday Social Ride');
   await expect(modal.locator('.lkr-band.ev-saturday .k-art')).toHaveCount(1);
   await expect(modal.locator('.lkr-who')).toHaveText('Community members');
-  // One way on: Apply (the owner, 2026-09-30); no WhatsApp number, no Instagram, no "Got it"
-  await expect(modal.locator('.cm-actions button')).toHaveText(['Apply for MicroMobility’s Community Membership']);
+  // Apply (the owner, 2026-09-30), and under it the ride open to everyone, by name (2026-12-30); no WhatsApp number, no Instagram, no "Got it"
+  await expect(modal.locator('.cm-actions button')).toHaveText(['Apply for MicroMobility’s Community Membership', 'Book Open Sports Day']);
   await expect(modal.locator('.lkr-m')).toHaveText('Our community rides are for our community members. Apply for membership, and our team will review your application.');
   await expect(modal.locator('a')).toHaveCount(0);
   await expect(modal).not.toContainText(/WhatsApp|Instagram|534423513/);

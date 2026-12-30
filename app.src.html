@@ -1126,7 +1126,7 @@ en:{bdxBtn:'Booking details',bdxMore:'More for this booking',bdxCome:'Coming at'
   
   bikeInfoRoadFor:'Fast laps, fitness riding and riders who already feel at home on a road bike.',bikeInfoRoadLevel:'For confident riders',
   bikeInfoRoadCarbonFor:'Experienced road riders who want the fastest bike on the circuit.',bikeInfoRoadCarbonLevel:'For experienced riders',
-  bkCompare:'Compare the bikes',bikeInfoHybridFor:'First-timers, relaxed laps and anyone who prefers comfort over speed.',bikeInfoHybridLevel:'Beginner friendly · the easiest choice',
+  bkCompare:'Compare the bikes',otherRider:'Another rider',bikeInfoHybridFor:'First-timers, relaxed laps and anyone who prefers comfort over speed.',bikeInfoHybridLevel:'Beginner friendly · the easiest choice',
   bikeInfoMountainFor:'Riders who want a sturdy, confidence-giving bike, or who are used to mountain bikes.',bikeInfoMountainLevel:'Easy to ride',
   bikeInfoKidsFor:'Young riders from 5 years old, riding with their family.',bikeInfoKidsLevel:'For young riders',
   pricePerBike:'Price per bike',
@@ -1898,7 +1898,7 @@ ar:{bdxBtn:'تفاصيل الحجز',bdxMore:'المزيد لهذا الحجز',
   
   bikeInfoRoadFor:'اللفات السريعة، ركوب اللياقة، ومن اعتاد دراجات الطريق.',bikeInfoRoadLevel:'لمن يجيد ركوب الدراجة',
   bikeInfoRoadCarbonFor:'لمن لديه خبرة على دراجات الطريق ويريد أسرع دراجة على الحلبة.',bikeInfoRoadCarbonLevel:'لأصحاب الخبرة',
-  bkCompare:'مقارنة الدراجات',bikeInfoHybridFor:'المبتدئون، اللفات الهادئة، وكل من يفضّل الراحة على السرعة.',bikeInfoHybridLevel:'مناسبة للمبتدئين · الخيار الأسهل',
+  bkCompare:'مقارنة الدراجات',otherRider:'شخص آخر',bikeInfoHybridFor:'المبتدئون، اللفات الهادئة، وكل من يفضّل الراحة على السرعة.',bikeInfoHybridLevel:'مناسبة للمبتدئين · الخيار الأسهل',
   bikeInfoMountainFor:'من يريد دراجة متينة تمنح الثقة، أو من اعتاد الدراجات الجبلية.',bikeInfoMountainLevel:'سهلة الركوب',
   bikeInfoKidsFor:'الصغار من عمر 5 سنوات، للركوب مع العائلة.',bikeInfoKidsLevel:'للصغار',
   pricePerBike:'السعر للدراجة',
@@ -10536,7 +10536,7 @@ window.addEventListener('popstate',function(e){if(_popBack()){try{const st=_navS
 // The Home tab, the logo and every "book a ride" button (the owner, 2026-12-11: "whenever home button is clicked show the home
 // page not the open sports day page"): the home page, at its top. The booking steps open from a card on it, never from here.
 function custHome(){if(S.view==='landing'){try{window.scrollTo({top:0,behavior:_sb()});}catch(e){window.scrollTo(0,0);}return;}goLanding();window.scrollTo(0,0);}
-function goLanding(){if(_isStaffHost()||((S.staffRole==='door'||S.staffRole==='bikecrew')&&_rtStaffDevice())){_staffHostGate();return;}showView('landing');renderLandingAvail();_pushNav();}
+function goLanding(){if(_isStaffHost()||((S.staffRole==='door'||S.staffRole==='bikecrew')&&_rtStaffDevice())){_staffHostGate();return;}const x=S.view==='customer'&&S.custTab==='register'&&S._lkOn;showView('landing');renderLandingAvail();_pushNav();if(x)_stpMove(1);} // back from an experience: Home comes in the other way
 // Which event a session belongs to: 'community' rows are private events (the customer only
 // ever RECEIVES those rows if the server let them, so their mere presence means access).
 // The National Day ride is never under the umbrella, whatever its row says. Rows written
@@ -11737,6 +11737,7 @@ function _lkDraw(x,on){
   const name=s?_evName(s):k?(row?row.name:_evKindName(k)):t('commMembersTitle');
   const nc=k?k!=='fri'&&!_kindHas(k,'bike'):x===true; // a pool, yoga or farm session is a session; the Friday Ride is a ride
   const sat=k==='saturday'||!x,code=sat&&S._satLink===true; // the way in with a ride code is the Saturday ride's alone
+  const op=_lkrOpen();
   m.style.display='block';
   m.innerHTML=`<div class="modal-backdrop cm-backdrop" data-on-click="${_on("_on_showCommMembersModal_1",_EV,_EL)}">
     <div class="confirm-box cm-box lkr-box" role="dialog" aria-modal="true" aria-labelledby="cm-title">
@@ -11748,6 +11749,7 @@ function _lkDraw(x,on){
         <div class="cm-actions">
           ${on?`<button type="button" class="btn-secondary lkr-see" data-on-click="${_on("_lkSee")}">${esc(t('lkSee'))}</button>`:`<button type="button" class="btn-primary cm-apply" data-on-click="${_on("_commApply")}">${t('commApplyBtn')}</button>`}
           ${code?`<button type="button" class="btn-secondary cm-sat" data-on-click="${_on("_satLinkGo")}">${t('satCodeBtn')}</button>`:''}
+          ${op?`<button type="button" class="btn-secondary lkr-open" data-on-click="${_on("_lkrOpenGo",op.id)}">${esc(t('hxBookOn').replace('{0}',_evTitle(op)))}</button>`:''}
         </div>
       </div>
     </div>
@@ -11755,6 +11757,19 @@ function _lkDraw(x,on){
   // A Saturday ride takes anyone with a ride code (20261108120000): the way there, once the switch is known to be on.
   const box=m.firstElementChild;
   if(sat&&S._satLink===undefined)_satLinkAsk().then(v=>{if(v&&m.firstElementChild===box)_lkDraw(x,on);});
+}
+// Under Apply, a ride everyone may book, by its name alone (the owner, 2026-12-30): the soonest date with places that any
+// account can book now, the circuit's nights and the Experiences rows open to all; not one this rider holds or was refused
+// for, never a members' date. Nothing when there is none.
+function _lkrOpen(){
+  const c=S.loggedIn||getSession()||{},held=_hxHeld(c.id?c:null);
+  const ok=s=>s.status==='open'&&!_sessPastDay(s)&&!_sessEnded(s)&&_bwOpen(s)&&!held.has(s.id)&&(c.gender===undefined||_sgOk(s,c))&&!_sessWl(s)&&(_isApprovalRide(s)||spotsLeft(s.id)>0)&&!_wasRejectedFor(s.id);
+  return allSessions().filter(s=>_evMatch(s,'jcc')).concat(_hxRows(null).filter(r=>r.s&&!r.lock&&!_moMark(r.s)).map(r=>r.s)).filter(ok).sort(_sessOrder)[0]||null;
+}
+// Its tap goes the way Home's own card for that ride does: the circuit's dates with none chosen, an Experiences row's date.
+function _lkrOpenGo(id){
+  const s=_sessGet(id);closeConfirm();if(!s)return;
+  return _evMatch(s,'jcc')?selectEvent('jcc'):_infoMember()?_hxGo(_rideKind(s)):_featOpen(id);
 }
 // The application's own page on the website; without its address, the form, which knows an application that waits.
 function _lkSee(){
@@ -16562,7 +16577,9 @@ async function selectEvent(ev,after,k){ // after: what a parked link opens next 
   if(_one&&_sessGender(_one)){let c=S.loggedIn||getSession()||{};if(c.gender===undefined)c=await _fixProfile(c);if(c.gender!==undefined&&!_sgOk(_one,c)){_sgNo=_one;_one=null;}}
   if(_one)S.selSession=_one.id;
   S._drWait=typeof after==='function'; // a date is named by the way in: what was filled in before a reload comes back on that date alone
+  const _hm=S.view==='landing';
   goCustomer('register');
+  if(_hm&&S._lkOn)_stpMove(); // from Home: the page comes in as a step does
   if(_sgNo)_errNote(_sgErr(_sgNo));
   // At the top, whatever was scrolled to reach the card: the list opened at the picker's scroll, under its heading,
   // cut at whichever date fell there, and that date read as the only one (2026-11-04). Not smooth: this is a new page.
@@ -17849,6 +17866,20 @@ function _tkGo(sid){
 }
 // The page changes at once under it (html.tk-grow: the root is not part of the movement); a touch anywhere, or Back, ends it
 // there and then. The ticket it grows into, or nothing when a page that must be answered came first or it is not on screen.
+// An experience opened from Home comes in as a step does, and Home comes back the other way (the owner, 2026-12-30): the
+// steps' own slide (_regVT) on what enters, once the page stands as it will be painted, so a date opened on the way
+// (_nightPick) moves once. A look alone: the focus is not touched and the bar never moves; a fade under reduced motion,
+// nothing on a lite phone. Not for a page that opens without a tap (a link read as the app starts).
+function _stpMove(back){
+  if(!back&&navigator.userActivation&&!navigator.userActivation.isActive)return;
+  requestAnimationFrame(()=>{
+    const r=document.documentElement,h=document.getElementById('land-events');
+    if(!back){if(S.view==='customer'&&S.custTab==='register')_regVT(false,()=>{});return;}
+    if(!h||!h.animate||S.view!=='landing'||r.classList.contains('lite')||!getSession())return;
+    const rm=matchMedia('(prefers-reduced-motion: reduce)').matches,dx=-28*(r.dir==='rtl'?-1:1);
+    [...h.children].forEach(el=>{try{el.animate(rm?[{opacity:0},{opacity:1}]:[{opacity:0,transform:`translateX(${dx}px)`},{opacity:1,transform:'none'}],{duration:rm?120:300,easing:'cubic-bezier(.05,.7,.1,1)'});}catch(e){}});
+  });
+}
 function _tkGrowTo(sid,c){
   if(S.view!=='customer'||S.custTab!=='myrides'||document.body.classList.contains('fix-open')||_visibleModals().length)return null;
   const i=_myRideGroups(c).current.findIndex(g=>g[0].sessionId===sid),g=document.querySelector('#tab-myrides .myrides-grid'),el=_mr2On()?document.querySelector('.mr2-pane>.ticket-card'):i<0||!g?null:g.querySelectorAll(':scope>.ticket-card')[i];
@@ -21264,8 +21295,7 @@ function renderRegister(){
   const panel1=`
     ${stepHeader(t(_soleSess?(_ncSel?'regStep1TitleOneSess':'regStep1TitleOne'):_mixList?'regStep1TitleDate':(_ncSel?'regStep1TitleSess':'regStep1Title')),'',_ev==='community'&&!_soleSess&&!_rdK?esc(t('landCommTitle')):'')}
     ${_rdK?`<div class="rd${_rideSeen(_rdK)?' rd-s':''}" id="rd">${_rdTopHtml(_rdK,_rdL,_rideSeen(_rdK))}</div>`:''}
-    ${_soleSess||!(available.length||_wk)||!(_rcMany||_kinds.length>1||_mdC)?'':`<div class="reg-tools">${_kinds.length>1?_regKindsHtml(_kinds,_kf):''}${_mdC?_mdtSwHtml():''}${_rcMany?_rcViewHtml():''}</div>`}
-    ${usualBtn}
+    ${_soleSess||!(available.length||_wk)||!(_rcMany||_kinds.length>1||_mdC)?usualBtn:`<div class="reg-tools">${_kinds.length>1?_regKindsHtml(_kinds,_kf):''}${usualBtn}${_mdC?_mdtSwHtml():''}${_rcMany?_rcViewHtml():''}</div>`}
     ${branchFilter}
     <div class="session-picker-wrap" id="session-picker-wrap">
       ${!_soleSess&&_metaOnce&&_pickable?`<p class="sess-meta-once">${_metaOnce.map(x=>`<bdi>${_sarA(esc(x))}</bdi>`).join(' &middot; ')}</p>`:''}
@@ -22253,7 +22283,7 @@ function _rdRowHtml(s,i,bike){
   const line=solo&&_rdNamed(s)&&S._rdAt!=='n'&&nm.trim()&&!_regNameErr(nm,i,S.loggedIn||getSession());
   const name=line?`<div class="rd-line rd-solo">
       <span class="rd-b"><span class="rd-n" id="rd-h-0"><bdi translate="no">${esc(_titleCaseName(nm))}</bdi></span></span>
-      ${mod?'':`<button type="button" class="rd-chg" id="rd-c-0" aria-describedby="rd-h-0" data-on-click="${_on('_rdOther')}">${t('lkChange')}</button>`}
+      ${mod?'':`<button type="button" class="rd-chg" id="rd-c-0" aria-describedby="rd-h-0" data-on-click="${_on('_rdOther')}">${t('otherRider')}</button>`}
     </div>`:solo&&!_rdNamed(s)?'':`<div class="form-group cu-mb14">
       <label for="reg-rider-name-${i}">${t(bike?'riderName':'partName')}</label>
       <div class="rd-ps" id="rd-ps-${i}" data-rd-ps="${i}">${_rdPicksHtml(i)}</div>
@@ -22276,6 +22306,7 @@ function _rdRowHtml(s,i,bike){
       <div class="bk-lbl"><label id="reg-ty-lbl-${i}">${t(oq?'ownQ':'bikeTypePref')}</label>${oq?'':_bikesBtn(i)}</div>
       ${(S._rdO.own&&i===0)?`<div class="mm-note mb-full-note" role="status">${t('mbFullMsg')}</div>`:(i===0&&!mod&&_mbWlFor(s.id))?`<div class="mm-note mb-full-note" role="status">${t('mbWlMsg')}</div>`:''}
       <div class="${oq?'toggle-group type-grid':'bk-tiles'}" role="radiogroup" aria-labelledby="reg-ty-lbl-${i}" data-on-keydown="${_on('_rgKey',_EV,_EL)}">${oq?_rdOwnQHtml(i):_rdTilesHtml(s,i)}</div>
+      <div class="rd-nx" id="rd-nx-${i}">${oq?'':_rdNxHtml(s,i)}</div>
     </div>
     ${(i===0&&_hasRideGroups(s))?`<div id="reg-group-wrap" class="form-group cu-mb8">
       <label>${t('rgLabel')}</label>
@@ -22336,6 +22367,34 @@ function _rdTilesHtml(s,i){
 function _rdTilesPaint(i){
   const g=document.querySelector(`#reg-type-wrap-${i} .bk-tiles`),s=_sessDisp(S.selSession);
   if(g&&s&&S._rdO)g.innerHTML=_rdTilesHtml(s,i);
+}
+// A type that says Waitlist, and a coming night that still has it (the owner, 2026-12-30): one button under the tiles names
+// that night in the words its other buttons use. The rider taps it or waits here; nothing is chosen for them. The night is
+// the next one of the same kind this account can book now, with a place for every rider on the form and a bike of each
+// type they picked. Not on a booking being changed (a move is asked first), nor with several dates ticked.
+function _rdNxNight(s,i){
+  const ty=S.regBikeTypes[i];
+  if(!s||!ty||S.modifyEntryId||_mdtMany()||(S._rdO&&S._rdO.own)||_regTypeShut(s,ty,i)||!_regPillWl(s,ty,i))return null;
+  const c=S.loggedIn||getSession()||{},held=_hxHeld(c.id?c:null),k=_rideKind(s),mo=_moMark(s),n={};let need=0;
+  S.regBikeTypes.slice(0,S.regQty).forEach(x=>{if(x!=='Own')need++;if(x&&x!=='Own'&&x!=='Any')n[x]=(n[x]||0)+1;});
+  return allSessions().filter(x=>x.status==='open'&&_rideKind(x)===k&&x.id!==s.id&&_sessOrder(s,x)<0&&(c.gender===undefined||_sgOk(x,c))&&!_sessPastDay(x)&&!_sessEnded(x)&&!held.has(x.id)&&(mo||!_moMark(x))
+    &&_bwOpen(x)&&!_sessWl(x)&&(_isApprovalRide(x)||spotsLeft(x.id)>=need)&&!_wasRejectedFor(x.id)
+    &&Object.keys(n).every(b=>bikeTypeOpts(_ownOffered(x),_noCarbon(x)).includes(b)&&!_typeClosed(x,b)&&(_capLeft(x,b)??n[b])>=n[b])).sort(_sessOrder)[0]||null;
+}
+function _rdNxHtml(s,i){const x=_rdNxNight(s,i);return x?`<button type="button" class="btn-secondary rd-nx-b" data-on-click="${_on('_rdNxGo',x.id)}">${_cuIc('cal',18)}<span>${esc(_bookOnTxt(x))}</span></button>`:'';}
+// After a type is tapped on a step that is not drawn again (setBikeType): every rider's box.
+function _rdNxPaint(){
+  const s=_sessDisp(S.selSession);if(!s||!S._rdO||S.regStep!==2)return;
+  for(let i=0;i<S.regQty;i++){const b=document.getElementById('rd-nx-'+i);if(b)b.innerHTML=_rdNxHtml(s,i);}
+}
+// Its tap: that night as a tap on it in the list, then this step again with the riders, heights and bikes as they stand
+// (_pgNext); Back then finds the list. A night a gate keeps shut leaves the rider here.
+async function _rdNxGo(id){
+  const s=_sessGet(id),was=S.selSession;
+  if(!s||S.view!=='customer'||S.custTab!=='register'||S.regStep!==2||S.modifyEntryId)return;
+  S.regCalDay=_rcDay(s);S.regReturn=null;S.regStep=1;
+  await _nightPick(id,false,false);
+  if(S.regStep===1&&S.selSession===was&&S.view==='customer'&&S.custTab==='register'){S.regStep=2;renderRegister();}
 }
 // Change on a folded rider; the focus goes to the row it opened.
 function _rdOpen(i){S._rdAt=i;renderRegister();_rdFocus('rd-h-'+i);}
@@ -22544,17 +22603,21 @@ async function _svrGone(id){
 function showBikes(slot){
   const m=document.getElementById('bike-info-modal'),acc=slot==='acc',s=acc?null:_sessDisp(S.selSession);if(!m||(!acc&&!s))return;
   const L=(acc?BK_ORDER.slice():_rdTypes(s,slot)).filter(ty=>_own(BIKE_INFO,ty)&&(!acc||!_regTypeHidden(ty)));
+  // The Kids bike is listed for a rider past its height too (the owner, 2026-12-30): the type for a child on the booking, with
+  // its price and nothing to choose, since it is not this rider's. Where the ride rents it and staff did not hide it.
+  const kid=!acc&&_rdTall(slot)&&!L.includes('Kids')&&bikeTypeOpts(_ownOffered(s),_noCarbon(s)).includes('Kids')&&!_regTypeHidden('Kids');
+  if(kid){const at=L.findIndex((ty,k)=>k>0&&BK_ORDER.indexOf(ty)>BK_ORDER.indexOf('Kids'));L.splice(at<0?L.length:at,0,'Kids');}
   S._bikeInfo={slot};_bikeInfoFrom=document.activeElement;
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_on_backdropOnly',_EV,_EL,'closeBikeInfo')}">
     <div class="modal-box bike-info-box bk-cmp" role="dialog" aria-modal="true" aria-labelledby="bk-cmp-t">
       <div class="bk-cmp-h"><h2 class="modal-title" id="bk-cmp-t">${t('bkCompare')}</h2><button type="button" class="rd-x" aria-label="${esc(t('closeBtn'))}" data-on-click="${_on('closeBikeInfo')}">${_cuIc('close',20)}</button></div>
-      <div class="bk-cmp-g">${L.map((ty,k)=>{const I=BIKE_INFO[ty],off=!acc&&(_regTypeShut(s,ty,slot)||S._rdO.own),p=acc?`<bdi>${_sarA(esc(_sar(priceForType(ty))))}</bdi>`:_rdPrice(s,slot,ty);
+      <div class="bk-cmp-g">${L.map((ty,k)=>{const I=BIKE_INFO[ty],off=!acc&&(_regTypeShut(s,ty,slot)||S._rdO.own),no=off||(kid&&ty==='Kids'),p=acc?`<bdi>${_sarA(esc(_sar(priceForType(ty))))}</bdi>`:_rdPrice(s,slot,ty);
         return`<div class="bk-c${off?' tp-shut':''}" role="group" aria-labelledby="bk-c-${k}">${_bkPicHtml(ty)}
           <div class="bk-n" id="bk-c-${k}">${typeLabel(ty)}</div>
           <span class="bike-info-level${I.easy?' easy':''}">${t(I.level)}</span>
           <p class="bk-for">${t(I.good)}</p>
           ${p?`<span class="tp-price${p.startsWith('<s>')?' ty-free':''}">${p}</span>`:''}
-          ${off?'':`<button type="button" class="btn-secondary" aria-describedby="bk-c-${k}" data-on-click="${_on('_bkChoose',ty)}">${t('colPick')}</button>`}
+          ${no?'':`<button type="button" class="btn-secondary" aria-describedby="bk-c-${k}" data-on-click="${_on('_bkChoose',ty)}">${t('colPick')}</button>`}
         </div>`;}).join('')}</div>
     </div>
   </div>`;
@@ -22678,6 +22741,7 @@ function setBikeType(idx,type){
   _pills.forEach(b=>b.setAttribute('tabindex',b===_stop?'0':'-1'));
   const ft=document.getElementById('reg-foot-tot');if(ft)ft.innerHTML=_regFootTot(_sessDisp(S.selSession));
   _groupOk(document.getElementById(`reg-type-wrap-${idx}`));
+  if(document.getElementById('rd-nx-'+idx))_rdNxPaint(); // the next night with this type, when it says Waitlist here
 
   const _ss=_sessDisp(S.selSession);
   const sd=document.getElementById('reg-side-sum');if(sd)sd.textContent=_regGrandStr(_ss);

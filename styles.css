@@ -9145,7 +9145,8 @@ body.view-staff .live-share{display:flex;align-items:center;gap:8px;flex-wrap:wr
      · type: one family per script, one scale (12 · 13 · 15 · 17 · 20 · 26 · 34), sentence case,
        no letter-spacing on labels, fixed-width figures wherever numbers line up
      · shape (Liquid, 2026-11-07): 14px on controls, 26px on cards, 32px on sheets, 36px on the ticket, the
-       today card and the event tiles; a pill is the primary action, a chip or the tab bar
+       today card and the event tiles; a pill is the primary action, a chip or the tab bar, and Back
+       beside the primary action in the booking steps' bar (an outline pill, 2026-12-30)
      · depth: cards float on a soft warm shadow instead of a hairline; glass only on the chrome that
        content scrolls under (top bar, tab bar, Continue bar) and a still blur behind dialogs, never on
        a ticket, a QR code, a price or a form; the glass tint never drops under 78% (88% for ar/ur/hi/ne/bn)
@@ -9336,6 +9337,11 @@ body:not(.view-staff) .bk-lbl>label{margin:0;}
 body:not(.view-staff) .type-info-btn.bk-i{flex:none;width:44px;height:44px;min-height:44px;border:0;border-radius:50%;background:none;color:var(--ink);}
 body:not(.view-staff) .type-info-btn.bk-i:focus-visible{outline:2px solid var(--go);outline-offset:-4px;}
 body:not(.view-staff) .bk-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;}
+/* under them, when the type picked says Waitlist: the next night that still has it (the owner, 2026-12-30) */
+body:not(.view-staff) .rd-nx:empty{display:none;}
+body:not(.view-staff) .rd-nx{margin-top:10px;}
+body:not(.view-staff) .rd-nx-b{width:100%;min-height:48px;padding-block:8px;white-space:normal;}
+body:not(.view-staff) .rd-nx-b svg{flex:none;}
 body:not(.view-staff) .bk-tile{grid-column:span 2;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;min-height:64px;padding:12px 7px 10px;border:1px solid var(--line-2);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font:inherit;text-align:center;cursor:pointer;transition:background var(--t-base),border-color var(--t-base),box-shadow var(--t-base);}
 body:not(.view-staff) .bk-tile:hover{border-color:var(--ink-3);}
 body:not(.view-staff) .bk-tile.active{background:var(--go-wash);border-color:var(--go);box-shadow:inset 0 0 0 1px var(--go);}
@@ -10648,6 +10654,8 @@ body:not(.view-staff) .reg-foot-sum{flex:1;min-width:0;display:grid;line-height:
 body:not(.view-staff) .reg-foot-sum>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 body:not(.view-staff) .reg-foot-sum bdi{font-size:var(--fs-15);font-weight:600;color:var(--ink);}
 body:not(.view-staff) .mm-reg-foot .reg-foot-go{flex:none;min-width:136px;padding-inline:26px;}
+/* Back in the bar is a pill too, an outline beside the filled one: one family in one bar (the owner, 2026-12-30) */
+body:not(.view-staff) .mm-reg-foot .btn-secondary{border-radius:var(--r-pill);}
 @media(min-width:721px){body:not(.view-staff) .mm-reg-foot.has-sum{padding-block:8px;padding-inline:22px 8px;}}
 /* a Continue or Confirm at work: a spinner inside, the label kept (aria-busy, _regBusyBtn) */
 body:not(.view-staff) .mm-reg-foot .btn-primary[aria-busy="true"]{gap:10px;opacity:1;background:var(--go);color:var(--paper);cursor:progress;}
@@ -11684,6 +11692,7 @@ body:not(.view-staff) .nr-l dd{margin:0;color:var(--ink-2);}
    with sessions are buttons carrying one mark per kind; the day shown in ink, the picked session's day ringed green ── */
 body:not(.view-staff) .reg-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;}
 body:not(.view-staff) .reg-tools>.reg-kinds{flex:1 1 100%;min-width:0;margin:0;} /* the kinds keep a line; the switch sits under them (XG05) */
+body:not(.view-staff) #tab-register .reg-tools>.cu-usual{min-width:0;max-width:100%;margin:0;} /* Book my usual at the start of that row, the switch at its end; where the words are long the switch drops under them (the owner, 2026-12-30) */
 body:not(.view-staff) .rc-views{flex:none;display:inline-flex;gap:2px;margin-inline-start:auto;padding:3px;border-radius:var(--r-pill);border:1px solid var(--line-2);background:var(--card);}
 body:not(.view-staff) .rc-v{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--r-pill);background:transparent;color:var(--ink-2);cursor:pointer;}
 body:not(.view-staff) .rc-v.on{background:var(--ink);color:var(--paper);}
@@ -20620,7 +20629,11 @@ body:not(.view-staff) .hx-x>.k-art::after{content:"";position:absolute;inset:0;b
 /* the Saturday ride's two bubbles stand clear of the info button (2026-12-30) */
 body:not(.view-staff) .hx-x.ev-saturday>.k-art{background-size:auto 78%,auto;background-position:right 50px bottom 8px,0 0;}
 body:not(.view-staff) .hx-x.ev-saturday>.k-art::after{background:linear-gradient(90deg,color-mix(in srgb,var(--kb) 94%,transparent) 0,color-mix(in srgb,var(--kb) 80%,transparent) 46%,transparent 66%);}
-body:not(.view-staff) .hx-x-c{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:74%;}
+body:not(.view-staff) .hx-x-c{position:relative;display:flex;flex-direction:column;gap:3px;min-width:0;max-width:74%;}
+/* The row's colour stands under its words as far as they go and fades just past them (the owner, 2026-12-30): tied to the
+   words' own block, not to a share of the row, so a long second line never shares its space with a bright line of the drawing. */
+body:not(.view-staff) .hx-x-c::before{content:"";position:absolute;z-index:-1;inset-block:-120px;inset-inline:-17px -56px;pointer-events:none;background:linear-gradient(90deg,color-mix(in srgb,var(--kb,var(--card)) 86%,transparent) calc(100% - 56px),transparent);}
+html[dir="rtl"] body:not(.view-staff) .hx-x-c::before{background:linear-gradient(270deg,color-mix(in srgb,var(--kb,var(--card)) 86%,transparent) calc(100% - 56px),transparent);}
 body:not(.view-staff) .hx-x-t{font-size:var(--fs-17);font-weight:700;line-height:1.2;overflow-wrap:anywhere;transform:skewX(var(--k-lean,0deg));transform-origin:0 100%;}
 :is(html[lang="ar"],html[lang="ur"]) body:not(.view-staff) .hx-x-t{transform:none;line-height:1.45;}
 body:not(.view-staff) .hx-x-s{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;font-size:var(--fs-13);font-weight:500;font-variant-numeric:tabular-nums;}
