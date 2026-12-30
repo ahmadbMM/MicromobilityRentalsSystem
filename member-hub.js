@@ -26,7 +26,7 @@
    _mrBadgeList, _mrBadgeInfo, _bdgHere, _rideKind, _skelHtml, _cuDlg, _bdgMedal, toast, selectEvent, _nightPick, _bookingAhead, _ptnAll,
    _arHold, _isApprovalRide, _commPublished, _needsBike, _typeClosed, _mfMarkHtml, todayStr,
    NATIONALITIES, nationalityLabel, _natFor, _selOnce, askConfirm, closeConfirm, _EL, _EV, _sbCooling, _chtFabPaint, goLanding,
-   _gateSignedOut, _loadErr, _qGet, _wlKey, _tkHm, _commaJoin */
+   _gateSignedOut, _loadErr, _emptyState, _qGet, _wlKey, _tkHm, _commaJoin */
 const HUB_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const HUB_T = {
   err: ['We could not do that. Please try again.', 'تعذّر ذلك. يُرجى المحاولة مرة أخرى.', 'Action impossible. Veuillez réessayer.', 'No se pudo hacer. Inténtalo de nuevo.', 'Não foi possível. Tente novamente.', 'یہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔', 'यह नहीं हो सका। फिर कोशिश करें।', 'Hindi ito nagawa. Pakisubukang muli.', 'यो हुन सकेन। फेरि प्रयास गर्नुहोस्।', 'এটি করা যায়নি। আবার চেষ্টা করুন।', 'Kami tidak dapat melakukannya. Sila cuba lagi.'],
@@ -1220,7 +1220,7 @@ function _mtHtml() {
     `<h3 class="mt-h2">${_hT('mtYouMentor')}</h3>${_mtMentorHtml(d.mentor)}`,
     mine.length ? `<h3 class="mt-h2">${_hT('mtYourOffers')}</h3><div class="hub-card mt-list">${mine.map(_mtOfferRow).join('')}</div>` : '',
     `<h3 class="mt-h2">${_hT('mtStudents')}</h3>`,
-    profiles.length ? profiles.map(_mtProfHtml).join('') : `<div class="hub-card hub-flat"><span class="hub-meta">${_hT('mtNone')}</span></div>`,
+    profiles.length ? profiles.map(_mtProfHtml).join('') : _emptyState(_hT('mtNone'), { icon: 'people' }),
     a ? '' : `<div class="hub-card hub-flat"><button type="button" class="btn-secondary hub-wide" data-on-click="${_on('_mtAskOpen')}">${_hT('mtAsk')}</button></div>`,
   ].join('');
 }
@@ -2007,7 +2007,7 @@ function _chtPageHtml(key) {
 function _chtTime(at) { return _tkHm(at); } // as the rides' own hours read: 6:10 PM (2026-12-30; English alone said 18:10)
 function _chtLogHtml(g) {
   if (g.rows === null) return g.fail ? _loadErr(esc(_hT('err')), _on('_chtRetry')) : _skelHtml(2, 'hub-skel');
-  if (!g.rows.length) return `<p class="cht-empty">${_hT('chtEmpty')}</p>`;
+  if (!g.rows.length) return _emptyState(_hT('chtEmpty'), { cls: 'cht-empty', icon: 'chat' });
   let h = g.more ? `<button type="button" class="btn-secondary btn-sm cht-older" data-on-click="${_on('_chtOlder')}">${_hT('chtOlder')}</button>` : '', prev = null;
   for (const x of g.rows) {
     if (!prev || prev.day !== x.day) { h += `<div class="cht-day">${esc(_dayWord(x.day) || _hDate(x.day))}</div>`; prev = null; }

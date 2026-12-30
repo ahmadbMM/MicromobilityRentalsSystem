@@ -13,7 +13,7 @@
 // Remove. Gold, Silver and Bronze (lr_gold / lr_silver / lr_bronze) follow the database (_lr_podium_sync).
 // A file of its own, fetched on the first open (_dbdLoad in app.src.html), with its own words in all eleven languages.
 // Hand-written, not generated; the build stamps its address (DBD_V).
-/* global S, sb, esc, _on, _P, closeConfirm, _cuDlg, toast, getSession, _locale, _bdgMedal, _bdgDay, _cuIc, _shrLoad, todayStr */
+/* global S, sb, esc, _on, _P, closeConfirm, _cuDlg, toast, getSession, _locale, _bdgMedal, _bdgDay, _cuIc, _emptyState, _shrLoad, todayStr */
 const DBD_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const DBD_T = {
   filters: ['Filters', 'التصفية', 'Filtres', 'Filtros', 'Filtros', 'فلٹرز', 'फ़िल्टर', 'Mga filter', 'फिल्टर', 'ফিল্টার', 'Penapis'],
@@ -273,7 +273,7 @@ function _dbdBoardHtml(hit) {
   if (!hit) return `<div class="dbd-wait" role="status"></div>`;
   if (hit.err) return `<div class="dbd-err" role="alert"><span>${esc(_dT('loadErr'))}</span><button type="button" class="btn-secondary btn-sm" data-on-click="${_on('_dbdRetry')}">${esc(_dT('retry'))}</button></div>`;
   const top = hit.rows.slice(0, 10);
-  if (!top.length) return `<p class="dbd-empty">${esc(_dT('emptyB'))}</p>`;
+  if (!top.length) return _emptyState(esc(_dT('emptyB')), { cls: 'dbd-empty', icon: 'trophy' });
   let k = 0; while (k < 3 && k < top.length && Number(top[k].r) <= 3) k++;
   const rest = top.slice(k), near = hit.near.filter((r) => Number(r.r) > 0);
   return `${k ? _dbdPodHtml(top.slice(0, k), hit.unit) : ''}
@@ -322,7 +322,7 @@ function _dbdHitsHtml() {
   const h = D.hits[_dbdKey(D.b, D.g, D.age) + '|' + D.q];
   if (!h) return `<div class="dbd-wait dbd-wait-s" role="status"></div>`;
   if (h.err || h.signin) return `<div class="dbd-err" role="alert"><span>${esc(_dT(h.signin ? 'signin' : 'loadErr'))}</span></div>`;
-  return h.hits.length ? `<ol class="dbd-list dbd-hitl">${h.hits.map((r) => _dbdRowHtml(r, h.unit)).join('')}</ol>` : `<p class="dbd-empty">${esc(_dT('noHit'))}</p>`;
+  return h.hits.length ? `<ol class="dbd-list dbd-hitl">${h.hits.map((r) => _dbdRowHtml(r, h.unit)).join('')}</ol>` : _emptyState(esc(_dT('noHit')), { cls: 'dbd-empty', icon: 'search' });
 }
 // Typing: only the list and the hits redraw (the field keeps its focus).
 function _dbdListPaint() {

@@ -12,7 +12,7 @@
 // A file of its own, fetched when first needed, with its words in eleven languages; the build stamps its address (SFY_V).
 // What it takes from the page comes in window._sfyDeps (app.src.html _sfyLoad), the read itself included (_sfyMineGet:
 // the My bookings card shows the same answer). Hand-written, not generated.
-/* global S, sb, esc, _on, _EL, getSession */
+/* global S, sb, esc, _on, _EL, getSession, _emptyState */
 const SFR_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const SFR_T = {
   intro: ['Tell us how safe this felt and how our team looked after you. It helps us make every ride safer and respond faster.', 'رأيك في الأمان وفي عناية فريقنا يساعدنا على جعل كل جولة أكثر أمانًا والاستجابة أسرع.', 'Dites-nous si vous vous êtes senti en sécurité et comment notre équipe s’est occupée de vous. Cela nous aide à rendre chaque sortie plus sûre et à réagir plus vite.', 'Cuéntanos qué tan seguro te sentiste y cómo te atendió nuestro equipo. Nos ayuda a que cada salida sea más segura y a responder más rápido.', 'Diga-nos quão seguro se sentiu e como a nossa equipa cuidou de si. Ajuda-nos a tornar cada passeio mais seguro e a responder mais depressa.', 'ہمیں بتائیں کہ آپ نے کتنا محفوظ محسوس کیا اور ہماری ٹیم نے آپ کا کیسے خیال رکھا۔ اس سے ہمیں ہر رائیڈ کو زیادہ محفوظ بنانے اور جلد جواب دینے میں مدد ملتی ہے۔', 'हमें बताएँ कि आपने कितना सुरक्षित महसूस किया और हमारी टीम ने आपका कैसे ध्यान रखा। इससे हमें हर राइड को ज़्यादा सुरक्षित बनाने और जल्दी मदद करने में सहायता मिलती है।', 'Sabihin sa amin kung gaano ka naging ligtas at kung paano ka inalagaan ng aming team. Tumutulong ito para gawing mas ligtas ang bawat ride at mas mabilis kaming tumugon.', 'तपाईं कति सुरक्षित महसुस गर्नुभयो र हाम्रो टोलीले तपाईंको कसरी हेरचाह गर्‍यो, हामीलाई भन्नुहोस्। यसले हरेक सवारीलाई अझ सुरक्षित बनाउन र छिटो सहयोग गर्न मद्दत गर्छ।', 'আপনি কতটা নিরাপদ বোধ করেছেন এবং আমাদের দল কীভাবে আপনার যত্ন নিয়েছে, আমাদের জানান। এতে প্রতিটি রাইড আরও নিরাপদ করতে এবং দ্রুত সাড়া দিতে আমাদের সুবিধা হয়।', 'Beritahu kami betapa selamat anda rasa dan bagaimana pasukan kami menjaga anda. Ia membantu kami menjadikan setiap kayuhan lebih selamat dan bertindak lebih pantas.'],
@@ -329,7 +329,7 @@ function _sfrHomeHtml(d) {
   const due = d.entries || [], items = d.items || [];
   return `<section class="form-section acc-pg-card sfy-card"><p class="tst-note sfy-intro">${esc(_sfrT('intro'))}</p>
     <h3 class="tst-h">${esc(_sfrT('dueH'))}</h3>
-    ${due.length ? `<ul class="tst-list">${due.map(_sfrDueLi).join('')}</ul>` : `<p class="tst-note sfy-none">${esc(_sfrT('dueNone'))}</p>`}</section>
+    ${due.length ? `<ul class="tst-list">${due.map(_sfrDueLi).join('')}</ul>` : _emptyState(esc(_sfrT('dueNone')), { cls: 'sfy-none', icon: 'shield' })}</section>
     ${items.length ? `<div class="tst-mine sfy-mine"><h3 class="tst-h">${esc(_sfrT('mineH'))}</h3><ul class="tst-list">${items.map((x) => `<li class="tst-item">${_sfrItemHtml(x, false)}</li>`).join('')}</ul></div>` : ''}`;
 }
 function _sfrOpen(eid) {

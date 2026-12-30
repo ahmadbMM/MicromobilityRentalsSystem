@@ -332,7 +332,7 @@ test.describe('@customer:home-weekly a weekly ride between dates', () => {
     await rider(page, [jcc(TUE), ...SATS, CLOSED, com('2027-01-05-sw', 'swim', '19:00 - 20:00')], [GONE], { mem: true });
     await expect(sat(page)).toContainText('Every Saturday, 6 AM');
     await sat(page).click();
-    await expect(page.locator('#tab-register .cu-empty-title')).toHaveText('Every Saturday, 6 AM');
+    await expect(page.locator('#tab-register .cu-empty .es-msg')).toHaveText('Every Saturday, 6 AM');
     await expect(page.locator('#tab-register .reg-kind.ev-saturday')).toHaveAttribute('aria-pressed', 'true');
   });
   test('a week staff called off is named; a date that is open is the line, as before', async ({ page }) => {
