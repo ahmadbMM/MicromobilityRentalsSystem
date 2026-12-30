@@ -24,18 +24,20 @@ const BODY = 'The circuit is wet from the rain. Do not speed today. Stay on the 
 const band = (page: Page) => page.locator('#rain-warn');
 const blocks = (page: Page) => page.locator('#tab-myrides .ticket-card .rain-warn-tk');
 
-async function rider(page: Page, sessions: Record<string, unknown>[], lang = 'en') {
-  await page.addInitScript((l) => {
+// as: how Bookings is drawn - 'whole' every ticket whole, 'phone' the later ones folded into rows, 'wide' a computer's list and open ticket
+async function rider(page: Page, sessions: Record<string, unknown>[], lang = 'en', as: 'whole' | 'phone' | 'wide' = 'whole') {
+  if (as !== 'whole') await page.setViewportSize(as === 'wide' ? { width: 1440, height: 900 } : { width: 390, height: 844 });
+  await page.addInitScript(([l, as]) => {
     localStorage.setItem('cq_lang', l); localStorage.setItem('cq_lang_pick', '1');
-    const w = window as unknown as Record<string, unknown>; w.__noRateGate = true; w.__mrAllWhole = true;
-  }, lang);
+    const w = window as unknown as Record<string, unknown>; w.__noRateGate = true; if (as === 'whole') w.__mrAllWhole = true; if (as === 'wide') w.__mrOne = false;
+  }, [lang, as]);
   await stubSupabase(page, { bikes: [], sessions, queue_entries: [bk(A, 41), bk(B, 42)], 'rpc:community_member': true });
   await loginCustomer(page, { id: 'c1', name: 'Spec Rider', height: 175 });
   await page.goto('/');
   await waitForSb(page);
   await page.evaluate(`goCustomer('myrides')`);
   await expect(page.locator('#tab-myrides .page-title')).toBeVisible();
-  await expect(page.locator('#tab-myrides .ticket-card')).toHaveCount(2);
+  await expect(page.locator('#tab-myrides .ticket-card')).toHaveCount(as === 'wide' ? 3 : 2); // the two in the list, and on a computer the open one beside it
 }
 
 test.describe('@customer:bookings the rain warning a rider sees', () => {
@@ -72,6 +74,32 @@ test.describe('@customer:bookings the rain warning a rider sees', () => {
     await expect(blocks(page)).toHaveCount(0);
     await expect(band(page)).toBeVisible();
     await expect(band(page).locator('.rain-warn-t')).toHaveText(TITLE);
+  });
+
+  // The page's own timer (20 seconds) would put these right in the end: each is asked in the same moment as the tap.
+  const now = (page: Page) => page.evaluate(`({ band: !document.getElementById('rain-warn').hidden, blocks: document.querySelectorAll('#tab-myrides .rain-warn-tk').length })`);
+  test('a computer: another booking picked in the list brings the band at once, and the wet one picked again takes it away', async ({ page }) => {
+    await rider(page, [night(A, win(-H, H)), night(B)], 'en', 'wide');
+    await expect(blocks(page)).toHaveCount(1);
+    await expect(band(page)).toBeHidden();
+    const pick = (i: number) => page.evaluate(`document.querySelectorAll('#tab-myrides .mr-up-strip')[${i}].click()`);
+    await pick(1);
+    expect(await now(page)).toEqual({ band: true, blocks: 0 });
+    await pick(0);
+    expect(await now(page)).toEqual({ band: false, blocks: 1 });
+  });
+
+  test('a phone: a folded booking opened in its place and put back leaves the band where it was', async ({ page }) => {
+    await rider(page, [night(A), night(B, win(-H, H))], 'en', 'phone');
+    await expect(band(page)).toBeVisible(); // the warning is on the folded one
+    await expect(blocks(page)).toHaveCount(0);
+    await page.locator('#tab-myrides .mr-up-strip').click();
+    await expect(blocks(page)).toHaveCount(1);
+    await page.evaluate(`_rainSync()`); // what the timer asks
+    expect(await now(page)).toEqual({ band: true, blocks: 1 });
+    await page.locator('#tab-myrides .wl-open .wl-head').click();
+    await expect(blocks(page)).toHaveCount(0);
+    expect(await now(page)).toEqual({ band: true, blocks: 0 });
   });
 
   for (const [name, sessions] of [
