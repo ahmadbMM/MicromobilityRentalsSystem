@@ -303,7 +303,7 @@ test.describe('remaining hardening', () => {
     await boot(page);
     await page.evaluate(`Object.defineProperty(navigator,'onLine',{get:()=>false});_authFail('probe',{message:'x'})`);
     const err = await page.locator('#auth-err').textContent();
-    expect(err).toMatch(/offline|غير متصل/i);
+    expect(err).toMatch(/^No connection/);
   });
 });
 

@@ -1033,7 +1033,7 @@ function renderSessions(){
         <h1 class="page-title">${t('sessionsTitle')}</h1>
       </div>
       <div class="ss-head-btns">
-        ${_srchPhone()?_shTools('sh:sess',{title:t('sessionsTitle'),pri:_newB,grp:[['ssLayout',_lays.map(([v,k])=>`<button type="button" data-on-click="${_on('_ssLay',v)}">${_lay===v?_artIcon('check',13)+' ':''}${t(k)}</button>`).join('')],['moreActionsLbl',_ssTools]]}):`<div class="view-toggle sess-view-toggle" role="group" aria-label="${esc(t('ssLayout'))}">
+        ${_srchPhone()?_shTools('sh:sesslist',{title:t('sessionsTitle'),pri:_newB,grp:[['ssLayout',_lays.map(([v,k])=>`<button type="button" data-on-click="${_on('_ssLay',v)}">${_lay===v?_artIcon('check',13)+' ':''}${t(k)}</button>`).join('')],['moreActionsLbl',_ssTools]]}):`<div class="view-toggle sess-view-toggle" role="group" aria-label="${esc(t('ssLayout'))}">
           ${_lays.map(([v,k])=>`<button type="button" class="view-toggle-btn${_lay===v?' active':''}" aria-pressed="${_lay===v}" data-on-click="${_on('_ssLay',v)}">${t(k)}</button>`).join('')}
         </div>
         ${_ssTools}
