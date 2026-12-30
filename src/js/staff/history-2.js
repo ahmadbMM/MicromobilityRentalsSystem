@@ -61,14 +61,15 @@ function _receiptMoney(e){
   }
   return out;
 }
-// Send on WhatsApp (2026-12-30): a rider who asks for their receipt gets it in their own chat. The number is the one the
-// account's WhatsApp is on (_waNum), else the booking's own; none on a ride nothing was paid for (free, on the house, still
-// owed). The text is the pop-up's receipt without the frame and the column padding a chat's letters would break
+// Send on WhatsApp (2026-12-30): a rider who asks for their receipt gets it in their own chat. The number is the WhatsApp
+// number the account gave of its own, else the booking's phone (the one the row shows and its WhatsApp icon opens), else the
+// account's mobile. None on a ride nothing was paid for (free, on the house, still owed, a paid drink on it or not) and none
+// on a place paid to the race's organiser (_paidToOrg): MicroMobility never took that money. The text is the pop-up's receipt without the frame and the column padding a chat's letters would break
 // (_rcpHistText), in Arabic on an Arabic desk and in English on any other (_waRiderMsg's rule). The app sends nothing and
 // makes no link to a receipt: staff's own WhatsApp opens with the text, and the tap is recorded on the booking.
 function _rcpHistNum(e){
-  if(!e||_freeSessIds.has(e.sessionId)||_ownFree(e)||!((e.paid&&_bookingAmount(e)>0)||entryPurchases(e).some(p=>p.pay==='paid')))return'';
-  const c=e.customerId?_custById(e.customerId):null;return _waDigits((c&&_waNum(c))||e.phone||'');
+  if(!e||!e.paid||_paidToOrg(e)||_freeSessIds.has(e.sessionId)||_ownFree(e)||!(_bookingAmount(e)>0||entryPurchases(e).some(p=>p.pay==='paid')))return'';
+  const c=e.customerId?_custById(e.customerId):null;return _waDigits((c&&c.whatsapp_same===false&&c.whatsapp)||e.phone||(c&&c.phone)||'');
 }
 function _rcpHistText(lines){
   return String(lines||'').split('\n').filter(l=>!/^[╔╚]/.test(l))
