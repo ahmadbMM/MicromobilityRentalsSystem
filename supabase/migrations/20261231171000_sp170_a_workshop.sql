@@ -133,6 +133,19 @@ end $function$;
 revoke all on function public.bikecrew_sync(uuid, text, jsonb, jsonb, text) from public, anon, authenticated;
 grant execute on function public.bikecrew_sync(uuid, text, jsonb, jsonb, text) to authenticated, service_role;
 
+-- Whether every returned bike needs a check (Settings): the crew's screen shows a bike it took back without signal as it will read.
+create or replace function public.bikecrew_conf()
+returns jsonb
+language plpgsql stable security definer
+set search_path = public
+as $function$
+begin
+  perform public._bikecrew_gate();
+  return jsonb_build_object('ok', true, 'check_all', public._return_check_all());
+end $function$;
+revoke all on function public.bikecrew_conf() from public, anon, authenticated;
+grant execute on function public.bikecrew_conf() to authenticated, service_role;
+
 -- 3. A locker key from the desk's waiting list
 create or replace function public.staff_locker_key(p_op_id uuid, p_act text, p_rental uuid, p_code text default null,
                                                    p_was text default null, p_was_code text default null, p_at text default null)
@@ -178,7 +191,7 @@ do $patch$
 declare p record; d text; n int;
 begin
   for p in select * from (values
-    ('public._bikecrew_rpcs()', $o$'bikecrew_swap_done'$o$, $n$'bikecrew_swap_done', 'bikecrew_sync'$n$, $m$'bikecrew_sync'$m$),
+    ('public._bikecrew_rpcs()', $o$'bikecrew_swap_done'$o$, $n$'bikecrew_swap_done', 'bikecrew_sync', 'bikecrew_conf'$n$, $m$'bikecrew_sync'$m$),
     ('public._pii_min_rpcs()', $o$'staff_locker_return'$o$, $n$'staff_locker_return', 'staff_locker_key'$n$, $m$'staff_locker_key'$m$),
     ('public.bikecrew_return(text,text,text,text)', $o$public.staff_return(q.id, p_condition, v_note, null, null)$o$,
      $n$public.staff_return(q.id, p_condition, v_note, null, nullif(current_setting('mm.bikecrew_at', true), ''))$n$, 'mm.bikecrew_at'),

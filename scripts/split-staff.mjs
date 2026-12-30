@@ -666,7 +666,7 @@ export const STAFF_PARTS = {
   door: ['_doorEnter', '_doorPaint', '_doorScanned'],
   // 2026-12-24: the Bike crew role's locked bike screen (Hand-over, Prep, Fleet; migration 20261224150000): a Bike crew account
   // signs in to it; nobody else fetches it
-  bikecrew: ['_bcwEnter', '_bcwShow', '_bcwScanned'],
+  bikecrew: ['_bcwEnter', '_bcwShow', '_bcwScanned'], // _bcwLay, _bcwSynced and _bcwErr are called by the desk outbox through built names
   // 2026-12-22 (scanning and check-in round, L02/M04): Check this phone (Settings > This device, the opening checklist) and a
   // ride's desk report (Reports); the way-in marks and the failed-scan log they read stay in the core with the scanner
   measure: ['_scmChkOpen', '_scmRepOpen'],

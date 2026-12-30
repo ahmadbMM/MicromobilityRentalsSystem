@@ -6347,11 +6347,11 @@ body.view-staff #eon-modal .eon-act>button{flex:1 1 calc(50% - 4px);white-space:
 /* staff: stick under the sections bar too (below 1024px it is 48px under the header, z 62, and hid the figures) (bug hunt 2026-10-28) */
 body.view-staff :is(#tab-queue,#tab-waitlist) .q-live-count{top:var(--staff-stick);}
 /* The desk outbox (2026-10-10): the roster header's "N unsynced" chip, the mark beside a rider whose change waits or was refused, and its list */
-:is(#tab-queue,#tab-waitlist) .dq-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px;margin-inline-start:auto;background:rgba(var(--warn-rgb),.12);border:1px solid rgba(var(--warn-rgb),.45);border-radius:var(--sf-r-pill,var(--sf-r-pill));color:var(--orange);font:600 var(--sf-fs-sm)/1.2 var(--font-body);cursor:pointer;}
-:is(#tab-queue,#tab-waitlist) .dq-chip.dq-bad{background:rgba(var(--red-rgb),.12);border-color:rgba(var(--red-rgb),.5);color:var(--red);}
-:is(#tab-queue,#tab-waitlist) .dq-chip:focus-visible{outline:2px solid var(--orange);outline-offset:2px;}
-:is(#tab-queue,#tab-waitlist) .dq-mark{display:inline-block;margin-inline-start:4px;padding:1px 8px;border-radius:var(--sf-r-pill,var(--sf-r-pill));background:rgba(var(--warn-rgb),.14);color:var(--orange);font:600 var(--sf-fs-xs)/1.5 var(--font-body);white-space:normal;vertical-align:middle;}
-:is(#tab-queue,#tab-waitlist) .dq-mark.dq-bad{background:rgba(var(--red-rgb),.14);color:var(--red);}
+:is(#tab-queue,#tab-waitlist,#tab-lockers,#lk-modal,#bcw-page) .dq-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px;margin-inline-start:auto;background:rgba(var(--warn-rgb),.12);border:1px solid rgba(var(--warn-rgb),.45);border-radius:var(--sf-r-pill,var(--sf-r-pill));color:var(--orange);font:600 var(--sf-fs-sm)/1.2 var(--font-body);cursor:pointer;}
+:is(#tab-queue,#tab-waitlist,#tab-lockers,#lk-modal,#bcw-page) .dq-chip.dq-bad{background:rgba(var(--red-rgb),.12);border-color:rgba(var(--red-rgb),.5);color:var(--red);}
+:is(#tab-queue,#tab-waitlist,#tab-lockers,#lk-modal,#bcw-page) .dq-chip:focus-visible{outline:2px solid var(--orange);outline-offset:2px;}
+:is(#tab-queue,#tab-waitlist,#tab-lockers,#lk-modal,#bcw-page) .dq-mark{display:inline-block;margin-inline-start:4px;padding:1px 8px;border-radius:var(--sf-r-pill,var(--sf-r-pill));background:rgba(var(--warn-rgb),.14);color:var(--orange);font:600 var(--sf-fs-xs)/1.5 var(--font-body);white-space:normal;vertical-align:middle;}
+:is(#tab-queue,#tab-waitlist,#tab-lockers,#lk-modal,#bcw-page) .dq-mark.dq-bad{background:rgba(var(--red-rgb),.14);color:var(--red);}
 #dq-modal .dq-box{max-width:520px;width:calc(100% - 32px);}
 #dq-modal .dq-intro{margin:0 0 10px;color:var(--muted);font-size:var(--sf-fs-sm);line-height:1.5;}
 #dq-modal .dq-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow-y:auto;}
