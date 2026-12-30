@@ -24,6 +24,9 @@ async function rider(page: Page, rows: Record<string, unknown>[], lang = '') {
   await waitForSb(page);
   await expect(page.locator('#loading-screen')).toBeHidden();
 }
+// The browser's own word for the network is held at "online": these tests set the state themselves, and a computer that lost
+// its Wi-Fi for a moment failed three of them.
+test.beforeEach(async ({ page }) => { await page.addInitScript(() => Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true })); });
 /** The server stops answering, as the poll finds it. */
 const down = (page: Page) => page.evaluate(`(()=>{S._netDown=true;_updateConnUI();})()`);
 const band = (page: Page) => page.locator('#conn-banner');
