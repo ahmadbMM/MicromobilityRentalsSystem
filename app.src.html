@@ -355,10 +355,11 @@ window.mmLoading=(function(){
         <p id="land-sub" class="landing-subtitle"></p>
         <div id="land-auth-cta" class="landing-auth-cta"></div>
       </div>
-      <!-- Not loading="lazy" (full review 2026-12-22): inside the hidden landing a lazy picture was only asked for once
-           the app had run and shown it, so it popped in late on a first visit; an eager one is fetched by the parser. -->
+      <!-- loading="lazy" again (30 December 2026). This card shows only to a signed-out visitor of an open page (a staff
+           device, a preview): a rider meets the sign-in page and then Home without it, and every first visit paid 38 KB
+           for a picture nobody saw (measured: fetched, drawn at 0 x 0). Lazy, a hidden picture is never asked for. -->
       <button class="landing-hero-card" data-on-click='["landHeroClick"]' aria-label="Jeddah Corniche Circuit" data-al="evJccName">
-        <img src="/hero.webp" alt="Corniche Circuit" decoding="async">
+        <img src="/hero.webp" alt="Corniche Circuit" decoding="async" loading="lazy">
         <div class="landing-hero-card-cta">
           <div class="landing-hero-cta-btn" id="land-cta-arrow">&#8594;</div>
         </div>

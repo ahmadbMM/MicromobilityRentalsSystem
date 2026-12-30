@@ -76,7 +76,7 @@ const SHELL = [
   './assets/defe-logo.svg', // the Defe run's logo on its date card, flow and ticket (2026-10-18)
   './assets/arena-heros-logo.webp', // the Arena Heros logo on its card, flow and ticket (2026-10-29)
   './assets/arena-heros-hall.webp', // the hall behind it on the card - same screen
-  './hero.webp',
+  ...(LIVE_CUSTOMER_HOST ? [] : ['./hero.webp']), // the open landing's picture: a rider's phone never shows it (30 December 2026)
   './icon-192.png',
   './icon-512.png',
   // What a ticket needs to open with no signal (2026-10-10): the database library (the boot waits for it), the
