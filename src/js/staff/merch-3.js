@@ -59,27 +59,35 @@ function _mrlEdit(id){
   const R=id==null?null:_mrlGet(id);
   S._mrlE={id:R?R.id:null,name:R?R.name||'':'',session:R?R.session_id||'':'',note:R?R.note||'':'',
     rows:R?(R.items||[]).map(i=>({id:i.id,item:i.item||'',color:i.color||'',size:i.size||'',qty:i.qty==null?'':String(i.qty),price:String(+i.price||0),used:(R.takes||[]).some(k=>String(k.item_id)===String(i.id))})):[],
-    gen:{item:'',colors:'',sizes:'S, M, L, XL, 2XL',qty:'',price:''}};
+    gen:{item:'',colors:'',sizes:'S, M, L, XL, 2XL',qtys:{},price:''}};
   _mrlEditPaint();
 }
 function _mrlEditClose(){S._mrlE=null;_closePrintOpts();}
 function _mrlEditBd(ev,el){if(ev.target===el)_mrlEditClose();}
 function _mrlEIn(k,el){if(S._mrlE)S._mrlE[k]=el.value;}
-function _mrlEGenIn(k,el){if(S._mrlE)S._mrlE.gen[k]=el.value;}
+function _mrlEGenIn(k,el){if(!S._mrlE)return;S._mrlE.gen[k]=el.value;if(k==='sizes'){const h=document.getElementById('mrl-g-qs');if(h)h.innerHTML=_mrlEGenQs();}}
+// A count for each size of the item being added (the user, 2026-12-30: "make staff to be able to put a quantity for each
+// size and each product"): one box a size as the sizes are typed, one box alone for an item with no sizes.
+function _mrlCut(v,n){return[...new Set(String(v||'').split(/[,،;\n]+/).map(x=>x.trim().slice(0,n)).filter(Boolean))];}
+function _mrlEGenQ(z,el){if(S._mrlE)S._mrlE.gen.qtys[z]=el.value;}
+function _mrlEGenQs(){
+  const g=S._mrlE.gen,zs=_mrlCut(g.sizes,12);
+  return(zs.length?zs:['']).map(z=>`<label class="mrl-gq"><span dir="ltr">${esc(z||t('mrlCount'))}</span><input type="text" data-num class="filter-select" inputmode="numeric" maxlength="6" aria-label="${esc(t('mrlCount')+(z?' · '+z:''))}" placeholder="—" data-mrl-gq="${esc(z)}" value="${esc(g.qtys[z]==null?'':g.qtys[z])}" data-on-input="${_on('_mrlEGenQ',z,_EL)}"></label>`).join('');
+}
 function _mrlERowIn(i,k,el){const r=S._mrlE&&S._mrlE.rows[i];if(r)r[k]=el.value;}
 function _mrlERm(i){const E=S._mrlE;if(!E||!E.rows[i]||E.rows[i].used)return;E.rows.splice(i,1);_mrlEditPaint();}
 // The quick way in: one item, its colours and its sizes (commas between), one count and one price for each.
 function _mrlEGen(){
   const E=S._mrlE;if(!E)return;
-  const g=E.gen,item=String(g.item||'').trim().slice(0,60),cut=(v,n)=>[...new Set(String(v||'').split(/[,،;\n]+/).map(x=>x.trim().slice(0,n)).filter(Boolean))];
+  const g=E.gen,item=String(g.item||'').trim().slice(0,60),cut=_mrlCut;
   if(!item){toast(t('mrlItemNeed'),'error');return;}
-  const qty=String(g.qty||'').trim(),price=String(g.price||'').trim();
-  if((qty!==''&&!(Number.isInteger(_mrlNum(qty))&&_mrlNum(qty)<=100000))||(price!==''&&!(_mrlNum(price)<=100000))){toast(t('mrlNumBad'),'error');return;}
-  const cs=cut(g.colors,30),zs=cut(g.sizes,12),key=r=>[r.item,r.color,r.size].map(x=>String(x).trim().toLowerCase()).join('|');
+  const price=String(g.price||'').trim(),cs=cut(g.colors,30),zs=cut(g.sizes,12),qOf=z=>String(g.qtys[z]==null?'':g.qtys[z]).trim();
+  if((zs.length?zs:['']).some(z=>qOf(z)!==''&&!(Number.isInteger(_mrlNum(qOf(z)))&&_mrlNum(qOf(z))<=100000))||(price!==''&&!(_mrlNum(price)<=100000))){toast(t('mrlNumBad'),'error');return;}
+  const key=r=>[r.item,r.color,r.size].map(x=>String(x).trim().toLowerCase()).join('|');
   const have=new Set(E.rows.map(key));let n=0;
-  (cs.length?cs:['']).forEach(c=>(zs.length?zs:['']).forEach(z=>{const r={item,color:c,size:z,qty,price:price||'0'};if(have.has(key(r)))return;have.add(key(r));E.rows.push(r);n++;}));
+  (cs.length?cs:['']).forEach(c=>(zs.length?zs:['']).forEach(z=>{const r={item,color:c,size:z,qty:qOf(z)===''?'':String(_mrlNum(qOf(z))),price:price||'0'};if(have.has(key(r)))return;have.add(key(r));E.rows.push(r);n++;}));
   if(!n){toast(t('mrlGenNone'),'info');return;}
-  g.item='';g.colors='';_mrlEditPaint();
+  g.item='';g.colors='';g.qtys={};_mrlEditPaint();
 }
 async function _mrlEditSave(){
   const E=S._mrlE;if(!E||S._mrlWr)return;
@@ -135,9 +143,10 @@ function _mrlEditPaint(){
         ${fld(t('mrcItem'),`<input type="text" id="mrl-g-item" class="filter-select rpt-w100" maxlength="60" dir="auto" aria-label="${esc(t('mrcItem'))}" value="${esc(g.item)}" data-on-input="${_on('_mrlEGenIn','item',_EL)}">`)}
         ${fld(t('mrlColors'),`<input type="text" id="mrl-g-colors" class="filter-select rpt-w100" maxlength="200" dir="auto" aria-label="${esc(t('mrlColors'))}" value="${esc(g.colors)}" data-on-input="${_on('_mrlEGenIn','colors',_EL)}">`)}
         ${fld(t('mrlSizes'),`<input type="text" id="mrl-g-sizes" class="filter-select rpt-w100" maxlength="200" dir="ltr" aria-label="${esc(t('mrlSizes'))}" value="${esc(g.sizes)}" data-on-input="${_on('_mrlEGenIn','sizes',_EL)}">`)}
-        ${fld(t('mrlCountEach'),`<input type="text" data-num id="mrl-g-qty" class="filter-select rpt-w100" inputmode="numeric" maxlength="6" aria-label="${esc(t('mrlCountEach'))}" placeholder="—" value="${esc(g.qty)}" data-on-input="${_on('_mrlEGenIn','qty',_EL)}">`)}
         ${fld(t('mrlPrice'),`<input type="text" data-num id="mrl-g-price" class="filter-select rpt-w100" inputmode="decimal" maxlength="9" aria-label="${esc(t('mrlPrice'))}" value="${esc(g.price)}" data-on-input="${_on('_mrlEGenIn','price',_EL)}">`)}
       </div>
+      <div class="rpt-lbl4">${esc(t('mrlCountBySize'))}</div>
+      <div class="mrl-gqs" id="mrl-g-qs">${_mrlEGenQs()}</div>
       <div class="rr-presets"><button type="button" class="btn-sm btn-secondary mrl-gen-add" data-on-click="${_on('_mrlEGen')}">${esc(t('mrlGenAdd'))}</button></div>
       ${E.rows.length?`<div class="mrl-tblwrap"><table class="mrl-etbl"><thead><tr><th scope="col">${esc(t('mrcItem'))}</th><th scope="col">${esc(t('mrbColor'))}</th><th scope="col">${esc(t('mrbSize'))}</th><th scope="col">${esc(t('mrlCount'))}</th><th scope="col">${esc(t('mrlPrice'))}</th><th scope="col"></th></tr></thead><tbody>${rows}</tbody></table></div><p class="am-meta">${esc(t('mrlCountSub'))}</p>`:`<p class="am-meta mrl-e-none">${esc(t('mrlItemsNone'))}</p>`}
       <div class="rpt-acts">
@@ -316,14 +325,47 @@ function _mrlMatrix(R){
   I.forEach(i=>{const k=i.item+'|'+(i.color||'');if(!seen.has(k)){seen.set(k,{lbl:[i.item,i.color].filter(Boolean).join(' · '),by:{}});rows.push(seen.get(k));}seen.get(k).by[i.size||'']=i;});
   return{zs,rows,cell:i=>{const u=_mrlUsed(R,i.id);return{u,q:i.qty,left:_mrlLeft(R,i)};}};
 }
+// Stock: given / count for each item-colour and size. With the edit right each count is a box, typed in the grid and saved
+// together (the user, 2026-12-30: "make staff to be able to put a quantity for each size and each product"); empty = not
+// counted. The draft is S._mrlSD {rid, d:{item id: what was typed}}.
+function _mrlSDraft(R){if(!S._mrlSD||String(S._mrlSD.rid)!==String(R.id))S._mrlSD={rid:R.id,d:{}};return S._mrlSD.d;}
+function _mrlSIn(rid,iid,el){const R=_mrlGet(rid);if(R)_mrlSDraft(R)[iid]=el.value;}
+function _mrlSDirty(){const D=S._mrlSD,R=D&&_mrlGet(D.rid);return !!R&&Object.keys(D.d).some(k=>{const i=_mrlItem(R,k);return !!i&&String(D.d[k]).trim()!==(i.qty==null?'':String(i.qty));});}
+function _mrlSDrop(){S._mrlSD=null;}
+async function _mrlStockSave(rid){
+  const R=_mrlGet(rid);if(!R||S._mrlWr)return;
+  if(!_editOk('merch')){_roRefusal();return;}
+  const D=_mrlSDraft(R),items=[];let ch=0;
+  for(const i of R.items||[]){
+    const was=i.qty==null?'':String(i.qty),v=D[i.id]==null?was:String(D[i.id]).trim();
+    if(v!==''&&!(Number.isInteger(_mrlNum(v))&&_mrlNum(v)<=100000)){toast(t('mrlNumBad'),'error');return;}
+    const q=v===''?'':String(_mrlNum(v));if(q!==was)ch++;
+    items.push({id:i.id,item:i.item,color:i.color||'',size:i.size||'',qty:q,price:String(+i.price||0)});
+  }
+  if(!ch){toast(t('mrcNoChange'),'info');return;}
+  S._mrlWr=true;renderMerch();
+  let r;try{r=await sb.rpc('staff_merch_release_save',{p_id:R.id,p_name:R.name,p_session:R.session_id||null,p_note:R.note||null,p_closed:null,p_items:items});}catch(e){r={error:e};}
+  S._mrlWr=false;
+  if(r&&r.error){
+    const m=String(r.error.message||''),k=/MRL_BELOW/.test(m)?'mrlErrBelow':/MRL_USED|MRL_GONE|MRL_DUP|MRL_BAD/.test(m)?'mrlErrGone':'';
+    if(k)toast(t(k),'error');else _writeErr(r,'merch release counts');
+    if(k==='mrlErrGone'){S._mrlSD=null;await _mrlLoad(true);}else renderMerch();
+    return;
+  }
+  const msg=t('mrlStockSaved').replace('{0}',R.name);
+  logAction(msg,{k:'merch',e:'merch_release_items',id:String(R.id)});toast(msg,'success');
+  S._mrlSD=null;await _mrlLoad(true);
+}
 function _mrlStockHtml(R){
-  const M=_mrlMatrix(R);
+  const M=_mrlMatrix(R),ed=_editOk('merch'),D=ed?_mrlSDraft(R):{};
   if(!M.rows.length)return _emptyState(esc(t('mrlItemsNone')));
   const body=M.rows.map(r=>{let u=0,q=0,cnt=false;
     const tds=M.zs.map(z=>{const i=r.by[z];if(!i)return'<td></td>';const c=M.cell(i);u+=c.u;if(c.q!=null){q+=+c.q||0;cnt=true;}
-      return`<td class="${c.left===0?'mrl-out':''}"><b>${c.u}</b>${c.q==null?'':` / ${c.q}`}<span class="am-meta">${_money(i.price)}</span></td>`;}).join('');
+      const box=ed?` / <input type="text" data-num class="mrl-s-n" inputmode="numeric" maxlength="6" aria-label="${esc(t('mrlCount')+' · '+_mrlItemTxt(i))}" placeholder="—" data-mrl-s="${esc(String(i.id))}" value="${esc(D[i.id]!=null?String(D[i.id]):c.q==null?'':String(c.q))}" data-on-input="${_on('_mrlSIn',R.id,i.id,_EL)}">`:c.q==null?'':` / ${c.q}`;
+      return`<td class="${c.left===0?'mrl-out':''}"><b>${c.u}</b>${box}<span class="am-meta">${_money(i.price)}</span></td>`;}).join('');
     return`<tr><th scope="row"><bdi>${esc(r.lbl)}</bdi></th>${tds}<td><b>${u}</b>${cnt?` / ${q}`:''}</td></tr>`;}).join('');
-  return`<p class="am-meta">${esc(t('mrlStockSub'))}</p><div class="mrl-tblwrap"><table class="mrl-stock"><thead><tr><th scope="col"></th>${M.zs.map(z=>`<th scope="col" dir="ltr">${esc(z||'—')}</th>`).join('')}<th scope="col">${esc(t('mrcTotal'))}</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  return`<p class="am-meta">${esc(t(ed?'mrlStockEditSub':'mrlStockSub'))}</p><div class="mrl-tblwrap"><table class="mrl-stock"><thead><tr><th scope="col"></th>${M.zs.map(z=>`<th scope="col" dir="ltr">${esc(z||'—')}</th>`).join('')}<th scope="col">${esc(t('mrcTotal'))}</th></tr></thead><tbody>${body}</tbody></table></div>
+    ${ed?`<div class="ca-actions"><button type="button" class="btn-primary mrl-s-save"${S._mrlWr?' disabled':''} data-on-click="${_on('_mrlStockSave',R.id)}">${esc(t('mrcSave'))}</button></div>`:''}`;
 }
 // [label, units, money] of the live takes, by a key; ord: the order of the labels (else most units first).
 function _mrlBy(R,key,ord){
@@ -412,6 +454,7 @@ function _mrlListHtml(){
 function _mrlHtml(){
   if(!S._mrl){_mrlLoad();return S._mrlErr?_loadErr(esc(t(S._mrlGone?'mrlNotYet':'mrcLoadErr')),_on('_mrlLoad',true)):skeletonList();}
   _mrlLoad();
+  _draftReg('mrl','merch',_mrlSDirty,_mrlSDrop); // counts typed in Stock and not saved: leaving the section asks first
   const W=_mrlV(),R=W.open==null?null:_mrlGet(W.open);
   if(R)return _mrlOneHtml(R);
   W.open=null;

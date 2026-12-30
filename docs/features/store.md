@@ -296,6 +296,11 @@ reports for it". Staff only; riders see nothing of it. `src/js/staff/merch-3.js`
   item. The server stamps when and by whom.
 - The editor's quick way in (`_mrlEGen`) turns one item, its colours and its sizes (commas between) into rows with one count and
   one price. An item someone took cannot be taken off the list. A Reports card (`merchrel`, `_mrlGo`, a merch part entry).
+- **A count for each size and each product** (the user, 2026-12-30: "make staff to be able to put a quantity for each size and
+  each product"): the editor's quick way in has a count box per size (`_mrlEGenQs`, `#mrl-g-qs`, redrawn alone as the sizes
+  are typed; `gen.qtys`), and Stock is a grid of boxes with the edit right (`_mrlSDraft` / `S._mrlSD`, `_mrlStockSave` sends
+  the whole item list with its ids through `staff_merch_release_save`; MRL_BELOW says a count under what was given; typed and
+  not saved asks before leaving, `_draftReg('mrl')`).
 - Not done: nothing is written to the till, to a rider's account page or to `merch_stock` (the KAUST collection's own counts).
 - Spec: tests/merch-releases.spec.ts.
 

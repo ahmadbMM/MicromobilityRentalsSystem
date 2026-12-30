@@ -382,7 +382,7 @@ test.describe('@build build checks', () => {
     const { SIZE_BUDGET_DEFAULT_KB } = await load();
     expect(SIZE_BUDGET_DEFAULT_KB.customer).toBeLessThanOrEqual(416); // 404 when frozen; 414 since the fix round of 2026-12-24 was merged with main's 406; 416 since it was merged again on 2026-12-25 with main's Riyadh Marathon race and featured survey
     // the others are the size measured on 2026-12-25 and about 1 %: raised on purpose, here and in scripts/split-staff.mjs together
-    expect(SIZE_BUDGET_DEFAULT_KB).toEqual({ customer: SIZE_BUDGET_DEFAULT_KB.customer, staff: 1781, core: 468, rider: 655 }); // 652 -> 655 the same day, the calendar file's code moved out of app.js into the place part; 648 -> 652 on 2026-12-30 for a race badge's time (badge-share.js and its words); rider 640 until 2026-12-28 (Victory Lap 2nd Edition's last step, in the race part), 644 -> 648 the same day for the AlUla trip's part, its words and the two pop-ups that left app.js
+    expect(SIZE_BUDGET_DEFAULT_KB).toEqual({ customer: SIZE_BUDGET_DEFAULT_KB.customer, staff: 1795, core: 468, rider: 655 }); // staff 1781 -> 1795 the same day, Merch > Releases; // 652 -> 655 the same day, the calendar file's code moved out of app.js into the place part; 648 -> 652 on 2026-12-30 for a race badge's time (badge-share.js and its words); rider 640 until 2026-12-28 (Victory Lap 2nd Edition's last step, in the race part), 644 -> 648 the same day for the AlUla trip's part, its words and the two pop-ups that left app.js
   });
 
   test('the budget is read from the environment and says what is over', async () => {

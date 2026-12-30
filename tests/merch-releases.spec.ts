@@ -97,7 +97,10 @@ test.describe('@staff:merch Merch > Releases', () => {
     await dlg(page).locator('#mrl-g-item').fill('Jersey');
     await dlg(page).locator('#mrl-g-colors').fill('Black, White');
     await dlg(page).locator('#mrl-g-sizes').fill('M, L');
-    await dlg(page).locator('#mrl-g-qty').fill('2');
+    // a count for each size: a box a size, as the sizes are typed
+    await expect(dlg(page).locator('#mrl-g-qs input')).toHaveCount(2);
+    await dlg(page).locator('[data-mrl-gq="M"]').fill('2');
+    await dlg(page).locator('[data-mrl-gq="L"]').fill('9');
     await dlg(page).locator('#mrl-g-price').fill('150');
     await dlg(page).locator('.mrl-gen-add').click();
     await expect(dlg(page).locator('.mrl-etbl tbody tr')).toHaveCount(4);
@@ -197,9 +200,21 @@ test.describe('@staff:merch Merch > Releases', () => {
     const st = tab(page).locator('.mrl-stock tbody tr');
     await expect(st).toHaveCount(2);
     await expect(st.nth(0)).toContainText('Jersey · Black');
-    await expect(st.nth(0).locator('td').nth(0)).toContainText('1 / 2');
-    await expect(st.nth(0).locator('td').nth(1)).toContainText('0');
-    await expect(st.nth(1).locator('td').nth(0)).toContainText('1 / 5');
+    await expect(st.nth(0).locator('td').nth(0)).toContainText('1 /');
+    await expect(st.nth(0).locator('[data-mrl-s="11"]')).toHaveValue('2');
+    await expect(st.nth(0).locator('[data-mrl-s="12"]')).toHaveValue(''); // not counted
+    await expect(st.nth(1).locator('[data-mrl-s="13"]')).toHaveValue('5');
+    // the counts are typed in the grid, a size at a time, and saved together
+    await st.nth(0).locator('[data-mrl-s="11"]').fill('6');
+    await st.nth(0).locator('[data-mrl-s="12"]').fill('4');
+    expect(await page.evaluate(`_mrlSDirty()`)).toBe(true);
+    await tab(page).locator('.mrl-s-save').click();
+    await expect.poll(() => calls(db, 'staff_merch_release_save').length).toBe(1);
+    expect(calls(db, 'staff_merch_release_save')[0].body).toMatchObject({ p_id: 1, p_closed: null, p_items: [
+      { id: 11, item: 'Jersey', color: 'Black', size: 'M', qty: '6', price: '150' }, { id: 12, item: 'Jersey', color: 'Black', size: 'L', qty: '4', price: '150' },
+      { id: 13, item: 'Jersey', color: 'White', size: 'M', qty: '5', price: '160' }] });
+    await expect(st.nth(0).locator('td').last()).toContainText('1 / 10');
+    await expect(tab(page).locator('.mrl-tile').nth(0)).toHaveText(/^2\s*\/ 15\s*Given$/);
     // Charts: the session's riders who took something, by size, by colour, by day
     await tab(page).locator('[data-mrl-tab="charts"]').click();
     const ch = tab(page).locator('.mrl-chart');
@@ -217,13 +232,13 @@ test.describe('@staff:merch Merch > Releases', () => {
     await expect.poll(() => calls(db, 'staff_merch_release_void').length).toBe(1);
     expect(calls(db, 'staff_merch_release_void')[0].body).toEqual({ p_id: 21, p_back: false });
     await expect(tab(page).locator('.mrl-row')).toHaveCount(1);
-    await expect(tab(page).locator('.mrl-tile').nth(0)).toHaveText(/^1\s*Given$/);
+    await expect(tab(page).locator('.mrl-tile').nth(0)).toHaveText(/^1\s*\/ 15\s*Given$/);
     await tab(page).locator('.mrl-voids-btn').click();
     await expect(lina).toContainText('Taken back by Spec Staff');
     await lina.locator('.mrl-back').click();
     await expect.poll(() => calls(db, 'staff_merch_release_void').length).toBe(2);
     expect(calls(db, 'staff_merch_release_void')[1].body).toEqual({ p_id: 21, p_back: true });
-    await expect(tab(page).locator('.mrl-tile').nth(0)).toHaveText(/^2\s*Given$/);
+    await expect(tab(page).locator('.mrl-tile').nth(0)).toHaveText(/^2\s*\/ 15\s*Given$/);
   });
 
   test('closed, nobody is added; a release someone took from is not deleted; the file says who took what and when; read-only reads', async ({ page }) => {

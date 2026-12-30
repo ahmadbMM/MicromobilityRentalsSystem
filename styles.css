@@ -19591,6 +19591,10 @@ body.mch-open{overflow:hidden;}
 #tab-merch .mrl-bar-row .mrl-bar-wide{margin-top:0;}
 #tab-merch .mrl-bar-v{flex:0 0 auto;font-variant-numeric:tabular-nums;white-space:nowrap;}
 #print-opts-modal .mrl-gen{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:6px 0 8px;}
+#print-opts-modal .mrl-gqs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px;}
+#print-opts-modal .mrl-gq{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);}
+#print-opts-modal .mrl-gq input{width:64px;text-align:center;}
+#tab-merch .mrl-stock .mrl-s-n{width:64px;min-height:36px;padding:4px 6px;border:1px solid var(--border);border-radius:var(--sf-r-sm,6px);background:transparent none;color:inherit;font:inherit;text-align:center;}
 #print-opts-modal .mrl-tblwrap{overflow-x:auto;margin:10px 0 4px;}
 #print-opts-modal .mrl-etbl{width:100%;border-collapse:collapse;font-size:var(--sf-fs-sm);}
 #print-opts-modal .mrl-etbl :is(th,td){padding:3px;text-align:start;font-weight:500;}
