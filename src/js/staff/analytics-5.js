@@ -316,6 +316,10 @@ function _renderAnalyticsNow(){
   // money is in the drawer) and same whole-take attribution as the close-out (rental + add-ons).
   // Paid rows with no method are their own figure, Method not recorded, not cash (the staff review, 2026-10-28,
   // S08-analytics-03); purchases rung up on bookings go by the method recorded, cash without one (S05-core5-08).
+  // Lockers beside rides and shop sales (2026-12-30): a locker's fee inside a paid booking and one rung up at the till, taken out
+  // of the other two, so the three add up to what the two figures above came to.
+  const moneyOf=(()=>{const r=v=>Math.round(v*100)/100,lb=r(_paidRows(queue).reduce((a,e)=>a+(_bookingRevenue(e)>0?_lkFeeOf(e):0),0)),lt=r(_salesTotals(_lkTillLines(anSalesLines)).collected);
+    return{rides:r(revCollected-lb),shop:r(anSales.collected-lt),lockers:r(lb+lt),all:r(revCollected+anSales.collected)};})();
   const payMix=(()=>{const ms=_mnySum(_paidRows(queue));let card=ms.card,cash=ms.cash;
     [...sessIds].forEach(sid=>{const cc=_cashCardCash(sid),pu=_mnyPurch(_cashSessionLines(sid));card+=cc.card+pu.card;cash+=cc.cash+pu.cash;});
     return{card:Math.round(card),cash:Math.round(cash),unknown:Math.round(ms.unknown),online:Math.round(ms.online||0),wallet:Math.round(ms.wallet||0),transfer:Math.round(ms.transfer||0)};})();
@@ -926,6 +930,9 @@ function _renderAnalyticsNow(){
         <div class="analytics-kpi-sub">${sarBoth(revPerRide,1)} ${t('anPerRide')}</div>
       </div>
     </div>
+    <div class="chart-card dmo-money"><div class="chart-card-title">${t('amMnT')}</div>
+      ${[['histTabRides',moneyOf.rides],['amAcShop',moneyOf.shop],['tabLockers',moneyOf.lockers],['anTotal',moneyOf.all]].map(([k,v],i)=>`<div class="rpi-line${i===3?' dmo-tot':''}" data-mn="${k}"><span>${esc(t(k))}</span><b><bdi>${_money(v)}</bdi></b></div>`).join('')}
+    </div>
     <div class="chart-grid-wide">
       <div class="chart-card">
         <div class="chart-card-title">${t('anChartRevPerSession')}</div>
@@ -1404,7 +1411,7 @@ function _renderAnalyticsNow(){
       <div class="chart-card-sub">${t('anPromoSub')}</div>
       ${promoRows.length?`<div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="table-wrapper"><table class="t-cards analytics-trend-table an-w100-240">
         <thead><tr><th>${t('anPromoCol')}</th><th>${t('anPromoUses')}</th></tr></thead>
-        <tbody>${promoRows.map(([code,n])=>`<tr><td class="an-b800">${esc(code)}</td><td>${n}</td></tr>`).join('')}</tbody>
+        <tbody>${promoRows.map(([code,n])=>`<tr><td class="an-b800"><button type="button" class="dmo-code" aria-haspopup="dialog" data-on-click="${_on('_dmoPcOpen',code)}"><bdi>${esc(code)}</bdi></button></td><td>${n}</td></tr>`).join('')}</tbody>
       </table></div>`:_emptyState(t('anNoPromo'))}
     </div>
 

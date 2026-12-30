@@ -103,7 +103,7 @@ function renderHistory(_resultsOnly){
         <div class="hist-stime"><bdi>${_hTimeOf(e.sessionId)}</bdi></div>
       </td>
       ${_hc.bike?`<td class="hist-bike">${bike?esc(bike.name):`<span class="hist-c-muted">—</span>`}${bike&&bike.colors&&bike.colors.length?`<div class="hist-row4 hist-dots">${bike.colors.map((c,ci)=>`<span class="hist-dot"${_swA(bike,ci)} data-cssv="${_cssv({'--hist-bg':c})}"></span>`).join('')}</div>`:''}</td>`:''}
-      ${_hc.money?(_freeSessIds.has(e.sessionId)||_ownFree(e)?`<td class="hist-price hist-c-mutedl">${t('freeLabel')}</td>`:`<td class="hist-price ${e.paid?'hist-c-green':'hist-c-mutedl'}">${_money(e.price??DEFAULT_PRICE)}</td>`):''}
+      ${_hc.money?(_freeSessIds.has(e.sessionId)||_ownFree(e)?`<td class="hist-price hist-c-mutedl">${t('freeLabel')}</td>`:`<td class="hist-price ${e.paid?'hist-c-green':'hist-c-mutedl'}">${_money(e.price??DEFAULT_PRICE)}${_owedEarlier(e)?`<div class="hist-sub3 dmo-ago">${esc(_n6qAgo(String(e.sessionDate).slice(0,10)+'T12:00:00+03:00'))}</div>`:''}</td>`):''}
       ${_hc.money?`<td data-on-click="${_on("_on_renderHistory_4",_EV,_EL)}">
         <div class="hist-row4">
           ${_histOwes(e)?`<button class="btn-sm hist-sel ${_hSel.has(e.id)?'hist-sel-on':'hist-sel-off'}" title="${t('selectRowTip')}" data-on-click="${_on("toggleHistSelect",e.id)}">${_hSel.has(e.id)?_artIcon('boxOn',13):_artIcon('boxOff',13)}</button>`:''}

@@ -249,10 +249,11 @@ function _cnResult(d,sid,byId){
     `<ul class="cn-res-lines">${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
      ${hand.length?`<div class="mny-lbl">${esc(t('cnHandT'))} · <bdi>${esc(m(hand.reduce((a,x)=>a+(Number(x.amount)||0),0)))}</bdi></div>
      <div class="cn-res-sub">${esc(t('cnHandSub'))}</div>
-     <ul class="cn-res-hand">${hand.map(x=>`<li><span class="cn-res-who"><b>${esc(x.name||'')}</b> <span class="cn-res-mut"><bdi>${_pii('phone',fmtPhone(phone(x)),((byId&&byId.get(x.id))||{}).customerId,x.id)||'—'}</bdi></span></span>
+     <ul class="cn-res-hand" data-sid="${esc(sid)}">${hand.map(x=>`<li><span class="cn-res-who"><b>${esc(x.name||'')}</b> <span class="cn-res-mut"><bdi>${_pii('phone',fmtPhone(phone(x)),((byId&&byId.get(x.id))||{}).customerId,x.id)||'—'}</bdi></span></span>
        <span class="cn-res-amt"><bdi>${esc(m(x.amount))}</bdi> <span class="cn-res-mut">${esc(_cnHow(x.method,x.card,x.amount))}</span></span></li>`).join('')}</ul>
      <textarea id="cn-res-txt" class="mny-in" rows="4" readonly hidden aria-label="${esc(t('cnCopyList'))}"></textarea>`:''}`,
     `${hand.length?`<button type="button" class="btn-secondary" data-on-click="${_on("_cnCopyHand")}">${esc(t('cnCopyList'))}</button>`:''}<button type="button" class="btn-primary" data-on-click="${_on("_mnyClose")}">${esc(t('closeBtn'))}</button>`),'.mny-foot .btn-primary');
+  if(hand.length)_dmoRfInto(sid); // kept until each is given back: to tick here, and on the session and the Dashboard after
 }
 async function _cnCopyHand(){
   try{await navigator.clipboard.writeText(S._cnHand||'');toast(t('cnListCopied'));}

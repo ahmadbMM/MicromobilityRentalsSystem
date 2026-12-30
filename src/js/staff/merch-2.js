@@ -108,12 +108,13 @@ async function _mrcProof(id){
   if(S._mrcPfTok!==tok||!m.querySelector('.mrc-pf'))return;
   if(!r||r.error){paint(`<div class="vt-rc-wait">${esc(t('errConnection'))}</div>`);return;}
   const u=String((r.data&&r.data.proof)||''),nm=String((r.data&&r.data.proof_name)||'').replace(/[\\/:*?"<>|]+/g,'_')||x.ref;
-  if(/^data:image\/(jpeg|png|webp);base64,/.test(u)){paint(`<img class="vt-rc-img" src="${esc(u)}" alt="${esc(t('mrcProofT'))}"><div class="vt-rc-act"><a class="btn-secondary" href="${esc(u)}" download="${esc(nm)}">${esc(t('mrcSave'))}</a></div>`);return;}
+  if(/^data:image\/(jpeg|png|webp);base64,/.test(u)){paint(`<img class="vt-rc-img" src="${esc(u)}" alt="${esc(t('mrcProofT'))}"><div class="vt-rc-act"><a class="btn-secondary" href="${esc(u)}" download="${esc(nm)}">${esc(t('mrcSave'))}</a></div><div data-dmo-tw="merch" data-id="${esc(id)}"></div>`);_dmoTwins('merch',id);return;}
   let href='';
   if(/^data:application\/pdf;base64,/.test(u))try{const s=atob(u.slice(u.indexOf(',')+1)),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);href=URL.createObjectURL(new Blob([a],{type:'application/pdf'}));}catch(_){}
   if(!href){paint(`<div class="vt-rc-wait">${esc(t('mrcProofGone'))}</div>`);return;}
   _mrcPfUrl(href);
-  paint(`<div class="bdr-pf-doc">${_cuIc('doc',40)}<bdi>${esc(nm)}</bdi></div><div class="vt-rc-act"><a class="btn-primary" href="${esc(href)}" target="_blank" rel="noopener">${esc(t('mrcOpenPdf'))}</a><a class="btn-secondary" href="${esc(href)}" download="${esc(/\.pdf$/i.test(nm)?nm:nm+'.pdf')}">${esc(t('mrcSave'))}</a></div>`);
+  paint(`<div class="bdr-pf-doc">${_cuIc('doc',40)}<bdi>${esc(nm)}</bdi></div><div class="vt-rc-act"><a class="btn-primary" href="${esc(href)}" target="_blank" rel="noopener">${esc(t('mrcOpenPdf'))}</a><a class="btn-secondary" href="${esc(href)}" download="${esc(/\.pdf$/i.test(nm)?nm:nm+'.pdf')}">${esc(t('mrcSave'))}</a></div><div data-dmo-tw="merch" data-id="${esc(id)}"></div>`);
+  _dmoTwins('merch',id);
 }
 // ── Merch, the Page tab: the riders' page as staff set it (the user, 2026-12-03: "include customizationn as much as
 // possible ... in the merch page too"; migration 20261203120000) ─────────────────────────────────────────────────────

@@ -35,6 +35,7 @@ function _rp2Cat(){
     ['bill','money',()=>t('ridersReport'),'queue','',()=>{S.queueView='petromin';setStaffTab('queue');setTimeout(()=>{try{openRidersReport();}catch(_){}},60);}],
     ['z','money',()=>t('tillZ'),'history','',()=>{S.histView='till';setStaffTab('history');}],
     ['exc','money',()=>t('exTitle'),'history','',()=>{S.histView='exceptions';setStaffTab('history');}],
+    ['acct','money',()=>t('amAcT'),'reports','',()=>_dmoAcOpen(),0,1], // a month in one workbook for the accountant (2026-12-30); 1: Excel, so no PDF button
     ['pay','money',()=>t('rp2Pay'),'team','',()=>{S.teamView='parttimers';setStaffTab('team');}],
     ['acc','people',()=>t('acrTitle'),'community','',()=>showAccountReportOptions()],
     ['rate','people',()=>t('rrKind'),'analytics','',()=>{S.anView='ratings';setStaffTab('analytics');}],
@@ -130,7 +131,7 @@ function _rp2Card(c,fav,top){
     <div class="rp2-ch"><b class="rp2-nm">${esc(c[2]())}</b>${REPORT_MONEY[c[0]]?`<span class="rp2-tag">${esc(t('rp2AdminTag'))}</span>`:''}<button type="button" class="rp2-fav" aria-pressed="${on}" aria-label="${esc(t(on?'rp2FavOff':'rp2FavOn'))}" data-on-click="${_on('_rp2Fav',c[0])}">${_artIcon('star',15)}</button></div>
     <span class="rp2-where">${esc(t(SECTION_KEY[c[3]]||'tabReports'))}</span>
     ${pick?`<div class="rp2-pick">${pick}</div>`:''}
-    <div class="rp2-acts"><button type="button" class="btn-sm btn-secondary rp2-go"${off} aria-label="${esc(t('rp2OpenA').replace('{0}',()=>c[2]()))}" data-on-click="${_on('_rp2Run',c[0],0,_EL)}">${esc(t('rp2Open'))}</button><button type="button" class="btn-sm btn-secondary rp2-pdf"${off} aria-label="${esc(t('rp2PdfA').replace('{0}',()=>c[2]()))}" data-on-click="${_on('_rp2Run',c[0],1,_EL)}">${_artIcon('download',12)} PDF</button></div></div>`;
+    <div class="rp2-acts"><button type="button" class="btn-sm btn-secondary rp2-go"${off} aria-label="${esc(t('rp2OpenA').replace('{0}',()=>c[2]()))}" data-on-click="${_on('_rp2Run',c[0],0,_EL)}">${esc(t('rp2Open'))}</button>${c[7]?'':`<button type="button" class="btn-sm btn-secondary rp2-pdf"${off} aria-label="${esc(t('rp2PdfA').replace('{0}',()=>c[2]()))}" data-on-click="${_on('_rp2Run',c[0],1,_EL)}">${_artIcon('download',12)} PDF</button>`}</div></div>`;
 }
 function _rp2HistHtml(n){
   const R=_rp2();

@@ -118,7 +118,7 @@ function printSessionReport(km){
       :e.pay_method==='wallet'?t('cwTitle')
       :e.pay_method==='online'?t('payOnline')
       :e.pay_method==='cash'?t('cashCash'):`<span class="rp-amber">${t('mnyUnknown')}</span>`; // no method is not cash
-    return`${_rpAmt(price)}<span class="rp-pm">${m}</span>`;
+    return`${_rpAmt(price)}<span class="rp-pm">${m}${_payRef(e)?` · <bdi>${esc(_payRef(e))}</bdi>`:''}</span>`;
   };
   // Columns follow the report builder's picks (falls back to # + name if none are on).
   const _ro=_repOpts();
