@@ -1,0 +1,67 @@
+# What did this change do to the pages? On every push to main and every pull request, beside CI and never in front of a deploy:
+# the main screens of the version before and of this one are photographed on the same runner (phone and computer, English and
+# Arabic, invented data, a frozen clock, nothing moving), and the ones that differ are shown side by side. The list is in the
+# run's summary; the pictures are its artifact "changed-screens" (index.html), kept two weeks. No picture is kept in the
+# repository: two versions drawn by one machine need no stored ones, which would weigh on every clone and go stale with each
+# browser. A page looking different is news, never a red run.
+name: Screens
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screens-${{ github.sha }} # each push has its own: one cancelled for the next would leave its change unseen
+  cancel-in-progress: false
+
+jobs:
+  screens:
+    if: github.event.repository.fork == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: after
+      - id: base
+        name: The version before
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ "$BEFORE" =~ ^[0-9a-f]{40}$ && ! "$BEFORE" =~ ^0+$ ]]; then echo "sha=$BEFORE" >> "$GITHUB_OUTPUT"; else echo 'nothing before this to compare with'; fi
+      # The built page is in the repository (CI checks that it is this source's), so neither version is built here.
+      - if: steps.base.outputs.sha != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ steps.base.outputs.sha }}
+          path: before
+      - if: steps.base.outputs.sha != ''
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: after/package-lock.json
+      - if: steps.base.outputs.sha != ''
+        name: Photograph both and compare
+        id: compare
+        working-directory: after
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          for v in before after; do
+            SHOTS_ROOT="$GITHUB_WORKSPACE/$v" SHOTS_OUT="$RUNNER_TEMP/$v" npx playwright test -c playwright.shots.config.ts || echo "::notice::some screens of the version $v could not be opened"
+          done
+          node scripts/screens-compare.mjs "$RUNNER_TEMP/before" "$RUNNER_TEMP/after" "$RUNNER_TEMP/report"
+      - if: steps.compare.outputs.changed > 0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: changed-screens
+          path: ${{ runner.temp }}/report
+          retention-days: 14
