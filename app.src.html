@@ -31081,14 +31081,14 @@ function renderMyRides(){
   if(allEntries.some(e=>_vlOf(e)&&_vlIsDbl(_vlOf(e).race)&&_bookingAhead(e)))_vlTeamsLoad(); // the partners' names
   const {current:currentGroups,past:pastGroups,cancelled:cxGroups,none:noGroups}=_myRideGroups(cust);
   // The page's own words say booking, not ride, once the account holds a bike-free session (2026-10-18).
-  const _anyNc=allEntries.some(_ncRide);
+  const _anyNc=allEntries.some(_ncRide),_noIc=_anyNc?'cal':''; // and an empty section draws no bike
   // bk9 #15/#16: the next booking (and all of today's) whole, later ones as rows that open in place, under day headings.
   const currentCards=(currentGroups.length
     ?_mrUpHtml(currentGroups,cust)
-    :_emptyState(t('noCurrentRides'),{cls:'cu-span-all'}))+(cxGroups.length?`<div class="mr-cx-list cu-span-all" id="mr-h-cx">${cxGroups.map(_mrCxRow).join('')}</div>`:'')+(noGroups.length?`<div class="mr-cx-list cu-span-all">${noGroups.map(_wtNoneRow).join('')}</div>`:'');
+    :_emptyState(t('noCurrentRides'),{cls:'cu-span-all',icon:_noIc,act:`<button class="btn-primary" data-on-click="${_on("custHome")}">${t('navReserve')}</button>`}))+(cxGroups.length?`<div class="mr-cx-list cu-span-all" id="mr-h-cx">${cxGroups.map(_mrCxRow).join('')}</div>`:'')+(noGroups.length?`<div class="mr-cx-list cu-span-all">${noGroups.map(_wtNoneRow).join('')}</div>`:'');
   const pastCards=pastGroups.length
     ?_wlStackHtml(pastGroups,cust)
-    :`<div class="myrides-grid">${_emptyState(t('noPastRides'),{cls:'cu-span-all'})}</div>`;
+    :`<div class="myrides-grid">${_emptyState(t('noPastRides'),{cls:'cu-span-all',icon:_noIc})}</div>`;
   // Painted from the copy the phone kept (no answer from the server yet): a mark beside the title says so, with no
   // sentence (the owner: no extra lines); its name is read out and shown on hover.
   const title=`<h1 class="page-title mr-title">${t('myRidesTitle')}${S._cacheOnly?`<span class="mr-saved" role="img" aria-label="${esc(t('savedCopyLabel'))}" title="${esc(t('savedCopyLabel'))}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 18.5h9.2a4 4 0 0 0 .7-7.9 5.6 5.6 0 0 0-10.6-1.2A4.6 4.6 0 0 0 7.5 18.5z"/><path d="M4 4l16 16"/></svg></span>`:''}</h1>${_gvpKinds().length?'<div id="gvp-slot"></div>':''}`;

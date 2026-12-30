@@ -91,6 +91,26 @@ test.describe('@customer:look one empty list', () => {
     expect(await look(page, '#rsr-list .empty-state')).toEqual({ ...BLOCK, buttons: 0 });
   });
 
+  test('nothing ahead after an earlier booking: Reserve under the line; an account with a session without bikes sees no bike', async ({ page }) => {
+    const gone = night('2026-12-06', 'Sunday', { status: 'closed' }), old = booked({ session_id: '2026-12-06', session_day: 'Sunday', session_date: '2026-12-06', status: 'done', paid: true, rating_exp: 9, rating_bike: 9 });
+    await open(page, { fx: { sessions: [...NIGHTS, gone], queue_entries: [old], 'rpc:my_bookings': [old] } });
+    await page.evaluate(`setCustTab('myrides')`);
+    const none = page.locator('#tab-myrides .empty-state');
+    await expect(none).toHaveCount(1);
+    expect(await look(page, '#tab-myrides .empty-state')).toEqual({ ...BLOCK, buttons: 1 });
+    const drawn = (k: string) => page.evaluate(`(()=>{const d=document.createElement('div');d.innerHTML=_cuIc('${k}',40,${k === 'bike'});return d.querySelector('svg').innerHTML;})()`);
+    expect(await none.locator('svg').evaluate((e) => e.innerHTML)).toBe(await drawn('bike'));
+    await none.getByRole('button', { name: 'Reserve' }).click();
+    await expect(page.locator('#land-events')).toBeVisible();
+
+    const yoga = night('2026-12-20-yg', 'Sunday', { session_date: '2026-12-20', event_kind: 'community', ride_kind: 'yoga', bike_slots: '{"_time":"17:00 - 18:00"}' });
+    const mat = booked({ session_id: '2026-12-20-yg', session_day: 'Sunday', session_date: '2026-12-20', price: 0, type_preference: null });
+    await open(page, { fx: { sessions: [...NIGHTS, yoga], queue_entries: [mat], 'rpc:my_bookings': [mat] } });
+    await page.evaluate(`setCustTab('myrides')`);
+    await expect(none).toHaveCount(1); // the past section
+    expect(await none.locator('svg').evaluate((e) => e.innerHTML)).toBe(await drawn('cal'));
+  });
+
   test('no session to book: Home draws no Experiences heading, the date step says it in the block', async ({ page }) => {
     await open(page, { fx: { sessions: [], 'rpc:list_sessions': [] } });
     await page.evaluate('custHome()');
@@ -106,7 +126,11 @@ test.describe('@customer:look fields', () => {
     await open(page);
     const arrow = () => page.locator('#acc-country').evaluate((el) => { const cs = getComputedStyle(el); return { chevron: cs.backgroundImage.includes('M6 9l6 6 6-6') && cs.backgroundImage.includes("fill='none'"), at: cs.backgroundPositionX, room: parseFloat(cs.direction === 'rtl' ? cs.paddingLeft : cs.paddingRight) >= 26 }; });
     await page.evaluate(`setCustTab('account','residence')`);
-    expect(await arrow()).toEqual({ chevron: true, at: 'calc(100% - 10px)', room: true });
+    await expect.poll(arrow).toEqual({ chevron: true, at: 'calc(100% - 10px)', room: true }); // the page can be drawn again under a reading
+    await page.evaluate(`document.body.classList.add('snd96')`); // the National Day page's select is white too: the same dark arrow
+    await page.addStyleTag({ path: 'rider-parts/snd.css' });
+    expect(await page.locator('#acc-country').evaluate((el) => { const cs = getComputedStyle(el); return [cs.backgroundColor, cs.backgroundImage.includes('%234A4843')]; })).toEqual(['rgb(255, 255, 255)', true]);
+    await page.evaluate(`document.body.classList.remove('snd96')`);
     await page.evaluate(`setCustTab('rsec','races')`);
     await expect(page.locator('.rsr-find')).toHaveCSS('border-top-left-radius', '14px');
     await page.locator('#rsr-q').focus(); // one frame: the box's own, none inside it
@@ -114,6 +138,6 @@ test.describe('@customer:look fields', () => {
     await page.evaluate(`setLang('ar')`);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await page.evaluate(`setCustTab('account','residence')`);
-    expect(await arrow()).toEqual({ chevron: true, at: '10px', room: true });
+    await expect.poll(arrow).toEqual({ chevron: true, at: '10px', room: true });
   });
 });

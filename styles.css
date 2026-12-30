@@ -6785,7 +6785,7 @@ html[data-staff-theme="dark"] body.view-staff{--nwx-c:#6ea8ff;}
     body.snd96 input[type="date"],body.snd96 input[type="password"],
     body.snd96 input[type="url"],body.snd96 select,body.snd96 textarea{
       background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22);color:#fff;}
-    body.snd96 select{background:rgba(255,255,255,.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23cfe3d8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;}
+    body.snd96 select{background:rgba(255,255,255,.06) var(--sel-chev) no-repeat right 10px center;}
     body.snd96 input::placeholder,body.snd96 textarea::placeholder{color:rgba(255,255,255,.45);}
     body.snd96 input:focus,body.snd96 select:focus,body.snd96 textarea:focus{
       border-color:var(--snd-lime-lt);box-shadow:inset 0 0 0 1px var(--snd-lime-lt);}
@@ -9984,7 +9984,7 @@ body:not(.view-staff) .rides-zero-next:hover{background:var(--card-2);}
 body:not(.view-staff) .rides-zero-next .rz-k{font-size:var(--fs-13);font-weight:600;color:var(--go);}
 body:not(.view-staff) .rides-zero-next .rz-t{font-size:var(--fs-17);font-weight:700;}
 body:not(.view-staff) .rides-zero-next .rz-m{font-size:var(--fs-13);color:var(--ink-2);font-variant-numeric:tabular-nums;}
-body:not(.view-staff) .rides-zero .btn-primary{width:100%;max-width:360px;}
+body:not(.view-staff) .es-r .btn-primary{width:100%;max-width:360px;}
 
 /* ── A ticket's buttons in one voice (2026-10-10): calendar and directions side by side, the Wallet
    button under them, and the booking's own changes (edit, reschedule, cancel; rate, book again on a
