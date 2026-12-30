@@ -236,8 +236,8 @@ function renderCashier(){
       </div>
     </div>
   </div>`;
-  // On a laptop the cursor is in the item box from the start and comes back to it after each tap; never over a pop-up or a field in use.
+  // On a laptop the cursor is in the item box from the start and comes back to it after each tap; never over a pop-up (one that is closed stays in the page, hidden) or a field in use.
   const f=document.getElementById('ct-find'),a=document.activeElement;
   const came=S._ctFoc&&!(a&&a.matches('input,textarea,select'));S._ctFoc=0;
-  if(f&&(_qWas>=0||((!a||a===document.body||came)&&f.offsetParent&&matchMedia('(min-width:1024px) and (pointer:fine)').matches&&!document.querySelector('.modal-backdrop')))){f.focus({preventScroll:true});if(_qWas>=0)try{f.setSelectionRange(_qWas,_qWas);}catch(_){}}
+  if(f&&(_qWas>=0||((!a||a===document.body||came)&&f.offsetParent&&matchMedia('(min-width:1024px) and (pointer:fine)').matches&&![...document.querySelectorAll('.modal-backdrop')].some(x=>x.getClientRects().length)))){f.focus({preventScroll:true});if(_qWas>=0)try{f.setSelectionRange(_qWas,_qWas);}catch(_){}}
 }

@@ -33,14 +33,15 @@ test.describe('@staff:sales the till in one tap', () => {
     await expect(page.locator('#ct-how-card')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#tab-cashier .sl-howerr')).toHaveCount(0);
     await page.evaluate('_ctRecord()');
-    await expect.poll(() => sold.length).toBeGreaterThan(0);
-    const meta = sold.flat().find((x) => x.category === '__cardmeta__');
-    expect(meta).toMatchObject({ price: 3 });                               // the whole amount to the pressed one
+    const card = () => sold.flat().find((x) => x.category === '__cardmeta__'); // the card's line follows the item's, in its own request
+    await expect.poll(card).toBeTruthy();
+    expect(card()).toMatchObject({ price: 3 });                               // the whole amount to the pressed one
   });
 
   test('on a laptop the cursor is in the box when Sales opens from the menu; a phone keeps its keyboard down', async ({ page }) => {
     await boot(page);
     await page.evaluate(`setStaffTab('queue')`);
+    await page.evaluate(`document.body.insertAdjacentHTML('beforeend','<div style="display:none"><div class="modal-backdrop"></div></div>')`); // a closed pop-up stays in the page, hidden
     await page.evaluate(`(()=>{const b=document.createElement('button');b.id='menu-like';document.body.append(b);b.focus();setStaffTab('cashier');})()`);
     await expect(page.locator('#ct-find')).toBeVisible();
     if ((page.viewportSize()?.width || 0) >= 1024) await expect(page.locator('#ct-find')).toBeFocused();
