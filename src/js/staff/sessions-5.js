@@ -214,8 +214,8 @@ function _n6sCopyWeekGo(){
   _n6sCopyGo(days);
 }
 function _n6sCopyGo(days){closeConfirm();return _busyRun('n6s-copy',()=>_n6sCopyDo(days));}
-async function _n6sCopyDo(days){
-  const src=(S.sessSel||[]).map(_sessGet).filter(s=>s&&s.status!=='deleted');
+async function _n6sCopyDo(days,ids){ // ids: one session made from last week's in the calendar (_splMake), else the ticked ones
+  const src=(ids||S.sessSel||[]).map(_sessGet).filter(s=>s&&s.status!=='deleted');
   let rows=src.map(s=>_n6sCopyRow(s,days)).filter(r=>r.session_date>=todayStr());
   if(!rows.length){toast(t('n6sCopyNone'),'info');return;}
   rows=await _n6sClashGate(rows,null);if(!rows)return;
@@ -231,7 +231,7 @@ async function _n6sCopyDo(days){
     if(empty.length&&_writeErr(await sb.from('sessions').delete().in('id',empty),'undo copy sessions'))return false;
     await _sessReload(made);renderSessions();
   });
-  S.sessSel=[];renderSessions();
+  if(!ids)S.sessSel=[];renderSessions();
 }
 // Bulk edit (SS08): what is typed is applied to every selected session, a blank field leaves each as it is. Places
 // change on sessions sized by places or by a plain bike count (a per-type or picked-bikes session keeps its own); the
@@ -719,11 +719,11 @@ function _n6rCalAdd(iso,today){return iso>=today&&_editOk('sessions')?`<button t
 function _n6rCalWeekHtml(list){
   const today=todayStr(),w0=S._n6rWk0||_ssPlus(today,-new Date(today+'T12:00:00Z').getUTCDay());
   const byDay={};list.forEach(x=>{const d=_ssDay(x);(byDay[d]=byDay[d]||[]).push(x);});
-  let rows='';
+  let rows='';const usual=_editOk('sessions')&&_splPlain()?_splDays():null;
   for(let i=0;i<7;i++){const iso=_ssPlus(w0,i),ss=(byDay[iso]||[]).sort((a,b)=>_sessStart(a).localeCompare(_sessStart(b)));
     rows+=`<div class="n6r-wk-day${iso===today?' today':''}${iso<today?' past':''}" data-day="${iso}"${_n6rCalDrop(iso,today)}>
       <div class="n6r-wk-h"><strong>${esc(dayLabel(DAY_NAMES[i]))}</strong> <span>${esc(shortDate(iso))}</span>${_n6rWx(iso)}${_n6rCalAdd(iso,today)}</div>
-      <div class="n6r-wk-list">${ss.map(_n6rCalEntry).join('')||`<span class="ss-c-muted">—</span>`}</div></div>`;}
+      <div class="n6r-wk-list">${ss.map(_n6rCalEntry).join('')+_splGhosts(iso,usual)||`<span class="ss-c-muted">—</span>`}</div></div>`;}
   return`<div class="sess-cal n6r-wk">
     <div class="cal-head">
       <button type="button" class="btn-sm btn-muted" data-on-click="${_on('_n6rWkMove',-7)}" aria-label="${esc(t('n6rWkPrev'))}"><span aria-hidden="true">‹</span></button>
