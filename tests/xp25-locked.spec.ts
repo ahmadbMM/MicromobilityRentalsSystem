@@ -39,7 +39,7 @@ test.describe('@customer:locked a locked ride', () => {
       await expect(box(page).locator(`.lkr-band.ev-${k} .k-art`)).toHaveCount(1);
       await expect(box(page).locator('.lkr-who')).toHaveText(who);
       await expect(box(page).locator('.lkr-m')).toHaveText(`Our community ${word} are for our community members. Apply for membership, and our team will review your application.`);
-      await expect(box(page).locator('.cm-actions button')).toHaveText(['Apply for MicroMobility’s Community Membership']);
+      await expect(box(page).locator('.cm-actions button')).toHaveText(['Apply for MicroMobility’s Community Membership', 'Book Open Sports Day']); // and the ride open to everyone, by name (2026-12-30)
       await box(page).locator('.x-close').click();
       await expect(box(page)).toHaveCount(0);
     }
@@ -51,7 +51,7 @@ test.describe('@customer:locked a locked ride', () => {
     await page.route('https://micromobility.sa/community/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>status</title>' }));
     await page.locator('#land-events .hx-x[data-hx="swim"]').click();
     await expect(box(page).locator('.lkr-m')).toHaveText('Your application is with our team.');
-    await expect(box(page).locator('.cm-actions button')).toHaveText(['See my application']);
+    await expect(box(page).locator('.cm-actions button')).toHaveText(['See my application', 'Book Open Sports Day']);
     await box(page).locator('.lkr-see').click();
     await page.waitForURL('https://micromobility.sa/community/registration**');
     expect(page.url()).toBe(`https://micromobility.sa/community/registration?track=${TRACK}&lang=en`);
