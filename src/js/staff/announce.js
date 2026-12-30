@@ -1282,7 +1282,10 @@ function _annSkin(k){
 }
 function _annPicHead(m,L){
   if(m.k==='week'){const W=(LANG[L]||{}).wkThis||(typeof LANG_STAFF!=='undefined'&&LANG_STAFF[L]&&LANG_STAFF[L].wkThis);return typeof W==='string'?W:LANG.en.wkThis;}
-  const s=_sessGet(m.k);return s?String(_annVars(s,L).title||_evName(s)).trim():'';
+  const s=_sessGet(m.k);if(!s)return'';
+  // The picture says Saturday Social Ride (the user, 2026-12-30); the message under it keeps its own opening words.
+  if(L!=='ar'&&!s.title&&_annType(s)==='saturday')return'Saturday Social Ride';
+  return String(_annVars(s,L).title||_evName(s)).trim();
 }
 function _annImgOf(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('picture'));i.src=src;});}
 // Up to three lines at the largest size that fits: never a word cut in two.

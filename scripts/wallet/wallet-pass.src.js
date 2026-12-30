@@ -1165,7 +1165,7 @@ function _gathersTime(sess) {
 const EXP = { bg: "rgb(255,255,255)", fg: "rgb(26,25,25)", label: "rgb(7,122,75)" };
 // The colours of the owner's second round of themes (2026-12-30) are each drawing's own top colour, ink and second colour.
 const RIDES = {
-  saturday: { ...EXP, bg: "rgb(230,247,239)", fg: "rgb(11,61,44)", label: "rgb(10,80,56)", venue: "Saturday Social Ride" },
+  saturday: { bg: "rgb(11,61,44)", fg: "rgb(255,255,255)", label: "rgb(143,227,184)", venue: "Saturday Social Ride" },
   // A community member's Saturday pass (2026-11-29): a deep brand green with white type (7.9:1) and pale mint labels (6.3:1)
   saturday_member: { bg: "rgb(4,92,56)", fg: "rgb(255,255,255)", label: "rgb(190,245,215)", venue: "Saturday Social Ride" },
   // The Wednesday Community Ride (2026-11-25): the Saturday ride's look, its own name

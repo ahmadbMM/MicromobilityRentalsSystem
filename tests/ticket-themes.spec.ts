@@ -80,7 +80,7 @@ test.describe('@customer:tickets every ticket in its event’s colours', () => {
     expect(ink.jcc.num).toBe('rgb(159, 213, 238)');
     expect(ink.runher.num).toBe('rgb(194, 65, 110)');
     expect(ink.event.num).toBe('rgb(124, 58, 237)');
-    expect(ink.saturday.num).toBe('rgb(7, 122, 75)');
+    expect(ink.saturday.num).toBe('rgb(15, 90, 64)');
     // labels: white-ish on the navy, ink on the white cards (never the night ticket's pale ink on white)
     expect(ink.jcc.label).toMatch(/^rgba\(255, 255, 255/);
     expect(ink.event.label).toMatch(/^rgba\(26, 25, 25/);

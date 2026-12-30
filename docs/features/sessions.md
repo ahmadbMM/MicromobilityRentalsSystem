@@ -97,7 +97,7 @@ related to the session itself"; the Friday Ride "a fast speedsters theme ... the
 The owner picked again on the session themes page: a new look for the Wednesday ride and 13 more, "keep" for the rest.
 What this block says wins over the lines above.
 - **New drawings**, one figure each in `scripts/session-themes-figs.mjs` (200 x 84), set by `session-themes-art.mjs` (`FIG`)
-  at the band's end over the kind's two colours: wed (the Jeddah fountain at the blue hour), sat (the palms), fri (first
+  at the band's end over the kind's two colours: wed (the Jeddah fountain at the blue hour), sat (two speech bubbles, a bike and a coffee, on forest), fri (first
   light), prep (three rings), yoga (stones), blood (the bag), evt (event, megaphone), trd (test ride, cones), tyouth (steps),
   ktri (beach flags), bus (road sign), defe (scarf), are (Arena, loaded bar), rmb (countdown posts). No drawing holds a word,
   so every one turns round for Arabic. Every kind in the app now has one (`KIND_ART`).

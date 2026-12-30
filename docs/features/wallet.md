@@ -154,3 +154,10 @@ customers to use it". In this codebase "wallet" alone also means the Apple and G
   `customers.merged_into`; a return follows the keeper (`_wallet_owner`). An account holding money cannot be deleted.
 - Nothing is drawn until `staff_wallet_balances` / `customer_wallet` answer. `tests/wallet.spec.ts`; the stubs answer them
   `null` (off, quietly) unless a spec gives them rows.
+
+## The MicroMobility logo
+
+Every logo file (`logo*.png/webp`, `favicon.*`, the passes' logos in pass-images.js, the website's and the portals' copies)
+is drawn from the official vector: `assets/tag-mm.svg` for the mark alone, `certificate/assets/logo-light.svg` with the
+name. The mark is 1.13 times as wide as it is high; never redraw it by hand or squeeze it (the user, 2026-12-30: "it must
+be the same shape in the logo that's used"). `tests/session-themes-2.spec.ts` measures the files.

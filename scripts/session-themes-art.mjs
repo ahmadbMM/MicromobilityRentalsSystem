@@ -36,7 +36,7 @@ const ART = {
 // bottom. It stands at the band's end at 78% of its height whatever the band's size (its box runs on 1000 units before it, so a
 // wide band never cuts it). [the drawing, top colour, bottom colour]
 const FIG = {
-  wed: ['fount', '#2F4D68', '#4F7592'], sat: ['satPalm', '#E6F7EF', '#C5EBDC'], fri: ['friDawn', '#9A3412', '#C2410C'],
+  wed: ['fount', '#2F4D68', '#4F7592'], sat: ['satChat', '#0B3D2C', '#0F5A40'], fri: ['friDawn', '#9A3412', '#C2410C'],
   prep: ['prepRings', '#0F3F3C', '#134E4A'], yoga: ['yogaStone', '#F3E9F6', '#E2CFE9'], blood: ['bloodBag', '#FFF5F6', '#FFE1E6'],
   evt: ['evHorn', '#F8F3FF', '#EADCFF'], trd: ['trCones', '#3F3F46', '#52525B'], tyouth: ['tySteps', '#005A2C', '#006C35'],
   ktri: ['kFlags', '#E8F4FF', '#C9E4FB'], bus: ['busSign', '#0F4C8A', '#1565B4'], defe: ['dScarf', '#FDF0F6', '#F7D6E5'],
@@ -61,7 +61,7 @@ const dots=(c,r,w,base)=>`radial-gradient(circle,${c} 0 ${r}px,transparent ${r+.
 // token name, ev class, accent, tint, motif
 const K = [
   ['fri','fri','#C2410C','#FCEBE3','repeating-linear-gradient(110deg,#C2410C 0 14px,#F2B79C 14px 18px)'],
-  ['sat','saturday','#077A4B','#E6F2EC',dots('#fff',2,10,'#077A4B')],
+  ['sat','saturday','#0F5A40','#E6F2EC',dots('#8FE3B8',2,10,'#0F5A40')],
   ['wed','wed','#35566F','#EBEEF1',dots('#FFE2A3',1.2,9,'linear-gradient(to right,#1D3850,#4F7592)')],
   ['pool','swim',null,null,dots('#fff',2.4,9,'#17A5BD')],
   ['prep','workshop','#0F766E','#E1F3F1','linear-gradient(to right,#38BDF8 0 33.4%,#FBBF24 33.4% 66.7%,#FB7185 66.7%)'],
@@ -86,7 +86,7 @@ const K = [
   ['alu','alula','#8A4A22','#F7E9D8','linear-gradient(to right,#E9C79C,#B9713F 60%,#8A4A22)'],
 ];
 // the band on a card: the colour its name's veil fades from, the ink of the name on it, and how the name is set (it = leaning forward; the rider app sets no capitals, so up says nothing yet)
-const ON = {'fri': ['#9A3412', '#FFFFFF', ''], 'sat': ['#E6F7EF', '#0B3D2C', ''], 'wed': ['#2F4D68', '#FFFFFF', ''], 'pool': ['#0D7D8F', '#FFFFFF', 'up'], 'prep': ['#0F3F3C', '#FFFFFF', ''], 'yoga': ['#F3E9F6', '#40204F', ''], 'farm': ['#1C1410', '#FFFFFF', ''], 'paint': ['#FFFFFF', '#1F1F1F', 'up'], 'blood': ['#FFF5F6', '#4C0519', ''], 'bus': ['#0F4C8A', '#FFFFFF', ''], 'pm': ['#111111', '#FFFFFF', 'up'], 'snd': ['#03301C', '#FFFFFF', 'up'], 'run': ['#C2416E', '#FFFFFF', 'up'], 'vl': ['#0D0D0D', '#FFFFFF', 'it'], 'defe': ['#FDF0F6', '#4A1230', ''], 'ktri': ['#E8F4FF', '#0B2F57', ''], 'jcc': ['#0B1B3F', '#FFFFFF', 'up'], 'race': ['#02162D', '#FFFFFF', 'up'], 'alu': ['#E9C79C', '#3A2416', ''], 'rmb': ['#B3200F', '#FFFFFF', ''], 'evt': ['#F8F3FF', '#2E1065', ''], 'trd': ['#3F3F46', '#FFFFFF', ''], 'tyouth': ['#005A2C', '#FFFFFF', ''], 'are': ['#24090B', '#FFFFFF', '']};
+const ON = {'fri': ['#9A3412', '#FFFFFF', ''], 'sat': ['#0B3D2C', '#FFFFFF', ''], 'wed': ['#2F4D68', '#FFFFFF', ''], 'pool': ['#0D7D8F', '#FFFFFF', 'up'], 'prep': ['#0F3F3C', '#FFFFFF', ''], 'yoga': ['#F3E9F6', '#40204F', ''], 'farm': ['#1C1410', '#FFFFFF', ''], 'paint': ['#FFFFFF', '#1F1F1F', 'up'], 'blood': ['#FFF5F6', '#4C0519', ''], 'bus': ['#0F4C8A', '#FFFFFF', ''], 'pm': ['#111111', '#FFFFFF', 'up'], 'snd': ['#03301C', '#FFFFFF', 'up'], 'run': ['#C2416E', '#FFFFFF', 'up'], 'vl': ['#0D0D0D', '#FFFFFF', 'it'], 'defe': ['#FDF0F6', '#4A1230', ''], 'ktri': ['#E8F4FF', '#0B2F57', ''], 'jcc': ['#0B1B3F', '#FFFFFF', 'up'], 'race': ['#02162D', '#FFFFFF', 'up'], 'alu': ['#E9C79C', '#3A2416', ''], 'rmb': ['#B3200F', '#FFFFFF', ''], 'evt': ['#F8F3FF', '#2E1065', ''], 'trd': ['#3F3F46', '#FFFFFF', ''], 'tyouth': ['#005A2C', '#FFFFFF', ''], 'are': ['#24090B', '#FFFFFF', '']};
 let tok='',arts='',maps='',sizes=[];
 for(const [n,cls,k,tint,motif] of K){
   if(k){const kk=darken(k,'#FFFFFF'),ink=darken(kk,tint);tok+=`  --k-${n}:${kk}; --k-${n}-tint:${tint}; --k-${n}-ink:${ink};\n`}

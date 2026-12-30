@@ -198,7 +198,7 @@ test.describe('the Apple Wallet pass', () => {
     const comm = (k: string, x: Record<string, unknown> = {}) => ({ ...circuit, event_kind: 'community', ride_kind: k, needs_approval: false, ...x });
     const cases: [string, Record<string, unknown>, string, string, string][] = [
       ['jcc', circuit, 'rgb(6,52,111)', 'rgb(255,255,255)', 'rgb(159,213,238)'],
-      ['saturday', comm('saturday'), 'rgb(230,247,239)', 'rgb(11,61,44)', 'rgb(10,80,56)'], // the palms' mint (the session themes, 2026-12-30)
+      ['saturday', comm('saturday'), 'rgb(11,61,44)', 'rgb(255,255,255)', 'rgb(143,227,184)'], // forest, "Good talk" (2026-12-30)
       ['swim', comm('swim'), 'rgb(13,125,143)', 'rgb(255,255,255)', 'rgb(236,251,253)'], // pool blue with the lane ropes (the owner's picks, 2026-12-10)
       ['workshop', comm('workshop'), 'rgb(15,63,60)', 'rgb(255,255,255)', 'rgb(251,191,36)'], // deep teal with the three rings (2026-12-30)
       ['fri', comm('fri'), 'rgb(154,52,18)', 'rgb(255,255,255)', 'rgb(255,224,204)'], // the first light (2026-12-30)
