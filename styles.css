@@ -12159,6 +12159,11 @@ body.view-staff .pl-ed .pl-del{margin-inline-start:auto;}
 .tm-wel-a{display:flex;flex-wrap:wrap;gap:8px;}
 .tm-wel-a>*{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;}
 .tm-pwd-box .tm-pwd{font-family:var(--font-mono);font-size:var(--sf-fs-xl);font-weight:600;letter-spacing:0;text-align:center;padding:14px;border:1px dashed var(--border);border-radius:var(--sf-r-ctl);margin:12px 0;user-select:all;}
+#confirm-modal .form-group[hidden]{display:none;}
+#tab-messages .sm-qt{border-collapse:collapse;margin:4px 0 14px;font-size:var(--sf-fs-sm);}
+#tab-messages .sm-qt :is(th,td){padding:6px 0;padding-inline-end:24px;text-align:start;border-bottom:1px solid var(--border);}
+#tab-messages .sm-qt td{font-variant-numeric:tabular-nums;}
+#tab-messages .sm-qt small{color:var(--muted);font-size:var(--sf-fs-sm);}
 #tab-messages .sm-assign{display:inline-flex;align-items:center;gap:6px;margin:0;margin-inline-start:auto;}
 #tab-messages .sm-assign select{min-height:var(--sf-ctl-size);max-width:200px;}
 /* ── Settings > Personal and Display (2026-10-09): the staffer's own choices ── */
@@ -22275,3 +22280,34 @@ body.view-staff #evs-set .evs-lb{display:none;font-size:var(--sf-fs-sm);color:va
   body.view-staff #evs-set .evs-row>input[type=text]{grid-column:1/-1;}
 }
 @media (min-width:1024px){body.view-staff #evs-set .evs-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* ── A company's link (2026-12-30): the employee's page and the organiser's count (rider part "company") ── */
+.cpy-box .cpy-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-bottom:6px;}
+.cpy-box .cpy-logo{width:120px;height:44px;object-fit:contain;object-position:left center;}
+html[dir="rtl"] .cpy-box .cpy-logo{object-position:right center;}
+.cpy-box .cpy-top .fx-kicker{min-width:0;overflow-wrap:anywhere;}
+.cpy-box .cpy-lang{min-height:44px;padding:0 4px;border:0;background:none;color:var(--ink-2);font-family:var(--font-body);font-weight:600;font-size:var(--fs-15,14px);cursor:pointer;flex:none;}
+.cpy-box .cpy-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:8px;}
+.cpy-box .fx-list{margin-top:14px;}
+.cpy-box .fx-seg{display:flex;flex-wrap:wrap;}
+.cpy-box .fx-opt{flex:1 0 auto;max-width:100%;padding:0 10px;}
+.cpy-box label.fx-lbl{color:var(--ink);font-size:var(--fs-15,14px);font-weight:700;}
+.cpy-box .cpy-tk{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:var(--r-tile,12px);background:var(--card);text-align:center;}
+.cpy-box .cpy-qr{display:flex;justify-content:center;}
+.cpy-box .cpy-tk .wg-sess{text-align:start;margin-top:12px;}
+.cpy-box .cpy-nm{margin-top:10px;font-weight:700;font-size:var(--fs-17,16px);color:var(--ink);overflow-wrap:anywhere;}
+.cpy-box .cpy-no{margin-top:2px;font-size:var(--fs-15,14px);color:var(--ink-2);}
+.cpy-box .cpy-n{margin-top:14px;font-weight:700;font-size:var(--fs-34);line-height:1.1;font-variant-numeric:tabular-nums;color:var(--ink);}
+/* Staff: the companies in Settings, and a day's link on its session */
+#tab-settings .cpy-row{flex-wrap:wrap;}
+#tab-settings .cpy-row .pl-row-t{flex:1 1 150px;}
+#tab-settings .cpy-row .pl-row-ph img{object-fit:contain;background:var(--sf-card,var(--s1));}
+#tab-settings .cpy-acts{display:flex;flex-wrap:wrap;gap:8px;width:100%;}
+#tab-settings .cpy-acts button{min-height:44px;}
+body.view-staff .pl-ed .cpy-lgf img{object-fit:contain;background:var(--sf-card,var(--s1));}
+body.view-staff .pl-ed .cpy-nights{max-height:240px;overflow-y:auto;}
+.cpy-day :is(.cpy-lnk,.cpy-sum){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:var(--sf-fs-md);}
+.cpy-day .cpy-lnk button{min-height:44px;flex:none;}
+.cpy-day .cpy-lnk{margin-top:8px;}
+.cpy-day .cpy-sum strong{font-size:var(--sf-fs-lg,18px);font-variant-numeric:tabular-nums;}
+.cpy-day .form-group{margin-top:12px;}

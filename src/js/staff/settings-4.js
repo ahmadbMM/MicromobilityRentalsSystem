@@ -193,9 +193,9 @@ function renderSettings(){
   const el=document.getElementById('tab-settings');if(!el)return;
   _jvMyStale();_acsRead();
   if(S.view==='staff'&&S.staffTab==='settings')_pushNav(); // the address follows the page (/settings, /settings/business, /settings/pricing)
-  const sv=_simpleOn()||(S.setView==='places'&&!_plCan())||(S.setView==='personal'&&!_pdrCan())||(S.setView==='shown'&&!_shwCan())?'account':(S.setView||'account'); // the simple phone view: the account page alone
+  const sv=_simpleOn()||(S.setView==='places'&&!_plCan())||(S.setView==='personal'&&!_pdrCan())||(S.setView==='shown'&&!_shwCan())||(S.setView==='companies'&&!_cpyCan())?'account':(S.setView||'account'); // the simple phone view: the account page alone
   if(sv==='personal'){el.innerHTML=`<h1 class="page-title">${t('tabSettings')}</h1><div class="page-sub">${t('pdrSub')}</div>${_setTabs(sv)}<div id="pdr-box"></div>`;_pdrFill();return;}
-  if(sv!=='account'){el.innerHTML=`<h1 class="page-title">${t('tabSettings')}</h1><div class="page-sub">${t(sv==='shown'?'shwSub':sv==='links'?'lnkSub':sv==='places'?'plPageSub':sv==='pricing'?'prPageSub':'bizPageSub')}</div>${_setTabs(sv)}${sv==='shown'?_shwHtml():sv==='links'?_lnkHtml():sv==='places'?_plSetHtml():sv==='pricing'?_prHtml():_bizHtml()}`;return;}
+  if(sv!=='account'){el.innerHTML=`<h1 class="page-title">${t('tabSettings')}</h1>${sv==='companies'?'':`<div class="page-sub">${t(sv==='shown'?'shwSub':sv==='links'?'lnkSub':sv==='places'?'plPageSub':sv==='pricing'?'prPageSub':'bizPageSub')}</div>`}${_setTabs(sv)}${sv==='shown'?_shwHtml():sv==='links'?_lnkHtml():sv==='companies'?_cpySetHtml():sv==='places'?_plSetHtml():sv==='pricing'?_prHtml():_bizHtml()}`;return;}
   const st=_set(),adm=isAdmin(),off=_ntOff();
   if(st.email===null){st.email='';try{sb.auth.getSession().then(({data})=>{st.email=(data&&data.session&&data.session.user&&data.session.user.email)||'';const v=document.getElementById('set-email-now');if(v)v.textContent=st.email;},()=>{});}catch(_){}}
   const name=S._meName||_opName()||'',ph=S._mePhoto;
@@ -271,6 +271,95 @@ async function _setStoreRead(){
   }catch(_){}
 }
 // The second step is offered to the accounts that hold the most (admins, managers, the owner), never to the desk's shared ones.
+// ── Settings > Companies (2026-12-30): what Petromin has, for any company ────────────────────────────────────────────────
+// A company's name, logo, price per employee, nights, its own link (/#co=) and its month's bill. Admins write it, the Owner reads
+// it, nobody else sees a price. Petromin, Petrolube and Dukan keep their own registration (Riders) and are not listed here.
+function _cpyCan(){return !_simpleOn()&&(isAdmin()||S.staffRole==='owner');}
+async function _cpyLoad(){
+  S._cpySt='wait';let r;try{r=await sb.rpc('staff_companies');}catch(e){r={error:e};}
+  S._cpySt=r.error?_rpcAbsent(r.error)?'no':'err':'ok';if(!r.error)S._cpyL=r.data||[];
+  if(S.staffTab==='settings'&&S.setView==='companies'&&!S._cpyEd)renderSettings();
+}
+const _cpyNights=()=>_plComing().filter(s=>_rideKind(s)==='jcc'&&!s.draft&&['open','full'].includes(s.status));
+const _cpyNight=s=>[dayLabel(s.day),shortDate(s.session_date||s.id),sessionTime(s)].join(' · ');
+function _cpySetHtml(){
+  if(!S._cpySt)_cpyLoad();
+  if(S._cpySt==='no'||S._cpySt==='err')return`<div class="set-hint" role="status">${t(S._cpySt==='no'?'dbPending':'errConnection')}</div>`;
+  if(S._cpySt!=='ok'&&!S._cpyL)return skeletonList();
+  return`<div class="pl-set">${isAdmin()?`<button type="button" class="btn-primary" id="cpy-add" data-on-click="${_on('_cpyEdit','')}">${t('cpyAdd')}</button>`:''}
+    <div class="pl-list">${(S._cpyL||[]).map(c=>`<div class="pl-row cpy-row" data-cpy="${esc(c.id)}">
+      <span class="pl-row-ph">${_safeUrl(c.logo)?`<img src="${esc(_safeUrl(c.logo))}" alt="" loading="lazy" decoding="async">`:_cuIc('briefcase',20)}</span>
+      <span class="pl-row-t"><strong><bdi>${esc(c.name)}</bdi></strong><small>${[_money(c.price),t(c.all_nights?'cpyAll':'cpyPick')+(c.all_nights?'':': '+c.nights.length),c.open?'':t('cpyShut')].filter(Boolean).join(' · ')}</small></span>
+      <span class="cpy-acts">${isAdmin()?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_cpyEdit',c.id)}">${t('editBtn')}</button>`:''}<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_cpyCopy','co',c.key)}">${t('refCopy')}</button><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_cpyBill',c.id)}">${t('cpyBill')}</button></span></div>`).join('')||_emptyState(t('cpyNone'))}</div></div>`;
+}
+function _cpyEdit(id){
+  if(!isAdmin())return;const c=(S._cpyL||[]).find(x=>x.id===id)||{open:true,nights:[]};
+  S._cpyEd={id,name:c.name||'',name_ar:c.name_ar||'',logo:c.logo||'',price:c.price==null?'':String(c.price),all:!!c.all_nights,nights:(c.nights||[]).slice(),open:c.open,busy:false,up:false,err:null};
+  _cpyEdRender();const f=document.getElementById('cpy-name');if(f&&!id)f.focus();
+}
+function _cpyEdClose(){if(S._cpyEd&&S._cpyEd.busy)return;S._cpyEd=null;closeConfirm();if(S.setView==='companies')renderSettings();}
+function _cpyEdSet(k,v){if(S._cpyEd)S._cpyEd[k]=v;}
+function _cpyEdAll(on){if(S._cpyEd){S._cpyEd.all=on;_cpyEdRender();const f=document.getElementById(on?'cpy-all':'cpy-pick');if(f)f.focus();}}
+function _cpyEdNight(sid,on){const E=S._cpyEd;if(E)E.nights=on?[...new Set([...E.nights,sid])]:E.nights.filter(x=>x!==sid);}
+function _cpyEdRender(){
+  const E=S._cpyEd,host=document.getElementById('confirm-modal');if(!E||!host)return;
+  const top=(host.querySelector('.pl-ed')||{}).scrollTop||0,dis=E.busy||E.up?' disabled':'';
+  const er=k=>E.err&&E.err[0]===k?`<div class="field-err" id="cpy-${k}-err" role="alert">${esc(t(E.err[1]))}</div>`:'',bad=k=>E.err&&E.err[0]===k?` aria-invalid="true" aria-describedby="cpy-${k}-err"`:'';
+  const fld=(k,l,x)=>`<div class="form-group"><label for="cpy-${k}">${t(l)}</label><input type="text" id="cpy-${k}" maxlength="80" autocomplete="off" value="${esc(E[k])}"${x||''}${bad(k)} data-on-input="${_on('_cpyEdSet',k,_P('value'))}">${er(k)}</div>`;
+  host.style.display='block';
+  host.innerHTML=`<div class="modal-backdrop"><div class="modal-box ca-msg-box pl-ed" role="dialog" aria-modal="true" aria-labelledby="cpy-ed-t">
+      <div class="ca-msg-head"><div class="modal-title cmy-m0" id="cpy-ed-t">${E.id?esc(E.name):t('cpyAdd')}</div><button type="button" class="ca-x x-close" data-on-click="${_on('_cpyEdClose')}" aria-label="${t('closeBtn')}">&times;</button></div>
+      <div class="pl-two">${fld('name','ridersCompany')}${fld('name_ar','cpyNameAr',' dir="rtl" lang="ar"')}</div>
+      <div class="pl-two">${fld('price','cpyPrice',' data-num inputmode="decimal" dir="ltr"')}
+        <div class="form-group"><div class="pl-lbl" id="cpy-lg">${t('cpyLogo')}</div><div class="pl-ph-fld cpy-lgf">${_safeUrl(E.logo)?`<img src="${esc(_safeUrl(E.logo))}" alt="${esc(t('cpyLogo'))}">`:''}<button type="button" class="btn-sm btn-secondary" aria-describedby="cpy-lg"${dis} data-on-click="${_on('_cpyLogo')}">${t(E.up?'webEdUploading':E.logo?'pmInvReplace':'plPhotoAdd')}</button>${E.logo&&!E.up?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_cpyLogoOff')}">${t('pmInvRemove')}</button>`:''}</div>${er('logo')}</div></div>
+      <fieldset class="pl-kinds"><legend class="pl-lbl">${t('cpyNights')}</legend>${[['cpy-all',true,'cpyAll'],['cpy-pick',false,'cpyPick']].map(([i,v,l])=>`<label for="${i}"><input type="radio" name="cpy-n" id="${i}"${E.all===v?' checked':''} data-on-change="${_on('_cpyEdAll',v)}"> <span>${t(l)}</span></label>`).join('')}</fieldset>
+      ${E.all?'':`<fieldset class="pl-kinds cpy-nights"><legend class="sr-only">${t('cpyPick')}</legend>${_cpyNights().map(s=>`<label><input type="checkbox"${E.nights.includes(s.id)?' checked':''} data-on-change="${_on('_cpyEdNight',s.id,_P('checked'))}"> <span>${esc(_cpyNight(s))}</span></label>`).join('')||`<span>${t('noSessionsYet')}</span>`}</fieldset>`}
+      <label class="ss-tog" for="cpy-open"><input type="checkbox" id="cpy-open"${E.open?' checked':''} data-on-change="${_on('_cpyEdSet','open',_P('checked'))}"><span>${t('cpyWorks')}</span></label>
+      <div class="ca-actions"><button type="button" class="btn-primary" id="cpy-save"${dis} data-on-click="${_on('_cpyEdSave')}">${t('saveBtn')}</button><button type="button" class="btn-secondary"${E.busy?' disabled':''} data-on-click="${_on('_cpyEdClose')}">${t('cancelBtn')}</button></div></div></div>`;
+  const b=host.querySelector('.pl-ed');if(b)b.scrollTop=top;
+}
+function _cpyLogoOff(){if(S._cpyEd){S._cpyEd.logo='';_cpyEdRender();}}
+function _cpyLogo(){
+  const i=document.createElement('input');i.type='file';i.accept='image/jpeg,image/png,image/webp';
+  i.onchange=async()=>{
+    const f=i.files&&i.files[0],E=S._cpyEd;if(!f||!E||E.up)return;E.up=true;E.err=null;_cpyEdRender();
+    let b=null;try{b=await _plShrink(f);}catch(e){E.err=['logo','webEdUploadType'];}
+    if(b)try{const path='p/company-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)+'.jpg',{error}=await sb.storage.from('photos').upload(path,b,{contentType:'image/jpeg',upsert:false,cacheControl:'31536000'});if(error)throw error;
+      E.logo=sb.storage.from('photos').getPublicUrl(path).data.publicUrl;}catch(e){E.err=['logo','webEdUploadErr'];}
+    E.up=false;if(S._cpyEd===E)_cpyEdRender();
+  };i.click();
+}
+async function _cpyEdSave(){
+  const E=S._cpyEd;if(!E||E.busy||E.up)return;
+  const nm=String(E.name).replace(/\s+/g,' ').trim(),pr=_asciiDigits(E.price).replace(/,/g,'').trim();
+  E.err=nm.length<2?['name','errFieldRequired']:!/^\d{1,4}(\.\d{1,2})?$/.test(pr)||Number(pr)>5000?['price','cpyErrPrice']:null;
+  const show=()=>{E.busy=false;if(S._cpyEd!==E)return;_cpyEdRender();const f=E.err&&document.getElementById('cpy-'+E.err[0]);if(f)f.focus();};
+  if(E.err)return show();
+  E.busy=true;_cpyEdRender();
+  let r;try{r=await sb.rpc('staff_company_save',{p:{id:E.id||null,name:nm,name_ar:E.name_ar,logo:E.logo||null,price:pr,all_nights:E.all,nights:E.nights,open:E.open}});}catch(e){r={error:e};}
+  if(_writeErr(r,'company')){show();return;}
+  if(!r.data||!r.data.ok){const k=(r.data||{}).error;if(k==='price')E.err=['price','cpyErrPrice'];else if(k==='taken'||k==='name')E.err=['name',k==='taken'?'cpyTaken':'errFieldRequired'];else toast(t('errWriteValue'),'error');show();return;}
+  logAction(`${t('cpyTab')}: ${nm}`);S._cpyEd=null;closeConfirm();_cpyLoad();
+}
+async function _cpyCopy(h,key){const u=CA_SITE+'/#'+h+'='+key;try{await navigator.clipboard.writeText(u);toast(t('ssLinkCopied'),'success');}catch(_){toast(u,'info');}}
+// The month's bill, as the Petromin one prints (Reports): the rides its employees took, at the price each was booked at.
+function _cpyBill(id){
+  const c=(S._cpyL||[]).find(x=>x.id===id);if(!c)return;
+  const m=todayStr().slice(0,7);
+  _wsDlg(t('cpyBill'),`<bdi>${esc(c.name)}</bdi>`,`<div class="form-group"><label for="cpy-month">${t('cpyMonth')}</label><input type="month" id="cpy-month" min="2026-12" max="${m}" value="${m}"></div>`,
+    `<button type="button" class="btn-secondary" data-on-click="${_on('closeConfirm')}">${t('cancelBtn')}</button><button type="button" class="btn-primary" id="cpy-bill-go" data-on-click="${_on('_cpyBillGo',id)}">${t('openBtn')}</button>`);
+}
+async function _cpyBillGo(id){
+  const c=(S._cpyL||[]).find(x=>x.id===id),m=_wsVal('cpy-month'),b=document.getElementById('cpy-bill-go');if(!c||!b||b.disabled)return;
+  if(!/^20\d\d-(0[1-9]|1[0-2])$/.test(m)){_wsDlgErr('errFieldRequired');return;}
+  b.disabled=true;let r;try{[r]=await Promise.all([sb.rpc('staff_company_bill',{p_id:id,p_month:m}),_loadStaffPart('reports')]);}catch(e){r={error:e};}
+  if(!document.body.contains(b))return;b.disabled=false;
+  const f=globalThis['_rpi'+'BillBody'];
+  if(!r||r.error||typeof f!=='function'){_wsDlgErr(r&&r.error&&_rpcAbsent(r.error)?'dbPending':'errConnection');return;}
+  if(!((r.data||{}).companies||[]).length){_wsDlgErr('cpyNoBill');return;}
+  const mon=_fmtD(new Date(m+'-15T12:00:00Z'),{month:'long',year:'numeric',timeZone:'UTC'});
+  closeConfirm();if(!_openReport(_reportShell({rid:'monthbill',kind:t('cpyBill'),title:esc(c.name)+' · '+esc(mon),body:f({data:r.data}),maxWidth:'900px'}),940,800))toast(t('repPopupBlocked'),'info');
+}
 function _mfaOffer(){return S._mfaNeed!==undefined&&['admin','manager','owner'].includes(S.staffRole);}
 // ── Settings > Business and > Pricing (2026-10-09) ──────────────────────────────────────────────
 // Every staffer reads them; admins change them. Each card saves its own fields through
@@ -279,7 +368,7 @@ function _mfaOffer(){return S._mfaNeed!==undefined&&['admin','manager','owner'].
 function _pdrCan(){return isAdmin()||S.staffRole==='owner';} // Personal data (2026-12-31): admins, and the Owner to read
 function _setTabs(v){
   const b=(k,l)=>`<button type="button" class="filter-pill${v===k?' active':''}" aria-pressed="${v===k}" data-set-view="${k}" data-on-click="${_on('setSettingsView',k)}">${t(l)}</button>`;
-  return`<div class="filter-row set-views">${b('account','setTabAccount')}${b('business','setTabBusiness')}${b('pricing','setTabPricing')}${_plCan()?b('places','setTabPlaces'):''}${_pdrCan()?b('personal','pdrTab'):''}${_shwCan()?b('shown','setTabShown'):''}${b('links','setTabLinks')}</div>`;
+  return`<div class="filter-row set-views">${b('account','setTabAccount')}${b('business','setTabBusiness')}${b('pricing','setTabPricing')}${_plCan()?b('places','setTabPlaces'):''}${_pdrCan()?b('personal','pdrTab'):''}${_shwCan()?b('shown','setTabShown'):''}${b('links','setTabLinks')}${_cpyCan()?b('companies','cpyTab'):''}</div>`;
 }
 // ── Settings > Places (cards 28 and 60, 2026-12-27): admins and who edits sessions ──────────────────────────────────────
 // One row per place: its name in both languages, the pin, where to park, a photo from the side a first-timer arrives, a note and
@@ -428,7 +517,7 @@ function _setAgain(){
   typed.forEach(([id,v,c])=>{const x=document.getElementById(id);if(x){x.value=v;x.checked=c;}});
   const f=at&&document.getElementById(at);if(f)f.focus({preventScroll:true});
 }
-function setSettingsView(v){if(v==='places'&&S._plSt==='ok')S._plSt='';S.setView=['business','pricing','places','personal','shown','links'].includes(v)?v:'account';renderSettings();}
+function setSettingsView(v){if(v==='places'&&S._plSt==='ok')S._plSt='';S.setView=['business','pricing','places','personal','shown','links','companies'].includes(v)?v:'account';if(v==='companies'&&!S._cpyEd)S._cpySt='';renderSettings();}
 function _bizDefOf(k){
   if(!Object.prototype.hasOwnProperty.call(_BIZ_DEF,k)){try{_bizApplyStaff();}catch(_){}}
   return _BIZ_DEF[k];

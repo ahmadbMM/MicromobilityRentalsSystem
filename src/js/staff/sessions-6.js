@@ -997,7 +997,7 @@ function renderSessions(){
         const mu=(fn,arg,k)=>`<button type="button" class="btn-sm btn-muted" data-on-click="${_on(fn,arg)}">${k}</button>`;
         return`<div class="sess-detail-actions">${_shTools('sh:sess',{title:_evName(_selSess),pri:`<button class="btn-sm btn-green" data-on-click="${_on("startEditSession",id)}">${t('editBtn2')}</button>`,vis:bk+_evxBtn(id,'btn-sm btn-secondary')+_nlSlot(id)+_rnwBtn(id),grp:[
           ['rsGrpStatus',d.actions+(_n6sTimed(_selSess)&&_editOk('sessions')?mu('_n6sUntime',id,t('n6sUntimeBtn')):'')],
-          ['shGrpShare',mu('_ssCopyLink',id,t('ssCopyLink'))+(_can('export')?mu('_ssRidersCsv',id,t('ssRidersCsv')):'')],
+          ['shGrpShare',mu('_ssCopyLink',id,t('ssCopyLink'))+(_cpyDayOn(_selSess)?mu('_cpyDay',id,t('cpyMake')):'')+(_can('export')?mu('_ssRidersCsv',id,t('ssRidersCsv')):'')],
           ['shGrpSession',(_isBlood(_selSess)?'':`<button class="btn-sm btn-muted" data-on-click="${_on("cloneSession",id)}">${t('cloneSessBtn')}</button>`+(_editOk('sessions')?mu('fastCloneSession',id,t('fcBtn')):''))+_rmSessBtn(id)+_n6tVolBtn(id)
             +(_n6sSeriesOf(_selSess).length>1?mu('_n6sSelSeries',id,t('n6sSelSeries').replace('{0}',_n6sSeriesOf(_selSess).length)):'')+_n6rLinksHtml(_selSess)
             +(isAdmin()?`<button class="btn-sm btn-red" data-on-click="${d.booked>0?_on('_whyLocked','hasBookingsTitle'):_on("deleteSession",id)}" ${d.booked>0?`aria-disabled="true" title="${t('hasBookingsTitle')}"`:''}>${t('deleteBtn')}</button>`:'')],
@@ -1099,3 +1099,47 @@ function renderSessions(){
   if(document.getElementById('vsf-host'))_vsfMount(S.editSessionId||'',S.editSessionId?'edit':'new'); // the volunteer switch, drawn by its part
   if(_sessEl.nodeType){_cssvApply(_sessEl);_figFit(_sessEl);_n6rAfterPaint(sessList);if(_sessEl.querySelector('[data-nrc]'))Promise.resolve(_nrcMount()).catch(()=>{});if(_sessEl.querySelector('[data-ncs]'))Promise.resolve(_ncsMount()).catch(()=>{});} // the night report card (Care S07): the cx part's // the bikes' colour dots and the bars' widths (data-cssv); the figures' rows
 }
+// ── A link for a company's day (2026-12-30) ──────────────────────────────────────────────────────────────────────────────
+// On a circuit night or an event ahead: one link for the employees (name, height, bike type, waiver, a code to show; no account)
+// and one for the organiser, who sees how many have answered and nothing else. It stops when the day is full or staff close it.
+function _cpyDayOn(s){return !!s&&!s.cancelled_at&&!s.gender_only&&['jcc','event'].includes(_rideKind(s))&&_ssDay(s)>=todayStr();}
+async function _cpyDay(sid){
+  const s=_sessGet(sid);if(!s)return;const D=S._cpyD={sid,busy:true};_cpyDayDraw();
+  let r;try{r=await sb.rpc('staff_company_day',{p_session:sid});}catch(e){r={error:e};}
+  if(S._cpyD!==D||!document.querySelector('#confirm-modal .cpy-day'))return;
+  D.busy=false;if(r.error||!r.data||!r.data.ok)D.fail=_rpcAbsent(r.error||{})?'dbPending':'errConnection';else _cpyDaySet(D,r.data);
+  _cpyDayDraw();
+}
+function _cpyDaySet(D,d){
+  D.d=d;const c=d.company,m=((S._sm||{}).rows||[]).find(x=>x.session_id===D.sid);
+  D.name=c?c.name:(m&&m.company)||'';D.max=c&&c.max_places?String(c.max_places):'';D.bikes=c?c.ask_bikes:true;
+}
+function _cpyDayV(k,v){if(S._cpyD)S._cpyD[k]=v;}
+function _cpyDayDraw(){
+  const D=S._cpyD,s=D&&_sessGet(D.sid);if(!s)return;const d=D.d||{},c=d.company,ed=_editOk('sessions'),dis=D.busy||!ed?' disabled':'',ev=_rideKind(s)==='event';
+  const lnk=(l,h,k)=>`<div class="cpy-lnk"><span>${t(l)}</span><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_cpyDayCopy',h,k)}">${t('refCopy')}</button></div>`;
+  const by={};(d.bikes||[]).forEach(b=>{(by[b.type]=by[b.type]||[]).push((b.size?b.size+' ':'')+b.n);});
+  const body=D.fail?`<div class="set-hint" role="status">${t(D.fail)}</div>`:!D.d?skeletonList():!c&&!d.can?`<div class="set-hint" role="status">${t('cpyNotOn')}</div>`:`
+    ${c?`<div class="cpy-sum"><span>${t('cpyAns')}</span><strong>${Number(d.answered)||0}</strong></div>${Object.keys(by).map(k=>`<div class="cpy-sum"><span>${typeLabel(k)}</span><bdi>${esc(by[k].join(' · '))}</bdi></div>`).join('')}
+      ${c.open&&d.can&&!d.full?lnk('cpyEmpL','co',c.key):`<div class="set-hint" role="status">${t(d.full?'bkcWlFull':'cpyShut')}</div>`}${lnk('cpyOrgL','cn',c.org_key)}`:''}
+    <div class="form-group"><label for="cpy-dn">${t('ridersCompany')}</label><input type="text" id="cpy-dn" maxlength="80" autocomplete="off" value="${esc(D.name)}"${dis} data-on-input="${_on('_cpyDayV','name',_P('value'))}"></div>
+    <div class="form-group"><label for="cpy-dm">${t('cpyPlaces')}</label><input type="text" data-num inputmode="numeric" id="cpy-dm" maxlength="4" autocomplete="off" value="${esc(D.max)}"${dis} data-on-input="${_on('_cpyDayV','max',_P('value'))}"></div>
+    ${ev?`<label class="ss-tog" for="cpy-db"><input type="checkbox" id="cpy-db"${D.bikes?' checked':''}${dis} data-on-change="${_on('_cpyDayV','bikes',_P('checked'))}"><span>${t('cpyAskB')}</span></label>`:''}`;
+  const can=D.d&&!D.fail&&ed&&(c||d.can);
+  _wsDlg(t('cpyMake'),`<bdi>${esc(_evName(s))}</bdi> · ${esc(shortDate(s.session_date||s.id))}`,`<div class="cpy-day">${body}</div>`,
+    (can&&c?`<button type="button" class="btn-secondary"${dis} data-on-click="${_on('_cpyDaySave',!c.open)}">${t(c.open?'cpyClose':'cpyReopen')}</button>`:'')+
+    (can?`<button type="button" class="btn-primary" id="cpy-dgo"${dis} data-on-click="${_on('_cpyDaySave')}">${t(c?'saveBtn':'cpyGo')}</button>`:''));
+}
+async function _cpyDaySave(open){
+  const D=S._cpyD;if(!D||D.busy||!D.d)return;
+  const nm=String(D.name||'').replace(/\s+/g,' ').trim(),mx=_asciiDigits(D.max||'').trim();
+  if(nm.length<2){_wsDlgErr('errFieldRequired');const f=document.getElementById('cpy-dn');if(f)f.focus();return;}
+  if(mx&&!(/^\d{1,4}$/.test(mx)&&+mx>=1&&+mx<=1000)){_wsDlgErr('errWriteValue');return;}
+  D.busy=true;_cpyDayDraw();
+  let r;try{r=await sb.rpc('staff_company_day',{p_session:D.sid,p:{name:nm,max:mx,bikes:!!D.bikes,logo:(D.d.company||{}).logo||null,...(typeof open==='boolean'?{open}:{})}});}catch(e){r={error:e};}
+  const here=S._cpyD===D&&!!document.querySelector('#confirm-modal .cpy-day');D.busy=false;
+  if(_writeErr(r,'company day')){if(here)_cpyDayDraw();return;}
+  if(!r.data||!r.data.ok){if(here){_cpyDayDraw();_wsDlgErr((r.data||{}).error==='session'?'cpyNotOn':'errWriteValue');}return;}
+  logAction(`${t('cpyMake')}: ${nm}`);if(!here)return;_cpyDaySet(D,r.data);_cpyDayDraw();
+}
+async function _cpyDayCopy(h,key){const u=CA_SITE+'/#'+h+'='+key;try{await navigator.clipboard.writeText(u);toast(t('ssLinkCopied'),'success');}catch(_){toast(u,'info');}}

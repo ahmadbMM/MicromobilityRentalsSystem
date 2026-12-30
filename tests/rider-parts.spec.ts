@@ -32,7 +32,7 @@ test.describe('@customer:parts the rider parts', () => {
   test('the build cut the events and the privacy notice out of app.js, and named every part in the worker and the page', () => {
     const app = read('app.js'), sw = read('service-worker.js');
     const v = JSON.parse(/RIDER_PARTS_V=(\{[^}]*\})/.exec(app)![1]) as Record<string, [string, string]>;
-    expect(Object.keys(v).sort()).toEqual(['alula', 'appfix', 'arrive', 'attend', 'badges', 'blood', 'info', 'ktbus', 'ktri', 'locked', 'mates', 'more', 'place', 'privacy', 'race', 'rain', 'ride', 'riders', 'runher', 'selfci', 'signin', 'snd', 'waits', 'wide']);
+    expect(Object.keys(v).sort()).toEqual(['alula', 'appfix', 'arrive', 'attend', 'badges', 'blood', 'company', 'info', 'ktbus', 'ktri', 'locked', 'mates', 'more', 'place', 'privacy', 'race', 'rain', 'ride', 'riders', 'runher', 'selfci', 'signin', 'snd', 'waits', 'wide']);
     const files = readdirSync('rider-parts').sort();
     const named = Object.entries(v).flatMap(([n, [js, css]]) => [js ? `${n}.js` : '', css ? `${n}.css` : '']).filter(Boolean).sort();
     expect(files).toEqual(named);
