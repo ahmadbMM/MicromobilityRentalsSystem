@@ -54,11 +54,13 @@ function posts(page: Page, path: string) {
   });
   return out;
 }
-async function closeOut(page: Page, sid: string) {
+async function closeOut(page: Page, sid: string, hours = true) {
   await page.evaluate(`closeOutSession('${sid}')`);
   await page.locator('#desk-sheet .ck-go').click(); // the close-night checklist comes first (D10, 2026-11-11)
   await page.locator('#confirm-modal .confirm-box button').filter({ hasText: /close out/i }).click();
-  await expect(page.locator('#eon-modal .eon-box')).toBeVisible();
+  await expect(page.locator('#confirm-modal .confirm-box')).toHaveCount(0);
+  await expect(page.locator('#desk-sheet .ck-body')).toBeVisible(); // back on the page that closes the night (2026-12-30)
+  if (hours) await page.locator('#desk-sheet').getByRole('button', { name: 'Add hours' }).click();
 }
 const dlg = (page: Page) => page.locator('#ptc-modal .ptc-box');
 const line = (page: Page, who: string) => dlg(page).locator(`.ptc-row[data-who="${who}"]`);
@@ -102,7 +104,7 @@ test.describe('@staff:bookings part-timers and volunteers at close-out', () => {
     await expect.poll(() => vols.length).toBe(1);
     expect(vols[0]).toEqual({ p_session: JCC, p_rows: [{ user_id: VOL, hours: 3 }] });
     await expect(dlg(page)).toHaveCount(0);
-    await expect(page.locator('#eon-modal .eon-box')).toBeVisible(); // the night's summary is still there
+    await expect(page.locator('#desk-sheet .ck-body')).toBeVisible(); // the night's page is still there
   });
 
   test('a ticked part-timer needs a kind and good hours; Skip sends nothing and the summary asks again', async ({ page }) => {
@@ -122,7 +124,7 @@ test.describe('@staff:bookings part-timers and volunteers at close-out', () => {
     await dlg(page).getByRole('button', { name: 'Skip' }).click();
     await expect(dlg(page)).toHaveCount(0);
     expect(shifts).toHaveLength(0);
-    await page.locator('#eon-modal').getByRole('button', { name: 'Part-timers’ and volunteers’ hours' }).click();
+    await page.locator('#desk-sheet').getByRole('button', { name: 'Add hours' }).click();
     await expect(dlg(page)).toBeVisible();
     await expect(dlg(page).locator('input[type=checkbox]:checked')).toHaveCount(0);
   });
@@ -256,13 +258,14 @@ test.describe('@staff:bookings part-timers and volunteers at close-out', () => {
 
   test('a Saturday ride is not asked, nor is an account that is not an admin', async ({ page }) => {
     await boot(page);
-    await closeOut(page, SAT);
+    await closeOut(page, SAT, false);
     await page.waitForTimeout(400);
     await expect(dlg(page)).toHaveCount(0);
-    await expect(page.locator('#eon-modal').getByRole('button', { name: 'Part-timers’ and volunteers’ hours' })).toHaveCount(0);
-    await page.evaluate(`_eonClose();S.staffRole='frontdesk'`);
-    await closeOut(page, JCC);
+    await expect(page.locator('#desk-sheet').getByRole('button', { name: 'Add hours' })).toHaveCount(0);
+    await page.evaluate(`_dkClose();S.staffRole='frontdesk'`);
+    await closeOut(page, JCC, false);
     await page.waitForTimeout(400);
     await expect(dlg(page)).toHaveCount(0);
+    await expect(page.locator('#desk-sheet').getByRole('button', { name: 'Add hours' })).toHaveCount(0); // the hours are an admin's
   });
 });

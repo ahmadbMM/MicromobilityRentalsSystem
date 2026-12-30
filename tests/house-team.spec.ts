@@ -71,7 +71,7 @@ test('MM Team sale lines carry no customer name (paid lines keep it)', async ({ 
       {item_id:'i1',name:'Gel',cat:'EnergyGels',qty:1,price:8,pay:'team',team:'Salem'},
       {item_id:'i1',name:'Gel',cat:'EnergyGels',qty:1,price:8,pay:'paid',team:''},
     ];
-    _ctRecord();
+    S._ctHow='cash';_ctRecord();
   `);
   await expect.poll(() => inserts.length).toBeGreaterThanOrEqual(2);
   const team = inserts.find((r) => r.pay === 'team')!;

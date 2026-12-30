@@ -243,10 +243,12 @@ function _dkSheet(title,body,foot){
       <div class="chrome-dbody dk-sheet-body">${body}</div>
       <div class="chrome-dact">${foot||`<button class="btn-secondary" data-on-click="${_on("_dkClose")}">${t('closeBtn')}</button>`}</div>
     </div></div>`;
+  if(S._ckRet)S._ckRet.on=1; // opened from a line of a night's list: closing it goes back there (_ckAway)
   if(!m.contains(document.activeElement))try{m.querySelector('.x-close').focus();}catch(_){} // the keyboard and a screen reader start inside the sheet, not on the roster behind it
 }
 function _on__dkBg(event,el){if(event.target===el)_dkClose();}
-function _dkClose(){const m=document.getElementById('desk-sheet');if(m){m.style.display='none';m.innerHTML='';}const f=S._dkFrom;S._dkFrom=null;try{if(f&&f.isConnected)f.focus();}catch(_){}}
+function _dkClose(){const m=document.getElementById('desk-sheet');if(m){m.style.display='none';m.innerHTML='';}const f=S._dkFrom;S._dkFrom=null;try{if(f&&f.isConnected)f.focus();}catch(_){}
+  const r=S._ckRet;S._ckRet=null;if(r&&r.on&&Date.now()-r.at<9e5&&_sessGet(r.sid))_ckOpen(r.L,r.sid,r.gate);}
 // ── Move selected riders to another session (staff Bookings round, 2026-11-18, item 2) ──
 // The bulk row's Move {0}: the ticked riders still in line (_bmvOk) and, with the switch, the rest of their party on that
 // night go to one session picked in the shared session picker. Each goes as Edit Booking's session change moves one booking

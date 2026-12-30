@@ -496,6 +496,7 @@ async function _ptcSave(){
   if(P&&vols.length)_ptLoad(); // the rider accounts' hours on the Team page
   const bad=new Set(v&&v.data&&Array.isArray(v.data.failed)?v.data.failed.map(x=>String(x.user_id)):[]);
   const okV=vols.filter(x=>!bad.has(String(x.user_id))),saved=[...pts.map(x=>x.part_timer_id),...okV.map(x=>x.user_id)];
+  if(saved.length){const f=globalThis['_ck'+'Step'];if(typeof f==='function')f(s.id,'hours');} // the night's closing step, with who added them
   if(saved.length)logAction(`${t('ptcTitle')} · ${_ptSessLabel(s)} · ${[...ptL,...okV.map(x=>`${C.names.get(x.user_id)||''} ${t('jvCatVol')} ${_ptH(x.hours)}`)].join(', ')}${pts.length?' · '+_money(pts.reduce((n,x)=>n+x.hours*x.rate,0),_NOISO):''}`);
   // A volunteer whose hours another device logged since this opened, refused for that: asked here, as one known beforehand is;
   // the lines that were saved come off, so a second Save sends those volunteers only.

@@ -888,7 +888,7 @@ function renderSessions(){
     const _today=todayStr();
     const _nightOver=s.status==='closed'||String(s.session_date||s.id)<_today;
     const _closeable=_coCount(s.id);
-    const _closeoutBtn=_closeable?`<button class="btn-sm btn-muted" data-on-click="${_on("_on_renderSessions_40",_EV,_EL,s.id)}" title="${t('closeOutHint')}">${t('closeOutBtn')} (${_closeable})</button>`:'';
+    const _closeoutBtn=_closeable?`<button class="btn-sm btn-muted" data-on-click="${_on("_on_renderSessions_40",_EV,_EL,s.id)}" title="${t('closeOutHint')}">${t('closeOutBtn')} (${_closeable})</button>`:_eonBtn(s.id);
     // The opposite case: the session is today or still AHEAD and has to be called off (weather, venue).
     // Cancelling used to mean closing the session and every rider finding out at the gate. Since 2026-11-10 a closed
     // session can be cancelled too, and the money comes back with it (staff_cancel_session); a session with no live

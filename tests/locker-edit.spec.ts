@@ -186,7 +186,7 @@ test.describe('@staff:lockers staff edit a reservation', () => {
     await page.evaluate(`(async () => {
       _lkTill('c2', 'Omar Other', [{ p: 'early', code: '2', lk: 'R6' }], false);
       setStaffTab('cashier'); S._ctSession = 's1'; S._ctCustId = 'c2'; S._ctCust = 'Omar Other';
-      await _ctRecord();
+      S._ctHow='cash';await _ctRecord();
     })()`);
     await expect.poll(() => sent(seen, 'staff_locker_paid')).toBeTruthy();
     const links = (sent(seen, 'staff_locker_paid') as { p_links: { r: string; l: string }[] }).p_links;

@@ -270,6 +270,7 @@ test.describe('@staff:bookings Tonight\'s crew at the close-out', () => {
     await page.evaluate(`closeOutSession('${JCC}')`);
     await page.locator('#desk-sheet .ck-go').click();
     await page.locator('#confirm-modal .confirm-box button').filter({ hasText: /close out/i }).click();
+    await page.locator('#desk-sheet').getByRole('button', { name: 'Add hours' }).click(); // a step of the night's page (2026-12-30)
     const dlg = page.locator('#ptc-modal .ptc-box');
     await expect(dlg).toBeVisible();
     // every active part-timer is listed (2026-12-13); the crew's not logged yet comes ticked, Anmar (logged) does not

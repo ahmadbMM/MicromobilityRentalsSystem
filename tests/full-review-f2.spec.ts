@@ -193,7 +193,7 @@ test.describe('@staff:lockers f2', () => {
     await page.evaluate(`_lkLoad(true,'${TODAY}')`);
     const due = () => page.evaluate(`_lkTillDue(_lkRows('${TODAY}').find(x=>x.id==='R1'))`);
     await expect.poll(due).toBe(true); // nothing rung up yet: owed with the key (app25-1)
-    await page.evaluate(`(async()=>{_lkTill('c1','Rana Rider',[{p:'late',code:'1',lk:'R1'}],false);S._ctCart.forEach(l=>{l.pay='house';});setStaffTab('cashier');S._ctSession='s9';S._ctCustId='c1';S._ctCust='Rana Rider';await _ctRecord();})()`);
+    await page.evaluate(`(async()=>{_lkTill('c1','Rana Rider',[{p:'late',code:'1',lk:'R1'}],false);S._ctCart.forEach(l=>{l.pay='house';});setStaffTab('cashier');S._ctSession='s9';S._ctCustId='c1';S._ctCust='Rana Rider';S._ctHow='cash';await _ctRecord();})()`);
     expect(await page.evaluate(`(S._ctCart||[]).length`)).toBe(0);
     await expect.poll(() => n(seen, 'staff_locker_paid')).toBeGreaterThan(0);
     expect((seen.find((c) => c.name === 'staff_locker_paid')!.body.p_links as { r: string }[]).map((l) => l.r)).toEqual(['R1']);
@@ -212,7 +212,7 @@ test.describe('@staff:lockers f2', () => {
     await staff(page, { sessions: [ls('s9', '21:00 - 23:00')], customers, lockers, locker_rentals: ids.map((id) => rent(id, { name: 'Walk Up', created_by: 'Spec Staff' })),
       cashier_sales: [], 'rpc:staff_locker_paid': { __rpcError: { status: 503, code: '', message: 'upstream unavailable' } } });
     await up(page);
-    await page.evaluate(`(async()=>{const P=${JSON.stringify(pays)};_lkTill('','Walk Up',${JSON.stringify(ids)}.map(lk=>({p:'late',lk})),false);S._ctCart.forEach((l,i)=>{l.pay=P[i];l.team=P[i]==='team'?'Ahmad':'';});setStaffTab('cashier');S._ctSession='s9';await _ctRecord();})()`);
+    await page.evaluate(`(async()=>{const P=${JSON.stringify(pays)};_lkTill('','Walk Up',${JSON.stringify(ids)}.map(lk=>({p:'late',lk})),false);S._ctCart.forEach((l,i)=>{l.pay=P[i];l.team=P[i]==='team'?'Ahmad':'';});setStaffTab('cashier');S._ctSession='s9';S._ctHow='cash';await _ctRecord();})()`);
     const rows = (await page.evaluate(`(S.cashSales||[]).map(r=>[r.id,r.pay])`)) as [string, string][];
     expect(rows.map((r) => r[1])).toEqual(pays);
     const said = () => seen.filter((c) => c.name === 'staff_locker_paid').map((c) => c.body.p_links);
@@ -253,10 +253,10 @@ test.describe('@staff:lockers f2', () => {
     const R = rent('R1', { customer_id: 'c1', name: 'Rana Rider', locker_id: 'L1', created_by: 'Spec Staff' });
     await staff(page, { sessions: [ls('s9', '21:00 - 23:00')], customers, lockers, locker_rentals: [{ ...R, status: 'in_use', pay: 'desk', till_lines: ['other-desk'] }], cashier_sales: [] });
     await up(page);
-    await page.evaluate(`(async()=>{_lkTill('c1','Rana Rider',[{p:'late',code:'1',lk:'R1'}],false);S._ctCart=[...S._ctCart,{item_id:null,name:'Water',cat:'Other',qty:1,price:5,pay:'paid',team:''}];setStaffTab('cashier');S._ctSession='s9';await _ctRecord();})()`);
+    await page.evaluate(`(async()=>{_lkTill('c1','Rana Rider',[{p:'late',code:'1',lk:'R1'}],false);S._ctCart=[...S._ctCart,{item_id:null,name:'Water',cat:'Other',qty:1,price:5,pay:'paid',team:''}];setStaffTab('cashier');S._ctSession='s9';S._ctHow='cash';await _ctRecord();})()`);
     await expect(page.locator('.toast', { hasText: 'rung up at another desk already' })).toBeVisible();
     expect(await page.evaluate(`[(S.cashSales||[]).length,(S._ctCart||[]).map(l=>l.name),!!S._ctBusy]`)).toEqual([0, ['Water'], false]);
-    await page.evaluate('_ctRecord()'); // the rest of the sale goes on
+    await page.evaluate("S._ctHow='cash';_ctRecord()"); // the rest of the sale goes on
     expect(await page.evaluate(`(S.cashSales||[]).map(r=>r.name)`)).toEqual(['Water']);
   });
 
@@ -265,7 +265,7 @@ test.describe('@staff:lockers f2', () => {
     const R = rent('R1', { customer_id: 'c1', name: 'Rana Rider', locker_id: 'L1', created_by: 'Spec Staff' });
     await staff(page, { sessions: [ls('s9', '21:00 - 23:00')], customers, lockers, locker_rentals: [{ ...R, status: 'in_use', pay: 'desk', till_lines: ['other-desk'] }, rent('R2', { name: 'Other One', locker_id: 'L2' })], cashier_sales: [] });
     await up(page);
-    await page.evaluate(`(async()=>{_lkTill('c1','Rana Rider',[{p:'late',code:'1',lk:'R1'}],false);_lkTill('','Other One',[{p:'late',code:'2',lk:'R2'}],false);setStaffTab('cashier');S._ctSession='s9';await _ctRecord();})()`);
+    await page.evaluate(`(async()=>{_lkTill('c1','Rana Rider',[{p:'late',code:'1',lk:'R1'}],false);_lkTill('','Other One',[{p:'late',code:'2',lk:'R2'}],false);setStaffTab('cashier');S._ctSession='s9';S._ctHow='cash';await _ctRecord();})()`);
     expect(await page.evaluate(`[(S.cashSales||[]).length,(S._ctCart||[]).map(l=>l.lk),(S._ctHeld||[]).length,S._ctCust,S._ctCustId||'']`)).toEqual([0, ['R2'], 0, 'Other One', '']);
   });
 
@@ -275,7 +275,7 @@ test.describe('@staff:lockers f2', () => {
     const sale = { id: 'other-desk', receipt_id: 'rc1', session_id: 's9', customer_name: 'Rana Rider', item_id: null, name: 'Locker 1', category: 'Other', qty: 1, price: 10, pay: 'paid', team_name: null, created_at: `${TODAY}T17:30:00Z`, voided_at: `${TODAY}T17:35:00Z`, refunded_at: null };
     await staff(page, { sessions: [ls('s9', '21:00 - 23:00')], customers, lockers, locker_rentals: [{ ...R, status: 'in_use', pay: 'desk', till_lines: ['other-desk'] }], cashier_sales: [sale] });
     await up(page);
-    await page.evaluate(`(async()=>{_lkTill('c1','Rana Rider',[{p:'late',code:'1',lk:'R1'}],false);setStaffTab('cashier');S._ctSession='s9';await _ctRecord();})()`);
+    await page.evaluate(`(async()=>{_lkTill('c1','Rana Rider',[{p:'late',code:'1',lk:'R1'}],false);setStaffTab('cashier');S._ctSession='s9';S._ctHow='cash';await _ctRecord();})()`);
     await expect(page.locator('.toast', { hasText: 'rung up at another desk already' })).toHaveCount(0);
     expect(await page.evaluate(`[(S._ctCart||[]).length,(S.cashSales||[]).filter(r=>!r.voided_at).map(r=>r.price)]`)).toEqual([0, [10]]);
   });

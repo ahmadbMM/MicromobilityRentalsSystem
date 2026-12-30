@@ -25,12 +25,29 @@ function _ctDiscountSAR(cartTotal){const v=parseFloat(S._ctDisc);if(isNaN(v)||v<
 // the whole cart and take all of it off the paid side, so after any tap that redrew the tab
 // (the %/SAR toggle, adding an item) the card figure the cashier keyed into the terminal was not
 // the one the receipt recorded (100 paid + 100 team at 10% off: screen 80, receipt 90).
+// How the money is taken (the owner, 2026-12-30: "Neither is picked at the start: the sale waits for one tap"): card, cash, or split,
+// where the card part is typed. '' until one is tapped, and Record asks for it (_ctHowBad).
+function _ctHowNow(){return S._ctHow||(S._ctCard?'split':'');}
+function _ctHowSet(h){
+  S._ctHowErr=false;
+  if(h==='split'&&_ctHowNow()==='split'){S._ctHow='';S._ctCard='';}else{S._ctHow=h;if(h!=='split')S._ctCard='';}
+  renderCashier();
+  const f=S._ctHow==='split'&&document.querySelector('#tab-cashier .sl-card7 input');if(f)f.focus();
+}
+function _ctHowIn(){const h=_ctHowNow();return h==='card'?['100',true]:h==='split'?[S._ctCard,S._ctCardPct]:['',false];}
+function _ctHowBad(cart){
+  const x=_ctCartTotals(cart);if(!(x.paidAfter-x.wallet>0))return false;
+  const h=_ctHowNow();
+  if(!h){S._ctHowErr=true;renderCashier();const b=document.getElementById('ct-how-card');if(b)b.focus();return true;}
+  if(h==='split'&&!(x.card>0)){const f=document.querySelector('#tab-cashier .sl-card7 input');if(f){_fieldErr(f,t('cashAmtRequired'));f.focus();}return true;}
+  return false;
+}
 function _ctCartTotals(cart){
   cart=cart||[];
   const tot=Math.round(cart.reduce((s,l)=>s+_lineCharge(l),0)*100)/100; // a line on the house is in the cart at its price and takes nothing
   const paidNum=cart.filter(l=>l.pay==='paid').reduce((s,l)=>s+(Number(l.qty)||0)*(Number(l.price)||0),0);
   const disc=_ctDiscountSAR(_ctChargeableTotal(cart)),after=Math.round((tot-disc)*100)/100;
-  const paidAfter=Math.max(0,Math.round((paidNum-_ctDiscountSplit(cart,disc).onPaid)*100)/100),wallet=_ctWalletTake(paidAfter),card=_ctCardSAR(paidAfter-wallet),cash=Math.max(0,Math.round((paidAfter-wallet-card)*100)/100);
+  const paidAfter=Math.max(0,Math.round((paidNum-_ctDiscountSplit(cart,disc).onPaid)*100)/100),wallet=_ctWalletTake(paidAfter),card=_ctCardSAR(paidAfter-wallet,..._ctHowIn()),cash=Math.max(0,Math.round((paidAfter-wallet-card)*100)/100);
   return{tot,paidNum,disc,after,paidAfter,wallet,card,cash};
 }
 // Live preview of discounted total + card/cash split without a full re-render (avoids swallowing the next click)
@@ -39,7 +56,7 @@ function _ctCartTotals(cart){
 function _ctWalletOn(){return !!S._ctWallet&&S._ctWallet===S._ctCustId&&_cwOk();}
 function _ctWalletTake(paid){return _ctWalletOn()?Math.min(Math.max(0,paid),_cwBal(S._ctCustId)):0;}
 function _ctWalletSet(on){S._ctWallet=on?S._ctCustId:'';renderCashier();}
-function _ctSplitHtml(wallet,card,cash){return (wallet>0?`<span>${t('cwTitle')} ${_money(wallet)}</span>`:'')+(card>0?`<span>${t('cashCard')} ${_money(card)}</span>`:'')+(card>0||wallet>0?`<span>${t('cashCash')} ${_money(cash)}</span>`:'');}
+function _ctSplitHtml(wallet,card,cash){if(!_ctHowNow())card=cash=0;return (wallet>0?`<span>${t('cwTitle')} ${_money(wallet)}</span>`:'')+(card>0?`<span>${t('cashCard')} ${_money(card)}</span>`:'')+(cash>0&&(card>0||wallet>0)?`<span>${t('cashCash')} ${_money(cash)}</span>`:'');}
 function _ctPreview(){
   const{after,wallet,card,cash}=_ctCartTotals(S._ctCart);
   const g=document.getElementById('ct-grand');if(g)g.textContent=_money(after,_NOISO);
@@ -61,7 +78,7 @@ async function _ctLkTaken(cart){
   const rung=lk.filter(x=>x.till_lines.some(id=>!gone.includes(id))).map(x=>x.id),two=ls.filter(l=>rung.includes(l.lk));
   if(!two.length)return false;
   S._ctCart=(S._ctCart||[]).filter(l=>!two.includes(l));
-  if(!S._ctCart.length){S._ctDisc='';S._ctCard='';S._ctCust='';S._ctCustId='';S._ctWallet='';_ctHeldNext();} // that was the whole sale: the next customer's, as after a receipt
+  if(!S._ctCart.length){S._ctDisc='';S._ctCard=S._ctHow='';S._ctCust='';S._ctCustId='';S._ctWallet='';_ctHeldNext();} // that was the whole sale: the next customer's, as after a receipt
   toast(t('lkTillTwice').replace('{0}',_commaJoin(two.map(l=>l.name))),'warning');renderCashier();
   return true;
 }
@@ -72,7 +89,8 @@ async function _ctRecord(){
   // The lines this receipt records, as they are at the tap (bug hunt 2026-11-10, app39-7): the cart stays live while the wallet's
   // call is out, so an item tapped meanwhile is the next receipt's, and a line of this one cannot be taken out (_ctCartRemove).
   const cart=S._ctCart,cust=(S._ctCust||'').trim()||null;
-  const cardIn=S._ctCard,cardPct=S._ctCardPct; // the card box as it is at the tap (bug hunt 2026-11-11, app42-2)
+  if(_ctHowBad(cart))return;
+  const[cardIn,cardPct]=_ctHowIn(); // the card box as it is at the tap (bug hunt 2026-11-11, app42-2)
   const custId=S._ctCustId,disc=_ctDiscountSAR(_ctChargeableTotal(cart)),wallet=_ctWalletOn();
   if(cart.some(l=>l&&l.lk&&!l.lkx)&&await _ctLkTaken(cart))return;
   const b=await _ctBook(cart,{sess:_ctx,cust,custId,disc,wallet,card:n=>_ctCardSAR(n,cardIn,cardPct),busy:on=>{S._ctBusy=on;S._ctPaying=on?cart:null;}});
@@ -84,7 +102,7 @@ async function _ctRecord(){
   // someone remembered to clear it. Payment and team choice stay, as they do between items.
   // Only the lines recorded leave the cart: one added while the wallet's call was out used to be wiped, neither on this
   // receipt nor the next, its stock never taken (app39-7).
-  S._ctCart=(S._ctCart||[]).filter(l=>!cart.includes(l));S._ctDisc='';S._ctCard='';S._ctCust='';S._ctCustId='';S._ctWallet='';
+  S._ctCart=(S._ctCart||[]).filter(l=>!cart.includes(l));S._ctDisc='';S._ctCard=S._ctHow='';S._ctCust='';S._ctCustId='';S._ctWallet='';
   _ctHeldNext(); // a locker fee held for another rider is the next sale
   S._ctBusy=true;renderCashier();
   try{await _ctBooked(b);} // the stock, the log, the locker lines named

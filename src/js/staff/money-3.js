@@ -53,6 +53,28 @@ function _tillMvName(k){return t(k==='drop'?'tillMvDrop':k==='payout'?'tillMvPay
 // Whoever counts the drawer does not see what it should hold until it is closed (enhancement staff-ops-1): anybody who may
 // change Sales but an admin. An account that only looks (the Owner role) counts nothing and sees the figures as before.
 function _tillBlind(){return !isAdmin()&&_editOk('cashier');}
+// What the last count left in the drawer of the same kind (the rides', or the shop's), with when and who (the owner, 2026-12-30):
+// Opening cash starts from it. A till never closed gives its newest count, with the cash moved after it. null: never counted,
+// or it could not be read: the box is empty and staff type the amount.
+async function _tillLeft(c){
+  try{
+    let q=sb.from('till_sessions').select('id,day,closed_at,closed_by_name,counted_cash');
+    q=c.sid?q.not('session_id','is',null):q.is('session_id',null);
+    const r=await q.order('opened_at',{ascending:false}).limit(5);if(!r||r.error)return null;
+    const l=r.data||[],out=l.filter(x=>x.closed_at&&x.counted_cash!=null).map(x=>({at:x.closed_at,by:x.closed_by_name,cash:Number(x.counted_cash)}));
+    const open=l.filter(x=>!x.closed_at).map(x=>x.id);
+    if(open.length){
+      const k=await sb.from('till_counts').select('till_id,at,counted_by_name,counted_cash').in('till_id',open).order('at',{ascending:false}).limit(20),n=k&&!k.error&&(k.data||[])[0];
+      if(n){const mv=(await _tillMvRead([n.till_id]))||[];out.push({at:n.at,by:n.counted_by_name,cash:Math.max(0,Number(n.counted_cash)+_tillMvNet(mv.filter(m=>Date.parse(m.at)>Date.parse(n.at))))});}
+    }
+    return out.filter(x=>isFinite(x.cash)).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))[0]||null;
+  }catch(_){return null;}
+}
+function _tillLeftIn(event,el){
+  const T=S._till,d=document.getElementById('mny-till-ld');if(!T||!T.left||!d)return;
+  const n=parseFloat(_asciiDigits(String(el.value)));
+  d.innerHTML=Number.isFinite(n)&&Math.round((n-T.left.cash)*100)?' · '+_tillVar(n-T.left.cash):'';
+}
 // This till's takings: the day's, less what the tills closed before it already counted (T.prior, _tillPriorRead).
 function _tillNet(T){
   const take=_tillTake(T.c),p=T.prior;
@@ -83,6 +105,8 @@ async function recordDrawerCount(sid){
   if(gone())return;
   if(!await _tillMvLoad(T)||gone())return;
   if(T.row){const p=await _tillPriorRead(T.c,T.row);if(gone())return;if(p.error){T.err=_errMessage(p.error);_tillDraw();return;}T.prior=p;} // never a count against the whole day's takings
+  else T.left=await _tillLeft(T.c);
+  if(gone())return;
   await _cwLoad(true);
   await _tillSrvRead(T);
   if(gone())return; // closed, or another till opened, while the counts were read
@@ -122,7 +146,7 @@ function _tillDraw(){
     foot=`<button type="button" class="btn-secondary" data-on-click="${_on("_mnyClose")}">${t('closeBtn')}</button><button type="button" class="btn-primary" data-on-click="${_on("_tillZ",L.id)}">${_artIcon('print',12)} ${t('tillZ')}</button>`;
   }else if(!row){
     body=`<div class="mny-sub">${t('tillNoneOpen').replace('{0}',esc(c.label))}</div>
-      ${can?`<label class="mny-lbl" for="mny-till-float">${t('tillFloat')}</label><input id="mny-till-float" class="mny-in" type="text" data-num inputmode="decimal" min="0" step="0.5" value="0">`:`<div class="mny-note">${t('roMode')}</div>`}`;
+      ${can?`<label class="mny-lbl" for="mny-till-float">${t('tillFloat')}</label><input id="mny-till-float" class="mny-in" type="text" data-num inputmode="decimal" min="0" step="0.5" value="${T.left?T.left.cash:''}"${T.left?` aria-describedby="mny-till-left" data-on-input="${_on('_tillLeftIn',_EV,_EL)}"`:''}>${T.left?`<div class="mny-note" id="mny-till-left">${esc(t('tillLeft').replace('{0}',[fmtStamp(T.left.at),T.left.by].filter(Boolean).join(' · ')).replace('{1}',_money(T.left.cash,{isolate:false})))}<span id="mny-till-ld" role="status"></span></div>`:''}`:`<div class="mny-note">${t('roMode')}</div>`}`;
     if(can)foot+=`<button type="button" class="btn-primary" data-on-click="${_on("_tillOpenGo")}">${t('tillOpen')}</button>`;
   }else if(T.mode){ // cash out of the drawer, or into it
     const out=T.mode!=='float_add';
@@ -215,7 +239,7 @@ async function _tillOpenGo(){
   if(r.error&&_errKind(r.error)==='dup'){toast(t('tillAlreadyOpen'),'warning');return recordDrawerCount(T.c.sid||SHOP_CTX);}
   if(_writeErr(r,'open till')){_tillDraw();return;}
   T.row=(r.data||[])[0]||{float:fl,opened_at:new Date().toISOString(),opened_by_name:_opName()};
-  logAction(`${t('tillOpened')} · ${T.c.label} · ${t('tillFloat')} ${_money(fl,_NOISO)}`,{k:'till_open',e:'till',id:T.row.id,amt:fl});
+  logAction(`${t('tillOpened')} · ${T.c.label} · ${t('tillFloat')} ${_money(fl,_NOISO)}${T.left?` · ${t('tillLeft').replace('{0}',[fmtStamp(T.left.at),T.left.by].filter(Boolean).join(' · ')).replace('{1}',_money(T.left.cash,_NOISO))}`:''}`,{k:'till_open',e:'till',id:T.row.id,amt:fl});
   toast(t('tillOpened'));
   // A till opened after another of the day was closed: that one's takings are not in this drawer (app43-1)
   const p=await _tillPriorRead(T.c,T.row);if(S._till!==T)return;
