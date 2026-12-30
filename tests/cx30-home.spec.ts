@@ -21,7 +21,10 @@ const past = (o: Row = {}) => bk({ id: 'o1', session_id: OLD, session_date: OLD,
 const SESS = [com(SAT + '-sat', 'saturday', '06:00 - 06:30'), jcc(TODAY), jcc(TUE), jcc(OLD, { status: 'closed' })];
 const absent = (fn: string) => ({ __rpcError: { status: 404, code: 'PGRST202', message: `Could not find the function public.${fn} in the schema cache` } });
 
-type Opt = { lang?: string; rows?: Row[]; sessions?: Row[]; at?: string; unread?: unknown; mem?: boolean; id?: string; survey?: Row | null; merch?: boolean; fx?: Row; store?: Record<string, string> };
+type Opt = { lang?: string; rows?: Row[]; sessions?: Row[]; at?: string; unread?: unknown; mem?: boolean; id?: string; survey?: Row | null; merch?: boolean; fx?: Row; store?: Record<string, string>; hold?: Hold };
+/** A read (or a file) that answers only when the test lets it: `go()`; body undefined refuses it. */
+type Hold = { url: RegExp; body?: unknown; gate: Promise<void>; go: () => void };
+const hold = (url: RegExp, body?: unknown): Hold => { let go = () => {}; const gate = new Promise<void>((x) => { go = x; }); return { url, body, gate, go }; };
 async function rider(page: Page, o: Opt = {}) {
   await page.clock.setFixedTime(NOW);
   const rows = o.rows || [bk()];
@@ -36,6 +39,10 @@ async function rider(page: Page, o: Opt = {}) {
   }
   if (o.merch) await page.route(/\/rest\/v1\/rpc\/merch_public\b/, (route) => route.fulfill({ status: 200, headers: J, body: JSON.stringify({ open: true, ktri_open: false, ktri_until: '2026-12-04', vat_no: null, cr_no: null, size_chart: null,
     items: [{ id: 'tee', name: 'T-shirt', name_ar: 'تي شيرت', price_full: 165, price_member: 132, sizes: { black: { M: true } } }] }) }));
+  if (o.hold) {
+    const h = o.hold;
+    await page.route(h.url, async (route) => { await h.gate; return h.body === undefined ? route.abort() : route.fulfill({ status: 200, headers: J, body: JSON.stringify(h.body) }); });
+  }
   if (o.lang) await page.addInitScript((l) => { try { localStorage.setItem('cq_lang', l); localStorage.setItem('cq_lang_pick', '1'); } catch { /* storage off */ } }, o.lang);
   if (o.store) await page.addInitScript((kv) => { try { for (const k of Object.keys(kv)) if (localStorage.getItem('__set_' + k) === null) { localStorage.setItem(k, kv[k]); localStorage.setItem('__set_' + k, '1'); } } catch { /* storage off */ } }, o.store);
   await loginCustomer(page, { id: o.id || 'c1', name: 'Lina Haddad', gender: 'female', birth_date: '1995-05-05', nationality: 'SA', height: 168, session_token: 'tok' });
@@ -119,6 +126,12 @@ test.describe('@customer:home the race card folds to a row once opened (24)', ()
     expect((await row(page).boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await row(page).click();
     await expect(page.locator('#confirm-modal .t1-info')).toBeVisible();
+    await page.evaluate(`_t1Tick()`); // the minute passes with the pop-up open
+    await expect(row(page)).toHaveCount(1);
+    await expect(whole(page)).toHaveCount(0);
+    await page.evaluate(`closeConfirm();renderLandingAvail()`); // a row that was tapped stays a row
+    await expect(row(page)).toBeVisible();
+    await expect(whole(page)).toHaveCount(0);
   });
 
   test('a new visit starts folded; registration opening brings the whole card back once; the last two weeks too', async ({ page }) => {
@@ -227,7 +240,7 @@ test.describe('@customer:account a dot on Account while an update is unread (43)
     await rider(page, { mem: false, unread: { ok: true, n: 2, comm: 0 }, fx: { 'rpc:customer_updates': { ok: true, rows: [] } } });
     await expect.poll(() => dots(page)).toEqual([true, true, true]);
     await expect(page.locator('#bnav-account')).toHaveAttribute('aria-label', 'Account, new');
-    await expect(page.locator('#topbar-right .cust-topbar-link')).toHaveAttribute('aria-label', 'Account, new');
+    await expect(page.locator('#topbar-right .cust-topbar-link')).toHaveAccessibleName(/^Account, new: /);
     expect(await page.evaluate(`(()=>{const s=getComputedStyle(document.querySelector('#topbar-right .cust-topbar-link'),'::after');return[s.content,s.width,s.height];})()`)).toEqual(['""', '9px', '9px']);
     await expect(page.locator('#bnav-account-lbl')).toHaveText('Account'); // the label itself carries no count
     await page.evaluate(`setCustTab('account')`);
@@ -244,6 +257,16 @@ test.describe('@customer:account a dot on Account while an update is unread (43)
     await page.evaluate(`custHome()`);
     expect(await dots(page)).toEqual([false, false, false]);
     await expect(page.locator('#bnav-account')).not.toHaveAttribute('aria-label', /.+/);
+  });
+
+  test('the avatar keeps the rider\'s name in its own: what the screen shows is what it is called', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await rider(page, { unread: { ok: true, n: 1, comm: 0 }, fx: { 'rpc:customer_updates': { ok: true, rows: [] } } });
+    const av = page.locator('#topbar-right .cust-topbar-link');
+    await expect(av.locator('.cust-topbar-name')).toBeVisible();
+    await expect(av).toHaveAccessibleName(/^Account, new: .*Lina/);
+    await page.evaluate(`setCustTab('account')`);
+    await expect(av).toHaveAccessibleName(/^Account: .*Lina/);
   });
 
   test('nothing unread: no dot, and the row is there without a count', async ({ page }) => {
@@ -337,6 +360,76 @@ test.describe('@customer:home the extras wait their turn, never on a ride day, o
     await page.evaluate(`localStorage.removeItem('mm_survey_pop:7:c1:w');_popqOne=null;_svyPopMaybe('booked')`); // a booking on another visit
     await expect.poll(() => up(page)).toEqual([true, false]);
     expect(await page.evaluate(`_popqUsed()`)).toBe(true);
+  });
+
+  const NEWS = { ok: true, rows: [{ session_id: TUE, was: { time: '20:00 - 22:00' }, now: { time: '21:00 - 23:00' }, off: false, again: false, reason: null, at: '2026-12-11T10:00:00Z' }] };
+  const onTue = () => [bk({ session_id: TUE, session_date: TUE, price: 57.5 }), past()];
+  /** What opened first, whenever that was. */
+  const first = async (page: Page) => (await page.waitForFunction(`document.querySelector('.nw-dlg')?'news':document.querySelector('#mch-pop .mch-pop')?'mch':''`, undefined, { timeout: 12000 })).jsonValue();
+  /** The collection asked for its turn with its file here, and the queue looked at it again. */
+  const looked = async (page: Page) => {
+    await page.waitForFunction(`_POPQ.some(x=>x.name==='mch')`);
+    await page.evaluate(`_popsLoad().then(async()=>{await _popqRun();await _popqRun();})`);
+  };
+
+  test('ride news that answers late still opens before the collection\'s pop-up, which comes after it', async ({ page }) => {
+    const h = hold(/\/rpc\/customer_session_news(\?|$)/, NEWS);
+    await rider(page, { rows: onTue(), merch: true, hold: h });
+    await looked(page);
+    expect(await up(page)).toEqual([false, false]);
+    h.go();
+    expect(await first(page)).toBe('news');
+    await page.evaluate(`closeConfirm()`);
+    await expect.poll(() => up(page), { timeout: 8000 }).toEqual([false, true]);
+  });
+
+  test('a race result still being asked for holds an extra; with nothing to show, or no answer in 8 seconds, the extra opens', async ({ page }) => {
+    const h = hold(/\/rpc\/customer_race_news(\?|$)/, { ok: true, sessions: {}, latest: null, race: null, dot: false });
+    await rider(page, { rows: onTue(), merch: true, hold: h });
+    await looked(page);
+    expect(await up(page)).toEqual([false, false]);
+    expect(await page.evaluate(`_popqLate()`)).toBe(true);
+    await page.clock.setFixedTime(NOW + 9e3);
+    expect(await page.evaluate(`_popqLate()`)).toBe(false);
+    await expect.poll(() => up(page), { timeout: 8000 }).toEqual([false, true]);
+    h.go();
+  });
+
+  test('a first booking and a survey set to show after a booking: the first booking\'s pop-up opens, the survey is owed', async ({ page }) => {
+    await rider(page, { rows: [bk({ session_id: TUE, session_date: TUE })], survey: SURVEY({ pop_when: 'after_booking' }) });
+    await expect(page.locator('#land-events .svy-card')).toBeVisible();
+    await page.evaluate(`(()=>{_fbpEvt={prompt(){}};S.lastTickets=[_qGet('q1')];_fbpArm(S.lastTickets);_svyPopMaybe('booked');})()`); // as the booking's confirmation asks both
+    expect(await page.evaluate(`[localStorage.getItem('mm_survey_pop:7:c1:w'),localStorage.getItem('mm_survey_pop:7:c1')]`)).toEqual(['1', null]);
+    await expect(page.locator('#bike-info-modal .fbp-dlg')).toBeVisible();
+    expect(await up(page)).toEqual([false, false]);
+    await page.locator('#fbp-x').click();
+    await page.evaluate(`renderLandingAvail()`);
+    await drained(page);
+    expect(await up(page)).toEqual([false, false]); // one a visit
+    await page.evaluate(`_popqOne=null;renderLandingAvail()`);
+    await expect.poll(() => up(page), { timeout: 8000 }).toEqual([true, false]);
+  });
+
+  test('after a booking, a survey whose file does not come says nothing, takes no turn and is owed', async ({ page }) => {
+    const h = hold(/\/rider-parts\/pops\.js/);
+    h.go();
+    await rider(page, { rows: [bk(), past()], survey: SURVEY({ pop_when: 'after_booking' }), hold: h });
+    await expect(page.locator('#land-events .svy-card')).toBeVisible();
+    await page.evaluate(`(()=>{window.__to=[];const f=toast;window.toast=(...a)=>{window.__to.push(a[0]);return f(...a);};_svyPopMaybe('booked');})()`);
+    await expect.poll(() => page.evaluate(`localStorage.getItem('mm_survey_pop:7:c1:w')`)).toBe('1');
+    expect(await page.evaluate(`[window.__to.length,_popqUsed(),S._svyPopUp===true]`)).toEqual([0, false, false]);
+  });
+
+  test('after a booking, a survey whose file is slow asks again: not over a dialog, not over the next booking\'s steps', async ({ page }) => {
+    await rider(page, { rows: [bk(), past()], survey: SURVEY({ pop_when: 'after_booking' }) });
+    await expect(page.locator('#land-events .svy-card')).toBeVisible();
+    await page.evaluate(`(()=>{const f=_popsLoad;window._popsLoad=()=>window.__file=new Promise(x=>{window.__go=x;}).then(f);_svyPopMaybe('booked');confirmDialog({title:'x',body:'y',confirmLabel:'OK',onConfirm:()=>{}});})()`); // the file is on its way
+    await page.evaluate(`(async()=>{window.__go();await window.__file;await new Promise(x=>requestAnimationFrame(x));})()`); // and has come
+    expect(await up(page)).toEqual([false, false]);
+    expect(await page.evaluate(`_popqUsed()`)).toBe(false);
+    await page.evaluate(`closeConfirm();S.lastTickets=null;setCustTab('register');_svyPopMaybe('booked')`);
+    expect(await page.evaluate(`[localStorage.getItem('mm_survey_pop:7:c1:w'),_popqUsed()]`)).toEqual(['1', false]);
+    expect(await up(page)).toEqual([false, false]);
   });
 
   test('an extra that drew nothing does not take the visit\'s one; a signed-out page queues nothing', async ({ page }) => {

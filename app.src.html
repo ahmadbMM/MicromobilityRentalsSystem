@@ -11551,15 +11551,19 @@ function _svyAfterMaybe(){
 // Once per person and survey, on the home (signed in only) or on "You're booked" (where='booked'). On the home it takes its
 // turn in the one queue of pop-ups (_popq, an extra: the owner's pick 42, 2026-12-30): one extra a visit, never on a day the
 // rider has a booking still ahead. On "You're booked" it is that booking's own and opens there, unless the ride is today or
-// another extra had this visit: then it is owed (a mark for this survey and account) and comes on the home, in the queue,
-// once the ride is over.
+// another extra had this visit, or the first booking's pop-up is about to open (_fbpMaybe), or its file did not come: then it
+// is owed (a mark for this survey and account) and comes on the home, in the queue.
 function _svyPopMaybe(where){
   if(_isStaffHost()||_svyAfterMaybe())return;
   if(where!=='booked'){if(_svyPopWant())_popq('svy',50,_svyPopWant,_svyPopShow,_popsLoad);return;}
-  if(!_svyPopWant(where))return;
-  if(_popqHeld()){try{localStorage.setItem(_svyPopKey()+':w','1');}catch(_){}return;}
-  if(_visibleModals().length||S._mchPopUp||document.body.classList.contains('mch-open')||_svyUp())return; // never two at once: asked again at the next booking
-  _popqUse();_svyPopShow();
+  const owe=()=>{try{localStorage.setItem(_svyPopKey()+':w','1');}catch(_){}};
+  const may=()=>{
+    if(!_svyPopWant(where))return false;
+    const c=S.loggedIn||getSession(),steps=S.view==='customer'&&S.custTab==='register'&&!(S.lastTickets&&S.lastTickets.length); // the next booking has begun
+    if(_popqHeld()||steps||(c&&S._fbpDue&&S._fbpDue.id===c.id&&_fbpHome())){owe();return false;}
+    return!(_visibleModals().length||S._mchPopUp||document.body.classList.contains('mch-open')||_svyUp()); // never two at once: asked again at the next booking
+  };
+  if(may())_popsLoad().then(()=>{if(may()){_popqUse();_svyPopShow();}},()=>{if(_svyPopWant(where))owe();}); // its file first, then asked again: the screen may have changed meanwhile
 }
 function _svyPopOwed(){try{return localStorage.getItem(_svyPopKey()+':w')==='1';}catch(_){return false;}}
 function _svyPopWant(where){
@@ -15063,7 +15067,7 @@ function _t1LandHtml(){
 function _on_t1Info_bd(event,el){if(event.target===el)closeConfirm()}
 function _t1Info(){
   const m=document.getElementById('confirm-modal');if(!m||!_t1Cd())return;
-  {const c=S.loggedIn||getSession();if(c&&c.id){S._t1Op=c.id;try{localStorage.setItem('mm_t1op_'+c.id,_t1On()?'1':'0');}catch(_){}}} // read once: Home's card is a row from the next time it is opened (_t1Fold)
+  {const c=S.loggedIn||getSession();if(c&&c.id){if(!_t1Fold())S._t1Op=c.id;try{localStorage.setItem('mm_t1op_'+c.id,_t1On()?'1':'0');}catch(_){}}} // read once: Home's card is a row from the next time it is opened (_t1Fold); a row that is tapped stays one
   const s=_t1On()?_t1Sess():null,row=(k,v)=>`<div class="t1-i-row"><span class="t1-i-k">${esc(k)}</span><span class="t1-i-v">${v}</span></div>`;
   m.style.display='block';
   m.innerHTML=`<div class="modal-backdrop cm-backdrop" data-on-click="${_on("_on_t1Info_bd",_EV,_EL)}">
@@ -19137,7 +19141,9 @@ function _commNavPaint(){
 // in the button's name. Updates is the first row of Account's Settings (renderAccount), two taps from anywhere.
 function _accDotPaint(){
   const dot=_inbN()>0&&!(S.view==='customer'&&S.custTab==='account');
-  [document.querySelector('#customer-tab-nav [data-ctab="account"]'),document.getElementById('bnav-account'),document.querySelector('#topbar-right .cust-topbar-link')].forEach(b=>{if(!b)return;b.classList.toggle('has-dot',dot);if(dot)b.setAttribute('aria-label',t('accDotLbl'));else b.removeAttribute('aria-label');});
+  [document.querySelector('#customer-tab-nav [data-ctab="account"]'),document.getElementById('bnav-account')].forEach(b=>{if(!b)return;b.classList.toggle('has-dot',dot);if(dot)b.setAttribute('aria-label',t('accDotLbl'));else b.removeAttribute('aria-label');});
+  const a=document.querySelector('#topbar-right .cust-topbar-link'),n=a&&a.querySelector('.sr-only');if(!a)return;
+  a.classList.toggle('has-dot',dot);if(n)n.textContent=t(dot?'accDotLbl':'tabAccount')+': '; // the avatar's name goes on with the rider's own, as the screen shows it
 }
 // ── Community where members already are (2026-11-13, reports/Community tab reach after launch.md: R1, R4-R7) ──────────
 // One light read, hub_pulse (migration 20261114000100), for a member anywhere in the app: once the account's data is in
@@ -25634,8 +25640,9 @@ function _newsAsk(){
   const c=S.loggedIn,now=Date.now();
   if(!c||!c.session_token||S.view==='staff'||S._newsNo||document.hidden||_isOffline()||(S._newsC===c.id&&now-S._newsAt<6e5))return;
   const d=_ksaYmd(now-2592e5);if(!getQueue().some(e=>e.customerId===c.id&&String(e.sessionDate||e.sessionId||'').slice(0,10)>=d))return;
-  S._newsC=c.id;S._newsAt=now;
+  S._newsC=c.id;S._newsAt=S._newsW=now; // _newsW: the read is out, and an extra waits for it (_popqLate)
   _newsLoad().then(d=>{
+    if(S._newsW===now)S._newsW=0;
     if(!d.ok){if(d.error==='absent')S._newsNo=true;return;}
     const got=S._newsGot||(S._newsGot={}),k=x=>c.id+x.session_id+x.at,re=d.rows.filter(x=>got[k(x)]===1);if(re.length)_newsSeen(re);
     S._news={cid:c.id,rows:d.rows.filter(x=>!got[k(x)]&&_sessGet(x.session_id))};
@@ -26178,7 +26185,7 @@ const RSL_V=''; // build stamps a hash of rider-results.js
 function _rslCust(){const c=S.loggedIn;return c&&c.session_token?c:null;}
 function _rslD(){const c=_rslCust(),P=S._rslP;return c&&P&&P.id===c.id&&P.d?P.d:null;}
 function _rslRead(c){
-  const P=S._rslP={id:c.id,busy:true,d:null},ask=f=>Promise.resolve(sb.rpc(f,{p_id:c.id,p_token:c.session_token})).then(r=>r||{});
+  const P=S._rslP={id:c.id,busy:true,at:Date.now(),d:null},ask=f=>Promise.resolve(sb.rpc(f,{p_id:c.id,p_token:c.session_token})).then(r=>r||{});
   ask('customer_race_news').then(r=>r.error&&_rpcAbsent(r.error)?(P.old=true,ask('results_popup')):r).then(r=>{
     if(S._rslP!==P)return;P.busy=false;
     const d=r.error?null:r.data;
@@ -27158,6 +27165,8 @@ function _popqUsed(){const c=S.loggedIn||getSession();return !!c&&_popqOne===c.i
 function _popqUse(){const c=S.loggedIn||getSession();_popqOne=c?c.id:null;}
 function _popqRideDay(){const c=S.loggedIn||getSession(),d=todayStr();return !!c&&getQueue().some(e=>e.customerId===c.id&&_bookingAhead(e)&&String(e.sessionDate||e.sessionId||'').slice(0,10)<=d);}
 function _popqHeld(){return _popqUsed()||_popqRideDay();}
+// Ride news or a race result is still being asked for: an extra waits for the answer, 8 seconds at most, so that it cannot open first.
+function _popqLate(){const c=S.loggedIn||getSession(),P=S._rslP,out=at=>!!at&&Date.now()-at<8000;return out(S._newsW)||!!(c&&P&&P.id===c.id&&P.busy&&out(P.at));}
 try{document.addEventListener('visibilitychange',()=>{if(document.hidden)_popqAway=Date.now();else if(_popqAway&&Date.now()-_popqAway>18e5)_popqOne=null;});}catch(_){}
 function _popq(name,order,wanted,open,load){
   const c=S.loggedIn||getSession();if(!c||!c.id)return;
@@ -27180,7 +27189,7 @@ async function _popqRun(){
   if(!_POPQ.length)return;
   const free=_popqFree();
   if(free&&_popqHeld())for(let i=_POPQ.length;i--;)if(_POPQ[i].order>=40)_POPQ.splice(i,1); // an extra: another visit's, or after the ride
-  const x=free&&_POPQ.find(y=>y.at<=Date.now());
+  const late=_popqLate(),x=free&&_POPQ.find(y=>y.at<=Date.now()&&!(late&&y.order>=40));
   if(x){
     const out=()=>{const i=_POPQ.indexOf(x);if(i>=0)_POPQ.splice(i,1);};
     const bad=e=>{try{_logError('pop-up '+x.name+': '+((e&&e.message)||e),'popq');}catch(_){}};
