@@ -5710,6 +5710,8 @@
   "rtaHrsNo": "Aún sin horas",
   "rtaOffRota": "No está en los turnos",
   "rtaOnRota": "Está en los turnos",
+  "atpCost": "Pago previsto a medio tiempo",
+  "atpOut": "Sin contar, sin tarifa: {0}",
   "atkHi": "Hola {0}, tu semana con MicroMobility: {1}",
   "atkPlace": "Lugar: {0}",
   "atkRole": "Puesto: {0}",

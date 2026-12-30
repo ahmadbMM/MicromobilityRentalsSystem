@@ -5710,6 +5710,8 @@
   "rtaHrsNo": "Pas encore d'heures",
   "rtaOffRota": "Pas au planning",
   "rtaOnRota": "Au planning",
+  "atpCost": "Paie prévue des temps partiels",
+  "atpOut": "Non comptés, sans taux : {0}",
   "atkHi": "Bonjour {0}, votre semaine avec MicroMobility : {1}",
   "atkPlace": "Lieu : {0}",
   "atkRole": "Rôle : {0}",

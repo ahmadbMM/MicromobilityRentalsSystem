@@ -910,7 +910,15 @@ function _rtaHours(wk){
   return`<div class="rta-sum"><div class="rta-sumh"><h3 class="axh-h">${esc(t('rtaPlanned'))}</h3>
     <span class="rta-ml" role="group" aria-label="${esc(t('atkLang'))}">${[['en','tplEnglish'],['ar','tplArabic']].map(([l,k])=>`<button type="button" class="toggle-btn${ml===l?' active':''}" aria-pressed="${ml===l}" data-on-click="${_on('_atkLang',l)}">${esc(t(k))}</button>`).join('')}</span>
     <button type="button" class="btn-sm btn-muted" data-on-click="${_on('_rtaPrint')}">${_artIcon('print',14)} ${esc(t('repPrintBtn'))}</button></div>
-    <ul>${[...by.values()].sort((x,y)=>y.h-x.h||x.n.localeCompare(y.n)).map(e=>{const p=_atkNum(e.u);return`<li><span class="rta-who"><bdi>${esc(e.n)}</bdi> <span class="pt-dim">${esc(t('rtaShiftsN').replace('{0}',e.c))} · ${esc(_ptH(e.h))}${p?'':' · '+esc(t('atkNoNum'))}</span></span>${ready?`<a class="btn-sm btn-secondary atk-send" href="${esc('https://wa.me/'+p+'?text='+encodeURIComponent(_atkText(e,ml)))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t('atkSendTo').replace('{0}',e.n))}">${esc(t('atkSend'))}</a>`:''}</li>`;}).join('')}</ul></div>`;
+    <ul>${[...by.values()].sort((x,y)=>y.h-x.h||x.n.localeCompare(y.n)).map(e=>{const p=_atkNum(e.u);return`<li><span class="rta-who"><bdi>${esc(e.n)}</bdi> <span class="pt-dim">${esc(t('rtaShiftsN').replace('{0}',e.c))} · ${esc(_ptH(e.h))}${p?'':' · '+esc(t('atkNoNum'))}</span></span>${ready?`<a class="btn-sm btn-secondary atk-send" href="${esc('https://wa.me/'+p+'?text='+encodeURIComponent(_atkText(e,ml)))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t('atkSendTo').replace('{0}',e.n))}">${esc(t('atkSend'))}</a>`:''}</li>`;}).join('')}</ul>${_atpHtml([...by.values()])}</div>`;
+}
+// What the planned hours of the part-timers cost, at each person's own rate or their kind's (2026-12-30). Rates are the admins' (the
+// people list is read by them alone), so nobody else has the line. Volunteers are not paid; somebody without a rate is named.
+function _atpHtml(l){
+  if(!isAdmin()||!Array.isArray(_pt().people))return'';
+  const ppl=new Map(_pt().people.filter(p=>p.active&&!_jvVol(p)).map(p=>[String(p.user_id),p])),x=l.filter(e=>ppl.has(e.u)).map(e=>({...e,r:Number(_ptRateOf(ppl.get(e.u),_ptKind(ppl.get(e.u).kind_id)))||0}));if(!x.length)return'';
+  const no=x.filter(e=>!e.r);
+  return`<div class="atp"><span>${esc(t('atpCost'))} <small class="pt-dim">${esc(_ptH(x.reduce((a,e)=>a+e.h,0)))}</small></span><strong>${_money(Math.round(x.reduce((a,e)=>a+e.h*e.r,0)*100)/100)}</strong>${no.length?`<small class="pt-dim">${esc(t('atpOut').replace('{0}',()=>_commaJoin(no.map(e=>e.n))))}</small>`:''}</div>`;
 }
 // The number a person's week goes to: the one on their profile, else on their ID badge; none, and WhatsApp asks who it is for.
 function _atkNum(uid){const p=((_tm().prof||{})[uid]||{}).phone||(_tmxBadge(uid)||{}).phone||'';const d=p?_waDigits(p):'';return/^\d{8,15}$/.test(d)?d:'';}

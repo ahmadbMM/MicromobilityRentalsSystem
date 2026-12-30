@@ -21215,6 +21215,8 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
 .rta-sum li{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .rta-sum .rta-who{min-width:0;overflow-wrap:anywhere}
 .rta-sum .atk-send{display:inline-flex;align-items:center;flex:none;text-decoration:none}
+.atp{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--sf-line2,var(--border))}
+.atp>small{flex-basis:100%}
 .rta-sum ul,.rta-tn-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .rta-p{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .rta-p.rta-miss{font-weight:600}

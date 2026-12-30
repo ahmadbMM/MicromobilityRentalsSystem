@@ -5710,6 +5710,8 @@
   "rtaHrsNo": "Belum ada jam",
   "rtaOffRota": "Tiada dalam jadual giliran",
   "rtaOnRota": "Dalam jadual giliran",
+  "atpCost": "Bayaran dirancang pekerja sambilan",
+  "atpOut": "Tidak dikira, tiada kadar: {0}",
   "atkHi": "Helo {0}, minggu anda bersama MicroMobility: {1}",
   "atkPlace": "Tempat: {0}",
   "atkRole": "Peranan: {0}",

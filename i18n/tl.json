@@ -5710,6 +5710,8 @@
   "rtaHrsNo": "Wala pang oras",
   "rtaOffRota": "Wala sa iskedyul",
   "rtaOnRota": "Nasa iskedyul",
+  "atpCost": "Nakaplanong bayad sa mga part-timer",
+  "atpOut": "Hindi binilang, walang rate: {0}",
   "atkHi": "Hello {0}, ang linggo mo sa MicroMobility: {1}",
   "atkPlace": "Lugar: {0}",
   "atkRole": "Tungkulin: {0}",
