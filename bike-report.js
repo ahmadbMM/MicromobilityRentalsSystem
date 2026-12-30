@@ -103,18 +103,19 @@ function _brpWatch() {
 // ── The form ──
 // Opens for the booking a ticket's button names: every rider of the account who may ask on that session now, as the ticket
 // reads them (dep.rows is the ticket's own rule).
-// tag ({id, n}, 2026-12-30): the bike whose own tag the rider opened (the page's link reader). It is the bike of every rider whose booking
-// keeps no bike number, named on a line of its own; a booking's own bike that is the tag's is chosen already.
+// tag ({id, n}, 2026-12-30): the bike whose own tag the rider opened (the page's link reader), named on a line of its own. When a booking
+// here keeps that bike it is chosen already. When none does, it is the bike of every rider, also of one whose booking keeps another
+// number: a swap leaves the first bike's number on the booking.
 function _brpShow(id, tag) {
   const dep = window._brpDeps || {}, c = S.loggedIn || getSession();
   if (!c || !c.session_token || !dep.rows) return;
   const e0 = getQueue().find((e) => e.id === id);
   if (!e0) return;
   const s = dep.sess(e0.sessionId), rows = dep.rows(s, getQueue().filter((e) => e.customerId === c.id && e.sessionId === e0.sessionId));
-  const opts = [];
+  const opts = [], has = !!tag && rows.some((e) => dep.bikes(e).some((b) => b.id === tag.id));
   rows.forEach((e) => {
     const L = dep.bikes(e);
-    if (L.length) L.forEach((b) => opts.push({ id: e.id, bike: b.id, name: b.name || '', who: e.name || '' }));
+    if (L.length && (!tag || has)) L.forEach((b) => opts.push({ id: e.id, bike: b.id, name: b.name || '', who: e.name || '' }));
     else opts.push({ id: e.id, bike: tag ? tag.id : null, tag: !!tag, name: '', ty: dep.type(e.typePreference || 'Any'), who: e.name || '' });
   });
   if (!opts.length) { if (dep.on(e0, s)) _brpAskOpen(id); else if (dep.paint) dep.paint(); return; }

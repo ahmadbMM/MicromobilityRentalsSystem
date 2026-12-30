@@ -4,7 +4,8 @@ import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 // The owner's picks of 2026-12-30 (options 58, 59 and 62).
 //  58  A bike's own tag opened by its rider (/my-bookings?bikeproblem=<number>, where the bike's page on the website sends
 //      a rider's phone): checked in today on one of our bikes, "Problem with the bike" opens with that bike named and the
-//      report carries it; anybody else sees Bookings as it is.
+//      report carries it, also when the booking keeps another number (a swap leaves the first bike's); anybody else sees
+//      Bookings as it is.
 //  59  The return desk's code (/my-bookings?rate=tonight, where micromobility.sa/feedback sends a phone): the booking's own
 //      rating page at once, the night closed or not; signed out or with no ride today, back to the website's feedback page.
 //  62  After a low score with "Bike problem" ticked, the screen that follows offers "Tell us what happened": the safety
@@ -40,6 +41,19 @@ async function open(page: Page, q: string, rows: Row[], o: { out?: boolean; lang
   await waitForSb(page);
   return calls;
 }
+/** A phone whose saved copy is older than the check-in: Bookings is opened once with the booking waiting (the copy is kept), then
+ *  /my-bookings?<q>, whose read of the rider's bookings answers `now` only after `ms`. */
+async function openStale(page: Page, q: string, now: Row[], ms: number) {
+  await open(page, '', [bk({ status: 'waiting', checked_in_at: null })]);
+  await expect(page.locator('#tab-myrides .ticket-card').first()).toBeVisible();
+  await expect.poll(() => page.evaluate(`!!localStorage.getItem('cq_snapshot')`), { timeout: 15000 }).toBe(true);
+  await page.route(/\/rest\/v1\/(rpc\/my_bookings|queue_entries)/, async (r) => {
+    if (r.request().method() === 'OPTIONS') return r.fallback();
+    await new Promise((x) => setTimeout(x, ms));
+    await r.fulfill(json(now)).catch(() => {});
+  });
+  await page.goto('/my-bookings?' + q);
+}
 const dlg = (page: Page) => page.locator('#brp-modal [role="dialog"]');
 const parked = (page: Page) => page.evaluate(`sessionStorage.getItem('cq_bike_tag')`);
 
@@ -72,17 +86,22 @@ test.describe("@customer:bookings a bike's own tag opens Problem with the bike",
     await expect(page.locator('#tab-myrides .ticket-card .brp-ask')).toHaveCount(1); // the request stands on the ticket
   });
 
-  test('a booking that keeps its own bike keeps it; a number the fleet does not have opens the plain form', async ({ page }) => {
+  test('a booking that keeps another number (after a swap): the bike whose tag was opened; a number the fleet does not have opens the plain form', async ({ page }) => {
     const calls = await open(page, 'bikeproblem=42', [bk({ assigned_bike_id: 'k7' })]);
-    await expect(dlg(page)).toBeVisible();
-    await expect(dlg(page).locator('.brp-tag')).toHaveCount(0);
+    await expect(dlg(page).locator('.brp-tag')).toHaveText('Bike 42');
+    await expect(dlg(page).locator('input[name="brp-bike"]')).toHaveCount(0);
     await dlg(page).locator('.brp-opt', { hasText: 'Gears' }).locator('input').check();
     await dlg(page).locator('.brp-send').click();
-    await expect.poll(() => calls.map((c) => c.p_bike)).toEqual(['k7']);
+    await expect(dlg(page)).toHaveCount(0); // the answer is in
+    expect(calls.map((c) => c.p_bike)).toEqual(['k42']);
     // its own bike is the tag's: named
     await page.evaluate(`sessionStorage.setItem('cq_bike_tag','7.'+Date.now());_qGet('q1').bikeProblem=null;_qGet('q1').bikeReportAt=null;_btgLink()`);
     await expect(dlg(page).locator('.brp-tag')).toHaveText('Bike 7');
-    await page.evaluate(`_brpClose();sessionStorage.setItem('cq_bike_tag','999.'+Date.now());_qGet('q1').assignedBikeId=null;_btgLink()`);
+    await dlg(page).locator('.brp-opt', { hasText: 'Gears' }).locator('input').check();
+    await dlg(page).locator('.brp-send').click();
+    await expect(dlg(page)).toHaveCount(0); // the answer is in
+    expect(calls.map((c) => c.p_bike)).toEqual(['k42', 'k7']);
+    await page.evaluate(`_qGet('q1').bikeProblem=null;_qGet('q1').bikeReportAt=null;sessionStorage.setItem('cq_bike_tag','999.'+Date.now());_qGet('q1').assignedBikeId=null;_btgLink()`);
     await expect(dlg(page)).toBeVisible();
     await expect(dlg(page).locator('.brp-tag')).toHaveCount(0);
   });
@@ -97,6 +116,12 @@ test.describe("@customer:bookings a bike's own tag opens Problem with the bike",
     await dlg(page).locator('.brp-opt', { hasText: 'Second Rider' }).locator('input').check();
     await dlg(page).locator('.brp-send').click();
     await expect.poll(() => calls.map((c) => [c.p_booking, c.p_bike])).toEqual([['q2', 'k42']]);
+  });
+
+  for (const ms of [6000, 15000]) test(`a saved copy from before the check-in, the bookings read after ${ms / 1000} seconds: the pop-up waits for it`, async ({ page }) => {
+    test.slow();
+    await openStale(page, 'bikeproblem=42', [bk()], ms);
+    await expect(dlg(page).locator('.brp-tag')).toHaveText('Bike 42', { timeout: 40000 });
   });
 
   test('no ride today, or not checked in yet: what the tag opens for everybody, the bike\'s page on the website', async ({ page }) => {
@@ -158,6 +183,13 @@ test.describe("@customer:rating the return desk's code opens the rider's own rat
     await expect(box.locator('.gate-out')).toHaveText('Cancel');
   });
 
+  test('a saved copy from before the check-in, the bookings read after 15 seconds: the rating all the same', async ({ page }) => {
+    test.slow();
+    await site(page);
+    await openStale(page, 'rate=tonight', [bk()], 15000);
+    await expect(page.locator('#rate-modal .rg-box')).toBeVisible({ timeout: 40000 });
+  });
+
   test('back from the ride and rated already: said once, nothing asked again', async ({ page }) => {
     await open(page, 'rate=tonight', [bk({ status: 'done', checked_out_at: '2099-02-01T16:00:00Z', rating_exp: 9, rating_bike: 9, rating_detail: { form: 'rental', s: { service: 9, bike: 9 }, why: {} } })]);
     await expect(page.locator('#confirm-modal #sr3m-msg')).toHaveText('You’ve already rated this ride. Thank you.');
@@ -211,6 +243,14 @@ test.describe('@customer:rating the safety form after a reported bike fault', ()
     await expect(page.locator('#sfy-page .sfy-for')).toContainText('Spec Rider');
     await expect(page).toHaveURL(/\/account\/safety$/);
     await expect(page.locator('#toast-container .toast:not(.quiet)')).toHaveCount(0);
+  });
+
+  test('two riders on one booking: the form starts on the one just rated, not the first of the list', async ({ page }) => {
+    const second = { ...entry, entry_id: 'a2', name: 'Second Rider' };
+    await open(page, '', [done(), done({ id: 'a2', name: 'Second Rider', queue_num: 8 })], { fx: { 'rpc:safety_mine': mine([second, entry]) } });
+    await (await rateLow(page, true)).locator('.rcx-sfy').click();
+    await expect(page.locator('#sfy-page [data-fk^="who-"]')).toHaveCount(2);
+    await expect(page.locator('#sfy-page [data-fk^="who-"][aria-pressed="true"]')).toHaveText(/Spec Rider/);
   });
 
   test('no button when the form cannot be sent about the ride, nor without Bike problem ticked', async ({ page }) => {
