@@ -113,7 +113,7 @@ test.describe('@staff:analytics fix5 rc2', () => {
     await show(page, {
       sessions: [sess('s1', d)],
       rows: [r('a', 'Road', 175), r('b', 'Kids', 130), r('c', 'Road Carbon', 182), r('e', 'Own', 170), r('f', 'Any', 165), r('g', 'Tandem', 160)],
-    }, 'overview');
+    }, 'highlights');
     const rows = await page.evaluate(`_anHbTypeRows(_anHeightBikeData()[0])`);
     expect(rows).toEqual([['Road', 1], ['Hybrid', 0], ['Mountain', 0], ['Kids', 1], ['Road Carbon', 1], ['Bike owner', 1], ['Other', 2]]);
     expect(await page.evaluate(`_anHeightBikeData()[0].rented`)).toBe(6);

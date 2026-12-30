@@ -9,8 +9,8 @@ type Row = Record<string, unknown>;
 const sess = (id: string, date: string, o: Row = {}): Row => ({ id, day: 'Tuesday', session_date: date, capacity: 10, status: 'closed', created_at: 1, ...o });
 const SESSIONS = [
   sess('w0', '2026-12-28'),
-  sess('w1', '2026-12-22'), sess('w1s', '2026-12-26', { day: 'Saturday', ride_kind: 'saturday', price: 0 }),
-  sess('w2', '2026-12-15'), sess('w2s', '2026-12-19', { day: 'Saturday', ride_kind: 'saturday', price: 0 }),
+  sess('w1', '2026-12-22'), sess('w1s', '2026-12-26', { day: 'Saturday', event_kind: 'community', ride_kind: 'saturday', price: 0 }),
+  sess('w2', '2026-12-15'), sess('w2s', '2026-12-19', { day: 'Saturday', event_kind: 'community', ride_kind: 'saturday', price: 0 }),
   sess('old', '2026-11-10'),
 ];
 let n = 0;
@@ -234,7 +234,7 @@ test.describe('@staff:analytics Waited and never rode', () => {
 test.describe('@staff:analytics Which first ride brings people back', () => {
   test('by the kind of the first ride, adding up to the figures above it', async ({ page }) => {
     await boot(page, { setup: `
-      S.sessions=[...S.sessions,{id:'j1',day:'Tuesday',session_date:'2026-07-07',capacity:10,status:'closed',created_at:1},{id:'j2',day:'Saturday',session_date:'2026-07-25',ride_kind:'saturday',capacity:10,status:'closed',created_at:1},{id:'j3',day:'Tuesday',session_date:'2026-09-15',capacity:10,status:'closed',created_at:1}];
+      S.sessions=[...S.sessions,{id:'j1',day:'Tuesday',session_date:'2026-07-07',capacity:10,status:'closed',created_at:1},{id:'j2',day:'Saturday',session_date:'2026-07-25',event_kind:'community',ride_kind:'saturday',capacity:10,status:'closed',created_at:1},{id:'j3',day:'Tuesday',session_date:'2026-09-15',capacity:10,status:'closed',created_at:1}];
       (()=>{const mk=(c,sid,d)=>entryFromDB({id:c+sid,session_id:sid,session_date:d,customer_id:c,name:c,status:'done',paid:true,price:50,type_preference:'Hybrid',queue_num:1,registered_at:d+'T10:00:00Z',checked_in_at:d+'T15:00:00Z'});
         S.queue=[mk('p','j1','2026-07-07'),mk('p','j2','2026-07-25'),mk('q','j1','2026-07-07'),mk('q','j3','2026-09-15'),mk('r','j1','2026-07-07'),mk('s','j2','2026-07-25'),mk('u','w1','2026-12-22')];})();
       setStaffTab('analytics')` });

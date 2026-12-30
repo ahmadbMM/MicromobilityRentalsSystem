@@ -13,8 +13,9 @@ const FX: Fixtures = {
   ],
   till_sessions: [{ id: 't1', day: D, session_id: 'n1', opened_at: `${D}T14:00:00Z`, closed_at: `${D}T18:00:00Z`, opening_float: 100, expected_cash: 150, counted_cash: 150 }],
 };
-async function boot(page: Page, fx: Fixtures = FX, role = 'admin') {
+async function boot(page: Page, fx: Fixtures = FX, role = 'admin', lang = 'en') {
   await page.clock.setFixedTime(new Date(NOW));
+  if (lang !== 'en') await page.addInitScript((l) => localStorage.setItem('cq_lang', l), lang);
   await stubSupabase(page, fx);
   await unlockStaff(page);
   await page.goto('/');
@@ -30,7 +31,8 @@ test.describe('@staff:reports every card opens its own report', () => {
     await boot(page);
     await expect(card(page, 'close').locator('select')).toHaveValue('n1');
     await card(page, 'close').locator('.rp2-go').click();
-    await expect(paper(page)).toContainText('Night Rider');
+    await expect(paper(page)).toContainText('Day close-out');
+    await expect(paper(page)).toContainText('22 Dec 2026');
     await page.evaluate(`_rxClose()`);
     await page.evaluate(`setStaffTab('reports')`);
     await expect(card(page, 'lead').locator('select')).toHaveValue('n2');
@@ -99,8 +101,8 @@ test.describe('@staff:reports automatic reports by kind and month', () => {
   });
 
   test('in Arabic', async ({ page }) => {
-    await boot(page, { ...FX, report_snapshots: all });
-    await page.evaluate(`setLang('ar');_rp2Set('area','auto')`);
+    await boot(page, { ...FX, report_snapshots: all }, 'admin', 'ar');
+    await page.evaluate(`_rp2Set('area','auto')`);
     await expect(page.locator('.rpi-find .filter-pill', { hasText: 'فاتورة الشركة' })).toBeVisible();
   });
 });

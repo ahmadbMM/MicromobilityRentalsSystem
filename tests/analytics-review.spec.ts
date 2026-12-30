@@ -19,7 +19,7 @@ async function render(page: Page, data: { sessions: Record<string, unknown>[]; r
     S.sessions = d.sessions; S.cashSales = d.cashSales || [];
     // @ts-expect-error app globals
     S.queue = d.rows.map((r) => entryFromDB({ session_day: 'Friday', status: 'done', paid: true, price: 100, type_preference: 'Road', name: 'Rider', registered_at: '2026-01-01T10:00:00Z', ...r }));
-    S.view = 'staff'; S.staffTab = 'analytics';
+    S.view = 'staff'; S.staffTab = 'analytics'; S.anView = 'highlights'; S.analyticsRange = 'all'; // what the overview held is the Highlights view
     if (d.setup) (0, eval)(d.setup);
     // @ts-expect-error app globals
     renderAnalytics();

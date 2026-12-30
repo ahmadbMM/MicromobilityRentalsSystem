@@ -22,7 +22,7 @@ test('analytics: session picker, rider-heights card, and the per-session report 
   await unlockStaff(page);
   await page.goto('/');
   await waitForSb(page);
-  await page.evaluate(`setStaffTab('analytics');setAnView('ridership')`); // the card is on Ridership; only the view on show is drawn
+  await page.evaluate(`S.analyticsRange='all';setStaffTab('analytics');setAnView('ridership')`); // the card is on Ridership; only the view on show is drawn
 
   // rider-heights card present with the average (185+158+172)/3 = 172
   const html = await page.evaluate(`document.getElementById('tab-analytics').innerHTML`);
@@ -52,7 +52,7 @@ test('the height+bike CSV export builds without error', async ({ page }) => {
   await unlockStaff(page);
   await page.goto('/');
   await waitForSb(page);
-  await page.evaluate(`setStaffTab('analytics')`);
+  await page.evaluate(`S.analyticsRange='all';setStaffTab('analytics')`);
   const errs: string[] = [];
   page.on('pageerror', (e) => errs.push(String(e)));
   await page.evaluate(`
@@ -71,7 +71,7 @@ test('report data includes a per-session height summary and ranges', async ({ pa
   await unlockStaff(page);
   await page.goto('/');
   await waitForSb(page);
-  await page.evaluate(`setStaffTab('analytics')`);
+  await page.evaluate(`S.analyticsRange='all';setStaffTab('analytics')`);
   const d = await page.evaluate(`(()=>{const x=_anHeightBikeData().find(r=>r.sess.session_date==='2099-01-09'); return { summary:x.hSummary, ranges:x.hRanges };})()`) as { summary: { count: number; avg: number; min: number; max: number }; ranges: Array<[string, number]> };
   // session A had 185 and 158
   expect(d.summary.count).toBe(2);
@@ -98,7 +98,7 @@ test('report shows the ASSIGNED bike type, never "Any"', async ({ page }) => {
   await unlockStaff(page);
   await page.goto('/');
   await waitForSb(page);
-  await page.evaluate(`setStaffTab('analytics')`);
+  await page.evaluate(`S.analyticsRange='all';setStaffTab('analytics')`);
   const people = await page.evaluate(`_anHeightBikeData()[0].people.map(p=>({name:p.name,type:p.type}))`) as Array<{ name: string; type: string }>;
   const assigned = people.find((p) => p.name === 'Any Rider')!;
   expect(assigned.type).toBe('Road');   // chose "Any", got a Road bike -> shows Road, not "Any"
@@ -141,7 +141,7 @@ test('bike-type total matches the rider/height count (all riders, not just check
   await unlockStaff(page);
   await page.goto('/');
   await waitForSb(page);
-  await page.evaluate(`setStaffTab('analytics')`);
+  await page.evaluate(`S.analyticsRange='all';setStaffTab('analytics')`);
   const d = await page.evaluate(`_anHeightBikeData()[0]`) as { people: unknown[]; typeCounts: { Road: number; Hybrid: number; Mountain: number }; other: number; rented: number };
   const typeTotal = d.typeCounts.Road + d.typeCounts.Hybrid + d.typeCounts.Mountain + d.other;
   // only the checked-in/completed rider counts; waiting + no-show are excluded from BOTH sections

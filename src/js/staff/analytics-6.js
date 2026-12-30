@@ -75,7 +75,7 @@ function _anFind(W,kind){
     add('occ',a.oc.n&&b.oc.n&&Math.max(a.oc.used,b.oc.used)>=10,Math.abs(A.occ-B.occ)/10);
     add('rides',Math.max(A.rides,B.rides)>=10,rel('rides')/.2);
     add('money',Math.max(A.money,B.money)>=500,rel('money')/.2);
-    add('first',Math.max(A.first,B.first)>=5,rel('first')/.25);
+    add('first',Math.max(A.first,B.first)>=10,rel('first')/.25);
     add('rating',a.rated.length>=5&&b.rated.length>=5,Math.abs(A.rating-B.rating)/.5);
   });
   return out.sort((x,y)=>y.by-x.by).slice(0,5);
@@ -131,7 +131,7 @@ function _anWkPaint(){
   const O=_anWkOpenRows(all);
   host.innerHTML=`<div class="an-wk-h"><h2 class="analytics-section-title">${n===1?esc(t('anLastWeek'))+' · ':''}<bdi>${esc(shortDate(from))}</bdi> – <bdi>${esc(shortDate(to))}</bdi></h2><span class="an-wk-nav"><button type="button" class="btn-sm btn-muted" id="an-wk-prev" data-on-click="${_on('_anWkMove',1)}"${pf<cut?' disabled':''}>${esc(t('wkPrev'))}</button>${n>1?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_anWkMove',-1)}">${esc(t('wkNext'))}</button>`:''}</span></div>
     <div class="chart-card">${rows.length?`<div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="an-scroll-x"><table class="t-cards analytics-trend-table an-w100 an-wk" data-nosort><thead><tr><th>${esc(t('anKindLabel'))}</th>${AN6.map(([,l])=>`<th>${esc(t(l))}</th>`).join('')}</tr></thead><tbody>${rows.map(([k,l,f,p])=>`<tr data-kind="${k}"><td>${esc(l)}</td>${AN6.map(([m])=>cell(m,k,f,p)).join('')}</tr>`).join('')}</tbody></table></div>`:_emptyState(esc(t('anNoData2')))}</div>
-    <div class="analytics-section-title">${esc(t('a6Open'))}</div>
+    <div class="analytics-section-title">${esc(t('a6StillOn'))}</div>
     ${O.length?`<div class="an-wk-open">${O.map(([k,l,v])=>`<button type="button" class="dash-row" data-open="${k}" data-on-click="${_on('_anWkOpen',k,from,to)}"><span class="dash-row-main">${esc(t(l))}</span>${v?`<em><bdi>${esc(v)}</bdi></em>`:''}<span class="dash-go" aria-hidden="true">›</span></button>`).join('')}</div>`:_emptyState(esc(t('a6OpenNone')),{icon:'check'})}`;
 }
 // What the week left open, by the site's own rules: owed at the desk as Pending counts it (no organiser's place, no company's
@@ -144,7 +144,7 @@ function _anWkOpenRows(f){
   if(!S.ridersLoaded&&owe.some(e=>_rideKind(_sessGet(e.sessionId))==='petromin'))_anYRiders();
   if(owe.length)out.push(['owe','a6Owe',owe.length+' · '+_money(_dueOf(owe),_NOISO)]);
   if(co.length)out.push(['co','a6Nights',String(co.length)]);
-  if(ca==null||ca>0)out.push(['apps','a6Apps',ca==null?'':String(ca)]);
+  if(ca==null||ca>0)out.push(['apps','a6WaitApp',ca==null?'':String(ca)]);
   if(low.length)out.push(['low','a6Low',String(low.length)]);
   return out;
 }

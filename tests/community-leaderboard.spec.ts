@@ -74,6 +74,7 @@ test('the leaderboard and the statistics are Analytics views, and their controls
   await page.evaluate(`setLb('lbWindow','month')`);
   await expect(tab.locator('#an-lb-host .filter-pill.active', { hasText: 'This month' })).toHaveCount(1);
   expect(await page.evaluate('S.staffTab')).toBe('analytics');
+  await tab.locator('.an-views-btn:visible').first().click();
   await tab.locator('.an-nav-btn[data-anview="community"]').click();
   await expect(tab.locator('#an-cs-host').getByText('Milestone watch').first()).toBeVisible();
   await expect(tab.locator('#an-lb-host')).toBeHidden();

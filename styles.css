@@ -19008,9 +19008,9 @@ body.view-staff .an-wk-b{display:inline-flex;flex-wrap:wrap;align-items:baseline
 body.view-staff button.an-wk-b{cursor:pointer;}
 body.view-staff button.an-wk-b>span{text-decoration:underline;text-decoration-color:var(--sf-ctl);text-underline-offset:3px;}
 body.view-staff .an-wk tr[data-kind="all"] td{font-weight:600;}
-body.view-staff .an-wk-open{display:grid;gap:10px;}
+body.view-staff .an-wk-open{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
 body.view-staff .an-wk-open .dash-row{padding:12px 16px;border:1px solid var(--sf-line);border-radius:var(--sf-r-card);background:var(--sf-card);}
-@media(min-width:640px){body.view-staff .an-wk-open{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:640px){body.view-staff .an-wk-open{grid-template-columns:minmax(0,1fr);}}
 body.view-staff .an-wt .ck-num .an-wk-b{justify-content:flex-end;}
 body.view-staff .an-wt-figs strong{white-space:normal;}
 body.view-staff .an-wt-sum td{font-weight:600;}
