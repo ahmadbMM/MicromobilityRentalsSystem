@@ -310,8 +310,8 @@ test.describe('Community > Birthdays', () => {
     await expect(pop.locator('table thead th')).toHaveText(['Day', 'Name', 'Mobile number', 'Birthday cake']); // and the cake (2026-12-18, tests/birthday-cake.spec.ts)
     const cells = await pop.locator('table tbody tr').evaluateAll(rs => rs.map(r => [...(r as HTMLTableRowElement).cells].map(c => (c.textContent || '').trim())));
     expect(cells).toHaveLength(2);                                                          // the expired tag and the other tag's member stay out
-    expect(cells[0]).toEqual([expect.stringMatching(/Sun.*4 Oct/), 'Amal Today', '0551112222', 'Not answered']);
-    expect(cells[1]).toEqual([expect.stringMatching(/Mon.*5 Oct/), 'Badr Tomorrow', '0553334444', 'Not answered']);
+    expect(cells[0]).toEqual([expect.stringMatching(/Sun.*4 Oct/), 'Amal Today', '0551112222WhatsApp', 'Not answered']);
+    expect(cells[1]).toEqual([expect.stringMatching(/Mon.*5 Oct/), 'Badr Tomorrow', '0553334444WhatsApp', 'Not answered']);
     // nothing else of theirs is on the sheet: no birth date, age, email or Instagram (the user, 2026-11-11)
     expect(await pop.locator('table').innerText()).not.toMatch(/1995|amal@example\.com|amal\.today/);
     // The contacts are chosen (the user, 2026-12-30): the email when ticked, a WhatsApp number only when it is another one
@@ -322,13 +322,28 @@ test.describe('Community > Birthdays', () => {
     };
     await page.evaluate(`S.customers=S.customers.map(c=>c.name==='Amal Today'?{...c,whatsapp_same:false,whatsapp:'+966557778888'}:c.name==='Badr Tomorrow'?{...c,whatsapp_same:false,whatsapp:'+966553334444'}:c)`);
     const both = await again(async () => {
-      await expect(page.locator('#bd-wk-ph')).toBeChecked(); await expect(page.locator('#bd-wk-em')).not.toBeChecked();
-      await page.locator('#bd-wk-em').check();
+      await expect(page.locator('#bd-wk-ph')).toBeChecked(); await expect(page.locator('#bd-wk-em')).not.toBeChecked(); await expect(page.locator('#bd-wk-ig')).not.toBeChecked();
+      await page.locator('#bd-wk-em').check(); await page.locator('#bd-wk-ig').check();
     });
-    expect(both.head).toHaveLength(5); expect(both.head[3]).toMatch(/^email$/i);
-    expect(both.text).toContain('0551112222'); expect(both.text).toContain('amal@example.com');
-    expect(both.text.match(/WhatsApp/g)).toHaveLength(1); expect(both.text).toMatch(/WhatsApp \+966 55 777 8888/); // Badr's is his mobile, typed another way
-    const none = await again(async () => { await page.locator('#bd-wk-ph').uncheck(); await page.locator('#bd-wk-em').uncheck(); });
+    expect(both.head).toHaveLength(6); expect(both.head[3]).toMatch(/^email$/i); expect(both.head[4]).toMatch(/^instagram$/i);
+    expect(both.text).toContain('0551112222'); expect(both.text).toContain('amal@example.com'); expect(both.text).toContain('@amal.today');
+    expect(both.text.match(/WhatsApp/g)).toHaveLength(2); // a link each; the number only where it is another one
+    expect(both.text).toMatch(/WhatsApp \+966 55 777 8888/); // Badr's is his mobile, typed another way
+    // the links, on the sheet and in the PDF made of it; the bare link stays out of the Excel and CSV cell
+    const urls = ['https://wa.me/966557778888', 'https://www.instagram.com/amal.today', 'https://wa.me/966553334444'];
+    const sheet = await viewerFrame(page);
+    expect(await sheet.locator('table a.rx-lk').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href.replace(/\/$/, '')))).toEqual(urls);
+    expect(await page.evaluate(`_rxMainRows(_rxDoc()).slice(1).map(r=>r[2])`)).toEqual(['0551112222 WhatsApp +966 55 777 8888', '0553334444']);
+    const dl = page.waitForEvent('download');
+    await page.locator('[data-rx-act="pdf"]').click();
+    const pdf = readFileSync((await (await dl).path())!).toString('latin1');
+    expect([...pdf.matchAll(/\/URI \(([^)]*)\)/g)].map((m) => m[1]!.replace(/\/$/, ''))).toEqual(urls);
+    // in Arabic the PDF gives another number a line of its own, so its groups keep their order; both lines open the chat
+    await page.evaluate(`document.querySelector('#rx-modal .rx-frame').contentDocument.documentElement.dir='rtl'`);
+    const dl2 = page.waitForEvent('download');
+    await page.locator('[data-rx-act="pdf"]').click();
+    expect([...readFileSync((await (await dl2).path())!).toString('latin1').matchAll(/\/URI \(([^)]*)\)/g)].map((m) => m[1]!.replace(/\/$/, ''))).toEqual([urls[0], ...urls]);
+    const none = await again(async () => { await page.locator('#bd-wk-ph').uncheck(); await page.locator('#bd-wk-em').uncheck(); await page.locator('#bd-wk-ig').uncheck(); });
     expect(none.head).toHaveLength(3); expect(none.text).not.toMatch(/055|WhatsApp|@/);
     // A week across New Year, and a leap-day birthday on 28 February when there is no 29th.
     expect(await page.evaluate(`(()=>{S.customers=S.customers.map(c=>c.id==='m6'?{...c,birth_date:'1980-12-31'}:c.id==='m4'?{...c,birth_date:'1990-01-02'}:c);

@@ -206,13 +206,22 @@ function _rxPdfMake(d,lib){
       y+=44;}
     y+=4;
   };
+  // A cell with links, line by line as it is on the sheet (its <br>s): each line's words and the address it opens.
+  const parts=td=>{
+    if(!td.querySelector('a.rx-lk[href]'))return null;
+    const out=[{s:'',u:''}];
+    for(const c of td.childNodes){const o=out[out.length-1];if(c.nodeName==='BR'){out.push({s:'',u:''});continue;}o.s+=c.textContent;if(c.nodeName!=='A'||!/^https:\/\//.test(c.href))continue;o.u=c.href;
+      // beside Arabic words the PDF turned a number's groups round (8888 777 55 966+): there the number has a line of its own
+      const b=rtl&&c.querySelector('bdi'),n=b?b.textContent:'';if(n&&n!==c.textContent){o.s=o.s.slice(0,-n.length);out.push({s:n,u:c.href});}}
+    return out.map(o=>({s:o.s.replace(/\s+/g,' ').trim(),u:o.u})).filter(o=>o.s);
+  };
   // a table, its heading row again on every page
   const table=tb=>{
     const hr=tb.tHead&&tb.tHead.rows[tb.tHead.rows.length-1];if(!hr)return;
     const n=hr.cells.length,head=[...hr.cells].map(tx),num=[...hr.cells].map(c=>c.classList.contains('ck-num')||c.classList.contains('rp-te'));
-    const rows=[];[...tb.tBodies].concat(tb.tFoot?[tb.tFoot]:[]).forEach(b=>[...b.rows].forEach(r=>{if(r.classList.contains('rp-hide'))return;rows.push(r.cells.length===n?{c:[...r.cells].map(tx),tot:b===tb.tFoot||r.classList.contains('rp-b8')}:{g:tx(r)});}));
+    const rows=[];[...tb.tBodies].concat(tb.tFoot?[tb.tFoot]:[]).forEach(b=>[...b.rows].forEach(r=>{if(r.classList.contains('rp-hide'))return;rows.push(r.cells.length===n?{c:[...r.cells].map(tx),p:[...r.cells].map(parts),tot:b===tb.tFoot||r.classList.contains('rp-b8')}:{g:tx(r)});}));
     const fs=n>9?6.8:n>6?7.4:8;font(false,fs);
-    const wd=head.map((h,j)=>{let m=P.getTextWidth(h)+10;for(const r of rows.slice(0,300))if(r.c)m=Math.max(m,Math.min(P.getTextWidth(r.c[j])+10,CW*0.45));return Math.max(26,m);});
+    const wd=head.map((h,j)=>{let m=P.getTextWidth(h)+10;for(const r of rows.slice(0,300))if(r.c)m=Math.max(m,Math.min(Math.max(...(r.p[j]?r.p[j].map(o=>o.s):[r.c[j]]).map(x=>P.getTextWidth(x)))+10,CW*0.45));return Math.max(26,m);});
     const sum=wd.reduce((a,b)=>a+b,0),k=CW/sum,ws=wd.map(w=>w*k);
     const lh=fs*1.25,pad=4;
     const cellX=j=>x0+ws.slice(0,j).reduce((a,b)=>a+b,0);
@@ -221,9 +230,15 @@ function _rxPdfMake(d,lib){
     drawHead();
     for(const r of rows){
       if(r.g!=null){if(need(lh+pad*2+4))drawHead();P.setFillColor(238,243,239);P.rect(x0,y,CW,lh+pad*2,'F');font(true,fs);put(r.g,x0+pad,y+pad+lh*.8);y+=lh+pad*2;continue;}
-      font(r.tot,fs);const lines=r.c.map((c,j)=>wrap(c,ws[j]-pad*2));const rh=Math.max(1,...lines.map(l=>l.length))*lh+pad*2;
+      font(r.tot,fs);const at=[],lines=r.c.map((c,j)=>{if(!r.p[j])return wrap(c,ws[j]-pad*2);at[j]=[];return r.p[j].flatMap(o=>wrap(o.s,ws[j]-pad*2).map(l=>{at[j].push(o.u);return l;}));});const rh=Math.max(1,...lines.map(l=>l.length))*lh+pad*2;
       if(need(rh))drawHead();
-      lines.forEach((ls,j)=>ls.forEach((l,i)=>put(l,num[j]?cellX(j)+ws[j]-pad:cellX(j)+pad,y+pad+lh*(i+.8),num[j]?'right':'left')));
+      lines.forEach((ls,j)=>ls.forEach((l,i)=>{
+        const u=at[j]&&at[j][i],by=y+pad+lh*(i+.8);if(u)P.setTextColor(...GRN);
+        put(l,num[j]?cellX(j)+ws[j]-pad:cellX(j)+pad,by,num[j]?'right':'left');
+        if(!u)return;
+        const w=P.getTextWidth(l),lx=num[j]?cellX(j)+ws[j]-pad-w:cellX(j)+pad,px=rtl?W-lx-w:lx; // the line underlined, and a tap anywhere on it opens it
+        P.setDrawColor(...GRN);P.setLineWidth(.4);P.line(px,by+1.2,px+w,by+1.2);P.link(px,by-lh*.85,w,lh,{url:u});P.setTextColor(...INK);
+      }));
       y+=rh;if(r.tot&&look==='b'){rule(y,INK,.6);rule(y+2,INK,.6);y+=3;}else rule(y,[230,232,227],.4);
     }
     y+=10;
@@ -311,7 +326,7 @@ function _rxSheets(d){
 // a total line, an empty line or any row with a merged cell stays where it is, unfiltered.
 const _RP_DIGITS={'٠':0,'١':1,'٢':2,'٣':3,'٤':4,'٥':5,'٦':6,'٧':7,'٨':8,'٩':9,'۰':0,'۱':1,'۲':2,'۳':3,'۴':4,'۵':5,'۶':6,'۷':7,'۸':8,'۹':9};
 // a cell's words, a space between the pieces it is drawn in ("SAR 60.00 Card", not "SAR 60.00Card": 2026-11-13, the PDF and the workbook read it too)
-function _rpCellTxt(td){if(!td)return'';let s='';const w=n=>{for(const c of n.childNodes){if(c.nodeType===3)s+=c.nodeValue;else if(c.nodeType===1){s+=' ';w(c);s+=' ';}}};w(td);return s.replace(/\s+/g,' ').trim();}
+function _rpCellTxt(td){if(!td)return'';let s='';const w=n=>{for(const c of n.childNodes){if(c.nodeType===3)s+=c.nodeValue;else if(c.nodeType===1&&!c.hasAttribute('data-lk')){s+=' ';w(c);s+=' ';}}};w(td);return s.replace(/\s+/g,' ').trim();}
 function _rpBlank(v){return v===''||v==='—'||v==='-'||v==='–';}
 // A cell as a number when it holds exactly one, beside nothing but a unit or a currency ("SAR 1,310.00",
 // "12%", "3 km"); else null, and the column sorts as words. Two numbers (18:30, 12 / 600) are words too.
