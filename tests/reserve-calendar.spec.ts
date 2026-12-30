@@ -223,6 +223,7 @@ test.describe('@customer:reserve calendar view on step one', () => {
   });
 
   test('the month fits a phone: seven columns, days a finger can take, no sideways scroll', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' }); // the list slides in from Home: measured where it stands
     await page.setViewportSize({ width: 360, height: 780 });
     await boot(page, [], '', 'cal');
     const m = (await page.evaluate(`(()=>{const d=[...document.querySelectorAll('#rc-grid .rc-day.has')].map(e=>e.getBoundingClientRect());const g=document.getElementById('rc-grid').getBoundingClientRect();
