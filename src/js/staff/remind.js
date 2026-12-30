@@ -282,7 +282,7 @@ function _remPaint(){
       <div class="seg-acts"><button type="button" class="btn-secondary" data-on-click="${_on("_remRunBack")}">${t('remBackToList')}</button></div></div>`;
   }else{
     const lopts=cur=>LANGS_ST.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===cur?' selected':''}>${esc(l.label)}</option>`).join('');
-    body=`${msg?_wmHead(g):`<div class="seg-kind" role="group" aria-label="${esc(t('remKindLbl'))}">${[['24h','remKind24'],['2h','remKind2'],['late','n6cLateKind'],..._needsBike(sess)?[['out','remKindOut']]:[]].map(([k,l])=>`<button type="button" class="toggle-btn${g.kind===k?' active':''}" aria-pressed="${g.kind===k}" data-on-click="${_on("_remSet","kind",k)}">${t(l)}</button>`).join('')}</div>`}
+    body=`${msg?_wmHead(g):`<div class="seg-kind rem-kinds" role="group" aria-label="${esc(t('remKindLbl'))}">${[['24h','remKind24'],['2h','remKind2'],['late','n6cLateKind'],..._needsBike(sess)?[['out','remKindOut']]:[]].map(([k,l])=>`<button type="button" class="toggle-btn${g.kind===k?' active':''}" aria-pressed="${g.kind===k}" data-on-click="${_on("_remSet","kind",k)}">${t(l)}</button>`).join('')}</div>`}
       <div class="am-meta">${esc(t(msg?'wmSummary':out?'remOutSum':'remSummary').replace('{0}',rows.length).replace('{1}',todo.length).replace('{2}',noNum))}</div>
       ${msg||out||(g.kind==='late'?_n6cLateColOk():_remColOk())||!rows.length?'':`<div class="am-meta rem-local">${t('remLocalOnly')}</div>`}
       <div class="seg-acts"><button type="button" id="wm-go" class="btn-primary" data-on-click="${_on("_remRunStart")}"${todo.length?'':' disabled'}>${esc(t(msg||out?'wmSendAll':'remSendAll').replace('{0}',todo.length))}</button></div>

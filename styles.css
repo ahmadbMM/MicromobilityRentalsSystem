@@ -16697,6 +16697,7 @@ body.view-staff .lk-cc .lk-cc-b{display:inline-flex;align-items:center;justify-c
 .lk-it-pick{position:relative;cursor:pointer;display:inline-flex;}
 .lk-it-wa{align-self:flex-start;text-decoration:none;}
 #tab-lockers .lk-sweep{display:flex;justify-content:flex-end;margin:-4px 0 10px;}
+@media (max-width:640px){body #confirm-modal .seg-kind.rem-kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;}body #confirm-modal .rem-kinds .toggle-btn{width:100%;min-width:0;margin:0;white-space:normal;}}
 .rq-eact{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;}
 #tab-lockers :is(.lk-arr,.lk-keys){margin-bottom:16px;}
 #tab-lockers .lk-ev-wrap{flex-basis:100%;padding:4px 0 0;padding-inline-start:64px;} /* under the name, past the 52px code and the 12px gap, on the start side in Arabic and Urdu too */

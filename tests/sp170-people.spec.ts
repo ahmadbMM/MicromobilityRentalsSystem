@@ -273,3 +273,19 @@ test.describe('@staff:lockers keys still out', () => {
     expect(decodeURIComponent(await wa.getAttribute('href') || '')).toContain('bring the key back to the desk');
   });
 });
+
+test('@staff:bookings Arabic: the two bookings of one number, Still out and the keys', async ({ page }) => {
+  await open(page, { queue_entries: [qe(1, { phone: '0500000001' }), qe(2, { phone: '0500000001' }), qe(3, { status: 'active', checked_in_at: `${D}T17:00:00Z` })],
+    lockers: [{ id: 'L1', code: '1', status: 'available' }],
+    locker_rentals: [{ id: 'R1', day: D, period: 'late', status: 'in_use', locker_id: 'L1', booking_id: 'e3', session_id: D, customer_id: null, name: 'Carim Aziz', price: 15, created_at: `${D}T10:00:00Z` }] }, undefined, 'ar');
+  await queue(page);
+  await page.locator('#q-results button.rq-dup').first().click();
+  const dup = page.locator('#desk-sheet [role="dialog"]');
+  await expect(dup).toContainText('رقم الهاتف نفسه مرتين');
+  await expect(dup.getByRole('button')).toContainText(['مجموعة واحدة', 'الشخص نفسه مرتين', 'إبقاء الحجزين كما هما']);
+  await dup.getByRole('button', { name: 'إبقاء الحجزين كما هما' }).click();
+  await page.locator('.overdue-banner .od-msg').click();
+  await expect(page.locator('[aria-labelledby="rem-title"]').getByRole('button', { name: 'لم تُعد بعد' })).toHaveAttribute('aria-pressed', 'true');
+  await page.evaluate(`_remClose();setStaffTab('lockers')`);
+  await expect(page.locator('#tab-lockers .lk-keys')).toContainText('مفاتيح لم تُعد بعد (1)');
+});
