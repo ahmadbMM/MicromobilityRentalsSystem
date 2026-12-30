@@ -2768,5 +2768,21 @@
   "wpAskB": "Verwendete Punkte: {0}. Du erhältst einen Code für {1} % Rabatt auf dein eigenes Rad, gültig bis {2}, nicht für Carbon. Wird er bis dahin nicht genutzt, kommen die Punkte zurück.",
   "codeKindWp": "Arbeitspunkte",
   "errWpBike": "Dieser Code gilt für ein Renn-, Hybrid-, Mountain- oder Kinderrad, nicht für Carbon.",
-  "errWpShort": "Dafür reichen die Punkte nicht."
+  "errWpShort": "Dafür reichen die Punkte nicht.",
+  "bdgGoalReached": "Ziel erreicht",
+  "bdgGoalReachedD": "Erreiche ein Ziel, das du dir in der Statistik gesetzt hast.",
+  "bdgGoalReachedA": "Dafür, dass du dir eine Anzahl Sessions vorgenommen und sie rechtzeitig geschafft hast.",
+  "mgoTitle": "Mein Ziel",
+  "mgoSet": "Ziel setzen",
+  "mgoNew": "Neues Ziel setzen",
+  "mgoSessions": "Sessions",
+  "mgoUntil": "Bis {0}",
+  "mgoEnd": "Enddatum",
+  "mgoSeason": "Ende der Saison",
+  "mgoLess": "Weniger Sessions",
+  "mgoMore": "Mehr Sessions",
+  "mgoPick": "Wähle eine Anzahl Sessions und ein Enddatum.",
+  "mgoLow": "Wähle eine Zahl über den bereits absolvierten Sessions.",
+  "mgoRemove": "Ziel entfernen",
+  "mgoRemoveQ": "Dieses Ziel entfernen?"
 }

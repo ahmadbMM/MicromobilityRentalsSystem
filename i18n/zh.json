@@ -2768,5 +2768,21 @@
   "wpAskB": "使用积分：{0}。您将获得一个本人单车减免{1}%的优惠码，有效期至{2}，碳纤维车除外。到期未使用，积分将退回。",
   "codeKindWp": "工作积分",
   "errWpBike": "此优惠码适用于公路车、混合车、山地车或儿童车，碳纤维车除外。",
-  "errWpShort": "积分不足。"
+  "errWpShort": "积分不足。",
+  "bdgGoalReached": "目标达成",
+  "bdgGoalReachedD": "达成你在统计中设定的目标。",
+  "bdgGoalReachedA": "为自己设定场次数量并按时完成。",
+  "mgoTitle": "我的目标",
+  "mgoSet": "设定目标",
+  "mgoNew": "设定新目标",
+  "mgoSessions": "场次",
+  "mgoUntil": "截至 {0}",
+  "mgoEnd": "结束日期",
+  "mgoSeason": "赛季结束",
+  "mgoLess": "减少场次",
+  "mgoMore": "增加场次",
+  "mgoPick": "请选择场次数量和结束日期。",
+  "mgoLow": "请选择大于已完成场次的数字。",
+  "mgoRemove": "移除目标",
+  "mgoRemoveQ": "移除此目标？"
 }

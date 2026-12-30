@@ -15000,5 +15000,21 @@
   "vlPrNewHint": "Busque su cuenta. Se le reserva en esta fecha y se le añade al equipo.",
   "vlPrFind": "Nombre, teléfono o correo",
   "vlPrNoAcct": "No se encontró ninguna cuenta.",
-  "vlPrNeedRace": "Asigne primero una carrera de dobles a este atleta, en Detalles de la carrera."
+  "vlPrNeedRace": "Asigne primero una carrera de dobles a este atleta, en Detalles de la carrera.",
+  "mgoTitle": "Mi objetivo",
+  "mgoSet": "Fijar un objetivo",
+  "mgoNew": "Fijar un objetivo nuevo",
+  "mgoSessions": "Sesiones",
+  "mgoUntil": "Hasta el {0}",
+  "mgoEnd": "Fecha final",
+  "mgoSeason": "Fin de la temporada",
+  "mgoLess": "Menos sesiones",
+  "mgoMore": "Más sesiones",
+  "mgoPick": "Elige un número de sesiones y una fecha final.",
+  "mgoLow": "Elige un número mayor que las sesiones ya hechas.",
+  "mgoRemove": "Quitar objetivo",
+  "mgoRemoveQ": "¿Quitar este objetivo?",
+  "bdgGoalReached": "Objetivo cumplido",
+  "bdgGoalReachedD": "Cumple un objetivo que fijaste en Estadísticas.",
+  "bdgGoalReachedA": "Por fijarte un número de sesiones y completarlas a tiempo."
 }
