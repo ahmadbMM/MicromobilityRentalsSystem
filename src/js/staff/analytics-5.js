@@ -233,10 +233,10 @@ function _renderAnalyticsNow(){
   function _rangeBar(){
     const _sh=heldRan.length; // sessions held (S08-analytics-04)
     const _td=done.length;
-    const rangeLabels={all:S._anSrvHas?t('anAllTimeReal'):t('anAllTime'),month:t('anThisMonth'),year:t('anThisYear')||'This Year',custom:t('anCustom')||'Custom',daterange:t('anDateRange')||'Date Range'}; // "All" is all time once the server's totals answer (M14)
+    const rangeLabels={all:S._anSrvHas?t('anAllTimeReal'):t('anAllTime'),week:t('wkThis'),lastweek:t('anLastWeek'),month:t('anThisMonth'),year:t('anThisYear')||'This Year',custom:t('anCustom')||'Custom',daterange:t('anDateRange')||'Date Range'}; // "All" is all time once the server's totals answer (M14)
     return`<div class="an-range-bar">
       <span class="an-range-label">${t('anShowing')}</span>
-      ${['all','month','year','daterange'].map(r=>
+      ${['week','lastweek','month','year','all','daterange'].map(r=>
         `<button type="button" class="filter-pill${S.analyticsRange===r?' active':''}" aria-pressed="${(S.analyticsRange===r)?'true':'false'}" data-on-click="${_on("setAnRange",r)}">${rangeLabels[r]}</button>`
       ).join('')}
       <div class="an-range-fields">${S.analyticsRange==='daterange'?`
@@ -719,7 +719,10 @@ function _renderAnalyticsNow(){
     // _qWindowCut() (365 days once the whole window is in): a window starting before that would read as about
     // zero ('New' / a huge +%) beside the server's real y/y pill, so it is left out ('This Year' always).
     const _pOk=from=>from>=_qWindowCut();
-    if(S.analyticsRange==='month'){const py=tm===1?ty-1:ty,pm=tm===1?12:tm-1;
+    // This week so far against the same days of the week before; last week whole against the week before it.
+    if(S.analyticsRange==='week'||S.analyticsRange==='lastweek'){const n=S.analyticsRange==='week'?0:1,w=_anWk(n),to=n?w[1]:_td;
+      curM=_anMetricsFor(w[0],to);if(_pOk(_isoAddDays(w[0],-7)))prevM=_anMetricsFor(_isoAddDays(w[0],-7),_isoAddDays(to,-7));_anWin=[w[0],to];}
+    else if(S.analyticsRange==='month'){const py=tm===1?ty-1:ty,pm=tm===1?12:tm-1;
       curM=_anMetricsFor(_ymd(ty,tm,1),_td);if(_pOk(_ymd(py,pm,1)))prevM=_anMetricsFor(_ymd(py,pm,1),_ymd(py,pm,Math.min(tdd,_dim(py,pm))));_anWin=[_ymd(ty,tm,1),_td];}
     else if(S.analyticsRange==='year'){
       curM=_anMetricsFor(_ymd(ty,1,1),_td);if(_pOk(_ymd(ty-1,1,1)))prevM=_anMetricsFor(_ymd(ty-1,1,1),_ymd(ty-1,tm,Math.min(tdd,_dim(ty-1,tm))));_anWin=[_ymd(ty,1,1),_td];}

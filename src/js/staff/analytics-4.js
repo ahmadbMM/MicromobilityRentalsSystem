@@ -22,6 +22,8 @@ async function _anSetTarget(){
   S.anRevTarget=n;try{localStorage.setItem('cq_an_rev_target',String(n));}catch(e){}
   renderAnalytics();
 }
+// A week is Sunday to Saturday on the KSA calendar: [its Sunday, its Saturday], n weeks before this one.
+function _anWk(n){const td=todayStr(),sun=_isoAddDays(td,-new Date(td+'T12:00:00Z').getUTCDay()-7*(n||0));return[sun,_isoAddDays(sun,6)];}
 // The sessions the analytics range covers. Deleted sessions are out (Cashier and the live board
 // already filter them) and range boundaries compare KSA date STRINGS - Date-object math put the
 // viewer's browser timezone in charge of which month/year a session belongs to. The dashboard and
@@ -33,7 +35,8 @@ async function _anSetTarget(){
 function _anRangeSessions(all,anyKind){
   let ss=(all||allSessions()).filter(s=>s.status!=='deleted').sort((a,b)=>new Date(a.session_date||a.id)-new Date(b.session_date||b.id));
   const R=S.analyticsRange,ds=s=>String(s.session_date||s.id||'');
-  if(R==='month'){const mo=todayStr().slice(0,7);ss=ss.filter(s=>ds(s).slice(0,7)===mo);}
+  if(R==='week'||R==='lastweek'){const w=_anWk(R==='week'?0:1);ss=ss.filter(s=>{const d=ds(s).slice(0,10);return d>=w[0]&&d<=w[1];});}
+  else if(R==='month'){const mo=todayStr().slice(0,7);ss=ss.filter(s=>ds(s).slice(0,7)===mo);}
   else if(R==='year'){const yr=todayStr().slice(0,4);ss=ss.filter(s=>ds(s).slice(0,4)===yr);}
   else if(R==='daterange'){if(S.analyticsDateFrom)ss=ss.filter(s=>ds(s).slice(0,10)>=S.analyticsDateFrom);if(S.analyticsDateTo)ss=ss.filter(s=>ds(s).slice(0,10)<=S.analyticsDateTo);} // a session dated by its id alone stays in, as in the month and the year
   if(!anyKind&&_anYKindOn())ss=ss.filter(s=>_anYKind(s)===S.anKind);
@@ -79,7 +82,7 @@ function _anWorkshopRevenue(range){
 }
 function _anWorkshopCard(){
   const R=S.analyticsRange,today=todayStr();
-  const range=R==='month'?{from:today.slice(0,7)+'-01',to:today}:R==='year'?{from:today.slice(0,4)+'-01-01',to:today}:R==='daterange'?{from:S.analyticsDateFrom||'',to:S.analyticsDateTo||''}:{};
+  const range=R==='week'||R==='lastweek'?(w=>({from:w[0],to:w[1]}))(_anWk(R==='week'?0:1)):R==='month'?{from:today.slice(0,7)+'-01',to:today}:R==='year'?{from:today.slice(0,4)+'-01-01',to:today}:R==='daterange'?{from:S.analyticsDateFrom||'',to:S.analyticsDateTo||''}:{};
   const w=_anWorkshopRevenue(range);if(!w.count)return'';
   return`<div class="chart-card an-ws-card"><div class="chart-card-title">${t('anWsTitle')}</div><div class="chart-card-sub">${t('anWsSub')}</div>
     <div class="analytics-kpi-grid an-mt6"><div class="analytics-kpi-card"><div class="analytics-kpi-value an-c-green">${_money(w.total)}</div><div class="analytics-kpi-label">${t('anWsTotal')}</div></div>
@@ -122,7 +125,7 @@ const HB_TYPES=['Road','Hybrid','Mountain','Kids','Road Carbon','Gravel','Own'];
 function _anHbTypeRows(d){
   return HB_TYPES.filter((k,i)=>i<3||d.typeCounts[k]).map(k=>[typeLabel(k),d.typeCounts[k]]).concat(d.other?[[t('catOther'),d.other]]:[]);
 }
-function _anHeightRangeLabel(){const m={all:t('anAllTime'),month:t('anThisMonth'),year:t('anThisYear')||'This Year',daterange:t('anDateRange')||'Date Range'}[S.analyticsRange]||'';let s=_anYKindOn()?' · '+t(_anYKinds.find(k=>k[0]===S.anKind)[1]):'';if(S.anSession&&S.anSession!=='all'){const ss=_sessDisp(S.anSession);if(ss)s=' · '+dayLabel(ss.day)+' '+shortDate(ss.session_date||ss.id);}return m+s;} // the product picked names the report (S08-analytics-05)
+function _anHeightRangeLabel(){const m={all:t('anAllTime'),week:t('wkThis'),lastweek:t('anLastWeek'),month:t('anThisMonth'),year:t('anThisYear')||'This Year',daterange:t('anDateRange')||'Date Range'}[S.analyticsRange]||'';let s=_anYKindOn()?' · '+t(_anYKinds.find(k=>k[0]===S.anKind)[1]):'';if(S.anSession&&S.anSession!=='all'){const ss=_sessDisp(S.anSession);if(ss)s=' · '+dayLabel(ss.day)+' '+shortDate(ss.session_date||ss.id);}return m+s;} // the product picked names the report (S08-analytics-05)
 function printHeightBikeReport(){
   const data=_anHeightBikeData();
   if(!data.length){toast(t('anCsvEmpty'),'info');return;}
