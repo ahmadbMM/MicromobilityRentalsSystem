@@ -2768,5 +2768,21 @@
   "wpAskB": "Poin yang dipakai: {0}. Anda mendapat kode diskon {1}% untuk sepeda Anda sendiri, berlaku hingga {2}, kecuali karbon. Jika tidak dipakai sampai saat itu, poin kembali.",
   "codeKindWp": "Poin kerja",
   "errWpBike": "Kode ini berlaku untuk sepeda Road, Hybrid, Mountain, atau Kids, bukan karbon.",
-  "errWpShort": "Poin tidak cukup."
+  "errWpShort": "Poin tidak cukup.",
+  "bdgGoalReached": "Target tercapai",
+  "bdgGoalReachedD": "Capai target yang Anda tetapkan di Statistik.",
+  "bdgGoalReachedA": "Karena menetapkan sejumlah sesi untuk diri sendiri dan menyelesaikannya tepat waktu.",
+  "mgoTitle": "Target saya",
+  "mgoSet": "Tetapkan target",
+  "mgoNew": "Tetapkan target baru",
+  "mgoSessions": "Sesi",
+  "mgoUntil": "Hingga {0}",
+  "mgoEnd": "Tanggal akhir",
+  "mgoSeason": "Akhir musim",
+  "mgoLess": "Kurangi sesi",
+  "mgoMore": "Tambah sesi",
+  "mgoPick": "Pilih jumlah sesi dan tanggal akhir.",
+  "mgoLow": "Pilih angka di atas jumlah sesi yang sudah selesai.",
+  "mgoRemove": "Hapus target",
+  "mgoRemoveQ": "Hapus target ini?"
 }

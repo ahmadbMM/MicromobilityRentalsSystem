@@ -15000,5 +15000,21 @@
   "vlPrNewHint": "Cari akaunnya. Dia ditempah pada tarikh ini dan dimasukkan ke dalam pasukan.",
   "vlPrFind": "Nama, telefon atau e-mel",
   "vlPrNoAcct": "Tiada akaun ditemui.",
-  "vlPrNeedRace": "Beri atlet ini perlumbaan beregu dahulu, dalam Butiran perlumbaan."
+  "vlPrNeedRace": "Beri atlet ini perlumbaan beregu dahulu, dalam Butiran perlumbaan.",
+  "mgoTitle": "Matlamat saya",
+  "mgoSet": "Tetapkan matlamat",
+  "mgoNew": "Tetapkan matlamat baharu",
+  "mgoSessions": "Sesi",
+  "mgoUntil": "Hingga {0}",
+  "mgoEnd": "Tarikh akhir",
+  "mgoSeason": "Akhir musim",
+  "mgoLess": "Kurangkan sesi",
+  "mgoMore": "Tambah sesi",
+  "mgoPick": "Pilih bilangan sesi dan tarikh akhir.",
+  "mgoLow": "Pilih nombor yang melebihi sesi yang sudah selesai.",
+  "mgoRemove": "Buang matlamat",
+  "mgoRemoveQ": "Buang matlamat ini?",
+  "bdgGoalReached": "Matlamat tercapai",
+  "bdgGoalReachedD": "Capai matlamat yang anda tetapkan dalam Statistik.",
+  "bdgGoalReachedA": "Kerana menetapkan bilangan sesi untuk diri sendiri dan menyelesaikannya tepat pada masanya."
 }

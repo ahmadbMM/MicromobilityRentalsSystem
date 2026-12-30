@@ -908,6 +908,7 @@ export const RIDER_PARTS = {
   wide: { html: [], run: ['_mr2Draw', '_mr2Pick', '_mr2Turn', '_mr2Phone'], skin: [] }, // not an event: Bookings on a computer, the list and the open ticket side by side (2026-12-25); _mr2On asks for it
   pops: { html: [], run: ['_mchPopShow', '_svyPopShow'], skin: [] }, // not an event: the collection's and a survey's pop-up, their markup and words, fetched by the one queue of pop-ups when one is due (2026-12-30; 'booked': when a survey's opens after a booking)
   rain: { html: ['_rainTk'], run: ['_rainDraw'], skin: [] }, // not an event: the rain warning staff put on a session (_rnwOpen, 2026-12-28): the band, the sign-in box's block and the booking cards', fetched the first time one is on (_rainSync)
+  goal: { html: [], run: ['_glDraw'], skin: ['gl-in', 'gl-pop'] }, // not an event: My goal on Stats, its card and its pop-up (2026-12-30), fetched when Stats is opened
   privacy: { html: [], run: ['showPrivacyNotice'], skin: [] }, // not an event: the privacy notice's text in English and Arabic (22 KB gzipped), read by the few who open it
 };
 /** The stand-ins and the loader the customer's core carries (splitSections' opts.loader). */

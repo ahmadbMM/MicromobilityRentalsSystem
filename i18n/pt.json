@@ -15000,5 +15000,21 @@
   "vlPrNewHint": "Procure a conta. A pessoa fica reservada nesta data e entra na equipa.",
   "vlPrFind": "Nome, telefone ou e-mail",
   "vlPrNoAcct": "Nenhuma conta encontrada.",
-  "vlPrNeedRace": "Atribua primeiro uma prova de duplas a este atleta, em Detalhes da prova."
+  "vlPrNeedRace": "Atribua primeiro uma prova de duplas a este atleta, em Detalhes da prova.",
+  "mgoTitle": "Minha meta",
+  "mgoSet": "Definir uma meta",
+  "mgoNew": "Definir uma nova meta",
+  "mgoSessions": "Sessões",
+  "mgoUntil": "Até {0}",
+  "mgoEnd": "Data final",
+  "mgoSeason": "Fim da época",
+  "mgoLess": "Menos sessões",
+  "mgoMore": "Mais sessões",
+  "mgoPick": "Escolha um número de sessões e uma data final.",
+  "mgoLow": "Escolha um número maior que as sessões já feitas.",
+  "mgoRemove": "Remover meta",
+  "mgoRemoveQ": "Remover esta meta?",
+  "bdgGoalReached": "Meta alcançada",
+  "bdgGoalReachedD": "Alcance uma meta que você definiu em Estatísticas.",
+  "bdgGoalReachedA": "Por definir um número de sessões e concluí-las a tempo."
 }

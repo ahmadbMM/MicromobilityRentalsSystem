@@ -15000,5 +15000,21 @@
   "vlPrNewHint": "Hanapin ang account. Ibu-book siya sa petsang ito at isasama sa team.",
   "vlPrFind": "Pangalan, telepono o email",
   "vlPrNoAcct": "Walang nahanap na account.",
-  "vlPrNeedRace": "Bigyan muna ang atletang ito ng Doubles na karera, sa Mga detalye ng karera."
+  "vlPrNeedRace": "Bigyan muna ang atletang ito ng Doubles na karera, sa Mga detalye ng karera.",
+  "mgoTitle": "Layunin ko",
+  "mgoSet": "Magtakda ng layunin",
+  "mgoNew": "Magtakda ng bagong layunin",
+  "mgoSessions": "Mga session",
+  "mgoUntil": "Hanggang {0}",
+  "mgoEnd": "Petsa ng pagtatapos",
+  "mgoSeason": "Katapusan ng season",
+  "mgoLess": "Bawasan ang session",
+  "mgoMore": "Dagdagan ang session",
+  "mgoPick": "Pumili ng bilang ng session at petsa ng pagtatapos.",
+  "mgoLow": "Pumili ng bilang na higit sa mga session na tapos na.",
+  "mgoRemove": "Alisin ang layunin",
+  "mgoRemoveQ": "Alisin ang layuning ito?",
+  "bdgGoalReached": "Naabot ang layunin",
+  "bdgGoalReachedD": "Abutin ang layuning itinakda mo sa Stats.",
+  "bdgGoalReachedA": "Para sa pagtatakda ng bilang ng session at pagtapos sa mga ito sa takdang oras."
 }

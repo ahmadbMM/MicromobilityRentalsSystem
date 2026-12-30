@@ -54,6 +54,7 @@ const LEGAL_KEYS = /(?:[wW]aiver(?:Body|Agree|Title)|ShAgree|rshAgree|^privacyAc
 // Texts that look like a fault and are not. [how the text begins, why]
 const ALLOW = [
   ['زمنك', 'your time, a noun'],
+  ['تحقق الهدف', 'the goal was reached: a past tense, the name of the badge'],
   ['تحقق سريع', 'a quick check, a noun'],
   ['ابحث بالاسم أو الجوال', 'the staff search of the leaderboard'],
 ];
