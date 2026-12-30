@@ -11606,7 +11606,7 @@ body:not(.view-staff) #cancel-reason-modal .cr-mvl>:last-child{margin-bottom:0;}
 body:not(.view-staff) #cancel-reason-modal .cr-mvl~.cr-acts{position:sticky;bottom:0;margin:0 -2px;padding:8px 2px 20px;background:inherit;}
 body:not(.view-staff) #cancel-reason-modal .cr-mvl~.err-note{margin:0 0 20px;}
 body:not(.view-staff) #cancel-reason-modal .modal-box:has(.cr-mvl){padding-bottom:0;scroll-padding-bottom:140px;} /* a tick or what is missing comes into view over them */
-body:not(.view-staff) #cancel-reason-modal .modal-box:focus{outline:none;}
+body:not(.view-staff) :is(#cancel-reason-modal,#reschedule-modal) .modal-box:focus{outline:none;}
 /* a date on its way: the others step back, the tapped one stays */
 body:not(.view-staff) #cancel-reason-modal :is(.cr-mvl button,.cr-mvl~.cr-acts .cr-go):disabled:not([aria-busy="true"]){opacity:.45;cursor:default;}
 body:not(.view-staff) #cancel-reason-modal .cr-mvl button[aria-busy="true"]{border-color:var(--go);background:var(--go-wash);cursor:progress;}
