@@ -867,7 +867,7 @@ function _rtaHtml(){
     <strong class="rta-wk">${esc(shortDate(a))} – ${esc(shortDate(b))}</strong>
     <button type="button" class="btn-sm btn-muted" aria-label="${esc(t('rtaNext'))}" data-on-click="${_on('_rtaWk',1)}"><span aria-hidden="true">›</span></button></span>
     <button type="button" class="btn-sm btn-muted" data-on-click="${_on('_rtaWk',0)}"${R.wk?'':' disabled'}>${t('rtaThisWeek')}</button>
-    ${w&&_crwMayAdd()?`<button type="button" class="btn-sm btn-secondary rta-copy" data-on-click="${_on('_rtaCopy')}">${t('rtaCopy')}</button>`:''}</div>`;
+    ${isAdmin()?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_atnSet')}">${t('atnTitle')}</button>`:''}${w&&_crwMayAdd()?`<button type="button" class="btn-sm btn-secondary rta-copy" data-on-click="${_on('_rtaCopy')}">${t('rtaCopy')}</button>`:''}</div>`;
   const list=wk.length?wk.map(s=>_rtaCard(s,w)).join(''):_emptyState(t('rtaNone'));
   return _rtaTonight(now)+`<div class="form-section tm-sec rta-week">${nav}<div class="rta-list">${list}</div>${_rtaHours(wk)}</div>`;
 }
@@ -881,8 +881,23 @@ function _rtaCard(s,w){
   const add=w&&_crwMayAdd()?`<div class="rta-add"><select id="rta-who-${esc(sid)}" class="filter-select" aria-label="${esc(t('crwWho'))}" data-on-change="${_on('_rtaPick',sid,'who',_P('value'))}"><option value="">${esc(t(S._crwPpl?'crwPickWho':R.pplErr?'errConnection':'loadingLabel'))}</option>${ppl.map(x=>`<option value="${esc(x.u)}"${x.u===pk.who?' selected':''}>${esc(x.n+(x.pt?' · '+t('crwPt'):'')+(l=>l.length?' · '+_crwClashTxt(l):'')(_crwClash(sid,x.u)))}</option>`).join('')}</select>
     <select id="rta-role-${esc(sid)}" class="filter-select" aria-label="${esc(t('crwRole'))}" data-on-change="${_on('_rtaPick',sid,'role',_P('value'))}"><option value="">${esc(t('crwRole'))}</option>${roles.map(r=>`<option value="${r}"${r===pk.role?' selected':''}>${esc(t(CRW_K[r]))}</option>`).join('')}</select>
     <button type="button" class="btn-sm btn-green" data-on-click="${_on('_rtaAdd',sid)}">${t('crwAdd')}</button><span class="inc-err rta-err" role="alert">${esc(pk.err||'')}</span></div>`:'';
-  return`<div class="rta-s" data-sid="${esc(sid)}"><div class="rta-sh"><strong>${esc(_evName(s))}</strong> <span class="rta-when" dir="ltr">${esc(_rtaWhen(s))}</span></div>
+  return`<div class="rta-s" data-sid="${esc(sid)}"><div class="rta-sh"><strong>${esc(_evName(s))}</strong> <span class="rta-when" dir="ltr">${esc(_rtaWhen(s))}</span></div>${_atnHtml(s,w&&_crwMayAdd())}
     ${grp||`<p class="snt-none">${esc(got?t('crwNone'):t('loadingLabel'))}</p>`}${add}</div>`;
+}
+// The night against the numbers set for its kind of ride: a mark a role, then Full, or a button that opens the picker on the role that is short.
+function _atnHtml(s,w){
+  const l=_atnRows(s);if(!l)return'';
+  const short=l.reduce((a,x)=>a+Math.max(0,x.n-x.on),0),sid=String(s.id);
+  return`<div class="atn">${l.map(x=>`<span class="rta-mk ${x.on>=x.n?'ok':x.on?'off':'atn-0'}">${esc(t('atnOf').replace('{0}',t(CRW_K[x.r])).replace('{1}',x.on).replace('{2}',x.n))}</span>`).join('')}${!short?`<span class="atn-full">${_artIcon('check',14)} ${esc(t('atnFull'))}</span>`:w?`<button type="button" class="btn-sm btn-secondary atn-add" data-on-click="${_on('_atnAdd',sid)}">${esc(t('atnAdd').replace('{0}',short))}</button>`:`<span class="atn-full atn-less">${esc(t('atnShort').replace('{0}',short))}</span>`}</div>`;
+}
+function _atnAdd(sid){
+  const x=(_atnRows(_sessGet(sid))||[]).find(y=>y.on<y.n);if(!x)return;
+  _rtaPick(sid,'role',x.r);renderTeam();const f=document.getElementById('rta-who-'+sid);if(f)try{f.focus();}catch(_){}
+}
+// Settings > Business, at its People needed card
+function _atnSet(){
+  S.setView='business';setStaffTab('settings');let n=0;
+  const go=()=>{const c=document.querySelector('[data-biz-card="crewneed"]');if(c){c.scrollIntoView({block:'start'});const f=c.querySelector('summary');if(f)f.focus({preventScroll:true});}else if(S.staffTab==='settings'&&n++<40)setTimeout(go,100);};go();
 }
 // Planned hours a person this week (the night's times, as the close-out counts them)
 function _rtaHours(wk){

@@ -17529,6 +17529,9 @@ body.view-staff .dash-night>strong small{font-size:var(--sf-fs-xs);font-weight:5
 body.view-staff .dash-fill{display:block;height:6px;border-radius:var(--sf-r-pill,var(--sf-r-pill));background:var(--sf-sunken,var(--s2));box-shadow:inset 0 0 0 1px var(--sf-line,var(--border));overflow:hidden;position:relative;}
 body.view-staff .dash-fill::after{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:var(--w,0);background:var(--green);}
 body.view-staff .dash-night.full .dash-fill::after{background:var(--orange);}
+body.view-staff .dash-crew{display:flex;flex-direction:column;gap:2px;font-size:var(--sf-fs-xs);font-weight:600;color:var(--orange);}
+body.view-staff .dash-crew small{display:inline-flex;align-items:center;gap:4px;font-size:inherit;}
+body.view-staff .dash-crew .ok{color:var(--green-d);}
 html[data-staff-theme="booth"] body.view-staff .dash-night{border-width:2px;}
 #tab-settings .set-ntg+.set-ntg{margin-top:12px;}
 #tab-settings .set-ntg-h{margin:0 0 4px;font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--muted);}
@@ -21197,6 +21200,11 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
 @media (pointer:coarse){.rta-x::after{content:'';position:absolute;inset:-2px;}} /* 44px with the 40px button below, inside the chip's 4px gap: never over the role select */
 .rta-x:hover{background:rgba(var(--tint-rgb),.1)}
 @media (pointer:coarse){.rta-x{width:40px;height:40px}.rta-chip .rta-rs{min-height:40px}}
+.atn{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
+.rta-mk.atn-0{color:var(--red);border-color:rgba(var(--red-rgb),.45);background:rgba(var(--red-rgb),.08)}
+.atn-full{display:inline-flex;align-items:center;gap:4px;margin-inline-start:auto;font-size:var(--sf-fs-sm);font-weight:600;color:var(--green-d)}
+.atn-full.atn-less{color:var(--red)}
+.atn .atn-add{margin-inline-start:auto;min-height:44px}
 .rta-add{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
 .rta-add select{min-width:0;max-width:100%}
 .rta-err:empty{display:none}

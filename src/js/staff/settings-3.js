@@ -215,9 +215,14 @@ function _dashWeek(){
   const td=todayStr(),end=_ksaYmd(Date.now()+6*864e5),by={};
   allSessions().forEach(x=>{const d=String(x.session_date||x.id).slice(0,10);if(x.status!=='deleted'&&!x.cancelled_at&&!x.draft&&d>=td&&d<=end)(by[d]=by[d]||[]).push(x);}); // a called-off night is closed with cancelled_at (no session has status 'cancelled'), and a draft is not on yet
   const days=Object.keys(by).sort();if(!days.length)return'';
+  // the people each night still needs, where Settings > Business says how many (2026-12-30): the day's roles added up, a ride's spare hands never covering another's
+  const nd=okQ&&!S._piiMin?days.flatMap(d=>by[d]).filter(_atnNeed):[];if(nd.length)_crwNeed(nd.map(x=>x.id));
+  const crew=d=>{const r={};let got=0;by[d].forEach(x=>(nd.includes(x)&&_atnRows(x)||[]).forEach(y=>{got=1;const o=r[y.r]||(r[y.r]={n:0,on:0});o.n+=y.n;o.on+=Math.min(y.on,y.n);}));if(!got)return'';
+    const less=CRW_ROLES.filter(k=>r[k]&&r[k].on<r[k].n);
+    return`<span class="dash-crew">${less.length?less.map(k=>`<small>${esc(t('atnOf').replace('{0}',t(CRW_K[k])).replace('{1}',r[k].on).replace('{2}',r[k].n))}</small>`).join(''):`<small class="ok">${_artIcon('people',12)} ${esc(t('atnFull'))}</small>`}</span>`;};
   return`<div class="form-section dash-card dash-wk" data-dash="week"><h2 class="form-title">${esc(t('dashWeek'))}</h2><div class="dash-week">${days.map(d=>{
     const ss=by[d],n=ss.reduce((a,x)=>a+_placesTaken(x),0),c=ss.reduce((a,x)=>a+_placesCap(x),0),p=c?Math.min(100,Math.round(n/c*100)):0,id=ss[0].id;
-    return`<button type="button" class="dash-night${p>=100?' full':''}" data-on-click="${okQ?_on('_n6tToRide',id):_on('_n6uToSess',id)}"><span>${esc(_coXDay(d))}</span><strong>${n}<small>/${c}</small></strong><i class="dash-fill" data-cssv="${_cssv({'--w':p+'%'})}"></i></button>`;}).join('')}</div></div>`;
+    return`<button type="button" class="dash-night${p>=100?' full':''}" data-on-click="${okQ?_on('_n6tToRide',id):_on('_n6uToSess',id)}"><span>${esc(_coXDay(d))}</span><strong>${n}<small>/${c}</small></strong><i class="dash-fill" data-cssv="${_cssv({'--w':p+'%'})}"></i>${crew(d)}</button>`;}).join('')}</div></div>`;
 }
 // A role without Bookings, Sessions or Sales (a mechanic, say) sees its own figures in their places (s10, item 34): the
 // workshop's queue, the bikes due for service, badge requests and store orders where it has them.
