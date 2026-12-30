@@ -2037,6 +2037,8 @@
   "mfStatus": "会员优先预订",
   "mfEveryone": "{0} 起对所有人开放",
   "mfRefused": "此日期会员优先预订。所有人可从 {0} 起预订。",
+  "bstUntil": "新预订暂停至 {0}。",
+  "bstShut": "新预订暂时停止。",
   "hostWith": "搭档：{0}",
   "errSomethingWrong": "操作未成功，详情已发送给我们。请重试。",
   "errLoginFirst": "请先登录。",

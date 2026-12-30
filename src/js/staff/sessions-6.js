@@ -947,7 +947,7 @@ function renderSessions(){
         const id=_selSess.id,bk=_deskTabOk('queue')?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_ssToBookings',id)}">${t('ssOpenBk')}</button>`:'';
         if(_simpleOn())return`<div class="ss-links">${bk}${_nlSlot(id)}${_rnwBtn(id)}</div><div class="sess-detail-actions">${d.stat}</div>`;
         const mu=(fn,arg,k)=>`<button type="button" class="btn-sm btn-muted" data-on-click="${_on(fn,arg)}">${k}</button>`;
-        return`<div class="sess-detail-actions">${_shTools('sh:sess',{title:_evName(_selSess),pri:`<button class="btn-sm btn-green" data-on-click="${_on("startEditSession",id)}">${t('editBtn2')}</button>`,vis:bk+_nlSlot(id)+_rnwBtn(id),grp:[
+        return`<div class="sess-detail-actions">${_shTools('sh:sess',{title:_evName(_selSess),pri:`<button class="btn-sm btn-green" data-on-click="${_on("startEditSession",id)}">${t('editBtn2')}</button>`,vis:bk+_evxBtn(id,'btn-sm btn-secondary')+_nlSlot(id)+_rnwBtn(id),grp:[
           ['rsGrpStatus',d.actions+(_n6sTimed(_selSess)&&_editOk('sessions')?mu('_n6sUntime',id,t('n6sUntimeBtn')):'')],
           ['shGrpShare',mu('_ssCopyLink',id,t('ssCopyLink'))+(_can('export')?mu('_ssRidersCsv',id,t('ssRidersCsv')):'')],
           ['shGrpSession',(_isBlood(_selSess)?'':`<button class="btn-sm btn-muted" data-on-click="${_on("cloneSession",id)}">${t('cloneSessBtn')}</button>`+(_editOk('sessions')?mu('fastCloneSession',id,t('fcBtn')):''))+_rmSessBtn(id)+_n6tVolBtn(id)

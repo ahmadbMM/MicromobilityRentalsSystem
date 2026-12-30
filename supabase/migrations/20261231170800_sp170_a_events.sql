@@ -98,7 +98,7 @@ as $$
 declare v_day date := (now() at time zone 'Asia/Riyadh')::date;
 begin
   if not is_staff() then raise exception 'STAFF_ONLY' using errcode = '42501'; end if;
-  return jsonb_build_object('ok', true,
+  return jsonb_build_object('ok', true, 'stop', _book_stop_now(),
     'mine', coalesce((select jsonb_agg(_event_task_js(t) order by t.due_on, t.id)
                         from event_tasks t join sessions s on s.id = t.session_id
                        where t.who = auth.uid() and t.done_at is null and t.removed_at is null and t.due_on <= v_day
