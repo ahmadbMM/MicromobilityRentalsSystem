@@ -62,7 +62,8 @@ bike_reports; a return's own report does not count). Rows written there carry aw
 The catalogue keeps them `auto` false: that flag is for the badges `_mrBadges` works out, and staff may still give these. And
 `_bdgRode` counts a night never closed out: checked in, paid or free, the day over (`_bdgOver`); the booking is not touched.
 The monthly challenge, the staff challenges and the club goals count it too (migration 20261231140000, `_hub_rode`: done, or checked
-in and the day over; paid was never asked there). So do the Saturday recap and the year card (20261231150000). A new Community count uses `_hub_rode(q.status, s.session_date)`, not 'done'.
+in and the day over; paid was never asked there). So do the Saturday recap and the year card (20261231150000), and kudos, the staff
+first-ride and came-back numbers and the first-timers going to a coming session (20261231170000). A new Community count uses `_hub_rode(q.status, s.session_date)`, not 'done'.
 The Friday Ride ladder (migration 20261231120000; the user, 2026-12-30: "create badges for friday rides for the number of time
 attended the same way other signature rides are"): First Light, Second Wind, Breakaway, Tempo, Echelon, Road Captain, Queen
 Stage, Monument at 1, 2, 3, 5, 10, 25, 50, 100 Friday Rides (`fri` in `_mrBadges`, glyph `sunrise`, the Saturday ladder's
