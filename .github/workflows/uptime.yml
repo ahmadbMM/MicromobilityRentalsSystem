@@ -1,4 +1,5 @@
-# Is the booking app up: the page, its script, the Functions and the database read every page starts with (scripts/uptime.mjs).
+# Is the booking app up: the page, its script, the Functions and the database read every page starts with; and does the
+# website answer (scripts/uptime.mjs).
 # Every half hour or so (GitHub starts a schedule late when it is busy, so this is no replacement for a monitor of its own:
 # OPERATIONS-TODO.md, section 5). A red run is mailed by GitHub; with the DISCORD_WEBHOOK secret it is posted there too.
 # No deploy waits for it.
@@ -28,9 +29,18 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/uptime.mjs
+            /scripts/ops-report.mjs
             /app.src.html
             /site.config.json
-      - run: node scripts/uptime.mjs
+      - id: ask
+        run: node scripts/uptime.mjs
+      - if: ${{ !cancelled() }}
+        name: Report (only with the OPS_REPORT_KEY secret)
+        env:
+          OPS_REPORT_KEY: ${{ secrets.OPS_REPORT_KEY }}
+          HOW: ${{ steps.ask.outcome == 'success' && 'ok' || 'fail' }}
+          DATA: ${{ steps.ask.outputs.data }}
+        run: node scripts/ops-report.mjs uptime "$HOW" "$DATA"
       - if: failure()
         name: Say so on Discord (only with the DISCORD_WEBHOOK secret)
         env:
@@ -38,5 +48,5 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           [ -n "$DISCORD_WEBHOOK" ] || { echo 'no DISCORD_WEBHOOK secret: the red run is the report'; exit 0; }
-          jq -n --arg c "The booking app did not answer as it should, three times: $RUN_URL" '{content: $c, allowed_mentions: {parse: []}}' \
+          jq -n --arg c "The booking app or the website did not answer as it should, three times: $RUN_URL" '{content: $c, allowed_mentions: {parse: []}}' \
             | curl -s -o /dev/null --max-time 15 -H 'Content-Type: application/json' -d @- "$DISCORD_WEBHOOK" || true

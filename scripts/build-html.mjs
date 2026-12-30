@@ -851,7 +851,7 @@ const CSP = [
   "style-src 'self' 'report-sample'", // 'report-sample': a refused style's first 40 characters come with its report
   "font-src 'self' data:",
   "img-src 'self' data: blob: https:",
-  `connect-src 'self' ${payOrigin} https://${supaHost} wss://${supaHost} https://cloudflareinsights.com https://api.open-meteo.com https://archive-api.open-meteo.com https://air-quality-api.open-meteo.com`,
+  `connect-src 'self' ${payOrigin} https://${supaHost} wss://${supaHost} https://cloudflareinsights.com https://api.open-meteo.com https://archive-api.open-meteo.com https://air-quality-api.open-meteo.com https://status.supabase.com https://www.cloudflarestatus.com`, // the last two: the staff page's question after two failed tries (_svcAsk), public lists of incidents
   "media-src 'self' blob:", "worker-src 'self'", "manifest-src 'self'", `frame-src ${payOrigin}`, "frame-ancestors 'none'", "base-uri 'self'", "object-src 'none'", "form-action 'self'",
   'upgrade-insecure-requests', 'report-uri /api/csp-report', 'report-to csp',
 ].join('; ');

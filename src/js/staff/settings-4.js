@@ -193,13 +193,13 @@ function renderSettings(){
   const el=document.getElementById('tab-settings');if(!el)return;
   _jvMyStale();_acsRead();
   if(S.view==='staff'&&S.staffTab==='settings')_pushNav(); // the address follows the page (/settings, /settings/business, /settings/pricing)
-  const sv=_simpleOn()||(S.setView==='places'&&!_plCan())||(S.setView==='personal'&&!_pdrCan())||(S.setView==='shown'&&!_shwCan())||(S.setView==='companies'&&!_cpyCan())?'account':(S.setView||'account'); // the simple phone view: the account page alone
+  const sv=(_simpleOn()&&S.setView!=='down')||(S.setView==='places'&&!_plCan())||(S.setView==='personal'&&!_pdrCan())||(S.setView==='shown'&&!_shwCan())||(S.setView==='companies'&&!_cpyCan())||(['errors','renewals'].includes(S.setView)&&!isAdmin())?'account':(S.setView||'account'); // the simple phone view: the account page, and what to do when the site is down
   if(sv==='personal'){el.innerHTML=`<h1 class="page-title">${t('tabSettings')}</h1><div class="page-sub">${t('pdrSub')}</div>${_setTabs(sv)}<div id="pdr-box"></div>`;_pdrFill();return;}
-  if(sv!=='account'){el.innerHTML=`<h1 class="page-title">${t('tabSettings')}</h1>${sv==='companies'?'':`<div class="page-sub">${t(sv==='shown'?'shwSub':sv==='links'?'lnkSub':sv==='places'?'plPageSub':sv==='pricing'?'prPageSub':'bizPageSub')}</div>`}${_setTabs(sv)}${sv==='shown'?_shwHtml():sv==='links'?_lnkHtml():sv==='companies'?_cpySetHtml():sv==='places'?_plSetHtml():sv==='pricing'?_prHtml():_bizHtml()}`;return;}
+  if(sv!=='account'){el.innerHTML=`<h1 class="page-title">${t('tabSettings')}</h1>${sv==='companies'?'':`<div class="page-sub">${t(sv==='shown'?'shwSub':sv==='links'?'lnkSub':sv==='places'?'plPageSub':sv==='pricing'?'prPageSub':sv==='down'?'dwnSub':sv==='errors'?'erpSub':sv==='renewals'?'rnwSub':'bizPageSub')}</div>`}${_setTabs(sv)}${sv==='shown'?_shwHtml():sv==='links'?_lnkHtml():sv==='companies'?_cpySetHtml():sv==='places'?_plSetHtml():sv==='pricing'?_prHtml():sv==='down'?_downHtml():sv==='errors'?_opsW('_erp'+'Html')||skeletonList():sv==='renewals'?_opsW('_rwl'+'Html')||skeletonList():_bizHtml()}`;return;}
   const st=_set(),adm=isAdmin(),off=_ntOff();
   if(st.email===null){st.email='';try{sb.auth.getSession().then(({data})=>{st.email=(data&&data.session&&data.session.user&&data.session.user.email)||'';const v=document.getElementById('set-email-now');if(v)v.textContent=st.email;},()=>{});}catch(_){}}
   const name=S._meName||_opName()||'',ph=S._mePhoto;
-  const kinds=[...NT_KINDS,...NT_KINDS_OFF].filter(([k,,sec])=>_deskTabOk(sec)&&(!['incopen','acsidle','acsrev','seeing'].includes(k)||isAdmin())),inG=NT_GROUPS.map(g=>g[1]).join(' ').split(' ');
+  const kinds=[...NT_KINDS,...NT_KINDS_OFF].filter(([k,,sec])=>_deskTabOk(sec)&&(!['incopen','acsidle','acsrev','seeing','renew','slowpage'].includes(k)||isAdmin())),inG=NT_GROUPS.map(g=>g[1]).join(' ').split(' ');
   el.innerHTML=`<h1 class="page-title">${t('tabSettings')}</h1><div class="page-sub">${t('setSub')}</div>${_setTabs('account')}
     <div class="set-grid">
       <section class="form-section set-card" aria-labelledby="set-h-prof"><h2 class="form-title" id="set-h-prof">${t('setProfile')}</h2>
@@ -368,7 +368,7 @@ function _mfaOffer(){return S._mfaNeed!==undefined&&['admin','manager','owner'].
 function _pdrCan(){return isAdmin()||S.staffRole==='owner';} // Personal data (2026-12-31): admins, and the Owner to read
 function _setTabs(v){
   const b=(k,l)=>`<button type="button" class="filter-pill${v===k?' active':''}" aria-pressed="${v===k}" data-set-view="${k}" data-on-click="${_on('setSettingsView',k)}">${t(l)}</button>`;
-  return`<div class="filter-row set-views">${b('account','setTabAccount')}${b('business','setTabBusiness')}${b('pricing','setTabPricing')}${_plCan()?b('places','setTabPlaces'):''}${_pdrCan()?b('personal','pdrTab'):''}${_shwCan()?b('shown','setTabShown'):''}${b('links','setTabLinks')}${_cpyCan()?b('companies','cpyTab'):''}</div>`;
+  return`<div class="filter-row set-views">${b('account','setTabAccount')}${b('business','setTabBusiness')}${b('pricing','setTabPricing')}${_plCan()?b('places','setTabPlaces'):''}${_pdrCan()?b('personal','pdrTab'):''}${_shwCan()?b('shown','setTabShown'):''}${b('links','setTabLinks')}${_cpyCan()?b('companies','cpyTab'):''}${isAdmin()?b('renewals','setTabRenewals')+b('errors','setTabErrors'):''}${b('down','setTabDown')}</div>`;
 }
 // ── Settings > Places (cards 28 and 60, 2026-12-27): admins and who edits sessions ──────────────────────────────────────
 // One row per place: its name in both languages, the pin, where to park, a photo from the side a first-timer arrives, a note and
@@ -517,7 +517,7 @@ function _setAgain(){
   typed.forEach(([id,v,c])=>{const x=document.getElementById(id);if(x){x.value=v;x.checked=c;}});
   const f=at&&document.getElementById(at);if(f)f.focus({preventScroll:true});
 }
-function setSettingsView(v){if(v==='places'&&S._plSt==='ok')S._plSt='';S.setView=['business','pricing','places','personal','shown','links','companies'].includes(v)?v:'account';if(v==='companies'&&!S._cpyEd)S._cpySt='';renderSettings();}
+function setSettingsView(v){if(v==='places'&&S._plSt==='ok')S._plSt='';S.setView=['business','pricing','places','personal','shown','links','companies','renewals','errors','down'].includes(v)?v:'account';if(v==='companies'&&!S._cpyEd)S._cpySt='';renderSettings();}
 function _bizDefOf(k){
   if(!Object.prototype.hasOwnProperty.call(_BIZ_DEF,k)){try{_bizApplyStaff();}catch(_){}}
   return _BIZ_DEF[k];

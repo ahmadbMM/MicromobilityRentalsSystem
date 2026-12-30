@@ -21,14 +21,14 @@ test.describe('@build _headers', () => {
     expect(block![1]).not.toMatch(/app\.(js|css)/);
   });
 
-  test('connect-src names the project the app talks to, on https and wss, and no other Supabase host', () => {
+  test('connect-src names the project the app talks to, on https and wss, and no other Supabase host but the public status page', () => {
     const ref = appSrc().match(/const SUPABASE_URL\s*=\s*'https:\/\/([a-z0-9]+)\.supabase\.co'/)![1];
     const csp = read('_headers').match(/^ {2}Content-Security-Policy: (.*)$/m)![1];
     const connect = csp.split(';').map((d) => d.trim()).find((d) => d.startsWith('connect-src '))!;
     const hosts = connect.split(/\s+/).slice(1);
     expect(hosts).toContain(`https://${ref}.supabase.co`);
     expect(hosts).toContain(`wss://${ref}.supabase.co`);
-    expect(hosts.filter((x) => x.includes('supabase'))).toEqual([`https://${ref}.supabase.co`, `wss://${ref}.supabase.co`]);
+    expect(hosts.filter((x) => x.includes('supabase'))).toEqual([`https://${ref}.supabase.co`, `wss://${ref}.supabase.co`, 'https://status.supabase.com']);
   });
 });
 

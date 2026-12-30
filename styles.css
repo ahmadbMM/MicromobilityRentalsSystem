@@ -12069,6 +12069,31 @@ body.view-staff .pl-ed .pl-kinds small{color:var(--muted);font-size:var(--sf-fs-
 body.view-staff .pl-ed .pl-kinds input{-webkit-appearance:checkbox;appearance:checkbox;width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:var(--green);}
 body.view-staff .pl-ed .ca-actions>button{min-height:44px;}
 body.view-staff .pl-ed .pl-del{margin-inline-start:auto;}
+/* Behind the site, Errors, Renewals and If the site is down (2026-12-31) */
+body.view-staff .nt-dot-inline.off{background:none;border:2px solid var(--muted);box-sizing:border-box;}
+body.view-staff .ops-row{cursor:default;}
+body.view-staff .ops-row>.btn-sm{flex:none;min-height:44px;}
+body.view-staff .dash-row-main strong{overflow-wrap:anywhere;}
+body.view-staff .ops-old{font-size:var(--sf-fs-sm);color:var(--muted);}
+body.view-staff .ops-steps{margin:10px 0 14px;padding-inline-start:22px;display:grid;gap:8px;font-size:var(--sf-fs-md);line-height:1.5;}
+body.view-staff .ops-list{list-style:none;margin:10px 0;padding:0;}
+body.view-staff .ops-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--sf-line2);overflow-wrap:anywhere;}
+body.view-staff .ops-list li:last-child{border-bottom:0;}
+body.view-staff .ops-list small{color:var(--muted);font-size:var(--sf-fs-sm);}
+body.view-staff .pl-ed .ca-actions>a{min-height:44px;}
+#tab-settings .erp-table td{vertical-align:top;}
+#tab-settings .erp-table small{display:block;margin-top:2px;font-size:var(--sf-fs-sm);color:var(--muted);}
+#tab-settings .erp-table .erp-msg{max-width:52ch;overflow-wrap:anywhere;text-align:start;unicode-bidi:plaintext;}
+#tab-settings .erp-table .btn-sm{min-height:44px;}
+#tab-settings .erp-back{font-size:var(--sf-fs-sm);font-weight:600;color:var(--red);}
+body.view-staff .rnw-see{padding:0;border:0;background:none;cursor:zoom-in;line-height:0;}
+body.view-staff .rnw-see.is-big{flex-basis:100%;cursor:zoom-out;}
+body.view-staff .pl-ed .pl-ph-fld .rnw-see.is-big img{width:100%;height:auto;}
+#tab-settings .dwn-acts{margin:0 0 12px;}
+#tab-settings .dwn-h{margin:14px 0 6px;font-size:var(--sf-fs-md);}
+#tab-settings .dwn-calls li>span{display:grid;}
+#tab-settings .dwn-calls a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;}
+body.view-staff .pl-ed .dwn-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));column-gap:12px;}
 
 /* ── Message templates (Settings, admins, 2026-10-02) ── */
 #tab-settings .set-wide{grid-column:1/-1;}
