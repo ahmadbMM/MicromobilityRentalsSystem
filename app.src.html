@@ -12384,7 +12384,7 @@ function _satRouteSvg(s){
 }
 // The kind's drawing (C3, C4, B2): Saturday's dawn on the Corniche, the pool's water, a Petromin night's speed stripes,
 // painted by styles.css from the kind's own tokens (C1). An empty element, so it turns round for Arabic without words.
-const KIND_ART=['saturday','swim','petromin','wed','fri','workshop','yoga','farm','paint','alula','blood','ktbus','snd96','runher','vlap','defe5k','rm10k','ktri','jcc','t100r']; // a drawing per kind (the owner's picks, 2026-12-10); Arena, Event and Test ride keep none
+const KIND_ART=['saturday','swim','petromin','wed','fri','workshop','yoga','farm','paint','alula','blood','ktbus','snd96','runher','vlap','defe5k','rm10k','ktri','jcc','t100r','tyouth','event','testride','arena']; // a drawing per kind (the owner's picks, 2026-12-10 and 12-30)
 // On a list row the drawing is a band across the card's top with the session's name over it (the owner, 2026-12-10: "make the
 // cards look like the mock-ups i picked"); the circuit's rows are time slots and keep the strip along the foot.
 function _kindArt(s,cls){if(!s||!KIND_ART.includes(_rideKind(s)))return'';if(cls==='sess-motif'){if(_rideKind(s)==='jcc')return'';cls='sess-band';}return`<span class="k-art${cls?' '+cls:''}" aria-hidden="true"></span>`;}
@@ -17824,7 +17824,7 @@ function _todayCardHtml(cust){
   const num=(!sess||_arHold(sess,mine)||(_isApprovalRide(sess)&&!_satNumOk(sess,mine)))?'':mine.map(e=>'#'+e.queueNum).join(', ');
   const ask=_tkAsk(sess,mine),none=_wtNone(sess,mine),wait=none?'wtNone':wl?'wlOnList':'tkAwaitAppr'; // a place still asked for: an outline, as its ticket (2026-12-25)
   // bk9 #14 (2026-12-09): the card wears its ride's theme, as the ticket it opens does (_tkThemeCls).
-  return`<div class="land-today${wl?' wl':''}${sess?' '+_evClass(sess)+(ask?' tk-out':_tkThemeCls(sess)):''}" data-d="${esc(td)}"><button type="button" class="land-today-b" data-on-click="${_on("_tkGo",sid)}">
+  return`<div class="land-today${wl?' wl':''}${sess?' '+_evClass(sess)+(ask?' tk-out':_tkThemeCls(sess)):''}" data-d="${esc(td)}">${_tkArt(sess,ask)}<button type="button" class="land-today-b" data-on-click="${_on("_tkGo",sid)}">
     <span class="land-today-k">${esc(on?t(_needsBike(sess)?'onBikeNow':'tkStIn'):wl&&td===now?t(wait):_hxDay(td)+(wl||ask?' · '+t(wait):''))}</span>
     <span class="land-today-t">${sess?_ltrH(sessionTimeZ(sess)):''}${_rsChip(sess)}${num?` <bdi dir="ltr" class="land-today-n">${esc(num)}</bdi>`:''}</span>
     <span class="land-today-v">${esc(_venueName(sess))}${[...new Set(mine.map(e=>_rgSaid(sess,e.rideGroup)))].filter(Boolean).map(x=>` · <bdi>${esc(x)}</bdi>`).join('')} ${_sgChip(sess)}</span>
@@ -19544,9 +19544,9 @@ function _shOpen(event,id){
     if(e.approval==='approved'&&['waiting','waitlist','active'].includes(e.status))return`<button type="button" class="rq-apok" title="${t('apprUndoBtn')}" aria-label="${esc(t('apprApprovedChip'))} · ${esc(t('apprUndoBtn'))} · ${esc(_rowWho(e))}" data-on-click="${_on("unapproveEntry",e.id)}">${_artIcon('check',11)} ${t('apprApprovedChip')}</button>`;
     return'';
   }
-  // The session's event colour beside the booking number (round two): a small mark, not a band, in the colours the
-  // ride chips wear (_sfTheme). Most use on the All sessions view, where nights of several events share the list.
-  function _evMark(e){const s=_rowSess(e);if(!s)return'';const nm=_evName(s);return`<i class="rq-ev rq-ev-${_sfTheme(s)}" title="${esc(nm||'')}" aria-hidden="true"></i>`;}
+  // The session's event colour beside the booking number (round two): a small mark, not a band, in the session's
+  // own colour (.ev-<kind>). Most use on the All sessions view, where nights of several events share the list.
+  function _evMark(e){const s=_rowSess(e);if(!s)return'';const nm=_evName(s);return`<i class="rq-ev ${_evClass(s)}" title="${esc(nm||'')}" aria-hidden="true"></i>`;}
   function _entryActions(e,_opt){return _entryActions0(e,_opt);}
   // The row's one action, and its ⋯. The menu's list is made when the menu opens (_entryMenu, through _rowMenu).
   function _entryActions0(e,_opt){
@@ -21147,6 +21147,7 @@ function renderRegister(){
     const _mod=_rideKind(_sess)==='snd96'?'':_wl?' tk-wl':(_commT||_hold)?'':' tk-live'+(String(tkt.sessionDate||'').slice(0,10)===todayStr()?' tk-today':'');
     const _owe=(!_commT&&!_wl&&!tkt.paid)?_bookingDue(tkt):0;
     return`<div class="ticket-card ${_evClass(_sess)}${idx>0?' cu-mt16':''}${_mod}${_ask?' tk-out':_tkThemeCls(_sess)}">
+      ${_tkArt(_sess,_ask)}
       ${_rainSess(_sess)?_rainTk(_sess):''}
       ${_isBlood(_sess)?_bldPlateHtml()+_bldTkType(tkt):_tkLogo(_sess,false,_ask)}
       ${label?`<div class="cu-tk-label">${label}</div>`:''}
@@ -23554,11 +23555,10 @@ function _tkAsk(sess,g){
   if(g.every(e=>e.status==='waitlist'))return true;
   return _isApprovalRide(sess)&&g.every(e=>e.status==='waiting'||e.status==='waitlist')&&!_ptnAll(g)&&!(_commPublished(sess)&&g.every(e=>e.approval==='approved'));
 }
-// The seven white tickets told apart (bk9 #7, 2026-12-09): the Saturday ride, the Wednesday and Friday rides, an event, a
-// workshop, a test ride and Def'e 5K looked alike in a list. Each wears its own coloured band across the top (styles.css,
-// --tk-band by kind) and its own drawn mark beside the logo.
-const TK_KMARK={saturday:'bike',wed:'people',fri:'flag',event:'star',workshop:'briefcase',testride:'go',defe5k:'run',rm10k:'run'};
-function _tkKindMark(s){const k=s&&_rideKind(s);return k&&_own(TK_KMARK,k)?`<span class="tk-kmark" aria-hidden="true">${_cuIc(TK_KMARK[k],18)}</span>`:'';}
+// Every ticket told apart (bk9 #7, 2026-12-09; the owner, 2026-12-30: "the drawing on top"): the session's drawing across its
+// top (_tkArt, --k-art by kind in styles.css) and its symbol beside the logo, the one symbol it wears on every screen (KIND_IC).
+function _tkArt(s,ask){return ask?'':_kindArt(s,'tk-art');}
+function _tkKindMark(s){const k=s&&_rideKind(s);return k&&_own(KIND_IC,k)?`<span class="tk-kmark" aria-hidden="true">${_cuIc(KIND_IC[k],18)}</span>`:'';}
 // ── The ticket through the night (the owner, 2026-10-01: "do 1 2 5 6 10") ─────────────────────
 // On the ride's day a held ticket says where the rider is: Booked, Checked in, On the bike, Done
 // (no bike step where the activity has no bike). Read off the rows as the desk wrote them: active
@@ -25796,6 +25796,7 @@ function renderBookingTicket(entries,opts){
   const _srTxt=_commaJoin([sess?_evName(sess):t(_nc?'sessWord':'landCommTitle'),_srSt,`${_dw?_dw+' ':''}${dayLabel(primary.sessionDay)} ${shortDate(primary.sessionDate)}${sessTime?' · '+sessTime:''}`,past?'':_venueName(sess),_srNum].filter(Boolean));
   const _pbH=_tkProblemHtml(sess,g,opts.card?'card':past?'past':'');
   return`<div class="ticket-card ${_evClass(sess)} cu-mt0${_mod}${_ask?' tk-out':_tkThemeCls(sess)}${_tg?' wl-open':''}"${_tg?` id="${_tgP}${esc(_tg)}"`:''} role="group" aria-label="${esc(String(_srTxt).replace(/<[^>]*>/g,''))}">
+    ${_tkArt(sess,_ask)}
     ${!past&&_rainSess(sess)?_rainTk(sess):''}
     ${_isBlood(sess)?_bldPlateHtml()+((opts.card&&!_bldVis(primary))?'':_bldTkType(primary)):''}
     <div class="ticket-header${_tg?' wl-head':''}"${_tg?` role="button" tabindex="0" aria-expanded="true" data-on-click="${_on(_tgF,_tg)}" data-on-keydown="${_on("_keyClick",_EV,_EL)}"`:''}>
@@ -32230,11 +32231,15 @@ const _CU={
   // the Add to Home Screen steps for "Remind me" in a Safari tab (2026-11-13): Share, Add to Home Screen, the app on the Home Screen
   share:'<path d="M8.4 8.6H6.6A1.6 1.6 0 0 0 5 10.2v8.8a1.6 1.6 0 0 0 1.6 1.6h10.8a1.6 1.6 0 0 0 1.6-1.6v-8.8a1.6 1.6 0 0 0-1.6-1.6h-1.8M12 14.2V3.4M8.6 6.6L12 3.2l3.4 3.4"/>',
   addSq:'<rect x="3.8" y="3.8" width="16.4" height="16.4" rx="3.4"/><path d="M12 8.2v7.6M8.2 12h7.6"/>',
+  drop:'<path d="M12 3.4s-6.1 6.7-6.1 11a6.1 6.1 0 0 0 12.2 0c0-4.3-6.1-11-6.1-11z"/>',
+  fount:'<path d="M12 18V5M12 8C9 6 6.5 8.5 6.5 13M12 8c3-2 5.5.5 5.5 5M4 19.5h16"/>', // the Jeddah fountain: the Wednesday ride (2026-12-30)
+  plan:'<rect x="5" y="5" width="14" height="15" rx="2"/><path d="M9 3v4M15 3v4M9 13l2 2 4-4"/>', // a workshop (2026-12-30)
+  hill:'<path d="M3 19L10 7l4 6 2-3 5 9z"/>', // AlUla (2026-12-30)
   bus:'<rect x="4" y="3.5" width="16" height="14" rx="2.5"/><path d="M4 10.5h16M8.5 3.5v7"/><circle cx="8" cy="20" r="1.5"/><circle cx="16" cy="20" r="1.5"/>', // the KAUST transport (2026-12-02)
   appHome:'<rect x="6.4" y="2.8" width="11.2" height="18.4" rx="2.4"/><rect x="9.4" y="7.6" width="5.2" height="5.2" rx="1.3"/><path d="M10.8 18.2h2.4"/>',
 };
 // Each ride kind wears a drawn glyph beside its name (the chip was a dot of colour alone).
-const KIND_IC={saturday:'people',petromin:'stripes',event:'ticket',workshop:'clock',swim:'wave',snd96:'flag',jcc:'bike',runher:'run',vlap:'flag',arena:'flag',defe5k:'run',rm10k:'run',blood:'ticket',yoga:'lotus',farm:'barn',ktri:'wave',t100r:'flag',paint:'brush',alula:'flag',wed:'bike',fri:'bike',tyouth:'bike',ktbus:'bus'};
+const KIND_IC={saturday:'people',wed:'fount',fri:'flag',jcc:'bike',swim:'wave',workshop:'plan',yoga:'lotus',farm:'barn',paint:'brush',blood:'drop',event:'star',testride:'bike',tyouth:'star',petromin:'drop',vlap:'flag',t100r:'flag',alula:'hill',ktri:'wave',ktbus:'bus',runher:'run',defe5k:'run',rm10k:'run',snd96:'flag',arena:'flag'}; // one symbol a kind, the same on every screen (the owner, 2026-12-30)
 function _kindIc(s){const k=_rideKind(s);return _cuIc(_own(KIND_IC,k)?KIND_IC[k]:'bike',16);} // 16, was 14 (the Reserve research, row 17)
 // The line is as heavy on the screen at every size: 1.75 on the 24 box from 15 to 27px as before, heavier below (never under
 // about 1.1px drawn; a 10px mark was a 0.7px hairline) and lighter above (never over 2px; a 56px drawing was 4px thick).
@@ -37052,12 +37057,9 @@ function openPetrominPage(sid,co){
 // LINE of words for dropdowns and tight places - the short name (a title staff gave it, else the kind's own
 // short word), men or women only, Today / Tomorrow or the day and date, and the start time. A dropdown of
 // sessions opens one picker (_spk) with the same marks and names, a heading for each day.
-const SESS_MK_IC={jcc:'bike',saturday:'bike',petromin:'bike',snd96:'bike',swim:'wave',runher:'run',defe5k:'run',rm10k:'run',workshop:'people',event:'ticket',vlap:'flag',arena:'flag',blood:'drop',yoga:'lotus',farm:'barn',ktri:'wave',t100r:'flag',paint:'brush',alula:'flag',wed:'bike',fri:'bike',tyouth:'bike',ktbus:'bus'};
 const SESS_SHORT_KEY={jcc:'snJcc',saturday:'snSat',petromin:'snPetro',swim:'snSwim',workshop:'snWorkshop',snd96:'snSnd96',event:'snEvent',runher:'snRunHer',defe5k:'snDefe',rm10k:'snBu',vlap:'snVlap',arena:'snArena',blood:'snBlood',yoga:'snYoga',farm:'snFarm',ktri:'snKtri',t100r:'snT1',paint:'snPaint',alula:'snAl',wed:'snWed',fri:'snFri',tyouth:'snTy',ktbus:'snKtbus'};
 function _sessMk(s,px){
-  const k=_rideKind(s),ic=SESS_MK_IC[k]||'bike';px=px||14;
-  // the drop is the only glyph the rider set lacks: drawn here in the same monoline
-  const svg=ic==='drop'?`<svg aria-hidden="true" class="cu-ic" width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4s-6.1 6.7-6.1 11a6.1 6.1 0 0 0 12.2 0c0-4.3-6.1-11-6.1-11z"/></svg>`:_cuIc(ic,px);
+  const k=_rideKind(s),svg=_cuIc(KIND_IC[k]||'bike',px||14);
   return`<span class="smk ev-${k}" aria-hidden="true">${svg}</span>`;
 }
 // A title staff typed is the session's own name; a stock name (or none) gives way to the kind's short word.
@@ -37265,7 +37267,7 @@ function _sessChipHtml(s){
     // It was the night's card and a registrations card beside it (_pmChipHtml, gone). A card that holds buttons is a
     // group, not a button itself.
     const _pmN=_rideKind(s)==='petromin',_pmOn=_pmN&&S.queueView==='petromin'&&S.ridersSession===s.id;
-    const _cls=`sess-summary-chip th-${_th==='jcc'||_th==='snd96'?'plain':_th} ss-${esc(s.status||'open')}${isCurrent||_pmOn?' active-sess':''}${isToday?' today-sess':''}${_cm?' community '+_evClass(s):''}${_pmN?' pm-night':''}`;
+    const _cls=`sess-summary-chip th-${_th==='jcc'||_th==='snd96'?'plain':_th} ss-${esc(s.status||'open')}${isCurrent||_pmOn?' active-sess':''}${isToday?' today-sess':''}${_cm?' community':''} ${_evClass(s)}${_pmN?' pm-night':''}`;
     const _ttl=`${esc(_evName(s))} · ${esc(dayLabel(s.day))} ${esc(shortDate(s.session_date||s.id))} · ${esc(sessionTime(s))}${esc(_sgDot(s))}`;
     return`${_pmN?`<div class="${_cls}" data-sid="${esc(s.id)}" role="group" aria-label="${_ttl}" title="${_ttl}" ${_pmCardAttrs(s.id)}>`:`<button type="button" class="${_cls}" data-sid="${esc(s.id)}"
       aria-pressed="${isCurrent?'true':'false'}" data-on-click="${_on("setSfSession",s.id)}" title="${_ttl}">`}
@@ -37304,7 +37306,7 @@ function _wkHeadHtml(w,pop){
 // as rows, today first, then the days of this week already gone.
 function _wkListHtml(w){
   const _row=s=>{const cur=S.queueView!=='petromin'&&S.sfSession===s.id;
-    return`<button type="button" class="wk-row ss-${esc(s.status||'open')}${cur?' active-sess':''}" data-sid="${esc(s.id)}" aria-pressed="${cur?'true':'false'}" data-on-click="${_on("_wkPick",s.id)}">${_sessMk(s)}<span class="wk-rn">${esc(_evName(s))}</span><span class="wk-rt"><bdi>${esc(_sessAt(s))}</bdi></span><span class="wk-rs badge-${esc(s.status)}">${t(SESS_STATUS_KEY[s.status])}</span></button>`;};
+    return`<button type="button" class="wk-row ${_evClass(s)} ss-${esc(s.status||'open')}${cur?' active-sess':''}" data-sid="${esc(s.id)}" aria-pressed="${cur?'true':'false'}" data-on-click="${_on("_wkPick",s.id)}">${_sessMk(s)}<span class="wk-rn">${esc(_evName(s))}</span><span class="wk-rt"><bdi>${esc(_sessAt(s))}</bdi></span><span class="wk-rs badge-${esc(s.status)}">${t(SESS_STATUS_KEY[s.status])}</span></button>`;};
   const cur=w.sun===w.thisSun,ord=cur?[...w.days.filter(x=>x.d>=w.td),...w.days.filter(x=>x.d<w.td)]:w.days;
   let ea=false;
   const rows=ord.filter(x=>x.list.length).map(x=>{const h=cur&&x.d<w.td&&!ea?(ea=true,`<div class="wk-earlier">${esc(t('wkEarlier'))}</div>`):'';

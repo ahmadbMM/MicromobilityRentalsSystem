@@ -1163,21 +1163,22 @@ function _gathersTime(sess) {
 // navy ink and pink (4.9:1); an event white with the violet (7:1); the circuit its navy. Petromin keeps the
 // company's own red and National Day its green, as before.
 const EXP = { bg: "rgb(255,255,255)", fg: "rgb(26,25,25)", label: "rgb(7,122,75)" };
+// The colours of the owner's second round of themes (2026-12-30) are each drawing's own top colour, ink and second colour.
 const RIDES = {
-  saturday: { ...EXP, venue: "Saturday Social Ride" },
+  saturday: { ...EXP, bg: "rgb(230,247,239)", fg: "rgb(11,61,44)", label: "rgb(10,80,56)", venue: "Saturday Social Ride" },
   // A community member's Saturday pass (2026-11-29): a deep brand green with white type (7.9:1) and pale mint labels (6.3:1)
   saturday_member: { bg: "rgb(4,92,56)", fg: "rgb(255,255,255)", label: "rgb(190,245,215)", venue: "Saturday Social Ride" },
   // The Wednesday Community Ride (2026-11-25): the Saturday ride's look, its own name
   // its own night blue, white type and the windows' amber on the labels (the owner's picks, 2026-12-10; 9.9:1 on the blue)
-  wed:      { bg: "rgb(11,31,63)", fg: "rgb(255,255,255)", label: "rgb(255,209,102)", venue: "Wednesday Community Ride" },
+  wed:      { bg: "rgb(47,77,104)", fg: "rgb(255,255,255)", label: "rgb(255,226,163)", venue: "Wednesday Community Ride" },
   // The Friday Ride (2026-12-06): the Wednesday ride's shape for now, its own name
   // its tag's coral, white type (5.2:1) and a pale peach on the labels (4.6:1) (the owner's picks, 2026-12-10)
-  fri:      { bg: "rgb(194,65,12)", fg: "rgb(255,255,255)", label: "rgb(255,238,229)", venue: "Friday Ride" },
+  fri:      { bg: "rgb(154,52,18)", fg: "rgb(255,255,255)", label: "rgb(255,224,204)", venue: "Friday Ride" },
   // A test ride of shop bikes (2026-11-18): its ticket band's coral (styles.css .ev-testride), as the Friday Ride's look;
   // it was drawn as the Saturday Social Ride (full review 2026-12-22)
-  testride: { bg: "rgb(194,65,12)", fg: "rgb(255,255,255)", label: "rgb(255,238,229)", venue: "Test ride" },
+  testride: { bg: "rgb(63,63,70)", fg: "rgb(255,255,255)", label: "rgb(253,186,116)", venue: "Test ride" },
   // The Triathlon Youth Session (2026-12-14): its tag's Saudi green, white type and pale mint labels
-  tyouth:   { bg: "rgb(0,108,53)", fg: "rgb(255,255,255)", label: "rgb(200,240,215)", venue: "Triathlon Youth Session" },
+  tyouth:   { bg: "rgb(0,90,44)", fg: "rgb(255,255,255)", label: "rgb(255,211,77)", venue: "Triathlon Youth Session" },
   // The one ride that does not take the near-black field the others use: a dark maroon read
   // as muddy brown rather than as a colour, and the salmon labels on it looked washed out.
   // Petromin commits to its red instead - the same rgb(163,59,46) the app tints this ride
@@ -1192,27 +1193,27 @@ const RIDES = {
   // pool blue with white type (4.9:1) and the palest water on the labels (4.6:1), the lane ropes on its strip (2026-12-10)
   swim:     { bg: "rgb(13,125,143)", fg: "rgb(255,255,255)", label: "rgb(236,251,253)", venue: "Triathlon Pool Session" },
   // teal with white type and mint labels (6.3:1) (2026-12-10; coral is the Friday Ride's)
-  workshop: { bg: "rgb(19,78,74)", fg: "rgb(255,255,255)", label: "rgb(94,234,212)", venue: "T100 Triathlon Prep" },
+  workshop: { bg: "rgb(15,63,60)", fg: "rgb(255,255,255)", label: "rgb(251,191,36)", venue: "T100 Triathlon Prep" },
   // Saudi National Day 96 - the guideline's deep green field, with the lime tint on labels.
   snd96:    { bg: "rgb(0,38,40)",  label: "rgb(140,220,70)", venue: "Jeddah Corniche Circuit" },
   runher:   { bg: "rgb(255,255,255)", fg: "rgb(20,48,77)", label: "rgb(194,65,110)", venue: "Run for Her" },
-  event:    { bg: "rgb(255,255,255)", fg: "rgb(26,25,25)", label: "rgb(109,40,217)", venue: "MicroMobility Event" },
+  event:    { bg: "rgb(248,243,255)", fg: "rgb(46,16,101)", label: "rgb(100,37,203)", venue: "MicroMobility Event" },
   // the tickets' own inks (styles.css th-vlap, th-defe5k)
   vlap:     { bg: "rgb(255,255,255)", fg: "rgb(13,13,13)", label: "rgb(91,63,214)", venue: "Victory Lap" },
-  defe5k:   { bg: "rgb(255,255,255)", fg: "rgb(59,19,40)", label: "rgb(162,43,99)", venue: "DEFE 5KM Run" },
+  defe5k:   { bg: "rgb(253,240,246)", fg: "rgb(74,18,48)", label: "rgb(138,32,82)", venue: "DEFE 5KM Run" },
   // The Blood Donation event: a donor's pass the campaign's deep green with its neon, a visitor's white with the same ink
   // (the owner, 2026-11-05: "in apple pass card make sure to differentiate too"; picked "black stripe, white pass"), so
   // the two differ even collapsed in the stack. Neon clears 13:1 on the green; the label green 6.4:1 on white.
-  blood:    { bg: "rgb(11,31,22)", fg: "rgb(255,255,255)", label: "rgb(3,254,138)", venue: "MicroMobility Blood Donation" },
-  blood_visitor: { bg: "rgb(255,255,255)", fg: "rgb(11,31,22)", label: "rgb(8,104,63)", venue: "MicroMobility Blood Donation" },
+  blood:    { bg: "rgb(160,15,51)", fg: "rgb(255,255,255)", label: "rgb(255,225,230)", venue: "MicroMobility Blood Donation" },
+  blood_visitor: { bg: "rgb(255,245,246)", fg: "rgb(76,5,25)", label: "rgb(160,15,51)", venue: "MicroMobility Blood Donation" },
   // The circuit's own card colours: the navy field it is drawn on, white type, and the pale cyan its
   // meta line uses. Both clear AA.
   // Yoga (2026-11-12, styles.css th-yoga): cream with the deep earth ink and clay labels (4.8:1 on the cream)
-  yoga:     { bg: "rgb(245,236,247)", fg: "rgb(64,32,79)", label: "rgb(126,63,152)", venue: "Hatha Yoga for Cyclists" }, // lilac with plum since 2026-12-10 (6.5:1)
+  yoga:     { bg: "rgb(243,233,246)", fg: "rgb(64,32,79)", label: "rgb(109,52,133)", venue: "Hatha Yoga for Cyclists" }, // lilac with plum since 2026-12-10 (6.5:1)
   // The Farm House Night (2026-11-13, styles.css th-farm): the venue's cream with its deep ink and rust labels (6.8:1 on the cream)
   farm:     { bg: "rgb(28,20,16)", fg: "rgb(255,255,255)", label: "rgb(255,210,122)", venue: "Farm House Night" }, // the night with its string lights since 2026-12-10 (12:1)
   // The KAUST Triathlon (2026-11-22, styles.css th-ktri, "Red Sea Dawn"): white with the navy ink and KAUST blue labels (6.2:1)
-  ktri:     { bg: "rgb(255,255,255)", fg: "rgb(15,37,64)", label: "rgb(21,101,180)", venue: "KAUST Triathlon" },
+  ktri:     { bg: "rgb(232,244,255)", fg: "rgb(11,47,87)", label: "rgb(15,76,138)", venue: "KAUST Triathlon" },
   // The Tee Painting Workshop (2026-11-23, styles.css th-paint, "Paint Splash"): canvas white with the navy ink and the paint's red labels (5.6:1)
   paint:    { bg: "rgb(255,253,247)", fg: "rgb(31,42,68)", label: "rgb(199,54,43)", venue: "Tee Painting Workshop" },
   jcc:      { bg: "rgb(6,52,111)", fg: "rgb(255,255,255)", label: "rgb(159,213,238)", venue: "Jeddah Corniche Circuit" }

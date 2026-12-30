@@ -64,7 +64,7 @@ test.describe('@customer:home the page', () => {
     await expect(page.locator('#osd-hero')).toContainText('Open Sports Day');
     await expect(page.locator('#osd-hero')).toContainText('Sun 13 Dec');
     await expect(rows.nth(2).locator('.k-art')).toHaveCount(1); // the Friday Ride's drawing
-    expect(await rows.nth(2).evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(194, 65, 12)'); // its coral
+    expect(await rows.nth(2).evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(154, 52, 18)'); // first light (2026-12-30)
     await expect(page.locator('#land-events :is(.ev-community.landing-event-card, .land-more)')).toHaveCount(0);
     await expect(page.locator('#land-events')).not.toContainText(/\d+ (going|places|left)/);
   });

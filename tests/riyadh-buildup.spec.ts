@@ -68,7 +68,7 @@ test.describe('@customer:rm10k Riyadh Marathon Build Up Race', () => {
     await expect(c).toContainText('Community members');
     // the race's drawing as the band across the card's top
     await expect(c.locator('.k-art.sess-band')).toHaveCount(1);
-    expect(await c.locator('.k-art.sess-band').evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('rgb(255, 94, 0)');
+    expect(await c.locator('.k-art.sess-band').evaluate((el) => getComputedStyle(el).backgroundImage)).toContain('svg'); // Ten to go: the countdown posts (2026-12-30)
     // held until staff show it: no breakfast line and no "announced at" line
     await expect(c.locator('.sess-card-bf')).toHaveCount(0);
     expect(await page.evaluate(`_revealManual(_sessGet('${RM}'))`)).toBe(true);
@@ -383,7 +383,7 @@ test.describe('@customer:rm10k Riyadh Marathon Build Up Race', () => {
     expect(Math.min(...xs) - vx >= 5.5 && Math.min(...ys) - vy >= 5.5 && vx + vw - Math.max(...xs) >= 5.5 && vy + vh - Math.max(...ys) >= 5.5).toBe(true); // the stroke is never cut
     const km = pts.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0) * 4 * 1.862 / 1000;
     expect(Math.abs(km - 8.5), `${km} km`).toBeLessThan(0.3);
-    // the same line on the home's card, the list and the flow, in both directions
+    // the same line on the home's card and the flow, in both directions
     const route = (sel: string) => page.locator(sel).first().evaluate((el) => ({ line: getComputedStyle(el, '::after').backgroundImage.includes('M76 138l-2 54'), turned: getComputedStyle(el).transform }));
     for (const lang of ['en', 'ar']) {
       await custBoot(page);
@@ -394,7 +394,7 @@ test.describe('@customer:rm10k Riyadh Marathon Build Up Race', () => {
       await expect.poll(() => route('#tab-register .bu-flow-head > .k-art'), { message: lang }).toEqual({ line: true, turned: 'none' });
       await page.locator('#tab-register .mm-reg-foot .btn-secondary').click(); // back to the dates
       await expect(card(page)).toBeVisible();
-      expect(await route('#tab-register .sess-card.ev-rm10k > .k-art.sess-band'), lang).toEqual({ line: true, turned: 'none' });
+      expect((await route('#tab-register .sess-card.ev-rm10k > .k-art.sess-band')).line, lang).toBe(false); // the list's card wears the countdown posts (2026-12-30)
     }
   });
 

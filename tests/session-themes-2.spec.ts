@@ -1,0 +1,48 @@
+import { test, expect } from '@playwright/test';
+import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+
+// The owner's second round of session themes (2026-12-30): every kind has a drawing and one symbol, staff cards wear the
+// session's colour, and Announcements has a headline-only picture to save ("i want them to be headline only and make it
+// thin and rectangular as the details will be written as text under them").
+const TODAY = '2099-11-16';
+const comm = { event_kind: 'community', needs_approval: false, open_to_all: true, capacity: 80, spots: 80, status: 'open', created_at: 1, bike_slots: '{"_time":"06:00 - 06:30"}' };
+const sessions = [
+  { id: '2099-11-18-wc', session_date: '2099-11-18', day: 'Wednesday', ...comm, ride_kind: 'wed' },
+  { id: '2099-11-19-ev', session_date: '2099-11-19', day: 'Thursday', ...comm, ride_kind: 'event', title: 'Winter Market', title_ar: 'سوق الشتاء' },
+];
+test.describe('@staff:bookings session themes, the second round', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.clock.setFixedTime(new Date(`${TODAY}T12:00:00+03:00`));
+    await stubSupabase(page, { sessions, queue_entries: [], bikes: [], tags: [], customer_tags: [], customers: [], site_content: [] });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.waitForFunction('allSessions().length>0');
+    await page.evaluate(`setStaffTab('queue');S.queueView='bookings';renderStaffQueue()`);
+  });
+  test('every kind draws, wears one symbol, and a week card has its session’s colour on its edge', async ({ page }) => {
+    expect(await page.evaluate(`Object.keys(KIND_IC).filter(k=>!KIND_ART.includes(k)||!_CU[KIND_IC[k]])`)).toEqual([]);
+    const edge = (id: string) => page.locator(`.sess-summary-chip[data-sid="${id}"]`).first().evaluate((e) => getComputedStyle(e).borderInlineStartColor);
+    expect(await edge('2099-11-18-wc')).toBe('rgb(53, 86, 111)');
+    expect(await edge('2099-11-19-ev')).toBe('rgb(124, 58, 237)');
+  });
+  test('an announcement opens with its picture, in the message’s language, and saves it', async ({ page }) => {
+    await page.locator('#sess-strip .wk-ann').first().click();
+    const dlg = page.locator('#confirm-modal .ann-box');
+    await dlg.locator('.rm-opt[data-ann="2099-11-19-ev"]').click();
+    const pic = dlg.locator('#ann-pic');
+    await expect(pic).toBeVisible();
+    await expect(pic).toHaveAttribute('alt', 'Winter Market');
+    expect(await pic.evaluate((e) => [(e as HTMLImageElement).naturalWidth, (e as HTMLImageElement).naturalHeight])).toEqual([1500, 500]);
+    // the drawing is there, not the plain ground alone: the drawing's half holds more colours than the headline's ink
+    expect(await page.evaluate(`['wed','event','jcc','rm10k'].map(k=>!!_annSkin(k).url)`)).toEqual([true, true, true, true]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), dlg.locator('.ann-pic-save').click()]);
+    expect(dl.suggestedFilename()).toBe('MicroMobility-2099-11-19-ev.png');
+    await dlg.locator('[data-ann-lang="ar"]').click();
+    await expect(pic).toHaveAttribute('alt', 'سوق الشتاء');
+    await dlg.locator('.ann-back').click();
+    await dlg.locator('.rm-opt[data-ann="week"]').click();
+    await expect(pic).toHaveAttribute('alt', 'هذا الأسبوع');
+  });
+});

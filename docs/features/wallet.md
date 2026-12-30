@@ -106,6 +106,9 @@ same way the event picker card is themed".
   partners' marks, the violet wash), drawn from the cards' own CSS and assets by `node scripts/wallet/render-art.mjs
   <folder>` (375x98-point strips and logos inside 160x50, @1x/@2x/@3x). To redraw one, run it, replace the base64 in
   pass-images.js and `npm run build:wallet` (from a worktree add `--preserve-symlinks`, see above). tests/pages-functions.spec.ts checks each kind's colours and art.
+- **2026-12-30 (the owner's second round of themes)**: the strips are the new drawings of `scripts/session-themes-figs.mjs`;
+  the test ride and the Triathlon Youth Session have their own now; a donor's pass is crimson and a visitor's pale pink,
+  both with the bag. The T100 race, the KAUST bus, Arena and the Build Up race have no pass.
 
 ## The wallet (2026-11-02, migration 20261102210000)
 

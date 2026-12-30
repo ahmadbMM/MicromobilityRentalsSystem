@@ -74,12 +74,15 @@ const LOGOS = { jcc: ['jcc-white.webp', 330, 166], comm: ['logo-dark.webp', 241,
 // passes): the strip is the kind's own drawing (styles.css --art2-<name>, built by scripts/session-themes-art.mjs) at the
 // strip's end, fading into the pass's own colour at the start, where the fields sit. These take the place of the strips
 // above for the same kinds. [ride key, the drawing's name, the pass's background]
-const THEMED = [['fri', 'fri', '194,65,12'], ['wed', 'wed', '11,31,63'], ['saturday', 'sat', '255,255,255'], ['swim', 'pool', '13,125,143'], ['workshop', 'prep', '19,78,74'],
-  ['yoga', 'yoga', '245,236,247'], ['farm', 'farm', '28,20,16'], ['paint', 'paint', '255,253,247'], ['snd96', 'snd', '0,38,40'], ['runher', 'run', '255,255,255'],
-  ['vlap', 'vl', '255,255,255'], ['defe5k', 'defe', '255,255,255'], ['ktri', 'ktri', '255,255,255'], ['jcc', 'jcc', '6,52,111']];
-for (const [k, n, c] of THEMED) {
+// The owner's second round (2026-12-30) draws its picture on the kind's own ground, whose top colour is the pass's: those are
+// marked 1, their fade ends before the figure. A donor's pass is the crimson, a visitor's the pale pink, both with the bag.
+const THEMED = [['fri', 'fri', '154,52,18', 1], ['wed', 'wed', '47,77,104', 1], ['saturday', 'sat', '230,247,239', 1], ['swim', 'pool', '13,125,143'], ['workshop', 'prep', '15,63,60', 1],
+  ['yoga', 'yoga', '243,233,246', 1], ['farm', 'farm', '28,20,16'], ['paint', 'paint', '255,253,247'], ['snd96', 'snd', '0,38,40'], ['runher', 'run', '255,255,255'],
+  ['vlap', 'vl', '255,255,255'], ['defe5k', 'defe', '253,240,246', 1], ['ktri', 'ktri', '232,244,255', 1], ['jcc', 'jcc', '6,52,111'],
+  ['event', 'evt', '248,243,255', 1], ['testride', 'trd', '63,63,70', 1], ['tyouth', 'tyouth', '0,90,44', 1], ['blood', 'blood', '160,15,51', 1], ['blood_visitor', 'blood', '255,245,246', 1]];
+for (const [k, n, c, fig] of THEMED) {
   const art = new RegExp(`--art2-${n}:(url\\("data:image/svg\\+xml,[^"]+"\\))`).exec(css)[1];
-  STRIPS[k] = `<style>.s{background:linear-gradient(to right,rgb(${c}) 0 30%,rgba(${c},.82) 46%,rgba(${c},0) 68%),${art} right center/auto 100% no-repeat rgb(${c})}</style><div class="s"></div>`;
+  STRIPS[k] = `<style>.s{background:linear-gradient(to right,rgb(${c}) 0 30%,rgba(${c},.82) ${fig ? '38%' : '46%'},rgba(${c},0) ${fig ? '50%' : '68%'}),${art} right ${fig ? 'bottom' : 'center'}/auto 100% no-repeat rgb(${c})}</style><div class="s"></div>`;
 }
 const browser = await chromium.launch();
 for (const scale of [1, 2, 3]) {

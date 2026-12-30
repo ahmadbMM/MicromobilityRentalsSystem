@@ -218,8 +218,8 @@ test.describe('@staff:sessions Friday Ride', () => {
     await staffBoot(page);
     await page.waitForFunction('(S.customers||[]).length>0&&(S.customerTags||[]).length>0');
     const s = `allSessions().find(x=>x.id==='${FR}')`;
-    expect(await page.evaluate(`[_sessShort(${s}),_sfTheme(${s}),_evClass(${s}),KIND_IC.fri,SESS_MK_IC.fri,_editSeats(${s}),_stockEvName('Friday Ride'),_tkTheme(${s})]`))
-      .toEqual(['Friday', 'comm', 'ev-fri', 'bike', 'bike', true, true, 'saturday']);
+    expect(await page.evaluate(`[_sessShort(${s}),_sfTheme(${s}),_evClass(${s}),KIND_IC.fri,_editSeats(${s}),_stockEvName('Friday Ride'),_tkTheme(${s})]`))
+      .toEqual(['Friday', 'comm', 'ev-fri', 'flag', true, true, 'saturday']);
     expect(await page.evaluate(`[ANN_TYPES.some(x=>x[0]==='fri'),_annWeekSess(_wkSunOf('2099-12-04')).some(x=>x.id==='${FR}'),_annWeekSess(_wkSunOf('2099-12-04')).some(x=>x.id==='2099-12-05')]`))
       .toEqual([true, true, true]);
     const offered = (cid: string) => page.evaluate(`(()=>{S._ivt={cid:'${cid}',bid:'',k:'',q:'',lang:'en'};return _ivtListHtml(S._ivt).includes('data-ivt="${FR}"');})()`);
@@ -265,7 +265,7 @@ test.describe('@build Friday Ride outside the page', () => {
   test('the passes, the calendar feed and the migration know the kind and keep it from non-holders', async () => {
     expect(readFileSync('functions/api/ics.js', 'utf8')).toContain("const FEED_GATHERS = new Set(['saturday', 'snd96', 'runher', 'vlap', 'farm', 'wed', 'fri', 'rm10k']);");
     expect(readFileSync('functions/api/google-wallet.js', 'utf8')).toContain('fri: "Friday Ride"');
-    expect(readFileSync('scripts/wallet/wallet-pass.src.js', 'utf8')).toContain('fri:      { bg: "rgb(194,65,12)", fg: "rgb(255,255,255)", label: "rgb(255,238,229)", venue: "Friday Ride" }');
+    expect(readFileSync('scripts/wallet/wallet-pass.src.js', 'utf8')).toContain('fri:      { bg: "rgb(154,52,18)", fg: "rgb(255,255,255)", label: "rgb(255,224,204)", venue: "Friday Ride" }');
     expect(readFileSync('functions/api/wallet-pass.js', 'utf8')).toContain('"Friday Ride"');
     const g = readFileSync('supabase/migrations/20261210180000_t100_open_fri_tag.sql', 'utf8'); // 2026-12-10: its tag books it
     expect(g).toContain("raise exception ''The Friday Ride is for Friday Ride tag holders.'' using detail = ''FRI_TAG'';");

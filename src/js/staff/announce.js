@@ -12,8 +12,8 @@ const ANN_JCC_MAP='https://maps.app.goo.gl/zJLjmiaJgfJDKQwY7'; // the circuit's 
 const ANN_MON={en:['January','February','March','April','May','June','July','August','September','October','November','December'],
   ar:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']};
 // A session with no title of its own is called by its type.
-const ANN_NAME={en:{jcc:'Jeddah Corniche Circuit',petromin:'Petromin Night',saturday:'Saturday Community Ride',swim_m:'Men’s Swimming',swim_f:'Women’s Swimming',swim:'Triathlon Pool Session',yoga:'Hatha Yoga for Cyclists',farm:'The Farmhouse Night',paint:'Tee Painting Workshop',alula:'AlUla Trail Race Trip',wed:'Wednesday Community Ride',fri:'Friday Ride',event:'Event',runher:'Run for Her',vlap:'Victory Lap',arena:'Arena Heros Hybrid Race',defe5k:'DEFE 5KM Run',rm10k:'Riyadh Marathon Build Up Race',blood:'Blood Donation',workshop:'T100 Triathlon Prep',snd96:'Saudi National Day 96 Ride',ktri:'KAUST Triathlon',t100r:'Saudi Arabia T100'},
-  ar:{jcc:'حلبة كورنيش جدة',petromin:'ليلة بترومين',saturday:'جولة السبت الاجتماعية',swim_m:'سباحة الرجال',swim_f:'سباحة السيدات',swim:'جلسة السباحة للترايثلون',yoga:'يوغا هاثا لراكبي الدراجات',farm:'ليلة فارم هاوس',paint:'ورشة الرسم على التيشيرت',alula:'رحلة سباق درب العلا',wed:'جولة الأربعاء المجتمعية',fri:'جولة الجمعة',event:'فعالية',runher:'نركض لأجلها',vlap:'فيكتوري لاب',arena:'سباق أرينا هيروز الهجين',defe5k:'سباق دفء 5 كم',rm10k:'السباق التحضيري لماراثون الرياض',blood:'التبرع بالدم',workshop:'T100 التحضير للترايثلون',snd96:'جولة اليوم الوطني 96',ktri:'ترايثلون كاوست',t100r:'T100 السعودية'}};
+const ANN_NAME={en:{jcc:'Jeddah Corniche Circuit',petromin:'Petromin Night',saturday:'Saturday Community Ride',swim_m:'Men’s Swimming',swim_f:'Women’s Swimming',swim:'Triathlon Pool Session',yoga:'Hatha Yoga for Cyclists',farm:'The Farmhouse Night',paint:'Tee Painting Workshop',alula:'AlUla Trail Race Trip',wed:'Wednesday Community Ride',fri:'Friday Ride',event:'Event',runher:'Run for Her',vlap:'Victory Lap',arena:'Arena Heros Hybrid Race',defe5k:'DEFE 5KM Run',rm10k:'Riyadh Marathon Build Up Race',blood:'Blood Donation',workshop:'T100 Triathlon Prep',snd96:'Saudi National Day 96 Ride',ktri:'KAUST Triathlon',t100r:'Saudi Arabia T100',ktbus:'KAUST Triathlon Transport',tyouth:'Triathlon Youth Session',testride:'Test ride'},
+  ar:{jcc:'حلبة كورنيش جدة',petromin:'ليلة بترومين',saturday:'جولة السبت الاجتماعية',swim_m:'سباحة الرجال',swim_f:'سباحة السيدات',swim:'جلسة السباحة للترايثلون',yoga:'يوغا هاثا لراكبي الدراجات',farm:'ليلة فارم هاوس',paint:'ورشة الرسم على التيشيرت',alula:'رحلة سباق درب العلا',wed:'جولة الأربعاء المجتمعية',fri:'جولة الجمعة',event:'فعالية',runher:'نركض لأجلها',vlap:'فيكتوري لاب',arena:'سباق أرينا هيروز الهجين',defe5k:'سباق دفء 5 كم',rm10k:'السباق التحضيري لماراثون الرياض',blood:'التبرع بالدم',workshop:'T100 التحضير للترايثلون',snd96:'جولة اليوم الوطني 96',ktri:'ترايثلون كاوست',t100r:'T100 السعودية',ktbus:'النقل إلى ترايثلون كاوست',tyouth:'جلسة الترايثلون للناشئين',testride:'تجربة دراجة'}};
 // The built-in texts. A line whose fill-in is empty is left out (_tplFill), so a place or a link a session lacks takes
 // its line with it. The booking link comes before the place, the first link in the message (2026-11-14).
 // The invitation in the other nine languages the app speaks (ui30, 2026-11-30: "do them all"): its sentences and words,
@@ -1237,7 +1237,8 @@ function _annRender(){
       main=`${leftHtml}<div class="ca-msg-sub">${esc(t('annNoSess'))}</div><div class="ca-actions">${back}</div>`;
     }else{
       // no number on the link, so WhatsApp asks where it goes (a group, as the Saturday ride's messages)
-      main=`${leftHtml}<textarea id="ann-text" class="ca-msg" readonly dir="${_isRtl(L)?'rtl':'ltr'}" aria-label="${esc(lbl)}">${esc(r.txt)}</textarea>
+      main=`${leftHtml}<img id="ann-pic" class="ann-pic" width="${ANN_PIC_W}" height="${ANN_PIC_H}" alt="" hidden><button type="button" class="btn-secondary ann-pic-save" disabled data-on-click="${_on("_annPicSave")}">${esc(t('vtRcptSave'))}</button>
+      <textarea id="ann-text" class="ca-msg" readonly dir="${_isRtl(L)?'rtl':'ltr'}" aria-label="${esc(lbl)}">${esc(r.txt)}</textarea>
       <div class="ca-actions"><button type="button" class="btn-primary ann-copy" data-on-click="${_on("_annCopy")}">${t('caCopyBtn')}</button>
         <a class="btn-secondary ann-wa" href="${esc('https://wa.me/?text='+encodeURIComponent(r.txt))}" target="_blank" rel="noopener noreferrer">${t('caWaBtn')}</a>${back}</div>`;
     }
@@ -1252,6 +1253,84 @@ function _annRender(){
         <button type="button" class="ca-x x-close" data-on-click="${_on("_annClose")}" aria-label="${t('closeBtn')}">&times;</button></div>
       ${body}
     </div></div>`;
+  _annPicShow();
+}
+// ── The picture above the text (the owner, 2026-12-30: "for the announcement images i want them to be headline only and
+// make it thin and rectangular as the details will be written as text under them"): the session's name over its drawing, in
+// the message's language, 1500 x 500; the week's says "This week" on the brand's green. Drawn from the drawings the booking
+// app wears (--art2-*, --kb and --ko by kind in styles.css; they are scoped to the rider's screens, so they are read off the
+// sheet's rules), on a canvas; Save picture downloads it, or opens the phone's share sheet.
+const ANN_PIC_W=1500,ANN_PIC_H=500;
+let _annSkins=null;
+function _annSkinMap(){
+  if(_annSkins)return _annSkins;
+  const art={},kind={};
+  for(const sh of document.styleSheets){
+    let rs;try{rs=sh.cssRules;}catch(_){continue;}
+    for(const r of rs){
+      if(!r.style||!r.selectorText)continue;
+      if(r.style.getPropertyValue('--art2-wed'))for(const p of r.style)if(p.startsWith('--art2-'))art[p]=r.style.getPropertyValue(p);
+      const m=/^body:not\(\.view-staff\) \.ev-([a-z0-9]+)$/.exec(r.selectorText),a=m&&/var\((--art2-[a-z0-9]+)\)/.exec(r.style.getPropertyValue('--k-art'));
+      if(a)kind[m[1]]={a:a[1],kb:r.style.getPropertyValue('--kb').trim(),ko:r.style.getPropertyValue('--ko').trim()};
+    }
+  }
+  return _annSkins={art,kind};
+}
+function _annSkin(k){
+  const M=_annSkinMap(),d=M.kind[k],v=d&&M.art[d.a]||'',u=/url\("([^"]+)"\)/.exec(v),g=/linear-gradient\(to bottom,\s*([^,]+),\s*([^)]+\)?)\)/.exec(v);
+  return u?{kb:d.kb,ko:d.ko,url:u[1],to:g?g[2].trim():'',tall:!!g}:{kb:'#077A4B',ko:'#FFFFFF',url:'',to:'#0B5D3B',tall:false};
+}
+function _annPicHead(m,L){
+  if(m.k==='week'){const W=(LANG[L]||{}).wkThis||(typeof LANG_STAFF!=='undefined'&&LANG_STAFF[L]&&LANG_STAFF[L].wkThis);return typeof W==='string'?W:LANG.en.wkThis;}
+  const s=_sessGet(m.k);return s?String(_annVars(s,L).title||_evName(s)).trim():'';
+}
+function _annImgOf(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('picture'));i.src=src;});}
+// Up to three lines at the largest size that fits: never a word cut in two.
+function _annPicFit(x,txt,font,w,h){
+  const words=txt.split(/\s+/).filter(Boolean);
+  for(let z=118;z>=30;z-=4){
+    x.font=font(z);const lines=[];let cur='';
+    for(const q of words){const n=cur?cur+' '+q:q;if(cur&&x.measureText(n).width>w){lines.push(cur);cur=q;}else cur=n;}
+    if(cur)lines.push(cur);
+    if(lines.length<=3&&lines.length*z*1.14<=h&&lines.every(l=>x.measureText(l).width<=w)||z===30)return{z,lines:lines.slice(0,4)};
+  }
+}
+async function _annPicDraw(m,L){
+  const W=ANN_PIC_W,H=ANN_PIC_H,rtl=_isRtl(L),head=_annPicHead(m,L),s=m.k==='week'?null:_sessGet(m.k),K=_annSkin(s?_rideKind(s):'');
+  const face=/^(ar|ur)$/.test(L)?"'IBM Plex Sans Arabic'":"'Space Grotesk','Noto Sans Devanagari','Noto Sans Bengali','IBM Plex Sans Arabic'",font=z=>`700 ${z}px ${face},sans-serif`;
+  try{await document.fonts.load(font(80),head);}catch(_){}
+  const light=/^#f{3,6}$/i.test(K.ko),[pic,logo]=await Promise.all([K.url?_annImgOf(K.url.replace(/^(data:image\/svg\+xml,)%3Csvg /,K.tall?`$1%3Csvg width='${Math.round(1208*H*.74/108)}' height='${Math.round(H*.74)}' `:`$1%3Csvg width='${W}' height='${H}' `)):null,_annImgOf(light?'/logo.webp':'/logo-dark.webp')]);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,K.kb);bg.addColorStop(1,K.to||K.kb);x.fillStyle=bg;x.fillRect(0,0,W,H);
+  if(pic){
+    x.save();if(rtl){x.translate(W,0);x.scale(-1,1);}
+    if(K.tall){const h=H*.74,w=1208*h/108;x.drawImage(pic,W-w,H-h,w,h);}
+    else{x.drawImage(pic,0,0,W,H);const v=x.createLinearGradient(0,0,W*.8,0);v.addColorStop(0,K.kb);v.addColorStop(.6,K.kb+'E0');v.addColorStop(1,K.kb+'00');x.fillStyle=v;x.fillRect(0,0,W,H);}
+    x.restore();
+  }
+  const P=64,lh=64,lw=logo.width*lh/logo.height,tw=pic?W*.52:W-2*P;
+  x.drawImage(logo,rtl?W-P-lw:P,P-8,lw,lh);
+  const top=P+lh+16,f=_annPicFit(x,head,font,tw,H-top-P*.7),bh=f.lines.length*f.z*1.14;
+  x.font=font(f.z);x.fillStyle=K.ko;x.textBaseline='middle';x.textAlign=rtl?'right':'left';try{x.direction=rtl?'rtl':'ltr';}catch(_){}
+  let y=top+(H-top-P*.7-bh)/2+f.z*.57;for(const l of f.lines){x.fillText(l,rtl?W-P:P,y);y+=f.z*1.14;}
+  return c;
+}
+// The preview fills in after the pop-up is drawn; one made for a session or a language since left is dropped.
+async function _annPicShow(){
+  const m=S._ann,el=document.getElementById('ann-pic');if(!m||!m.k||!el)return;
+  const L=_msgLangOk(m.lang)?m.lang:'en',key=m.k+'|'+L+'|'+_annPicHead(m,L);
+  try{
+    if(!m.pic||m.pic.key!==key){const c=await _annPicDraw(m,L),u=c.toDataURL('image/png');c.width=c.height=0;if(S._ann!==m)return;m.pic={key,url:u,name:_annPicHead(m,L)};}
+    const now=document.getElementById('ann-pic');if(!now||S._ann!==m||m.k+'|'+(_msgLangOk(m.lang)?m.lang:'en')+'|'+_annPicHead(m,_msgLangOk(m.lang)?m.lang:'en')!==key)return;
+    now.src=m.pic.url;now.alt=m.pic.name;now.hidden=false;const b=document.querySelector('.ann-pic-save');if(b)b.disabled=false;
+  }catch(e){try{_logError('announcement picture: '+((e&&e.message)||e),'announce',true);}catch(_){}}
+}
+async function _annPicSave(){
+  const m=S._ann;if(!m||!m.pic)return;
+  const b=new Blob([Uint8Array.from(atob(m.pic.url.split(',')[1]),q=>q.charCodeAt(0))],{type:'image/png'}); // not fetch(): the page's CSP takes no data: address there
+  const file='MicroMobility-'+(m.k==='week'?'week-'+m.sun:String(m.k)).replace(/[^A-Za-z0-9-]+/g,'-')+'.png';
+  try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare){const f=new File([b],file,{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return;}}}catch(e){if(e&&e.name==='AbortError')return;}
+  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=file;a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove();},1500);
 }
 async function _annCopy(){
   const m=S._ann,r=m&&m.k?_annRes(m):null;if(!r||!r.txt)return;

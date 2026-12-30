@@ -268,7 +268,7 @@ test.describe('@wallet the kinds the app gives no pass, and the test ride (full 
       expect(res.status, k).toBe(409);
     }
     const tr = await apple(booking, comm('testride', { bike_slots: JSON.stringify({ _time: '16:00 - 17:00' }) }));
-    expect(tr.json.backgroundColor).toBe('rgb(194,65,12)');
+    expect(tr.json.backgroundColor).toBe('rgb(63,63,70)');
     expect(JSON.stringify(tr.json)).not.toContain('Saturday Social Ride');
   });
 });

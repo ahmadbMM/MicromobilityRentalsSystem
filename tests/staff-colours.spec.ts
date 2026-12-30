@@ -50,13 +50,13 @@ test.describe('@staff:bookings Bookings in colour', () => {
   test('each ride chip wears its event’s look, with its mark', async ({ page }) => {
     await bookings(page);
     const chip = (id: string) => `#sess-strip .sess-summary-chip[data-sid="${id}"]`;
-    // staff round s10 (item 23): the circuit's navy card is a plain Soft Solid card, white with a 3px edge in its state,
-    // its kind's mark and its name in ink
+    // staff round s10 (item 23): the circuit's navy card is a plain Soft Solid card, white with a 3px edge,
+    // its kind's mark and its name
     await expect(page.locator(chip(J))).toHaveClass(/\bth-plain\b/);
     expect(await bg(page, chip(J))).toBe('rgb(255, 255, 255)');
     await expect(page.locator(`${chip(J)} .smk.ev-jcc`)).toHaveCount(1);
     await expect(page.locator(`${chip(J)} .sess-chip-event`)).toHaveText('Jeddah Corniche Circuit');
-    expect(await page.locator(`${chip(J)} .sess-chip-event`).evaluate((el) => getComputedStyle(el).color)).toBe('rgb(17, 21, 18)');
+    expect(await page.locator(`${chip(J)} .sess-chip-event`).evaluate((el) => getComputedStyle(el).color)).toBe('rgb(47, 99, 173)'); // the name and the edge in the session's own colour (the owner, 2026-12-30)
     expect(await page.locator(chip(J)).evaluate((el) => getComputedStyle(el).borderInlineStartWidth)).toBe('3px');
     await expect(page.locator(`#sess-strip img.sf-mark`)).toHaveCount(0);
     for (const id of ['2099-10-24', '2099-10-22-pm']) {

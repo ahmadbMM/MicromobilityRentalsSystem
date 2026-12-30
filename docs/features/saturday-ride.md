@@ -239,6 +239,11 @@ a switch; admins write the texts; the circuit's running hours are fixed text in 
   ANN_NAME's Arabic names are the app's own (evRunHerName and the rest). A new session kind must add both blocks:
   week-announce.spec.ts "every session type has its weekly block..." fails otherwise. Tests of the missing-block path take a
   type's texts away in the page (`boot(page, { bare: [...] })`).
+- **The picture above the text (2026-12-30)**, the user: "for the announcement images i want them to be headline only and
+  make it thin and rectangular as the details will be written as text under them". Every announcement opens with one, 1500 x
+  500: MicroMobility's mark and the session's name over its drawing, in the message's language; the week's says "This week"
+  on the brand's green. **Save picture** downloads it, or opens the share sheet on a phone. `_annPicDraw` (announce.js) draws
+  it on a canvas from the riders' `--art2-*`, `--kb` and `--ko`, so a new theme needs nothing here; `ANN_NAME` holds the names.
 
 ## When a Saturday ride code closes (2026-12-24, migration 20261224190000)
 The user: "for saturday social ride codes add a date and time to close certain codes add a lot of customizability for

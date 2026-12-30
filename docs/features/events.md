@@ -307,7 +307,7 @@ MicroMobility Experiences (`_evMatch` community), featured as it is made (FEAT_K
   "put the exact route of the race instead of a random route"): traced from the organisers' map, `COURSE` in
   `scripts/session-themes-art.mjs`, written as `--rt-rmb` (along a band, north to the left) and `--rt-rmb-n` (north up, on the
   home's card at a phone's width). It is shown whole and never turned round for Arabic: `--bu-side` / `--bu-turn` turn the heat
-  and the veils instead. `.ev-rm10k`, the band on its list row (taller, the name under the course), `body.bu-skin` from the runner step on and on the booked page (`_syncBuTheme`,
+  and the veils instead. `.ev-rm10k`, the band on its list row (the countdown posts since 2026-12-30; the course stays on the large card and the flow head), `body.bu-skin` from the runner step on and on the booked page (`_syncBuTheme`,
   `_buHeadHtml`), ticket `th-rm10k` with MicroMobility's mark (the organiser's logos are not used: none were given), the
   pop-up `bu-gate`. styles.css "RIYADH MARATHON BUILD UP RACE". Staff: mark `run`, short name `snBu`, the new-session
   picker (meet 05:30, start 06:00, 200 places, the race's map link), `wk_rm10k` / `ann_rm10k` (EN, AR).

@@ -185,11 +185,12 @@ test.describe('@customer:bookings bk9 themes', () => {
     expect(faces.length).toBeGreaterThan(1);
     expect(new Set(faces).size).toBe(1);
     const sat = page.locator('#tab-myrides .ticket-card.ev-saturday'), wed = page.locator('#tab-myrides .ticket-card.ev-wed');
-    const band = (l: typeof sat) => l.evaluate((el) => [getComputedStyle(el).borderTopWidth, getComputedStyle(el).borderTopColor]);
-    const [sw, sc] = await band(sat), [ww, wc] = await band(wed);
-    expect(parseFloat(sw)).toBeGreaterThanOrEqual(5);
-    expect(parseFloat(ww)).toBeGreaterThanOrEqual(5);
-    expect(sc).not.toBe(wc);
+    // the band is the ride's own drawing across the top (the owner, 2026-12-30)
+    const band = (l: typeof sat) => l.locator('> .tk-art').evaluate((el) => [getComputedStyle(el).height, getComputedStyle(el).backgroundImage]);
+    const [sh, sb] = await band(sat), [wh, wb] = await band(wed);
+    expect([sh, wh]).toEqual(['64px', '64px']);
+    expect(sb).toContain('svg');
+    expect(sb).not.toBe(wb);
     await expect(sat.locator('.tk-kmark')).toHaveCount(1);
     await expect(wed.locator('.tk-kmark')).toHaveCount(1);
   });

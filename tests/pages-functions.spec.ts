@@ -198,13 +198,13 @@ test.describe('the Apple Wallet pass', () => {
     const comm = (k: string, x: Record<string, unknown> = {}) => ({ ...circuit, event_kind: 'community', ride_kind: k, needs_approval: false, ...x });
     const cases: [string, Record<string, unknown>, string, string, string][] = [
       ['jcc', circuit, 'rgb(6,52,111)', 'rgb(255,255,255)', 'rgb(159,213,238)'],
-      ['saturday', comm('saturday'), 'rgb(255,255,255)', 'rgb(26,25,25)', 'rgb(7,122,75)'],
+      ['saturday', comm('saturday'), 'rgb(230,247,239)', 'rgb(11,61,44)', 'rgb(10,80,56)'], // the palms' mint (the session themes, 2026-12-30)
       ['swim', comm('swim'), 'rgb(13,125,143)', 'rgb(255,255,255)', 'rgb(236,251,253)'], // pool blue with the lane ropes (the owner's picks, 2026-12-10)
-      ['workshop', comm('workshop'), 'rgb(19,78,74)', 'rgb(255,255,255)', 'rgb(94,234,212)'], // teal (2026-12-10)
-      ['fri', comm('fri'), 'rgb(194,65,12)', 'rgb(255,255,255)', 'rgb(255,238,229)'], // its tag's coral with the speed lines
-      ['wed', comm('wed'), 'rgb(11,31,63)', 'rgb(255,255,255)', 'rgb(255,209,102)'], // the night blue with the skyline
+      ['workshop', comm('workshop'), 'rgb(15,63,60)', 'rgb(255,255,255)', 'rgb(251,191,36)'], // deep teal with the three rings (2026-12-30)
+      ['fri', comm('fri'), 'rgb(154,52,18)', 'rgb(255,255,255)', 'rgb(255,224,204)'], // the first light (2026-12-30)
+      ['wed', comm('wed'), 'rgb(47,77,104)', 'rgb(255,255,255)', 'rgb(255,226,163)'], // the blue hour with the fountain (2026-12-30)
       ['runher', comm('runher', { location: 'JYC' }), 'rgb(255,255,255)', 'rgb(20,48,77)', 'rgb(194,65,110)'],
-      ['event', comm('event', { location: 'JYC' }), 'rgb(255,255,255)', 'rgb(26,25,25)', 'rgb(109,40,217)'],
+      ['event', comm('event', { location: 'JYC' }), 'rgb(248,243,255)', 'rgb(46,16,101)', 'rgb(100,37,203)'],
     ];
     const b64 = (u: Uint8Array) => Buffer.from(u).toString('base64');
     for (const [kind, sess, bg, fg, label] of cases) {
@@ -265,7 +265,7 @@ test.describe('the Apple Wallet pass', () => {
     expect(vl.json.labelColor).toBe('rgb(91,63,214)');
     expect(Buffer.from(vl.files!['strip@2x.png']).toString('base64')).toBe(P.VLAP_IMAGES['strip@2x.png']);
     expect(Buffer.from(vl.files!['logo@2x.png']).toString('base64')).toBe(P.VLAP_IMAGES['logo@2x.png']);
-    expect((await pass(road, comm('defe5k'))).json.labelColor).toBe('rgb(162,43,99)');
+    expect((await pass(road, comm('defe5k'))).json.labelColor).toBe('rgb(138,32,82)');
     // a bike ride still says so
     const sat = await pass(road, comm('saturday', { bike_slots: JSON.stringify({ _time: '05:30 - 06:00' }) }));
     expect(sat.json.eventTicket.secondaryFields.find((f: { key: string }) => f.key === 'riders').label).toBe('RIDER');
@@ -279,7 +279,7 @@ test.describe('the Apple Wallet pass', () => {
     const yg = { ...circuit, event_kind: 'community', ride_kind: 'yoga', location: 'SILKDEER', meet_url: 'https://maps.app.goo.gl/TfCSEPEPxA4C5f7d7', bike_slots: JSON.stringify({ _time: '16:00 - 17:30' }) };
     const r = await pass({ ...booking, name: 'Sara', price: 0 }, yg);
     expect(r.status).toBe(200);
-    expect([r.json.backgroundColor, r.json.foregroundColor, r.json.labelColor]).toEqual(['rgb(245,236,247)', 'rgb(64,32,79)', 'rgb(126,63,152)']); // lilac with plum since 2026-12-10
+    expect([r.json.backgroundColor, r.json.foregroundColor, r.json.labelColor]).toEqual(['rgb(243,233,246)', 'rgb(64,32,79)', 'rgb(109,52,133)']); // lilac with plum since 2026-12-10
     const t = r.json.eventTicket, f = (list: { key: string }[], k: string) => list.find((x) => x.key === k) as { label: string; value: string } | undefined;
     expect(f(t.headerFields, 'time')).toMatchObject({ label: 'STARTS', value: '4:00 PM' });
     expect(f(t.secondaryFields, 'start')).toBeUndefined();
@@ -462,8 +462,8 @@ test.describe('the Apple Wallet pass', () => {
     const visitor = await pass({ ...base, blood_role: 'visitor', blood_club: '' } as unknown as typeof booking, bd);
     const f = (j: Record<string, Record<string, { key: string; label: string; value: string }[]>>, sect: string, k: string) => j.eventTicket[sect].find((x) => x.key === k);
     // the two differ at a glance, even collapsed: the colours, the strip, and the header
-    expect(donor.json.backgroundColor).toBe('rgb(11,31,22)');
-    expect(visitor.json.backgroundColor).toBe('rgb(255,255,255)');
+    expect(donor.json.backgroundColor).toBe('rgb(160,15,51)');
+    expect(visitor.json.backgroundColor).toBe('rgb(255,245,246)');
     expect(f(donor.json, 'headerFields', 'role')!.value).toBe('DONOR');
     expect(f(visitor.json, 'headerFields', 'role')!.value).toBe('VISITOR');
     expect(strFromU8(donor.files!['strip.png'])).not.toBe(strFromU8(visitor.files!['strip.png']));
@@ -1109,7 +1109,7 @@ test.describe('the Google Wallet pass', () => {
     const tr = await gpass(booking, { ...circuit, event_kind: 'community', ride_kind: 'testride', needs_approval: false });
     expect(tr.status).toBe(200);
     expect(tr.cls.eventName.defaultValue.value).toBe('Test ride');
-    expect(tr.obj.hexBackgroundColor).toBe('#C2410C');
+    expect(tr.obj.hexBackgroundColor).toBe('#3F3F46');
   });
 });
 

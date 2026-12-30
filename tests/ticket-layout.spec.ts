@@ -67,7 +67,8 @@ for (const lang of ['en', 'ar']) {
       const q = c.querySelector('.ticket-qr-wrap, .cu-qr-box')?.getBoundingClientRect();
       return { top: l.top - box.top, start: document.dir === 'rtl' ? box.right - l.right : l.left - box.left, h: l.height, clear: !q || l.bottom <= q.top || l.right <= q.left || l.left >= q.right };
     });
-    expect(m.top).toBeLessThan(20);
+    expect(m.top).toBeGreaterThan(64); // under the drawing across the top, 64px (the owner, 2026-12-30)
+    expect(m.top).toBeLessThan(64 + 20);
     expect(m.start).toBeLessThan(20);
     expect(Math.round(m.h)).toBe(40);
     expect(m.clear).toBe(true);

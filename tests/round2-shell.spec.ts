@@ -130,7 +130,7 @@ test.describe('@staff:shell round two outside the roster', () => {
     await expect(m.locator('.mny-box')).toHaveCount(0);
   });
 
-  test('the brand’s plum stands where the framework violet was: the reserved state and the events, light and dark', async ({ page }) => {
+  test('the brand’s plum stands where the framework violet was: the reserved state, light and dark', async ({ page }) => {
     await staff(page);
     await page.evaluate(`setStaffTab('queue');S.sfSession='${TODAY}';renderStaffQueue()`);
     const held = '#tab-queue .queue-table-desktop-wrap tbody tr.row-reserved';
@@ -141,7 +141,7 @@ test.describe('@staff:shell round two outside the roster', () => {
     await page.evaluate(`setStaffTab('sessions');S.sessView='list';renderSessions()`);
     const ev = `#tab-sessions .sess-lc.ev-event`;
     await expect(page.locator(ev)).toHaveCount(1);
-    expect(await css(page, `${ev} .smk`, 'color')).toBe('rgb(140, 59, 110)'); // the event's mark (2026-11-10: the list is an agenda)
+    expect(await css(page, `${ev} .smk`, 'color')).toBe('rgb(124, 58, 237)'); // the event's mark, in its own theme's colour since the owner's Megaphone (2026-12-30)
     // no staff rule paints the violet any more; the printed reports' violet ink is the plum too
     const staffViolet = readFileSync('styles.css', 'utf8').split('\n').filter((l) => /view-staff/.test(l) && /#7c3aed|124,\s*58,\s*237|#a78bfa|#c4b5fd|#5b21b6|#ede9fe|#6d28d9/i.test(l));
     expect(staffViolet).toEqual([]);

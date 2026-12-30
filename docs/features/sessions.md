@@ -67,7 +67,7 @@ related to the session itself"; the Friday Ride "a fast speedsters theme ... the
   motif `--motif2-<name>` (the 7px foot of a list row). Names: fri, sat, wed, pool, prep (the T100 prep workshop), yoga,
   farm, paint, blood, bus (KAUST transport), pm, snd, run, vl, defe, ktri, jcc, race (the T100 race), rmb (the Riyadh
   Marathon Build Up Race, 2026-12-24). `KIND_ART` lists the
-  kinds that draw one; Arena, Event and Test ride have none (kept / not picked).
+  kinds that draw one.
 - **The drawings are built by `node scripts/session-themes-art.mjs app.src.html [preview.html]`**, which writes tok.css,
   arts.css and maps.css to the folder it runs in; paste them over the three blocks. No drawing holds a word (Arabic turns
   `.k-art` round) except the workshop's T100, which a rule keeps unturned, as it does the Build Up Race's course, a real one. The circuit's is `JCC_TRACK` laid on its side.
@@ -91,6 +91,28 @@ related to the session itself"; the Friday Ride "a fast speedsters theme ... the
   circuit and National Day keep their fields. Google's `KIND_COLOURS` follow (functions/api/google-wallet.js).
 - **Not done**: Petromin's pass (its red is the owner's, and Dukan shares the night), the blood drive's two passes (donor
   and visitor must differ) and the bespoke Featured cards' own art. `tests/session-themes.spec.ts`.
+
+### The second round (2026-12-30)
+
+The owner picked again on the session themes page: a new look for the Wednesday ride and 13 more, "keep" for the rest.
+What this block says wins over the lines above.
+- **New drawings**, one figure each in `scripts/session-themes-figs.mjs` (200 x 84), set by `session-themes-art.mjs` (`FIG`)
+  at the band's end over the kind's two colours: wed (the Jeddah fountain at the blue hour), sat (the palms), fri (first
+  light), prep (three rings), yoga (stones), blood (the bag), evt (event, megaphone), trd (test ride, cones), tyouth (steps),
+  ktri (beach flags), bus (road sign), defe (scarf), are (Arena, loaded bar), rmb (countdown posts). No drawing holds a word,
+  so every one turns round for Arabic. Every kind in the app now has one (`KIND_ART`).
+- **Colours that moved**: Wednesday `#35566F`, an event violet `#7C3AED` (the plum `--sf-plum` is now a held bike's only), a
+  test ride grey `#4B5563`. The Build Up Race's course stays on its own large card and flow head (`.bu-hero`, `.bu-flow-head`).
+- **One symbol a kind on every screen**: `KIND_IC` alone (the staff `SESS_MK_IC` and the ticket's `TK_KMARK` are gone).
+- **The name in two lines** on the band (66% wide); **Details' main button** in the session's colour.
+- **Tickets**: the drawing across the top (`_tkArt`, `.tk-art`, 64px), the symbol beside the logo, the number in the
+  session's colour. This takes the place of the owner's 2026-11-13 "remove the images at the top of the booking cards". A
+  place still asked for keeps its outline (2026-12-25); a folded ticket keeps a 6px line.
+- **Staff**: names, marks, the requests list's bar (`.rq-ev`) and the week's cards' start edge wear the session's colour, light
+  and dark; a card's open, full or closed is its badge's word. The Sessions section's own list, table and calendar keep the
+  green / grey status edge the owner asked for on 2026-11-10.
+- **Wallet**: strips and `RIDES` follow for the changed kinds; the donor's pass is crimson, the visitor's pale pink.
+- **Announcements**: a headline-only picture (1500 x 500) over the text, with Save picture (`_annPicDraw`, announce.js).
 
 ## Sessions is a section of its own (2026-11-06)
 

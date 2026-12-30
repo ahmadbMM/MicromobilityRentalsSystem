@@ -156,7 +156,7 @@ test.describe('@staff:sessions Tee Painting Workshop', () => {
     await page.goto('/');
     await waitForSb(page);
     const s = `allSessions().find(x=>x.id==='${TP}')`;
-    expect(await page.evaluate(`[_sessShort(${s}),_sfTheme(${s}),KIND_IC.paint,SESS_MK_IC.paint,_editSeats(${s}),_noGroupAdd(${s})]`)).toEqual(['Painting', 'paint', 'brush', 'brush', true, true]);
+    expect(await page.evaluate(`[_sessShort(${s}),_sfTheme(${s}),KIND_IC.paint,_editSeats(${s}),_noGroupAdd(${s})]`)).toEqual(['Painting', 'paint', 'brush', true, true]);
     expect(await page.evaluate(`[ANN_TYPES.some(x=>x[0]==='paint'),ANN_HAS.includes('ann_paint')]`)).toEqual([true, true]);
   });
 

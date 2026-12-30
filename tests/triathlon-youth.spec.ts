@@ -138,8 +138,8 @@ test.describe('@staff:sessions Triathlon Youth Session', () => {
     await staffBoot(page);
     await page.waitForFunction('(S.customers||[]).length>0&&(S.customerTags||[]).length>0');
     const s = `allSessions().find(x=>x.id==='${TY}')`;
-    expect(await page.evaluate(`[_sessShort(${s}),_evClass(${s}),KIND_IC.tyouth,SESS_MK_IC.tyouth,_editSeats(${s}),_stockEvName('Triathlon Youth Session'),_evName(${s})]`))
-      .toEqual(['Tri Youth', 'ev-tyouth', 'bike', 'bike', true, true, 'Triathlon Youth Session']);
+    expect(await page.evaluate(`[_sessShort(${s}),_evClass(${s}),KIND_IC.tyouth,_editSeats(${s}),_stockEvName('Triathlon Youth Session'),_evName(${s})]`))
+      .toEqual(['Tri Youth', 'ev-tyouth', 'star', true, true, 'Triathlon Youth Session']);
     expect(await page.evaluate(`[_annWeekSess(_wkSunOf('2099-12-20')).some(x=>x.id==='${TY}'),_annWeekSess(_wkSunOf('2099-12-19')).some(x=>x.id==='2099-12-19')]`))
       .toEqual([false, true]);
     const offered = (cid: string) => page.evaluate(`(()=>{S._ivt={cid:'${cid}',bid:'',k:'',q:'',lang:'en'};return _ivtListHtml(S._ivt).includes('data-ivt="${TY}"');})()`);

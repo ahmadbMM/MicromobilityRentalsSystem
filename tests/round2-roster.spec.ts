@@ -197,8 +197,8 @@ test.describe('@staff:bookings round two roster', () => {
     await page.evaluate(`S.sfSession='all';renderStaffQueue()`);
     const jcc = row(page, 'w1').locator('td.rq-numc .rq-ev');
     const run = row(page, 'x1').locator('td.rq-numc .rq-ev');
-    await expect(jcc).toHaveClass(/rq-ev-jcc/);
-    await expect(run).toHaveClass(/rq-ev-runher/);
+    await expect(jcc).toHaveClass(/ev-jcc/);
+    await expect(run).toHaveClass(/ev-runher/);
     const [a, b] = await Promise.all([jcc, run].map((l) => l.evaluate((e) => ({ bg: getComputedStyle(e).backgroundColor, w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height, rowH: (e.closest('tr') as HTMLElement).getBoundingClientRect().height }))));
     expect(a.bg).not.toBe(b.bg);
     for (const m of [a, b]) { expect(m.w).toBeLessThanOrEqual(10); expect(m.h).toBeLessThan(m.rowH / 2); } // a mark, not a band

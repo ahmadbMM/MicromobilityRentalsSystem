@@ -24,7 +24,7 @@ const row = (page: Page, id: string) => page.locator(`#sc-${id}`);
 const art = (page: Page, id: string) => row(page, id).locator('> .k-art.sess-band').evaluate((el) => { const c = getComputedStyle(el); return c.backgroundImage + ' ' + c.getPropertyValue('--k-art'); });
 
 test.describe('@customer:experiences a theme per session', () => {
-  test('each ride has its own drawing and motif; Friday is its tag’s coral, Wednesday the night blue', async ({ page }) => {
+  test('each ride has its own drawing and motif; Friday is its tag’s coral, Wednesday the blue hour', async ({ page }) => {
     await boot(page);
     const seen = new Set<string>();
     for (const s of SESSIONS) {
@@ -39,11 +39,11 @@ test.describe('@customer:experiences a theme per session', () => {
     // the name sits on the band in the band's ink, and the card's own text starts under the band
     const fr = row(page, '2099-11-13-fr');
     expect(await fr.locator('.sess-card-kicker .sess-comm-chip').evaluate((el) => getComputedStyle(el).color)).toBe('rgb(255, 255, 255)');
-    expect(await fr.evaluate((el) => getComputedStyle(el).getPropertyValue('--kb').trim().toUpperCase())).toBe('#C2410C');
+    expect(await fr.evaluate((el) => getComputedStyle(el).getPropertyValue('--kb').trim().toUpperCase())).toBe('#9A3412');
     const band = await fr.locator('.sess-band').boundingBox(), time = await fr.locator('.sess-card-time').boundingBox(), name = await fr.locator('.sess-comm-chip').boundingBox();
     expect(band!.height).toBe(84);
     expect(time!.y).toBeGreaterThanOrEqual(band!.y + band!.height);
     expect(name!.y + name!.height).toBeLessThanOrEqual(band!.y + band!.height);
-    expect(await row(page, '2099-11-11-wc').evaluate((el) => getComputedStyle(el).getPropertyValue('--ev').trim().toUpperCase())).toBe('#1F5FA8');
+    expect(await row(page, '2099-11-11-wc').evaluate((el) => getComputedStyle(el).getPropertyValue('--ev').trim().toUpperCase())).toBe('#35566F');
   });
 });
