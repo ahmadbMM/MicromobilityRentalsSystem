@@ -67,9 +67,11 @@ test.describe('signup', () => {
     await page.fill('#a-first', 'Faisal');
     await page.fill('#a-last', 'Babalghoum');
     await page.evaluate('setSignupGender("male")');
+    await page.evaluate('_suShow(2)');
     await page.fill('#a-email', 'faisal@example.com');
     await page.fill('#a-phone', '0508566560');
     await page.fill('#a-pwd', 'Zq8xTselah');
+    await page.evaluate('_suShow(3)');
     await page.fill('#a-height', '175');
     await page.fill('#su-em-name', 'Sara Ahmed'); await page.fill('#su-em-phone', '511122233'); await page.selectOption('#su-em-rel', 'sibling'); // the required emergency contact
     await page.locator('#su-ack-box').click(); // the Privacy Notice confirmation is required
@@ -86,12 +88,12 @@ test.describe('signup', () => {
     await page.fill('#a-last', 'Babalghoum');
     expect(await errAfter()).toBeTruthy();                       // gender
     await page.evaluate('setSignupGender("male")');
+    expect(await errAfter()).toBeTruthy();                       // phone: the second screen opens at its first mistake
+    await page.fill('#a-phone', '0508566560');
     expect(await errAfter()).toBeTruthy();                       // email
     await page.fill('#a-email', 'bad-email');
     expect(await errAfter()).toBeTruthy();                       // email format
     await page.fill('#a-email', 'faisal@example.com');
-    expect(await errAfter()).toBeTruthy();                       // phone
-    await page.fill('#a-phone', '0508566560');
     expect(await errAfter()).toContain('Use at least 8 characters.'); // password
     // The rider password rule (2026-11-11): 8 or more characters and not a common one, no upper-case letter
     // or digit asked, and one box with show/hide (no second box to type it again).
@@ -101,12 +103,18 @@ test.describe('signup', () => {
     await page.fill('#a-pwd', 'aaaaaaaaaa');
     expect(await errAfter()).toContain('too easy to guess');      // one character over and over
     await page.fill('#a-pwd', 'corniche ride');
-    expect(await errAfter()).not.toMatch(/password|characters/i); // on to the emergency contact
+    expect(await errAfter()).not.toMatch(/password|characters/i); // on to the third screen: height and the emergency contact
+    await expect(page.locator('#a-height')).toBeVisible();
+    // The new password shows as typed until its eye is tapped (2026-12-30); Sign in keeps its dots.
+    await page.evaluate('_suShow(2)');
     const eye = page.locator('.auth-field .pw-wrap .pw-eye');
-    await eye.click();
     await expect(page.locator('#a-pwd')).toHaveAttribute('type', 'text');
+    await expect(eye).toHaveAttribute('aria-pressed', 'true');
     await eye.click();
     await expect(page.locator('#a-pwd')).toHaveAttribute('type', 'password');
+    await expect(eye).toHaveAttribute('aria-pressed', 'false');
+    await eye.click();
+    await expect(page.locator('#a-pwd')).toHaveAttribute('type', 'text');
   });
 
   test('a password the server still refuses says why', async ({ page }) => {
@@ -116,11 +124,17 @@ test.describe('signup', () => {
     await page.route(/\/rest\/v1\/rpc\/customer_signup/, (route) => route.fulfill({ status: 400, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
       body: JSON.stringify({ code: '22023', message: 'WEAK_PASSWORD', details: null, hint: null }) }));
     await fillSignup(page);
+    await page.evaluate('_suShow(2)');
     await page.fill('#a-pwd', 'corniche ride');
+    await page.evaluate('_suShow(3)');
     await page.locator('.auth-submit').click();
     await expect(page.locator('#auth-err')).toContainText('Use at least 8 characters, with an upper-case letter and a number.');
+    await expect(page.locator('#a-pwd')).toBeVisible();          // said at its box, on the screen that holds it
     await page.fill('#a-pwd', 'Corniche ride 9');
-    await page.locator('.auth-submit').click();
+    await page.locator('.auth-submit').click();                  // Continue
+    await expect(page.locator('#a-height')).toBeVisible();
+    await page.waitForFunction('Date.now()-(S._suAt||0)>=600'); // a screen that has just opened takes no second tap at once
+    await page.locator('.auth-submit').click();                  // Create account
     await expect(page.locator('#auth-err')).toContainText('This password is too easy to guess. Choose another.');
   });
 
@@ -230,7 +244,7 @@ test.describe('in-app browsers (Instagram/WhatsApp webviews)', () => {
     await expect(page.locator('#auth-modal')).not.toContainText(/Open in browser|الفتح في المتصفح/);
     // email signup stays fully available
     await page.evaluate('switchAuthMode("signup")');
-    await expect(page.locator('#a-email')).toBeVisible();
+    await expect(page.locator('#a-first')).toBeVisible();
   });
 });
 
@@ -252,9 +266,11 @@ test.describe('remaining hardening', () => {
     await page.fill('#a-first', 'Faisal');
     await page.fill('#a-last', 'Babalghoum');
     await page.evaluate('setSignupGender("male")');
+    await page.evaluate('_suShow(2)');
     await page.fill('#a-email', 'new@example.com');
     await page.fill('#a-phone', '0508566560');
     await page.fill('#a-pwd', 'Zq8xTselah');
+    await page.evaluate('_suShow(3)');
     await page.fill('#a-height', '175');
     await page.fill('#su-em-name', 'Sara Ahmed'); await page.fill('#su-em-phone', '511122233'); await page.selectOption('#su-em-rel', 'sibling'); // the required emergency contact
     await page.evaluate('S.signupAck=true;doSignup()');
@@ -270,9 +286,11 @@ test.describe('remaining hardening', () => {
     await page.fill('#a-first', 'Faisal');
     await page.fill('#a-last', 'Babalghoum');
     await page.evaluate('setSignupGender("male")');
+    await page.evaluate('_suShow(2)');
     await page.fill('#a-email', 'new@example.com');
     await page.fill('#a-phone', '0508566560');
     await page.fill('#a-pwd', 'Zq8xTselah');
+    await page.evaluate('_suShow(3)');
     await page.fill('#a-height', '175');
     await page.fill('#su-em-name', 'Sara Ahmed'); await page.fill('#su-em-phone', '511122233'); await page.selectOption('#su-em-rel', 'sibling'); // the required emergency contact
     await page.evaluate('S.signupAck=true;doSignup()');
@@ -378,8 +396,10 @@ test.describe('round 4: invisible characters & post-login flow', () => {
     await page.fill('#a-last', 'Babalghoum');
     await page.evaluate('setSignupGender("male")');
     await page.evaluate(`document.getElementById('a-email').value='Faisal\u200F@Example.com\u200E'`);
+    await page.evaluate('_suShow(2)');
     await page.fill('#a-phone', '0508566560');
     await page.fill('#a-pwd', 'Zq8xTselah');
+    await page.evaluate('_suShow(3)');
     await page.fill('#a-height', '175');
     await page.fill('#su-em-name', 'Sara Ahmed'); await page.fill('#su-em-phone', '511122233'); await page.selectOption('#su-em-rel', 'sibling'); // the required emergency contact
     await page.evaluate('S.signupAck=true;doSignup()');

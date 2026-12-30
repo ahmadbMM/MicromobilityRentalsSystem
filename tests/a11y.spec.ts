@@ -164,6 +164,8 @@ test.describe('@customer:a11y every field on the rider pages has a name', () => 
     await stubSupabase(page, { sessions: [], bikes: [], queue_entries: [] });
     await page.goto('/signup');
     await waitForSb(page);
+    await expect(page.locator('#a-first')).toBeVisible();
+    await page.evaluate('_suShow(2)');                           // the number stands on the second screen (2026-12-30)
     await expect(page.locator('#a-cc')).toBeVisible();
     await named(page, '#a-cc', 'Country code');
     await page.evaluate(`S.queue=[{id:'none',sessionId:'s0',status:'waiting',name:'Spec Rider',queueNum:1}];showCancelReasonModal('none')`);

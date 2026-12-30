@@ -12,14 +12,14 @@ const look = (el: Element) => {
   return { image: cs.backgroundImage, padEnd: parseFloat(cs.direction === 'rtl' ? cs.paddingLeft : cs.paddingRight) };
 };
 
-test('Account: country, city and birth-date selects carry their chevron', async ({ page }) => {
+test('Account: the country and city selects carry their chevron', async ({ page }) => {
   await stubSupabase(page, { sessions: [], queue_entries: [], bikes: [] });
   await loginCustomer(page, { id: 'c1', name: 'Lina Haddad' });
   await page.goto('/');
   await waitForSb(page);
   await page.evaluate(`setCustTab('account','residence')`);
   await expect(page.locator('#acc-country')).toBeVisible();
-  for (const sel of ['#acc-country', '#acc-city', '#acc-birth-y']) {
+  for (const sel of ['#acc-country', '#acc-city']) { // the birth date is three typed boxes since 2026-12-30
     const l = await page.locator(sel).evaluate(look);
     expect(l.image, sel).toContain('data:image/svg');
     expect(l.padEnd, sel).toBeGreaterThanOrEqual(24);

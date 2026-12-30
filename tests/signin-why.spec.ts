@@ -173,11 +173,11 @@ test.describe('@customer:auth an answer that comes late', () => {
       await page.locator('.auth-switch').click();
       await expect(page.locator('#auth-form .auth-submit')).toBeEnabled();
       await fill(page);
-      await page.locator('#a-first').focus();
+      await page.locator('#a-height').focus();
       g.open();
       await page.waitForTimeout(400);
       await quiet(page);
-      await expect(page.locator('#a-first')).toBeFocused();
+      await expect(page.locator('#a-height')).toBeFocused();
       await page.click('#su-ack-box');
       await page.locator('#auth-form .auth-submit').click();
       await expect(page.locator('#a-email-err')).toHaveText('An account with this email already exists.');
@@ -269,16 +269,24 @@ test.describe('@customer:auth an answer that comes late', () => {
   });
 });
 
+// Create account is three screens (2026-12-30): each box is typed on its own, and the helper ends on the last one, where
+// the tick and Create account are. screen() opens one without Continue's checks.
+const SCREEN: Record<string, number> = { 'a-first': 1, 'a-last': 1, 'a-phone': 2, 'a-email': 2, 'a-pwd': 2 };
+const screen = (page: Page, n: number) => page.evaluate(`_suShow(${n})`);
 async function fill(page: Page, over: Record<string, string> = {}) {
-  const v: Record<string, string> = { 'a-first': 'Sample', 'a-last': 'Rider', 'a-email': 'sample@example.com', 'a-phone': '0501234567', 'a-pwd': 'Bike2026x', 'a-height': '170', 'su-em-name': 'Other Person', 'su-em-phone': '0507654321', ...over };
-  for (const [id, x] of Object.entries(v)) await page.fill('#' + id, x);
+  const v: Record<string, string> = { 'a-first': 'Sample', 'a-last': 'Rider', 'a-phone': '0501234567', 'a-email': 'sample@example.com', 'a-pwd': 'Bike2026x', 'a-height': '170', 'su-em-name': 'Other Person', 'su-em-phone': '0507654321', ...over };
+  for (const n of [1, 2, 3]) {
+    await screen(page, n);
+    for (const [id, x] of Object.entries(v)) if ((SCREEN[id] || 3) === n) await page.fill('#' + id, x);
+    if (n === 1) await page.click('#sgn-male');
+  }
   await page.selectOption('#su-em-rel', { index: 1 });
-  await page.click('#sgn-male');
 }
 
 test.describe('@customer:auth Create account helps', () => {
   test('an Egyptian mobile under +966: which country, Egypt first, the digits stay; no other country is judged', async ({ page }) => {
     await boot(page, {}, '/signup');
+    await screen(page, 2);
     await page.fill('#a-phone', '01012345678');
     await page.locator('#a-email').focus();
     await expect(page.locator('#a-phone-err')).toHaveText('Not a Saudi mobile.');
@@ -303,7 +311,7 @@ test.describe('@customer:auth Create account helps', () => {
     expect(db.calls.filter((c) => c.fn === 'customer_signup')).toHaveLength(0);
     for (const ok of ['0501234567', '501234567', '+966 50 123 4567', '٠٥٠١٢٣٤٥٦٧']) {
       await page.fill('#a-phone', ok);
-      await page.locator('#a-first').focus();
+      await page.locator('#a-email').focus();
       await page.waitForTimeout(350);
       await expect(page.locator('#a-phone-err')).toHaveCount(0);
     }
@@ -311,8 +319,9 @@ test.describe('@customer:auth Create account helps', () => {
 
   test('Tab reaches Which country? and Did you mean, and Enter presses them', async ({ page }) => {
     await boot(page, {}, '/signup');
+    await screen(page, 2);
     await page.fill('#a-phone', '01012345678');
-    await page.locator('#a-first').focus();
+    await page.locator('#a-pwd').focus();
     await expect(fix(page)).toHaveText('Which country?');
     await page.locator('#a-phone').focus();
     await page.keyboard.press('Tab');
@@ -322,7 +331,7 @@ test.describe('@customer:auth Create account helps', () => {
     await expect(page.locator('#a-phone-err')).toHaveText('Not a Saudi mobile.');
     await page.fill('#a-phone', '0501234567');
     await page.fill('#a-email', 'sample@gmial.com');
-    await page.locator('#a-first').focus();
+    await page.locator('#a-pwd').focus();
     await expect(fix(page)).toBeVisible();
     await page.locator('#a-email').focus();
     await page.keyboard.press('Tab');
@@ -341,12 +350,13 @@ test.describe('@customer:auth Create account helps', () => {
       await expect(fix(page)).toHaveText('Sign in');
       await page.keyboard.press('Tab');
       await expect(fix(page)).toBeFocused();
-      await page.locator('#a-last').click();
+      await expect(page.locator(box)).toBeVisible();          // said on the screen that holds the box
+      await page.locator('#a-pwd').click();
       await page.waitForTimeout(350);
       await expect(page.locator(box + '-err')).toHaveText(msg);
-      await page.fill('#a-first', '');
-      await page.locator('#auth-form .auth-submit').click(); // refused for another box
-      await expect(page.locator('#a-first-err')).toBeVisible();
+      await page.fill('#a-pwd', '');
+      await page.locator('#auth-form .auth-submit').click(); // Continue, refused for another box
+      await expect(page.locator('#a-pwd-err')).toBeVisible();
       await expect(page.locator(box + '-err')).toHaveText(msg);
       await page.fill(box, box === '#a-email' ? 'other@example.com' : '0501234568');
       await expect(page.locator(box + '-err')).toHaveCount(0);
@@ -357,7 +367,8 @@ test.describe('@customer:auth Create account helps', () => {
   test('a misspelt email is asked about, one tap corrects it, and it never blocks', async ({ page }) => {
     const db = await boot(page, {}, '/signup');
     await fill(page, { 'a-email': 'sample@gmial.com' });
-    await page.locator('#a-first').focus();
+    await screen(page, 2);
+    await page.locator('#a-pwd').focus();
     await expect(fix(page)).toBeVisible();
     expect(await plain(page, '#auth-form .auth-fix')).toBe('Did you mean sample@gmail.com?');
     await expect(page.locator('#a-email-err')).toHaveCount(0);
@@ -365,6 +376,7 @@ test.describe('@customer:auth Create account helps', () => {
     await expect(page.locator('#a-email')).toHaveValue('sample@gmail.com');
     await expect(fix(page)).toHaveCount(0);
     await page.fill('#a-email', 'sample@gmial.com');
+    await screen(page, 3);
     await page.click('#su-ack-box');
     await page.locator('#auth-form .auth-submit').click();
     await expect.poll(() => db.calls.filter((c) => c.fn === 'customer_signup').map((c) => c.body.p_email)).toEqual(['sample@gmial.com']);
@@ -373,11 +385,13 @@ test.describe('@customer:auth Create account helps', () => {
   test('what was typed survives a reload, never the password nor the ticks; it goes when the account is made', async ({ page }) => {
     await boot(page, {}, '/signup');
     await fill(page, { 'a-phone': '0101 234 5678' });
+    await screen(page, 2);
     await page.selectOption('#a-cc', '+20');
-    await page.click('#su-em2-add');
-    await page.fill('#su-em2-name', 'Third Person');
+    await screen(page, 3);
     await page.click('#su-ack-box');
-    expect(await page.evaluate(`sessionStorage.getItem('mm_su_draft')`)).not.toContain('Bike2026x');
+    // on the device, not in the tab (2026-12-30): it is there for 12 hours, in a new tab too
+    expect(await page.evaluate(`localStorage.getItem('mm_su_draft')`)).not.toContain('Bike2026x');
+    expect(await page.evaluate(`sessionStorage.getItem('mm_su_draft')`)).toBeNull();
     await page.reload();
     await waitForSb(page);
     await expect(page.locator('#a-first')).toHaveValue('Sample');
@@ -385,24 +399,29 @@ test.describe('@customer:auth Create account helps', () => {
     await expect(page.locator('#a-phone')).toHaveValue(/^010 ?1/);
     await expect(page.locator('#a-height')).toHaveValue('170');
     await expect(page.locator('#su-em-name')).toHaveValue('Other Person');
-    await expect(page.locator('#su-em2-name')).toHaveValue('Third Person');
     await expect(page.locator('#sgn-male')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#a-pwd')).toHaveValue('');
     await expect(page.locator('#su-ack')).not.toBeChecked();
-    await page.fill('#su-em2-name', '');
+    // left on the last screen: it opens on the second, where the password is typed again
+    await expect(page.locator('#a-pwd')).toBeVisible();
+    await expect(page.locator('#a-height')).toBeHidden();
     await page.fill('#a-pwd', 'Bike2026x');
+    await page.locator('#auth-form .auth-submit').click();
+    await expect(page.locator('#a-height')).toBeVisible();
     await page.click('#su-ack-box');
     await page.locator('#auth-form .auth-submit').click();
     await expect.poll(() => page.evaluate(`!!getSession()`)).toBe(true);
-    expect(await page.evaluate(`sessionStorage.getItem('mm_su_draft')`)).toBeNull();
-    await page.evaluate(`sessionStorage.setItem('mm_su_draft','{}');doLogout()`);
-    expect(await page.evaluate(`sessionStorage.getItem('mm_su_draft')`)).toBeNull();
+    expect(await page.evaluate(`localStorage.getItem('mm_su_draft')`)).toBeNull();
+    await page.evaluate(`localStorage.setItem('mm_su_draft',JSON.stringify({at:Date.now(),g:'',v:{'a-first':'Left'}}));doLogout()`);
+    expect(await page.evaluate(`localStorage.getItem('mm_su_draft')`)).toBeNull();
   });
 
   test('the account exists: Sign in with it filled in, and the way back keeps the form', async ({ page }) => {
     await boot(page, { exists: (_e, p) => p === '+201012345678' }, '/signup');
     await fill(page, { 'a-phone': '01012345678' });
+    await screen(page, 2);
     await page.selectOption('#a-cc', '+20');
+    await screen(page, 3);
     await page.click('#su-ack-box');
     await page.locator('#auth-form .auth-submit').click();
     await expect(page.locator('#a-phone-err')).toHaveText('An account with this phone number already exists.');
@@ -419,7 +438,9 @@ test.describe('@customer:auth Create account helps', () => {
   test('a number with its own 0 is saved whole, and an account that has it without the 0 is found', async ({ page }) => {
     const db = await boot(page, { exists: (_e, p) => p === '+2261234567' }, '/signup');
     await fill(page, { 'a-phone': '01234567' });
+    await screen(page, 2);
     await page.selectOption('#a-cc', '+226');
+    await screen(page, 3);
     await page.click('#su-ack-box');
     await page.locator('#auth-form .auth-submit').click();
     await expect(page.locator('#a-phone-err')).toBeVisible();
@@ -434,13 +455,15 @@ test.describe('@customer:auth Create account helps', () => {
     expect(await at('a-pwd')).toEqual(['none', 'off', 'false', 'new-password', 'new-password', null]);
     expect((await at('a-email'))[3]).toBe('username');
     expect((await at('a-cc'))[3]).toBe('tel-country-code');
+    await screen(page, 3);
     await page.locator('#a-height').pressSequentially('١٧a٠');
     await expect(page.locator('#a-height')).toHaveValue('170');
+    await screen(page, 2);
     await page.fill('#a-pwd', 'é'.repeat(37)); // 74 bytes
-    await page.locator('#a-first').focus();
+    await page.locator('#a-email').focus();
     await expect(page.locator('#a-pwd-err')).toHaveText('This password is too long. Use a shorter one.');
     await page.fill('#a-pwd', 'aB3'.repeat(24)); // 72
-    await page.locator('#a-first').focus();
+    await page.locator('#a-email').focus();
     await expect(page.locator('#a-pwd-err')).toHaveCount(0);
   });
 });

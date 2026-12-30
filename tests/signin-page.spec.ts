@@ -43,7 +43,7 @@ test('Create account has its own address; Back returns to Sign in, and the line 
   expect(at(page)).toBe('/signup');
   await expect(bar(page)).toHaveText('Already have an account?Sign in');
   await expect(bar(page).locator('.auth-switch-link')).toHaveText('Sign in');
-  await expect(page.locator('.auth-submit')).toHaveText('Create account');
+  await expect(page.locator('.auth-submit')).toHaveText('Continue'); // the first of its three screens (2026-12-30); the last one's button says Create account
   await expect(page.locator('#a-first')).toBeVisible();
 
   await page.goBack();
