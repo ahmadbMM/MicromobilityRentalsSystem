@@ -115,6 +115,18 @@ test.describe('@customer:look the type scale', () => {
       for (const g of got) { expect(g.px).toBeGreaterThanOrEqual(12); expect(g.room).toBeGreaterThanOrEqual(1); }
     }).toPass({ timeout: 15000 });
   });
+  for (const [lang, w] of [['en', 320], ['en', 390], ['ar', 390], ['ur', 320]] as [string, number][]) test(`with the text size raised by a third the Saturday drawing's words still never meet, nor leave their pills (${lang}, ${w})`, async ({ page }) => {
+    await rider(page, lang, w);
+    await page.addStyleTag({ content: 'html{font-size:20.8px}' });
+    await page.evaluate(`selectEvent('community');showSessInfo('2026-12-19-sat')`);
+    await expect(page.locator('svg.sr-route')).toBeVisible();
+    await expect(async () => {
+      const got = await page.locator('svg.sr-route').evaluate((s) => [...s.querySelectorAll('text')].map((t) => { const r = t.getBoundingClientRect(), p = t.parentElement!.matches('.sr-pill') ? t.previousElementSibling!.getBoundingClientRect() : r; return { in: r.left >= p.left && r.right <= p.right, l: r.left, r: r.right, t: r.top + 3, b: r.bottom - 3 }; }));
+      expect(got).toHaveLength(5);
+      expect(got.every((g) => g.in)).toBe(true);
+      expect(got.some((a, i) => got.some((b, k) => k > i && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b))).toBe(false);
+    }).toPass({ timeout: 15000 });
+  });
   test('a Community row: the date, and the hours on a line of their own, with no loose dot between them', async ({ page }) => {
     await rider(page);
     await page.evaluate(`setCustTab('members')`);
