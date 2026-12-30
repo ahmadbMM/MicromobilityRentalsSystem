@@ -166,8 +166,8 @@ async function _bdIcs(){
 // and the mobile number only (the user, the same day: "in birthday report only include day name mobile number only";
 // birth date, age, email, Instagram and LinkedIn came off it). Since 2026-12-30 ticks choose the contacts (the user:
 // "add an option to include their phone numbers and email both phone number and whatsapp number if they were different"):
-// the numbers (ticked, as the sheet always had the mobile), the email and the Instagram account ("add their insta accounts
-// too", the same day), both not ticked. A leap-day birthday falls on 28 February in a year without a
+// the numbers, the email and the Instagram account ("add their insta accounts too", the same day), all three ticked to start
+// with since 2026-12-31, and on the cake sheet's PDF too (_bdCkList). A leap-day birthday falls on 28 February in a year without a
 // 29th, as on the tab (_bdOn).
 function _bdWkDow(iso){return new Date(Date.parse(iso+'T00:00:00Z')).getUTCDay();}
 // The coming Saturday, today when today is one (KSA days).
@@ -201,7 +201,7 @@ function _bdWkPick(v){
   const b=document.getElementById('bd-wk-go');if(b)b.disabled=!_bdWkRows(v).rows.length;
 }
 // What the sheet carries besides the day, the name and the cake; kept while the page is open.
-function _bdWkInc(){return S._bdWkInc||(S._bdWkInc={ph:true,em:false,ig:false});}
+function _bdWkInc(){return S._bdWkInc||(S._bdWkInc={ph:true,em:true,ig:true});}
 function _bdWkIncSet(k,on){_bdWkInc()[k]=!!on;}
 // The WhatsApp number only when it is another number than the mobile, however each was typed.
 function _bdWkWa(c){const k=x=>_phoneKey(x)||_waDigits(x||''),w=_waNum(c);return w&&k(w)!==k(c.phone)?w:'';}
@@ -326,11 +326,56 @@ async function _bdCkSheet(rows){
   return c;
 }
 function _bdCkBlob(c){return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.92));}
-async function _bdCkPdfOf(c){
+// The ticked contacts of the week, on pages of their own after the cake page, which is what the baker prints (the user,
+// 2026-12-31: "no instagram or email or phone number are printed with the PDF"). Drawn in the page's font like the names, so
+// every language is shaped right; each page's links ({x,y,w,h,u} in its pixels) are laid over it in the PDF.
+function _bdCkLines(html){
+  const d=document.createElement('div');d.innerHTML=html;d.querySelectorAll('bdi').forEach(b=>{b.textContent='\u2066'+b.textContent+'\u2069';}); // a number or address keeps its order in Arabic
+  const out=[{s:'',u:''}];
+  d.childNodes.forEach(n=>{if(n.nodeName==='BR'){out.push({s:'',u:''});return;}const o=out[out.length-1];o.s+=n.textContent;if(n.nodeName==='A')o.u=n.href;});
+  return out;
+}
+function _bdCkList(W){
+  const inc=_bdWkInc(),cols=[inc.ph&&['vlShPhone',_bdWkPhones,1.2],inc.em&&['smLblEmail',_bdWkEm,1.5],inc.ig&&['socInstagram',_bdWkIg,1.2]].filter(Boolean);
+  if(!cols.length)return[];
+  const M=150,LH=62,PAD=26,fam=_bdCkFont(),rtl=document.documentElement.dir==='rtl',txt=v=>[{s:String(v||''),u:''}];
+  const all=[['colDay',r=>txt(_bdDate(r.date,{weekday:'short',day:'numeric',month:'short'})),.8],['nameLabel',r=>txt(r.c.name),1.3],...cols.map(([k,f,w])=>[k,r=>_bdCkLines(f(r.c)),w])];
+  const unit=(BD_CK_W-2*M)/all.reduce((a,c)=>a+c[2],0),pages=[];let P,x,y;
+  // one line in its column, set smaller when it is too long for it; gives back where it was drawn
+  const put=(s,j,yy,bold,color)=>{
+    const w=all[j][2]*unit-40,lx=M+all.slice(0,j).reduce((a,c)=>a+c[2],0)*unit;let size=42;
+    do{x.font=`${bold?700:400} ${size}px ${fam}`;size-=2;}while(size>=16&&x.measureText(s).width>w);
+    const tw=Math.min(w,x.measureText(s).width),px=rtl?BD_CK_W-lx-tw:lx;
+    x.fillStyle=color;x.fillText(s,rtl?BD_CK_W-lx:lx,yy,w);return{x:px,w:tw};
+  };
+  const page=()=>{
+    const c=document.createElement('canvas');c.width=BD_CK_W;c.height=BD_CK_H;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    x.direction=rtl?'rtl':'ltr';x.textAlign=rtl?'right':'left';x.textBaseline='middle';P={c,links:[]};pages.push(P);
+    x.fillStyle='#141815';x.font=`700 60px ${fam}`;x.fillText(t('bdWkKind')+' · '+_bdWkRange(W.sun,W.sat),rtl?BD_CK_W-M:M,M+30);
+    y=M+150;all.forEach((h,j)=>put(t(h[0]),j,y,true,'#5a635c'));y+=50;x.fillStyle='#141815';x.fillRect(M,y,BD_CK_W-2*M,4);
+  };
+  page();
+  W.rows.forEach(r=>{
+    const cells=all.map(c=>c[1](r)),h=Math.max(...cells.map(l=>l.length))*LH+2*PAD;
+    if(y+h>BD_CK_H-M)page();
+    cells.forEach((ls,j)=>ls.forEach((l,i)=>{
+      const cy=y+PAD+LH*(i+.5),at=put(l.s,j,cy,j===1,l.u?'#0c7a3d':'#141815');
+      if(l.u){x.fillRect(at.x,cy+26,at.w,2);P.links.push({x:at.x,y:cy-LH/2,w:at.w,h:LH,u:l.u});}
+    }));
+    y+=h;x.fillStyle='#d9dcd5';x.fillRect(M,y,BD_CK_W-2*M,2);
+  });
+  return pages;
+}
+async function _bdCkPdfOf(c,list){
   const J=await _bdCkPdf(),land=c.width>=c.height;
   const P=new J.jsPDF({orientation:land?'landscape':'portrait',unit:'pt',format:'a4',compress:true});
   const W=P.internal.pageSize.getWidth(),H=P.internal.pageSize.getHeight(),[dx,dy,dw,dh]=_bdCkFit(c,24,24,W-48,H-48);
   P.addImage(c.toDataURL('image/jpeg',.92),'JPEG',dx,dy,dw,dh);
+  (list||[]).forEach(g=>{
+    P.addPage('a4','landscape');const pw=P.internal.pageSize.getWidth(),k=pw/g.c.width;
+    P.addImage(g.c.toDataURL('image/jpeg',.92),'JPEG',0,0,pw,g.c.height*k);
+    g.links.forEach(l=>P.link(l.x*k,l.y*k,l.w*k,l.h*k,{url:l.u}));
+  });
   return P.output('blob');
 }
 function _bdCkSave(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u);},4000);}
@@ -343,9 +388,10 @@ async function _bdCkGet(what,kind){
   if(S._bdCkBusy)return;S._bdCkBusy=true;toast(t('bdCkMaking'),'info');
   try{
     const c=what==='all'?await _bdCkSheet(rows):await _bdCkOne(rows[0]);
-    const blob=kind==='pdf'?await _bdCkPdfOf(c):await _bdCkBlob(c);
+    const list=what==='all'&&kind==='pdf'?_bdCkList(W):[],inc=_bdWkInc();
+    const blob=kind==='pdf'?await _bdCkPdfOf(c,list):await _bdCkBlob(c);
     _bdCkSave(blob,_bdCkFile(W.sat,what==='all'?t('bdCkAllFile'):rows[0].c.name,kind));
-    _piiExport(t('bdWkKind')+' '+W.sun+' – '+W.sat+' ('+t('ckTitle')+')',rows.length,['birth_date'],'export'); // the files say whose birthday falls that week
+    _piiExport(t('bdWkKind')+' '+W.sun+' – '+W.sat+' ('+t('ckTitle')+')',rows.length,['birth_date',...(list.length?[inc.ph&&'phone',inc.ph&&rows.some(r=>_bdWkWa(r.c))&&'whatsapp',inc.em&&'email'].filter(Boolean):[])],'export'); // the files say whose birthday falls that week
   }catch(e){toast(t('bdCkErr'),'error');try{_logError('birthday cake file: '+((e&&e.message)||e),'community',true);}catch(_){}}
   finally{S._bdCkBusy=false;}
 }

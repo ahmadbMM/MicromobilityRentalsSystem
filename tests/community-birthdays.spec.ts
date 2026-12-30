@@ -307,13 +307,13 @@ test.describe('Community > Birthdays', () => {
     await expect(page.locator('#bd-wk-sat')).toHaveCount(0);                               // the pop-up goes with the sheet
     await expect(pop.locator('.rx-k')).toHaveText('Community birthdays');
     await expect(pop.locator('.rx-title h1')).toContainText(/4 Oct.*10 Oct 2026/);
-    await expect(pop.locator('table thead th')).toHaveText(['Day', 'Name', 'Mobile number', 'Birthday cake']); // and the cake (2026-12-18, tests/birthday-cake.spec.ts)
+    await expect(pop.locator('table thead th')).toHaveText(['Day', 'Name', 'Mobile number', 'Email', 'Instagram', 'Birthday cake']); // every contact starts ticked (2026-12-31); and the cake (2026-12-18, tests/birthday-cake.spec.ts)
     const cells = await pop.locator('table tbody tr').evaluateAll(rs => rs.map(r => [...(r as HTMLTableRowElement).cells].map(c => (c.textContent || '').trim())));
     expect(cells).toHaveLength(2);                                                          // the expired tag and the other tag's member stay out
-    expect(cells[0]).toEqual([expect.stringMatching(/Sun.*4 Oct/), 'Amal Today', '0551112222WhatsApp', 'Not answered']);
-    expect(cells[1]).toEqual([expect.stringMatching(/Mon.*5 Oct/), 'Badr Tomorrow', '0553334444WhatsApp', 'Not answered']);
-    // nothing else of theirs is on the sheet: no birth date, age, email or Instagram (the user, 2026-11-11)
-    expect(await pop.locator('table').innerText()).not.toMatch(/1995|amal@example\.com|amal\.today/);
+    expect(cells[0]).toEqual([expect.stringMatching(/Sun.*4 Oct/), 'Amal Today', '0551112222WhatsApp', 'amal@example.com', '@amal.today', 'Not answered']);
+    expect(cells[1]!.slice(0, 3)).toEqual([expect.stringMatching(/Mon.*5 Oct/), 'Badr Tomorrow', '0553334444WhatsApp']);
+    // no birth date or age on the sheet (the user, 2026-11-11)
+    expect(await pop.locator('table').innerText()).not.toMatch(/1995/);
     // The contacts are chosen (the user, 2026-12-30): the email when ticked, a WhatsApp number only when it is another one
     const again = async (set: () => Promise<void>) => {
       await page.evaluate(`_rxClose()`); await page.locator('#bd-wk-btn').click(); await set(); await go.click();
@@ -322,8 +322,7 @@ test.describe('Community > Birthdays', () => {
     };
     await page.evaluate(`S.customers=S.customers.map(c=>c.name==='Amal Today'?{...c,whatsapp_same:false,whatsapp:'+966557778888'}:c.name==='Badr Tomorrow'?{...c,whatsapp_same:false,whatsapp:'+966553334444'}:c)`);
     const both = await again(async () => {
-      await expect(page.locator('#bd-wk-ph')).toBeChecked(); await expect(page.locator('#bd-wk-em')).not.toBeChecked(); await expect(page.locator('#bd-wk-ig')).not.toBeChecked();
-      await page.locator('#bd-wk-em').check(); await page.locator('#bd-wk-ig').check();
+      await expect(page.locator('#bd-wk-ph')).toBeChecked(); await expect(page.locator('#bd-wk-em')).toBeChecked(); await expect(page.locator('#bd-wk-ig')).toBeChecked();
     });
     expect(both.head).toHaveLength(6); expect(both.head[3]).toMatch(/^email$/i); expect(both.head[4]).toMatch(/^instagram$/i);
     expect(both.text).toContain('0551112222'); expect(both.text).toContain('amal@example.com'); expect(both.text).toContain('@amal.today');
