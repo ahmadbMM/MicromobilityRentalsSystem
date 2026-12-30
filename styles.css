@@ -19516,6 +19516,53 @@ body.mch-open{overflow:hidden;}
 #tab-merch .mrc-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 14px;}
 #tab-merch .mrc-grid2 input{width:100%;}
 #tab-merch .mrc-h3{margin:16px 0 4px;font-size:var(--sf-fs-md);font-weight:600;}
+/* Merch > Releases (2026-12-30, migration 20261230170000): the list, one release (People, Stock, Charts), the two pop-ups */
+#tab-merch .mrl-filter{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 12px;}
+#tab-merch .mrl-filter input{flex:1 1 220px;min-width:0;}
+#tab-merch .mrl-backbtn{margin-bottom:10px;}
+#tab-merch .mrl-name{margin:0 0 4px;font-size:var(--sf-fs-lg,18px);font-weight:600;}
+#tab-merch .mrl-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0;}
+#tab-merch .mrl-tile{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--sf-line2);border-radius:var(--sf-r-ctl);background:var(--sf-card);}
+#tab-merch .mrl-tile strong{font-size:var(--sf-fs-lg,18px);font-variant-numeric:tabular-nums;}
+#tab-merch .mrl-tile small{font-weight:500;color:var(--muted);}
+#tab-merch .mrl-tile span{font-size:var(--sf-fs-sm);color:var(--muted);}
+#tab-merch .mrl-acts{margin:0 0 12px;}
+#tab-merch .mrl-seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+#tab-merch .mrl-amt{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+#tab-merch .mrl-what{margin-top:6px;font-size:var(--sf-fs-sm);}
+#tab-merch .mrl-what .mrc-wa{margin-inline-start:10px;}
+#tab-merch .mrl-voided{opacity:.6;}
+#tab-merch .mrl-voids{margin-top:10px;}
+#tab-merch .mrl-link{padding:0;border:0;background:transparent none;font:inherit;font-weight:600;color:var(--green);cursor:pointer;text-decoration:underline;}
+#tab-merch .mrl-tblwrap{overflow-x:auto;margin:8px 0;}
+#tab-merch .mrl-stock{border-collapse:collapse;font-size:var(--sf-fs-sm);}
+#tab-merch .mrl-stock :is(th,td){padding:6px 10px;border-bottom:1px solid var(--border);text-align:start;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums;}
+#tab-merch .mrl-stock td .am-meta{display:block;}
+#tab-merch .mrl-stock .mrl-out{color:var(--muted);}
+#tab-merch .mrl-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:4px 28px;}
+#tab-merch .mrl-bar-row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:var(--sf-fs-sm);}
+#tab-merch .mrl-bar-l{flex:0 0 84px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#tab-merch .mrl-bar{flex:1;min-width:40px;height:10px;border-radius:var(--sf-r-pill);background:var(--s3);overflow:hidden;}
+#tab-merch .mrl-bar>span{display:block;height:100%;width:var(--w,0%);border-radius:inherit;background:var(--green);}
+#tab-merch .mrl-bar-wide{display:block;margin-top:8px;}
+#tab-merch .mrl-bar-row .mrl-bar-wide{margin-top:0;}
+#tab-merch .mrl-bar-v{flex:0 0 auto;font-variant-numeric:tabular-nums;white-space:nowrap;}
+#print-opts-modal .mrl-gen{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:6px 0 8px;}
+#print-opts-modal .mrl-tblwrap{overflow-x:auto;margin:10px 0 4px;}
+#print-opts-modal .mrl-etbl{width:100%;border-collapse:collapse;font-size:var(--sf-fs-sm);}
+#print-opts-modal .mrl-etbl :is(th,td){padding:3px;text-align:start;font-weight:500;}
+#print-opts-modal .mrl-etbl input{width:100%;min-width:56px;}
+#print-opts-modal .mrl-etbl .mrl-e-item{min-width:110px;}
+#print-opts-modal .mrl-t-who{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--sf-r-ctl);}
+#print-opts-modal .mrl-t-head{margin:10px 0 4px;font-size:var(--sf-fs-sm);font-weight:600;color:var(--muted);}
+#print-opts-modal .mrl-t-none{margin:10px 0;}
+#print-opts-modal .mrl-t-list{display:flex;flex-direction:column;gap:4px;max-height:44vh;overflow-y:auto;margin:6px 0 12px;}
+#print-opts-modal .mrl-t-hit{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--sf-r-ctl);background:transparent none;color:inherit;font:inherit;text-align:start;cursor:pointer;}
+#print-opts-modal .mrl-t-hit:hover{border-color:var(--green);}
+#print-opts-modal .mrl-t-nm{font-weight:600;}
+#print-opts-modal .mrl-qty{display:flex;align-items:center;gap:6px;}
+#print-opts-modal .mrl-qty input{width:64px;text-align:center;}
+#print-opts-modal .mrl-t-sum{display:block;padding-top:8px;font-variant-numeric:tabular-nums;}
 /* ── Merch page look (2026-12-03, migration 20261203120000): staff's accent on the riders' page, card and pop-up; the
    banner, an item's badge and description; the staff Page tab (.mlk-*) ── */
 .mch-acc-green{--mch-acc:#16a34a;}

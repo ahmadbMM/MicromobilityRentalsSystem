@@ -272,6 +272,33 @@ the owner's own exception to MicroMobility only, for this page alone.
 - **Privacy Notice 2026-12-02** (no re-ask): an orders row and a retention line, the proof deleted 30 days after staff decide
   (`_merch_proof_purge`, pg_cron `mm-merch-proofs`). `tests/merch.spec.ts`.
 
+## Merch > Releases (2026-12-30, migration 20261230170000)
+The user, 2026-12-30: "add a new feature in merch to add something to a session for a release and in that release is specific
+sizes and if there were quantities for each size and colors and prices and then staff can add people to it with the amount and
+price for each customer and it gets linked to the customer and so we know who took what and when and create visualizations and
+reports for it". Staff only; riders see nothing of it. `src/js/staff/merch-3.js`, names `_mrl*`, keys `mrl*`, classes `.mrl-*`.
+- **DB:** `merch_releases` (name, `session_id` or none, note, closed), `merch_release_items` (item, colour, size, either may be
+  empty; `qty` null = not counted; price; one row per item, colour and size) and `merch_release_takes` (account, item, qty, the
+  price of one for that person, note, `taken_at` / `taken_by`, `void_at` / `void_by`). None is granted to the app. Read:
+  `staff_merch_releases()` (Merch's read right; an account merged into another reads as its keeper). Writes, each with Merch's
+  edit right: `staff_merch_release_save` (the whole item list, or `p_items` null to leave the items alone; refused whole with
+  MRL_DUP / MRL_USED / MRL_BELOW / MRL_BAD / MRL_GONE in the message), `staff_merch_release_take` (locks the item's row and
+  answers `{ok:false,error:'stock',left}` past the count; `p_id` changes a take), `staff_merch_release_void` (taken back, or
+  put back with the count checked again), `staff_merch_release_delete` (only a release nobody took from).
+- **The Releases pill** of Merch (`_mrcV().tab==='releases'`, `_mrlHtml`): the list (given / count, people, total; Find a person
+  looks through every release's takes) and New release. A release (`_mrlV().open`): tiles, Add person, Edit release, Close /
+  Open again, Delete (while nobody took from it), PDF / Excel / CSV (`_can('export')`, the mobile on the personal-data line),
+  and People, Stock (given / count per item-colour and size) and Charts (given of the count, the session's riders who took
+  something, by size, colour, item, day, hour and who handed it). The figures count only takes not taken back.
+- **Add person** (`_mrlTakeOpen`): the release's session gives its riders first (bookings not cancelled, those who took nothing
+  first), anything typed looks through every account (`_dkXAcctHit`); the item (what is left beside it, none left disabled),
+  how many, the price of one (the item's until staff write this person's) and a note. Save and add the next person keeps the
+  item. The server stamps when and by whom.
+- The editor's quick way in (`_mrlEGen`) turns one item, its colours and its sizes (commas between) into rows with one count and
+  one price. An item someone took cannot be taken off the list. A Reports card (`merchrel`, `_mrlGo`, a merch part entry).
+- Not done: nothing is written to the till, to a rider's account page or to `merch_stock` (the KAUST collection's own counts).
+- Spec: tests/merch-releases.spec.ts.
+
 ## Merch page look (2026-12-03, migration 20261203120000)
 The user, 2026-12-03: "include customizationn as much as possible in the report builder and in the merch page too" (the
 merch page = the booking app's rider page and micromobility.sa's /merch).

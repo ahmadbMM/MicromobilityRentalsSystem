@@ -390,8 +390,8 @@ function renderMerch(){
   const el=document.getElementById('tab-merch');if(!el)return;
   _draftReg('mrc','merch',_mrcDirty,_mrcDrop); // Stock, Settings or Page typed and not saved: leaving the section asks first (full review 2026-12-22)
   _mrcLoad();
-  const W=_mrcV(),a=document.activeElement,fid=a&&a.id&&el.contains(a)&&/^mrc-(q|reply-\d+)$/.test(a.id)?a.id:'',pos=fid?[a.selectionStart,a.selectionEnd]:null;
-  const seg=['orders','stock','settings','page'].map(k=>`<button type="button" class="filter-pill${W.tab===k?' active':''}" aria-pressed="${W.tab===k}" data-on-click="${_on('_mrcTab',k)}">${esc(t(k==='orders'?'mrcOrders':k==='stock'?'mrcStock':k==='page'?'mlkTab':'mrcSettings'))}</button>`).join('');
+  const W=_mrcV(),a=document.activeElement,fid=a&&a.id&&el.contains(a)&&/^(mrc-(q|reply-\d+)|mrl-(q|who))$/.test(a.id)?a.id:'',pos=fid?[a.selectionStart,a.selectionEnd]:null;
+  const seg=['orders','releases','stock','settings','page'].map(k=>`<button type="button" class="filter-pill${W.tab===k?' active':''}" aria-pressed="${W.tab===k}" data-on-click="${_on('_mrcTab',k)}">${esc(t(k==='orders'?'mrcOrders':k==='releases'?'mrlTab':k==='stock'?'mrcStock':k==='page'?'mlkTab':'mrcSettings'))}</button>`).join('');
   let body;
   if(W.tab==='orders'){
     if(!S._mrc)body=S._mrcErr?_loadErr(esc(t('mrcLoadErr')),_on('_mrcLoad',true)):skeletonList();
@@ -405,7 +405,8 @@ function renderMerch(){
           f:[main+_mrvFields(),'',_fS(_mrcV,'pk it tr co sz pf from to tmin tmax'),renderMerch],extra:_mrvBtns()})}</div>
         <div class="ca-list" id="mrc-list">${_mrcListHtml()}</div>`;
     }
-  }else{
+  }else if(W.tab==='releases')body=_mrlHtml(); // Releases (20261230170000): its own read
+  else{
     if(W.tab==='page')body=_mlkBody(); // the Page tab (20261203120000): its own read
     else if(!S._mrcCfg){_mrcCfgLoad();body=S._mrcCfgErr?_loadErr(esc(t('mrcLoadErr')),_on('_mrcCfgLoad',true)):skeletonList();}
     else body=W.tab==='stock'?_mrcStockHtml():_mrcSettingsHtml();

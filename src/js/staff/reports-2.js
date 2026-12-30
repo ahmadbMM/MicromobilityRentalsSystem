@@ -46,6 +46,7 @@ function _rp2Cat(){
     ['vlrc','events',()=>t('vrbRcTitle'),'queue','race',sid=>sess(sid,()=>printVlReceipts(sid)),1],
     ['ptn','events',()=>t('rp2Ptn'),'queue','ptn',sid=>sess(sid,()=>_prbOpen(sid))],
     ['merch','money',()=>t('mrbTitle'),'merch','',()=>_mrbOpen()],
+    ['merchrel','money',()=>t('mrlRepT'),'merch','',()=>_mrlGo()], // Merch > Releases: who took what, each release's PDF, Excel and CSV (2026-12-30)
     ['bikeprice','rides',()=>t('bprTitle'),'queue','',()=>_bprOpen()], // every session's bike types, sizes and prices (2026-12-03)
   ];
 }
