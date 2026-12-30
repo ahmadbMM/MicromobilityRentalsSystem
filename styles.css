@@ -19003,6 +19003,8 @@ html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-cd .t1-cd-
 .t1-row>.cu-ic{flex:none;color:var(--t1-aqua);}
 html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-row :is(.t1-row-d,.t1-row-n span){font-family:var(--t1-ff);font-stretch:125%;letter-spacing:0;}
 html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-row .t1-row-d{text-transform:uppercase;}
+/* the smallest phones: the words in the face's normal width, or German's four ("Minuten", "Sekunden") all but touch */
+@media(max-width:380px){html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-row .t1-row-n span{font-stretch:100%;}}
 html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-row .t1-row-n b{font-family:var(--t1-ff);font-stretch:125%;font-style:oblique 14deg;font-synthesis:style;letter-spacing:-.03em;}
 .t1-hero .t1-hero-cta{text-align:start;line-height:1.2;min-width:0;overflow-wrap:anywhere;}
 /* ════════════════════════════════════════════════════════════════════════
