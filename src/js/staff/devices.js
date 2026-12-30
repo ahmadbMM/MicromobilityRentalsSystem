@@ -100,3 +100,71 @@ function _rauEnd(ok){
   try{if(D.back&&document.contains(D.back))D.back.focus({preventScroll:true});}catch(_){}
   D.res(ok===true);
 }
+
+// ── Settings > Personal data (2026-12-31): the record of what is kept about riders ──
+// Where each thing is, which roles the database lets open it, how long it stays (Settings > Business > How long logs are kept) and
+// what the last clean-up removed (staff_data_register). One table, printed as one page. When a place, a right or a period
+// changes in the code or the database, its line here changes with it.
+function _pdrRoles(k){
+  const L=k==='staff'?STAFF_ROLES.filter(r=>r!=='volunteer'&&r!=='bikecrew'):STAFF_ROLES.filter(r=>_roleTabs(r).includes(k)); // staff: is_staff() on customers, less the first-names-only accounts
+  return _commaJoin(L.map(r=>_roleLabel(r)));
+}
+function _pdrRows(d){
+  const R=_biz('retention',null)||{},yrs=Number(R.anon_years)||0,p=(d&&d.purge)||{};
+  const acc=[yrs?t('pdrKYears').replace('{0}',yrs):t('pdrKNo'),R.del_auto===true?t('pdrKAsk'):''].filter(Boolean).join(' '),gone=d&&d.purge?t('pdrGAnon').replace('{0}',Number(p.anon)||0):'—',all=_pdrRoles('staff');
+  return[['pdrNames','pdrWBoth',all,acc,gone],['pdrPhones','pdrWBoth',all,acc,gone],['pdrBorn','pdrWAcc',all,acc,gone],['accPgEmergency','pdrWAcc',all,acc,gone],['btTitle','pdrWAcc',all,acc,gone],
+    ['pdrPhotos','pdrWLink',all,acc,gone],['pdrDesk','pdrWPriv',all,t('pdrKNo'),'—'],['pdrProof','pdrWOrder',_pdrRoles('merch'),t('pdrKProof'),'—'],
+    ['pdrBadge','pdrWReq',_pdrRoles('badgereq'),t('pdrKAnswer'),'—'],['dvDevs','pdrWAcc',_roleLabel('admin'),acc,gone]].map(([a,b,...r])=>[t(a),t(b),...r]);
+}
+function _pdrTable(d,cls){
+  const H=['pdrWhat','pdrWhere','pdrWho','pdrKept','pdrGone'].map(k=>t(k));
+  return`<table class="${cls}"><thead><tr>${H.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${_pdrRows(d).map(r=>`<tr><th scope="row">${esc(r[0])}</th>${r.slice(1).map((c,i)=>`<td data-l="${esc(H[i+1])}"><span>${esc(c)}</span></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function _pdrLast(d){
+  if(!d||!d.purge_at)return t('pdrNever');
+  const p=d.purge||{},n=RET_KEYS.filter(([k])=>Number(p[k])>0).map(([k,l])=>t(l)+': '+Number(p[k]));
+  return t('pdrLast').replace('{0}',fmtStamp(d.purge_at))+(n.length?' · '+n.join(' · '):'');
+}
+async function _pdrFill(){
+  const h=document.getElementById('pdr-box');if(!h)return;
+  if(S._pdr)_pdrDraw(h);else h.innerHTML=_ldg();
+  let r;try{r=await sb.rpc('staff_data_register');}catch(e){r={error:e};}
+  const at=document.getElementById('pdr-box');if(!at)return;
+  if(r&&r.error){if(!S._pdr)at.innerHTML=_rpcAbsent(r.error)?`<div class="tm-note">${t('dbPending')}</div>`:_loadErr(t('errConnection'),_on('_pdrFill'));return;}
+  S._pdr=(r&&r.data)||{};_pdrDraw(at);
+}
+function _pdrDraw(h){
+  const d=S._pdr,n=Number(d.open_photos)||0,m=S._pdrMv;
+  h.innerHTML=`<section class="form-section set-card set-wide pdr" aria-labelledby="pdr-h"><h2 class="form-title" id="pdr-h">${t('pdrTab')}</h2>
+    <div class="pdr-line"><span id="pdr-last">${esc(_pdrLast(d))}</span></div>
+    ${_pdrTable(d,'pdr-tbl')}
+    ${n&&isAdmin()?`<div class="pdr-line"><span id="pdr-mv" role="status">${esc(m?t('pdrMoved').replace('{0}',m.n).replace('{1}',m.of):t('pdrOpenN').replace('{0}',n))}</span><button type="button" class="btn-sm btn-secondary" id="pdr-move" data-on-click="${_on('_pdrMove')}"${m?' disabled':''}>${t('pdrMove')}</button></div>`:''}
+    <div class="pdr-acts"><button type="button" class="btn-primary" id="pdr-print" data-on-click="${_on('_pdrPrint')}">${t('eonPrint')}</button>${isAdmin()?`<button type="button" class="btn-secondary" data-on-click="${_on('_pdrPeriods')}">${t('pdrPeriods')}</button>`:''}</div></section>`;
+}
+function _pdrPeriods(){setSettingsView('business');setTimeout(()=>{const h=document.getElementById('biz-h-ret');if(h)h.scrollIntoView({block:'start'});},60);}
+function _pdrPrint(){
+  const html=_reportShell({rid:'pdr',kind:esc(t('pdrTab')),title:esc(t('pdrTab')),subtitle:esc(t('pdrSub')),maxWidth:'1100px',body:_pdrTable(S._pdr,'pdr-rep')+`<p>${esc(_pdrLast(S._pdr))}</p>`});
+  if(!_openReport(html,1200,800))toast(t('repPopupBlocked'),'info');
+}
+// The older desk pictures, one after another: read by its link, kept in the private store under a new name, then every row that
+// names it names the copy (staff_photo_private), and the old file goes with the photos' own clean-up. Stopped half way, the rest stay as they were.
+async function _pdrMove(){
+  if(!isAdmin()||S._pdrMv||!await askConfirm({title:t('pdrMove'),body:esc(t('pdrMoveQ')),confirmLabel:t('pdrMove'),confirmClass:'btn-primary'}))return;
+  if(!await _pinApprove(t('pdrMove')))return;
+  let r;try{r=await sb.rpc('staff_photos_open');}catch(e){r={error:e};}
+  const L=r&&!r.error&&r.data&&r.data.urls;if(!Array.isArray(L)){toast(_rpcSay(r&&r.error),'error');return;}
+  const M=S._pdrMv={n:0,of:L.length},say=()=>{const e=document.getElementById('pdr-mv');if(e)e.textContent=t('pdrMoved').replace('{0}',M.n).replace('{1}',M.of);const b=document.getElementById('pdr-move');if(b)b.disabled=true;};
+  say();let bad=0;
+  for(const u of L){
+    try{
+      const q=await fetch(u,{cache:'no-store'});if(!q.ok)throw new Error('read '+q.status);
+      const b=await q.blob(),ty=/^image\/(jpeg|png|webp)$/.test(b.type)?b.type:'image/jpeg',path='p/'+uid().replace(/[^A-Za-z0-9_-]/g,'')+'.'+{'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[ty];
+      const up=await sb.storage.from('staffphotos').upload(path,b,{contentType:ty,upsert:false,cacheControl:'300'});if(up.error)throw up.error;
+      const w=await sb.rpc('staff_photo_private',{p_old:u,p_new:SUPABASE_URL+SPH+path});if(w.error)throw w.error;
+      M.n++;bad=0;
+    }catch(e){_logError('desk picture move: '+String((e&&e.message)||e),'settings',true);if(++bad>=3)break;} // three in a row: the signal or the store, not one picture
+    say();
+  }
+  logAction(t('pdrMove')+': '+t('pdrMoved').replace('{0}',M.n).replace('{1}',M.of));
+  S._pdrMv=null;if(M.n<M.of)toast(t('pdrMoved').replace('{0}',M.n).replace('{1}',M.of),'warning');_pdrFill();
+}
