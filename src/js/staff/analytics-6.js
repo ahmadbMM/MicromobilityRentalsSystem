@@ -61,7 +61,7 @@ function _an6Html(sessions){
 function _an6Chart(W,kind){
   const td=todayStr(),end=W&&W[1]<td?W[1]:td,sun=_isoAddDays(end,-new Date(end+'T12:00:00Z').getUTCDay()),qbs=_qBySession(),n={};
   _anSessIn(_isoAddDays(sun,-49),_isoAddDays(sun,6),kind).forEach(s=>{const i=Math.floor((Date.parse(String(s.session_date||s.id).slice(0,10))-Date.parse(sun))/6048e5);n[i]=(n[i]||0)+(qbs.get(s.id)||[]).filter(_isRide).length;});
-  const d=[-7,-6,-5,-4,-3,-2,-1,0].map(i=>({label:shortDate(_isoAddDays(sun,i*7)).replace(/[,،].*$/,''),v:n[i]||0,st:i?'was':''}));
+  const d=[-7,-6,-5,-4,-3,-2,-1,0].map(i=>({label:_fmtD(new Date(_isoAddDays(sun,i*7)+'T12:00:00Z'),{day:'numeric',month:'short',timeZone:'UTC'}),v:n[i]||0,st:i?'was':''}));
   return`<div class="chart-card an6-chart"><div class="chart-card-title">${esc(t('a6Chart'))}</div>${_vbars(d,{name:t('a6Chart')})}</div>`;
 }
 // What changed: each kind of ride, each figure, this period against the one before. A line is worth reading only when enough
@@ -179,7 +179,7 @@ function _anWtPaint(){
   const byT=cnt(all,_anWtTy),types=[...order.filter(k=>byT.has(k)),...[...byT.keys()].filter(k=>!order.includes(k))],sz=_anWtSz;
   const SZ=['Kids','XXS','XS','S','M','L','XL','XXL'],at=z=>{const i=SZ.indexOf(z);return z===''?99:i<0?50:i;},cols=[...cnt(all,sz).keys()].sort((a,b)=>at(a)-at(b)||a.localeCompare(b));
   const top=[...cnt(all.filter(e=>sz(e)),e=>_anWtTy(e)+'\u0001'+sz(e))].sort((a,b)=>b[1]-a[1])[0],zl=z=>z===''?t('a6NoHeight'):z==='Kids'?t('typeKids'):z;
-  const tl=k=>typeLabel(k),topT=top?(p=>tl(p[0])+(p[1]===p[0]?'':' '+esc(zl(p[1])))+' · '+top[1])(top[0].split('\u0001')):'—';
+  const tl=k=>typeLabel(k),topT=top?(p=>tl(p[0])+(p[1]===p[0]?'':' '+esc(zl(p[1])))+' · <bdi>'+top[1]+'</bdi>')(top[0].split('\u0001')):'—';
   const num=(n,go)=>`<td class="ck-num">${n&&go?`<button type="button" class="an-wk-b" data-on-click="${go}"><span>${n}</span></button>`:n}</td>`,sum=(l,f)=>l.reduce((a,x)=>a+f(x),0);
   const mon=(()=>{try{return _fmtD(new Date(ym+'-15T12:00:00Z'),{month:'long',year:'numeric',timeZone:'UTC'});}catch(_){return ym;}})();
   const fig=(l,v)=>`<div class="dash-kpi dash-k2"><span>${esc(t(l))}</span><strong>${v}</strong></div>`;
@@ -210,6 +210,6 @@ function _anFirstBack(entries,nowMs){
 }
 function _anFirstBackCard(entries){
   const D=_anFirstBack(entries),rows=_anYKinds.filter(([k])=>D[k]);if(!rows.length)return'';
-  const c=([a,b])=>b?`<bdi>${Math.round(a/b*100)}%</bdi> <span class="an-muted-600"><bdi>${a} / ${b}</bdi></span>`:'—',kl=k=>t(_anYKinds.find(x=>x[0]===k)[1]);
+  const c=([a,b])=>b?`<span><bdi>${Math.round(a/b*100)}%</bdi> <span class="an-muted-600"><bdi>${a} / ${b}</bdi></span></span>`:'—',kl=k=>t(_anYKinds.find(x=>x[0]===k)[1]);
   return`<div class="chart-card" id="an-first-back"><div class="chart-card-title">${esc(t('a6BkT'))}</div><div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="an-scroll-x"><table class="t-cards analytics-trend-table an-w100" data-nosort><thead><tr><th>${esc(t('n6pFirstRide'))}</th><th>${esc(t('anColRiders'))}</th><th>${esc(t('a6Bk30'))}</th><th>${esc(t('a6Bk90'))}</th><th>${esc(t('a6BkTo'))}</th></tr></thead><tbody>${rows.map(([k])=>{const o=D[k];return`<tr data-kind="${k}"><td>${esc(kl(k))}</td><td>${o.n}</td><td>${c(o[30])}</td><td>${c(o[90])}</td><td>${Object.entries(o.to).sort((a,b)=>b[1]-a[1]).map(([z,n])=>`<span class="an-bk-to">${esc(kl(z))} <b>${n}</b></span>`).join(' ')||'—'}</td></tr>`;}).join('')}</tbody></table></div></div>`;
 }

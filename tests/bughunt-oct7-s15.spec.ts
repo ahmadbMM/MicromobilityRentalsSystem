@@ -90,6 +90,7 @@ test.describe('@staff:analytics bug hunt 2026-10-07', () => {
   test('the picked count and the pictures are the ratings on the list, not a pick kept from elsewhere', async ({ page }) => {
     await boot(page, { sessions: rsessions, queue_entries: rqueue }, undefined, '/analytics/ratings');
     await page.waitForFunction(`S.dataLoaded&&getQueue().length===4&&S.staffTab==='analytics'`);
+    await page.evaluate(`setAnRange('all')`); // it opens on Last week
     const tab = page.locator('#tab-analytics');
     await tab.locator('.rs-idle').click();
     // a pick kept from another range: a booking the list does not show
@@ -104,6 +105,7 @@ test.describe('@staff:analytics bug hunt 2026-10-07', () => {
   test('with pop-ups blocked the ratings report still opens, in the viewer, the dialog still under it', async ({ page }) => {
     await boot(page, { sessions: rsessions, queue_entries: rqueue }, undefined, '/analytics/ratings');
     await page.waitForFunction(`S.dataLoaded&&getQueue().length===4&&S.staffTab==='analytics'`);
+    await page.evaluate(`setAnRange('all')`); // it opens on Last week
     await page.locator('#tab-analytics .rr-open').click();
     await expect(page.locator('#print-opts-modal .rr-dlg')).toBeVisible();
     await page.evaluate(`window.open=()=>null`);
