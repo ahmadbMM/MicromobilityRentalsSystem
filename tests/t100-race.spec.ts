@@ -81,6 +81,8 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
     // the numbers lean forward as the logo's do
     await expect(hero.locator('.t1-cd-c b').first()).toHaveCSS('font-style', /italic|oblique/);
     await page.evaluate(`document.fonts.ready`);
+    // the card is set in the wide cut alone, so its 25 KB file is the only one of that lettering the home page fetches (30 December 2026)
+    expect(await page.evaluate(`performance.getEntriesByType('resource').map(e=>e.name.split('/').pop()).filter(n=>n.startsWith('Archivo'))`)).toEqual(['ArchivoWide-700-900-latin.woff2']);
     for (const days of ['126', '999']) {
       // the room each number and label has left inside its cell, clear of the slant: it cuts the top left beside the number and the bottom right beside the label
       const room = await page.evaluate(`(()=>{document.querySelector('.t1-cd-c b').textContent='${days}';

@@ -18846,6 +18846,9 @@ body:not(.view-staff) :is(.t1-info-go,.t1-reg-link,.t1-code .t1-code-copy){clip-
 html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-hero :is(.t1-hero-k,.t1-cd-c span,.t1-hero-who,.t1-hero-cta){font-family:var(--t1-ff);font-stretch:125%;font-weight:800;letter-spacing:0;}
 /* two cells since 2026-12-30 (days and hours, then hours and minutes; no seconds): each has half the card, so the numbers
    and their names keep their full size in every language */
+/* the card itself too, or its empty line asks for the text cut's file as well (56 KB, fonts/fonts.css); the training row keeps the text cut */
+html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-hero{font-stretch:125%;}
+html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-hero .t1-tr{font-stretch:100%;}
 .t1-cd{container-type:inline-size;grid-template-columns:repeat(2,minmax(0,1fr));}
 .t1-cd.t1-cd-now{container-type:normal;}
 /* a cell's cut takes its top left and its bottom right corner, so the number leans right and the label left, along the slant */
