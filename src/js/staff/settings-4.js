@@ -161,6 +161,8 @@ async function _pckUndo(){
   if(!d.ok&&d.error!=='none')W.err=_pckErr(d);else logAction(t('pckUndo'));
   await _pckBoot(null,true);_pckPaint();
 }
+// To Settings > My rider account, where a part-timer links the account the points are redeemed on.
+function _pckLink(){_pckClose();setStaffTab('settings');setSettingsView('account');const s=document.querySelector('#tab-settings .jv-my');if(s)s.scrollIntoView({block:'start'});}
 function _pckPaint(){
   const W=_pckW(),m=document.getElementById('pck-modal');if(!W.on||!m)return;
   const M=S._pck||{},pl=M.place,o=M.open,now=Date.now()+(M._off||0),rows=Array.isArray(M.rows)?M.rows:[];
@@ -176,6 +178,8 @@ function _pckPaint(){
   else main=`<div class="pck-state"><strong><bdi>${esc(pl.name||'')}</bdi></strong></div>${go(false,t('pckBtnIn'))}`;
   const ym=_ksaYmd(now).slice(0,7),month=rows.filter(x=>x.out&&_ksaYmd(x.in).slice(0,7)===ym).reduce((n,x)=>n+(Number(x.h)||0),0);
   const list=rows.length?`<div class="pck-h">${esc(t('pckMonth').replace('{0}',_pckH(month)))}</div><ul class="pck-rows">${rows.slice(0,12).map(x=>`<li><span>${esc(shortDate(_ksaYmd(x.in)))} · <bdi dir="ltr">${_ksaHm(x.in)}${x.out?'–'+_ksaHm(x.out):''}</bdi></span>${x.out?`<b>${esc(_pckH(x.h))}</b>`:`<em>${esc(t('pckOpenRow'))}</em>`}</li>`).join('')}</ul>`:'';
+  // the work points (2026-12-30): how far the next discount is; with no rider account linked there is nowhere to redeem
+  const wp=M.wp,wpH=wp&&Array.isArray(wp.levels)?`<div class="pck-wp"><div class="pck-h">${esc(t('wpTitle'))}</div>${_wpBar(wp.points,wp.levels)}${wp.linked||S._piiMin||document.getElementById('axh-lock')?'':`<button type="button" class="btn-secondary" id="pck-link" data-on-click="${_on('_pckLink')}">${esc(t('jvLinkBtn'))}</button>`}</div>`:'';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_pckBg',_EV,_EL)}"><div class="confirm-box pck-box" role="dialog" aria-modal="true" aria-labelledby="pck-title">
     <div class="chrome-dh10"><div class="chrome-dt" id="pck-title">${esc(t('pckTitle'))}</div>
       <button type="button" data-on-click="${_on('_pckClose')}" aria-label="${esc(t('closeBtn'))}" class="chrome-xt x-close">&times;</button></div>
@@ -183,7 +187,7 @@ function _pckPaint(){
       <div class="pck-err" id="pck-err" role="alert">${esc(W.err||'')}</div>
       ${W.hint&&W.err?`<div class="pck-hint" id="pck-hint">${esc(t('pckLeftHint'))}</div>`:''}
       ${W.msg?`<div class="pck-msg" id="pck-msg" role="status">${esc(W.msg)}</div>`:''}
-      ${list}</div></div></div>`;
+      ${wpH}${list}</div></div></div>`;
 }
 function renderSettings(){
   const el=document.getElementById('tab-settings');if(!el)return;

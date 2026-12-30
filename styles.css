@@ -15207,7 +15207,14 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-bloo
 .fr-c{margin:2px 0;font-size:var(--fs-20,20px);font-weight:800;letter-spacing:.04em;text-align:start;-webkit-user-select:all;user-select:all;}
 .fr-x{color:var(--muted);}
 .fr-go{flex-shrink:0;}
-#acc-wp .wp-btns{flex-wrap:wrap;}
+#acc-wp .wp-btns{flex-wrap:wrap;margin-top:14px;}
+/* the points as a bar to the next discount (2026-12-30): Home, the Volunteering page, the work check-in's pop-up */
+.wp-prog-t{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin:4px 0 6px;font-variant-numeric:tabular-nums;}
+.wp-prog-t span{color:var(--muted);}
+.wp-prog progress{display:block;width:100%;height:10px;border:0;border-radius:var(--r-pill,999px);overflow:hidden;background:var(--border);-webkit-appearance:none;appearance:none;}
+.wp-prog progress::-webkit-progress-bar{background:var(--border);border-radius:var(--r-pill,999px);}
+.wp-prog progress::-webkit-progress-value{background:var(--green);border-radius:var(--r-pill,999px);}
+.wp-prog progress::-moz-progress-bar{background:var(--green);border-radius:var(--r-pill,999px);}
 #acc-wp .fr-card{margin:12px 0 0;}
 /* the poster, which opens on any screen, so it carries the colours itself */
 #confirm-modal .bld-info-box{display:flex;flex-direction:column;width:min(calc(92vw / var(--sf-z,1)),560px);max-height:calc(100 * var(--dvh) / var(--sf-z,1) - 40px);overflow:hidden;box-sizing:border-box;
@@ -21261,6 +21268,7 @@ body.view-staff #topbar .pck-btn svg{flex:none;}
 #pck-modal .pck-hint{font-size:var(--sf-fs-sm);font-weight:600;color:var(--muted);}
 #pck-modal .pck-msg{color:var(--green-d,var(--green));font-size:var(--sf-fs-sm);font-weight:600;}
 #pck-modal .pck-h{margin-top:6px;font-weight:600;}
+#pck-modal .pck-wp #pck-link{width:100%;min-height:44px;margin-top:10px;}
 #pck-modal .pck-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;}
 #pck-modal .pck-rows li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--sf-line2);font-size:var(--sf-fs-sm);}
 #pck-modal .pck-rows b{font-variant-numeric:tabular-nums;white-space:nowrap;}

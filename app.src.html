@@ -12779,11 +12779,25 @@ function _wpCodes(){const v=_wpV();return v?v.codes.map(x=>({...x,wp:true})):[];
 // Where _wpt_code_guard lets a WP- code pay: our own bikes at their bike fare, on any ride that is not free.
 function _wpT(x){return`<span class="code-k-wp">${_codeIc('wp',16)}</span> ${esc(t('wpOff').replace('{0}',String(x.pct)))}`;}
 function _wpSessOk(s){return !!s&&!_isFreeRide(s)&&_needsBike(s)&&_evSeatPrice(s)==null;}
+// The points as a bar to the next discount (the user, 2026-12-30): "Points: 7/10", what 10 give, and how far; past the last
+// one the bar is full. The same bar on Home, on this page and in the work check-in's pop-up (staff).
+function _wpBar(points,levels){
+  const n=Math.round((+points||0)*100)/100,L=[...levels].sort((a,b)=>a.points-b.points),x=L.find(l=>n<l.points)||L[L.length-1];if(!x)return'';
+  const a=t('wpPts').replace('{0}',n<x.points?n+'/'+x.points:String(n)),b=t('wpOff').replace('{0}',String(x.pct));
+  return`<div class="wp-prog"><div class="wp-prog-t"><b>${esc(a)}</b><span>${esc(b)}</span></div><progress max="${x.points}" value="${Math.min(n,x.points)}" aria-label="${esc(a+' · '+b)}"></progress></div>`;
+}
+// Home: the bar for whoever volunteers or works part time, and the way to redeem once a discount is reached.
+function _wpHome(){
+  const v=_wpV();if(!v||!v.show||!v.levels.length)return'';
+  return`<div class="fr-card fr-wp"><div class="fr-copy"><div class="fr-t">${_codeIc('wp',16)} ${esc(t('wpTitle'))}</div>${_wpBar(v.points,v.levels)}</div>
+    ${v.levels.some(l=>+v.points>=l.points)?`<button type="button" class="btn-sm btn-primary fr-go" data-on-click="${_on('_wpGo')}">${esc(t('frRedeemBtn'))}</button>`:''}</div>`;
+}
+function _wpGo(){setCustTab('account');_accOpen('volunteer');}
 // The card on the Volunteering page (#acc-wp): the points, a button per reward, and the codes not used yet.
 function _wpDraw(){
   const h=document.getElementById('acc-wp'),v=_wpV();if(!h)return;
   h.innerHTML=!v||!v.show?'':`<div class="form-section cu-card640"><h2 class="form-title cu-mb6">${t('wpTitle')}</h2>
-    <div class="cu-card-sub6"><b>${esc(t('wpPts').replace('{0}',String(+v.points||0)))}</b></div>
+    ${v.levels.length?_wpBar(v.points,v.levels):`<div class="cu-card-sub6"><b>${esc(t('wpPts').replace('{0}',String(+v.points||0)))}</b></div>`}
     ${v.levels.length?`<div class="ref-btns wp-btns">${v.levels.map(l=>`<button type="button" class="btn-primary"${+v.points>=l.points?'':' disabled'} data-on-click="${_on("_wpAsk",l.points,l.pct)}">${esc(t('wpBtn').replace('{0}',String(l.pct)).replace('{1}',String(l.points)))}</button>`).join('')}</div>`:''}
     ${_wpCodes().map(_frCardHtml).join('')}</div>`;
 }
@@ -12823,7 +12837,7 @@ function _frLandInner(){
   return(w?`<div class="fr-card fr-welcome">
     <div class="fr-copy"><div class="fr-t">${_codeIc('rw',16)} ${esc(t('refWTitle').replace('{0}',String(w.pct)))}</div><div class="fr-c" dir="ltr">${esc(w.code)}</div>
       <div class="fr-x">${esc(t('refWTxt').replace('{0}',shortDate(String(w.expires_at))))}</div>${_frSoon(w)}</div>
-    <button type="button" class="btn-sm btn-primary fr-go" data-on-click="${_on("selectEvent","jcc")}">${esc(t('frBookBtn'))}</button></div>`:'')+_bldOpenCodes().map(_frCardHtml).join('');
+    <button type="button" class="btn-sm btn-primary fr-go" data-on-click="${_on("selectEvent","jcc")}">${esc(t('frBookBtn'))}</button></div>`:'')+_bldOpenCodes().map(_frCardHtml).join('')+_wpHome();
 }
 function _frCardHtml(x){
   return`<div class="fr-card${_frVl(x)?' fr-vl':''}">

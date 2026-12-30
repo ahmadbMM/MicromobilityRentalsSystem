@@ -69,6 +69,30 @@ test.describe('@staff:team work check-in: the person', () => {
     await expect(page.locator('#pck-btn')).toHaveText('Check in');
   });
 
+  // the user, 2026-12-30: the points as a bar to the next discount, for part-timers and volunteers (20261230233000)
+  test('the pop-up shows the work points, and the way to link a rider account while there is none', async ({ page }) => {
+    await boot(page);
+    const wp = { points: 3, linked: false, levels: [{ points: 5, pct: 50 }, { points: 10, pct: 100 }] };
+    const st = { me: { ...listed(), wp } as Me & { wp: unknown } };
+    await clock(page, st);
+    await signIn(page);
+    await page.locator('#pck-btn').click();
+    const box = page.locator('.pck-wp');
+    await expect(box).toContainText('Points: 3/5');
+    await expect(box).toContainText('50% off a bike');
+    await expect(box.locator('progress')).toHaveJSProperty('position', 0.6);
+    await box.locator('#pck-link').click();
+    await expect(page.locator('.pck-box')).toHaveCount(0);
+    await expect(page.locator('#tab-settings .jv-my')).toBeVisible();
+    st.me = { ...listed(), wp: { ...wp, points: 6, linked: true } } as Me & { wp: unknown };
+    await page.locator('#pck-btn').click();
+    await expect(box).toContainText('Points: 6/10');
+    await expect(box.locator('#pck-link')).toHaveCount(0);
+    st.me = { ...listed(), wp: null } as Me & { wp: unknown }; // the rule switched off
+    await page.evaluate('_pckBoot(null,true)');
+    await expect(box).toHaveCount(0);
+  });
+
   test('check in by location, the minutes as they will count, check out: the hours counted are said', async ({ page }) => {
     await boot(page);
     const st = { me: listed() } as { me: Me };

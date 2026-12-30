@@ -328,5 +328,11 @@ discount and for 10 hours its 100% discount". Migration `20261229230000_work_poi
   Hybrid, Mountain, Kids or Any at the bike fare on any paid ride; never Carbon, never a seat with its own price.
 - App: Account > Volunteering (`#acc-wp`, `_wpDraw` / `_wpAsk`, in the `locked` rider part; a part-timer's page is named Work
   points); open codes sit with the free rides on the event picker and the bike step (`_bldOpenCodes`, `wp: true`).
+- The bar (the user, 2026-12-30: "visible to part timers and volunteers as a bar of their progress to the next promo
+  code/discount"): `_wpBar(points, levels)` draws "Points: 7/10 · 100% off a bike", always to the next reward not reached, full past
+  the last. On Home (`_wpHome`, with Redeem once a reward is reached), the Volunteering page and the work check-in's pop-up. Migration
+  `20261230233000_work_points_bar`: `_wpt_bar(rider, staff account)` feeds `volunteer_me` ('points': the volunteer portal's Home and
+  the website's My Account) and `staff_clock_me` ('wp'). A staff account with no rider account linked sees its hours counted and a
+  Link rider account button (`linked: false`).
 - The rule: Settings > Business > Work points (`BIZ_CARDS` 'workpts', keys `work_*`, admins only; `_wpt_conf` holds the defaults).
 - `tests/work-points.spec.ts`.
