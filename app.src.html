@@ -218,7 +218,7 @@
   <script>var _stw=false;try{_stw=localStorage.getItem('cq_staff')==='1'||sessionStorage.getItem('cq_staff_entry')==='1'||/^staff\./i.test(location.hostname)||/[?&](?:staff|bike|locker)(?:[=&]|$)/.test(location.search)||/^\/(?:reports|volunteers|bookings|saturday-ride|waitlist|sessions|lockers|forgot-password|safety|care|dashboard|sales|store|payments|custom-bikes|merch-orders|inventory|workshop|people|badge-requests|ask|testimonials|surveys|race-results|chat|marketplace|ambassadors|vendors|website|messages|analytics|history|team|settings|community|customers)(?:\/|$)/.test(location.pathname);}catch(e){}try{if(/^staff\./i.test(location.hostname)){var _mq=function(q,k,v){document.querySelector(q).setAttribute(k,v);};_mq('link[rel="manifest"]','href','/manifest-staff.json');_mq('meta[name="apple-mobile-web-app-title"]','content','Staff');_mq('meta[name="application-name"]','content','MicroMobility Staff');}}catch(e){}var _bl='';try{var _ql=new URLSearchParams(location.search).get('lang');var _ok=['en','ar','fr','es','pt','ur','hi','tl','ne','bn','ms'].concat(_stw?[]:['de','id','ja','ru','zh']);var _sv=localStorage.getItem('cq_lang');if(_ok.indexOf(_sv)<0||(_sv==='en'&&localStorage.getItem('cq_lang_pick')!=='1'))_sv='';_bl=_ok.indexOf(_ql)>=0?_ql:_sv;var _nb='',_nl=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];for(var _i=0;_i<_nl.length&&!_nb;_i++){var _c=String(_nl[_i]||'').toLowerCase();if(_c==='fil'||_c.indexOf('fil-')===0)_c='tl';_c=_c.split('-')[0];if(_ok.indexOf(_c)>=0)_nb=_c;}if(!_bl)_bl=_nb;if(_nl[0]&&!_nb&&(!_bl||_bl==='en')){var _de=document.documentElement,_gm=document.querySelector('meta[name="google"]');_de.setAttribute('translate','yes');_de.classList.remove('notranslate');if(_gm)_gm.remove();}if(_bl){document.documentElement.lang=_bl;if(_bl==='ar'||_bl==='ur')document.documentElement.dir='rtl';}}catch(e){}document.write((_stw?'':_bl==='ar'?'<link rel="preload" as="font" type="font/woff2" href="/fonts/IBMPlexArabic-400-arabic.woff2" crossorigin>':_bl==='ur'?'<link rel="preload" as="font" type="font/woff2" href="/fonts/IBMPlexArabic-400-arabic.woff2" crossorigin>':'')+(_stw?'<link rel="stylesheet" href="/styles.css?v=0" data-staff-css>':'<link rel="stylesheet" href="/app.css?v=0">'));</script>
   <noscript><link rel="stylesheet" href="/app.css?v=0"></noscript>
   <link href="/fonts/fonts.css?v=7" rel="stylesheet">
-<script>try{var _dm=navigator.deviceMemory;if(_dm&&_dm<=4)document.documentElement.classList.add('lite');}catch(e){}try{if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.documentElement.classList.add('ios-dt');}catch(e){}try{document.documentElement.setAttribute('data-theme','dark');localStorage.removeItem('cq_theme');(function(){var st=localStorage.getItem('cq_staff_theme')||(localStorage.getItem('cq_booth')==='1'?'booth':''),de=document.documentElement,mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)'),sys=function(){try{if(localStorage.getItem('cq_staff_theme')!=='system')return;if(mq.matches)de.setAttribute('data-staff-theme','dark');else de.removeAttribute('data-staff-theme');}catch(e){}};if(st==='system'&&mq)sys();else if(st==='dark'||st==='booth')de.setAttribute('data-staff-theme',st);if(mq&&mq.addEventListener)mq.addEventListener('change',sys);})();if(localStorage.getItem('cq_phone_simple')==='1')document.documentElement.setAttribute('data-staff-simple','');if(localStorage.getItem('cq_rail')==='hover')document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('rail-hover');});}catch(e){}</script>
+<script>try{var _dm=navigator.deviceMemory;if(_dm&&_dm<=4)document.documentElement.classList.add('lite');}catch(e){}try{if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.documentElement.classList.add('ios-dt');}catch(e){}try{var _rfs=localStorage.getItem('cq_rider_fs');if(_rfs==='115'||_rfs==='130')document.documentElement.setAttribute('data-rfs',_rfs);}catch(e){}try{document.documentElement.setAttribute('data-theme','dark');localStorage.removeItem('cq_theme');(function(){var st=localStorage.getItem('cq_staff_theme')||(localStorage.getItem('cq_booth')==='1'?'booth':''),de=document.documentElement,mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)'),sys=function(){try{if(localStorage.getItem('cq_staff_theme')!=='system')return;if(mq.matches)de.setAttribute('data-staff-theme','dark');else de.removeAttribute('data-staff-theme');}catch(e){}};if(st==='system'&&mq)sys();else if(st==='dark'||st==='booth')de.setAttribute('data-staff-theme',st);if(mq&&mq.addEventListener)mq.addEventListener('change',sys);})();if(localStorage.getItem('cq_phone_simple')==='1')document.documentElement.setAttribute('data-staff-simple','');if(localStorage.getItem('cq_rail')==='hover')document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('rail-hover');});}catch(e){}</script>
 </head>
 <body>
 <button type="button" id="skip-main" class="skip-link" data-on-click='["_skipToMain"]'>Skip to content</button>
@@ -952,7 +952,7 @@ for(const _t of _ON_TYPES)document.addEventListener(_t,_onDispatch,!!_ON_OWN[_t]
 function _on_page_1(event,el){event.preventDefault();showPrivacyNotice()}
 
 const LANG={
-en:{bdxBtn:'Booking details',bdxMore:'More for this booking',bdxCome:'Coming at',bdxGrpPhone:'Contact phone',vkStTitle:'Registered on Kamin Sports’ website',vkStBoth:'Same for the partner, {0} (one registration covers the team)',vlPrHere:'On this date, without a partner',vlPrNew:'Not booked yet',vlPrNewHint:'Find their account. They are booked onto this date and put in the team.',vlPrFind:'Name, phone or email',vlPrNoAcct:'No account found.',vlPrNeedRace:'Give this athlete a Doubles race first, in Race details.',landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',settingsLanguage:'Language',proteinWord:'Protein {0}',
+en:{bdxBtn:'Booking details',bdxMore:'More for this booking',bdxCome:'Coming at',bdxGrpPhone:'Contact phone',vkStTitle:'Registered on Kamin Sports’ website',vkStBoth:'Same for the partner, {0} (one registration covers the team)',vlPrHere:'On this date, without a partner',vlPrNew:'Not booked yet',vlPrNewHint:'Find their account. They are booked onto this date and put in the team.',vlPrFind:'Name, phone or email',vlPrNoAcct:'No account found.',vlPrNeedRace:'Give this athlete a Doubles race first, in Race details.',landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',settingsLanguage:'Language',atsTitle:'Text size',atsStd:'Standard',atsLarge:'Large',atsLarger:'Larger',proteinWord:'Protein {0}',
   s13BikeChanged:'This bike was just changed on another device. The list is updated — check it and try again.',ticketQrLabel:'Booking QR code',mrCxByYou:'Cancelled by you',mrCxByUs:'Cancelled by us',liveMapBtn:'Live map',leaveWlBtn:'Leave waitlist',plT_toilets:'Toilets',plT_prayer:'Prayer room',plT_water:'Water',plT_changing:'Changing rooms',plT_showers:'Showers',plT_lockers:'Lockers',plT_parking:'Parking',plT_seats:'Seats',plT_stepfree:'Step-free',plT_firstaid:'First aid',ptLbl:'On this date',ptWoman:'Woman coach',ptMan:'Man coach',ptNoPhoto:'No photos',ptClosed:'Closed to others during the session',brT_water:'Water',brT_snack:'Snack',brT_shoes:'Closed shoes',brT_sun:'Sunscreen',brT_towel:'Towel',brT_swimwear:'Swimwear',brT_goggles:'Goggles',brT_mat:'Mat',brT_id:'ID card',brT_lights:'Bike lights',brT_tube:'Spare tube',brT_pay:'Card or cash',brOwnK:'With your own bike',tkSaN:'Set aside for you: bike {0}',tkSaNm:'Set aside for you: {0}',tkSaAny:'A bike is set aside for you',tkGatherK:'Where to gather',tkInGather:'Checked in. {0}',mapsApple:'Apple Maps',mapsGoogle:'Google Maps',offlineActTitle:'You’re offline. Connect to the internet to change this booking.',errLoginPhoneCc:'No account has that number as a Saudi number. If your number is from another country, type it with its country code, like +20 1012345678.',selectBookingAria:'Select booking',modifyChangedMsg:'This booking changed while you were editing it. Check the details and save again.',bdNotEarned:'not earned yet',promoCustAmbiguous:'Several customers have that name. Pick the one with the right phone number from the list.',naDelBodyFinal:'The account is archived, not erased: {0} past booking(s), its payments, wallet, badges and history stay under the rider’s name. The rider is signed out and can no longer sign in, and the email and phone are free for a new account. An admin can restore it from Customers > Archived.',geMoveOnBike:'Someone in this party is already on a bike, so the party stays on this session.',errChangedElsewhere:'This booking was just changed on another device. The list is updated — check it and try again.',errBikeNumberMax:'A bike number can have at most 4 digits (1–9999), or its sticker and tag can\'t be scanned.',ridersEditOnBike:'Someone in this party is already on a bike, so the party can\'t move to another night.',
 
   pmInvTitle:'Your Petromin invitation',pmInvSub:'Petromin invites you into the circuit. Please show this invitation at the gate when you arrive.',pmInvSave:'Save the invitation',pmInvGo:'Continue',pmInvSkip:'Skip',pmInvOpen:'Show invitation',pmInvTk:'Show it at the gate when you arrive.',pmInvField:'Petromin invitation for this night',pmInvUpload:'Upload invitation',pmInvReplace:'Replace',pmInvRemove:'Remove',pmInvHint:'Riders who book in the app see it before booking and on their ticket, and show it at the gate. Petromin form riders do not.',
@@ -1404,7 +1404,7 @@ en:{bdxBtn:'Booking details',bdxMore:'More for this booking',bdxCome:'Coming at'
   
   nameLabel:'Name',timeLabel:'Time',
   profileInfo:'Your details',
-  accPgPersonal:'Personal details',accPgContact:'Contact',accPgResidence:'Where you live',accPgEmergency:'Emergency contacts',accPgRiding:'Riding',accPgAbout:'About you',accPgHelp:'Help',rhBtn:'Need help?',rhLost:"I can't find the group",rhHurt:"I'm hurt or unwell",rhBike:'My bike broke down',rhOther:'Something else',rhWa:'WhatsApp us',rhCall:'Call us',rhAmb:'Ambulance 997',rhLoc:'with your location',accGrpActivity:'Activity',accGrpSettings:'Settings',accInviteTile:'Invite friends',accAddX:'Add {0}',accAddShort:'Add',accEmAdd:'Add a contact',accOn:'On',accOff:'Off',accDelPending:'Requested',accDiscardQ:'Discard your changes?',accDiscard:'Discard',accKeepEditing:'Keep editing',
+  accPgPersonal:'Personal details',accPgContact:'Contact',accPgResidence:'Where you live',accPgEmergency:'Emergency contacts',accPgRiding:'Riding',abfTitle:'Riders I book for',abfNone:'The people you book for show here after a booking.',abfAsk:'Remove {0}?',accPgAbout:'About you',accPgHelp:'Help',rhBtn:'Need help?',rhLost:"I can't find the group",rhHurt:"I'm hurt or unwell",rhBike:'My bike broke down',rhOther:'Something else',rhWa:'WhatsApp us',rhCall:'Call us',rhAmb:'Ambulance 997',rhLoc:'with your location',accGrpActivity:'Activity',accGrpSettings:'Settings',accInviteTile:'Invite friends',accAddX:'Add {0}',accAddShort:'Add',accEmAdd:'Add a contact',accOn:'On',accOff:'Off',accDelPending:'Requested',accDiscardQ:'Discard your changes?',accDiscard:'Discard',accKeepEditing:'Keep editing',
   cochTitle:'Company challenge',bdgCompanyChallenge:'Company Challenge',bdgCompanyChallengeD:'Finish a session in your company’s challenge',bdgCompanyChallengeA:'For everyone who took part in their company’s challenge and finished at least one session before it ended.',cochsTab:'Company challenges',cochsNew:'New company challenge',cochsCode:'Join code',cochsMin:'Minimum team size',cochsTeam:'Taking part',cochsSessions:'Sessions completed',cochsBadges:'Badges given',cochsRiders:'Riders who joined',cochsNone:'No company challenges yet.',cochsNoRiders:'Nobody has joined yet.',cochsStOn:'Running',cochsStEnded:'Ended',cochsErrFields:'Give the company, a code of 4 to 12 letters or numbers, both dates (the end on or after the start) and a team size of 10 to 500.',cochsErrTaken:'Another challenge already uses this code.',cochsErrGone:'This challenge was deleted on another device.',cochsDelAsk:'Delete this company challenge?',cochsRemoveAsk:'Remove {0} from this challenge?',
   siGoogle:'Google sign-in',siApple:'Apple sign-in',
   accProfession:'Profession',accProfessionPh:'e.g. Engineer',accWorkplace:'Company or school',accWorkplacePh:'Where you work or study',accHeardPick:'Choose one',errProfession:'Enter your profession: 2 to 80 characters.',errWorkplace:'Enter your company or school: 2 to 120 characters.',caLblWork:'Company',
@@ -1724,7 +1724,7 @@ en:{bdxBtn:'Booking details',bdxMore:'More for this booking',bdxCome:'Coming at'
   offWhyLbl:'Reason riders see (optional)',nlBtn:'Not seen: {0}',nlMsg:'MicroMobility: {0} on {1} has changed.',nlMsgOff:'MicroMobility: {0} on {1} has been called off.',nlMsgNow:'Time: {0}. Place: {1}.',comeArr:'Arrivals',comeNone:'No time given',qSortCome:'Time they will come',nsrBtn:"Release no-shows",nsrTitle:"Release no-shows · {0}",nsrWhen:"Started {0} · release from {1}",nsrMinLbl:"Release time for {0} (minutes after the start)",nsrEarly:"Before the release time: tick only riders you know are not coming.",nsrAll:"Tick all",nsrNone:"Everyone booked is here.",nsrPick:"Tick the riders who did not come.",nsrMark:"Mark {0} no-show",nsrDone:"{0} marked no-show.",nsrFree:"{0} places free: offer to walk-ins at the desk first",nsrFree1:"1 place free: offer to walk-ins at the desk first",wtOffered:'place offered to the waitlist',wtOr:', or {0}',wtHereN:'{0} here',wtHereH:'Here',wtNotHere:'Not here',wtHereAt:'Here since {0}',wtAtVenue:'at the circuit',wtHereTick:'Here',wtGiveTy:'Give {0}',wtNoMore:'No more places',wtNoMoreQ:'Nobody else gets a place from the waitlist. The session shows as full, with no waitlist, and riders still waiting read No place opened.',wtNoMoreOn:'No more places: the waitlist is closed.',nsrWl:"Then the waitlist ({0})",
   scmTestOk:"Test ticket read. This phone is ready.",scmChkBtn:"Check this phone",scmChkSub:"Run this before the doors open, on every phone that scans.",scmCam:"Camera",scmRead:"Ticket reader",scmSnd:"Sound",scmNet:"Online",scmOut:"Nothing waiting to send",scmTest:"Test ticket",scmOk:"Ready",scmWait:"Checking…",scmReadNo:"This phone cannot read codes yet. Reload the page while online.",scmSndOff:"Sound is off",scmTone:"Play a tone",scmOff:"Offline: check-ins wait on this phone until it is back online.",scmSee:"See them",scmTestGo:"Scan the test ticket",scmTestNot:"Not scanned yet",scmTestHint:"Scan another phone’s test code with this phone, or show this code to another phone.",scmRep:"Desk report",scmIn:"Checked in",scmExp:"Express share",scmBusy:"Busiest 10 minutes",scmOwed:"Owed at close",scmWay:"Way in",scmN:"Check-ins",scmMed:"Median seconds",scmFails:"Failed scans",scmWhy:"Reason",scmNone:"None",scmLocal:"The database does not keep the desk report yet: this shows this phone’s check-ins only.",scmVcam:"Camera",scmVgun:"Scanner gun",scmVsearch:"Search",scmVrow:"Roster row",scmVbulk:"Bulk check-in",scmVexpress:"Express",scmVdoor:"Door",scmVwalkin:"Walk-in",scmRnf:"Not found",scmRday:"Another day",scmRref:"Refused",scmRcx:"Cancelled",scmRns:"No-show",scmRdone:"Already finished",scmRin:"Already in",scmRcam:"Camera error",scmRrd:"Reader error",scmRno:"Not our code",scmRoth:"Other",
 },
-ar:{bdxBtn:'تفاصيل الحجز',bdxMore:'المزيد لهذا الحجز',bdxCome:'وقت الحضور',bdxGrpPhone:'هاتف جهة الاتصال',vkStTitle:'التسجيل في موقع كامن سبورتس',vkStBoth:'الأمر نفسه للشريك {0} (تسجيل واحد يشمل الفريق)',vlPrHere:'في هذا التاريخ، بلا شريك',vlPrNew:'لم يحجز بعد',vlPrNewHint:'يُرجى البحث عن حسابه. يُحجز له في هذا التاريخ ويُضاف إلى الفريق.',vlPrFind:'الاسم أو الهاتف أو البريد الإلكتروني',vlPrNoAcct:'لم يُعثر على حساب.',vlPrNeedRace:'يُرجى اختيار سباق زوجي لهذا الرياضي أولًا من تفاصيل السباق.',landMainTitleHtml:'دراجتك <span>بانتظارك الآن</span>',spotsFull:'ممتلئة',settingsLanguage:'اللغة',proteinWord:'{0} بروتين',
+ar:{bdxBtn:'تفاصيل الحجز',bdxMore:'المزيد لهذا الحجز',bdxCome:'وقت الحضور',bdxGrpPhone:'هاتف جهة الاتصال',vkStTitle:'التسجيل في موقع كامن سبورتس',vkStBoth:'الأمر نفسه للشريك {0} (تسجيل واحد يشمل الفريق)',vlPrHere:'في هذا التاريخ، بلا شريك',vlPrNew:'لم يحجز بعد',vlPrNewHint:'يُرجى البحث عن حسابه. يُحجز له في هذا التاريخ ويُضاف إلى الفريق.',vlPrFind:'الاسم أو الهاتف أو البريد الإلكتروني',vlPrNoAcct:'لم يُعثر على حساب.',vlPrNeedRace:'يُرجى اختيار سباق زوجي لهذا الرياضي أولًا من تفاصيل السباق.',landMainTitleHtml:'دراجتك <span>بانتظارك الآن</span>',spotsFull:'ممتلئة',settingsLanguage:'اللغة',atsTitle:'حجم النص',atsStd:'عادي',atsLarge:'كبير',atsLarger:'أكبر',proteinWord:'{0} بروتين',
   s13BikeChanged:'تم تغيير هذه الدراجة للتو على جهاز آخر. تم تحديث القائمة — راجعها وحاول مرة أخرى.',ticketQrLabel:'رمز QR للحجز',mrCxByYou:'أُلغي بطلبك',mrCxByUs:'أُلغي من قِبَلنا',liveMapBtn:'الخريطة المباشرة',leaveWlBtn:'مغادرة قائمة الانتظار',plT_toilets:'دورات مياه',plT_prayer:'مصلى',plT_water:'ماء للشرب',plT_changing:'غرف تبديل',plT_showers:'مرشّات استحمام',plT_lockers:'خزائن',plT_parking:'مواقف سيارات',plT_seats:'مقاعد',plT_stepfree:'مدخل بلا درج',plT_firstaid:'إسعافات أولية',ptLbl:'في هذا الموعد',ptWoman:'مدربة',ptMan:'مدرب',ptNoPhoto:'التصوير غير مسموح',ptClosed:'مغلق أمام الآخرين خلال الجلسة',brT_water:'ماء',brT_snack:'وجبة خفيفة',brT_shoes:'حذاء مغلق',brT_sun:'واقي شمس',brT_towel:'منشفة',brT_swimwear:'ملابس سباحة',brT_goggles:'نظارة سباحة',brT_mat:'سجادة تمرين',brT_id:'بطاقة هوية',brT_lights:'أضواء للدراجة',brT_tube:'إطار داخلي احتياطي',brT_pay:'بطاقة أو نقد',brOwnK:'مع الدراجة الخاصة',tkSaN:'محجوزة لك: الدراجة {0}',tkSaNm:'محجوزة لك: {0}',tkSaAny:'توجد دراجة محجوزة لك',tkGatherK:'مكان التجمع',tkInGather:'تم تسجيل الحضور. {0}',mapsApple:'خرائط Apple',mapsGoogle:'خرائط Google',offlineActTitle:'لا يوجد اتصال بالإنترنت، ويلزم الاتصال لتعديل هذا الحجز.',errLoginPhoneCc:'لا يوجد حساب بهذا الرقم كرقم سعودي. الرقم من دولة أخرى يُكتب مع رمز الدولة، مثل ‎+20 1012345678.',selectBookingAria:'تحديد الحجز',modifyChangedMsg:'تغيّر هذا الحجز أثناء تعديلك له. يُرجى مراجعة التفاصيل ثم الحفظ مرة أخرى.',bdNotEarned:'لم تُكتسب بعد',promoCustAmbiguous:'يوجد أكثر من عميل بهذا الاسم. اختر من القائمة العميل صاحب رقم الجوال الصحيح.',naDelBodyFinal:'يُؤرشف الحساب ولا يُمحى: تبقى {0} حجوزات سابقة ومدفوعاته ومحفظته وأوسمته وسجله باسم الراكب. يُسجَّل خروج الراكب ولا يمكنه تسجيل الدخول بعد ذلك، ويصبح البريد الإلكتروني ورقم الجوال متاحين لحساب جديد. يمكن للمسؤول استعادته من العملاء > المؤرشفة.',geMoveOnBike:'أحد أفراد هذه المجموعة على دراجة بالفعل، لذا تبقى المجموعة في هذه الجلسة.',errChangedElsewhere:'تم تعديل هذا الحجز للتو من جهاز آخر. تم تحديث القائمة — راجعها وحاول مجددًا.',errBikeNumberMax:'رقم الدراجة من 4 أرقام كحد أقصى (1–9999)، وإلا فلن يمكن مسح ملصقها وبطاقتها.',ridersEditOnBike:'أحد أفراد هذه المجموعة على دراجة بالفعل، لذا لا يمكن نقل المجموعة إلى ليلة أخرى.',
 
   pmInvTitle:'دعوتك من بترومين',pmInvSub:'تدعوك بترومين لدخول الحلبة. يُرجى إظهار هذه الدعوة عند البوابة.',pmInvSave:'حفظ الدعوة',pmInvGo:'متابعة',pmInvSkip:'تخطي',pmInvOpen:'عرض الدعوة',pmInvTk:'يُرجى إظهارها عند البوابة.',pmInvField:'دعوة بترومين لهذه الليلة',pmInvUpload:'رفع الدعوة',pmInvReplace:'استبدال',pmInvRemove:'إزالة',pmInvHint:'يراها من يحجز من التطبيق قبل الحجز وعلى تذكرته، ويعرضها عند البوابة. لا تظهر لمن سجّل عبر نموذج بترومين.',
@@ -2173,7 +2173,7 @@ ar:{bdxBtn:'تفاصيل الحجز',bdxMore:'المزيد لهذا الحجز',
   
   nameLabel:'الاسم',timeLabel:'الوقت',
   profileInfo:'بياناتك',
-  accPgPersonal:'البيانات الشخصية',accPgContact:'التواصل',accPgResidence:'مكان السكن',accPgEmergency:'جهات اتصال الطوارئ',accPgRiding:'الركوب',accPgAbout:'نبذة عنك',accPgHelp:'المساعدة',rhBtn:'طلب المساعدة',rhLost:'لا أجد المجموعة',rhHurt:'تعرّضت لإصابة أو وعكة',rhBike:'تعطلت دراجتي',rhOther:'شيء آخر',rhWa:'مراسلتنا عبر واتساب',rhCall:'الاتصال بنا',rhAmb:'الإسعاف 997',rhLoc:'مع موقعك',accGrpActivity:'النشاط',accGrpSettings:'الإعدادات',accInviteTile:'دعوة الأصدقاء',accAddX:'إضافة {0}',accAddShort:'إضافة',accEmAdd:'إضافة جهة اتصال',accOn:'مفعّلة',accOff:'متوقفة',accDelPending:'تم الطلب',accDiscardQ:'تجاهل التغييرات؟',accDiscard:'تجاهل',accKeepEditing:'متابعة التعديل',
+  accPgPersonal:'البيانات الشخصية',accPgContact:'التواصل',accPgResidence:'مكان السكن',accPgEmergency:'جهات اتصال الطوارئ',accPgRiding:'الركوب',abfTitle:'من أحجز لهم',abfNone:'تظهر هنا أسماء المشاركين بعد الحجز لهم.',abfAsk:'حذف {0}؟',accPgAbout:'نبذة عنك',accPgHelp:'المساعدة',rhBtn:'طلب المساعدة',rhLost:'لا أجد المجموعة',rhHurt:'تعرّضت لإصابة أو وعكة',rhBike:'تعطلت دراجتي',rhOther:'شيء آخر',rhWa:'مراسلتنا عبر واتساب',rhCall:'الاتصال بنا',rhAmb:'الإسعاف 997',rhLoc:'مع موقعك',accGrpActivity:'النشاط',accGrpSettings:'الإعدادات',accInviteTile:'دعوة الأصدقاء',accAddX:'إضافة {0}',accAddShort:'إضافة',accEmAdd:'إضافة جهة اتصال',accOn:'مفعّلة',accOff:'متوقفة',accDelPending:'تم الطلب',accDiscardQ:'تجاهل التغييرات؟',accDiscard:'تجاهل',accKeepEditing:'متابعة التعديل',
   cochTitle:'تحدي الشركة',bdgCompanyChallenge:'تحدي الشركة',bdgCompanyChallengeD:'إكمال جلسة ضمن تحدي شركتك',bdgCompanyChallengeA:'لكل من شارك في تحدي شركته وأكمل جلسة واحدة على الأقل قبل انتهائه.',cochsTab:'تحديات الشركات',cochsNew:'تحدي شركة جديد',cochsCode:'رمز الانضمام',cochsMin:'الحد الأدنى لحجم الفريق',cochsTeam:'المشاركون',cochsSessions:'الجلسات المكتملة',cochsBadges:'الأوسمة الممنوحة',cochsRiders:'المنضمون',cochsNone:'لا توجد تحديات شركات بعد.',cochsNoRiders:'لم ينضم أحد بعد.',cochsStOn:'جارٍ',cochsStEnded:'انتهى',cochsErrFields:'أدخل اسم الشركة ورمزًا من 4 إلى 12 حرفًا أو رقمًا والتاريخين (النهاية في يوم البداية أو بعده) وحجم فريق من 10 إلى 500.',cochsErrTaken:'هذا الرمز مستخدم في تحدٍّ آخر.',cochsErrGone:'حُذف هذا التحدي من جهاز آخر.',cochsDelAsk:'حذف تحدي الشركة هذا؟',cochsRemoveAsk:'إزالة {0} من هذا التحدي؟',
   siGoogle:'تسجيل الدخول عبر Google',siApple:'تسجيل الدخول عبر Apple',
   accProfession:'المهنة',accProfessionPh:'مثال: هندسة',accWorkplace:'جهة العمل أو الدراسة',accWorkplacePh:'الشركة أو الجامعة أو المدرسة',accHeardPick:'اختيار واحد',errProfession:'يُرجى إدخال المهنة: من 2 إلى 80 حرفًا.',errWorkplace:'يُرجى إدخال جهة العمل أو الدراسة: من 2 إلى 120 حرفًا.',caLblWork:'الشركة',
@@ -6793,6 +6793,7 @@ function _bizPubBoot(){
     if(sc){const tw=row(TST_KEY);_tstOnSet(!!tw&&tw.value===true);_t1PubSet({on:(row(T1_KEY)||{}).value===true,cd:(row(T1_CD_KEY)||{}).value===true,at:(row(T1_AT_KEY)||{}).value,pr:(row(T1_PR_KEY)||{}).value,bk:(row(T1_BK_KEY)||{}).value,tr:(row(T1_TR_KEY)||{}).value});} // and the T100 race's switch, timer and prices (2026-12-09)
     if(sc&&S._bw===undefined){S._bw=(row('booking.window')||{}).value||null;if(S._bw)try{_infoRepaint();}catch(_){}} // and the booking window: the home's cards say when a date opens from the first view, where it was read only once Reserve opened (2026-12-25)
     _bizApplyPub();_bizFootPaint();
+    if(sc&&document.getElementById('abf-host')){_accRowsPaint();if(S.view==='customer'&&S.custTab==='account'&&_accView()==='account'&&_accPage()==='riders')_abfOpen(true);} // the Saved riders switch came after Account was drawn (a first visit)
     try{localStorage.setItem('cq_biz_pub',JSON.stringify({b:_BIZ_FULL?_bizPubOf(_BIZ):_BIZ,p:_PRICE_ROWS,t:S._tstOn===true,t1:{on:S._t1On===true,cd:S._t1Cd===true,at:S._t1At||null,pr:S._t1Pr||null,bk:S._t1Bk,tr:S._t1Tr}}));}catch(_){}
   },()=>{});
 }
@@ -10081,6 +10082,7 @@ function doLogout(silent){
   {const pc=S.loggedIn||getSession();if(pc&&pushEnabled())pushUnsubscribe(pc).catch(()=>{});S._pp=null;S._pcFor=null;S._rmDone=null;S._ppErr='';}
   const _outId=((S.loggedIn||getSession())||{}).id; // the account leaving: its Community copies go below
   S._har=S._rkt=S._gl=null;if(document.querySelector('.har-pop,.lkr-box,.mt-pop,.gl-pop'))closeConfirm(); // Help when I arrive, a locked ride's box (it says whether an application waits), a rider's ticket link: never left open for the next person
+  S._abf=null; // the riders they book for (Account): not the next person's
   S.loggedIn=null;clearSession();_fnlNew(silent?1:2);S._commAccess=null;S._sr3mAsk=0;
   try{_kpOut(silent||_kpOff()?'b':'bw');}catch(e){} // the copies the two sites' servers keep; logged out on the main website already: a sign-in made there since stands
   if(!silent)_cochPark(''); // a company's join code still kept from a link (F26) was for whoever just signed out, not the next person on this phone; a sign-in that only ended (silent) keeps it for their way back in
@@ -10335,7 +10337,7 @@ const CUST_PATHS={register:'reserve',myrides:'my-bookings',account:'account',mem
 const ACC_VIEWS=['account','stats','badges'];
 const MR_SEG=/^[a-z0-9-]+(\/[ds])?$/; // /my-bookings/<date>: the ticket open beside the list on a computer (S._mrSub, _mr2Seg); a Victory Lap booking adds its kind
 // The Account part is a menu whose rows open small pages (the user, 2026-11-10), each at /account/<page>.
-const ACC_PAGES=['personal','contact','residence','emergency','riding','sport','cake','about','wallet','invite','ambassador','volunteer','purchases','company','notifications','updates','help','testimonial','safety','results','delete'];
+const ACC_PAGES=['personal','contact','residence','emergency','riding','riders','sport','cake','about','wallet','invite','ambassador','volunteer','purchases','company','notifications','updates','textsize','help','testimonial','safety','results','delete'];
 // A signed-out visitor's two pages: Sign in at /, Create account at /signup (the owner, 2026-09-28),
 // so a link can open the sign-up itself. Signed in, /signup is just /.
 const SIGNUP_PATH='signup';
@@ -22713,6 +22715,7 @@ async function _svrKeep(entries){
     try{await sb.rpc('customer_rider_save',{p_id:c.id,p_token:c.session_token,p_rider:{name:e.name,height_cm:h,bike_type:ty}});}catch(x){} // fire-and-forget: the booking stands; the name is offered from it anyway
   }
   S._svr=null; // read again for the next booking
+  if(S._abf)S._abf.at=0; // and Account's page of them
 }
 function _svrAsk(id){S._svrX=id;_rdPicksPaint();_rdFocus('rd-px-y');}
 async function _svrGone(id){
@@ -22720,7 +22723,64 @@ async function _svrGone(id){
   let r;try{r=await sb.rpc('customer_rider_remove',{p_id:c.id,p_token:c.session_token,p_rider_id:id});}catch(e){r={error:e};}
   if(r.error){_errNote(t('errConnection'));_rdPicksPaint();return;}
   const x=o.rows.find(y=>y.id===id);o.rows=o.rows.filter(y=>y.id!==id);if(x)o.gone.push(_rdKey(x.name)); // false: another device removed it first
+  if(S._abf)S._abf.at=0;
   _rdPicksPaint();
+}
+// ── Riders I book for (Account > Your details, 2026-12-30), while Saved riders is on ─────────────────────────────
+// The same list as the booking's names to tap, as a page: each rider's name, bike and height, and Remove (asked first, in the
+// centred pop-up). Read when the page opens, at most once a minute, and kept in memory alone: never on the phone.
+// S._abf = {id, at, rows, busy, err, off, x}; off: this database has no list (no row on the menu); x: the one being removed.
+function _abfOpen(known){ // known: the public settings have answered, even with nothing in them
+  const c=S.loggedIn||getSession();
+  if(!_svrOn()&&(known===true||_BIZ||S.staffOptions)){_abfLeave();return;} // the switch is off: no such page
+  if(!c||!c.session_token||!sb||!_svrOn())return;
+  const m=S._abf&&S._abf.id===c.id?S._abf:(S._abf={id:c.id,at:0});
+  _abfPaint();
+  if(!m.busy&&!m.off&&Date.now()-m.at>6e4)_abfLoad(m,c);
+}
+async function _abfLoad(m,c){
+  m.busy=true;_abfPaint();
+  let r;try{r=await sb.rpc('customer_riders_list',{p_id:c.id,p_token:c.session_token});}catch(e){r={error:e};}
+  m.busy=false;
+  if(r&&!r.error&&Array.isArray(r.data)){m.rows=r.data.filter(x=>x&&x.id&&x.name);m.err=false;m.at=Date.now();}
+  else{m.err=true;if(r&&r.error&&_rpcAbsent(r.error)){m.off=true;_accRowsPaint();if(S._abf===m)_abfLeave();}}
+  if(S._abf===m)_abfPaint();
+}
+// No such page (the switch is off, or this database has no list): the menu instead, by Back when the menu opened it, and
+// in the address's place when a typed address did (a new step in the history would bring Back here again).
+function _abfLeave(){
+  if(_accPage()!=='riders')return;
+  if(S._accFromMenu){_accBack();return;}
+  S.accPage=null;_accShow();const st=_navState();try{history.replaceState(st,'',_navUrl(st));}catch(_){}
+}
+function _abfAgain(){const c=S.loggedIn||getSession(),m=S._abf;if(c&&m&&m.id===c.id&&!m.busy)_abfLoad(m,c);}
+function _abfPaint(){
+  const h=document.getElementById('abf-host'),c=S.loggedIn||getSession(),m=S._abf;if(!h||!c||!m||m.id!==c.id)return;
+  const what=r=>[r.bike_type&&r.bike_type!=='Any'&&r.bike_type!=='None'?typeLabel(r.bike_type):'',+r.height_cm>0?`<bdi>${esc(String(+r.height_cm))} ${esc(t('cmUnit'))}</bdi>`:''].filter(Boolean).join(' · ');
+  const x=m.off?'':m.rows&&m.rows.length?`<ul>${m.rows.map(r=>{const d=what(r);return`<li><span class="abf-w"><span class="abf-n"><bdi translate="no">${esc(r.name)}</bdi></span>${d?`<span class="abf-d">${d}</span>`:''}</span>
+      <button type="button" class="abf-x" data-abf="${esc(String(r.id))}" aria-label="${esc(t('removeBtn')+' · '+r.name)}"${m.x?' disabled':''} data-on-click="${_on('_abfAsk',String(r.id))}">${t('removeBtn')}</button></li>`;}).join('')}</ul>`
+    :m.rows?`<p class="abf-none">${t('abfNone')}</p>`
+    :m.err&&!m.busy?`<p class="abf-none" role="alert">${t('mbErr')}</p><button type="button" class="btn-secondary abf-again" data-on-click="${_on('_abfAgain')}">${t('retryBtn')}</button>`
+    :`<p class="abf-none" role="status">${t('loadingLabel')}…</p>`;
+  if(h._abfX!==x){h._abfX=x;h.innerHTML=x;}
+}
+function _abfAsk(id){
+  const m=S._abf,r=m&&m.rows&&m.rows.find(y=>String(y.id)===String(id));if(!r||m.x)return;
+  confirmDialog({title:t('abfAsk').replace('{0}',r.name),body:'',confirmLabel:t('removeBtn'),confirmClass:'btn-red',onConfirm:()=>_abfGone(r.id)});
+}
+async function _abfGone(id){
+  const c=S.loggedIn||getSession(),m=S._abf;if(!c||!m||m.id!==c.id||m.x||!m.rows)return;
+  const at=m.rows.findIndex(y=>y.id===id);if(at<0)return;
+  m.x=id;_abfPaint();
+  const bad=await _wr(sb.rpc('customer_rider_remove',{p_id:c.id,p_token:c.session_token,p_rider_id:id}),'saved rider remove');
+  m.x=null;if(S._abf!==m)return;
+  if(!bad){ // false from the server: another device removed it first; gone either way
+    const r=m.rows[at];m.rows=m.rows.filter(y=>y.id!==id);
+    const o=S._svr;if(o&&o.for===c.id){o.rows=o.rows.filter(y=>y.id!==id);if(r)o.gone.push(_rdKey(r.name));} // a booking being made offers the name no more
+  }
+  _abfPaint();
+  const h=document.getElementById('abf-host'),b=h?h.querySelectorAll('.abf-x'):[],f=bad?h&&h.querySelector(`[data-abf="${CSS.escape(String(id))}"]`):b[at]||b[at-1]||document.getElementById('acc-pg-riders-h');
+  if(f)try{f.focus({preventScroll:true});}catch(_){}
 }
 // ── The bikes side by side, from the one "i" beside the label ─────────────────────────────────
 // Picture, how easy, who it is for, price, Choose. slot: the rider's row on the form, or 'acc' on the account page.
@@ -30905,7 +30965,7 @@ function renderAccount(){
         <button type="button" class="acc-tile acc-tile-inv" id="acc-t-satinv" data-on-click="${_on("_invShare")}" hidden><span class="acc-tile-k">${_cuIc('bike',18)}<span>${esc(t('invBtn'))}</span></span>${_cuIc('go',16,1)}</button>
       </div>
       <div class="acc-grp"><h2 class="acc-grp-h">${t('profileInfo')}</h2><div class="acc-list">
-        ${row('personal','person')}${row('contact','phone')}${row('residence','pin')}${row('emergency','people')}${row('riding','bike')}${row('sport','run')}${row('cake','cake')}${row('about','info')}
+        ${row('personal','person')}${row('contact','phone')}${row('residence','pin')}${row('emergency','people')}${row('riding','bike')}${row('riders','group') /* Riders I book for: while Saved riders is on (_accRowsPaint) */}${row('sport','run')}${row('cake','cake')}${row('about','info')}
       </div></div>
       <div class="acc-grp" id="acc-g-activity"><h2 class="acc-grp-h">${t('accGrpActivity')}</h2><div class="acc-list">
         ${row('ambassador','flag')}${row('volunteer','clock')}${row('purchases','doc')}${row('company','briefcase')}${row('results','flag') /* Results (2026-12-01): every signed-in rider */}${row('testimonial','star') /* Write a testimonial (2026-11-18): only while the switch is on (_accRowsPaint); the page opens by its link whatever it says */}
@@ -30917,6 +30977,7 @@ function renderAccount(){
         ${_calfRow(cust)}
         <button type="button" class="acc-row" id="acc-r-home" data-on-click="${_on("_fbpOpen")}" hidden><span class="acc-row-ic">${_cuIc('addSq',20)}</span><span class="acc-row-t">${t('pushIosStep2')}</span>${_cuIc('go',16,1)}</button>
         <button type="button" class="acc-row" id="acc-lang-btn" data-on-click="${_on("showLangMenu",_EV)}"><span class="acc-row-ic">${_cuIc('globe',20)}</span><span class="acc-row-t">${t('settingsLanguage')}</span><span class="acc-row-v">${(LANGS.find(x=>x.code===S.lang)||LANGS[0]).label}</span>${_cuIc('go',16,1)}</button>
+        ${row('textsize','text') /* Text size: Standard, Large, Larger, kept on this phone (cq_rider_fs) */}
         ${cust.session_token?`<button type="button" class="acc-row" id="acc-pwd-btn" data-on-click="${_on("_accPwdOpen")}"><span class="acc-row-ic">${_cuIc('lock',20)}</span><span class="acc-row-t">${t('authPassword')}</span><span class="acc-row-v">${t('accPwdBtn')}</span>${_cuIc('go',16,1)}</button>`:''}
         ${row('help','help') /* Help (2026-11-16): the answers, a message to the team, WhatsApp and Call (rider-help.js) */}
         <a class="acc-row" id="acc-help-row" href="https://wa.me/${FORGOT_PW_WA}" target="_blank" rel="noopener noreferrer"><span class="acc-row-ic">${_cuIc('chat',20)}</span><span class="acc-row-t">${t('footSupport')}</span><span class="acc-row-v"><bdi dir="ltr">+966 57 954 3997</bdi></span>${_cuIc('go',16,1)}</a>
@@ -30926,6 +30987,7 @@ function renderAccount(){
         <button type="button" class="acc-row acc-row-red" id="acc-out-btn" data-on-click="${_on("doLogout")}"><span class="acc-row-ic">${_cuIc('out',20,1)}</span><span class="acc-row-t">${t('logOut')}</span></button>
         ${cust.session_token&&!S._soaOff?`<button type="button" class="acc-row acc-row-red" id="acc-outall-btn"${S._soaBusy?' disabled':''} data-on-click="${_on("_accOutAll")}"><span class="acc-row-ic">${_cuIc('lock',20)}</span><span class="acc-row-t">${t('accOutAll')}</span><span class="acc-row-v" id="acc-v-outall" role="status"></span></button>`:''}
         ${_mdRow(cust)}
+        <button type="button" class="acc-row" id="acc-pv-btn" aria-haspopup="dialog" data-on-click="${_on("showPrivacyNotice")}"><span class="acc-row-ic">${_cuIc('shield',20)}</span><span class="acc-row-t">${t('privacyNotice')}</span>${_cuIc('go',16,1)}</button>
         ${row('delete','trash','acc-row-red')}
       </div></div>
     </nav>
@@ -30981,6 +31043,7 @@ function renderAccount(){
           </div></div>
       <div id="acc-bt-host">${_accBtHtml(cust)}</div>
       <div id="acc-tsz-host">${_accTszHtml(cust)}</div>`,'<div id="acc-har-host"></div>')}
+    ${page('riders','<div id="abf-host" class="abf-list"></div>',1) /* Riders I book for: drawn by the rider part 'arrive' (_abfOpen) */}
     ${page('sport',`<div id="acc-sp-host">${_accSpHtml(cust)}</div>`,1)}
     ${page('cake',`<div id="acc-ck-host">${_accCkHtml(cust)}</div>`,1)}
     ${form('about',`
@@ -31020,6 +31083,7 @@ function renderAccount(){
     ${_ppHostHtml(cust) /* Notifications: My rides and Community (R16). Hidden until a VAPID key is configured, on browsers without push, and until the account's switches are read - an inert switch is worse than none */}
 `)}
     ${page('updates','<div id="inb-body" class="inb-body"></div>',1)}
+    ${page('textsize','<div id="ats-host" class="ats-opts"></div>',1) /* Text size: the same part (_atsOpen) */}
     ${page('help','<div id="rh-help" class="rh-help"></div>',1)}
     ${page('testimonial','<div id="tst-page" class="tst-page"></div>',1)}
     ${page('results','<div id="rsl-acc" class="rsl-acc"></div>',1) /* My results (2026-12-08): rider-results.js draws the account's own results here (_rsmAcc) */}
@@ -31056,6 +31120,7 @@ function renderAccount(){
   if(pg==='testimonial')_tstPageOpen(); // the testimonial page's own file (rider-testimonial.js)
   if(pg==='safety')_sfyPageOpen(); // safety feedback's own file (rider-safety.js)
   if(pg==='riding')_harRow(); // Help when I arrive (rider part 'arrive')
+  if(pg==='riders')_abfOpen();if(pg==='textsize')_atsOpen(); // Riders I book for, Text size (rider part 'arrive')
   if(pg==='results')_rslAccOpen(); // My results: the account's own (rider-results.js, 2026-12-08)
   _inbShow();
 }
@@ -31082,8 +31147,8 @@ function _accSetView(k){
 function _accPage(){return ACC_PAGES.includes(S.accPage)?S.accPage:null;}
 function _accSub(){const v=_accView();return v!=='account'?v:S._apAddr?'password':(_accPage()||'');}
 function _accSubSet(sub){if(sub==='password')setTimeout(_accPwdOpen,0);S._apAddr=false;S.accView=ACC_VIEWS.includes(sub)?sub:'account';S.accPage=S.accView==='account'&&ACC_PAGES.includes(sub)?sub:null;}
-const _ACC_PG_T={personal:'accPgPersonal',contact:'accPgContact',residence:'accPgResidence',emergency:'accPgEmergency',riding:'accPgRiding',sport:'spTitle',cake:'ckTitle',about:'accPgAbout',
-  wallet:'cwTitle',invite:'refTitle',ambassador:'ambMineTitle',volunteer:'accVolTitle',purchases:'custPurchTitle',company:'cochTitle',notifications:'pushTitle',updates:'updTitle',help:'accPgHelp',testimonial:'tstRow',safety:'sfyTitle',results:'rslMine',delete:'delTitle'};
+const _ACC_PG_T={personal:'accPgPersonal',contact:'accPgContact',residence:'accPgResidence',emergency:'accPgEmergency',riding:'accPgRiding',riders:'abfTitle',sport:'spTitle',cake:'ckTitle',about:'accPgAbout',
+  wallet:'cwTitle',invite:'refTitle',ambassador:'ambMineTitle',volunteer:'accVolTitle',purchases:'custPurchTitle',company:'cochTitle',notifications:'pushTitle',updates:'updTitle',textsize:'atsTitle',help:'accPgHelp',testimonial:'tstRow',safety:'sfyTitle',results:'rslMine',delete:'delTitle'};
 function _accPgTitle(k){return t(_ACC_PG_T[k]||'accountTitle');}
 // The profile columns each page writes (_saveAccount); every other column keeps the value on file.
 const ACC_PG_KEYS={personal:['name','birth_date','nationality','gender'],contact:['email','phone'],residence:['country','city'],riding:['height','type_preference'],about:['socials','profession','workplace','heard_from']};
@@ -31103,6 +31168,7 @@ function _accShow(){
   if(pg==='testimonial')_tstPageOpen(); // the testimonial page's own file (rider-testimonial.js)
   if(pg==='safety')_sfyPageOpen(); // safety feedback's own file (rider-safety.js)
   if(pg==='riding')_harRow(); // Help when I arrive (rider part 'arrive')
+  if(pg==='riders')_abfOpen();if(pg==='textsize')_atsOpen(); // Riders I book for, Text size (rider part 'arrive')
   if(pg==='results')_rslAccOpen(); // My results: the account's own (rider-results.js, 2026-12-08)
   if(v==='stats')_glGo(); // My goal's card (rider part 'goal')
   _inbShow();
@@ -31266,6 +31332,23 @@ const _ACC_MISS={name:'nameLabel',email:'emailAddr',phone:'phoneNum',height:'hei
 function _accMiss(c,ks){return ks.filter(k=>k==='type_preference'?!(c[k]&&c[k]!=='Any'):!c[k]).map(k=>_lcLabel(t(_ACC_MISS[k])));}
 // The menu's values, the tiles and the rows only some accounts have; called when the page is drawn and by every card
 // that loads after it.
+// ── Text size (Account > Settings, 2026-12-30): Standard, Large or Larger ─────────────────────────────────────────
+// The rider's own choice on this phone (localStorage cq_rider_fs: '115' or '130', nothing kept for Standard), read by the head
+// script before the first paint into html[data-rfs]; styles.css multiplies the one unit every rider size hangs from
+// (--fs-u) by it, on rider screens only. A tap applies it at once, no Save; a phone that keeps nothing holds it for this visit.
+const _ATS_W={100:'atsStd',115:'atsLarge',130:'atsLarger'};
+function _atsNow(){const v=document.documentElement.getAttribute('data-rfs');return v==='115'||v==='130'?v:'100';}
+function _atsOpen(){
+  const h=document.getElementById('ats-host'),v=_atsNow();if(!h)return;
+  const x=['100','115','130'].map(k=>`<label class="ats-opt"><input type="radio" name="ats-fs" value="${k}"${v===k?' checked':''} data-on-change="${_on('_atsSet',k)}"><span class="ats-dot" aria-hidden="true"></span><span class="ats-txt">${t(_ATS_W[k])}</span></label>`).join('');
+  if(h._atsX!==x){h._atsX=x;h.innerHTML=x;h.setAttribute('role','radiogroup');h.setAttribute('aria-labelledby','acc-pg-textsize-h');}
+}
+function _atsSet(v){
+  const on=v==='115'||v==='130',d=document.documentElement;
+  try{if(on)localStorage.setItem('cq_rider_fs',v);else localStorage.removeItem('cq_rider_fs');}catch(_){}
+  if(on)d.setAttribute('data-rfs',v);else d.removeAttribute('data-rfs');
+  _accRowsPaint();
+}
 function _accRowsPaint(){
   const c=S.loggedIn||getSession();
   if(!c||!document.getElementById('acc-r-personal'))return;
@@ -31277,6 +31360,8 @@ function _accRowsPaint(){
   val('contact',['email','phone'],`<bdi dir="ltr">${esc(c.phone||c.email||'')}</bdi>`);
   val('residence',['country','city'],`<bdi>${esc(cityLabel(c.city,c.country))}</bdi>`);
   val('riding',['type_preference','height'],`${typeLabel(c.type_preference)} · <bdi>${esc(String(c.height))} ${esc(t('cmUnit'))}</bdi>`);
+  put('riders','',{show:_svrOn()&&!!c.session_token&&!(S._abf&&S._abf.off)}); // Riders I book for: while Saved riders is on
+  put('textsize',esc(t(_ATS_W[_atsNow()])));
   put('about',c.profession?`<bdi>${esc(c.profession)}</bdi>`:'');
   const sp=S._sp,spv=sp&&sp.id===c.id&&sp.v; // the sport question (2026-11-10): the federations, No, or unanswered in amber
   put('sport',spv?(spv.competes===null?esc(t('accAddX').replace('{0}',_lcLabel(t('spTitle')))):spv.competes?`<bdi>${esc(spv.feds.map(k=>_spName(k,spv.other)).join(' · '))}</bdi>`:esc(t('waNo'))):'',
@@ -32762,6 +32847,8 @@ const _CU={
   hill:'<path d="M3 19L10 7l4 6 2-3 5 9z"/>', // AlUla (2026-12-30)
   bus:'<rect x="4" y="3.5" width="16" height="14" rx="2.5"/><path d="M4 10.5h16M8.5 3.5v7"/><circle cx="8" cy="20" r="1.5"/><circle cx="16" cy="20" r="1.5"/>', // the KAUST transport (2026-12-02)
   appHome:'<rect x="6.4" y="2.8" width="11.2" height="18.4" rx="2.4"/><rect x="9.4" y="7.6" width="5.2" height="5.2" rx="1.3"/><path d="M10.8 18.2h2.4"/>',
+  group:'<circle cx="12" cy="9.2" r="3"/><path d="M6.4 19.6c.6-3.2 2.8-5 5.6-5s5 1.8 5.6 5M5.6 7.2a2.5 2.5 0 0 0 0 4.8M18.4 7.2a2.5 2.5 0 0 1 0 4.8"/>', // Account: Riders I book for
+  text:'<path d="M2.8 18.4l3.4-8.8 3.4 8.8M4 15.4h4.4M11.6 18.4l4.6-12.6 4.6 12.6M13.3 14h5.8"/>', // Account: Text size
 };
 // Each ride kind wears a drawn glyph beside its name (the chip was a dot of colour alone).
 const KIND_IC={saturday:'talk',wed:'fount',fri:'flag',jcc:'bike',swim:'wave',workshop:'plan',yoga:'lotus',farm:'barn',paint:'brush',blood:'drop',event:'star',testride:'bike',tyouth:'star',petromin:'drop',vlap:'flag',t100r:'flag',alula:'hill',ktri:'wave',ktbus:'bus',runher:'run',defe5k:'run',rm10k:'run',snd96:'flag',arena:'flag'}; // one symbol a kind, the same on every screen (the owner, 2026-12-30)
