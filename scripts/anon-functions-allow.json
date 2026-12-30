@@ -706,5 +706,7 @@
  "xp_pack_start",
  "xp_packs_list",
  "customer_work_points",
- "customer_work_redeem"
+ "customer_work_redeem",
+ "customer_device_seen",
+ "customer_signin_news"
 ]

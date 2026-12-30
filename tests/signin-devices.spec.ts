@@ -29,7 +29,7 @@ async function staff(page: Page, fx: Record<string, unknown> = {}, lang = 'en') 
   await unlockStaff(page);
   await page.goto('/');
   await waitForSb(page);
-  await page.evaluate(`S._staffAuthed=true;S._opPins=[{name:'Spec Staff',has_pin:false}];S._opPinsAt=Date.now();`);
+  await page.evaluate(`S._staffAuthed=true;S.view='staff';S._opPins=[{name:'Spec Staff',has_pin:false}];S._opPinsAt=Date.now();`);
 }
 const yes = (page: Page) => page.locator('#confirm-modal .btn-red, #confirm-modal .btn-primary').first().click();
 
@@ -82,6 +82,7 @@ test.describe('@staff:team signed-in devices', () => {
       dev: [{ id: 'd1', uid: ME, me: true, os: 'android', br: 'chrome', at: ago(5), sid: S3, who: 'Noura Admin' }, { id: 'd2', uid: DESK, me: false, os: 'windows', br: 'edge', at: ago(9), sid: S2, who: 'Sami Desk' }],
       acc: [{ id: 'h1', kind: 'open', uid: DESK, who: 'Sami Desk', n: 64, what: null, at: ago(20) }, { id: 'x1', kind: 'export', uid: DESK, who: 'Sami Desk', n: 212, what: 'Accounts', at: ago(30) }] }) });
     const calls = rpcs(page);
+    await page.evaluate('_dvBeat(true)');
     await page.waitForFunction('!!S._dvN');
     await page.evaluate(`{const s=_ntSeen();s.newdev=[];s.seeing=[];_ntSeenSave(s);}_ntSync();_ntOpen()`);
     const line = (k: string, i = 0) => page.locator(`#nt-panel .nt-it:has([data-nt="${k}"])`).nth(i);
@@ -220,7 +221,7 @@ test.describe('@staff:team sheets, pictures and the record of what is kept', () 
     await expect(page.locator('#pdr-mv')).toHaveText('Older desk pictures that still open by their link: 7');
     const html = await page.evaluate(`new Promise(r=>{S._rxTap=h=>{r(h);return true;};_pdrPrint();})`) as string;
     expect(html).toContain('pdr-rep');
-    await page.evaluate(`setLang('ar')`);
+    await page.evaluate(`setLang('ar');setSettingsView('personal')`);
     await expect(page.locator('#pdr-h')).toHaveText('البيانات الشخصية');
     await page.evaluate(`setStaffRole('owner');setSettingsView('personal')`);
     await expect(rows).toHaveCount(10);
@@ -249,7 +250,7 @@ test.describe('@customer:account a sign-in on a new device', () => {
     await row.locator('.inb-no').click();
     await page.locator('#confirm-modal .btn-red').click();
     await expect.poll(() => sent(calls, 'customer_signin_news').at(-1)).toMatchObject({ p_token: NEW, p_not_me: 5 });
-    await expect(page.locator('#acc-pwd-modal')).toBeVisible();
+    await expect(page.locator('#acc-pwd-modal .pg-box')).toBeVisible();
     await expect(page.locator('#inb-body .inb-no')).toHaveCount(0);
   });
 });

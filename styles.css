@@ -8675,7 +8675,7 @@ html[dir="rtl"] #tab-team .pt-tile span{letter-spacing:0;}
 .pdr-tbl[dir="rtl"] :is(th,td),[dir="rtl"] .pdr-tbl :is(th,td){padding:10px 0 10px 12px;}
 .pdr-tbl thead th{color:var(--muted);font-weight:600;}
 .pdr-tbl tbody th{font-weight:600;color:var(--text);width:20%;}
-@media (max-width:820px){
+@media (max-width:767px){
   .pdr-tbl thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
   .pdr-tbl :is(tbody,tr,th,td){display:block;width:auto;border:0;padding:0;}
   .pdr-tbl tbody tr{padding:12px 0;border-bottom:1px solid var(--sf-line2,var(--border));}
@@ -8694,7 +8694,8 @@ html[dir="rtl"] #tab-team .pt-tile span{letter-spacing:0;}
 .dv-row .btn-sm{flex:none;min-height:44px;}
 .dv-all{width:100%;min-height:44px;margin-top:10px;}
 .dv-none{margin:0;color:var(--muted);font-size:var(--sf-fs-sm);}
-#nt-panel .nt-act{flex:none;align-self:center;min-height:44px;margin-inline-start:4px;}
+#nt-panel .nt-it:has(> .nt-act) .nt-row{flex-basis:calc(100% - 44px);}
+#nt-panel .nt-act{flex:none;min-height:44px;margin-inline-start:34px;margin-block-end:10px;}
 .am-deldue.is-late{color:var(--red);}
 :is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-hint{font-size:var(--fs-12,12px);color:var(--muted);font-weight:600;margin:-4px 0 14px;}
 :is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-in8{width:100%;margin-bottom:8px;}

@@ -6,7 +6,7 @@ const DV_PHONE='<path opacity=".35" d="M8 2h8a2.2 2.2 0 0 1 2.2 2.2v15.6A2.2 2.2
 const DV_PC='<path opacity=".35" d="M5.6 4h12.8A1.6 1.6 0 0 1 20 5.6v9.8H4V5.6A1.6 1.6 0 0 1 5.6 4Z"/><path d="M6.4 6.4h11.2V13H6.4zM1.8 16.8h20.4v.9a1.9 1.9 0 0 1-1.9 1.9H3.7a1.9 1.9 0 0 1-1.9-1.9v-.9Z"/>';
 function _dvIc(os){return`<svg class="dv-ic" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">${/^(windows|mac|linux)$/.test(os)?DV_PC:DV_PHONE}</svg>`;}
 function _dvRowHtml(r,btn){
-  const n=_commaJoin([_dvOs(r.os),DV_BR[r.br]].filter(Boolean)),nm=n.charAt(0).toUpperCase()+n.slice(1);
+  const n=_commaJoin([_dvOs(r.os),DV_BR[r.br]].filter(Boolean)),nm=/^i(Phone|Pad)/.test(n)?n:n.charAt(0).toUpperCase()+n.slice(1);
   return`<li class="dv-row">${_dvIc(r.os)}<span class="dv-main"><b><bdi>${esc(nm)}</bdi>${r.nw&&!r.me?` <span class="dv-new">${esc(t('wsFNew'))}</span>`:''}</b><small>${esc(r.me?t('dvNow'):t(r.nw?'dvFirst':'dvLast').replace('{0}',_dvAtTxt(r.nw?r.first:r.last)))}</small></span>${btn||''}</li>`;
 }
 function _dvBtn(h,l,c,id,say){return`<button type="button" class="btn-sm ${c}"${id?` id="${id}"`:''}${say?` aria-label="${esc(say)}"`:''} data-on-click="${h}">${esc(l)}</button>`;}
@@ -67,22 +67,18 @@ async function _dvRiderOut(cid){
   _dvRider(cid);
 }
 
-// ── The password asked once more (_reauth and _rauRpc in the core): resolves true once the server took it ──
+// ── The password asked once more (_reauth, _rauRpc and _rauAsk in the core; _rauAsk is answered through S._rauD once the server took it) ──
 function _on__rau_1(event,el){if(event.key==='Enter')_rauGo()}
-function _rauAsk(){
-  if(S._rauD)_rauEnd(false);
-  return new Promise(res=>{
-    S._rauD={res,back:document.activeElement};
-    let m=document.getElementById('rau-modal');if(!m){m=document.createElement('div');m.id='rau-modal';document.body.appendChild(m);}
-    m.style.cssText='position:fixed;inset:0;z-index:9600;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;background:rgba(0,0,0,.6)';
-    m.innerHTML=`<div class="pin-box" role="dialog" aria-modal="true" aria-labelledby="rau-ttl">
-      <div class="pin-title" id="rau-ttl">${t('rauTitle')}</div>
-      <input id="rau-pwd" class="pin-in10" type="password" ${PW_AT} autocomplete="current-password" aria-labelledby="rau-ttl" aria-describedby="rau-err" data-on-keydown="${_on('_on__rau_1',_EV,_EL)}">
-      <div id="rau-err" class="pin-err" role="alert"></div>
-      <button type="button" class="btn-primary pin-w100" id="rau-go" data-on-click="${_on('_rauGo')}">${t('confirmBtn')}</button>
-      <button type="button" class="pin-cancel" data-on-click="${_on('_rauEnd',false)}">${t('cancelBtn')}</button></div>`;
-    setTimeout(()=>{const i=document.getElementById('rau-pwd');if(i)i.focus();},50);
-  });
+function _rauOpen(){
+  let m=document.getElementById('rau-modal');if(!m){m=document.createElement('div');m.id='rau-modal';document.body.appendChild(m);}
+  m.style.cssText='position:fixed;inset:0;z-index:9600;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;background:rgba(0,0,0,.6)';
+  m.innerHTML=`<div class="pin-box" role="dialog" aria-modal="true" aria-labelledby="rau-ttl">
+    <div class="pin-title" id="rau-ttl">${t('rauTitle')}</div>
+    <input id="rau-pwd" class="pin-in10" type="password" ${PW_AT} autocomplete="current-password" aria-labelledby="rau-ttl" aria-describedby="rau-err" data-on-keydown="${_on('_on__rau_1',_EV,_EL)}">
+    <div id="rau-err" class="pin-err" role="alert"></div>
+    <button type="button" class="btn-primary pin-w100" id="rau-go" data-on-click="${_on('_rauGo')}">${t('confirmBtn')}</button>
+    <button type="button" class="pin-cancel" data-on-click="${_on('_rauEnd',false)}">${t('cancelBtn')}</button></div>`;
+  setTimeout(()=>{const i=document.getElementById('rau-pwd');if(i)i.focus();},50);
 }
 async function _rauGo(){
   const D=S._rauD,i=document.getElementById('rau-pwd'),b=document.getElementById('rau-go');if(!D||!i||b.disabled)return;
@@ -116,9 +112,9 @@ function _pdrRows(d){
     ['pdrPhotos','pdrWLink',all,acc,gone],['pdrDesk','pdrWPriv',all,t('pdrKNo'),'—'],['pdrProof','pdrWOrder',_pdrRoles('merch'),t('pdrKProof'),'—'],
     ['pdrBadge','pdrWReq',_pdrRoles('badgereq'),t('pdrKAnswer'),'—'],['dvDevs','pdrWAcc',_roleLabel('admin'),acc,gone]].map(([a,b,...r])=>[t(a),t(b),...r]);
 }
-function _pdrTable(d,cls){
+function _pdrTable(d,cls){ // the printed page's first column is an ordinary cell: a sheet's th is its heading row's look
   const H=['pdrWhat','pdrWhere','pdrWho','pdrKept','pdrGone'].map(k=>t(k));
-  return`<table class="${cls}"><thead><tr>${H.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${_pdrRows(d).map(r=>`<tr><th scope="row">${esc(r[0])}</th>${r.slice(1).map((c,i)=>`<td data-l="${esc(H[i+1])}"><span>${esc(c)}</span></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return`<table class="${cls}"><thead><tr>${H.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${_pdrRows(d).map(r=>`<tr>${cls==='pdr-rep'?`<td><b>${esc(r[0])}</b></td>`:`<th scope="row">${esc(r[0])}</th>`}${r.slice(1).map((c,i)=>`<td data-l="${esc(H[i+1])}"><span>${esc(c)}</span></td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 function _pdrLast(d){
   if(!d||!d.purge_at)return t('pdrNever');

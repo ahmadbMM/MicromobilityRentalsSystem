@@ -95,6 +95,11 @@ end $$;
 create or replace function public._jwt_sid()
 returns text language sql stable set search_path = public as $$ select nullif(auth.jwt() ->> 'session_id', '') $$;
 
+revoke all on function public._ua_os(text, boolean) from public, anon, authenticated;
+revoke all on function public._ua_br(text) from public, anon, authenticated;
+revoke all on function public._req_ua() from public, anon, authenticated;
+revoke all on function public._jwt_sid() from public, anon, authenticated;
+
 -- ── Staff: this page is open ────────────────────────────────────────────────────────────────────
 create or replace function public.staff_device_seen(p_device text, p_ipad boolean default false)
 returns jsonb language plpgsql security definer set search_path = public as $$
