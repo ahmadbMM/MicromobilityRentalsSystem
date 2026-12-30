@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-d221b7a50b';
+const CACHE = 'mmcq-318fe87ead';
 // The build this worker came with (25 December 2026): the hash in the cache's name is also the mark its page carries,
 // <meta name="mm-build" content="...">. scripts/build-html.mjs makes it from every file a phone can hold, so two pages
 // with one mark are one release. The live site sends / with no ETag and no two answers of it are the same bytes
@@ -28,7 +28,7 @@ const shellPage = (p) => p === '/' || p === '/index.html' || (APP_ROUTE.test(p) 
 // The staff half of the app rides in the shell on every host but the live customer one, so the
 // desk opens offline and after a deploy the new file is already on the device; its own hash is in
 // the name (the build stamps it), so a new build is a new entry and the old one just ages out.
-const STAFF_JS = './staff.js?v=7f57798eca';
+const STAFF_JS = './staff.js?v=d68064992e';
 // The page's own script and stylesheet (2026-10-01: out of the page into files named by their hash).
 // The shell cannot open offline without them. styles.css is the whole stylesheet the staff loader
 // adds over app.css, so it rides with staff.js.
@@ -44,7 +44,7 @@ const RIDER_PARTS = ["./rider-parts/blood.js?v=5fc994c0f8","./rider-parts/blood.
 // file of the site, so the next version is installed with that language's new words and opens in it with no signal.
 const LANG_V = {"ar":"f0a19ba376","bn":"4c8f2783d2","de":"0bfd39ecab","es":"8b860fa5a1","fr":"19ad7ec347","hi":"7ad9fad3bb","id":"41478ad477","ja":"7d72a8f2bf","ms":"85f2b8de12","ne":"aca2958d55","pt":"4d8d87d576","ru":"71099fd4b9","tl":"eda4b4a288","ur":"6d0daa9b22","zh":"404f21ff05"};
 const LANG_KEY = '/__mm-lang';
-const APP_JS = './app.js?v=5e6862531c';
+const APP_JS = './app.js?v=9f394312e8';
 const APP_CSS = './app.css?v=749237b45d';
 const SHELL = [
   SHELL_KEY,
