@@ -163,6 +163,7 @@ jobs:
             PLAYWRIGHT_HTML_OUTPUT_DIR="playwright-report/$part" PLAYWRIGHT_HTML_OPEN=never PLAYWRIGHT_JSON_OUTPUT_NAME=merged.json \
               npx playwright merge-reports --reporter=html,json "parts/$part"
             node scripts/ci-test-summary.mjs merged.json "$part"
+            cp merged.json "parts/$part.json"
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -170,6 +171,12 @@ jobs:
           path: playwright-report/
           retention-days: 14
           if-no-files-found: ignore
+      - if: ${{ !cancelled() }}
+        name: Report (only with the OPS_REPORT_KEY secret)
+        env:
+          OPS_REPORT_KEY: ${{ secrets.OPS_REPORT_KEY }}
+          HOW: ${{ contains(needs.*.result, 'failure') && 'fail' || contains(needs.*.result, 'cancelled') && 'fail' || 'ok' }}
+        run: OPS_FILES="$(ls parts/*.json 2>/dev/null | tr '\n' ' ')" node scripts/ops-report.mjs nightly "$HOW"
       - if: contains(needs.*.result, 'failure')
         name: Say so on Discord (only with the DISCORD_WEBHOOK secret)
         env:

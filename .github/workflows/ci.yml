@@ -87,11 +87,13 @@ jobs:
           path: dist
           include-hidden-files: true # .well-known/ (security.txt); assemble-dist.mjs copies no other hidden file
           retention-days: 3
-      # The check the deploy job runs on the live site; beside dist/, never in it.
+      # The check the deploy job runs on the live site and its report; beside dist/, never in it.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: check-live
-          path: scripts/check-live.mjs
+          path: |
+            scripts/check-live.mjs
+            scripts/ops-report.mjs
           retention-days: 3
 
   # Its own job (it ran inside chromium shard 1, the slowest one): a lint error shows in about two minutes.
@@ -471,6 +473,15 @@ jobs:
             exit 1
           fi
           say "Version $SHA did not answer once live, so the version before it is live again. Code only: database changes stay."
+      # For the admins' card: which build went out and whether it answers. It can never fail the job.
+      - if: ${{ !cancelled() && steps.upload.outputs.uploaded == 'true' }}
+        name: Report (only with the OPS_REPORT_KEY secret)
+        continue-on-error: true
+        env:
+          OPS_REPORT_KEY: ${{ secrets.OPS_REPORT_KEY }}
+          OPS_DIST: dist
+          HOW: ${{ steps.probe.outcome == 'success' && 'ok' || 'fail' }}
+        run: node "$RUNNER_TEMP/tools/ops-report.mjs" deploy "$HOW"
 
   # The staging copy of the booking and staff app (2026-11-10, STAGING.md section 2): after main has deployed, the same
   # commit is rebuilt against the staging database (scripts/staging-build.mjs: the staging project and its anon key, the

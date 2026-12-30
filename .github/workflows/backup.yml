@@ -28,8 +28,7 @@ jobs:
       - if: steps.secrets.outputs.present != 'true'
         name: Skip (not set up yet)
         run: echo 'The BACKUP_ secrets are not all set, so there is no backup from here (OPERATIONS-TODO.md, section 6b).'
-      - if: steps.secrets.outputs.present == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - if: steps.secrets.outputs.present == 'true'
@@ -43,6 +42,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/age.tgz" -C "$RUNNER_TEMP" --no-same-owner
           echo "$RUNNER_TEMP/age" >> "$GITHUB_PATH"
       - if: steps.secrets.outputs.present == 'true'
+        id: copy
         name: Copy, encrypt, store
         env:
           BACKUP_DB_URL: ${{ secrets.BACKUP_DB_URL }}
@@ -52,3 +52,11 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET }}
         run: scripts/db-backup.sh
+      # Never "ok" for a copy that was not made: not set up reads "None yet" on the admins' card.
+      - if: ${{ !cancelled() }}
+        name: Report (only with the OPS_REPORT_KEY secret)
+        env:
+          OPS_REPORT_KEY: ${{ secrets.OPS_REPORT_KEY }}
+          HOW: ${{ steps.copy.outcome == 'success' && 'ok' || 'fail' }}
+          DATA: ${{ steps.secrets.outputs.present == 'true' && '{}' || '{"off":true}' }}
+        run: node scripts/ops-report.mjs backup "$HOW" "$DATA"
