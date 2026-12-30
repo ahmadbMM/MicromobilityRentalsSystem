@@ -33,44 +33,16 @@ function patches(page: Page) {
   return out;
 }
 
-test.describe('@staff:checkin s1009 desk: the Bike field', () => {
-  test('D1: a fleet number enables Confirm at once; the slow server answer corrects the field', async ({ page }) => {
-    const modal = await boot(page, { 'rpc:staff_resolve_bike': { found: true, bike: { ...B42, status: 'in-use' }, rented_to: { name: 'Someone Else', since: '2099-02-10T18:00:00Z' } } });
-    await page.route(/\/rest\/v1\/rpc\/staff_resolve_bike/, async (route) => {
-      await new Promise((r) => setTimeout(r, 2500));
-      await route.fallback();
-    });
-    await modal.locator('#ci-bike').fill('42');
-    await modal.locator('#ci-bike').press('Enter');
-    // the device's fleet answers: no "Looking...", Confirm on before the server has spoken
-    await expect(modal.locator('#ci-bike-spec')).toContainText('042', { timeout: 1500 });
-    await expect(modal.locator('#ci-confirm')).toBeEnabled({ timeout: 1500 });
-    // then the server says the bike is out with someone: the field follows it
-    await expect(modal.locator('#ci-bike-spec')).toContainText('Someone Else', { timeout: 6000 });
-    await modal.locator('#ci-confirm').click(); // never greyed out (sc round F11): the tap says why
-    await expect(modal.locator('#ci-error')).toContainText('Someone Else');
-  });
-
-  test('D1: a network failure falls back on the fleet the device holds', async ({ page }) => {
-    const modal = await boot(page);
-    await page.route(/\/rest\/v1\/rpc\/staff_resolve_bike/, (route) => route.abort('failed'));
-    await modal.locator('#ci-bike').fill('b2'); // a bike id, as a tag or old sticker carries it: asked of the server
-    await modal.locator('#ci-bike').press('Enter');
-    await expect(modal.locator('#ci-bike-spec')).toContainText('043');
-    await expect(modal.locator('#ci-confirm')).toBeEnabled();
-  });
-
+test.describe('@staff:checkin s1009 desk: the bike that came into the check-in', () => {
   test('D4: another type is said in amber, with the type and price it changes to', async ({ page }) => {
     const modal = await boot(page);
-    await modal.locator('#ci-bike').fill('42');
-    await modal.locator('#ci-bike').press('Enter');
+    await page.evaluate(`_ciReceiveBike({found:true,bike:bikeById('b1'),rented_to:null})`);
     await expect(modal.locator('.ci-fitwarn')).toContainText('Booked Hybrid');
     await expect(modal.locator('.ci-fitwarn')).toContainText('this bike is Road');
     await expect(modal.locator('.ci-tychg')).toContainText('Type will change to Road');
     await expect(modal.locator('.ci-tychg')).toContainText('SAR');
     // the bike that matches says nothing more
-    await modal.locator('#ci-bike').fill('43');
-    await modal.locator('#ci-bike').press('Enter');
+    await page.evaluate(`_ciReceiveBike({found:true,bike:bikeById('b2'),rented_to:null})`);
     await expect(modal.locator('#ci-bike-spec')).toContainText('043');
     await expect(modal.locator('.ci-fitwarn')).toHaveCount(0);
     await expect(modal.locator('.ci-tychg')).toHaveCount(0);
@@ -109,8 +81,7 @@ test.describe('@staff:checkin s1009 desk: Confirm', () => {
   test('D5: the check-in is undoable from the topbar Undo: status, bike and payment back', async ({ page }) => {
     const modal = await boot(page);
     const q = patches(page);
-    await modal.locator('#ci-bike').fill('43');
-    await modal.locator('#ci-bike').press('Enter');
+    await page.evaluate(`_ciReceiveBike({found:true,bike:bikeById('b2'),rented_to:null})`);
     await expect(modal.locator('#ci-confirm')).toBeEnabled();
     await modal.locator('#ci-confirm').click(); // Paid is preselected for an unpaid rider
     await page.waitForFunction(`S.undoStack.some(u=>/Check in: #7 Rider Seven/i.test(u.label))`);

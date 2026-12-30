@@ -108,14 +108,14 @@ test("switching riders keeps each rider's choices", async ({ page }) => {
   const modal = page.locator('#checkin-modal');
   await modal.getByRole('button', { name: 'Pending', exact: true }).click();   // not the default, so keeping it proves something
   await modal.getByRole('button', { name: 'Hybrid', exact: true }).click();
-  await modal.locator('#ci-bike').fill('R-11');
+  await page.evaluate(`_ciReceiveBike({found:true,bike:{id:'bx',name:'Bike Eleven',bike_number:11,type:'Hybrid',size:'M',status:'available'},rented_to:null})`);
   await modal.getByRole('list', { name: 'Riders in this party' }).getByRole('button', { name: /2 Second/ }).click();
   await expect(modal).toContainText('Rider 2 of 2');
   expect(await page.evaluate('S._ciPaid')).toBe('card');        // the second rider starts fresh — on Paid, since 2026-09-24
   await modal.getByRole('list', { name: 'Riders in this party' }).getByRole('button', { name: /1 First/ }).click();
   await expect(modal).toContainText('Rider 1 of 2');
   expect(await page.evaluate('[S._ciPaid,S._ciType]')).toEqual(['pending', 'Hybrid']);
-  await expect(modal.locator('#ci-bike')).toHaveValue('R-11');
+  await expect(modal.locator('#ci-bike-spec')).toContainText('011');
 });
 
 test('a no-show member can be opened again and brought back to be checked in', async ({ page }) => {

@@ -36,11 +36,10 @@ function checkins(page: Page) {
   });
   return out;
 }
-async function checkInOffline(page: Page, bike = '42') {
+async function checkInOffline(page: Page, bike = 'b1') {
   await page.evaluate(`showCheckinModal('e1')`);
   const modal = page.locator('#checkin-modal');
-  await modal.locator('#ci-bike').fill(bike);
-  await modal.locator('#ci-bike').press('Enter');
+  await page.evaluate(`_ciReceiveBike({found:true,bike:bikeById('${bike}'),rented_to:null})`); // a bike's tag tapped
   await expect(modal.locator('#ci-bike-spec')).toContainText('042');
   await modal.locator('#ci-confirm').click();
 }

@@ -7851,6 +7851,14 @@ html[data-staff-theme="dark"] #checkin-modal .ci-out.active{background:color-mix
 /* Plex sets each line about 1px taller than Barlow did (Soft Solid, 2026-11-06): on a phone the Bike field gives that back, so the
    To staff list / Add a booking row still shows above the sticky footer (axe target-size) */
 @media(max-width:767px){body.view-staff #checkin-modal .bkm-cbf{margin:6px 0 4px;}}
+.ack-fit{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px;}
+.ack-fit .toggle-btn{flex:1 1 44px;min-width:44px;min-height:44px;padding-inline:4px;}
+#zk-fit .toggle-btn{min-width:52px;}
+#bcw-page .zk-act:disabled{opacity:.45;cursor:not-allowed;}
+.ack-fit-who{margin:0;}
+.ack-fit-msg{margin:0;color:var(--red);font-weight:600;}
+#checkin-modal .ci-bk-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+#checkin-modal .ci-bk-hd .btn-sm{min-height:44px;}
 #checkin-modal .bkm-cbrow{display:flex;gap:6px;margin-top:4px;}
 #checkin-modal .bkm-cbin{flex:1;font-size:var(--sf-fs-lg);letter-spacing:0;}
 #checkin-modal .bkm-nowrap{white-space:nowrap;}
@@ -7922,7 +7930,7 @@ html[data-staff-theme="dark"] #checkin-modal .ci-out.active{background:color-mix
 /* The mode bar (S04): one of four, a segmented control; Keep scanning and Sound small icon toggles; Close a real button.
    On a phone the foot (modes, toggles, Close) stays pinned at the bottom of the sheet (S13). */
 #scan-modal .scan-modes{display:flex;gap:0;margin-top:8px;padding:3px;border-radius:var(--sf-r-ctl);background:var(--s3);border:1px solid var(--border);}
-#scan-modal .scan-seg{flex:1 1 0;min-width:0;min-height:40px;margin:0;padding:6px 4px;border:0;border-radius:var(--sf-r-ctl);background:transparent;color:var(--text);font:inherit;font-size:var(--sf-fs-xs);font-weight:600;line-height:1.15;white-space:normal;cursor:pointer;}
+#scan-modal .scan-seg{flex:1 1 0;min-width:min-content;min-height:40px;margin:0;padding:6px 2px;border:0;border-radius:var(--sf-r-ctl);background:transparent;color:var(--text);font:inherit;font-size:var(--sf-fs-xs);font-weight:600;line-height:1.15;white-space:normal;cursor:pointer;}
 #scan-modal .scan-seg.active{background:var(--ac-fill);color:#ffffff;}
 #scan-modal .scan-ft{position:sticky;bottom:0;z-index:var(--z-lift-2);background:inherit;padding-bottom:4px;}
 #scan-modal .scan-ftr{display:flex;align-items:center;gap:6px;margin-top:8px;}
@@ -8227,7 +8235,7 @@ body.view-staff.ci-top #checkin-modal .modal-backdrop{z-index:var(--z-side-dialo
 /* Paid with (optional): Cash / Card / Bank transfer under a Paid choice - the check-in, the return sheets, the pay menu. */
 .pm-how{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;}
 .pm-how-l{font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);margin-inline-end:2px;}
-.pm-how .pm-m.toggle-btn{flex:1 1 0;min-width:0;min-height:36px;padding:6px 8px;font-size:var(--sf-fs-xs);}
+.pm-how .pm-m.toggle-btn{flex:1 1 0;min-width:max-content;min-height:36px;padding:6px 8px;font-size:var(--sf-fs-xs);}
 .modal-backdrop.row-sheet-bg.pay-menu-c{align-items:center;justify-content:center;padding:12px;}
 .pay-menu-c .row-sheet,html[dir="rtl"] .pay-menu-c .row-sheet{width:min(360px,100%);height:auto;max-height:calc(85svh / var(--sf-z,1));border-radius:var(--sf-r-sheet);border:1px solid var(--border);animation-name:rowSheetUp;}
 .pay-menu-c .row-sheet-list{flex:none;}
@@ -15410,6 +15418,8 @@ body.bikecrew-mode #scan-modal :is(.bkm-srow,.bkm-srow6,#scan-rc,#scan-batch,#sc
 #bcw-page .zk-rn{font-weight:600;font-size:var(--fs-md);overflow-wrap:anywhere;}
 #bcw-page .zk-spec b{font-weight:600;}
 #bcw-page .zk-act{width:100%;min-height:48px;}
+:is(#bcw-page,#bcw-modal) .zk-sc{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;}
+#bcw-modal .zk-sc{margin-block:4px 8px;}
 #bcw-page .zk-ask{border-color:var(--orange);}
 #bcw-page :is(.zk-note,.zk-held){font-size:var(--fs-sm);}
 #bcw-page .zk-held{color:var(--blue);font-weight:600;}
@@ -18337,6 +18347,45 @@ body.view-staff .ivt-box .ivt-add:disabled{opacity:.5;cursor:default;}
    or under or an incident), tonight's first-timers on the First-timers pop-up, the close-night list's rebook item. */
 #checkin-modal .lfb{margin:6px 0;padding:6px 10px;border-radius:var(--r-md,var(--sf-r-ctl));background:rgba(var(--warn-rgb),.12);color:var(--text);font-size:var(--sf-fs-sm);display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere;}
 #checkin-modal .lfb.lfb-bad{background:rgba(var(--red-rgb),.1);border:1px solid rgba(var(--red-rgb),.35);}
+.ack-key:empty{display:none;}
+.ack-kr{display:flex;flex-direction:column;gap:6px;}
+.dk-rp-box .ack-key,#return-modal .ack-key{margin:10px 0;text-align:start;}
+/* Scan to return: the riders back, newest first (2026-12-30) */
+#scan-modal .ack-rt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:6px;border:1px solid var(--border);border-radius:var(--sf-r-ctl);background:var(--s1);}
+#scan-modal .ack-rt-t{flex:1 1 180px;min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:10px;overflow-wrap:anywhere;}
+#scan-modal .ack-rt-t b{min-width:0;font-weight:600;}
+#scan-modal .ack-rt-t span{color:var(--muted);font-size:var(--sf-fs-sm);}
+#scan-modal .ack-rt .btn-sm{min-height:44px;flex:none;}
+#scan-modal .ack-rt-ok{border-color:rgba(110,232,154,.4);background:rgba(110,232,154,.12);}
+#scan-modal .ack-rt-ok .ack-rt-t,#scan-modal .ack-rt-s{flex-basis:100%;}
+#scan-modal .ack-rt-ok .ack-rt-t b{color:var(--green);font-size:var(--sf-fs-md);}
+#scan-modal .ack-rt-s{color:var(--text);font-size:var(--sf-fs-sm);}
+#scan-modal .ack-rt-w{border-color:rgba(var(--warn-rgb),.4);background:rgba(var(--warn-rgb),.12);}
+#scan-modal .ack-rt-w .ack-rt-t{flex-direction:column;gap:2px;}
+#scan-modal .ack-rt-w .ack-rt-t span{color:var(--orange);font-weight:600;}
+#scan-modal .ack-rt .ack-key{flex:1 1 100%;margin:0;}
+/* What a walk-in pays, on its form (2026-12-30) */
+#walkin-modal .ack-amtg{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;}
+#walkin-modal .ack-amtg:empty{display:none;}
+#walkin-modal .ack-amtg label{margin:0;}
+#walkin-modal .ack-amt{display:inline-flex;align-items:center;gap:8px;font-size:var(--sf-fs-xl);font-weight:600;color:var(--text);}
+#walkin-modal .ack-amt input{width:112px;min-height:44px;margin:0;text-align:center;font-size:var(--sf-fs-xl);font-weight:600;}
+#walkin-modal .ack-off{opacity:.55;}
+#walkin-modal #wi-how .pm-m.toggle-btn{min-height:44px;}
+/* The height, corrected inside the check-in (2026-12-30) */
+#checkin-modal .ack-hb{min-height:44px;cursor:pointer;font-family:inherit;gap:8px;}
+#checkin-modal .ack-hb0{background:none;border-style:dashed;}
+#checkin-modal .ack-hed{display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+#checkin-modal .ack-hed label{margin:0;font-size:var(--sf-fs-sm);}
+#checkin-modal .ack-hed input{width:84px;min-height:44px;text-align:center;font-size:var(--sf-fs-xl);font-weight:600;}
+#checkin-modal .ack-hed b{min-width:28px;color:var(--green);font-size:var(--sf-fs-xl);}
+#checkin-modal .ack-hed .btn-sm{min-height:44px;}
+/* Money owed from an earlier night, at the check-in and on the account (2026-12-30) */
+.ack-owed{display:flex;flex-direction:column;gap:6px;margin:8px 0;}
+.ack-owe{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:var(--sf-r-ctl);background:rgba(var(--warn-rgb),.12);color:var(--text);font-size:var(--sf-fs-sm);overflow-wrap:anywhere;}
+.ack-owe>span{min-width:0;}
+.ack-owe .art-ic{color:var(--orange);}
+.ack-owe .btn-sm{flex:none;min-height:44px;}
 /* Store order to hand over (N15, 2026-11-18): the order's number and lines, Handed over at the end */
 #checkin-modal .sxh{margin:6px 0;padding:6px 10px;border-radius:var(--r-md,var(--sf-r-ctl));background:rgba(var(--blue-rgb),.1);color:var(--text);font-size:var(--sf-fs-sm);display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere;}
 #checkin-modal .sxh-h{display:flex;align-items:center;gap:4px;}

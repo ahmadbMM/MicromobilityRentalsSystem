@@ -103,10 +103,10 @@ test.describe('@staff:bookings the open check-in panel', () => {
     await desk(page);
     await page.evaluate(`showCheckinModal('a')`);
     await expect(page.locator('#ci-confirm')).toBeVisible();
-    await page.evaluate(`S._ciBikeMsg='Bike Nine';_ciRenderBikeSpec()`);
+    await page.evaluate(`S._ciBike={found:true,bike:{id:'b9',name:'Bike Nine',type:'Road',status:'available'}};renderCheckinModal();_ciRenderBikeSpec()`);
     await expect(page.locator('#ci-bike-spec')).toContainText('Bike Nine');
-    await page.evaluate(`S._ciBikeMsg=null;renderCheckinModal()`); // the markup is what it was before the partial paint
-    await expect(page.locator('#ci-bike-spec')).not.toContainText('Bike Nine');
+    await page.evaluate(`S._ciBike=null;renderCheckinModal()`); // the markup is what it was before the partial paint
+    await expect(page.locator('#ci-bike-spec')).toHaveCount(0);
   });
 
   test('closed and opened again, the panel draws afresh', async ({ page }) => {

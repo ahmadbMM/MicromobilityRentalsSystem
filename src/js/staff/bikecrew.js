@@ -44,7 +44,8 @@ function _bcwSess(id){_bcw().sid=id;_bcw().rows=[];_bcwLoad();}
 function _bcwTab(k){_bcw().tab=k;_bcwPaint();}
 // What a booking rides, and the size its height fits (the owner's chart, staff-only)
 function _bcwType(r){const ty=r.type_preference||'Any';return ty;}
-function _bcwFit(r){const ty=_bcwType(r);return r.height?(heightToSize(r.height,ty==='Any'?'Hybrid':ty)||t('typeKids')):(r.size||'');}
+function _bcwKept(r,ty){const f=r.fit&&ty!=='Kids'?r.fit[_fitBase(ty)]:null;return f&&f.z&&Number(f.h||0)===Number(r.height||0)?f.z:'';} // the size that fit last time (option 16)
+function _bcwFit(r){const ty=_bcwType(r),k=_bcwKept(r,ty==='Any'?'Hybrid':ty);if(k)return k;return r.height?(heightToSize(r.height,ty==='Any'?'Hybrid':ty)||t('typeKids')):(r.size||'');}
 function _bcwBike(id){return _bcw().bikes.find(b=>b.id===id)||null;}
 function _bcwBikeLbl(b){return b?(b.bike_number!=null?'#'+b.bike_number+' ':'')+(b.name||''):'';}
 function _bcwFits(b,r){const ty=_bcwType(r);if(ty!=='Any'&&b.type!==ty&&b.counts_as!==ty)return false;const z=_bcwFit(r);return !z||!b.size||b.size===z;}
@@ -81,14 +82,16 @@ function _bcwHandHtml(){
   const nb=r=>!['Own','None'].includes(r.type_preference||'');
   const ask=B.rows.filter(r=>r.status==='active'&&r.problem).sort((a,b)=>Date.parse(a.problem.at)-Date.parse(b.problem.at)); // asked for another bike (20261227160000)
   const wait=B.rows.filter(r=>r.status==='active'&&!r.problem&&nb(r)&&!(r.bikes||[]).length),on=B.rows.filter(r=>r.status==='active'&&(r.bikes||[]).length),notIn=B.rows.filter(r=>r.status==='waiting'&&nb(r)).length;
+  // One scan of the sticker as the rider takes the bike: given, and off the desk's Collection list and the TVs (option 8, 2026-12-30)
+  const scan=(r,off)=>`<button type="button" class="btn-primary zk-act zk-sc"${off||B.busy?' disabled':''} aria-label="${esc(t('zkScanBike')+' · #'+(r.queue_num??'')+' '+(r.name||''))}" data-on-click="${_on('_bcwScanFor',r.id)}">${_artIcon('camera',18)}${T('zkScanBike')}</button>`;
   const spec=r=>`<div class="zk-spec">${typeBadge(_bcwType(r))}${r.height?` <b><bdi>${esc(r.height+' '+t('cmUnit'))}</bdi></b> · ${esc(t('zkFits').replace('{0}',_bcwFit(r)))}`:''}</div>
     ${r.waiver?'':`<div class="zk-msg zk-warn">${T('zkNoWaiver')}</div>`}${r.desk_note?`<div class="zk-note">${esc(r.desk_note)}</div>`:''}
     ${r.reserved_bike_no?`<div class="zk-held">${esc(t('zkHeld').replace('{0}',r.reserved_bike_no))}</div>`:''}`;
   return`${ask.length?`<section aria-labelledby="zk-a-t"><h2 id="zk-a-t" class="zk-h2">${T('coSwapT')}<span class="ah-n">${ask.length}</span></h2>
     <ul class="zk-list">${ask.map(r=>`<li class="zk-row zk-ask"><div class="zk-rn">${_bcwNum(r)}</div><div class="zk-spec">${typeBadge(r.problem.type||'Any')}${r.problem.size&&r.problem.size!==r.problem.type?` <b>${esc(sizeName(r.problem.size))}</b>`:''} <b>${esc(_swapFault(r.problem.fault))}</b> · ${esc(_tkHm(r.problem.at))}</div>
-      <button type="button" class="btn-primary zk-act"${B.busy?' disabled':''} aria-label="${esc(t('coHanded')+' · #'+(r.queue_num??'')+' '+(r.name||''))}" data-on-click="${_on('_bcwHanded',r.id)}">${T('coHanded')}</button></li>`).join('')}</ul></section>`:''}<section aria-labelledby="zk-w-t"><h2 id="zk-w-t" class="zk-h2">${T('zkWaitT')}<span class="ah-n">${wait.length}</span></h2>
+      ${scan(r)}<button type="button" class="btn-secondary zk-act"${B.busy?' disabled':''} aria-label="${esc(t('coHanded')+' · #'+(r.queue_num??'')+' '+(r.name||''))}" data-on-click="${_on('_bcwHanded',r.id)}">${T('coHanded')}</button></li>`).join('')}</ul></section>`:''}<section aria-labelledby="zk-w-t"><h2 id="zk-w-t" class="zk-h2">${T('zkWaitT')}<span class="ah-n">${wait.length}</span></h2>
     ${wait.length?`<ul class="zk-list">${wait.map(r=>`<li class="zk-row"><div class="zk-rn">${_bcwNum(r)}${r.checked_in_at?' '+_coWait(r.checked_in_at,(B.out||{}).warn,(B.out||{}).late):''}</div>${spec(r)}
-      <button type="button" class="btn-primary zk-act"${r.waiver?'':' disabled'} data-on-click="${_on('_bcwGiveOpen',r.id)}">${T('zkGive')}</button></li>`).join('')}</ul>`:`<p class="zk-none">${T('zkNone')}</p>`}
+      ${scan(r,!r.waiver)}<button type="button" class="btn-secondary zk-act"${r.waiver?'':' disabled'} data-on-click="${_on('_bcwGiveOpen',r.id)}">${T('zkGive')}</button></li>`).join('')}</ul>`:`<p class="zk-none">${T('zkNone')}</p>`}
     ${notIn?`<p class="zk-none">${esc(t('zkNotIn').replace('{0}',notIn))}</p>`:''}</section>
     <section aria-labelledby="zk-o-t"><h2 id="zk-o-t" class="zk-h2">${T('zkOnT')}<span class="ah-n">${on.length}</span></h2>
     ${on.length?`<ul class="zk-list">${on.map(r=>`<li class="zk-row"><div class="zk-rn">${_bcwNum(r)}</div><div class="zk-spec"><b><bdi>${esc(bikeOf(r))}</bdi></b>${r.checked_in_at?' · '+esc(_tkHm(r.checked_in_at)):''}</div>
@@ -118,7 +121,7 @@ function _bcwFleetHtml(){
   return`<section aria-label="${T('zkTabFleet')}"><input id="zk-q" type="search" class="zk-q" autocomplete="off" maxlength="40" value="${esc(B.q)}" placeholder="${T('zkFleetSearch')}" aria-label="${T('zkFleetSearch')}" data-on-input="${_on('_bcwFind',_EL)}">
     <div class="zk-pick" role="group" aria-label="${T('zkStatusL')}">${chip('all','zkAll')}${chip('available','zkAvail')}${chip('in-use','zkOut')}${chip('maintenance','maintLabel')}${chip('missing','missingLabel')}</div>
     <ul class="zk-list">${list.slice(0,300).map(b=>`<li class="zk-row" data-bike="${esc(b.id)}"><div class="zk-rn"><b><bdi>${esc(_bcwBikeLbl(b))}</bdi></b></div>
-      <div class="zk-spec">${typeBadge(b.type||'Any')} ${esc(b.size||'')} · <span class="zk-st zk-st-${esc(b.status)}">${T(BCW_ST[b.status]||'zkAvail')}</span>${b.holder?' · '+esc(t('zkWith').replace('{0}',b.holder.num??'').replace('{1}',b.holder.name||'')):''}${b.reports?' · '+esc(t('zkReportsN').replace('{0}',b.reports)):''}</div>
+      <div class="zk-spec">${typeBadge(b.type||'Any')} ${esc(b.size||'')} · <span class="zk-st zk-st-${esc(b.status)}">${T(BCW_ST[b.status]||'zkAvail')}</span>${b.holder?' · '+esc(t('zkWith').replace('{0}',b.holder.num??'').replace('{1}',b.holder.name||'')):''}${!b.holder&&b.last?' · '+esc(t('zkLast').replace('{0}',b.last.num??'').replace('{1}',b.last.name||''))+(b.last.at?' · '+esc(fmtStamp(b.last.at)):''):''}${b.reports?' · '+esc(t('zkReportsN').replace('{0}',b.reports)):''}</div>
       <div class="zk-acts">${b.status==='available'?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_bcwStatus',b.id,'maintenance')}">${T('maintBtn')}</button><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_bcwStatus',b.id,'missing')}">${T('missingBtn')}</button>`:''}
         ${b.status==='missing'?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_bcwStatus',b.id,'available')}">${T('foundBtn')}</button>`:''}
         <button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_bcwRepOpen',b.id)}">${T('zkReport')}</button></div></li>`).join('')}</ul>
@@ -128,7 +131,20 @@ function _bcwFf(k){_bcw().ff=k;_bcwPaint();}
 function _bcwFind(el){const B=_bcw();B.q=String(el.value||'').slice(0,40);const p=el.selectionStart;_bcwPaint();const i=document.getElementById('zk-q');if(i){i.focus();try{i.setSelectionRange(p,p);}catch(_){}}}
 // ── The pop-ups (centred): give / swap, return, report ──
 function _bcwGiveOpen(id){const B=_bcw();B.dlg={k:'give',id,typed:'',msg:'',photo:'',up:false};_bcwPaint();setTimeout(()=>{const i=document.getElementById('zk-bno');if(i)i.focus();},0);}
+// The camera for one rider: the next sticker read is their bike. The rider stands in the camera's title; closed without a scan, nothing is given.
+function _bcwScanFor(id){
+  const B=_bcw(),r=B.rows.find(x=>x.id===id);if(!r||B.busy)return;
+  openScanModal();B.scanFor=id;
+  const h=document.querySelector('#scan-modal .pin-title'),n='#'+(r.queue_num??'')+' '+(r.name||'');if(h)h.textContent=t((r.bikes||[]).length?'zkSwapT':'zkGiveT').replace('{0}',n);
+}
 function _bcwRetOpen(id){_bcw().dlg={k:'ret',id,cond:'ok',note:'',photo:'',up:false,msg:''};_bcwPaint();}
+// The size that fit, asked once a bike was changed for its size: one tap keeps it for the rider's next bookings.
+function _bcwFitAsk(r,ty,sug){
+  if(!r||!r.acct||r.height&&r.height<=KIDS_MAX_CM||ty==='Kids')return;
+  _bcw().dlg={k:'fit',id:r.id,any:!ty||ty==='Any',ty:ty&&ty!=='Any'?ty:'',sug:sug||'',msg:''};_bcwPaint();
+}
+function _bcwFitType(v){const D=_bcw().dlg;if(D&&D.k==='fit'){D.ty=v;_bcwDlgPaint();}}
+async function _bcwFitPick(z){const D=_bcw().dlg;if(D&&D.k==='fit'&&D.ty)await _bcwCall('bikecrew_fit',{p_booking:D.id,p_size:z,p_type:D.ty});}
 function _bcwRepOpen(bike){_bcw().dlg={k:'rep',bike,fault:'',note:'',photo:'',up:false,msg:''};_bcwPaint();}
 // An incident on the session picked: a near miss, a hazard, a fall. It names nobody unless the crew type who.
 function _bcwIncOpen(){_bcw().dlg={k:'inc',kind:'',sev:'',who:'',note:'',msg:''};_bcwPaint();}
@@ -157,7 +173,7 @@ function _bcwDlgPaint(){
     const swap=(r.bikes||[]).length>0,fit=B.bikes.filter(b=>b.status==='available'&&_bcwFits(b,r)).slice(0,8);
     body=`<div class="modal-title" id="zk-d-t">${esc(t(swap?'zkSwapT':'zkGiveT').replace('{0}','#'+(r.queue_num??'')+' '+(r.name||'')))}</div>
       <div class="modal-sub">${typeBadge(_bcwType(r))}${r.height?' · '+esc(r.height+' '+t('cmUnit')+' · '+t('zkFits').replace('{0}',_bcwFit(r))):''}</div>
-      <div class="form-group"><label for="zk-bno">${T('zkBikeNo')}</label><input id="zk-bno" type="text" inputmode="numeric" autocomplete="off" maxlength="40" value="${esc(D.typed)}" data-on-input="${_on('_bcwTyped',_EL)}" data-on-keydown="${_on('_bcwTypedKey',_EV)}"></div>
+      <button type="button" class="btn-primary zk-act zk-sc" id="zk-dsc"${busy||D.up?' disabled':''} data-on-click="${_on('_bcwScanFor',r.id)}">${_artIcon('camera',18)}${T('zkScanBike')}</button><div class="form-group"><label for="zk-bno">${T('zkBikeNo')}</label><input id="zk-bno" type="text" inputmode="numeric" autocomplete="off" maxlength="40" value="${esc(D.typed)}" data-on-input="${_on('_bcwTyped',_EL)}" data-on-keydown="${_on('_bcwTypedKey',_EV)}"></div>
       <div class="form-group"><span class="zk-lbl">${T('zkSuggest')}</span>${fit.length?`<div class="zk-pick">${fit.map(b=>`<button type="button" class="toggle-btn" data-on-click="${_on('_bcwGive',b.id)}"><bdi>${esc(_bcwBikeLbl(b))}</bdi></button>`).join('')}</div>`:`<p class="zk-none">${T('zkNoFit')}</p>`}</div>
       ${B.out?photo(D.need||_outTy(B.out.types,_bcwResolve(D.typed))?'outPhoto':''):''}<p class="zk-msg">${T('zkHelmet')}</p>${msg}${btns('_bcwGiveTyped',t(swap?'zkSwap':'zkGive'),!D.typed||D.up)}`;
   }else if(D.k==='ret'&&r){
@@ -168,6 +184,12 @@ function _bcwDlgPaint(){
       <div class="form-group"><span id="zk-c-l">${T('retCondLabel')}</span><div role="group" aria-labelledby="zk-c-l" class="dk-rt-grp">${c('ok','retCondOk')}${c('needs_check','retCondCheck')}${c('damaged','retCondDamaged')}</div></div>
       ${D.cond==='damaged'?photo():''}
       <div class="form-group"><label for="zk-note">${T('retNotesLabel')}</label><textarea id="zk-note" rows="2" maxlength="240" placeholder="${T('retNotesPh')}">${esc(D.note)}</textarea></div>${msg}${btns('_bcwReturn',t('retConfirmBtn'),D.up)}`;
+  }else if(D.k==='fit'&&r){
+    const c=(fn,v,l,on,off)=>`<button type="button" class="toggle-btn${on?' active':''}" aria-pressed="${!!on}"${busy||off?' disabled':''} data-on-click="${_on(fn,v)}">${esc(l)}</button>`;
+    body=`<div class="modal-title" id="zk-d-t">${T('ackFitT')}</div><div class="modal-sub">${_bcwNum(r)}${D.ty?' · '+esc(typeLabel(D.ty)):''}${r.height?' · '+esc(r.height+' '+t('cmUnit')):''}</div>
+      ${D.any?`<div class="zk-pick" role="group" aria-label="${T('zkType')}">${['Road','Hybrid','Mountain'].map(v=>c('_bcwFitType',v,typeLabel(v),D.ty===v)).join('')}</div>`:''}
+      <div class="zk-pick" id="zk-fit" role="group" aria-label="${T('ackFitT')}">${['XS','S','M','L','XL'].map(z=>c('_bcwFitPick',z,z,z===(D.sug||D.ty&&_bcwKept(r,D.ty)),!D.ty)).join('')}</div>${msg}
+      <div class="modal-footer"><button type="button" class="btn-secondary" data-on-click="${_on('_bcwClose')}">${T('closeBtn')}</button></div>`;
   }else if(D.k==='rep'){
     const b=_bcwBike(D.bike);
     body=`<div class="modal-title" id="zk-d-t">${esc(t('zkReportT').replace('{0}',_bcwBikeLbl(b)))}</div>
@@ -189,7 +211,7 @@ function _bcwCond(v){const D=_bcw().dlg;if(D){D.cond=v;_bcwPaint();}}
 function _bcwFault(v){const D=_bcw().dlg;if(D){D.fault=v;_bcwPaint();}}
 // A bike from what was typed or scanned: its number, a tag's UID or its id (the fleet this screen holds).
 function _bcwResolve(code){
-  let c=String(code||'').trim();try{const u=new URL(c);c=u.searchParams.get('bike')||c;}catch(_){}
+  let c=String(code||'').trim();const u=_scanBikeUrl(c);if(u)c=u[1]; // the sticker's page, micromobility.sa/bikes/42, or an older ?bike=42
   c=_asciiDigits(c).replace(/^#/,'');const up=c.toUpperCase().replace(/[^0-9A-Z]/g,''),B=_bcw();
   return B.bikes.find(b=>/^\d{1,4}$/.test(c)&&String(b.bike_number)===String(Number(c)))||B.bikes.find(b=>b.id===c)||(up?B.bikes.find(b=>String(b.tag_uid||'').toUpperCase().replace(/[^0-9A-Z]/g,'')===up):null)||null;
 }
@@ -214,14 +236,18 @@ async function _bcwCall(fn,args,done){
 }
 async function _bcwGive(bike){
   const B=_bcw(),D=B.dlg,r=D&&B.rows.find(x=>x.id===D.id),b=_bcwBike(bike);if(!r)return;
-  const lbl=_bcwBikeLbl(b),swap=(r.bikes||[]).length>0,pic=D.photo;
+  const lbl=_bcwBikeLbl(b),swap=(r.bikes||[]).length>0,pic=D.photo,was=swap?_bcwBike(r.bikes[0]):null,sized=!!b&&!!b.size&&(was?!!was.size&&was.size!==b.size:!!r.problem&&['small','big'].includes(r.problem.fault))&&_bcwFit({...r,type_preference:b.type})!==b.size;
   if(D.up)return;
   if(B.out&&!pic&&_outTy(B.out.types,b)){D.typed=String(b.bike_number??b.id);D.need=true;D.msg=t('outPhotoNeed');_bcwDlgPaint();return;} // this type goes out with a picture (Settings)
   if(await _bcwCall('bikecrew_give',{p_booking:r.id,p_bike:bike},(swap?t('zkSwap'):t('zkGive'))+' #'+(r.queue_num??'')+' '+lbl)){toast(t('zkGiven').replace('{0}',lbl).replace('{1}',r.queue_num??'').replace('{2}',r.name||''));try{navigator.vibrate(60);}catch(_){}
-    if(pic){let w;try{w=await sb.rpc('bikecrew_hand_photo',{p_booking:r.id,p_photo:pic});}catch(e){w={error:e};}if(w&&w.error)toast(t('zkFailed'),'error');}}
+    if(pic){let w;try{w=await sb.rpc('bikecrew_hand_photo',{p_booking:r.id,p_photo:pic});}catch(e){w={error:e};}if(w&&w.error)toast(t('zkFailed'),'error');}
+    if(sized&&!_bcw().dlg)_bcwFitAsk(_bcw().rows.find(x=>x.id===r.id),b.type,b.size);}
 }
 // Another bike handed to a rider who asked for one: the row goes here, on the desk's Collection list and on the TV; Undo is in the header.
-async function _bcwHanded(id){const r=_bcw().rows.find(x=>x.id===id);if(r)await _bcwCall('bikecrew_swap_done',{p_booking:id},t('coHanded')+' #'+(r.queue_num??''));}
+async function _bcwHanded(id){
+  const r=_bcw().rows.find(x=>x.id===id),p=r&&r.problem;if(!r)return;
+  if(await _bcwCall('bikecrew_swap_done',{p_booking:id},t('coHanded')+' #'+(r.queue_num??''))&&p&&(p.fault==='small'||p.fault==='big')&&!_bcw().dlg)_bcwFitAsk(_bcw().rows.find(x=>x.id===id),p.type||_bcwType(r));
+}
 async function _bcwReturn(){
   const B=_bcw(),D=B.dlg,r=D&&B.rows.find(x=>x.id===D.id);if(!r)return;
   const nt=document.getElementById('zk-note');if(nt)D.note=nt.value;
@@ -256,7 +282,7 @@ async function _bcwPhoto(el){
 }
 // A scan: a bike's sticker or tag (its number, a tag, the ?bike= address) or a rider's ticket.
 function _bcwScanned(txt){
-  const B=_bcw(),v=String(txt||'').trim();
+  const B=_bcw(),v=String(txt||'').trim(),forId=B.scanFor;
   const tk=_tcdBase(v).match(/^MMC-(?:(\d+)-)?([0-9a-zA-Z][0-9a-zA-Z-]{3,7})$/i);
   if(tk){const r=B.rows.find(x=>String(x.id).toLowerCase().startsWith(tk[2].toLowerCase())&&(tk[1]==null||String(x.queue_num)===tk[1]));
     if(!r){_scanBanner('err',t('scanNotFound'));return;}
@@ -265,6 +291,10 @@ function _bcwScanned(txt){
   if(!b){_scanBanner('err',t('zkBikeNotFound'));return;}
   try{navigator.vibrate(80);}catch(_){}
   closeScanModal(false);
+  if(forId&&B.rows.some(x=>x.id===forId)){ // opened for one rider: this is the bike they take; a refusal, or a picture still to take, is said in their pop-up
+    if(!(B.dlg&&B.dlg.k==='give'&&B.dlg.id===forId))B.dlg={k:'give',id:forId,typed:String(b.bike_number??b.id),msg:'',photo:'',up:false};
+    else{B.dlg.typed=String(b.bike_number??b.id);B.dlg.msg='';}
+    _bcwGive(b.id);return;}
   if(B.dlg&&B.dlg.k==='give'){_bcwGive(b.id);return;} // the give pop-up open: the scanned bike is the one given
   if(b.holder&&b.status==='in-use'){const r=B.rows.find(x=>x.id===b.holder.booking);if(r){B.tab='hand';_bcwRetOpen(r.id);return;}}
   B.tab='fleet';B.q=String(b.bike_number??b.name??'');B.ff='all';_bcwPaint();

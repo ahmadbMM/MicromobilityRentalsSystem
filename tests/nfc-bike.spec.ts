@@ -86,7 +86,7 @@ test('staff session with an open check-in: the modal reopens with the bike fille
   const modal = page.locator('#checkin-modal');
   await expect(modal).toHaveCSS('display', 'flex');
   await expect(modal).toContainText('Rider Seven');
-  await expect(modal.locator('#ci-bike')).toHaveValue('42');
+  await expect(modal.locator('#ci-bike-spec')).toContainText('042');
   await expect(modal.locator('#ci-bike-spec')).toContainText('042');
   await expect(modal.locator('#ci-bike-spec')).toContainText('Carbon');
   await expect(modal).toContainText('You can confirm here');
@@ -162,27 +162,30 @@ test('the in-app scanner reads a bike sticker into the open modal, and an expire
   await page.evaluate(() => { closeBikeProfile(); S.staffTab = 'queue'; renderStaffQueue(); showCheckinModal('e1'); });
   const modal = page.locator('#checkin-modal');
   await expect(modal).toHaveCSS('display', 'flex');
-  await expect(modal.locator('#ci-bike')).toHaveValue('');
+  await expect(modal.locator('#ci-bike-spec')).toHaveCount(0);
   // A payment already chosen must survive the arrival of the bike.
   await modal.getByRole('button', { name: 'Paid', exact: true }).click();
   // @ts-expect-error app globals
   await page.evaluate(() => _onScanPayload('https://micromobilityrentals.pages.dev/?bike=42'));
-  await expect(modal.locator('#ci-bike')).toHaveValue('42');
+  await expect(modal.locator('#ci-bike-spec')).toContainText('042');
   await expect(modal.locator('#ci-bike-spec')).toContainText('Shimano 105');
   expect(await page.evaluate('S._ciPaid')).toBe('card');
   // The QR the bike's edit form gives holds its page, micromobility.sa/bikes/42; older ones /b/42.
   for (const url of ['https://micromobility.sa/bikes/42', 'https://micromobility.sa/b/42/']) {
-    await modal.locator('#ci-bike').fill('');
+    await modal.locator('#ci-bike-off').click(); // Undo beside the bike takes it off again
+    await expect(modal.locator('#ci-bike-spec')).toHaveCount(0);
     // @ts-expect-error app globals
     await page.evaluate((u) => _onScanPayload(u), url);
-    await expect(modal.locator('#ci-bike')).toHaveValue('42');
+    await expect(modal.locator('#ci-bike-spec')).toContainText('042');
   }
-  // A sticker that holds only the number works too, and the field has its own Scan button.
-  await modal.locator('#ci-bike').fill('');
+  // A sticker that holds only the number works too.
+  await modal.locator('#ci-bike-off').click();
   // @ts-expect-error app globals
   await page.evaluate(() => _onScanPayload('42'));
-  await expect(modal.locator('#ci-bike')).toHaveValue('42');
-  await expect(modal.getByRole('button', { name: 'Scan sticker' })).toBeVisible();
+  await expect(modal.locator('#ci-bike-spec')).toContainText('042');
+  // The check-in itself asks for no bike number (option 8, 2026-12-30): the bike crew scans it as the rider takes the bike.
+  await expect(modal.locator('#ci-bike')).toHaveCount(0);
+  await expect(modal.getByRole('button', { name: 'Scan sticker' })).toHaveCount(0);
 });
 
 test('the tag leaves a receipt: the bike, the booking, whether it matches, and Undo', async ({ page }) => {
@@ -201,7 +204,7 @@ test('the tag leaves a receipt: the bike, the booking, whether it matches, and U
   await expect(rcpt).toContainText('Booked Hybrid · M - this bike is Road · M');
   await rcpt.getByRole('button', { name: 'Undo' }).click();
   await expect(rcpt).toHaveCount(0);
-  await expect(page.locator('#checkin-modal #ci-bike')).toHaveValue('');
+  await expect(page.locator('#checkin-modal #ci-bike-spec')).toHaveCount(0);
   await expect(page.locator('.toast').last()).toContainText('Bike taken out of the check-in');
 });
 
@@ -290,6 +293,6 @@ test('the check-in header shows the type it gives beside the height and size: An
   await expect(head.locator('.ci-type')).toHaveText('Hybrid');
   // @ts-expect-error app globals
   await page.evaluate(() => _onScanPayload('42'));
-  await expect(page.locator('#checkin-modal #ci-bike')).toHaveValue('42');
+  await expect(page.locator('#checkin-modal #ci-bike-spec')).toContainText('042');
   await expect(head.locator('.ci-type')).toHaveText('Road'); // the bike in hand is a Road
 });
