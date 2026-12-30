@@ -205,3 +205,28 @@ test.describe('@staff:analytics Last week on one page', () => {
     await expect(tab(page).locator('.an-wk-open [data-open="apps"]')).toHaveCount(0);
   });
 });
+
+test.describe('@staff:analytics Waited and never rode', () => {
+  test('by night and bike type, the sizes, the fares and the month', async ({ page }) => {
+    await boot(page, { setup: `setStaffTab('analytics')` });
+    await tab(page).getByRole('button', { name: 'Which bikes were missing?' }).click();
+    await expect(page).toHaveURL(/\/analytics\/waited$/);
+    const host = tab(page).locator('#an-wt-host');
+    await expect(host.locator('.an-wt tbody tr')).toHaveCount(2); // one night and the month
+    await expect(host.locator('.an-wt tr[data-sid="w1"] td')).toHaveText([/22/, '2', '1', '1', 'SAR 145', '2']);
+    await expect(host.locator('.an-wt-figs')).toContainText('Hybrid S · 1');
+    await expect(host.locator('.an-wt-sz tr[data-type="Road"]')).toContainText('1');
+    await host.locator('.an-wt tr[data-sid="w1"]').getByRole('button').first().click();
+    await expect(page.getByRole('dialog').locator('.an-ls-row')).toHaveCount(2);
+    await expect(page.getByRole('dialog')).toContainText('Road L');
+    await page.getByRole('dialog').locator('.x-close').click();
+    await host.locator('#an-wt-prev').click();
+    await expect(host.locator('.an-wt tr[data-sid="old"]')).toHaveCount(1);
+    await expect(host.locator('h2')).toContainText('November 2026');
+  });
+
+  test('not a night to come, an own bike, nor a rider who rode after all', async ({ page }) => {
+    await boot(page, { lang: 'ar', setup: `S.queue.forEach(e=>{if(e.sessionId==='w1'&&e.status==='waitlist'){if(e.customerId==='h')e.typePreference='Own';else{e.customerId='a';e.name='Rider a';}}});S.queue=[...S.queue];S.anView='waited';setStaffTab('analytics')` });
+    await expect(tab(page).locator('#an-wt-host')).toContainText('لم يبقَ أحد في الانتظار');
+  });
+});

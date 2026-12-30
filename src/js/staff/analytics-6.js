@@ -54,7 +54,7 @@ function _an6Html(sessions){
   return`<div class="an6-figs">${AN6.map(([k,l],i)=>`<button type="button" class="dash-kpi dash-k2 an6-fig" data-fig="${k}" data-on-click="${_on('_anLs',k,'range')}"><span>${esc(t(l))}</span><strong>${_an6Fmt(k,f.v[k],true)}</strong>${was?_an6Dlt(k,cur.v[k],was.v[k],i?'':wk?'a6OnWeek':'a6OnPrev'):''}</button>`).join('')}</div>
     ${_an6Chart(W,kind)}
     ${F.length?`<div class="chart-card an6-find"><div class="chart-card-title">${esc(t('a6FindT'))}</div>${F.map(x=>`<button type="button" class="dash-row" data-on-click="${_on('_anLs',x.m,W[0],W[1],x.k)}"><span class="dash-row-main">${esc(_anFindTxt(x))}</span><span class="dash-go" aria-hidden="true">›</span></button>`).join('')}</div>`:''}
-    <div class="chart-card an6-qs">${go('a6QHow',_on('setAnView','week'))}${go('a6QEmpty',_on('_anGo','operations','an-perf','occupancy',1))}${go('a6QBack',_on('_anGo','growth','an-back'))}${go('a6QMoney',_on('_anGo','operations','an-perf','pending',-1))}
+    <div class="chart-card an6-qs">${go('a6QHow',_on('setAnView','week'))}${go('a6QEmpty',_on('_anGo','operations','an-perf','occupancy',1))}${go('a6QBack',_on('_anGo','growth','an-back'))}${go('a6QMoney',_on('_anGo','operations','an-perf','pending',-1))}${go('a6QBikes',_on('setAnView','waited'))}
       <button type="button" class="dash-row an-views-btn" aria-expanded="false" aria-controls="an-subnav" data-on-click="${_on('_anNavTog')}"><span class="dash-row-main">${esc(t('a6Views'))}</span><span class="dash-go" aria-hidden="true">›</span></button><div id="an-ov-views"></div></div>`;
 }
 // Rides a week, eight weeks up to the one the range ends in; the last in green.
@@ -154,4 +154,44 @@ function _anWkOpen(k,from,to){
   if(k==='owe')_anLsShow(t('a6Owe'),_anLsP(_anWkOwe(f),e=>_money(_bookingDue(e),_NOISO)));
   else if(k==='low')_anLsShow(t('a6Low'),_anLsP(_anWkLow(f).sort((a,b)=>a.ratingExp-b.ratingExp),e=>e.ratingExp+' / 10'));
   else if(k==='co')_anLsShow(t('a6Nights'),_anWkNights(f).map(s=>[_sessLabel(s),'',_coCount(s.id),['_anLsGo',_editOk('queue')?'_coXGo':'_n6tToRide',s.id]]));
+}
+// ── Waited and never rode (/analytics/waited), a month at a time ──
+// Who was still on the waitlist when a night with bikes was over: a rider on a bike of their own, one whose request was
+// refused, and one who rode that night on another booking are not in it. The size is the height chart's (bikeFit).
+function _anWtRows(ym){
+  const from=ym+'-01',to=_isoAddDays((ym.slice(5)==='12'?(+ym.slice(0,4)+1)+'-01':ym.slice(0,5)+String(+ym.slice(5)+1).padStart(2,'0'))+'-01',-1),qbs=_qBySession(),out=[];
+  _anSessIn(from,to).filter(s=>_anYHeld(s)&&_needsBike(s)).forEach(s=>{
+    const q=qbs.get(s.id)||[],who=e=>(e.customerId||'')+'|'+String(e.name||'').trim().toLowerCase(),rode=new Set(q.filter(_isRide).map(who));
+    const w=q.filter(e=>e.status==='waitlist'&&!_isOwnBike(e)&&_apprOf(e)!=='rejected'&&!rode.has(who(e))),ns=q.filter(e=>e.status==='noshow').length;
+    if(w.length)out.push({s,w,ns});
+  });
+  return out.sort((a,b)=>String(b.s.session_date||b.s.id).localeCompare(String(a.s.session_date||a.s.id)));
+}
+function _anWtTy(e){return e.typePreference&&e.typePreference!=='None'?e.typePreference:'Any';}
+function _anWtSz(e){return Number(e.height)>0?bikeFit(e.height,_anWtTy(e)):e.size||'';} // no height: the size the booking was saved with
+function _anWtFare(l){return Math.round(l.reduce((a,e)=>a+Number(e.price??DEFAULT_PRICE),0)*100)/100;}
+function _anWtMonth(){return S._anWtM||(S._anWtM=todayStr().slice(0,7));}
+function _anWtMove(d){const [y,m]=_anWtMonth().split('-').map(Number);S._anWtM=new Date(Date.UTC(y,m-1+d,1)).toISOString().slice(0,7);_anWtPaint();}
+function _anWtPaint(){
+  const host=document.getElementById('an-wt-host');if(!host)return;
+  const ym=_anWtMonth(),now=todayStr().slice(0,7),N=_anWtRows(ym),all=N.flatMap(x=>x.w),cut=_qWindowCut().slice(0,7);
+  const cnt=(l,f)=>{const m=new Map();l.forEach(e=>{const k=f(e);m.set(k,(m.get(k)||0)+1);});return m;},order=['Hybrid','Road','Mountain','Kids','Road Carbon','Gravel','Any'];
+  const byT=cnt(all,_anWtTy),types=[...order.filter(k=>byT.has(k)),...[...byT.keys()].filter(k=>!order.includes(k))],sz=_anWtSz;
+  const SZ=['Kids','XXS','XS','S','M','L','XL','XXL'],at=z=>{const i=SZ.indexOf(z);return z===''?99:i<0?50:i;},cols=[...cnt(all,sz).keys()].sort((a,b)=>at(a)-at(b)||a.localeCompare(b));
+  const top=[...cnt(all.filter(e=>sz(e)),e=>_anWtTy(e)+'\u0001'+sz(e))].sort((a,b)=>b[1]-a[1])[0],zl=z=>z===''?t('a6NoHeight'):z==='Kids'?t('typeKids'):z;
+  const tl=k=>typeLabel(k),topT=top?(p=>tl(p[0])+(p[1]===p[0]?'':' '+esc(zl(p[1])))+' · '+top[1])(top[0].split('\u0001')):'—';
+  const num=(n,go)=>`<td class="ck-num">${n&&go?`<button type="button" class="an-wk-b" data-on-click="${go}"><span>${n}</span></button>`:n}</td>`,sum=(l,f)=>l.reduce((a,x)=>a+f(x),0);
+  const mon=(()=>{try{return _fmtD(new Date(ym+'-15T12:00:00Z'),{month:'long',year:'numeric',timeZone:'UTC'});}catch(_){return ym;}})();
+  const fig=(l,v)=>`<div class="dash-kpi dash-k2"><span>${esc(t(l))}</span><strong>${v}</strong></div>`;
+  host.innerHTML=`<div class="an-wk-h"><h2 class="analytics-section-title">${esc(t('a6WtT'))} · <bdi>${esc(mon)}</bdi></h2><span class="an-wk-nav"><button type="button" class="btn-sm btn-muted" id="an-wt-prev" data-on-click="${_on('_anWtMove',-1)}"${ym<=cut?' disabled':''}>${esc(t('calPrev'))}</button>${ym<now?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_anWtMove',1)}">${esc(t('calNext'))}</button>`:''}</span></div>
+    ${all.length?`<div class="an6-figs an-wt-figs">${fig('anColRiders',all.length)}${fig('a6WtMost',topT)}${fig('a6WtMiss',_money(_anWtFare(all)))}</div>
+    <div class="chart-card"><div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="an-scroll-x"><table class="t-cards analytics-trend-table an-w100 an-wt" data-nosort><thead><tr><th>${esc(t('rp2Night'))}</th><th class="ck-num">${esc(t('a6WtCol'))}</th>${types.map(k=>`<th class="ck-num">${tl(k)}</th>`).join('')}<th class="ck-num">${esc(t('a6WtMiss'))}</th><th class="ck-num">${esc(t('a6WtNs'))}</th></tr></thead><tbody>
+      ${N.map(x=>{const c=cnt(x.w,_anWtTy);return`<tr data-sid="${esc(x.s.id)}"><td>${esc(_sessLabel(x.s))}</td>${num(x.w.length,_on('_anWtOpen',x.s.id))}${types.map(k=>num(c.get(k)||0,_on('_anWtOpen',x.s.id,k))).join('')}<td class="ck-num">${_money(_anWtFare(x.w))}</td>${num(x.ns)}</tr>`;}).join('')}
+      <tr class="an-wt-sum"><td>${esc(t('a6WtTot'))}</td>${num(all.length,_on('_anWtOpen',''))}${types.map(k=>num(byT.get(k)||0,_on('_anWtOpen','',k))).join('')}<td class="ck-num">${_money(_anWtFare(all))}</td>${num(sum(N,x=>x.ns))}</tr></tbody></table></div></div>
+    <div class="chart-card"><div class="chart-card-title">${esc(t('a6WtSizes'))}</div><div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="an-scroll-x"><table class="t-cards analytics-trend-table an-w100 an-wt-sz" data-nosort><thead><tr><th>${esc(t('colBike'))}</th>${cols.map(z=>`<th class="ck-num">${esc(zl(z))}</th>`).join('')}</tr></thead><tbody>
+      ${types.map(k=>{const c=cnt(all.filter(e=>_anWtTy(e)===k),sz);return`<tr data-type="${esc(k)}"><td>${tl(k)}</td>${cols.map(z=>num(c.get(z)||0,_on('_anWtOpen','',k,z||'-'))).join('')}</tr>`;}).join('')}</tbody></table></div></div>`:_emptyState(esc(t('a6WtNone')))}`;
+}
+function _anWtOpen(sid,k,z){
+  const l=_anWtRows(_anWtMonth()).filter(x=>!sid||x.s.id===sid).flatMap(x=>x.w).filter(e=>(!k||_anWtTy(e)===k)&&(!z||_anWtSz(e)===(z==='-'?'':z)));
+  _anLsShow(t('a6WtT')+': '+l.length,_anLsP(l,e=>{const y=_anWtTy(e),f=_anWtSz(e);return[typeLabel(y),f&&f!==y?(f==='Kids'?t('typeKids'):f):''].filter(Boolean).join(' ');}));
 }
