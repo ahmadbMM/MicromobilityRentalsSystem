@@ -18996,6 +18996,18 @@ body.view-staff .confirm-box.an-ls{width:min(94vw,520px);}
 .an-ls .an-ls-row{min-height:44px;}
 body.view-staff .an-ls .an-ls-off{cursor:default;}
 .an-ls .an-ls-more{width:100%;min-height:44px;margin-top:10px;}
+/* Last week on one page */
+body.view-staff .an-wk-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
+body.view-staff .an-wk-h .analytics-section-title{margin:0;}
+body.view-staff .an-wk-nav{display:flex;flex-wrap:wrap;gap:8px;}
+body.view-staff .an-wk-nav .btn-sm{min-height:44px;}
+body.view-staff .an-wk-b{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;min-height:44px;align-content:center;padding:0;border:0;background:none;font:inherit;color:var(--text);text-align:start;font-variant-numeric:tabular-nums;}
+body.view-staff button.an-wk-b{cursor:pointer;}
+body.view-staff button.an-wk-b>span{text-decoration:underline;text-decoration-color:var(--sf-ctl);text-underline-offset:3px;}
+body.view-staff .an-wk tr[data-kind="all"] td{font-weight:600;}
+body.view-staff .an-wk-open{display:grid;gap:10px;}
+body.view-staff .an-wk-open .dash-row{padding:12px 16px;border:1px solid var(--sf-line);border-radius:var(--sf-r-card);background:var(--sf-card);}
+@media(min-width:640px){body.view-staff .an-wk-open{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(min-width:768px){body.view-staff .an6-figs{grid-template-columns:repeat(3,minmax(0,1fr));}}
 /* A two- or three-way switch (Everyone / Members / Not members) is one segmented control, not tabs and not chips. */
 body.view-staff .seg-switch{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--sf-line2);border-radius:var(--sf-r-ctl);background:var(--sf-chip);}

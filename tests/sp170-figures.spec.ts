@@ -159,3 +159,49 @@ test.describe('@staff:analytics what changed', () => {
     await expect(tab(page).locator('.an6-find .dash-row').first()).toContainText('من 10% إلى 30%');
   });
 });
+
+test.describe('@staff:analytics Last week on one page', () => {
+  const open = async (page: Page, o: Parameters<typeof boot>[1] = {}) => {
+    await boot(page, { ...o, setup: (o.setup || '') + `;S._caApps=[{id:'x',status:'pending'},{id:'y',status:'approved'}];setStaffTab('analytics')` });
+    await tab(page).locator('.an6-qs .dash-row').first().click();
+  };
+  const cell = (page: Page, kind: string, fig: string) => tab(page).locator(`.an-wk tr[data-kind="${kind}"] td[data-fig="${fig}"]`);
+  test('by kind of ride, beside the week before, and the figures are the site\'s own', async ({ page }) => {
+    await open(page);
+    await expect(page).toHaveURL(/\/analytics\/last-week$/);
+    await expect(tab(page).locator('.an-range-bar')).toBeHidden();
+    await expect(cell(page, 'jcc', 'rides')).toHaveText('5+3');
+    await expect(cell(page, 'sat', 'rides')).toHaveText('2+1');
+    await expect(cell(page, 'all', 'rides')).toHaveText('7+4');
+    await expect(cell(page, 'all', 'money')).toContainText('SAR 210');
+    await expect(cell(page, 'jcc', 'nsr')).toContainText('29%'); // 2 of 7
+    // the By product table of Highlights says the same of the same week
+    const same = await page.evaluate(`(()=>{const d=document.createElement('div');d.innerHTML=_anYProductHtml(_anSessIn('2026-12-20','2026-12-26'));const c=[...d.querySelectorAll('tr[data-kind="jcc"] td')].map(x=>x.textContent);const f=_anFigOf(_anSessIn('2026-12-20','2026-12-26','jcc')).v;return[c[2]===String(f.rides),c[3].endsWith(f.occ+'%'),c[4]===f.nsr+'%'];})()`);
+    expect(same).toEqual([true, true, true]);
+    await cell(page, 'jcc', 'nsr').getByRole('button').click();
+    await expect(page.getByRole('dialog').locator('.an-ls-row')).toHaveCount(2);
+  });
+
+  test('what is still open, each with its list', async ({ page }) => {
+    await open(page);
+    const o = (k: string) => tab(page).locator(`.an-wk-open [data-open="${k}"]`);
+    await expect(o('owe')).toContainText('1 · SAR 75');
+    await expect(o('apps')).toContainText('1');
+    await expect(o('low')).toContainText('1');
+    await expect(o('co')).toHaveCount(0); // everybody of last week is checked out
+    await o('low').click();
+    await expect(page.getByRole('dialog')).toContainText('4 / 10');
+    await page.getByRole('dialog').locator('.x-close').click();
+    await tab(page).locator('#an-wk-prev').click();
+    await expect(cell(page, 'all', 'rides')).toContainText('3');
+    await o('co').click(); // the week before has a rider still waiting in its list
+    await expect(page.getByRole('dialog').locator('.an-ls-row')).toHaveCount(1);
+  });
+
+  test('in Arabic, and without the sections an account cannot open', async ({ page }) => {
+    await open(page, { lang: 'ar' });
+    await expect(tab(page).locator('#an-wk-host')).toContainText('الأسبوع الماضي');
+    await page.evaluate(`window._deskTabOk=x=>x==='analytics';_anWkPaint()`);
+    await expect(tab(page).locator('.an-wk-open [data-open="apps"]')).toHaveCount(0);
+  });
+});

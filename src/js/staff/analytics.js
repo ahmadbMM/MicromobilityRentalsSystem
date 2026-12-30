@@ -243,6 +243,8 @@ function _applyAnView(v){
   if(v==='leaderboard'||v==='community')_anBoardPaint();
   if(v==='distances')_dbdStaffMount(); // the distance leaderboards' own view (2026-11-28)
   else if(v==='months')_anXPaint(v);
+  if(v==='week'){_anWkPaint();_cssvApply(cont);}
+  {const rb=cont.querySelector('.an-range-bar');if(rb)rb.style.display=v==='week'?'none':'';} // it has a week of its own
   if(v==='team')renderTeamReport(); // per staff member (2026-10-09): drawn into its host on its own data
   if(v==='volunteers')_n6wAnPaint();
   if(v==='cx')_cxvPaint(); // Customer experience (Care S09, 2026-12-03): the weeks' numbers and the make-it-right list

@@ -841,7 +841,7 @@ function _renderAnalyticsNow(){
           // the business's figures, then its people.
           const b=([v,l])=>`<button class="an-nav-btn${S.anView===v?' active':''}" aria-current="${(S.anView===v)?'page':'false'}" data-anview="${v}" data-on-click="${_on("setAnView",v)}">${l}</button>`;
           const grp=(g,items)=>`<div class="an-navgrp" role="group" aria-label="${esc(g)}"><span class="an-navgrp-lbl" aria-hidden="true">${esc(g)}</span>${items.map(b).join('')}</div>`;
-          return grp(t('setTabBusiness'),[['overview',t('anNavOverview')],['highlights',t('anHighlights')],['revenue',t('anRevenue')],['ridership',t('anRidership')],['operations',t('anOperations')],['fleet',t('anFleetSection')],['months',t('anNavMonths')],['reports',t('anNavReports')]])
+          return grp(t('setTabBusiness'),[['overview',t('anNavOverview')],['week',t('anLastWeek')],['highlights',t('anHighlights')],['revenue',t('anRevenue')],['ridership',t('anRidership')],['operations',t('anOperations')],['fleet',t('anFleetSection')],['months',t('anNavMonths')],['reports',t('anNavReports')]])
             +grp(t('snavPeople'),[['ratings',t('anRatingsNav')],...(isAdmin()||_deskTabOk('care')?[['cx',t('anNavCx')]]:[]),['customers',t('anNavCustomers')],['growth',t('anNavGrowth')],['leaderboard',t('commTabLeaderboard')],['distances',t('anNavDistances')],['community',t('anNavCommunity')],['sports',t('anNavSports')],...(_deskTabOk('volunteers')?[['volunteers',t('tabVolunteers')]]:[]),...(isAdmin()?[['team',t('anNavTeam')]]:[])]);
         })()}
       </div></div>
@@ -855,6 +855,8 @@ function _renderAnalyticsNow(){
     <div class="form-section dbd-st" id="an-dist-host"></div>
     <div class="an-anchor" data-anview="community"></div>
     <div id="an-cs-host"></div>
+    <div class="an-anchor" data-anview="week"></div>
+    <div id="an-wk-host"></div>
     <div class="an-anchor" data-anview="months"></div>
     <div id="an-mo-host"></div>
     <div class="an-anchor" data-anview="reports"></div>

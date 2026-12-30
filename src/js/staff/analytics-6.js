@@ -54,7 +54,7 @@ function _an6Html(sessions){
   return`<div class="an6-figs">${AN6.map(([k,l],i)=>`<button type="button" class="dash-kpi dash-k2 an6-fig" data-fig="${k}" data-on-click="${_on('_anLs',k,'range')}"><span>${esc(t(l))}</span><strong>${_an6Fmt(k,f.v[k],true)}</strong>${was?_an6Dlt(k,cur.v[k],was.v[k],i?'':wk?'a6OnWeek':'a6OnPrev'):''}</button>`).join('')}</div>
     ${_an6Chart(W,kind)}
     ${F.length?`<div class="chart-card an6-find"><div class="chart-card-title">${esc(t('a6FindT'))}</div>${F.map(x=>`<button type="button" class="dash-row" data-on-click="${_on('_anLs',x.m,W[0],W[1],x.k)}"><span class="dash-row-main">${esc(_anFindTxt(x))}</span><span class="dash-go" aria-hidden="true">›</span></button>`).join('')}</div>`:''}
-    <div class="chart-card an6-qs">${go('a6QEmpty',_on('_anGo','operations','an-perf','occupancy',1))}${go('a6QBack',_on('_anGo','growth','an-back'))}${go('a6QMoney',_on('_anGo','operations','an-perf','pending',-1))}
+    <div class="chart-card an6-qs">${go('a6QHow',_on('setAnView','week'))}${go('a6QEmpty',_on('_anGo','operations','an-perf','occupancy',1))}${go('a6QBack',_on('_anGo','growth','an-back'))}${go('a6QMoney',_on('_anGo','operations','an-perf','pending',-1))}
       <button type="button" class="dash-row an-views-btn" aria-expanded="false" aria-controls="an-subnav" data-on-click="${_on('_anNavTog')}"><span class="dash-row-main">${esc(t('a6Views'))}</span><span class="dash-go" aria-hidden="true">›</span></button><div id="an-ov-views"></div></div>`;
 }
 // Rides a week, eight weeks up to the one the range ends in; the last in green.
@@ -96,7 +96,7 @@ function _anLs(m,a,b,c){
 // A row: [the words, the smaller line under them, the figure at the end, what it opens].
 function _anLsS(l){const q=_deskTabOk('queue');return l.map(([s,v])=>[_sessLabel(s),'',v,q?['_anLsGo','_n6tToRide',s.id]:null]);}
 function _anLsP(l,v){return l.map(e=>[e.name||'—',_sessLabel(_sessGet(e.sessionId)),v?v(e):'',e.customerId&&_custById(e.customerId)?['_anLsGo','openAccountHistory',e.customerId]:null]);}
-const AN_LS={_n6tToRide:id=>{S.queueView='bookings';_n6tToRide(id);},openAccountHistory:id=>openAccountHistory(id)};
+const AN_LS={_n6tToRide:id=>{S.queueView='bookings';_n6tToRide(id);},openAccountHistory:id=>openAccountHistory(id),_coXGo:id=>_coXGo(id)};
 function _anLsGo(fn,id){closeConfirm();AN_LS[fn](id);}
 let _anLsR=null;
 function _anLsShow(title,rows){_anLsR={title,rows,n:100};_anLsDraw();}
@@ -118,4 +118,40 @@ function _anNavSync(){
   nav.style.display=S._anNav?'':'none';
   cont.querySelectorAll('.an-views-btn').forEach(b=>b.setAttribute('aria-expanded',S._anNav?'true':'false'));
   const row=cont.querySelector('.an-views-row');if(row)row.style.display=v==='overview'?'none':'';
+}
+// ── Last week on one page (/analytics/last-week): the figures by kind of ride beside the week before, and what is still
+// open from it. The dates picked above do not touch it: it has its own week, moved by its two buttons. ──
+function _anWkMove(d){S._anWkN=Math.max(1,(S._anWkN||1)+d);_anWkPaint();_cssvApply(document.getElementById('an-wk-host'));}
+function _anWkPaint(){
+  const host=document.getElementById('an-wk-host');if(!host)return;
+  const n=S._anWkN||1,[from,to]=_anWk(n),pf=_isoAddDays(from,-7),pt=_isoAddDays(to,-7),cut=_qWindowCut(),was=pf>=cut;
+  const all=_anFigOf(_anSessIn(from,to)),rows=_anYKinds.map(([k,l])=>[k,t(l),_anFigOf(_anSessIn(from,to,k)),was?_anFigOf(_anSessIn(pf,pt,k)):null]).filter(r=>r[2].ss.length||(r[3]&&r[3].ss.length));
+  if(rows.length>1)rows.push(['all',t('ridersRepTotal'),all,was?_anFigOf(_anSessIn(pf,pt)):null]);
+  const cell=(m,k,f,p)=>{const v=f.v[m],h=`<span>${_an6Fmt(m,v,true)}</span>${p?_an6Dlt(m,v,p.v[m]):''}`;return`<td data-fig="${m}">${v?`<button type="button" class="an-wk-b" data-on-click="${_on('_anLs',m,from,to,k)}">${h}</button>`:`<span class="an-wk-b">${h}</span>`}</td>`;};
+  const O=_anWkOpenRows(all);
+  host.innerHTML=`<div class="an-wk-h"><h2 class="analytics-section-title">${n===1?esc(t('anLastWeek'))+' · ':''}<bdi>${esc(shortDate(from))}</bdi> – <bdi>${esc(shortDate(to))}</bdi></h2><span class="an-wk-nav"><button type="button" class="btn-sm btn-muted" id="an-wk-prev" data-on-click="${_on('_anWkMove',1)}"${pf<cut?' disabled':''}>${esc(t('wkPrev'))}</button>${n>1?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_anWkMove',-1)}">${esc(t('wkNext'))}</button>`:''}</span></div>
+    <div class="chart-card">${rows.length?`<div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="an-scroll-x"><table class="t-cards analytics-trend-table an-w100 an-wk" data-nosort><thead><tr><th>${esc(t('anKindLabel'))}</th>${AN6.map(([,l])=>`<th>${esc(t(l))}</th>`).join('')}</tr></thead><tbody>${rows.map(([k,l,f,p])=>`<tr data-kind="${k}"><td>${esc(l)}</td>${AN6.map(([m])=>cell(m,k,f,p)).join('')}</tr>`).join('')}</tbody></table></div>`:_emptyState(esc(t('anNoData2')))}</div>
+    <div class="analytics-section-title">${esc(t('a6Open'))}</div>
+    ${O.length?`<div class="an-wk-open">${O.map(([k,l,v])=>`<button type="button" class="dash-row" data-open="${k}" data-on-click="${_on('_anWkOpen',k,from,to)}"><span class="dash-row-main">${esc(t(l))}</span>${v?`<em><bdi>${esc(v)}</bdi></em>`:''}<span class="dash-go" aria-hidden="true">›</span></button>`).join('')}</div>`:_emptyState(esc(t('a6OpenNone')),{icon:'check'})}`;
+}
+// What the week left open, by the site's own rules: owed at the desk as Pending counts it (no organiser's place, no company's
+// invoice), riders still in a night's list (_coCount), applications waiting for an answer, ratings under 5.
+function _anWkOwe(f){return f.dn.filter(e=>!e.paid&&_anYOurs(e)&&!_anYBilled(e)&&_bookingDue(e)>0);}
+function _anWkNights(f){return _deskTabOk('queue')?f.ss.filter(s=>(isAdmin()||!_apprSessIds.has(s.id))&&_coCount(s.id)>0):[];}
+function _anWkLow(f){return f.rated.filter(e=>Number(e.ratingExp)<5);}
+function _anWkOpenRows(f){
+  const owe=_anWkOwe(f),co=_anWkNights(f),low=_anWkLow(f),ca=_deskTabOk('community')?(Array.isArray(S._caApps)?_caPending().length:S._caWaitN):0,out=[];
+  if(!S.ridersLoaded&&owe.some(e=>_rideKind(_sessGet(e.sessionId))==='petromin'))_anYRiders();
+  if(owe.length)out.push(['owe','a6Owe',owe.length+' · '+_money(_dueOf(owe),_NOISO)]);
+  if(co.length)out.push(['co','a6Nights',String(co.length)]);
+  if(ca==null||ca>0)out.push(['apps','a6Apps',ca==null?'':String(ca)]);
+  if(low.length)out.push(['low','a6Low',String(low.length)]);
+  return out;
+}
+function _anWkOpen(k,from,to){
+  if(k==='apps'){_on_goCommunity('applications');return;}
+  const f=_anFigOf(_anSessIn(from,to));
+  if(k==='owe')_anLsShow(t('a6Owe'),_anLsP(_anWkOwe(f),e=>_money(_bookingDue(e),_NOISO)));
+  else if(k==='low')_anLsShow(t('a6Low'),_anLsP(_anWkLow(f).sort((a,b)=>a.ratingExp-b.ratingExp),e=>e.ratingExp+' / 10'));
+  else if(k==='co')_anLsShow(t('a6Nights'),_anWkNights(f).map(s=>[_sessLabel(s),'',_coCount(s.id),['_anLsGo',_editOk('queue')?'_coXGo':'_n6tToRide',s.id]]));
 }
