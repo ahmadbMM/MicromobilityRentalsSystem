@@ -59197,7 +59197,9 @@ try{
     if(_inertEls.length&&!_visibleModals().length)_inertSync();
     clearTimeout(window.__mfT);window.__mfT=setTimeout(_syncModalFocus,40);
   });
-  document.addEventListener('DOMContentLoaded',()=>_mfo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style']}));
+  // The sign-in page is on the screen before this starts (the form of the page's own HTML): one pass counts it as open, so that
+  // signing in hands the keyboard to the greeting.
+  document.addEventListener('DOMContentLoaded',()=>{_mfo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});if(_visibleModals().length&&!window.__mfT)window.__mfT=setTimeout(_syncModalFocus,40);});
 }catch(e){}
 document.addEventListener('keydown',e=>{
   if(e.key!=='Tab'&&e.key!=='Escape')return;
