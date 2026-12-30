@@ -808,7 +808,7 @@ function _ptHtml(){
   if(P.missing)return`<div class="tm-note">${t('dbPending')}</div>`;
   return _pckAdmHtml()+_ptLogHtml()+_ptTotalsHtml()+_tpyHtml()+_ptPaymentsHtml()+_ptPeopleHtml()+_jvPlacesHtml()+_ptKindsHtml();
 }
-function setTeamView(v){S.teamView=['parttimers','idbadges','rota'].includes(v)?v:'access';if(v==='rota'){_rta().fresh=1;_rta().tmAsked=0;}renderTeam();}
+function setTeamView(v){S.teamView=['parttimers','idbadges','rota','sportsdays'].includes(v)?v:'access';if(v==='rota'){_rta().fresh=1;_rta().tmAsked=0;}renderTeam();}
 // ── Team > Rota (Team round B, 2026-12-18; the user: "how can we enhance the team in the staff page in all aspects") ──
 // The rota is session_crew planned ahead: a week at a time, every session of it with its crew by role (the desk's roles
 // and words), written exactly as the desk's crew pop-up writes (insert, a role update guarded on the role it had, delete;
@@ -823,11 +823,11 @@ function _rtaRoles(s){return CRW_ROLES.filter(r=>r!=='bikes'||!s||_needsBike(s))
 function _rtaN(n){return n==null?'':` <span class="rta-n num">${n}</span>`;}
 // The view pills with their counts (T19): only from data already read, never a load of its own.
 function _rtaPills(){
-  const v=['rota','parttimers','idbadges'].includes(S.teamView)?S.teamView:'access',T=_tm(),P=S._pt,B=S._ibg,o=_crw();
+  const v=['rota','parttimers','idbadges'].includes(S.teamView)||S.teamView==='sportsdays'&&_sdySee()?S.teamView:'access',T=_tm(),P=S._pt,B=S._ibg,o=_crw();
   const nx=_rtaSess(todayStr(),_rtaDay(todayStr(),6)),rn=nx.every(s=>o.got.has(String(s.id)))?nx.reduce((n,s)=>n+_crwOf(s.id).length,0):null;
   const n={access:T.accts&&!T.acctErr?T.accts.length:null,rota:rn,parttimers:P&&P.people?P.people.filter(p=>p.active).length:null,idbadges:B&&B.rows?B.rows.filter(r=>r.reprint_at&&!r.revoked_at).length:null};
   const pill=(k,l)=>`<button type="button" class="filter-pill${v===k?' active':''}" aria-pressed="${v===k}" data-view="${k}" data-on-click="${_on('setTeamView',k)}">${t(l)}${_rtaN(n[k])}</button>`;
-  return`<div class="filter-row tm-views">${pill('access','tmAccess')}${pill('rota','rtaTab')}${pill('parttimers','ptTab')}${pill('idbadges','ibgTab')}</div>`;
+  return`<div class="filter-row tm-views">${pill('access','tmAccess')}${pill('rota','rtaTab')}${pill('parttimers','ptTab')}${pill('idbadges','ibgTab')}${_sdySee()?pill('sportsdays','sdyTab'):''}</div>`;
 }
 // Who a crew is picked from (staff_crew_people, the desk's list, kept in the same S._crwPpl).
 async function _rtaPeople(){
@@ -1221,4 +1221,81 @@ async function _tmClearPin(name){
   const r=await sb.rpc('staff_set_operator_pin',{p_name:name,p_pin:null});
   if(_writeErr(r,'operator pin'))return;
   const msg=t('opsPinCleared').replace('{0}',name);logAction(msg);toast(`${msg}`);_tmLoad();
+}
+// ── Team > Open Sports Days (the user, 2026-12-30; migration 20261230100000) ──
+// Which of a few named people attended each Open Sports Day and which did not, when they came and left, and the figures of
+// the period ("visualization system to check who attended or not and stats for it"). staff_sday_book answers
+// see:false to an account that is not on the list, and then neither the pill nor the page is drawn; only its one editor
+// gets Edit (the database refuses anyone else). Who is listed is set by SQL alone (sports_day_people).
+function _sdy(){return S._sdy||(S._sdy={mo:todayStr().slice(0,7),n:1,d:null,got:'',busy:false,err:false,uid:''});}
+// Asked once an account, as Team opens; the answer draws the pill.
+function _sdySee(){
+  const A=_sdy(),u=String(S._pckUid||'');
+  if(A.uid!==u){A.uid=u;A.d=null;A.got='';A.err=false;}
+  if(!A.d&&!A.busy&&!A.err)_sdyLoad();
+  return!!(A.d&&A.d.see);
+}
+function _sdyKey(){const A=_sdy();return A.mo+'|'+A.n;}
+async function _sdyLoad(){
+  const A=_sdy();if(A.busy||!sb)return;A.busy=true;A.err=false;
+  const k=_sdyKey(),u=A.uid,p=A.mo.split('-').map(Number),iso=d=>d.toISOString().slice(0,10); // n months, ending with the one chosen
+  let r;try{r=await sb.rpc('staff_sday_book',{p_from:iso(new Date(Date.UTC(p[0],p[1]-A.n,1))),p_to:iso(new Date(Date.UTC(p[0],p[1],0)))});}catch(e){r={error:e};}
+  A.busy=false;
+  if(A.uid!==u||_sdyKey()!==k){_sdyLoad();return;} // another account or period was asked for meanwhile
+  if(r&&r.error){A.err=true;if(!_rpcAbsent(r.error))console.error('sports days load',r.error);}
+  else{A.d=(r&&r.data)||{};A.got=k;}
+  if(S.view==='staff'&&S.staffTab==='team'&&A.d&&A.d.see)renderTeam();
+}
+function _sdySet(k,v){
+  const A=_sdy();
+  if(k==='mo'){if(!/^\d{4}-\d{2}$/.test(String(v||''))||v>todayStr().slice(0,7))return;A.mo=v;}
+  else A.n=[1,3,12].includes(Number(v))?Number(v):1;
+  _sdyLoad();renderTeam();const e=document.getElementById('sdy-'+k);if(e)e.focus();
+}
+function _sdyRow(day,id){return((_sdy().d||{}).rows||[]).find(x=>x.day===day&&x.id===id)||null;}
+function _sdyMin(v){if(!v)return null;const p=v.split(':').map(Number),m=p[0]*60+p[1];return m<360?m+1440:m;} // before 06:00 is after midnight
+// One person's figures: only days with an entry count, and an average only the days that carry its times.
+function _sdyStat(id){
+  const L=((_sdy().d||{}).rows||[]).filter(x=>x.id===id),Y=L.filter(x=>x.yes),avg=a=>{a=a.filter(x=>x!==null);return a.length?Math.round(a.reduce((n,x)=>n+x,0)/a.length):null;};
+  return{n:L.length,yes:Y.length,pct:L.length?Math.round(Y.length*100/L.length):null,in:avg(Y.map(x=>_sdyMin(x.in))),out:avg(Y.map(x=>_sdyMin(x.out))),stay:avg(Y.map(x=>x.in&&x.out?_sdyMin(x.out)-_sdyMin(x.in):null))};
+}
+function _sdyHtml(){
+  const A=_sdy(),d=A.d,hm=m=>m===null?'–':`<bdi dir="ltr">${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}</bdi>`;
+  const bar=`<div class="filter-row sdy-bar"><input id="sdy-mo" type="month" class="filter-select" value="${esc(A.mo)}" max="${todayStr().slice(0,7)}" aria-label="${esc(t('sdyMonth'))}" data-on-change="${_on('_sdySet','mo',_P('value'))}">
+    <select id="sdy-n" class="filter-select" aria-label="${esc(t('sdyPeriod'))}" data-on-change="${_on('_sdySet','n',_P('value'))}">${[[1,'sdyP1'],[3,'sdyP3'],[12,'sdyP12']].map(([n,l])=>`<option value="${n}"${A.n===n?' selected':''}>${esc(t(l))}</option>`).join('')}</select></div>`;
+  if(A.err&&!A.busy)return bar+_loadErr(esc(t('errConnection')),_on('_sdyLoad'));
+  if(A.got!==_sdyKey())return bar+skeletonList();
+  if(!d.days.length)return bar+_emptyState(t('sdyNone'));
+  const card=p=>{const x=_sdyStat(p.id),f=(l,v)=>`<div><dt>${esc(t(l))}</dt><dd>${v}</dd></div>`;
+    return`<div class="form-section tm-sec sdy-card" data-p="${esc(p.id)}"><h2 class="sdy-nm"><bdi>${esc(p.name)}</bdi></h2>
+      <div class="sdy-big"><strong>${x.pct===null?'–':x.pct+'%'}</strong><span>${esc(t('sdyOf').replace('{0}',x.yes).replace('{1}',x.n))}</span></div>
+      <div class="sdy-meter" aria-hidden="true"><i data-cssv="${_cssv({'--sdy-w':(x.pct||0)+'%'})}"></i></div>
+      <dl>${f('sdyAvgIn',hm(x.in))}${f('sdyAvgOut',hm(x.out))}${f('sdyAvgStay',hm(x.stay))}</dl></div>`;};
+  const cell=(day,p)=>{const x=_sdyRow(day,p.id),k=!x?'wait':x.yes?'yes':'no',l=t(!x?'sdyWait':x.yes?'sdyYes':'sdyNo');
+    return`<td data-label="${esc(p.name)}"><span class="sdy-c sdy-${k}"><b><span aria-hidden="true">${k==='yes'?'✓':k==='no'?'✕':'–'}</span> ${esc(l)}</b>${x&&(x.in||x.out)?`<bdi dir="ltr">${esc(x.in||'…')}–${esc(x.out||'…')}</bdi>`:''}</span></td>`;};
+  return bar+`<div class="sdy-cards" id="sdy-stats">${d.people.map(card).join('')}</div>
+    <div class="form-section tm-sec" id="sdy-book"><div tabindex="0" role="group" aria-label="${esc(t('sdyTab'))}" class="table-wrap"><table class="t-cards queue-table pt-table sdy-table"><thead><tr><th>${t('colDate')}</th>${d.people.map(p=>`<th><bdi>${esc(p.name)}</bdi></th>`).join('')}${d.edit?'<th></th>':''}</tr></thead><tbody>${d.days.map(day=>`<tr data-day="${esc(day)}"><td><strong>${esc(shortDate(day))}</strong></td>${d.people.map(p=>cell(day,p)).join('')}${d.edit?`<td class="pt-acts"><button type="button" class="btn-sm btn-muted" aria-label="${esc(t('editBtn'))} · ${esc(shortDate(day))}" data-on-click="${_on('_sdyEdit',day)}">${esc(t('editBtn'))}</button></td>`:''}</tr>`).join('')}</tbody></table></div></div>`;
+}
+// One day at a time: each person attended, did not, or is not entered yet; the two times, both optional, for one who did.
+function _sdyEdit(day){
+  const d=_sdy().d,m=document.getElementById('confirm-modal');if(!d||!d.edit||!m)return;
+  S._sdyE={day,busy:false};m.style.display='block';
+  const f=(p,k,l,v)=>`<label class="sdy-f"><span>${esc(t(l))}</span><input class="vm-in" type="time" data-sdy="${k}" data-id="${esc(p.id)}" value="${esc(v||'')}"></label>`;
+  m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_jvAlBack',_EV,_EL)}"><div class="confirm-box vm-dlg pck-cdlg sdy-dlg" role="dialog" aria-modal="true" aria-labelledby="sdy-t">
+    <div class="cmy-rej-head"><div class="cmy-minw0"><div id="sdy-t" class="chrome-dt">${esc(t('sdyTab'))} · ${esc(shortDate(day))}</div></div><button type="button" data-on-click="${_on('closeConfirm')}" aria-label="${esc(t('closeBtn'))}" class="chrome-x x-close">&times;</button></div>
+    <div class="vm-dlg-b">${d.people.map(p=>{const x=_sdyRow(day,p.id),st=!x?'':x.yes?'yes':'no';return`<div class="sdy-p" role="group" aria-label="${esc(p.name)}"><label class="sdy-f sdy-who"><span><bdi>${esc(p.name)}</bdi></span><select class="filter-select" data-sdy="st" data-id="${esc(p.id)}" data-on-change="${_on('_sdyPick',_EL)}">${[['','sdyWait'],['yes','sdyYes'],['no','sdyNo']].map(([v,l])=>`<option value="${v}"${v===st?' selected':''}>${esc(t(l))}</option>`).join('')}</select></label><div class="sdy-times"${st==='yes'?'':' hidden'}>${f(p,'in','sdyCame',x&&x.in)}${f(p,'out','sdyLeft',x&&x.out)}</div></div>`;}).join('')}
+      <div id="sdy-err" role="alert"></div><button type="button" class="btn-primary" id="sdy-go" data-on-click="${_on('_sdySave')}">${esc(t('saveBtn'))}</button></div></div></div>`;
+}
+function _sdyPick(el){const b=el.closest('.sdy-p').querySelector('.sdy-times');b.hidden=el.value!=='yes';}
+async function _sdySave(){
+  const E=S._sdyE,d=_sdy().d;if(!E||E.busy||!d)return;
+  const el=(k,id)=>document.querySelector(`#confirm-modal [data-sdy="${k}"][data-id="${CSS.escape(id)}"]`),val=(k,id)=>{const e=el(k,id);return e?e.value:'';};
+  const rows=d.people.map(p=>{const st=val('st',p.id),y=st==='yes';return{id:p.id,st,in:y?val('in',p.id):'',out:y?val('out',p.id):''};}),err=document.getElementById('sdy-err');
+  const bad=rows.find(x=>x.in&&x.out&&x.out<x.in&&x.out>='06:00');
+  if(bad){if(err)err.textContent=t('sdyBadTime');const e=el('out',bad.id);if(e)e.focus();return;}
+  E.busy=true;if(err)err.textContent='';
+  let r;try{r=await sb.rpc('staff_sday_save',{p_day:E.day,p_rows:rows});}catch(e){r={error:e};}
+  E.busy=false;
+  if(_writeErr(r,'sports day attendance'))return;
+  S._sdyE=null;closeConfirm();_sdyLoad();
 }

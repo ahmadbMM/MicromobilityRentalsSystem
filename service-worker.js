@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-ddd9ff5aa7';
+const CACHE = 'mmcq-56a13275b4';
 // The build this worker came with (25 December 2026): the hash in the cache's name is also the mark its page carries,
 // <meta name="mm-build" content="...">. scripts/build-html.mjs makes it from every file a phone can hold, so two pages
 // with one mark are one release. The live site sends / with no ETag and no two answers of it are the same bytes
@@ -28,12 +28,12 @@ const shellPage = (p) => p === '/' || p === '/index.html' || (APP_ROUTE.test(p) 
 // The staff half of the app rides in the shell on every host but the live customer one, so the
 // desk opens offline and after a deploy the new file is already on the device; its own hash is in
 // the name (the build stamps it), so a new build is a new entry and the old one just ages out.
-const STAFF_JS = './staff.js?v=6f7e28de0d';
+const STAFF_JS = './staff.js?v=aa83f1f785';
 // The page's own script and stylesheet (2026-10-01: out of the page into files named by their hash).
 // The shell cannot open offline without them. styles.css is the whole stylesheet the staff loader
 // adds over app.css, so it rides with staff.js.
 // The staff half's parts (staff-parts/, 2026-10-01): the build stamps the list, each by its hash.
-const STAFF_PARTS = ["./staff-parts/analytics.js?v=8050273b09","./staff-parts/community.js?v=99eab8c972","./staff-parts/bikes.js?v=51693893d4","./staff-parts/cashier.js?v=3f9f07f010","./staff-parts/catalog.js?v=c6f127bae0","./staff-parts/inventory.js?v=0ddd31ab40","./staff-parts/website.js?v=826f58b08e","./staff-parts/history.js?v=05b46f110f","./staff-parts/wallet.js?v=a7f5e1bd18","./staff-parts/workshop.js?v=e78b3cacde","./staff-parts/ambassadors.js?v=44f2ab56e9","./staff-parts/messages.js?v=7572207940","./staff-parts/volunteers.js?v=e0131ab7dc","./staff-parts/vendors.js?v=c768dc20a7","./staff-parts/sessions.js?v=a6842dfd3f","./staff-parts/lockers.js?v=c58602f517","./staff-parts/ask.js?v=7e783b398c","./staff-parts/chat.js?v=6108bb5500","./staff-parts/ridecodes.js?v=3cb5c01a43","./staff-parts/codeacc.js?v=6d49b62ed1","./staff-parts/bikeprice.js?v=ab05622411","./staff-parts/satride.js?v=20ac01d421","./staff-parts/surveys.js?v=b487849ab4","./staff-parts/merch.js?v=e2b52c634f","./staff-parts/custombike.js?v=531a68ab97","./staff-parts/care.js?v=cc8b74f7ba","./staff-parts/cx.js?v=10323ad0aa","./staff-parts/forgotpw.js?v=a1580b038f","./staff-parts/safety.js?v=3f947dcccd","./staff-parts/testimonials.js?v=90dde01016","./staff-parts/market.js?v=bcd7cc7cfc","./staff-parts/store.js?v=5ac54b9cbe","./staff-parts/sela.js?v=a476ff7fcd","./staff-parts/vlap.js?v=af0e389af3","./staff-parts/imports.js?v=16844da5df","./staff-parts/access.js?v=d5649becee","./staff-parts/team.js?v=28e1267de7","./staff-parts/settings.js?v=8f15f31c78","./staff-parts/fleet.js?v=e74084a334","./staff-parts/money.js?v=71c966fa05","./staff-parts/desk.js?v=a2f89c37ce","./staff-parts/deskq.js?v=5ddae9f028","./staff-parts/kiosk.js?v=7ada4fc79e","./staff-parts/deposits.js?v=f48a5257a9","./staff-parts/remind.js?v=e6c22b5896","./staff-parts/announce.js?v=18c156089e","./staff-parts/peopleapps.js?v=314deaa015","./staff-parts/peoplemore.js?v=4654511219","./staff-parts/sessreport.js?v=7a1c990068","./staff-parts/reports.js?v=18109a4674","./staff-parts/door.js?v=769ca70782","./staff-parts/bikecrew.js?v=c02d302ba3","./staff-parts/measure.js?v=c2731449db"];
+const STAFF_PARTS = ["./staff-parts/analytics.js?v=8050273b09","./staff-parts/community.js?v=99eab8c972","./staff-parts/bikes.js?v=51693893d4","./staff-parts/cashier.js?v=3f9f07f010","./staff-parts/catalog.js?v=c6f127bae0","./staff-parts/inventory.js?v=0ddd31ab40","./staff-parts/website.js?v=826f58b08e","./staff-parts/history.js?v=05b46f110f","./staff-parts/wallet.js?v=a7f5e1bd18","./staff-parts/workshop.js?v=e78b3cacde","./staff-parts/ambassadors.js?v=44f2ab56e9","./staff-parts/messages.js?v=7572207940","./staff-parts/volunteers.js?v=e0131ab7dc","./staff-parts/vendors.js?v=c768dc20a7","./staff-parts/sessions.js?v=a6842dfd3f","./staff-parts/lockers.js?v=c58602f517","./staff-parts/ask.js?v=7e783b398c","./staff-parts/chat.js?v=6108bb5500","./staff-parts/ridecodes.js?v=3cb5c01a43","./staff-parts/codeacc.js?v=6d49b62ed1","./staff-parts/bikeprice.js?v=ab05622411","./staff-parts/satride.js?v=20ac01d421","./staff-parts/surveys.js?v=b487849ab4","./staff-parts/merch.js?v=e2b52c634f","./staff-parts/custombike.js?v=531a68ab97","./staff-parts/care.js?v=cc8b74f7ba","./staff-parts/cx.js?v=10323ad0aa","./staff-parts/forgotpw.js?v=a1580b038f","./staff-parts/safety.js?v=3f947dcccd","./staff-parts/testimonials.js?v=90dde01016","./staff-parts/market.js?v=bcd7cc7cfc","./staff-parts/store.js?v=5ac54b9cbe","./staff-parts/sela.js?v=a476ff7fcd","./staff-parts/vlap.js?v=af0e389af3","./staff-parts/imports.js?v=16844da5df","./staff-parts/access.js?v=d5649becee","./staff-parts/team.js?v=228dcdb2f6","./staff-parts/settings.js?v=4a399982cc","./staff-parts/fleet.js?v=e74084a334","./staff-parts/money.js?v=71c966fa05","./staff-parts/desk.js?v=a2f89c37ce","./staff-parts/deskq.js?v=5ddae9f028","./staff-parts/kiosk.js?v=7ada4fc79e","./staff-parts/deposits.js?v=f48a5257a9","./staff-parts/remind.js?v=e6c22b5896","./staff-parts/announce.js?v=18c156089e","./staff-parts/peopleapps.js?v=314deaa015","./staff-parts/peoplemore.js?v=4654511219","./staff-parts/sessreport.js?v=7a1c990068","./staff-parts/reports.js?v=18109a4674","./staff-parts/door.js?v=769ca70782","./staff-parts/bikecrew.js?v=c02d302ba3","./staff-parts/measure.js?v=c2731449db"];
 // The rider parts (rider-parts/, 2026-12-08): each one-off event's booking step, ticket block and skin, out of
 // app.js and app.css into files of their own. They ride in the shell on every host, so an event's flow or
 // ticket opens with no signal as it did when it was inside app.js; the build stamps the list, each by its hash.
@@ -44,14 +44,14 @@ const RIDER_PARTS = ["./rider-parts/blood.js?v=5fc994c0f8","./rider-parts/blood.
 // file of the site, so the next version is installed with that language's new words and opens in it with no signal.
 const LANG_V = {"ar":"becec9998d","bn":"05701179fe","de":"eda606a922","es":"9dead24583","fr":"61d9c85935","hi":"989e62171b","id":"d4acc21109","ja":"ab4b12ad40","ms":"2ffad565d6","ne":"0b857efc55","pt":"3bf0266655","ru":"45b489c540","tl":"9a2c8cfa3f","ur":"a6c8aa3ab2","zh":"d6f3ebb079"};
 const LANG_KEY = '/__mm-lang';
-const APP_JS = './app.js?v=b774e62020';
-const APP_CSS = './app.css?v=21b0011fef';
+const APP_JS = './app.js?v=35c5494bf3';
+const APP_CSS = './app.css?v=749237b45d';
 const SHELL = [
   SHELL_KEY,
   APP_JS,
   APP_CSS,
   ...RIDER_PARTS,
-  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=f357e203b7']),
+  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=0cde0ebc74']),
   // The staff scanner's QR reader (2026-12-22): an iPhone has no BarcodeDetector, so every scan there needs jsQR, and a
   // booth with a bad signal could not load it for the first scan of the night. Staff hosts only, as the staff half is.
   ...(LIVE_CUSTOMER_HOST ? [] : ['./vendor/jsqr-1.4.0.min.js', './vendor/jsqr-worker-1.js', './manifest-staff.json']),

@@ -25,6 +25,8 @@ with expected(fname, want_definer, note) as (values
   ('_pt_clock_vol', true, 'work check-in: a volunteer''s hours onto the linked rider account, calling the locked _vol_* helpers; no client execute (20261224230000)'),
   ('_pt_clock_session', true, 'work check-in: reads sessions for the ride a stretch overlaps; no client execute (20261224230000)'),
   ('_pt_clock_hours', false, 'work check-in: the rounding, every started hour a full one; reads no table (20261224230000)'),
+  ('staff_sday_book', true, 'Open Sports Days: who attended and when, for the listed accounts; sports_day_people holds no grant (20261230100000)'),
+  ('staff_sday_save', true, 'Open Sports Days: a day''s times, for its one editor; sports_day_people.can_edit (20261230100000)'),
   ('_pt_clock_dist', false, 'work check-in: metres between two points; reads no table (20261224230000)'),
   ('survey_public', true, 'surveys: the featured live survey''s card for anyone (no questions), or a closed survey''s result note; surveys is staff-only (20261208100000)'),
   ('customer_survey_mine', true, 'surveys: where the account stands on the featured survey; token-checked (20261208100000)'),
