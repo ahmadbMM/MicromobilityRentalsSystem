@@ -8,7 +8,7 @@ import { stubSupabase, waitForSb } from './helpers/supabase';
 
 const J = { 'content-type': 'application/json', 'access-control-allow-origin': '*' };
 type Db = { exists?: (e: string, p: string) => boolean; signup?: () => { status: number; body: unknown }; calls: { fn: string; body: Record<string, string> }[]; pwType: string[] };
-async function boot(page: Page, over: Partial<Db> = {}, path = '/signup', lang = 'en') {
+async function boot(page: Page, over: Partial<Db> = {}, path = '/signup', lang = 'en', until: 'load' | 'commit' = 'load') {
   const db: Db = { calls: [], pwType: [], ...over };
   await stubSupabase(page, { sessions: [], bikes: [], 'rpc:customer_set_emergency': true });
   await page.route(/\/rest\/v1\/rpc\/(customer_exists|customer_signup|customer_set_emergency2?)(\?|$)/, async (r) => {
@@ -24,7 +24,7 @@ async function boot(page: Page, over: Partial<Db> = {}, path = '/signup', lang =
     return r.fulfill({ status: 200, headers: J, body: 'true' });
   });
   await page.addInitScript((l) => { if (!localStorage.getItem('cq_lang')) localStorage.setItem('cq_lang', l); }, lang);
-  await page.goto(path);
+  await page.goto(path, { waitUntil: until });
   await waitForSb(page);
   await expect(page.locator('#su-prog .cu-prog')).toBeVisible();
   return db;
@@ -132,6 +132,58 @@ test.describe('@customer:auth Create account in three screens', () => {
     await expect(go(page)).toBeDisabled();
     await expect(page.locator('#a-height')).toBeVisible({ timeout: 9000 });
     await expect(go(page)).toBeEnabled();
+    await expect(page.locator('#auth-form .field-err')).toHaveCount(0);
+  });
+
+  test('an answer that comes late is dropped when the rider has gone Back or changed the email meanwhile', async ({ page }) => {
+    const db = await boot(page);
+    let answer = () => { /* set below */ };
+    const held = () => { const p = new Promise<void>((z) => { answer = z; }); return p; };
+    let wait = held(), asked = 0;
+    await page.route(/\/rpc\/customer_exists/, async (r) => {
+      if (r.request().method() === 'OPTIONS') return r.fallback();
+      asked++; await wait;
+      return r.fulfill({ status: 200, headers: J, body: JSON.stringify(r.request().postDataJSON().p_email === 'sample@example.com') });
+    });
+    await one(page); await go(page).click();
+    await two(page); await go(page).click();
+    await expect.poll(() => asked).toBe(1);
+    await page.click('#su-back');                                   // Back while it is asked: the first screen stays
+    answer();
+    await expect(go(page)).toBeEnabled();
+    await expect(page.locator('#a-first')).toBeVisible();
+    await expect(bar(page)).toHaveAttribute('aria-label', 'Step 1 of 3');
+    await expect(page.locator('#auth-form .field-err')).toHaveCount(0);
+    wait = held();
+    await read(page); await go(page).click(); await expect(page.locator('#a-email')).toBeVisible();
+    await read(page); await go(page).click();
+    await expect.poll(() => asked).toBe(2);
+    await page.fill('#a-email', 'other@example.com');               // another email while the first is asked about
+    answer();
+    await expect(go(page)).toBeEnabled();
+    await expect(page.locator('#a-email')).toBeVisible();
+    await expect(page.locator('#auth-form .field-err')).toHaveCount(0);
+    await expect(page.locator('#auth-form .auth-fix')).toHaveCount(0);
+    await go(page).click();                                         // the next Continue asks about the new one
+    await expect(page.locator('#a-height')).toBeVisible();
+    expect(asked).toBeGreaterThan(2);
+    expect(made(db)).toHaveLength(0);
+  });
+
+  test('two taps on Continue while its code is still loading open one screen, and say nothing on it', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(window, '__riderPartsNow', { get: () => false, set: () => { /* the suite's stub */ } }));
+    let open = () => { /* set below */ };
+    const gate = new Promise<void>((z) => { open = z; });
+    await page.route('**/rider-parts/signin.js*', async (r) => { await gate; await r.continue(); });
+    await boot(page, {}, '/signup', 'en', 'commit');                // the held file holds the page's load event too
+    await one(page);
+    await go(page).click();
+    await go(page).click();
+    await expect(page.locator('#a-first')).toBeVisible();
+    open();
+    await expect(page.locator('#a-pwd')).toBeVisible();
+    await read(page);
+    await expect(bar(page)).toHaveAttribute('aria-label', 'Step 2 of 3');
     await expect(page.locator('#auth-form .field-err')).toHaveCount(0);
   });
 

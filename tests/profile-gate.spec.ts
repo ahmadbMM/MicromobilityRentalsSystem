@@ -219,6 +219,15 @@ test('the birth date boxes: day, month and year typed, each under its label; a d
   await page.evaluate(`_pgSave()`);
   await expect(page.locator('#profile-gate .pg-msg')).toHaveText('Check the birth date: day, month and year.');
   await expect(page.locator('#pg-birth-m')).toHaveValue('2');      // drawn again as it was typed
+  await page.locator('#pg-birth-d').focus();
+  await page.locator('#pg-birth-d').blur();                        // left as it is: the page has said it, and says it once
+  await expect(page.locator('#pg-birth-d-err')).toHaveCount(0);
+  await expect(page.locator('#profile-gate .pg-msg')).toHaveCount(1);
+  await page.fill('#pg-birth-m', '13');                            // another mistake: the page's line goes, the boxes say theirs
+  await expect(page.locator('#profile-gate .pg-msg')).toHaveCount(0);
+  await page.locator('#pg-birth-m').blur();
+  await expect(page.locator('#pg-birth-d-err')).toHaveText('Check the birth date: day, month and year.');
+  await page.fill('#pg-birth-m', '2');
   expect(calls).toHaveLength(0);
   await page.fill('#pg-birth-d', '٢٩');                            // Arabic digits are read; 1996 was a leap year
   await expect(page.locator('#pg-birth-d')).toHaveValue('29');
