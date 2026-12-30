@@ -16,7 +16,10 @@ test.describe('the build checks', () => {
       // 2026-12-30: the four weights are tokens, and nothing a rider reads is under 12px
       ['font-weight', '600', '.x', true], ['font-weight', '800', '.x', true], ['font-weight', 'bold', '.x', true], ['font-weight', 'var(--fw-strong)', '.x', false],
       ['font-weight', 'var(--fw-title,800)', '.x', false], ['font-weight', 'inherit', '.x', false], ['font', '600 var(--fs-13)/1.2 inherit', '.x', true],
-      ['font', 'var(--fw-label) var(--fs-13)/1.2 inherit', '.x', false], ['font-size', 'calc(10 * var(--fs-u))', '.x', true], ['border-radius', '10px', '.x', true], ['border-radius', 'var(--r-tile,10px)', '.x', false],
+      ['font', 'var(--fw-label) var(--fs-13)/1.2 inherit', '.x', false], ['font-size', 'calc(10 * var(--fs-u))', '.x', true],
+      // a step cut down to a share of its box has no floor; a numeral may
+      ['font-size', 'min(var(--fs-12,12px),2.6cqi)', '.x', true], ['font-size', 'min(var(--fs-34,34px),9cqi)', '.x', false],
+      ['border-radius', '10px', '.x', true], ['border-radius', 'var(--r-tile,10px)', '.x', false],
       ['border-radius', '50%', '.x', false], ['border-radius', '0', '.x', false],
       ['min-height', '36px', '.rsb-tab', true], ['min-height', '44px', '.rsb-tab', false], ['height', '32px', 'button.go', true],
       ['height', '20px', '.rsb-tab::after', false], ['height', '20px', '.rsb-mark', false],
@@ -25,9 +28,10 @@ test.describe('the build checks', () => {
     expect(got).toEqual(cases.map((c) => c[3]));
   });
   test('rider CSS: an event design with its own typeface keeps its weights, by the face it names or by its class', () => {
-    const css = `.a{font-weight:800}.t1-hero-h{font-weight:900}.fh-card-title b{font-weight:800}.q{font-family:'Rubik',sans-serif;font-weight:800}.q2{font-family:var(--face);font-weight:800}`;
+    const css = `.a{font-weight:800}.t1-hero-h{font-weight:900}.fh-card-title b{font-weight:800}.q{font-family:'Rubik',sans-serif;font-weight:800}.q2{font-family:var(--face);font-weight:800}` +
+      `.t1-code-v{font-weight:900}.t1-i-v{font-weight:600}.kt-k{font-weight:900}.ticket-card.th-t100r .ticket-num{font-weight:800}.t1-bp-pr{font-weight:700}.kt-know-k{font-weight:800}`;
     const got = JSON.parse(run('check-rider-css.mjs', `console.log(JSON.stringify(m.riderCssOffenders(${JSON.stringify(css)}, () => false).map((o) => o.sel)))`));
-    expect(got).toEqual(['.a', '.q2']);
+    expect(got).toEqual(['.a', '.q2', '.t1-bp-pr', '.kt-know-k']);
   });
   test('staff CSS: a raw hex colour, a raw z-index and a raw radius are refused; a token and a token\'s own hex pass', () => {
     const cases: [string, string, boolean][] = [

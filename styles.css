@@ -10242,7 +10242,8 @@ body:not(.view-staff) .hub-soon{display:flex;align-items:center;justify-content:
 body:not(.view-staff) .hub-soon:last-child{border-bottom:0;padding-bottom:0;}
 body:not(.view-staff) .hub-soon-t{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0;}
 body:not(.view-staff) .hub-soon-t small{flex-basis:100%;color:var(--muted);font-size:var(--fs-13);}
-body:not(.view-staff) .hub-soon-t small bdi{display:inline-block;} /* the hours go to a second line whole: the larger Arabic left one letter of them there */
+body:not(.view-staff) .hub-soon-t small bdi{display:block;} /* the date, and the hours on a line of their own: the larger Arabic left one letter of them on a second line */
+@media(min-width:641px){body:not(.view-staff) .hub-soon-t small bdi{display:inline;}body:not(.view-staff) .hub-soon-t small bdi+bdi::before{content:'\00b7';margin-inline-end:4px;}}
 body:not(.view-staff) .hub-soon .btn-sm{flex:none;min-height:44px;}
 body:not(.view-staff) .hub-dots{display:flex;gap:6px;margin:8px 0 4px;}
 body:not(.view-staff) .hub-dots span{flex:1;height:10px;border-radius:var(--r-pill);background:var(--card-3);}
@@ -11893,8 +11894,11 @@ body:not(.view-staff) .sr-ln{fill:none;stroke:var(--k-sat);stroke-width:3;stroke
 body:not(.view-staff) .sr-back{fill:none;stroke:var(--k-sat);stroke-width:1.4;stroke-dasharray:2 5;stroke-linecap:round;opacity:.55;}
 body:not(.view-staff) .sr-st{fill:var(--card);stroke:var(--k-sat);stroke-width:2.4;}
 body:not(.view-staff) .sr-tn,body:not(.view-staff) .sr-pill rect{fill:var(--k-sat);}
-body:not(.view-staff) .sr-pill text{fill:var(--card);font-size:calc(10 * var(--fs-u));font-weight:600;}
-body:not(.view-staff) .sr-lb{fill:var(--ink-2);font-size:calc(10 * var(--fs-u));font-weight:500;}
+body:not(.view-staff) .sr-pill text{fill:var(--card);font-size:calc(var(--fs-12) * var(--sr-k,1));font-weight:600;}
+body:not(.view-staff) .sr-lb{fill:var(--ink-2);font-size:calc(var(--fs-12) * var(--sr-k,1));font-weight:500;}
+/* the drawing is 320 units wide and narrower than that on a phone, so its words are drawn larger by as much (item 89: 12px on the screen) */
+@media(max-width:480px){body:not(.view-staff) :is(.sr-route,.rf-route){--sr-k:1.06;}}
+@media(max-width:380px){body:not(.view-staff) :is(.sr-route,.rf-route){--sr-k:1.32;}}
 /* a new route (card 52, 2026-12-27): its mark on the date, and its own line with each group's turn under it */
 body:not(.view-staff) .nr-mark{display:inline-flex;align-items:center;flex:none;padding:2px 9px;border-radius:var(--r-pill);background:var(--k-sat-tint);color:var(--k-sat-ink);font-size:var(--fs-12);font-weight:700;line-height:1.4;white-space:nowrap;}
 body:not(.view-staff) .hx-x-s .nr-mark{margin-inline-start:8px;}
@@ -12315,7 +12319,7 @@ body .landing-event-card.ev-runher .rf-route{display:block;width:100%;max-width:
 .rf-route .rf-dot{fill:var(--rf-pink);}
 .rf-route .rf-turn{fill:#fff;stroke:var(--rf-pink);stroke-width:2;}
 .rf-route .rf-pill rect{fill:var(--rf-pink);}
-.rf-route .rf-pill text{fill:#fff;font:700 8.6px/1 'Space Grotesk',sans-serif;letter-spacing:.3px;}
+.rf-route .rf-pill text{fill:#fff;font-family:'Space Grotesk',sans-serif;font-size:calc(var(--fs-12,12px) * var(--sr-k,1));font-weight:700;}
 .rf-route .rf-pill path{fill:none;stroke:var(--rf-pink);stroke-width:1.2;}
 @media (max-width:640px){
   body .landing-event-card.ev-runher .lec-title{font-size:var(--fs-26,24px);}
@@ -18775,6 +18779,7 @@ body.t100-skin:not(.view-staff),.ticket-card.th-t100r,#race-gate .t1-gate,.t1-po
 .t1-hero-h{font-family:'Rubik','IBM Plex Sans Arabic','Noto Sans Devanagari','Noto Sans Bengali',sans-serif;font-size:var(--fs-26,26px);font-weight:900;font-style:italic;line-height:1.1;text-transform:uppercase;overflow-wrap:anywhere;}
 :is(html[lang="ar"],html[lang="ur"]) :is(.t1-hero-h,.t1-card-title,.t1-flow-name,.t1-info-t,.t1-gate-h){font-style:normal;}
 .t1-cd{display:grid;gap:8px;} /* days first from the side the page reads from; each number keeps its own direction */
+@media(max-width:640px){.t1-cd:not(.t1-cd-now){grid-template-columns:repeat(2,minmax(0,1fr));}} /* two to a row on a phone: the labels stay 12px in every language */
 .t1-cd-c{display:grid;gap:2px;justify-items:center;padding:10px 4px 8px;border-radius:var(--r-md,12px);min-width:0;}
 .t1-cd-c b{font-size:var(--fs-34,34px);font-weight:900;line-height:1;color:var(--t1-aqua);font-variant-numeric:tabular-nums;}
 .t1-cd-c span{font-size:var(--fs-12,12px);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.82);overflow-wrap:anywhere;text-align:center;}
@@ -18919,6 +18924,8 @@ html[data-staff-theme="dark"] .t1t-mk{box-shadow:inset 0 0 0 1px rgba(0,255,202,
    their own faces whole (Archivo draws no Arabic, and Rubik lacks eight Urdu letters). The riyal sign stays IBM Plex's. */
 :root{--t1-ff:'Archivo','Rubik','IBM Plex Sans Arabic','Noto Sans Devanagari','Noto Sans Bengali',sans-serif;}
 html:not([lang="ar"],[lang="ur"]) :is(body,body:not(.view-staff)) :is(.t1-hero,.t1-info,.t1-code,.t1-gate,.t1-gate-top,.t1-reg,.sess-card.t1-card,.t1-flow-head,.t1-cb-note,.ticket-card.th-t100r,.land-today.th-t100r,.t1t-mk,.t1-sw-live){font-family:var(--t1-ff);}
+/* the ticket's number too keeps the weight this face was drawn for: the one numeral of every ticket (.ticket-card .ticket-num) stops at 700, where Space Grotesk does */
+html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-t100r .ticket-num{font-weight:800;}
 html:not([lang="ar"],[lang="ur"]) :is(body,body:not(.view-staff)) :is(.t1-hero-h,.t1-info-t,.t1-gate-h,.t1-card-title,.t1-flow-name,.t1-cd-c b,.t1-cd-now,.t1-info-h,.t1-i-race b,.t1t-mk){font-family:var(--t1-ff);font-stretch:125%;font-style:normal;letter-spacing:-.03em;text-transform:uppercase;}
 /* the rider pages' sentence-case rule weighs as an id (:is(#cu,*)); T100's capitals are this race's own look, so they answer it in kind */
 html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*):is(.t1-hero-h,.t1-info-t,.t1-gate-h,.t1-card-title,.t1-flow-name,.t1-cd-c b,.t1-cd-now,.t1-info-h,.t1-i-race b,.t1t-mk){text-transform:uppercase;letter-spacing:-.03em;}

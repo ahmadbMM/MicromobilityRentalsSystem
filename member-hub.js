@@ -601,7 +601,7 @@ function _soonHtml(c, skip) {
   const all = _hubOpen(c, 99, skip), list = [...all.filter(_intHit), ...all.filter((s) => !_intHit(s))].slice(0, 3);
   if (!list.length) return '';
   return `<div class="hub-card"><span class="hub-k">${_hT('soon')}</span>${list.map((s) => `<div class="hub-soon${_intHit(s) ? ' int-on' : ''}">
-      <span class="hub-soon-t"><strong><bdi>${esc(_evName(s))}</bdi></strong> ${_sgChip(s)}${_hubMf(s)}<small>${_hubWhen(s)}</small></span>
+      <span class="hub-soon-t"><strong><bdi>${esc(_evName(s))}</bdi></strong> ${_sgChip(s)}${_hubMf(s)}<small>${_hubWhen(s).replace('</bdi> · <bdi>', '</bdi> <bdi>')}</small></span>
       <button type="button" class="btn-secondary btn-sm" data-on-click="${_on('_hubBook', s.id)}">${_hT('book')}</button></div>`).join('')}</div>`;
 }
 
