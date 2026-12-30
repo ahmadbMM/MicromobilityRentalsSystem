@@ -19392,7 +19392,7 @@ html[data-rfs] body:not(.view-staff) #tab-account .acc-menu .acc-row:not([hidden
   html[data-rfs] body:not(.view-staff) .pg-title{font-size:var(--fs-20);}
   html[data-rfs] body:not(.view-staff) .ev-info .ev-info-facts>div{grid-template-columns:minmax(0,1fr);gap:0;}
   html[data-rfs] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card .ticket-num.tk-title{font-size:clamp(var(--fs-12),8.2vw,var(--fs-26));-webkit-line-clamp:5;line-clamp:5;}
-  html[data-rfs] body:not(.view-staff) .t1-code-v{font-size:clamp(var(--fs-12),4.7vw,var(--fs-20));}
+  html[data-rfs] body:not(.view-staff) .t1-code-v{font-size:clamp(var(--fs-12),4.3vw,var(--fs-20));}
   html[data-rfs] body:not(.view-staff) .t1-code{grid-template-columns:minmax(0,1fr);}
   html[data-rfs] body:not(.view-staff) .t1-code .t1-code-copy{grid-column:1;grid-row:auto;justify-self:start;}
   html[data-rfs] body:not(.view-staff) :is(.t1-flow-head,.t1-gate-top){flex-direction:column;align-items:flex-start;}
