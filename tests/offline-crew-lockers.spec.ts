@@ -186,6 +186,7 @@ test.describe('@staff:lockers keys without signal', () => {
     await tile(page, '1').click();
     await page.locator('#lk-modal').getByRole('button', { name: 'Hand back' }).click();
     await expect(tile(page, '1')).toContainText('Waiting to sync');
+    await expect(page.locator('#toast-container')).toContainText('Locker 1 handed back · Saved on this device');
     await page.locator('#lk-modal .lk-sh-pick', { hasText: 'Hala Third' }).click(); // free again here: to the next rider
     await expect(page.locator('#lk-modal .lk-sh-row')).toContainText('Hala Third');
     await page.locator('#lk-modal .x-close').click();

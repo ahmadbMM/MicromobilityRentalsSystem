@@ -29012,8 +29012,11 @@ function _lkRt(){if(_lkRtT)return;_lkRtT=setTimeout(()=>{_lkRtT=null;const L=_lk
 // The evening's rentals, with the keys given and taken back on this device and not sent yet laid over them (2026-12-31).
 function _lkRows(day){
   const d=day||todayStr(),L=_lkState().days[d]||[],ops=_DQ.filter(o=>o.kind==='locker'&&o.day===d&&o.st!=='attention');if(!ops.length)return L;
-  return L.map(r=>{let x=r;ops.forEach(o=>{if(o.args.p_rental!==r.id)return;const at=new Date(o.at).toISOString();
-    x=o.act==='give'?{...x,status:'in_use',locker_id:(_lkByCode(o.args.p_code)||{}).id||x.locker_id,assigned_at:at}:{...x,status:'returned',returned_at:at};});return x;});
+  return L.map(r=>ops.reduce(_lkLay,r));
+}
+function _lkLay(r,o){
+  if(o.args.p_rental!==r.id)return r;const at=new Date(o.at).toISOString();
+  return o.act==='give'?{...r,status:'in_use',locker_id:(_lkByCode(o.args.p_code)||{}).id||r.locker_id,assigned_at:at}:{...r,status:'returned',returned_at:at};
 }
 function _lkMark(r){return _dqMark({id:'lk:'+r.id});}
 function _lkById(id){return(_lkState().lockers||[]).find(l=>l.id===id)||null;}
@@ -29067,7 +29070,7 @@ async function _lkKey(act,id,code,day){
   await _lkLoad(true,day);
   return d;
 }
-function _lkKept(d){return d&&d.queued?' · '+t('dqSavedToast'):'';}
+function _lkSavedL(d){return d&&d.queued?' · '+t('dqSavedToast'):'';}
 // A locker whose fee is taken at the Sales till as its key is handed: one with no ride booking, to be paid at the desk,
 // not yet keyed, not on the house, and not rung up already - a sale stored names it (till_lines, staff_locker_paid) and
 // one still in the cart carries it (lk). Before 2026-11-10 a staff walk-up rung up at once (which makes it 'desk') had
@@ -29118,7 +29121,7 @@ async function _lkGive(rentalId,code,day,quiet,taken){
   const c=_lkNorm(code);if(!c){toast(t('lkErrUnknown').replace('{0}',String(code||'').trim()),'error');return false;}
   const r0=_lkRows(day).find(x=>x.id===rentalId),till=_lkTillDue(r0);
   const d=await _lkKey('give',rentalId,c,day);if(!d)return false;
-  if(!quiet||d.queued){haptic();toast(t(till&&!taken?'lkGivenTill':'lkGivenLine').replace('{0}',d.code||c)+_lkKept(d));}
+  if(!quiet||d.queued){haptic();toast(t(till&&!taken?'lkGivenTill':'lkGivenLine').replace('{0}',d.code||c)+_lkSavedL(d));}
   if(till&&!taken)_lkTill(r0.customer_id||null,r0.name||'',[{...(_lkLineOf(r0)),code:d.code||c}],false); // paid at the desk with the key: into the Sales cart, at the price it was reserved for
   if(d.queued)return true; // written in the log once it is sent (_dqAfter)
   const r=_lkRows(day).find(x=>x.id===rentalId);
@@ -29140,7 +29143,7 @@ async function _lkMoveNum(rentalId,code,day){
 async function _lkHandBack(rentalId,day){
   const r=_lkRows(day).find(x=>x.id===rentalId),code=_lkCodeOf(r);
   const d=await _lkKey('back',rentalId,'',day);if(!d)return false;
-  haptic();toast(t('lkHandedBack').replace('{0}',code||'')+_lkKept(d));if(d.queued)return true;
+  haptic();toast(t('lkHandedBack').replace('{0}',code||'')+_lkSavedL(d));if(d.queued)return true;
   logAction(`${t('lkHandBack')} ${code}: ${(r&&r.name)||''}`,{k:'locker',e:'locker_rental',id:rentalId});
   return true;
 }

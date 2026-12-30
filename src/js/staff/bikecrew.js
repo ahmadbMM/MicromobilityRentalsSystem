@@ -50,7 +50,7 @@ try{_logError('bikecrew load: '+((e&&e.message)||e),'bikecrew',true);}catch(_){}
   _bcwPaint();
   if(window.mmLoading)window.mmLoading.hide();
   // A bike taken back without signal reads as the database will have it: to be checked first, where Settings ask that of every one
-  if(B.chk===undefined){B.chk=false;let r;try{r=await sb.rpc('bikecrew_conf',{});}catch(e){r={error:e};}if(r&&!r.error&&r.data)B.chk=!!r.data.check_all;}
+  if(B.chk===undefined){B.chk=false;let r;try{r=await sb.rpc('bikecrew_conf',{});}catch(e){r={error:e};}if(r&&!r.error&&r.data)B.chk=!!r.data.check_all;_bcwSave();}
   // Record incident shows once the database has it: called with nothing it writes nothing and answers {ok:false} (20261226100000)
   if(B.inc===undefined){B.inc=false;let r;try{r=await sb.rpc('bikecrew_incident',{});}catch(e){r={error:e};}B.inc=!!(r&&!r.error);if(B.inc)_bcwPaint();}
   // The picture at hand-out, and the wait's limits, from Settings (the crew's screen reads no settings itself); none before the migration
@@ -72,18 +72,23 @@ function _bcwKept(){
 function _bcwLay(paint){
   const B=_bcw(),ops=_DQ.filter(o=>o.kind==='crew'&&o.st!=='attention');
   B.rows=B.rows0.map(r=>({...r}));B.bikes=B.bikes0.map(b=>({...b}));
-  const back=ids=>ids.forEach(id=>{const b=_bcwBike(id);if(b&&b.status==='in-use'){b.status=B.chk?'check':'available';b.holder=null;}});
-  ops.forEach(o=>{
-    const a=o.args||{},r=a.p_booking&&B.rows.find(x=>x.id===a.p_booking),b=a.p_bike&&_bcwBike(a.p_bike),had=Array.isArray(o.was)?o.was:[];
-    if(o.fn==='give'){back(had);if(r){r.bikes=[a.p_bike];r.problem=null;}if(b){b.status='in-use';b.holder=o.who||null;}}
-    else if(o.fn==='return'){back(had);if(a.p_condition!=='ok')had.forEach(id=>{const x=_bcwBike(id);if(x)x.status=a.p_condition==='damaged'?'maintenance':'check';});if(r){r._back=had;r.bikes=[];r.status='done';}}
-    else if(o.fn==='swap_done'){if(r)r.problem=null;}
-    else if(o.fn==='status'){if(b)b.status=a.p_to;}
-    else if(o.fn==='report'){if(b)b.reports=(Number(b.reports)||0)+1;}
-  });
+  ops.forEach(o=>_bcwLayOne(o,B.rows,B.bikes));
   if(paint&&!B.dlg)_bcwPaint();
 }
-function _bcwSynced(){if(S.staffRole==='bikecrew')_bcwLoad();}
+function _bcwLayOne(o,rows,bikes){
+  const B=_bcw(),bk=id=>bikes.find(b=>b.id===id),back=ids=>ids.forEach(id=>{const b=bk(id);if(b&&b.status==='in-use'){b.status=B.chk?'check':'available';b.holder=null;}});
+  const a=o.args||{},r=a.p_booking&&rows.find(x=>x.id===a.p_booking),b=a.p_bike&&bk(a.p_bike),had=Array.isArray(o.was)?o.was:[];
+  if(o.fn==='give'){back(had);if(r){r.bikes=[a.p_bike];r.problem=null;}if(b){b.status='in-use';b.holder=o.who||null;}}
+  else if(o.fn==='return'){back(had);if(a.p_condition!=='ok')had.forEach(id=>{const x=bk(id);if(x)x.status=a.p_condition==='damaged'?'maintenance':'check';});if(r){r._back=had;r.bikes=[];r.status='done';}}
+  else if(o.fn==='swap_done'){if(r)r.problem=null;}
+  else if(o.fn==='status'){if(b)b.status=a.p_to;}
+  else if(o.fn==='report'){if(b)b.reports=(Number(b.reports)||0)+1;}
+}
+// One has landed (or was discarded: no o): it is part of the board now, which is read again once for them all.
+function _bcwSynced(o){
+  const B=_bcw();if(o){_bcwLayOne(o,B.rows0,B.bikes0);B.seq++;} // a read sent before it landed is not shown
+  clearTimeout(B.st);B.st=setTimeout(_bcwLoad,150);
+}
 const BCW_SYNC={bikecrew_give:'give',bikecrew_return:'return',bikecrew_swap_done:'swap_done',bikecrew_status:'status',bikecrew_report:'report',bikecrew_incident:'incident'};
 // One tap as the outbox keeps it: what it moves (the rider, the bikes), what this phone showed, and its words for the list.
 function _bcwOp(fn,a){

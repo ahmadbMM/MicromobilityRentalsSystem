@@ -239,10 +239,10 @@ async function _dqSend(op){
 // The crew's own words for a refusal, on their screen (the desk may hold the list of a phone they shared).
 function _dqCrwSay(e){const f=globalThis['_bcw'+'Err'];return typeof f==='function'?f(e):_rpcMessage(e);}
 // A volunteer's shift, the crew's screen, the lockers: each read again once its change has landed or been discarded.
-function _dqOwnDone(op){
+function _dqOwnDone(op,landed){
   if(op.kind==='vtimes')_n6wVolSynced();
-  else if(op.kind==='crew'){const f=globalThis['_bcw'+'Synced'];if(typeof f==='function'&&S.staffRole==='bikecrew')f();}
-  else if(op.kind==='locker'){_lkRepaint();_lkLoad(true,op.day);}
+  else if(op.kind==='crew'){const f=globalThis['_bcw'+'Synced'];if(typeof f==='function'&&S.staffRole==='bikecrew')f(landed?op:null);}
+  else if(op.kind==='locker'){const D=_lkState().days;if(landed&&D[op.day])D[op.day]=D[op.day].map(r=>_lkLay(r,op));_lkRepaint();_lkLoad(true,op.day);}
 }
 // What the action does around the write once it has landed: the stock, the other
 // reservations of the bike, the fleet's check after a return, the waitlist, and the log line.
@@ -291,11 +291,11 @@ async function _dqAfter(op,res){
     _dqOwnDone(op);
   }else if(op.kind==='crew'){ // the database writes its own line; the picture taken as the bike went out follows it
     if(op.pic){let w;try{w=await _roFree(()=>sb.rpc('bikecrew_hand_photo',{p_booking:op.bid,p_photo:op.pic}));}catch(e){w={error:e};}if(w&&w.error)toast(t('zkFailed'),'warning');}
-    _dqOwnDone(op);
+    _dqOwnDone(op,!d.noop);
   }else if(op.kind==='locker'){
     if(d.booking_id&&'addons' in d)_lkRowsApply([{id:d.booking_id,addons:d.addons}]);
     if(!d.noop||d.replayed)logAction(`${t(op.lk)}: ${op.label||''}`,{k:'locker',e:'locker_rental',id:op.args.p_rental});
-    _dqOwnDone(op);
+    _dqOwnDone(op,!d.noop);
   }
 }
 // The Volunteers section reads its rows again once a queued shift has landed or been discarded (by a built name: the desk's outbox does not carry that section).
