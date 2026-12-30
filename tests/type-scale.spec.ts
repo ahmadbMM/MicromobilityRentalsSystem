@@ -86,6 +86,35 @@ test.describe('@customer:look the type scale', () => {
       expect(got.some((a, i) => got.some((b, k) => k > i && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b))).toBe(false);
     }).toPass({ timeout: 15000 });
   });
+  for (const [lang, w] of [['en', 481], ['en', 641], ['en', 1440], ['ar', 1440]] as [string, number][]) test(`on a wider screen the Saturday drawing's words are 12px or more and no larger than a small heading (${lang}, ${w})`, async ({ page }) => {
+    await rider(page, lang, w);
+    await page.evaluate(`selectEvent('community');showSessInfo('2026-12-19-sat')`);
+    await expect(page.locator('svg.sr-route')).toBeVisible();
+    await expect(async () => {
+      const got = await page.locator('svg.sr-route').evaluate((s) => [...s.querySelectorAll('text')].map((t) => parseFloat(getComputedStyle(t).fontSize) * s.getBoundingClientRect().width / 320));
+      expect(got).toHaveLength(5);
+      for (const g of got) { expect(g).toBeGreaterThanOrEqual(12); expect(g).toBeLessThanOrEqual(16); }
+    }).toPass({ timeout: 15000 });
+  });
+  for (const [lang, w] of [['en', 320], ['en', 360], ['en', 390], ['ar', 320], ['ar', 360]] as [string, number][]) test(`the turn numbers on a route's page are 12px or more on the screen, each inside its circle (${lang}, ${w})`, async ({ page }) => {
+    await rider(page, lang, w);
+    const turns = Array.from({ length: 10 }, (_, i) => ({ km: 1 + i * 1.4, en: 'Turn ' + (i + 1), ar: '' })); // the tenth has two digits
+    const rows: Record<string, unknown> = {
+      'routes.routes.items': [{ slug: { en: 'north-loop' }, name: { en: 'North loop' }, km: 14 }],
+      'route.track.north_2d_loop': { v: 1, pts: [[21.6, 39.1], [21.62, 39.1], [21.64, 39.105], [21.66, 39.11], [21.7, 39.11], [21.72, 39.1]], turns },
+    };
+    await page.route('**://*.supabase.co/rest/v1/site_content*', async (route) => {
+      if (route.request().method() !== 'GET') return route.fallback();
+      const k = new URL(route.request().url()).searchParams.get('key') || '', out = Object.keys(rows).filter((x) => k.includes(x)).map((key) => ({ key, value: rows[key] }));
+      return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'content-type': 'application/json', 'content-range': `0-${out.length}/${out.length}` }, body: JSON.stringify(out) });
+    });
+    await page.evaluate(`_rtOpen('north-loop')`);
+    await expect(page.locator('svg.rtp-map text')).toHaveCount(10);
+    await expect(async () => { // the pop-up grows as it opens
+      const got = await page.locator('svg.rtp-map').evaluate((s) => { const b = s.getBoundingClientRect(), v = (s as SVGSVGElement).viewBox.baseVal, k = Math.min(b.width / v.width, b.height / v.height); return [...s.querySelectorAll('text')].map((t) => { const r = t.getBoundingClientRect(), c = t.previousElementSibling!.getBoundingClientRect(); return { px: parseFloat(getComputedStyle(t).fontSize) * k, room: Math.min(r.left - c.left, c.right - r.right) }; }); });
+      for (const g of got) { expect(g.px).toBeGreaterThanOrEqual(12); expect(g.room).toBeGreaterThanOrEqual(1); }
+    }).toPass({ timeout: 15000 });
+  });
   test('a Community row: the date, and the hours on a line of their own, with no loose dot between them', async ({ page }) => {
     await rider(page);
     await page.evaluate(`setCustTab('members')`);

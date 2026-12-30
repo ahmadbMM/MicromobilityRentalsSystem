@@ -9851,7 +9851,7 @@ body:not(.view-staff) .rtp-map{display:block;width:100%;height:auto;max-height:3
 body:not(.view-staff) .rtp-map path{fill:none;stroke:var(--go);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;}
 body:not(.view-staff) .rtp-map .rtp-st{fill:var(--go);stroke:var(--card);stroke-width:2;}
 body:not(.view-staff) .rtp-map .rtp-tn{fill:var(--card);stroke:var(--ink);stroke-width:1.6;}
-body:not(.view-staff) .rtp-map text{fill:var(--ink);font-size:var(--fs-12);font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;}
+body:not(.view-staff) .rtp-map text{fill:var(--ink);font-size:calc(var(--fs-12) * var(--sr-k,1));font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;}
 body:not(.view-staff) .rtp-h{margin:16px 0 8px;font-size:var(--fs-15);font-weight:var(--fw-title);color:var(--ink);}
 body:not(.view-staff) .rtp-turns{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px;}
 body:not(.view-staff) .rtp-turns li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:var(--fs-15);color:var(--ink);}
@@ -11898,8 +11898,11 @@ body:not(.view-staff) .sr-tn,body:not(.view-staff) .sr-pill rect{fill:var(--k-sa
 body:not(.view-staff) .sr-pill text{fill:var(--card);font-size:calc(var(--fs-12) * var(--sr-k,1));font-weight:var(--fw-label);}
 body:not(.view-staff) .sr-lb{fill:var(--ink-2);font-size:calc(var(--fs-12) * var(--sr-k,1));font-weight:var(--fw-body);}
 /* the drawing is 320 units wide and narrower than that on a phone, so its words are drawn larger by as much (item 89: 12px on the screen) */
-@media(max-width:480px){body:not(.view-staff) :is(.sr-route,.rf-route){--sr-k:1.06;}}
-@media(max-width:380px){body:not(.view-staff) :is(.sr-route,.rf-route){--sr-k:1.32;}}
+@media(max-width:480px){body:not(.view-staff) :is(.sr-route,.rf-route,.rtp-map){--sr-k:1.06;}}
+@media(max-width:380px){body:not(.view-staff) :is(.sr-route,.rf-route,.rtp-map){--sr-k:1.32;}}
+/* on a wider screen the Saturday drawing is larger than its units: its words stay near the size of the text beside it */
+@media(min-width:481px){body:not(.view-staff) .sr-route{--sr-k:.8;}}
+@media(min-width:641px){body:not(.view-staff) .sr-route{--sr-k:.75;}}
 /* a new route (card 52, 2026-12-27): its mark on the date, and its own line with each group's turn under it */
 body:not(.view-staff) .nr-mark{display:inline-flex;align-items:center;flex:none;padding:2px 9px;border-radius:var(--r-pill);background:var(--k-sat-tint);color:var(--k-sat-ink);font-size:var(--fs-12);font-weight:var(--fw-strong);line-height:1.4;white-space:nowrap;}
 body:not(.view-staff) .hx-x-s .nr-mark{margin-inline-start:8px;}
