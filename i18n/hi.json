@@ -11551,6 +11551,8 @@
   "stoSzWaistH": "कमर (cm)",
   "stoWarranty": "वारंटी (महीने)",
   "lfbTitle": "पिछली राइड",
+  "ackRetMode": "वापसी",
+  "ackRetDone": "वापस: {0}",
   "ackCollect": "लेनी है राशि",
   "ackKeyOut": "लॉकर {0}: चाबी अभी वापस नहीं आई",
   "ackKeyBack": "चाबी वापस",

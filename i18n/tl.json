@@ -11551,6 +11551,8 @@
   "stoSzWaistH": "Baywang (cm)",
   "stoWarranty": "Warranty (buwan)",
   "lfbTitle": "Huling ride",
+  "ackRetMode": "Pagbalik",
+  "ackRetDone": "Naibalik: {0}",
   "ackCollect": "Sisingilin",
   "ackKeyOut": "Locker {0}: hindi pa naibabalik ang susi",
   "ackKeyBack": "Naibalik ang susi",

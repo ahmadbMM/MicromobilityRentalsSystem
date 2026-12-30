@@ -11551,6 +11551,8 @@
   "stoSzWaistH": "কোমর (cm)",
   "stoWarranty": "ওয়ারেন্টি (মাস)",
   "lfbTitle": "শেষ রাইড",
+  "ackRetMode": "ফেরত",
+  "ackRetDone": "ফেরত এসেছে: {0}",
   "ackCollect": "নিতে হবে",
   "ackKeyOut": "লকার {0}: চাবি এখনও ফেরত আসেনি",
   "ackKeyBack": "চাবি ফেরত",

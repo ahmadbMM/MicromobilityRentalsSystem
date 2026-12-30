@@ -18283,6 +18283,20 @@ body.view-staff .ivt-box .ivt-add:disabled{opacity:.5;cursor:default;}
 .ack-key:empty{display:none;}
 .ack-kr{display:flex;flex-direction:column;gap:6px;}
 .dk-rp-box .ack-key,#return-modal .ack-key{margin:10px 0;text-align:start;}
+/* Scan to return: the riders back, newest first (2026-12-30) */
+#scan-modal .ack-rt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:6px;border:1px solid var(--border);border-radius:var(--sf-r-ctl);background:var(--s1);}
+#scan-modal .ack-rt-t{flex:1 1 180px;min-width:0;display:flex;align-items:baseline;justify-content:space-between;gap:10px;overflow-wrap:anywhere;}
+#scan-modal .ack-rt-t b{min-width:0;font-weight:600;}
+#scan-modal .ack-rt-t span{color:var(--muted);font-size:var(--sf-fs-sm);}
+#scan-modal .ack-rt .btn-sm{min-height:44px;flex:none;}
+#scan-modal .ack-rt-ok{border-color:rgba(110,232,154,.4);background:rgba(110,232,154,.12);}
+#scan-modal .ack-rt-ok .ack-rt-t,#scan-modal .ack-rt-s{flex-basis:100%;}
+#scan-modal .ack-rt-ok .ack-rt-t b{color:var(--green);font-size:var(--sf-fs-md);}
+#scan-modal .ack-rt-s{color:var(--text);font-size:var(--sf-fs-sm);}
+#scan-modal .ack-rt-w{border-color:rgba(var(--warn-rgb),.4);background:rgba(var(--warn-rgb),.12);}
+#scan-modal .ack-rt-w .ack-rt-t{flex-direction:column;gap:2px;}
+#scan-modal .ack-rt-w .ack-rt-t span{color:var(--orange);font-weight:600;}
+#scan-modal .ack-rt .ack-key{flex:1 1 100%;margin:0;}
 /* What a walk-in pays, on its form (2026-12-30) */
 #walkin-modal .ack-amtg{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;}
 #walkin-modal .ack-amtg:empty{display:none;}

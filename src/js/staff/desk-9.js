@@ -192,3 +192,68 @@ async function _ackWiAfter(o,es,thenCi,one){
     if(!q.queued)logAction(`${t('colPayment')}: ${_dqLabel(e)}`,{k:'pay',e:'booking',id:e.id,amt:a.price});
   });
 }
+// ── Scan to return (option 2): the scanner's fifth mode ──
+// Each ticket (or the sticker of a bike somebody is riding) returns that rider at once and the camera stays for the next.
+// Only money owed or a deposit held stops it: that rider waits on the list with the button that opens the usual return
+// question, and the camera comes back after it. The list is this device's, newest first; the newest one back keeps a button
+// to write down a problem with the bike.
+function _ackRetSpec(e){const b=getAssignedBikes(e)[0];return b?[b.name||typeLabel(b.type),b.size].filter(Boolean).join(' '):[typeLabel(resolvedType(e)),_entryFitText(e)].filter(Boolean).join(' ');}
+function _ackRetPaint(){const el=document.getElementById('scan-details');if(el&&_scanRetOn())el.innerHTML=_ackRetHtml();}
+function _ackRetHtml(){
+  let newest=true;
+  return(S._ackRets||[]).map(r=>{
+    const e=_qGet(r.id);if(!e||(e.status!=='active'&&e.status!=='done')||(e.status==='active'&&!r.wait))return''; // undone since
+    const nm=`<bdi dir="ltr">#${esc(String(e.queueNum??''))}</bdi> <bdi>${esc(e.name||'')}</bdi>`;
+    if(e.status==='active'){
+      const owe=_brOwes(e)?_brAmt(e):0,d=_depHeld(e.id);
+      return`<div class="ack-rt ack-rt-w" data-id="${esc(e.id)}"><div class="ack-rt-t"><b>${nm}</b><span>${[owe?esc(t('scnHOwes').replace('{0}',owe)):'',d?esc(t('depHeldShort').replace('{0}',_money(d.amount,_NOISO))):''].filter(Boolean).join(' · ')}</span></div><button type="button" class="btn-sm btn-green" data-on-click="${_on('_ackRetPay',e.id)}">${esc(t(owe?'scnTakePay':'retTitle'))}</button>${_ackKeyLine(e)}</div>`;
+    }
+    const top=newest;newest=false;
+    const at=`<bdi class="num">${esc(fmt12h(_ksaHm(r.at)))}</bdi>`;
+    return top?`<div class="ack-rt ack-rt-ok" data-id="${esc(e.id)}"><div class="ack-rt-t"><b>${_artIcon('check',15)} ${esc(t('ackRetDone')).replace('{0}',()=>nm)}</b><span>${at}</span></div>${r.nb?'':`<div class="ack-rt-s">${esc([r.spec,r.mins?_n6cDur(r.mins):''].filter(Boolean).join(', '))}</div>`}${r.nb?'':r.bad?`<div class="ack-rt-s">${_artIcon('check',12)} ${esc(t('brpSent'))}</div>`:`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_ackRetBad',e.id)}">${esc(t('brpBtn'))}</button>`}${_ackKeyLine(e)}</div>`
+      :`<div class="ack-rt" data-id="${esc(e.id)}"><div class="ack-rt-t"><b>${nm}</b><span>${at}</span></div>${_ackKeyLine(e)}</div>`;
+  }).join('');
+}
+function _ackRetPut(r){S._ackRets=[r,...(S._ackRets||[]).filter(x=>x.id!==r.id&&Date.now()-x.at<72e5)].slice(0,8);_ackRetPaint();}
+async function _ackRetScan(e,say){
+  const id=e.id,tag=`#${e.queueNum??''} ${e.name||''}`,busy=S._ackHush||(S._ackHush=new Set());
+  if(busy.has(id))return;
+  if(e.status==='done'){_scnHd=t('scnHDone');say(t(_ncRide(e)?'scanDoneNc':'scanDone').replace('{0}',e.queueNum).replace('{1}',e.name||''),'var(--muted-l)');return;}
+  if(e.status!=='active'){say(`${tag} · ${t(e.status==='waiting'?'statusWaiting':e.status==='waitlist'?'waitlistLabel':e.status==='cancelled'?'scanCancelled':'scanNoshow')}`,e.status==='waiting'||e.status==='waitlist'?'#ffb347':'var(--red)');return;}
+  busy.add(id);
+  try{
+    const rec={id,at:Date.now(),spec:_ackRetSpec(e),mins:_retMins(e),ids:getAssignedBikeIds(e),nb:_ncEntry(e)};
+    if(_depOn())await _depLoad(true).catch(()=>{});
+    const owe=_brOwes(e)?_brAmt(e):0,d=_depHeld(id);
+    if(owe||d){
+      if(owe)_scnHd=t('scnHOwes').replace('{0}',owe);
+      say([tag,owe&&t('scanOwes').replace('{0}',owe),d&&t('depHeldShort').replace('{0}',_money(d.amount,_NOISO))].filter(Boolean).join(' · ')+_noteTail(e),'#ffb347');
+      _ackRetPut({...rec,wait:true});return;
+    }
+    try{if(navigator.vibrate)navigator.vibrate(80);}catch(_){}
+    await _finishReturn(id,false,'ok',null);
+    const x=_qGet(id);
+    if(!x||x.status!=='done'){say(`${tag} · ${t('errSomethingWrong')}`,'var(--red)');return;}
+    say(t('ackRetDone').replace('{0}',tag)+_noteTail(x),'var(--green)');
+    _ackRetPut(rec);
+  }finally{busy.delete(id);}
+}
+// A bike's sticker in this mode: the rider who has it. False when nobody does, and the scan goes on as in every mode.
+function _ackRetBike(no,say){
+  const b=getBikes().find(x=>String(x.bike_number??'')===String(Number(no)||no)),e=b&&getQueue().find(q=>q.status==='active'&&getAssignedBikeIds(q).includes(b.id));
+  if(!e)return false;
+  _ackRetScan(e,say).catch(()=>say(t('scanExErr'),'err'));return true;
+}
+function _ackRetPay(id){const e=_qGet(id);if(e&&e.status==='active')_scanAway(()=>doReturn(id));}
+// What is wrong with the bike just back: a Workshop bike report, and a numbered bike waits for its check.
+async function _ackRetBad(id){
+  const r=(S._ackRets||[]).find(x=>x.id===id),e=_qGet(id);if(!r||!e)return;
+  const v=await promptDialog({title:`${t('brpBtn')} · #${e.queueNum??''} ${e.name||''}`,placeholder:t('retNotesPh')});
+  const note=String(v||'').replace(/\s+/g,' ').trim();if(!note)return;
+  const ty=/^(None|Own|Any)?$/.test(e.typePreference||'')?'':e.typePreference,of=r.ids.length?r.ids.map(b=>({bike_id:b})):[{...(ty?{bike_type:ty}:{}),...(ty&&e.size?{bike_size:e.size}:{})}];
+  let w;try{w=await sb.from('bike_reports').insert(of.map(b=>({...b,booking_id:id,customer_id:e.customerId||null,session_id:e.sessionId||null,fault:'other',note:('Return: '+note).slice(0,300)})));}catch(err){w={error:err};}
+  if(_writeErr(w,'bike report',()=>_ackRetBad(id)))return;
+  r.bad=true;_ackRetPaint();
+  logAction(`${t('brpBtn')}: #${e.queueNum??''} ${e.name||''} · ${note}`,{k:'report',e:'booking',id});
+  if(r.ids.length)await _fleetAfterReturn(id,r.ids,'needs_check',null,null,{}).catch(()=>{});
+}

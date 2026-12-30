@@ -11551,6 +11551,8 @@
   "stoSzWaistH": "Cintura (cm)",
   "stoWarranty": "Garantía (meses)",
   "lfbTitle": "Último paseo",
+  "ackRetMode": "Devolución",
+  "ackRetDone": "Devuelta: {0}",
   "ackCollect": "A cobrar",
   "ackKeyOut": "Taquilla {0}: la llave sigue fuera",
   "ackKeyBack": "Llave devuelta",

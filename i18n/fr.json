@@ -11551,6 +11551,8 @@
   "stoSzWaistH": "Tour de taille (cm)",
   "stoWarranty": "Garantie (mois)",
   "lfbTitle": "Dernière sortie",
+  "ackRetMode": "Retour",
+  "ackRetDone": "Rendu : {0}",
   "ackCollect": "À encaisser",
   "ackKeyOut": "Casier {0} : clé pas encore rendue",
   "ackKeyBack": "Clé rendue",
