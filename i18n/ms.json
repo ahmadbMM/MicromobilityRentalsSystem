@@ -11551,6 +11551,8 @@
   "stoSzWaistH": "Pinggang (cm)",
   "stoWarranty": "Waranti (bulan)",
   "lfbTitle": "Kayuhan terakhir",
+  "ackOwes": "Berhutang {0} dari {1}",
+  "ackPaidNow": "Dibayar sekarang",
   "lrTip": "Penilaian rendah pada kayuhan terakhir",
   "crTitle": "Penjagaan",
   "crSub": "Penilaian rendah menjadi kes: hubungi dalam 24 jam, kemudian tebus",

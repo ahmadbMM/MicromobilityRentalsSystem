@@ -11551,6 +11551,8 @@
   "stoSzWaistH": "Cintura (cm)",
   "stoWarranty": "Garantia (meses)",
   "lfbTitle": "Último passeio",
+  "ackOwes": "Deve {0} de {1}",
+  "ackPaidNow": "Pago agora",
   "lrTip": "Avaliação baixa no último passeio",
   "crTitle": "Atendimento",
   "crSub": "Notas baixas viram casos: contato em 24 horas e depois compensar",

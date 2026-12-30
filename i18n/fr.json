@@ -11551,6 +11551,8 @@
   "stoSzWaistH": "Tour de taille (cm)",
   "stoWarranty": "Garantie (mois)",
   "lfbTitle": "Dernière sortie",
+  "ackOwes": "Doit {0} du {1}",
+  "ackPaidNow": "Payé maintenant",
   "lrTip": "Note basse à la dernière sortie",
   "crTitle": "Suivi client",
   "crSub": "Les notes basses deviennent des dossiers : contact sous 24 heures, puis réparation",

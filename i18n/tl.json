@@ -11551,6 +11551,8 @@
   "stoSzWaistH": "Baywang (cm)",
   "stoWarranty": "Warranty (buwan)",
   "lfbTitle": "Huling ride",
+  "ackOwes": "May utang na {0} mula {1}",
+  "ackPaidNow": "Bayad na ngayon",
   "lrTip": "Mababang rating sa huling ride",
   "crTitle": "Care",
   "crSub": "Nagiging kaso ang mababang rating: kontakin sa loob ng 24 oras, saka ayusin",

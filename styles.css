@@ -18280,6 +18280,12 @@ body.view-staff .ivt-box .ivt-add:disabled{opacity:.5;cursor:default;}
    or under or an incident), tonight's first-timers on the First-timers pop-up, the close-night list's rebook item. */
 #checkin-modal .lfb{margin:6px 0;padding:6px 10px;border-radius:var(--r-md,var(--sf-r-ctl));background:rgba(var(--warn-rgb),.12);color:var(--text);font-size:var(--sf-fs-sm);display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere;}
 #checkin-modal .lfb.lfb-bad{background:rgba(var(--red-rgb),.1);border:1px solid rgba(var(--red-rgb),.35);}
+/* Money owed from an earlier night, at the check-in and on the account (2026-12-30) */
+.ack-owed{display:flex;flex-direction:column;gap:6px;margin:8px 0;}
+.ack-owe{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:var(--sf-r-ctl);background:rgba(var(--warn-rgb),.12);color:var(--text);font-size:var(--sf-fs-sm);overflow-wrap:anywhere;}
+.ack-owe>span{min-width:0;}
+.ack-owe .art-ic{color:var(--orange);}
+.ack-owe .btn-sm{flex:none;min-height:44px;}
 /* Store order to hand over (N15, 2026-11-18): the order's number and lines, Handed over at the end */
 #checkin-modal .sxh{margin:6px 0;padding:6px 10px;border-radius:var(--r-md,var(--sf-r-ctl));background:rgba(var(--blue-rgb),.1);color:var(--text);font-size:var(--sf-fs-sm);display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere;}
 #checkin-modal .sxh-h{display:flex;align-items:center;gap:4px;}
