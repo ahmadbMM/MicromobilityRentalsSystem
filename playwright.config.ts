@@ -17,6 +17,7 @@ const SMOKE = ['auth-page', 'auth-forms', 'country-search', 'reserve-calendar', 
 const iphone = process.env.PW_WEBKIT ? [{
   name: 'iphone',
   ...(process.env.PW_WEBKIT === 'smoke' ? { testMatch: SMOKE.map((f) => `**/${f}.spec.ts`) } : { grep: /@customer/ }),
+  timeout: 60_000, // the longest rider specs need more than half a minute in WebKit on CI's machines
   use: { ...devices['iPhone 15'], launchOptions: {}, proxy: { server: 'http://127.0.0.1:9', bypass: '127.0.0.1' } },
 }] : [];
 

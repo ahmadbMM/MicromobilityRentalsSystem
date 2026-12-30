@@ -295,7 +295,7 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     await page.locator('#mch-pop .mch-pop-go').click();
     const b = box(page);
     await expect(b.locator('.mch-signin-btn')).toBeVisible();
-    expect(await page.evaluate(`!!(S.loggedIn||getSession())`)).toBe(false);
+    await expect.poll(() => page.evaluate(`!!(S.loggedIn||getSession())`)).toBe(false); // the app's own check, just behind the page's
     await expect(b.locator('.mch-item')).toHaveCount(2);
     await expect(b.locator('.mch-skel')).toHaveCount(0);
     // signed out behind the open page by another check: a tap that draws it again reads it again too

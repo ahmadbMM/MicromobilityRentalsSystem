@@ -35017,7 +35017,7 @@ function _accPwdOpen(done){
       <button id="ap-save" type="submit" class="pg-btn">${t('pwdMustSave')}</button>`}
     </form></div>`;
   m.style.display='block';
-  if(done!==true)setTimeout(()=>{const i=document.getElementById('ap-cur');if(i)i.focus();},30);
+  if(done!==true)setTimeout(()=>_focFirst('ap-cur'),30);
 }
 async function _accPwdSave(){
   const cust=S.loggedIn||getSession();if(!cust||S._apBusy)return;
@@ -41263,7 +41263,7 @@ function _svSaveOpen(sec){
     <div id="sv-err" class="set-err" role="alert"></div>
     <div class="modal-footer"><button type="button" class="btn-secondary" data-on-click="${_on('closeConfirm')}">${t('cancelBtn')}</button><button type="button" class="btn-primary" id="sv-ok" data-on-click="${_on('_svSaveDo',sec)}">${t('saveBtn')}</button></div>
   </div></div>`;
-  setTimeout(()=>{const i=document.getElementById('sv-name');if(i)i.focus();},60);
+  setTimeout(()=>_focFirst('sv-name'),60);
 }
 async function _svSaveDo(sec){
   const name=String((document.getElementById('sv-name')||{}).value||'').replace(/\s+/g,' ').trim().slice(0,40);
@@ -58076,6 +58076,12 @@ function _modalFocusables(modal){
 // open/closed flag (until 2026-11-11) moved focus only into the first dialog and handed it back only after the last:
 // a confirm opened over the check-in drawer or the cashier never got focus, one swapped in for another (closeConfirm,
 // then the customer form) neither, and closing the top one of two left focus on <body>.
+// A pop-up's first field takes the focus a moment after it opens, unless another field of that pop-up already has it: on a
+// busy phone the moment is long, and what a person was typing went on in the first field (2026-12-30, Sports we have).
+function _focFirst(id){
+  const i=document.getElementById(id),a=document.activeElement,d=i&&i.closest('[role=dialog]');
+  if(i&&!(d&&a&&d.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))i.focus();
+}
 let _mfStack=[],_mfIn=null; // _mfIn: the last step of the focus from outside a dialog into it. One that takes the focus itself as it opens
 // (the ticket's More) left nothing to go back to, and closing it, or the one it led to, dropped the reader on the page's top (2026-12-30).
 document.addEventListener('focusin',e=>{const p=e.relatedTarget,m=p&&e.target.closest&&e.target.closest(_MODAL_SEL),k=m&&_mfKey(m);if(k&&!k.contains(p))_mfIn={k,p,at:Date.now()};});

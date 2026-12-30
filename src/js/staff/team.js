@@ -512,7 +512,7 @@ function _tmInfoOpen(uid){
     <div class="form-group"><label for="tm-info-email">${t('setEmailLbl')}</label><input id="tm-info-email" type="email" dir="ltr" maxlength="120" autocomplete="off" value="${esc(a.email||'')}" data-uid="${esc(uid)}" data-on-keydown="${_on('_on__tmInfo_2',_EV,_EL)}"></div>
     <div class="modal-footer"><button type="button" class="btn-secondary" data-on-click="${_on('closeConfirm')}">${t('cancelBtn')}</button><button type="button" class="btn-primary" id="tm-info-go" data-on-click="${_on('_tmInfoSave',uid)}">${t('saveBtn')}</button></div>
   </div></div>`;
-  setTimeout(()=>{const i=document.getElementById('tm-info-name');if(i)i.focus();},30);
+  setTimeout(()=>_focFirst('tm-info-name'),30);
 }
 async function _tmInfoSave(uid){
   const T=_tm(),a=(T.accts||[]).find(x=>x.user_id===uid);if(!a||a.is_me)return;

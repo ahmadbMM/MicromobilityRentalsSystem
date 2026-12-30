@@ -457,7 +457,7 @@ function _spAnAddDlg(text){
       <div id="sp-an-dlg-err" class="ws-err" role="alert"></div>
       <div class="ws-dlg-actions"><button type="button" class="btn-secondary" data-on-click="${_on("closeConfirm")}">${esc(t('cancelBtn'))}</button><button type="button" class="btn-primary" id="sp-an-dlg-go" data-on-click="${_on("_spAnAddGo")}">${esc(t('spAnAdd'))}</button></div>
     </div></div>`;
-  setTimeout(()=>{const i=document.getElementById('sp-an-en');if(i)i.focus();},30);
+  setTimeout(()=>_focFirst('sp-an-en'),30);
 }
 async function _spAnAddGo(){
   const D=S._spAnAdd;if(!D||D.busy)return;

@@ -383,6 +383,7 @@ test.describe('@customer:bookings the ride\'s own self check-in window on the ti
   test('a closing time staff moved while the page was open: the page asks once when the old one passes', async ({ page }) => {
     await rider(page, own('05:30-06:45', {}, TODAY), '06:20');
     expect(await seen(page, '06:44')).toBe(1);
+    await page.waitForLoadState('networkidle'); // a read still out would answer with the old times
     let reads = 0;
     page.on('request', (r) => { if (/\/rpc\/list_sessions(\?|$)|\/rest\/v1\/sessions(\?|$)/.test(r.url())) reads++; });
     // staff keep the desk open longer; this phone has not read since

@@ -44,6 +44,7 @@ test.describe('@customer:members R3 where an open came from', () => {
     expect(sent).toEqual(['tab']); // a repaint of the same open reads nothing
     await page.evaluate(`_hubRetry()`);
     await expect.poll(() => sent).toEqual(['tab', null]);
+    await expect.poll(() => page.evaluate('!!S._hubBusy')).toBe(false); // its answer is in: it writes its own time
     await page.evaluate(`S._hub.at=Date.now()-13e4;_hubRender()`); // the two-minute refresh
     await expect.poll(() => sent).toEqual(['tab', null, null]);
     await page.evaluate(`setCustTab('account')`);

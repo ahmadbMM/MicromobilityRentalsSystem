@@ -367,6 +367,8 @@ test.describe('@staff:analytics Sports we have', () => {
     await host.locator('button', { hasText: 'Add to the list' }).click();
     await expect(page.locator('#sp-an-en')).toHaveValue('Kite surfing');
     await page.fill('#sp-an-ar', 'ركوب الأمواج بالطائرة الورقية');
+    await page.evaluate(`_focFirst('sp-an-en')`); // the pop-up's own late focus never leaves a field in use
+    await expect(page.locator('#sp-an-ar')).toBeFocused();
     await page.click('#sp-an-dlg-go');
     await expect.poll(() => sent.length).toBe(1);
     expect(sent[0]).toEqual({ p_name_en: 'Kite surfing', p_name_ar: 'ركوب الأمواج بالطائرة الورقية', p_from: 'Kite surfing' });
