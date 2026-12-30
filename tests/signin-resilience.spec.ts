@@ -17,7 +17,7 @@ test('Safari\'s "Load failed" at login is a connection problem, not a wrong pass
   await page.fill('#a-identifier', 'x@y.com');
   await page.fill('#a-pwd', 'Zq8xTselah');
   await page.evaluate('doLogin()');
-  await expect(page.locator('#auth-err')).toHaveText(/Connection error|offline/);
+  await expect(page.locator('#auth-err')).toHaveText(/No connection/);
 });
 
 // Google and Apple sign-in are gone (the owner, 2026-11-09). A session one of them left in supabase-js on a rider's

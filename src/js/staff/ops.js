@@ -42,12 +42,15 @@ function _opsLines(d){
   const late=(ti,x,go)=>out.push(['warn',t(ti),f('bhsLate',w(x)),go]);
   const b=R.backup,n=R.nightly,u=R.uptime,v=R.deploy,p=R.pages;
   if(!b)none('bhsBk');else if(b.data&&b.data.off)out.push(['red',t('bhsBk'),t('bhsBkNone'),'backup']);
-  else if(!b.ok)out.push(['red',t('bhsBk'),f('bhsBkFail',w(b)),'backupred']);
-  else if(h(b)>30)late('bhsBk',b,'backupred');else out.push(['',t('bhsBk'),f('bhsBkDone',w(b)),'']);
+  else if(!b.ok)out.push(['red',t('bhsBk'),f(b.data&&b.data.opened===false?'bhsBkShut':'bhsBkFail',w(b)),'backupred']);
+  else if(h(b)>30)late('bhsBk',b,'backupred');else out.push(['',t('bhsBk'),b.data&&b.data.opened?f('bhsBkOpen',Number(b.data.rows||0).toLocaleString('en-US'),w(b)):f('bhsBkDone',w(b)),'']);
   if(!n)none('bhsNt');else if(h(n)>30)late('bhsNt',n,'nightly');
   else{const g=n.data||{},has=g.passed!=null;out.push([n.ok?'':'red',t('bhsNt'),n.ok?(has?f('bhsNtOk',g.passed.toLocaleString('en-US'),w(n)):w(n)):has?f('bhsNtBad',g.failed||0,g.passed.toLocaleString('en-US'),w(n)):f('bhsFail',w(n)),n.ok?'':'nightly']);}
   if(!u)none('bhsUp');else if(!u.ok)out.push(['red',t('bhsUp'),f('bhsUpBad',((u.data&&u.data.down)||[]).map(k=>t('bhsD_'+k)).join(_isRtl()?'، ':', ')||'—',w(u)),'uptime']);
   else if(h(u)>3)late('bhsUp',u,'uptimelate');else out.push(['',t('bhsUp'),f('bhsUpOk',w(u)),'']);
+  const q=R.doors; // what answers to the public key alone (scripts/public-doors.mjs): n unset = that night could not tell
+  if(!q)none('bhsDr');else if(h(q)>30)late('bhsDr',q,'doorsred');
+  else{const c=q.data&&q.data.n;out.push(q.ok?['',t('bhsDr'),f('bhsDrOk',w(q)),'']:c?['red',t('bhsDr'),f('bhsDrBad',c,w(q)),'doors']:['warn',t('bhsDr'),f('bhsFail',w(q)),'doorsred']);}
   const j=d.jobs;
   if(!j||!j.n)out.push(['off',t('bhsJobs'),t('bhsUnk'),'']);
   else{const bad=(j.bad||[]).length;out.push([bad?'red':j.unknown?'off':'',t('bhsJobs'),f('bhsJobsOk',j.ran,j.n),bad?'jobs':'']);}
@@ -80,7 +83,7 @@ function _opsBox(title,inner,acts,cls){
   return host;
 }
 function _opsClose(){const o=_opsO();if(o.ed&&o.ed.busy)return;o.ed=null;o.key='';closeConfirm();}
-const OPS_HELP={backup:['bhsBk',['bhsBkS1','bhsBkS2'],'backup.yml'],backupred:['bhsBk',['bhsRunS1','bhsRunS2'],'backup.yml'],nightly:['bhsNt',['bhsRunS1','bhsRunS2'],'nightly.yml'],
+const OPS_HELP={doors:['bhsDr',['bhsDrS1','bhsDrS2'],'-'],doorsred:['bhsDr',['bhsRunS1','bhsRunS2'],'public-doors.yml'],backup:['bhsBk',['bhsBkS1','bhsBkS2'],'backup.yml'],backupred:['bhsBk',['bhsRunS1','bhsRunS2'],'backup.yml'],nightly:['bhsNt',['bhsRunS1','bhsRunS2'],'nightly.yml'],
   uptime:['bhsUp',['bhsUpS1','bhsUpS2'],''],uptimelate:['bhsUp',['bhsRunS1','bhsRunS2'],'uptime.yml'],jobs:['bhsJobs',['bhsJobS1'],'-'],version:['bhsVer',['bhsVerS1','bhsVerS2'],'ci.yml'],pages:['bhsPg',['bhsPgS1'],'-'],pagesred:['bhsPg',['bhsRunS1','bhsRunS2'],'page-times.yml'],key:['bhsKeyT',['bhsKeyS1','bhsKeyS2','bhsKeyS3'],'']};
 function _opsHelp(k){
   const d=(_opsO().state||{}).d||{},H=_own(OPS_HELP,k)?OPS_HELP[k]:null;if(!H)return;
@@ -88,6 +91,7 @@ function _opsHelp(k){
   let more='';
   if(k==='jobs')more=`<ul class="ops-list">${((d.jobs&&d.jobs.bad)||[]).map(j=>`<li><bdi>${esc(j.name)}</bdi> <small>${esc(t(j.st==='failed'?'bhsJfail':'bhsJlate')+(j.at?' · '+_svcHm(j.at):''))}</small></li>`).join('')}</ul>`;
   if(k==='pages')more=`<ul class="ops-list">${(d.pages||[]).filter(x=>x.slow).map(x=>`<li><bdi dir="ltr">${esc(OPS_PAGES[x.page]||x.page)}</bdi> <small>${esc(_opsSlowTxt(x))}</small></li>`).join('')}</ul>`;
+  if(k==='doors')more=`<ul class="ops-list">${((((d.reports||{}).doors||{}).data||{}).open||[]).map(x=>`<li><bdi dir="ltr">${esc(x)}</bdi></li>`).join('')}</ul>`;
   const acts=(k==='key'?`<button type="button" class="btn-primary" id="ops-key-new" data-on-click="${_on('_opsKeyNew',!!has)}">${esc(t(has?'bhsKeyAgain':'bhsKeyNew'))}</button>`:'')
     +(file!=='-'&&k!=='uptime'&&k!=='key'?`<a class="btn-primary" href="${esc(OPS_GH+(file?'/workflows/'+file:''))}" target="_blank" rel="noopener noreferrer">${esc(t('bhsGh'))}</a>`:'')
     +(k==='uptime'?`<button type="button" class="btn-primary" data-on-click="${_on('_opsToDown')}">${esc(t('setTabDown'))}</button>`:'')

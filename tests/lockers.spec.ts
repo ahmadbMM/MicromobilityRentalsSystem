@@ -399,7 +399,7 @@ test.describe('@customer:reserve lockers', () => {
     await page.locator('#tab-myrides .lk-own .lk-own-row').first().getByRole('button', { name: 'Remove' }).click();
     await page.getByRole('dialog', { name: 'Remove this locker?' }).getByRole('button', { name: 'Remove' }).click();
     await expect(page.locator('.toast').filter({ hasText: 'You’ve been signed out. Sign in again.' })).toBeVisible();
-    await expect(page.getByText('Connection error')).toHaveCount(0);
+    await expect(page.getByText(/No connection|on our side/)).toHaveCount(0);
     expect(await page.evaluate(`!!S.loggedIn`)).toBe(false);
   });
 

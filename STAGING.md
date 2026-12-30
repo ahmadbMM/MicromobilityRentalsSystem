@@ -83,3 +83,19 @@ Whoever tests signs in to the staging staff app with their real account and work
 done there reaches production. To reset, drop and re-run the seed (it uses `on conflict do nothing`, so
 re-running only adds what is missing; to start over, truncate `queue_entries, sessions, customer_tags,
 customers, bikes` in that order and seed again).
+
+## 5. A rehearsal before a big opening
+
+`scripts/rehearsal.mjs` lets made-up riders book one made-up session on the staging database in the same moment and writes
+one page: how long each step took, what gave way first, and whether a place or a number was given twice. Two days before an
+opening, from a Mac with psql (Postgres 17), in this folder:
+
+1. In the staging project: Connect > Session pooler: copy the address, with the database password in it. Project Settings >
+   API keys: copy the anon key.
+2. `export REHEARSAL_DB_URL='<the address>' STAGING_SUPABASE_ANON_KEY='<the key>'`
+3. `node scripts/rehearsal.mjs --riders 500 --places 300` says what it would do. The same line with `--go` does it, in about
+   a minute, and prints where the page is (`rehearsal.html`).
+
+It refuses every database but staging. What it made is deleted at the end; if it was cut off, the line it printed first has
+its mark: `node scripts/rehearsal.mjs --clear <mark> --go`. Staging is a smaller machine than production: a slow step there is
+a question to look into, not production's own time.

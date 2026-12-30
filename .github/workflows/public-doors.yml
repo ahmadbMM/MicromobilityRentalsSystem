@@ -1,0 +1,41 @@
+# Every night: what a stranger can reach with the public key alone (scripts/public-doors.mjs). It asks for every table, view and
+# function by name in a way that reads no row and starts no function, so it can change nothing. This log and its summary are
+# public: they say that something answered which should not have, never what. The names go to the admins' "Behind the site"
+# card, with the OPS_REPORT_KEY secret (scripts/ops-report.mjs). No deploy waits for it.
+name: Public doors
+
+on:
+  schedule:
+    - cron: '7 1 * * *' # 04:07 Saudi time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-doors
+  cancel-in-progress: true
+
+jobs:
+  doors:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.repository.fork == false)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - id: doors
+        env:
+          DOORS_OUT: ${{ runner.temp }}/doors.json
+        run: node scripts/public-doors.mjs
+      - if: ${{ !cancelled() }}
+        name: Report (only with the OPS_REPORT_KEY secret)
+        env:
+          OPS_REPORT_KEY: ${{ secrets.OPS_REPORT_KEY }}
+          HOW: ${{ steps.doors.outcome == 'success' && 'ok' || 'fail' }}
+          OPS_DATA: ${{ runner.temp }}/doors.json
+        run: node scripts/ops-report.mjs doors "$HOW"

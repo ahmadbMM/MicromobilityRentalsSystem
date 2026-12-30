@@ -1027,12 +1027,12 @@ test.describe('@staff:store review fixes', () => {
     await page.unroute(/\/rest\/v1\/rpc\/staff_store_orders(_page)?(\?|$)/);
     await manyOrdersFail(page);
     await page.evaluate(`_sto().pgGone=false;_sto().pg={};_stoQ('zahra')`);
-    await expect(sec.locator('#sto-list .es-err')).toContainText('Connection error. Check your network.');
+    await expect(sec.locator('#sto-list .es-err')).toContainText('Something went wrong on our side. Try again in a minute.');
     await page.evaluate(`_stoQ('')`);
     await expect(sec.locator('.sto-row')).toHaveCount(100);
     // the file is not made short: no download, and it says why
     await sec.locator('.lt-csv').click();
-    await expect(page.locator('#toast-container')).toContainText('Connection error. Check your network.');
+    await expect(page.locator('#toast-container')).toContainText('Something went wrong on our side. Try again in a minute.');
   });
   const manyOrdersFail = (page: Page) => page.route(/\/rest\/v1\/rpc\/staff_store_orders_page/, (r) => r.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: 'XX000', message: 'spec: no answer' }) }));
 

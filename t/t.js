@@ -113,7 +113,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
     if (s === 'load') return '<p class="load" role="status">' + esc(t('loadingLabel')) + '</p>';
     if (s === 'gone') return msg(t('gone'), t('goneSub'));
     if (s === 'busy') return msg(t('busy'));
-    if (s === 'net') return msg(t('errConnection'), '', '<button type="button" class="btn go" id="again">' + esc(t('retryBtn')) + '</button>');
+    if (s === 'net') return msg(t(lost ? 'errNoInternet' : 'errConnection'), '', '<button type="button" class="btn go" id="again">' + esc(t('retryBtn')) + '</button>');
     if (d.state === 'after') return '<section class="card say"><h1><bdi>' + esc(d.first) + '</bdi></h1><p>' + esc(t('over')) + '</p><a class="btn go" id="mk" href="/signup">' + esc(t('mkAcc')) + '</a></section>';
     var own = d.kind !== 'jcc' && ((lang === 'ar' && d.title_ar) || d.title), w = d.state === 'off' ? null : where(d), tk = d.state === 'ticket';
     var h = '<section class="card"><h1><bdi>' + esc(d.first) + '</bdi></h1><p class="ride"><bdi>' + esc(own || t(KIND[d.kind] || 'evEventName')) + '</bdi></p>'
@@ -218,6 +218,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
     }).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (d) { clearTimeout(to); if (!d || typeof d.ok !== 'boolean') throw new Error('shape'); return d; },
       function (e) { clearTimeout(to); throw e; });
   }
+  var lost = false; // the request never left this phone, or the phone says it is offline: said as "No connection", else it is ours
   function load() {
     if (now.s === 'gone') return;
     if (busy) { again = true; return; }
@@ -228,7 +229,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
       if (d.ok) { now = { s: 'ok', d: d }; if (d.state === 'after') drop(); else keep(d); }
       else if (d.error === 'gone') { drop(); now = { s: 'gone' }; }
       else return fall('busy');
-    }).catch(function () { return c === code ? fall('net') : null; }).then(function () {
+    }).catch(function (e) { lost = navigator.onLine === false || !!(e && e.name === 'TypeError'); return c === code ? fall('net') : null; }).then(function () {
       busy = false; if (c === code) paint();
       if (again || K !== keys) { again = false; load(); return; }
       next();

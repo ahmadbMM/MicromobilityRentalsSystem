@@ -1,5 +1,5 @@
 {
-  "from": "mm-platform packages/design-tokens/tokens.css (micromobility.sa), 2026-12-25. Copy a value here only together with the website's.",
+  "from": "mm-platform packages/design-tokens/tokens.css (micromobility.sa), 2026-12-31. Copy a value here only together with the website's.",
   "tokens": {
     "--mm-green-ink": ["--mm-green-ink", "#077A4B"],
     "--mm-green-press": ["--mm-green-press", "#06603B"],
@@ -20,6 +20,11 @@
     "--r-tile": ["--mm-r-tile", "12px"],
     "--r-ctl": ["--mm-r-ctl", "14px"],
     "--r-panel": ["--mm-r-panel", "20px"],
-    "--r-card": ["--mm-r-card", "26px"]
+    "--r-card": ["--mm-r-card", "26px"],
+    "--r-sheet": ["--mm-r-sheet", "32px"],
+    "--r-hero": ["--mm-r-hero", "36px"],
+    "--lq-1": ["--mm-sh-lift-1", "0 1px 2px rgba(64,52,44,.06),0 2px 6px rgba(64,52,44,.05)"],
+    "--lq-2": ["--mm-sh-lift-2", "0 1px 2px rgba(64,52,44,.05),0 4px 10px rgba(64,52,44,.06),0 12px 28px rgba(64,52,44,.07)"],
+    "--lq-3": ["--mm-sh-lift-3", "0 2px 4px rgba(64,52,44,.05),0 8px 16px rgba(64,52,44,.06),0 16px 32px rgba(64,52,44,.07),0 32px 64px rgba(64,52,44,.09)"]
   }
 }

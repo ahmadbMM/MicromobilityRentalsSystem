@@ -1,0 +1,30 @@
+{
+ "tables": [
+  "bikes",
+  "catalog_categories",
+  "catalog_colors",
+  "catalog_models",
+  "catalog_photos",
+  "catalog_spec_fields",
+  "inventory",
+  "market_categories",
+  "queue_public",
+  "ride_prices",
+  "ride_prices_by_kind",
+  "sessions",
+  "site_content",
+  "sport_options",
+  "store_categories",
+  "store_collection_items",
+  "store_collections",
+  "store_products",
+  "store_variants"
+ ],
+ "functions": [
+  "_ctag_active",
+  "_cust_pwd_ok",
+  "_titlecase_keep",
+  "community_member",
+  "customer_token_ok"
+ ]
+}

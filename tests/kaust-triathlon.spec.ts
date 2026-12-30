@@ -347,7 +347,7 @@ test.describe('@customer:ktri KAUST Triathlon visitors and relay teams', () => {
     await page.locator('#kt-legs-wrap .kt-leg[data-leg="swim"]').click();
     await page.locator('#kt-must').check();
     await page.locator('#kt-next').click();
-    await expect(page.locator('#err-note')).toContainText('Connection error. Check your network.');
+    await expect(page.locator('#err-note')).toContainText('Something went wrong on our side. Try again in a minute.');
     expect(await page.evaluate('[S.regStep,!!getSession()]')).toEqual([2, true]);
   });
 

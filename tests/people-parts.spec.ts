@@ -82,7 +82,7 @@ test.describe('@staff People in parts (item 47)', () => {
     await page.route('**/staff-parts/peoplemore.js*', async (route) => { if (fail) await route.abort(); else await route.continue(); });
     await goStaffTab(page, 'community');
     await page.evaluate(`setCommTab('tags')`);
-    await expect(page.locator('#ppl-part-wait')).toContainText('This view did not load. Check your connection and try again.');
+    await expect(page.locator('#ppl-part-wait')).toContainText('Something went wrong on our side');
     fail = false;
     await page.locator('#ppl-part-wait button', { hasText: 'Try again' }).click();
     await expect(page.locator('#ppl-part-wait')).toHaveCount(0);

@@ -236,7 +236,7 @@ test('Account refuses to save when it cannot read the account first', async ({ p
   await page.evaluate(`setCustTab('account','riding')`);
   await page.fill('#acc-height', '181');
   await page.evaluate(`_accPgSave('riding')`);
-  await expect(page.locator('#acc-err-riding')).toHaveText(/Connection error/);
+  await expect(page.locator('#acc-err-riding')).toHaveText(/Something went wrong on our side/);
   expect(saves).toHaveLength(0);
 });
 

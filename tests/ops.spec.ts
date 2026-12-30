@@ -41,6 +41,31 @@ async function staff(page: Page, fx: Record<string, unknown> = {}, lang = 'en') 
 const settings = (page: Page, v: string) => page.evaluate(`S.setView='${v}';setStaffTab('settings')`);
 
 test.describe('@staff:settings behind the site', () => {
+  test('a copy that did not open is red, one that did says how many rows it held; what strangers reached is named to an admin alone', async ({ page }) => {
+    const at = '2026-09-24T01:10:00Z', R = STATE.reports;
+    const show = (reports: object) => page.evaluate(`S._ops.state.d.reports=${JSON.stringify(reports)};renderDashboard()`);
+    await staff(page);
+    await page.evaluate(`setStaffTab('dashboard')`);
+    const card = page.locator('[data-dash="ops"]'), row = (t: string) => card.locator('.dash-row', { hasText: t });
+    await expect(row('Our own copy of the database')).toContainText('None yet');
+    await show({ ...R, backup: { at, ok: true, data: { opened: true, tables: 310, rows: 190412 } }, doors: { at, ok: true, data: { n: 0, open: [] } } });
+    await expect(row('Our own copy of the database')).toContainText('Opened and counted. Rows: 190,412, 4:10 AM');
+    await expect(row('Our own copy of the database').locator('.nt-dot-inline')).toHaveClass('nt-dot-inline');
+    await expect(row('What strangers can reach')).toContainText('Only what is public, 4:10 AM');
+    await expect(row('What strangers can reach').getByRole('button')).toHaveCount(0);
+    await show({ ...R, backup: { at, ok: false, data: { opened: false, why: 'restore' } }, doors: { at, ok: false, data: { n: 2, open: ['example_table', 'example_fn'] } } });
+    await expect(row('Our own copy of the database')).toContainText('Copied, but the copy did not open, 4:10 AM');
+    await expect(row('Our own copy of the database').locator('.nt-dot-inline')).toHaveClass(/ red/);
+    await expect(row('What strangers can reach')).toContainText('Open and should not be: 2, 4:10 AM');
+    await row('What strangers can reach').getByRole('button', { name: 'What to do' }).click();
+    await expect(page.getByRole('dialog').locator('.ops-list li')).toHaveText(['example_table', 'example_fn']);
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).last().click();
+    // a night it could not tell is not a finding
+    await show({ ...R, doors: { at, ok: false, data: { n: 0, open: [] } } });
+    await expect(row('What strangers can reach')).toContainText('Failed, 4:10 AM');
+    await expect(row('What strangers can reach').locator('.nt-dot-inline')).toHaveClass(/ warn/);
+  });
+
   test('the card says how each job went: green only for one that has reported and is fine', async ({ page }) => {
     await staff(page);
     await page.evaluate(`setStaffTab('dashboard')`);
@@ -53,6 +78,8 @@ test.describe('@staff:settings behind the site', () => {
     await expect(row('Timed jobs')).toContainText('33 of 34 ran');
     await expect(row('Errors on phones')).toContainText('41 in the last day, 12 on a usual day');
     await expect(row('Errors on phones').locator('.nt-dot-inline')).toHaveClass(/ warn/);
+    // the look at what strangers can reach has not run either
+    await expect(row('What strangers can reach')).toContainText('Not reported yet');
     // nothing has said which build went out: not known, and never green
     await expect(row('Version riders are on')).toContainText('Not reported yet');
     await expect(row('Version riders are on').locator('.nt-dot-inline')).toHaveClass(/ off/);
@@ -67,7 +94,7 @@ test.describe('@staff:settings behind the site', () => {
     const calls = await staff(page, { 'rpc:staff_ops_state': { ...STATE, key: false, reports: {} }, 'rpc:staff_ops_key_new': { ok: true, key: 'mmops_example' } });
     await page.evaluate(`setStaffTab('dashboard')`);
     const card = page.locator('[data-dash="ops"]');
-    await expect(card.locator('.nt-dot-inline.off')).toHaveCount(5);
+    await expect(card.locator('.nt-dot-inline.off')).toHaveCount(6);
     await card.locator('[data-ops-do="key"]').first().click();
     expect(calls.some((c) => c.name === 'staff_ops_key_new')).toBe(false);
     await page.locator('#ops-key-new').click();

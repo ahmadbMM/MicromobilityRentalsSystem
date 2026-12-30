@@ -149,7 +149,9 @@ they live in a private bucket only, encrypted for a key that is not on GitHub.
 5. GitHub > Settings > Secrets and variables > Actions, six repository secrets: `BACKUP_DB_URL` (the Session pooler address with
    `backup_reader.<project ref>` as the user), `BACKUP_AGE_RECIPIENT`, `BACKUP_S3_ENDPOINT`
    (`https://<account id>.r2.cloudflarestorage.com`), `BACKUP_S3_BUCKET`, `BACKUP_S3_KEY_ID`, `BACKUP_S3_SECRET`.
-6. Actions > Backup > Run workflow: green, and the file is in the bucket.
+6. Actions > Backup > Run workflow: green, and the file is in the bucket. Green also means that the stored copy was brought back,
+   opened and counted against the database (`scripts/db-backup-check.sh`), with a key made for that run alone. From then on a night
+   whose copy does not open is red, on GitHub and on the admins' "Behind the site" card. It cannot try the owner's own key: 7 does.
 7. The drill, now and twice a year: a new empty Supabase project (or a local Postgres 17), then
    `scripts/db-restore.sh <file> mm-backup-key.txt <its address>`; compare the row counts, write the date and the minutes here:
    last drill ______, ______ minutes. Delete the project afterwards.

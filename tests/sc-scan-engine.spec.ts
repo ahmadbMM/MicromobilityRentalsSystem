@@ -161,7 +161,7 @@ test.describe('@staff:scan the scanner engine', () => {
     await page.route(/\/vendor\/jsqr/, (r) => r.abort());
     await page.evaluate(`_scanWBad=false;_scanW=null;_jsqrPromise=null`);
     await openScanner(page);
-    await expect(page.locator('#scan-msg')).toContainText('The scanner could not load');
+    await expect(page.locator('#scan-msg')).toContainText('Something went wrong on our side');
     await expect(page.locator('#scan-msg')).not.toContainText('camera');
     expect(await gumCount(page)).toBe(0); // the camera was never the problem
     await page.unroute(/\/vendor\/jsqr/);

@@ -186,7 +186,7 @@ test.describe('@customer:account log out of all devices', () => {
     await page.fill('#ap-new', 'Newpass12');
     await expect(page.locator('#ap-new')).toHaveValue('Newpass12');
     await page.locator('#ap-save').click();
-    await expect(page.locator('#ap-err')).toHaveText('Connection error. Check your network.');
+    await expect(page.locator('#ap-err')).toHaveText('Something went wrong on our side. Try again in a minute.');
     expect(await tokens(page)).toEqual([NEW, NEW, '']);
     await page.locator('#ap-save').click(); // the token this device holds is refused: the sign-in ends, as before
     await expect.poll(() => page.evaluate(`getSession()`)).toBeNull();

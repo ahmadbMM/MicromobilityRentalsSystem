@@ -1,6 +1,8 @@
 # Every night: one encrypted copy of the production database in private storage (scripts/db-backup.sh). Off, and green, until
 # the owner has set the secrets below (OPERATIONS-TODO.md, section 6b). The copy is never an artifact and never a file of this
 # repository, which is public; it is encrypted for a key GitHub does not have, and the log holds its name and size alone.
+# Then the stored copy is brought back, opened and counted against the database (scripts/db-backup-check.sh), with a second key
+# made for this one run and deleted with it: a night whose copy does not open is red here and on the admins' card.
 name: Backup
 
 on:
@@ -19,7 +21,7 @@ jobs:
   backup:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - id: secrets
         name: Is it set up?
@@ -32,10 +34,10 @@ jobs:
         with:
           persist-credentials: false
       - if: steps.secrets.outputs.present == 'true'
-        name: pg_dump 17 and age
+        name: Postgres 17 and age
         run: |
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y > /dev/null
-          sudo apt-get install -y -qq postgresql-client-17 > /dev/null
+          sudo apt-get install -y -qq postgresql-17 postgresql-client-17 > /dev/null
           echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
           curl -sSfL --max-time 60 -o "$RUNNER_TEMP/age.tgz" https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz
           echo "63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd  $RUNNER_TEMP/age.tgz" | sha256sum -c -
@@ -51,12 +53,27 @@ jobs:
           BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
           AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET }}
-        run: scripts/db-backup.sh
-      # Never "ok" for a copy that was not made: not set up reads "None yet" on the admins' card.
+          BACKUP_NOTES: ${{ runner.temp }}/backup-notes
+        run: |
+          mkdir -m 700 "$BACKUP_NOTES"
+          scripts/db-backup.sh
+      - if: steps.copy.outcome == 'success'
+        id: check
+        name: Bring it back, open it, count it
+        env:
+          BACKUP_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+          BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET }}
+          BACKUP_NOTES: ${{ runner.temp }}/backup-notes
+          BACKUP_OUT: ${{ runner.temp }}/backup-out.json
+        run: scripts/db-backup-check.sh
+      # Never "ok" for a copy that was not made, or that did not open: not set up reads "None yet" on the admins' card.
       - if: ${{ !cancelled() }}
         name: Report (only with the OPS_REPORT_KEY secret)
         env:
           OPS_REPORT_KEY: ${{ secrets.OPS_REPORT_KEY }}
-          HOW: ${{ steps.copy.outcome == 'success' && 'ok' || 'fail' }}
+          HOW: ${{ steps.check.outcome == 'success' && 'ok' || 'fail' }}
           DATA: ${{ steps.secrets.outputs.present == 'true' && '{}' || '{"off":true}' }}
+          OPS_DATA: ${{ runner.temp }}/backup-out.json
         run: node scripts/ops-report.mjs backup "$HOW" "$DATA"

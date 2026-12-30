@@ -245,7 +245,7 @@ test.describe('@customer:account the Updates list', () => {
   test('a read that fails says so with Try again, and the second try draws the list', async ({ page }) => {
     await boot(page, { 'rpc:customer_updates': { __rpcError: { status: 500, code: 'XX000', message: 'boom' } } }, { path: '/account/updates' });
     const card = page.locator('#inb-body .inb-card');
-    await expect(card).toContainText('We could not load this page');
+    await expect(card).toContainText('Something went wrong on our side');
     await page.unroute('**://*.supabase.co/**');
     await stubSupabase(page, { sessions: [], queue_entries: [], bikes: [], 'rpc:customer_updates': list(rows.slice(0, 2)) });
     await card.getByRole('button', { name: 'Try again' }).click();

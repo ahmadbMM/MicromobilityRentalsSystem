@@ -1,0 +1,41 @@
+# GitHub's own scanner (CodeQL, free for public code) reads the code at every change and once a week: risky lines, and
+# passwords or keys written into them. What it finds is under Security > Code scanning, which only people who may write to
+# this repository can open; the log of a run names no finding. Nothing here stops a push or a deploy: a finding, old or
+# new, is a line on that list, and the run is red only when the scanner itself could not work.
+name: codeql
+on:
+  push: { branches: [main, staging] }
+  pull_request:
+  schedule: [{ cron: "37 2 * * 1" }] # Monday 05:37 Saudi time: new checks over code nobody touched
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "codeql-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  scan:
+    if: github.event_name != 'schedule' || github.event.repository.fork == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: { contents: read, security-events: write }
+    strategy:
+      fail-fast: false
+      matrix: { language: [javascript-typescript, actions] }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+          # Files a build writes are the same code twice, and vendor files are other people's.
+          config: |
+            paths-ignore:
+              - index.html
+              - app.js
+              - staff.js
+              - staff-parts
+              - rider-parts
+              - "**/vendor/**"
+              - "**/node_modules/**"
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with: { category: "/language:${{ matrix.language }}" }

@@ -93,7 +93,7 @@ test.describe('the waiver on a companion\'s own phone', () => {
     let a: { status?: number; body: unknown } = { status: 500, body: { message: 'x' } };
     await rpc(page, 'waiver_open', () => a);
     await page.goto('/#wv=' + CODE);
-    await expect(page.locator('#wvl-title')).toHaveText('Connection error. Check your network.');
+    await expect(page.locator('#wvl-title')).toHaveText('Something went wrong on our side. Try again in a minute.');
     a = { body: { ...OPEN, ek: 'community', rk: 'swim' } };
     await page.locator('.wvl-box .pg-btn').click();
     await expect(page.locator('.wvl-box .wg-text')).toHaveText(await page.evaluate(`t('swimWaiverBody')`) as string);

@@ -118,10 +118,10 @@ test.describe('the page', () => {
     await expect(page.locator('h1')).toHaveText('Salma'); await expect(page.locator('.old')).toHaveText('No signal. Last updated 7 PM.');
     expect(await scan(page)).toMatch(/^MMC-8-q2abcd\./);
     await page.goto('about:blank'); await page.goto('/t/#' + 'ab12'.repeat(12)); // another link on this phone opens nothing of it
-    await expect(page.locator('h1')).toHaveText('Connection error. Check your network.');
+    await expect(page.locator('h1')).toHaveText('No connection. Check your internet and try again.');
     await page.clock.setFixedTime(new Date('2099-02-04T00:00:30+03:00'));
     await page.goto('about:blank'); await page.goto('/t/#' + CODE);
-    await expect(page.locator('h1')).toHaveText('Connection error. Check your network.');
+    await expect(page.locator('h1')).toHaveText('No connection. Check your internet and try again.');
     expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('mm_t_')))).toEqual([]);
   });
 
@@ -341,7 +341,7 @@ test('a refusal, no signal and a database without it are said, never a success',
   const b = page.locator('.mt-send').first(), x = page.locator('.mt-pop .ev-info-x');
   await b.click(); await expect(page.locator('.mt-say')).toHaveText('This ticket cannot be sent any more'); await expect(page.locator('#mt-go')).toHaveCount(0); await x.click();
   a = { body: { ok: false, error: 'busy' } }; await b.click(); await expect(page.locator('.mt-say')).toHaveText('Too many links. Try again in an hour.'); await x.click();
-  a = { status: 500, body: { message: 'boom' } }; await b.click(); await expect(page.locator('.mt-say')).toHaveText('Connection error. Check your network.'); await x.click();
+  a = { status: 500, body: { message: 'boom' } }; await b.click(); await expect(page.locator('.mt-say')).toHaveText('Something went wrong on our side. Try again in a minute.'); await x.click();
   a = { status: 404, body: { code: 'PGRST202', message: 'Could not find the function public.customer_ticket_link' } };
   await b.click(); await expect(page.locator('.mt-say')).toHaveText('This ticket cannot be sent any more'); await x.click();
   await page.evaluate('renderMyRides()'); await expect(page.locator('.mt-send')).toHaveCount(0);

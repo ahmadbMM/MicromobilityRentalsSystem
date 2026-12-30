@@ -410,7 +410,7 @@ test.describe('@staff:market Listings', () => {
     // a Show more that could not be read says so, and the rows read so far stay
     db.fail = { staff_market_listings: { code: 'XX000', message: 'spec: no answer' } };
     await sec(page).locator('.mk-more button').click();
-    await expect(page.locator('.toast', { hasText: 'Connection error. Check your network.' })).toHaveCount(1);
+    await expect(page.locator('.toast', { hasText: 'Something went wrong on our side. Try again in a minute.' })).toHaveCount(1);
     await expect(sec(page).locator('.mk-row')).toHaveCount(4);
     await expect(sec(page).locator('.mk-more button')).toBeEnabled();
     db.fail = undefined;
@@ -421,7 +421,7 @@ test.describe('@staff:market Listings', () => {
     // a search that could not be read shows the error with its retry, never the rows of the question before
     db.fail = { staff_market_listings: { code: 'XX000', message: 'spec: no answer' } };
     await search(page, 'mkl', 'trek');
-    await expect(sec(page).locator('#mk-list .es-err')).toContainText('Connection error. Check your network.');
+    await expect(sec(page).locator('#mk-list .es-err')).toContainText('Something went wrong on our side. Try again in a minute.');
     await expect(sec(page).locator('.mk-row')).toHaveCount(0);
     db.fail = undefined;
     await sec(page).locator('#mk-list .es-err button', { hasText: 'Try again' }).click();
@@ -786,7 +786,7 @@ test.describe('@staff:market Sellers', () => {
     db.listings.forEach((x) => { if (x.status === 'held') x.status = 'live'; });
     db.fail = { staff_market_reports: { code: 'XX000', message: 'spec: no answer' } };
     await page.evaluate(`(()=>{const M=_mkM();M.N.rows=null;M.H.rows=null;_mkNeedsLoad(true);})()`);
-    await expect(sec(page).locator('.es-err')).toContainText('Connection error. Check your network.');
+    await expect(sec(page).locator('.es-err')).toContainText('Something went wrong on our side. Try again in a minute.');
     await expect(sec(page)).not.toContainText('Nothing is waiting for the team');
     db.fail = undefined;
     await sec(page).locator('.es-err button', { hasText: 'Try again' }).click();
@@ -796,7 +796,7 @@ test.describe('@staff:market Sellers', () => {
     if (await page.evaluate(`typeof _mkShopsLoad==='function'`)) {
       db.fail = { staff_market_shops: { code: 'XX000', message: 'spec: no answer' } };
       await page.evaluate(`(()=>{_mks().sh.L=null;_mkNeedsLoad(true);})()`);
-      await expect(sec(page).locator('.es-err')).toContainText('Connection error. Check your network.');
+      await expect(sec(page).locator('.es-err')).toContainText('Something went wrong on our side. Try again in a minute.');
       await expect(sec(page)).not.toContainText('Nothing is waiting for the team');
       db.fail = undefined;
       await sec(page).locator('.es-err button', { hasText: 'Try again' }).click();
@@ -836,7 +836,7 @@ test.describe('@staff:market Sellers', () => {
     // a Show more that could not be read says so, and the rows stay
     db.fail = { staff_market_reports: { code: 'XX000', message: 'spec: no answer' } };
     await sec(page).locator('.mk-more button').click();
-    await expect(page.locator('.toast', { hasText: 'Connection error. Check your network.' })).toHaveCount(1);
+    await expect(page.locator('.toast', { hasText: 'Something went wrong on our side. Try again in a minute.' })).toHaveCount(1);
     await expect(sec(page).locator('.mk-rep')).toHaveCount(500);
     db.fail = undefined;
     await sec(page).locator('.mk-more button').click();

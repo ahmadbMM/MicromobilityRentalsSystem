@@ -115,7 +115,7 @@ test.describe('@customer:auth a one-use sign-in link', () => {
   test('the answer lost twice and the page loaded again: the same tab still gets in, and it counts as a sign-in by link', async ({ page }) => {
     const { db } = await boot(page, { lose: 2 });
     await box(page).locator('#sl-go').click();
-    await expect(box(page).locator('#sl-err')).toHaveText('Connection error. Check your network.');
+    await expect(box(page).locator('#sl-err')).toHaveText('No connection. Check your internet and try again.');
     expect(db.used).not.toBeNull(); // the database let it in; the page never heard
     await page.reload();
     await expect(box(page).locator('#sl-go')).toHaveText('Sign in');
@@ -137,13 +137,13 @@ test.describe('@customer:auth a one-use sign-in link', () => {
 
   test('no signal: said on the page, the button works again, and a reload brings the page back', async ({ page }) => {
     const { db } = await boot(page, { down: 2 }); // the first look fails, and its second try
-    await expect(box(page).locator('#sl-err')).toHaveText('Connection error. Check your network.');
+    await expect(box(page).locator('#sl-err')).toHaveText('No connection. Check your internet and try again.');
     await expect(box(page).locator('#sl-go')).toHaveText('Try again');
     await box(page).locator('#sl-go').click();
     await expect(box(page).locator('#sl-go')).toHaveText('Sign in');
     db.down = 2;
     await box(page).locator('#sl-go').click();
-    await expect(box(page).locator('#sl-err')).toHaveText('Connection error. Check your network.');
+    await expect(box(page).locator('#sl-err')).toHaveText('No connection. Check your internet and try again.');
     await expect(box(page).locator('#sl-go')).toBeEnabled();
     await page.reload();
     await expect(box(page).locator('#sl-go')).toHaveText('Sign in');

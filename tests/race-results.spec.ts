@@ -1478,7 +1478,7 @@ test.describe('@staff:results the section', () => {
     const db: StaffDb = { items: [{ ...post(3), status: 'draft', popup: true, seen: 0, updated_at: '2099-01-01T09:00:00Z' }], calls: [], refuse: ['staff_results'] };
     await staff(page, db);
     const tab = page.locator('#tab-results'), asked = () => db.calls.filter((c) => c.fn === 'staff_results').length;
-    await expect(tab.locator('.es-err')).toContainText('Connection error. Check your network.');
+    await expect(tab.locator('.es-err')).toContainText('Something went wrong on our side. Try again in a minute.');
     const n = asked();
     expect(n).toBeLessThanOrEqual(2);
     await page.evaluate(`renderResults();renderResults()`);

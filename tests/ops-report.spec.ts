@@ -45,7 +45,7 @@ test.describe('@build the nightly jobs report', () => {
   });
 
   test('every job that reports does it with the secret, after its own work, whatever came of it', () => {
-    for (const [f, kind] of [['backup', 'backup'], ['nightly', 'nightly'], ['uptime', 'uptime'], ['page-times', 'pages'], ['ci', 'deploy']]) {
+    for (const [f, kind] of [['backup', 'backup'], ['nightly', 'nightly'], ['uptime', 'uptime'], ['page-times', 'pages'], ['ci', 'deploy'], ['public-doors', 'doors']]) {
       const s = readFileSync(join(ROOT, `.github/workflows/${f}.yml`), 'utf8'), at = s.indexOf(`ops-report.mjs${f === 'ci' ? '"' : ''} ${kind} "$HOW"`);
       expect(at, f).toBeGreaterThan(0);
       const step = s.slice(s.lastIndexOf('\n      - ', at), at);
@@ -53,7 +53,12 @@ test.describe('@build the nightly jobs report', () => {
     }
     // a backup that is not set up is said to be off, never fine
     const b = readFileSync(join(ROOT, '.github/workflows/backup.yml'), 'utf8');
-    expect(b).toContain("HOW: ${{ steps.copy.outcome == 'success' && 'ok' || 'fail' }}"); expect(b).toContain('\'{"off":true}\'');
+    expect(b).toContain("HOW: ${{ steps.check.outcome == 'success' && 'ok' || 'fail' }}"); expect(b).toContain('\'{"off":true}\'');
+    // the copy is opened only after it was stored, and what it held goes to the card alone, never into a log
+    expect(b.indexOf('run: scripts/db-backup-check.sh')).toBeGreaterThan(b.indexOf('scripts/db-backup.sh\n'));
+    expect(b).toContain("if: steps.copy.outcome == 'success'"); expect(b).not.toContain('upload-artifact'); expect(b).not.toMatch(/\bcat\b/);
+    const c = readFileSync(join(ROOT, 'scripts/db-backup-check.sh'), 'utf8').split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+    expect(c).not.toMatch(/\bcat "|set -x|echo [^\n]*\$(box|name|notes)/); expect(c).toContain('trap done_ EXIT');
     // the pictures of a change stand beside CI, not in it
     expect(readFileSync(join(ROOT, '.github/workflows/ci.yml'), 'utf8')).not.toContain('playwright.shots');
   });

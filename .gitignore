@@ -12,3 +12,6 @@ dist-staging/
 blob-report/
 blob-all/
 merged.json
+
+# scripts/rehearsal.mjs writes its page here
+rehearsal.html
