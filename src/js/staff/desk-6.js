@@ -142,7 +142,7 @@ function _ckDash(ids){
   _ckLoad(l.map(s=>s.id));_crwNeed(l.map(s=>s.id));
   const h=l.filter(s=>o.miss||o.got.has(String(s.id))).map(s=>{const st=_ckState('open',s.id),n=st.filter(x=>x.ok).length;
     return n<st.length?`<button type="button" class="dash-row" data-on-click="${_on('_ckOpen','open',String(s.id))}">${_artIcon('boxOff',16)}<span class="dash-row-main"><strong>${esc(_evName(s))}</strong><small>${esc(_sessAt(s)+' · '+t('ckProgress').replace('{0}',n).replace('{1}',st.length))}</small></span></button>`:'';}).join('');
-  return h&&`<div class="form-section dash-card"><h2 class="form-title">${esc(t('ckOpenNight'))}</h2>${h}</div>`;
+  return h&&`<div class="form-section dash-card" data-dash="ck"><h2 class="form-title">${esc(t('ckOpenNight'))}</h2>${h}</div>`;
 }
 // Settings > Business: the staff-ticked items of both lists (add, rename, remove, reorder) and the switch; admins save.
 // A full Settings paint starts from what is saved; the card's own buttons (_ckSetDo) redraw the card alone from S._ckEd.

@@ -16,13 +16,13 @@ const GS_SUBS={queue:'petromin:ridersTitle collect:coTitle',satride:'requests:sr
   inventory:'supplements:invSecSupplements equipment:invSecEquipment',
   community:'accounts:commTabAccounts applications:commTabApplications learning:appsLearn volapps:aprVolApps flagged:commTabFlagged tags:amTagsTitle badges:mrBadgesTitle titles:ttTab activities:acTab birthdays:commTabBirthdays mentors:mtsTitle wallets:cwTabWallets referrals:commTabReferrals activity:custTabActivity followups:afuTab atrisk:arTab companies:cochsTab nationalities:nnTab tidy:ansTab sugtags:sgtTab duplicates:commTabDuplicates',
   catalog:'categories:catViewCats fields:catViewFields',vendors:'requests:vndVReq venues:vndVVen tiers:vndVTier feedback:vndVFb',
-  analytics:'week:anLastWeek highlights:anHighlights revenue:anRevenue ridership:anRidership operations:anOperations fleet:anFleetSection waited:a6WtT months:anNavMonths ratings:anRatingsNav customers:anNavCustomers growth:anNavGrowth leaderboard:commTabLeaderboard distances:anNavDistances community:anNavCommunity cx:anNavCx reports:anNavReports volunteers:tabVolunteers team:anNavTeam',
+  analytics:'week:anLastWeek highlights:anHighlights revenue:anRevenue ridership:anRidership operations:anOperations fleet:anFleetSection waited:a6WtT months:anNavMonths ratings:anRatingsNav customers:anNavCustomers growth:anNavGrowth leaderboard:commTabLeaderboard distances:anNavDistances community:anNavCommunity cx:anNavCx reports:anNavReports volunteers:tabVolunteers team:anNavTeam nights:ncsTitle sources:slkTitle',
   team:'rota:rtaTab parttimers:ptTab idbadges:ibgTab sportsdays:sdyTab',volunteers:'applications:zaTab roster:tabPeople sessions:zvTabSessions hours:zrTabHours activity:zvTabActivity settings:zvTabSettings',settings:'business:setTabBusiness pricing:setTabPricing places:setTabPlaces personal:pdrTab',
   market:'needs:mkVNeeds held:mkVHeld reports:mkVReports sellers:mkVSellers stolen:mkVStolen shops:mkVShops ours:mkVOurs commission:mkVCom checks:mkVChecks settings:mkVSet cats:mkVCats'}; // the Marketplace: the first half's views (MK-S1), then the second half's (MK-S2)
 // The views only some open, as their sections offer them: the admins' alone, History's money views by role, Analytics'
 // volunteers with the Volunteers section.
 function _gsSubOk(k,v){
-  const a=isAdmin(),c=a||_viewOk('cashier'),x={'history.audit':a,'history.exceptions':c,'history.till':c,'history.access':a||S.staffRole==='owner','community.duplicates':a,'store.products':a,'payments.settings':a,'analytics.team':a,'analytics.volunteers':_deskTabOk('volunteers'),'community.volapps':_deskTabOk('volunteers'),'market.ours':!(S._mkCounts&&S._mkCounts.company_on===false),'market.stolen':!(S._mk&&S._mk.sn&&S._mk.sn.gone),
+  const a=isAdmin(),c=a||_viewOk('cashier'),x={'history.audit':a,'history.exceptions':c,'history.till':c,'history.access':a||S.staffRole==='owner','community.duplicates':a,'store.products':a,'payments.settings':a,'analytics.team':a,'analytics.nights':a,'analytics.sources':a,'analytics.volunteers':_deskTabOk('volunteers'),'community.volapps':_deskTabOk('volunteers'),'market.ours':!(S._mkCounts&&S._mkCounts.company_on===false),'market.stolen':!(S._mk&&S._mk.sn&&S._mk.sn.gone),
     // the views added to the palette in the UX round (2026-12-08), each where its section shows it
     'history.incidents':a,'team.sportsdays':!!(S._sdy&&S._sdy.d&&S._sdy.d.see),'analytics.cx':a||_deskTabOk('care'),'sessions.sum':_ssBlk('figs'),'settings.personal':_pdrCan()}[k+'.'+v];
   return x!==false&&!!SUB_PATHS[k]&&_own(SUB_PATHS[k],v);
@@ -40,10 +40,12 @@ function _n6tCmds(){
     out.push({k:'gsKindGo',l:par?_sectionName(par)+' › '+nm:nm,go:['_n6tCmd','go',k],sc:g?'G '+g.toUpperCase():'',a:_gsAka(k,lk)});
     String(GS_SUBS[k]||'').split(' ').forEach(p=>{const[v,vk]=p.split(':');if(vk&&_gsSubOk(k,v))out.push({k:'gsKindGo',l:nm+' › '+t(vk),go:['_n6tCmd','sub',k,v],sub:1,a:_gsAka(k,lk)});});
   });
+  out.push(..._bzgCmds()); // each business setting by its own name
   return out;
 }
 function _n6tCmd(key,arg,v){
   _gsClose();
+  if(key==='biz'){_bzgGo(arg,v);return;}
   if(key==='go')setStaffTab(arg);
   else if(key==='sub'){_setSub(arg,SUB_PATHS[arg][v]);setStaffTab(arg);} // a sub-view: its state, then the section drawn on it
   else if(key==='next')_kbCheckInNext();
