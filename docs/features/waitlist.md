@@ -25,6 +25,20 @@ date from riders; this state stops bookings and keeps the date in sight.
 - Tests: `tests/full-no-waitlist.spec.ts`. Website: the same on micromobility.sa (mm-platform 32504b7e: `lib/rides.ts`
   `fbkOf`, Experiences and Events).
 
+## A rider may move onto a full date's waitlist, asked first (2026-12-30)
+
+The user, 2026-12-30: a change that would move a rider to the waitlist is confirmed first, "telling them clearly what will
+happen especially the waitlist and that they would need to wait". This reverses the owner's No of 2026-12-25 to a rider
+moving their booking onto a full date.
+- A rider may now reschedule onto a full circuit night, change to a bike type with no place left, or add a rider on a
+  full night, once they have read that they give up the place they hold, that it goes to the next person waiting, and
+  that they have to wait and may get no place. Nothing is changed until the yes; Keep booking leaves it all as it was.
+- The database decides who waits (`customer_booking_change`, 20261230200000), not the phone: a place that went while the
+  question was open asks again. A rider who takes a wait gets the next W number of the session (`_wl_num_assign`), and
+  the place given up is offered or given to the line as a cancel's is.
+- Still never shown to a rider: their place in the line, or how many wait. A full type on a Petromin night stays shut.
+- The whole of it: docs/features/rider-pages.md, "My Bookings: a change that costs more or waits is said first".
+
 ## The Waitlist section is gone; bookings take a W number (2026-12-29)
 
 The user: "remove the whole staff list thing from the staff website, and add a way to assign a new booking card thst is

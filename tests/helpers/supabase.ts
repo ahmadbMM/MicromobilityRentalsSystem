@@ -97,7 +97,10 @@ const NOT_YET_IN_DB = new Set(['customer_set_height', 'customer_set_birth_nat',
   'staff_give_spot', 'till_close',
   // Where a freed place goes (20261227130000): without it the desk picks the next in line itself, which the older specs
   // cover; tests/xp25-waitlist-db.spec.ts stubs it by name.
-  'staff_wl_freed']);
+  'staff_wl_freed',
+  // A rider's change said first (20261230200000): without it a move and an edit are saved row by row, as the older specs
+  // cover (a full night cannot be picked, nothing asks first); tests/booking-change.spec.ts answers it by name.
+  'customer_booking_change']);
 // (staff_pii_reveal and staff_access_reviewed, 20261009220000, are NOT listed: every look at personal data calls the
 // first, so the generic [] answers it; tests/s1010-pii-*.spec.ts give the missing function's answer by name.)
 /** Tables a migration adds that production may not have yet (20261009150000: the till and the receipt

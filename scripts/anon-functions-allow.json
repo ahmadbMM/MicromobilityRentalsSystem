@@ -232,6 +232,7 @@
  "customer_blood_type",
  "customer_board_public",
  "customer_book_kt_trans",
+ "customer_booking_change",
  "customer_booking_state",
  "customer_booking_update",
  "customer_cake",

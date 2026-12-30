@@ -865,3 +865,55 @@ be retired in favour of the website, so each fix is small and local. Spec: `test
   The other account sees the place on Bookings (`_gvpLook`) and in Updates, reads the waiver and takes it: `customer_take_place`
   cancels the one and books the other in one transaction, so every booking rule is the receiver's. Never a paid booking, a party, a
   tag's or an approval session, or one with a waitlist (`_give_ok`). `tests/web26-links.spec.ts`.
+
+## My Bookings: a change that costs more or waits is said first (2026-12-30, migration 20261230200000)
+
+The user: "i want the customers to be able to edit and reschedule and cancel their booking easily from the website and
+booking website, if modifying or editing their booking would make them have to pay more or move them to the waitlist make
+them confirm it while telling them clearly what will happen especially the waitlist and that they would need to wait".
+Edit, Reschedule and Cancel stay where the bk9 round put them (a ticket's More). What changed is what happens after them.
+- **The rule.** A rider's change that would put a rider on a waitlist, make the booking cost more, or lose a locker is
+  never made unasked and never refused for that alone: the page says what it means and the rider says yes. This reverses
+  the owner's answer of 2026-12-25 ("May a rider move their booking onto a full date's waitlist?" No). Kept from that
+  round: a PAID booking onto a dearer bike or another fare stays the desk's (`errPaidTypeDesk`, `PAID_MOVE`). Reschedule
+  is still between circuit nights only (`_rsTarget`); an approval ride and the National Day ride are never moved.
+- **Database.** `customer_booking_change(p_id, p_token, p_change)` makes one change to the account's own booking on a
+  session, all of it or none: `{session, ids?, expected?, to?, rows?: [{id, patch: {type_preference, height, size, name}}],
+  remove?, add?, apply?, agreed?: {wait: [ids], more, lockers}}`. It goes through `customer_booking_update` and
+  `customer_create_booking` row by row, so their rules and every trigger decide as before, then reads what stands:
+  `rows` (each rider `was` / `now`, `new`, `gone`, `why` 'date' or 'type'), `wait` (a rider moved who lands on a waitlist,
+  a rider with a place who loses it, a rider added who gets none), `more` (still to pay plus the wallet's part, after less
+  before, never under 0) and `lockers` (reservations the move cancelled). Without `apply: true` everything is undone. With
+  it the change is kept only when nothing goes past `agreed`; otherwise it is undone and answers `error: "confirm"` with
+  the same facts. So a place that went between the question and the yes asks again. A refusal undoes everything too and
+  carries the door's own refusal in `db` (`TYPE_CLOSED`, `WAITLIST_FULL`, `GROUP_CAP`, `WAIVER_REQUIRED`...). Its own
+  errors: `signin`, `bad`, `gone`, `changed` (the live rows are not `expected`), `closed`, `paid_type`, `refused`. Kept, it
+  moves the add-on stock itself (`customer_addon_stock`): the pages must not restock after it.
+- **`customer_booking_update`, three changes in place.** A move keeps `"status": "waitlist"` from a row already waiting
+  (a rider waiting for a full type could not take that wait to another date); a rider with a place may send `"status":
+  "waitlist"` with another of our bike types on the same session to wait for it (never on a Petromin night, an approval
+  session, or a closed waitlist); the place given up goes to `_promote_next_waitlist`. The migration finds each anchor
+  exactly once or stops, and says "already changed" on a second run. A later `create or replace` of that function must
+  carry the three (`supabase/checks/booking-change.sql` reads them).
+- **The app.** All in the rider part `attend`. `_chgOn()` = a rider, and the function is there (`S._chgGone` after a
+  404: the old writes from then on, as on a staff device). `_chgRun(change, ctx)` posts with `apply: true`; on "confirm"
+  `_chgAsk` asks and the same change goes again with `agreed` = the facts just read (four rounds at most). It answers the
+  database's answer, `false` (refused and said by `_chgSay`, or the rider kept the booking) or `null` (no function).
+  `rescheduleBooking` and `submitModifyBooking` call it first and keep their old paths below it. A full night is on the
+  Reschedule list, never disabled, marked Waitlist (`_rsWl`); on the form a full type is a Waitlist tile for a rider of
+  the booking too (`_regModWl`, `_regTyWaits`).
+- **The question** (`_chgWords`, `.chg-ask`, role alertdialog): over the list of nights for a move, in `#confirm-modal`
+  for an edit; body `.chg-b`, one `<div>` a line. Title "You will be on the waitlist" / "Part of your booking will be on
+  the waitlist" / "Check this change". Lines: why (the date is fully booked, or no place is left for the bike type), who
+  when it is not everyone, the place given up going to the next person waiting (only when one is given up), then in bold
+  that they have to wait and may get no place, then what more there is to pay, then a locker that is cancelled. Join
+  waitlist or "Yes, change my booking", and Keep booking, which has the keyboard first. Closing it any way is a no. Never
+  a place in line, never a head count.
+- **Words.** `bkcT, bkcWlT, bkcWlSomeT, bkcWlDate, bkcWlFull, bkcWlType, bkcWlWho, bkcWlGive, bkcWlGiveSome, bkcWlWait,
+  bkcPay, bkcLk, bkcYes` in all 16 languages. The prefix is `bkc` on purpose: a key the core or a side module can build
+  from one of its prefixes (`c`, `r`, `n`, `x`, `g`, `p`, `M`, `T`, `_`) is carried by app.js, not by the part.
+- **Website.** The same on micromobility.sa: `lib/booking-manage-server.ts` (`changeCall`, `moveBooking`, `editBooking`),
+  the routes `api/booking/move` and `update` take `agreed` and answer `confirm` with `facts`, `ChangeAsk` in
+  `ManageDialog.tsx`, words in `Manage.words.ts`. It falls back to the old calls while the function is not there.
+- **Tests.** `tests/booking-change.spec.ts`; the stub answers the function only when a spec routes it (`NOT_YET_IN_DB`).
+  Website: `lib/__tests__/booking-manage.test.ts`, `e2e/site/tests-account/manage.spec.ts`.
