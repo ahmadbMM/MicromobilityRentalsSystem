@@ -426,7 +426,7 @@ async function _tmInvite(){
   let r;const pwd=_genTempPwd(),role=_roleNorm(I.role,'frontdesk');
   try{
     if(!await _pinApprove(t('tmInvite')))return;
-    try{r=await sb.rpc('staff_invite',{p_email:email,p_name:name,p_role:role,p_password:pwd});}catch(e){r={error:e};}
+    r=await _rauRpc(()=>sb.rpc('staff_invite',{p_email:email,p_name:name,p_role:role,p_password:pwd}));if(r===null)return;
   }finally{T.invBusy=false;const g2=document.getElementById('tm-inv-go');if(g2)g2.disabled=false;}
   if(r&&r.error){toast(_rpcAbsent(r.error)?t('dbPending'):/NO_VOLUNTEER_SESSION/.test(String(r.error.message||''))?t('volNoWindow'):_rpcSay(r.error),'error');return;}
   T.inv={email:'',name:'',role:'frontdesk'};

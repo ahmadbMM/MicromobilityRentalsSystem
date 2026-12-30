@@ -66,3 +66,37 @@ async function _dvRiderOut(cid){
   if(r&&r.error){toast(_rpcAbsent(r.error)?t('dbPending'):_rpcSay(r.error),'error');return;}
   _dvRider(cid);
 }
+
+// ── The password asked once more (_reauth and _rauRpc in the core): resolves true once the server took it ──
+function _on__rau_1(event,el){if(event.key==='Enter')_rauGo()}
+function _rauAsk(){
+  if(S._rauD)_rauEnd(false);
+  return new Promise(res=>{
+    S._rauD={res,back:document.activeElement};
+    let m=document.getElementById('rau-modal');if(!m){m=document.createElement('div');m.id='rau-modal';document.body.appendChild(m);}
+    m.style.cssText='position:fixed;inset:0;z-index:9600;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;background:rgba(0,0,0,.6)';
+    m.innerHTML=`<div class="pin-box" role="dialog" aria-modal="true" aria-labelledby="rau-ttl">
+      <div class="pin-title" id="rau-ttl">${t('rauTitle')}</div>
+      <input id="rau-pwd" class="pin-in10" type="password" ${PW_AT} autocomplete="current-password" aria-labelledby="rau-ttl" aria-describedby="rau-err" data-on-keydown="${_on('_on__rau_1',_EV,_EL)}">
+      <div id="rau-err" class="pin-err" role="alert"></div>
+      <button type="button" class="btn-primary pin-w100" id="rau-go" data-on-click="${_on('_rauGo')}">${t('confirmBtn')}</button>
+      <button type="button" class="pin-cancel" data-on-click="${_on('_rauEnd',false)}">${t('cancelBtn')}</button></div>`;
+    setTimeout(()=>{const i=document.getElementById('rau-pwd');if(i)i.focus();},50);
+  });
+}
+async function _rauGo(){
+  const D=S._rauD,i=document.getElementById('rau-pwd'),b=document.getElementById('rau-go');if(!D||!i||b.disabled)return;
+  const say=k=>{const e=document.getElementById('rau-err');if(e)e.textContent=t(k);i.focus();};
+  if(!i.value){say('rauBad');return;}
+  b.disabled=true;let r;try{r=await sb.rpc('staff_reauth',{p_password:i.value});}catch(e){r={error:e};}
+  b.disabled=false;if(S._rauD!==D)return;
+  const d=r&&!r.error&&r.data;
+  if(d&&d.ok===true){_rauEnd(true);return;}
+  if(d&&d.error==='password')i.value='';
+  say(!d?'errConnection':d.error==='locked'?'rauLocked':'rauBad');
+}
+function _rauEnd(ok){
+  const D=S._rauD,m=document.getElementById('rau-modal');if(m)m.remove();if(!D)return;S._rauD=null;
+  try{if(D.back&&document.contains(D.back))D.back.focus({preventScroll:true});}catch(_){}
+  D.res(ok===true);
+}
