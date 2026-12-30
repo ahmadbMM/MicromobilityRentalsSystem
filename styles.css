@@ -5763,7 +5763,8 @@ body.view-staff :is(.cf-sp,.sp-an-card,.sp-an-grid,.sp-an-dlg){--ink:var(--text)
 #vl-ticket-gate .auth-backdrop{overflow-y:auto;overscroll-behavior:contain;padding:20px 14px;z-index:199;}
 #vl-ticket-gate .vt-box{position:relative;}
 #vl-ticket-gate .vt-box:focus,#vl-ticket-gate .vt-box:focus-visible{outline:none;}
-#vl-ticket-gate .vt-x{position:absolute;top:10px;inset-inline-end:10px;}
+#vl-ticket-gate .vt-x{position:absolute;top:4px;inset-inline-end:4px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:var(--r-ctl);background:transparent none;color:var(--ink-3,var(--muted));font-size:var(--sf-fs-xl);line-height:1;cursor:pointer;}
+html[dir="rtl"] .vt-row .vt-v[dir="ltr"]{text-align:end;} /* a number under its Arabic name, on the same side */
 #vl-ticket-gate .vt-q{margin-top:16px;font-weight:600;}
 .vt-yn{display:grid;gap:8px;margin-top:14px;}
 .vt-yn .toggle-btn{min-height:48px;border-radius:0;}
@@ -11051,8 +11052,7 @@ body:not(.view-staff) #cancel-reason-modal .dk-cr-ta{border:1px solid var(--line
 body:not(.view-staff) :is(#cancel-reason-modal,#confirm-modal,#reschedule-modal) .cr-acts{display:grid;gap:8px;margin-top:6px;}
 body:not(.view-staff) :is(#cancel-reason-modal,#confirm-modal,#reschedule-modal) .cr-acts>*{width:100%;min-width:0;padding-inline:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--sf-fs-md);}
 body:not(.view-staff) #cancel-reason-modal .dk-cr-go{background:var(--red);border-color:var(--red);color:var(--paper);}
-/* who of a party (the owner's pick 20, 2026-12-25): tick boxes in the same list, Everyone last under a stronger line; Move to another
-   night above the red button, which steps back to an outline when the reason is the wrong date */
+/* who of a party (the owner's pick 20, 2026-12-25): tick boxes in the same list, Everyone last under a stronger line */
 body:not(.view-staff) .cr-box{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:var(--r-tag);background:var(--card);color:transparent;box-shadow:inset 0 0 0 1.5px var(--line-3);}
 body:not(.view-staff) .cr-tk input:checked+.cr-box{background:var(--go);color:var(--card);box-shadow:none;}
 body:not(.view-staff) .cr-tk input:focus-visible+.cr-box{outline:2px solid var(--go);outline-offset:2px;}
@@ -11060,7 +11060,6 @@ body:not(.view-staff) .cr-tk .cr-txt{min-width:0;overflow-wrap:anywhere;}
 body:not(.view-staff) :is(#cancel-reason-modal,#confirm-modal) .cr-who .cr-opt:last-child{box-shadow:inset 0 1px 0 var(--line-3);}
 body:not(.view-staff) :is(#cancel-reason-modal,#confirm-modal,#reschedule-modal) .cr-acts>*{min-height:48px;}
 body:not(.view-staff) .cr-acts>:has(>svg){display:flex;align-items:center;justify-content:center;gap:8px;}
-body:not(.view-staff) #cancel-reason-modal .cr-go-q{background:transparent none;color:var(--red);}
 body:not(.view-staff) #confirm-modal :is(.cr-no,.come-dlg,.nw-dlg){max-height:calc(100dvh - 32px);overflow-y:auto;}
 body:not(.view-staff) #confirm-modal .cr-no .chrome-dbody{margin-bottom:12px;}
 /* a change said first (2026-12-30): what a move or an edit would do, a line each, the wait itself in the strong ink; asked over
@@ -11414,7 +11413,10 @@ body:not(.view-staff) #tab-myrides .mr-cx-at{margin-top:2px;font-size:var(--fs-1
 /* a ride we called off: why, in the chip's amber, over the next date's button (pick 45, 2026-12-30) */
 body:not(.view-staff) .tot-vat{font-size:var(--fs-12);font-weight:400;text-transform:none;letter-spacing:0;white-space:nowrap;} /* "VAT included" beside a Total, on the review and the ticket (pick 40) */
 @media(max-width:380px){body:not(.view-staff) .cu-tk-total-k .tot-vat{display:block;}} /* a narrow ticket: under the word, so the amount stays on the row */
-body:not(.view-staff) #cancel-reason-modal .cr-mvl{margin:12px 0 8px;} /* the dates to move to, first in the Cancel dialog (pick 46) */
+/* the dates to move to, first in the Cancel dialog (pick 46): many of them scroll on their own, so Cancel stays in sight */
+body:not(.view-staff) #cancel-reason-modal .cr-mvl{margin:10px -2px 6px;padding:2px;max-height:46vh;overflow-y:auto;overscroll-behavior:contain;}
+body:not(.view-staff) :is(#reschedule-modal,#cancel-reason-modal) :is(.dk-rs-opt,.dk-rs-opt-full){border-color:var(--line-3);border-radius:var(--r-ctl);background:var(--card);}
+body:not(.view-staff) #cancel-reason-modal .cr-mvl>:last-child{margin-bottom:0;}
 body:not(.view-staff) #tab-myrides .mr-cx-why{margin-top:6px;font-size:var(--fs-13);font-weight:600;color:var(--amber);}
 /* bk9 the Bookings page (items 15-24, 2026-12-09). Day headings over the bookings ahead; a later booking's row in its
    event's colours (the ticket theme's own background and ink, .ticket-card.tk-th) that opens in place; the links under
