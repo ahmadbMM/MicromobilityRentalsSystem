@@ -269,7 +269,11 @@ function _tmxPaint(){
     ${adm&&!a.is_me&&!off?`<div class="tmx-acts">${btn(_on('_tmInfoOpen',uid),t('tmInfoEdit'),'btn-muted')}</div>`:''}${_tmxProfHtml(a)}`;
   const hrs=T.hours&&a.role!=='admin'?_axhCall('Summary',T.hours[uid]||null):null;
   const acc=`<dl class="tmx-dl">${_tmxDl(t('tmInviteRole'),_roleLabel(a.role,!!(T.pm&&T.pm.has(String(uid)))))}${off?'':_tmxDl(t('tmLastSignIn'),mo.last_sign_in_at?fmtStamp(mo.last_sign_in_at):t('tmNever'))}${ac?_tmxDl(t('acsTitle'),t(ac.mfa?'acsOn':'acsOff')):''}${hrs!=null?_tmxDl(t('axhRowLbl'),hrs,true):''}${df.length?_tmxDl(t('tmxCustom'),df.join(', ')):''}</dl>
-    ${a.role==='door'||a.role==='bikecrew'?`<p class="tmx-muted">${esc(t(a.role==='door'?'tmDoorNote':'tmBikeCrewNote'))}</p>`:_n6uCanHtml(a,d)}`;
+    ${a.role==='door'||a.role==='bikecrew'?`<p class="tmx-muted">${esc(t(a.role==='door'?'tmDoorNote':'tmBikeCrewNote'))}</p>`:_n6uCanHtml(a,d)}${pmSw}`;
+  // First names only (2026-12-31, staff_set_pii_min): admins turn it on or off here; an admin and the Owner see everything and
+  // a Bike crew account always sees first names, so theirs has no switch.
+  const pmOn=!!(T.pm&&T.pm.has(String(uid))),pmSw=adm&&!a.is_me&&!S._dvGone&&!['admin','owner','bikecrew','volunteer'].includes(a.role)
+    ?`<label class="set-tog tmx-pm"><input type="checkbox" id="tmx-pm"${pmOn?' checked':''} data-on-change="${_on('_tmxPm',uid,_P('checked'))}"><span>${t('pmSw')}</span></label>`:'';
   const ln=p?_jvLink(uid):null;
   const work=`<dl class="tmx-dl">${_tmxDl(t('tmxStatus'),p?_jvLabel(p)+(p.active===false?' · '+t('tmxEnded'):''):t('tmxNoWork'))}${p?_tmxDl(t('tmxRider'),ln?(ln.rider_name||t('jvLinked')):t('jvNoRider')):''}</dl>
     <div class="tmx-acts">${btn(_on('_tmxToPt'),esc(t('ptTab')),'btn-muted','tmx-to-pt')}</div>`;
@@ -285,6 +289,14 @@ function _tmxPaint(){
   </div></div>`;
   const nb=m.querySelector('.tmx-win');if(nb)nb.scrollTop=top;if(fid){const f=document.getElementById(fid);if(f)f.focus();}
   if(adm&&!S._dvGone)_dvPerson(uid);
+}
+async function _tmxPm(uid,on){
+  on=on===true||on==='true';const a=_tmxAcct(uid),T=_tm();if(!a||!isAdmin())return;
+  if(!await askConfirm({title:t('pmSw'),body:esc(t(on?'pmOnQ':'pmOffQ').replace('{0}',_tmxWho(a))),confirmLabel:t('saveBtn'),confirmClass:'btn-primary'})||!await _pinApprove(t('pmSw'))){_tmxPaint();return;}
+  let r;try{r=await sb.rpc('staff_set_pii_min',{p_user:uid,p_on:on});}catch(e){r={error:e};}
+  if(r&&r.error)toast(_rpcAbsent(r.error)?t('dbPending'):_rpcSay(r.error),'error');
+  else{(T.pm=T.pm||new Set())[on?'add':'delete'](String(uid));logAction(t('pmSw')+': '+_tmxWho(a)+' · '+t(on?'acsOn':'acsOff'));if(S._dvL)delete S._dvL[uid];}
+  _tmxPaint();
 }
 // ── Leave the team: one confirmed run of the steps that apply; never deletes the account ──
 function _tmxFuture(){const d=todayStr();return allSessions().filter(s=>s&&s.status!=='deleted'&&String(s.session_date||'').slice(0,10)>=d).map(s=>s.id);}

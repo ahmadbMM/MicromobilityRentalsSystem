@@ -8665,6 +8665,8 @@ html[dir="rtl"] #tab-team .pt-tile span{letter-spacing:0;}
 .mfa-key bdi{display:block;color:var(--text);font-weight:600;overflow-wrap:anywhere;user-select:all;}
 .acs-rule{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;}
 /* where an account is signed in (2026-12-31): Settings, a person's window in Team, a rider's window */
+#tmx-modal .tmx-pm{display:flex;align-items:center;gap:10px;min-height:44px;margin:8px 0 0;font-size:var(--sf-fs-md);font-weight:600;color:var(--text);cursor:pointer;}
+#tmx-modal .tmx-pm input{width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:var(--green);}
 .dv-list{list-style:none;margin:0;padding:0;}
 .dv-row{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-bottom:1px solid var(--sf-line2,var(--border));}
 .dv-row:last-child{border-bottom:0;}
