@@ -6590,6 +6590,28 @@ html[data-staff-theme="dark"] body.view-staff{--nwx-c:#6ea8ff;}
       html:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) .lang-sw{display:none;}
       html:not(.ios-dt):is([lang="en"],[lang="ar"]) body.arl-in:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) .lang-wrap{display:inline-flex;}
     }
+    /* From 768 px the five tabs stand in the bar too, so it is full much sooner; on a wider bar (1044 px inside, a 1100 px window) the
+       account has its name, which then steps aside as well (its mark stays). Measured with five English tabs and the longest name. */
+    @media (min-width:768px){
+      @container mm-top (max-width:calc(217px + 25.25rem)){
+        html:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar .lang-sw{display:none;}
+        html:not(.ios-dt):is([lang="en"],[lang="ar"]) body.arl-in:not(.view-staff) #topbar#topbar .lang-wrap{display:inline-flex;}
+      }
+      @container mm-top (max-width:calc(269px + 25.25rem)){
+        html:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) .lang-sw{display:none;}
+        html:not(.ios-dt):is([lang="en"],[lang="ar"]) body.arl-in:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) .lang-wrap{display:inline-flex;}
+      }
+      @container mm-top (min-width:1044px) and (max-width:calc(538px + 25.25rem)){
+        html:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar .lang-sw{display:none;}
+        html:not(.ios-dt):is([lang="en"],[lang="ar"]) body.arl-in:not(.view-staff) #topbar#topbar .lang-wrap{display:inline-flex;}
+        html:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar .chrome-av-txt{display:none;}
+      }
+      @container mm-top (min-width:1044px) and (max-width:calc(590px + 25.25rem)){
+        html:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) .lang-sw{display:none;}
+        html:not(.ios-dt):is([lang="en"],[lang="ar"]) body.arl-in:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) .lang-wrap{display:inline-flex;}
+        html:not(.ios-dt):is([lang="en"],[lang="ar"]) body:not(.view-staff) #topbar#topbar:has(.chrome-today:not([hidden])) :is(.chrome-av-txt,.chrome-rides){display:none;} /* a third icon: Bookings is a tab beside it */
+      }
+    }
 
     /* The header's right-hand group: one row, one gap, everything the same height,
        and it stays hard against the end edge in both directions. */
@@ -13141,6 +13163,8 @@ body:not(.view-staff) .skip-link{top:max(8px,env(safe-area-inset-top));backgroun
 #staff-main:focus,#staff-main :is(h1,h2)[tabindex="-1"]:focus:not(:focus-visible){outline:medium none;}
 /* A rider's screen heading takes the keyboard's place on every screen change (_a11yGo): no ring when a tap or a click led there. */
 body:not(.view-staff) :is(h1,h2,.tab-panel)[tabindex="-1"]:focus:not(:focus-visible){outline:medium none;}
+/* A phone's own keyboard counts as one: Go on the sign-in form drew a green box round Home's greeting. */
+@media (pointer:coarse){body:not(.view-staff) :is(h1,h2,.tab-panel)[tabindex="-1"]:focus{outline:medium none;}}
 /* sortable headers outside Bookings: the header's words are a button (aria-sort on the th) */
 body.view-staff th .q-sort-btn{display:inline;margin:0;padding:0;border:0;border-radius:var(--sf-r-xs);background:transparent none;color:inherit;
   font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:inherit;white-space:nowrap;cursor:pointer;min-height:0;}
@@ -20674,9 +20698,10 @@ html body:not(.view-staff) .cust-bnav-btn span{white-space:normal;overflow-wrap:
 /* Text past about 150% (2026-12-31): five words no longer fit under five icons and broke inside a word, so from there the bar
    shows its icons alone, a little larger. The words stay in the page for a screen reader, cut to a point (never display:none).
    One switch, counted in the text unit: --bn-w is far above nought under 1.45 and far below it from there, and each clamp()
-   picks its side. An iPhone's limit of 135% never reaches it. */
+   picks its side (never a percentage: it is dropped while a button's own width is worked out, and the hidden words then set
+   the icons apart unevenly). An iPhone's limit of 135% never reaches it. */
 html body:not(.view-staff) .cust-bnav-btn{--bn-w:calc((1.45px - var(--fs-u,1px)) * 9999);}
-html body:not(.view-staff) .cust-bnav-btn span{max-width:clamp(1px,var(--bn-w),100%);max-height:clamp(1px,var(--bn-w),20em);margin-block-start:clamp(-5px,var(--bn-w),0px);clip-path:inset(clamp(-99px,calc(0px - var(--bn-w)),50%));}
+html body:not(.view-staff) .cust-bnav-btn span{max-width:clamp(1px,var(--bn-w),20em);max-height:clamp(1px,var(--bn-w),20em);margin-block-start:clamp(-5px,var(--bn-w),0px);clip-path:inset(clamp(-99px,calc(0px - var(--bn-w)),50%));}
 html body:not(.view-staff) .cust-bnav-btn svg{width:clamp(21px,calc(0px - var(--bn-w)),26px);height:clamp(21px,calc(0px - var(--bn-w)),26px);}
 /* The stock section's tabs wrap their label instead of cutting it with an ellipsis. */
 body.view-staff #tab-inventory .inv-tabs>.inv-navbtn{overflow:visible;text-overflow:clip;white-space:normal;}

@@ -134,6 +134,38 @@ test.describe('@customer:a11y a screen change, the skip button and doubled text'
     await expect(page.locator('#tab-myrides h1.page-title')).toBeFocused();
   });
 
+  test('an edited booking saved, then Book another: the place is on each new page\'s heading', async ({ page }) => {
+    await open(page);
+    const was = { status: 'waiting', type: 'Road', price: 75, paid: false, session: NEXT };
+    await page.route(/\/rest\/v1\/rpc\/customer_booking_change/, (r) => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
+      body: JSON.stringify({ ok: true, applied: true, rows: [{ id: 'q1', name: 'Lina Haddad', was, now: { ...was, type: 'Hybrid', queue_num: 7 } }], wait: [], more: 0, lockers: 0 }) }));
+    await page.evaluate(`S.lastTickets=[];S.selEvent='jcc';S.selSession='${NEXT}';S.regStep=2;setCustTab('register')`);
+    await expect.poll(() => page.evaluate('S.modifyEntryId')).toBe('q1');
+    await page.evaluate(`S.regBikeTypes=['Hybrid'];S.waiverOk=true;S._waiverSess='${NEXT}';regGoStep(3)`);
+    await page.evaluate(`clearInterval(S._a11yT)`); // the step's own watch is over: what follows is the saving's
+    const save = page.locator('#tab-register .mm-reg-foot .btn-primary');
+    await save.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#bk-ok-t')).toBeFocused();
+    const again = page.locator('#tab-register .bk-more');
+    await again.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#bk-ok-t')).toHaveCount(0);
+    await expect(page.locator('#tab-register .page-title').first()).toBeFocused();
+  });
+
+  test('signed in with the keyboard\'s Enter (a phone\'s Go): the greeting has the place, with no ring on a phone', async ({ page, isMobile }) => {
+    await stubSupabase(page, { sessions: [], 'rpc:list_sessions': [], bikes: [], queue_entries: [], 'rpc:customer_login': [{ id: 'c1', name: 'Lina Haddad', height: 168, type_preference: 'Road', email: 'x@y.com', phone: '0550000001', session_token: 't' }] });
+    await page.goto('/');
+    await waitForSb(page);
+    await page.fill('#a-identifier', 'x@y.com');
+    await page.fill('#a-pwd', 'Zq8xTselah');
+    await page.press('#a-pwd', 'Enter');
+    const h = page.locator('#view-landing h1:visible');
+    await expect(h).toBeFocused();
+    await expect(h).toHaveCSS('outline-style', isMobile ? 'none' : 'solid'); // a computer's keyboard keeps its ring
+  });
+
   for (const lang of ['en', 'ar']) {
     test(`Skip to content: a signed-in rider's first stop, to the screen's heading (${lang})`, async ({ page }) => {
       await open(page, { lang });
@@ -170,6 +202,10 @@ test.describe('@customer:a11y a screen change, the skip button and doubled text'
     const boxes = await page.locator('#cust-bottom-nav .cust-bnav-btn:not([hidden]) svg').evaluateAll((l) => l.map((s) => { const r = s.getBoundingClientRect(), b = s.closest('button')!.getBoundingClientRect(); return [r.left >= b.left && r.right <= b.right, Math.round(r.width)]; }));
     expect(boxes.length).toBe(5);
     for (const [inside, w] of boxes) { expect(inside).toBe(true); expect(w).toBe(26); }
+    // evenly set: the hidden words do not size their buttons
+    const at = await page.locator('#cust-bottom-nav .cust-bnav-btn:not([hidden]) svg').evaluateAll((l) => l.map((s) => { const r = s.getBoundingClientRect(); return r.left + r.width / 2; }));
+    const gaps = at.slice(1).map((x, i) => x - at[i]);
+    expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThanOrEqual(2);
     // and the tab still opens by its name
     await page.locator('#cust-bottom-nav').getByRole('button', { name: 'Bookings', exact: true }).click();
     await expect(page.locator('#tab-myrides')).toBeVisible();
@@ -196,4 +232,29 @@ test.describe('@customer:a11y a screen change, the skip button and doubled text'
     await expect(globe.locator('select option')).toHaveCount(16); // every language is still one tap away
     expect(await page.evaluate(`document.documentElement.scrollWidth<=window.innerWidth`)).toBe(true);
   });
+
+  for (const lang of ['en', 'ar']) {
+    test(`a wide bar with large text keeps the account on the screen: the globe stands in for the pill when the tabs fill it (${lang})`, async ({ page, isMobile }) => {
+      test.skip(isMobile, 'the tabs sit in the top bar from 768 px: a computer or a tablet');
+      await open(page, { lang, member: true, w: 1280, h: 800 });
+      const pill = page.locator('#lang-sw'), globe = page.locator('#topbar .lang-wrap');
+      for (const w of [768, 1024, 1100, 1280]) {
+        await page.setViewportSize({ width: w, height: 800 });
+        await scale(page, 100);
+        await expect(pill).toBeVisible(); // the usual size: as it always was
+        await expect(globe).toBeHidden();
+        for (const pct of [125, 150, 200]) {
+          if (w === 768 && pct === 200) continue; // the five tabs alone fill it
+          await scale(page, pct);
+          const r = await page.evaluate(() => {
+            const seen = [...document.querySelectorAll('#topbar .topbar-logo,#customer-tab-nav .tab-btn,#lang-sw,#topbar .lang-wrap,#topbar .chrome-rides,#topbar .cust-topbar-link')].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+            return { left: seen[0].left, right: Math.max(...seen.map((x) => x.right)), meet: seen.slice(1).some((x, i) => x.left < seen[i].right - 1) };
+          });
+          expect(r.left, `${w} px at ${pct}%`).toBeGreaterThanOrEqual(0);
+          expect(r.right, `${w} px at ${pct}%`).toBeLessThanOrEqual(w);
+          expect(r.meet, `${w} px at ${pct}%`).toBe(false);
+        }
+      }
+    });
+  }
 });

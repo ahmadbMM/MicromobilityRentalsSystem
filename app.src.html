@@ -22406,7 +22406,7 @@ function regBookAnother(){
   _fnlNew();S._promoOpen=false;S._dntOpen=false;S.regReturn=null;S._wlJoin=null;
   S.lastTickets=[];S.selSession=null;S.regStep=1;S.regQty=1;_regDrop();
   S.regBikeSizes=[];S.regBikeHeights=[];S.regBikeTypes=[];S.regRideGroup=null;S.regRunKm=null;S.regRaceReg=null;S.regTriRace=null;S.regKtbOpt=null;S.regKtbGate=null;S.regKtbBike=null;S.regKtBike=null;S.regKtType=null;S.regKtMust=false;S.regKtTeam=null;S.regKtCode='';S.regKtLegs=[];S.regVl=null;S.regShare=null;S.regBldRole=null;S.regBldClub=null;S.regBldClubNone=false;S.regRiderNames=[];S.modifyEntryId=null;S._alreadyBookedSession=null;S.promoApplied=null;S._promoMsg='';S.regAddons=[];
-  renderRegister();try{window.scrollTo({top:0,behavior:_sb()});}catch(e){}
+  renderRegister();try{window.scrollTo({top:0,behavior:_sb()});}catch(e){}_regFocus();
 }
 // Promo codes: discount on the booking total
 // `from` is the first rider the code can reach: 0 for a new booking, the number of riders already
@@ -24087,7 +24087,7 @@ async function submitModifyBooking(){
   S.modifyEntryId=null;S._modKey=null;S.selSession=null;S.regStep=1;S.waiverOk=false;S._waiverSess=null;S._cwUse=false;
   S.regBikeSizes=[];S.regBikeTypes=[];S.regRideGroup=null;S.regRiderNames=[];S.regQty=1;S.regBikeHeights=[];
   S.regSubmitting=false; // before the render so the confirm button comes back enabled
-  renderRegister();renderMyRides();_dntAsk(_dnBad);
+  renderRegister();renderMyRides();_regFocus();_dntAsk(_dnBad);
   // A path that drew the review while the save was on the wire (a refusal, the waiver sent back) left its Confirm
   // greyed out as " ..." until something else repainted: it is drawn again once the button is free.
   }finally{if(S.regSubmitting){S.regSubmitting=false;renderRegister();}}
