@@ -1,0 +1,41 @@
+# Every night: the six main public pages opened as a slow phone would (scripts/page-times.mjs), eighteen visits, nobody signed
+# in. The times go to the database for the admins' card and the bell when a page is a third slower than the week before
+# (scripts/ops-report.mjs; without the OPS_REPORT_KEY secret they are only in the log). No deploy waits for it.
+name: Page times
+
+on:
+  schedule:
+    - cron: '41 1 * * *' # 04:41 Saudi time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: page-times
+  cancel-in-progress: true
+
+jobs:
+  times:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.repository.fork == false)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - id: times
+        run: node scripts/page-times.mjs
+      - if: ${{ !cancelled() }}
+        name: Report (only with the OPS_REPORT_KEY secret)
+        env:
+          OPS_REPORT_KEY: ${{ secrets.OPS_REPORT_KEY }}
+          HOW: ${{ steps.times.outcome == 'success' && 'ok' || 'fail' }}
+          DATA: ${{ steps.times.outputs.data }}
+        run: node scripts/ops-report.mjs pages "$HOW" "$DATA"
