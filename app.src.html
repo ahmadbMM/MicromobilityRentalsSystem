@@ -11766,10 +11766,13 @@ function _lkrOpen(){
   const ok=s=>s.status==='open'&&!_sessPastDay(s)&&!_sessEnded(s)&&_bwOpen(s)&&!held.has(s.id)&&(c.gender===undefined||_sgOk(s,c))&&!_sessWl(s)&&(_isApprovalRide(s)||spotsLeft(s.id)>0)&&!_wasRejectedFor(s.id);
   return allSessions().filter(s=>_evMatch(s,'jcc')).concat(_hxRows(null).filter(r=>r.s&&!r.lock&&!_moMark(r.s)).map(r=>r.s)).filter(ok).sort(_sessOrder)[0]||null;
 }
-// Its tap goes the way Home's own card for that ride does: the circuit's dates with none chosen, an Experiences row's date.
+// Its tap opens that ride's dates with none chosen: the button named the ride, never a date (the owner, 2026-11-10). A ride
+// open to everyone inside Experiences comes in as _featOpen lets it, without the members gate, its list narrowed to its kind.
 function _lkrOpenGo(id){
   const s=_sessGet(id);closeConfirm();if(!s)return;
-  return _evMatch(s,'jcc')?selectEvent('jcc'):_infoMember()?_hxGo(_rideKind(s)):_featOpen(id);
+  if(_evMatch(s,'jcc'))return selectEvent('jcc');
+  if(_openToAll(s))S._evPass='community';
+  return _openToAll(s)||_infoMember()?_hxGo(_rideKind(s)):_featOpen(id);
 }
 // The application's own page on the website; without its address, the form, which knows an application that waits.
 function _lkSee(){
@@ -17869,8 +17872,10 @@ function _tkGo(sid){
 // An experience opened from Home comes in as a step does, and Home comes back the other way (the owner, 2026-12-30): the
 // steps' own slide (_regVT) on what enters, once the page stands as it will be painted, so a date opened on the way
 // (_nightPick) moves once. A look alone: the focus is not touched and the bar never moves; a fade under reduced motion,
-// nothing on a lite phone. Not for a page that opens without a tap (a link read as the app starts).
+// nothing on a lite phone. Not for a page that opens without a tap (a link read as the app starts), nor for Home when the
+// phone's own swipe back has already moved it in.
 function _stpMove(back){
+  const ev=window.event;if(back&&ev&&ev.hasUAVisualTransition)return;
   if(!back&&navigator.userActivation&&!navigator.userActivation.isActive)return;
   requestAnimationFrame(()=>{
     const r=document.documentElement,h=document.getElementById('land-events');
@@ -22259,7 +22264,7 @@ function _rdRowsHtml(s,o){
   S._rdO=o;_svrLoad();
   const n=S.regQty,bike=_needsBike(s);
   if(!s||(!bike&&n<2))return'';
-  return`<div class="rd-rows${n>1?' rd-many':''}">${Array.from({length:n},(_,i)=>n>1&&S._rdAt!==i&&_rdDone(s,i)?_rdLineHtml(s,i):_rdRowHtml(s,i,bike)).join('')}</div>`;
+  return`<div class="rd-rows${n>1?' rd-many':''}">${Array.from({length:n},(_,i)=>n>1&&S._rdAt!==i&&_rdDone(s,i)?_rdLineHtml(s,i):_rdRowHtml(s,i,bike)).join('')}</div>${n>1&&bike?`<div class="rd-nx" id="rd-nx-0">${_rdNxHtml(s)}</div>`:''}`;
 }
 function _rdLbl(s,i){return t(_isFarm(s)?(i===0&&_rdMe()?'fhYou':'fhFam'):_needsBike(s)?'riderLabel':'partLabel');}
 function _rdX(s,i){
@@ -22306,7 +22311,7 @@ function _rdRowHtml(s,i,bike){
       <div class="bk-lbl"><label id="reg-ty-lbl-${i}">${t(oq?'ownQ':'bikeTypePref')}</label>${oq?'':_bikesBtn(i)}</div>
       ${(S._rdO.own&&i===0)?`<div class="mm-note mb-full-note" role="status">${t('mbFullMsg')}</div>`:(i===0&&!mod&&_mbWlFor(s.id))?`<div class="mm-note mb-full-note" role="status">${t('mbWlMsg')}</div>`:''}
       <div class="${oq?'toggle-group type-grid':'bk-tiles'}" role="radiogroup" aria-labelledby="reg-ty-lbl-${i}" data-on-keydown="${_on('_rgKey',_EV,_EL)}">${oq?_rdOwnQHtml(i):_rdTilesHtml(s,i)}</div>
-      <div class="rd-nx" id="rd-nx-${i}">${oq?'':_rdNxHtml(s,i)}</div>
+      ${solo?`<div class="rd-nx" id="rd-nx-0">${oq?'':_rdNxHtml(s)}</div>`:''}
     </div>
     ${(i===0&&_hasRideGroups(s))?`<div id="reg-group-wrap" class="form-group cu-mb8">
       <label>${t('rgLabel')}</label>
@@ -22368,8 +22373,8 @@ function _rdTilesPaint(i){
   const g=document.querySelector(`#reg-type-wrap-${i} .bk-tiles`),s=_sessDisp(S.selSession);
   if(g&&s&&S._rdO)g.innerHTML=_rdTilesHtml(s,i);
 }
-// A type that says Waitlist, and a coming night that still has it (the owner, 2026-12-30): one button under the tiles names
-// that night in the words its other buttons use. The rider taps it or waits here; nothing is chosen for them. The night is
+// A type that says Waitlist, and a coming night that still has it (the owner, 2026-12-30): one button names that night in the
+// words its other buttons use: under the tiles for one rider, once under all the riders of a party (a folded rider waits too). The rider taps it or waits here; nothing is chosen for them. The night is
 // the next one of the same kind this account can book now, with a place for every rider on the form and a bike of each
 // type they picked. Not on a booking being changed (a move is asked first), nor with several dates ticked.
 function _rdNxNight(s,i){
@@ -22381,11 +22386,10 @@ function _rdNxNight(s,i){
     &&_bwOpen(x)&&!_sessWl(x)&&(_isApprovalRide(x)||spotsLeft(x.id)>=need)&&!_wasRejectedFor(x.id)
     &&Object.keys(n).every(b=>bikeTypeOpts(_ownOffered(x),_noCarbon(x)).includes(b)&&!_typeClosed(x,b)&&(_capLeft(x,b)??n[b])>=n[b])).sort(_sessOrder)[0]||null;
 }
-function _rdNxHtml(s,i){const x=_rdNxNight(s,i);return x?`<button type="button" class="btn-secondary rd-nx-b" data-on-click="${_on('_rdNxGo',x.id)}">${_cuIc('cal',18)}<span>${esc(_bookOnTxt(x))}</span></button>`:'';}
-// After a type is tapped on a step that is not drawn again (setBikeType): every rider's box.
+function _rdNxHtml(s){let x=null;for(let i=0;i<S.regQty&&!x;i++)x=_rdNxNight(s,i);return x?`<button type="button" class="btn-secondary rd-nx-b" data-on-click="${_on('_rdNxGo',x.id)}">${_cuIc('cal',18)}<span>${esc(_bookOnTxt(x))}</span></button>`:'';}
+// After a type is tapped on a step that is not drawn again (setBikeType).
 function _rdNxPaint(){
-  const s=_sessDisp(S.selSession);if(!s||!S._rdO||S.regStep!==2)return;
-  for(let i=0;i<S.regQty;i++){const b=document.getElementById('rd-nx-'+i);if(b)b.innerHTML=_rdNxHtml(s,i);}
+  const s=_sessDisp(S.selSession),b=document.getElementById('rd-nx-0');if(b&&s&&S._rdO&&S.regStep===2)b.innerHTML=_rdNxHtml(s);
 }
 // Its tap: that night as a tap on it in the list, then this step again with the riders, heights and bikes as they stand
 // (_pgNext); Back then finds the list. A night a gate keeps shut leaves the rider here.
@@ -22741,7 +22745,7 @@ function setBikeType(idx,type){
   _pills.forEach(b=>b.setAttribute('tabindex',b===_stop?'0':'-1'));
   const ft=document.getElementById('reg-foot-tot');if(ft)ft.innerHTML=_regFootTot(_sessDisp(S.selSession));
   _groupOk(document.getElementById(`reg-type-wrap-${idx}`));
-  if(document.getElementById('rd-nx-'+idx))_rdNxPaint(); // the next night with this type, when it says Waitlist here
+  if(document.getElementById('rd-nx-0'))_rdNxPaint(); // the next night with this type, when it says Waitlist here
 
   const _ss=_sessDisp(S.selSession);
   const sd=document.getElementById('reg-side-sum');if(sd)sd.textContent=_regGrandStr(_ss);

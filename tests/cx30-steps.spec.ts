@@ -39,7 +39,7 @@ const ridersStep = async (page: Page, id = N1) => {
   await expect(page.locator('#reg-type-wrap-0')).toBeVisible();
 };
 const tile = (page: Page, ty: string, i = 0) => page.locator(`#tab-register [data-type-slot="${i}"][data-type="${ty}"]`);
-const next = (page: Page, i = 0) => page.locator(`#rd-nx-${i} .rd-nx-b`);
+const next = (page: Page) => page.locator('#tab-register .rd-nx-b');
 
 test.describe('@customer:reserve cx30: the experiences list and the booking steps', () => {
   test('a locked ride\'s pop-up offers, under Apply, the ride open to everyone by its name; its tap opens the dates with none chosen', async ({ page }) => {
@@ -70,6 +70,18 @@ test.describe('@customer:reserve cx30: the experiences list and the booking step
     await page.evaluate(`showCommMembersModal('saturday')`);
     await expect(page.locator('#confirm-modal .cm-apply')).toBeVisible();
     await expect(page.locator('#confirm-modal .lkr-open')).toHaveCount(0);
+  });
+
+  const yoga = (day: string) => comm(day + '-yg', { day: 'Thursday', ride_kind: 'yoga', title: 'Sunset Yoga', open_to_all: true, needs_approval: false, bike_slots: '{"_time":"17:00 - 18:00"}' });
+  test('an Experiences ride open to everyone comes sooner: its tap opens that ride\'s dates, none chosen, without the members gate', async ({ page }) => {
+    await boot(page, { sessions: [yoga(N1), yoga('2027-01-07'), NIGHTS[1], SAT] });
+    await page.locator('#land-events .hx-x[data-hx="saturday"]').click();
+    const go = page.locator('#confirm-modal .lkr-open');
+    await expect(go).toHaveText('Book Sunset Yoga');
+    await go.click();
+    await expect(page.locator('#confirm-modal')).toBeHidden();
+    await expect(page.locator('#tab-register .sess-card')).toHaveCount(2); // both yoga dates, not the members' ride
+    expect(await page.evaluate('[S.selEvent,S.selSession,S.regStep,S.regKind]')).toEqual(['community', null, 1, 'yoga']);
   });
 
   test('a type that says Waitlist offers the next night that still has it; the tap moves there with the rider as filled in', async ({ page }) => {
@@ -103,6 +115,26 @@ test.describe('@customer:reserve cx30: the experiences list and the booking step
     await page.evaluate(`S.regQty=2;S.regRiderNames=[undefined,'Sami Example'];S.regBikeHeights=['168','175'];S.regBikeTypes=['Road','Road'];S._rdAt=0;renderRegister()`);
     await expect(page.locator('#reg-type-wrap-0')).toBeVisible();
     await expect(page.locator('.rd-nx-b')).toHaveCount(0);
+  });
+
+  test('a party: one button under all the riders, there while a folded rider waits, gone when nobody does', async ({ page }) => {
+    await boot(page);
+    await ridersStep(page);
+    await tile(page, 'Road').click();
+    await page.locator('#reg-qty-inc').click();
+    await expect(page.locator('.rd-line')).toContainText('Waitlist'); // rider 1, folded
+    await expect(next(page)).toHaveText('Book Sun 3 Jan');
+    await page.locator('#reg-rider-name-1').fill('Sami Example');
+    await page.locator('#reg-height-1').fill('175');
+    await tile(page, 'Hybrid', 1).click();
+    await expect(next(page)).toHaveCount(1);
+    await tile(page, 'Road', 1).click();
+    await expect(next(page)).toHaveCount(1); // both wait: still one button
+    const below = await page.evaluate(`document.querySelector('.rd-rows').getBoundingClientRect().bottom<=document.querySelector('.rd-nx-b').getBoundingClientRect().top`);
+    expect(below).toBe(true);
+    await next(page).click();
+    await expect.poll(() => page.evaluate('S.selSession+"|"+S.regStep+"|"+S.regQty+"|"+S.regBikeTypes.slice(0,2)')).toBe(`${N2}|2|2|Road,Road`);
+    await expect(next(page)).toHaveCount(0);
   });
 
   test('the next night in Arabic: the words its other buttons use', async ({ page }) => {
@@ -224,5 +256,15 @@ test.describe('@customer:reserve cx30: the experiences list and the booking step
     await expect(page.locator('#land-events .hx-x').first()).toBeVisible();
     await expect.poll(() => page.evaluate('window.__an.filter(x=>x[0]==="home").length')).toBeGreaterThan(0);
     expect(((await page.evaluate('window.__an')) as string[][]).find((x) => x[0] === 'home')![2]).toContain('translateX(-28px)');
+  });
+  test('the phone\'s own swipe back has moved Home in already: it does not slide a second time', async ({ page }) => {
+    await boot(page);
+    await expect.poll(() => page.evaluate('!!S._lkOn')).toBe(true);
+    const slid = (own: boolean) =>
+      page.evaluate(`(async()=>{await selectEvent('jcc');const n=[],a=Element.prototype.animate;Element.prototype.animate=function(k,o){if(this.closest('#land-events'))n.push(1);return a.call(this,k,o);};
+        window.dispatchEvent(new PopStateEvent('popstate',{state:{view:'landing'},hasUAVisualTransition:${own}}));
+        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));Element.prototype.animate=a;return[S.view,n.length>0];})()`);
+    expect(await slid(true)).toEqual(['landing', false]);
+    expect(await slid(false)).toEqual(['landing', true]);
   });
 });
