@@ -144,7 +144,7 @@ async function _dqRun(){
   if(done.length)toast(t('dqSyncedToast').replace('{0}',done.length));
   if(attn)toast(t('dqAttnToast').replace('{0}',attn),'warning');
 }
-// A corrected height on the booking and, for the account's own rider, on the account (staff_rider_height, 20261231170000).
+// A corrected height on the booking and, for the account's own rider, on the account (staff_rider_height, 20261231170100).
 // Before that function is in the database: the two rows written as the booking editor writes them.
 async function _ackHWrite(a){
   const r=await sb.rpc('staff_rider_height',a);

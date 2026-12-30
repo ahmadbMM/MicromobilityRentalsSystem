@@ -181,6 +181,6 @@ begin
 end $patch$;
 
 insert into supabase_migrations.schema_migrations (version, name)
-values ('20261231170000', 'sp170_a_checkin') on conflict do nothing;
+values ('20261231170100', 'sp170_a_checkin') on conflict do nothing;
 commit;
 notify pgrst, 'reload schema';

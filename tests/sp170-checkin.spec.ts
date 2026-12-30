@@ -3,7 +3,7 @@ import { stubSupabase, unlockStaff, waitForSb, type Fixtures } from './helpers/s
 
 // The check-in and return round of 2026-12-30: Scan to return, the walk-in's amount, the height put right inside the
 // check-in, one scan at the bikes, the size that fit, the locker key still out, money owed from an earlier night
-// (migration 20261231170000). All traffic stubbed; invented data; the clock stands still.
+// (migration 20261231170100). All traffic stubbed; invented data; the clock stands still.
 const DAY = '2026-12-29', NOW = `${DAY}T20:00:00+03:00`;
 const slots = JSON.stringify({ _time: '19:00 - 23:00', _total: 40 });
 const sessions = [
