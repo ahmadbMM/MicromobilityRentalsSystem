@@ -118,7 +118,7 @@ test.describe('@customer:survey the card and the pop-up', () => {
     await page.reload();
     await waitForSb(page);
     await expect(card(page)).toBeVisible();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(1500); // the pop-ups take their turn in one queue (2026-12-30): one that is due opens within a second
     await expect(popup(page)).toHaveCount(0); // seen once on this account
   });
 
@@ -135,7 +135,7 @@ test.describe('@customer:survey the card and the pop-up', () => {
       await expect.poll(() => marks(db).filter((m) => m === 'skip').length).toBe(before + 1);
       await expect(box(page)).toHaveCount(0);
       await expect(card(page)).toBeVisible();
-      await page.evaluate(`localStorage.removeItem('mm_survey_pop:7:c1');S._popOnce=false;renderLandingAvail()`); // as a person who has not met it, on another visit
+      await page.evaluate(`localStorage.removeItem('mm_survey_pop:7:c1');_popqOne=null;renderLandingAvail()`); // as a person who has not met it, on another visit
     }
   });
 
@@ -143,7 +143,7 @@ test.describe('@customer:survey the card and the pop-up', () => {
     const db = newDb({ popN: 1 });
     await rider(page, db);
     await expect(card(page)).toBeVisible();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(1500); // the pop-ups take their turn in one queue (2026-12-30): one that is due opens within a second
     await expect(popup(page)).toHaveCount(0);
     // once more after n days: the first showing was on 1 Dec (the server's pop_at), well over 3 days ago
     db.pub = pub({ pop_again_days: 3 });
@@ -156,7 +156,7 @@ test.describe('@customer:survey the card and the pop-up', () => {
     await page.reload();
     await waitForSb(page);
     await expect(card(page)).toBeVisible();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(1500); // the pop-ups take their turn in one queue (2026-12-30): one that is due opens within a second
     await expect(popup(page)).toHaveCount(0);
   });
 
@@ -182,7 +182,7 @@ test.describe('@customer:survey the card and the pop-up', () => {
     const db = newDb({ pub: null });
     await rider(page, db);
     await expect.poll(() => calls(db, 'survey_public').length).toBeGreaterThan(0);
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(1500); // the pop-ups take their turn in one queue (2026-12-30): one that is due opens within a second
     await expect(page.locator('.svy-card')).toHaveCount(0);
     await expect(popup(page)).toHaveCount(0);
     expect(calls(db, 'customer_survey_mine')).toHaveLength(0);
@@ -191,7 +191,7 @@ test.describe('@customer:survey the card and the pop-up', () => {
       await page.reload();
       await waitForSb(page);
       await expect.poll(() => calls(db, 'customer_survey_mine').length).toBeGreaterThan(0);
-      await page.waitForTimeout(300);
+      await page.waitForTimeout(1500); // the pop-ups take their turn in one queue (2026-12-30): one that is due opens within a second
       await expect(page.locator('.svy-card')).toHaveCount(0);
       await expect(popup(page)).toHaveCount(0);
       db.calls.length = 0;
@@ -223,7 +223,7 @@ test.describe('@customer:survey the card and the pop-up', () => {
     const db = newDb({ pub: pub({ pop_when: 'after_booking' }) });
     await rider(page, db);
     await expect(card(page)).toBeVisible();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(1500); // the pop-ups take their turn in one queue (2026-12-30): one that is due opens within a second
     await expect(popup(page)).toHaveCount(0);
     await page.evaluate(`_svyPopMaybe('booked')`); // the booking's confirmation calls it
     await expect(popup(page)).toBeVisible();
@@ -260,7 +260,7 @@ test.describe('@customer:survey the card and the pop-up', () => {
     await expect(box(page).locator('.svy-start')).toBeVisible();
     expect(await page.evaluate(`S._svyAfter`)).toBeNull();
     await box(page).locator('.svy-x').click();
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(1500); // the pop-ups take their turn in one queue (2026-12-30): one that is due opens within a second
     await expect(popup(page)).toHaveCount(0);
   });
 
@@ -269,7 +269,7 @@ test.describe('@customer:survey the card and the pop-up', () => {
     await rider(page, db);
     await expect(card(page)).toContainText('You said, we did');
     await expect(card(page)).toContainText('From January we roll out at 6:30');
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(1500); // the pop-ups take their turn in one queue (2026-12-30): one that is due opens within a second
     await expect(popup(page)).toHaveCount(0);
     await card(page).click();
     await expect(box(page).locator('.svy-out-t')).toContainText('From January we roll out at 6:30');

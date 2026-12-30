@@ -9608,16 +9608,25 @@ body:not(.view-staff) .land-today-b:focus-visible{outline:none;}
 body:not(.view-staff) .land-today:has(>.land-today-b:focus-visible){outline:3px solid var(--go);outline-offset:2px;}
 body:not(.view-staff) .land-today>:not(.land-today-b){position:relative;z-index:1;}
 body:not(.view-staff) .hx-hold{height:194px;margin:6px 0 22px;border-radius:var(--r-hero);background:var(--card-3);} /* the place of the next booking until the bookings are read (_hxWait) */
-body:not(.view-staff) .land-today-k{grid-column:1/-1;font-size:var(--fs-13);font-weight:700;color:var(--neon);}
+body:not(.view-staff) .land-today-top{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;min-width:0;}
+body:not(.view-staff) .land-today-k{font-size:var(--fs-13);font-weight:700;color:var(--neon);}
 body:not(.view-staff) .land-today-t{font-size:var(--fs-26);font-weight:700;letter-spacing:-.4px;}
-body:not(.view-staff) .land-today-n{color:var(--neon);margin-inline-start:6px;}
+/* the booking number: a small chip at the end of the day's line, in the card's own colours (each theme sets --night-2 and --neon) */
+body:not(.view-staff) .land-today-n{min-width:0;padding:4px 10px;border-radius:var(--r-ctl);background:var(--night-2);color:var(--neon);font-size:var(--fs-13);font-weight:700;line-height:1.4;}
+/* two named moments (Gathering, Start): each a small word over its hour, side by side; they never break inside an hour */
+body:not(.view-staff) .land-today-2{display:grid;grid-template-columns:repeat(2,minmax(0,160px));gap:6px 16px;margin-top:6px;font-size:var(--fs-20);letter-spacing:normal;}
+body:not(.view-staff) .land-today-c{display:grid;gap:2px;align-content:start;min-width:0;}
+body:not(.view-staff) .land-today-c b{font-weight:700;line-height:1.2;overflow-wrap:anywhere;}
+body:not(.view-staff) :is(.land-today-l,.land-today-z){font-size:var(--fs-12);font-weight:500;line-height:1.3;color:var(--night-ink-2);}
+body:not(.view-staff) .land-today-2 :is(.land-today-z,.tk-rs){grid-column:1/-1;justify-self:start;margin-inline-start:0;}
 body:not(.view-staff) .land-today-v{grid-column:1;font-size:var(--fs-13);color:var(--night-ink-2);}
 body:not(.view-staff) .land-today-go{grid-column:2;grid-row:2/4;align-self:center;display:inline-flex;align-items:center;gap:6px;
   min-height:44px;padding:0 18px;border:1px solid var(--night-line);border-radius:var(--r-pill);font-size:var(--fs-13);}
 body:not(.view-staff) .land-today:hover .land-today-go{border-color:var(--neon);}
 body:not(.view-staff) .land-today.wl{background:var(--card);color:var(--ink);border:1.5px dashed var(--amber-2);}
 body:not(.view-staff) .land-today.wl :is(.land-today-k,.land-today-n){color:var(--amber);}
-body:not(.view-staff) .land-today.wl .land-today-v{color:var(--ink-2);}
+body:not(.view-staff) .land-today.wl :is(.land-today-v,.land-today-l,.land-today-z){color:var(--ink-2);}
+body:not(.view-staff) .land-today.wl .land-today-n{background:var(--amber-wash);}
 
 /* The event tiles keep the look they had before this layer (the owner, 2026-09-30: "return the
    event cards to how they looked before this commit, no images"). The older layers draw them; the
@@ -10711,7 +10720,10 @@ body:not(.view-staff) :is(#customer-tab-nav .tab-btn,#cust-bottom-nav .cust-bnav
 body:not(.view-staff) #customer-tab-nav .tab-btn.has-dot::after{top:8px;inset-inline-end:8px;}
 body:not(.view-staff) #cust-bottom-nav .cust-bnav-btn.has-dot::after{top:7px;inset-inline-start:calc(50% + 6px);}
 body:not(.view-staff) #cust-bottom-nav.lq-night .cust-bnav-btn.has-dot::after{background:var(--night-red);box-shadow:0 0 0 2px var(--night);}
-@media (forced-colors:active){body:not(.view-staff) :is(#customer-tab-nav .tab-btn,#cust-bottom-nav .cust-bnav-btn).has-dot::after{forced-color-adjust:none;background:CanvasText;box-shadow:none;}}
+/* the same dot on the avatar, at its top end corner, while an update is unread (_accDotPaint) */
+body:not(.view-staff) #topbar .cust-topbar-link.has-dot{position:relative;}
+body:not(.view-staff) #topbar .cust-topbar-link.has-dot::after{content:'';position:absolute;z-index:2;top:3px;inset-inline-start:30px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--glass-solid);pointer-events:none;}
+@media (forced-colors:active){body:not(.view-staff) :is(#customer-tab-nav .tab-btn,#cust-bottom-nav .cust-bnav-btn,#topbar .cust-topbar-link).has-dot::after{forced-color-adjust:none;background:CanvasText;box-shadow:none;}}
 /* progress as the Community tab draws it: done filled, this booking outlined, the rest empty (with an edge of their own) */
 body:not(.view-staff) .hp-dots{display:flex;justify-content:center;gap:6px;width:100%;}
 body:not(.view-staff) .hp-dots i{flex:0 1 30px;height:10px;border-radius:var(--r-pill);background:var(--card-3);box-shadow:inset 0 0 0 1px var(--line);}
@@ -10764,7 +10776,6 @@ body:not(.view-staff) .tk-rs{display:inline-block;margin-inline-start:6px;paddin
 body:not(.view-staff) .tk-rs-cancelled{color:var(--red);}
 body:not(.view-staff) .tk-rs-on{color:var(--go-2);}
 body:not(.view-staff) .land-today .tk-rs{letter-spacing:normal;}
-body:not(.view-staff) .land-today .tk-rs~.land-today-n{display:inline-block;margin-inline-start:0;}
 body:not(.view-staff) .land-today:not(.tk-out,.wl) .tk-rs{color:var(--night-amber);}
 body:not(.view-staff) .land-today:not(.tk-out,.wl) .tk-rs-cancelled{color:var(--night-red);}
 body:not(.view-staff) .sr3w-tk-rt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px;font-size:var(--fs-13,13px);}
@@ -11199,8 +11210,6 @@ body:not(.view-staff) #tab-account .acc-save{width:100%;margin-top:4px;}
 /* the Updates page (new features build F3, 2026-11-13): every message the app addressed to the rider, one row each -
    a glyph, the title (a dot while it is new), the text, then the date and where a tap leads. The row on Notifications
    that opens it is a menu row; hidden, it leaves the first card where it was. */
-body:not(.view-staff) #tab-account .inb-entry:has(>.acc-row[hidden]){display:none;}
-body:not(.view-staff) #tab-account .acc-pg-h+.inb-entry:has(>.acc-row[hidden])+.cu-card640{margin-top:0;}
 body:not(.view-staff) #tab-account .inb-list{list-style:none;margin:0;padding:0;background:var(--card);border-radius:var(--r-card);box-shadow:var(--pl-1);overflow:hidden;}
 body:not(.view-staff) #tab-account .inb-list>li+li{border-top:1px solid var(--line);}
 body:not(.view-staff) #tab-account .inb-row{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:56px;margin:0;padding:14px 16px;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--ink);font:inherit;font-size:var(--fs-15);font-weight:400;text-align:start;text-decoration:none;}
@@ -11423,6 +11432,9 @@ body:not(.view-staff) #tab-myrides .mr-up-chip.mr-up-wl{border-style:dashed;}
 body:not(.view-staff) #tab-myrides .mr-jump{display:flex;flex-wrap:wrap;gap:4px 6px;margin:4px 0 -8px;}
 body:not(.view-staff) #tab-myrides .mr-jump-a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:var(--fs-14);font-weight:600;cursor:pointer;}
 body:not(.view-staff) #tab-myrides .mr-jump-a:focus-visible{outline:2px solid var(--go);outline-offset:2px;}
+/* the first heading right under the links repeats their first word and count: kept for the jump and for a screen reader, not drawn */
+body:not(.view-staff) #tab-myrides .mr-h-off{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+body:not(.view-staff) #tab-myrides .mr-jump:has(+.mr-h-off){margin-bottom:8px;}
 body:not(.view-staff) #tab-myrides .mr-cx-chip.mr-cx-you{color:var(--ink-2);border-color:var(--line-2);background:var(--card-2);}
 body:not(.view-staff) #tab-myrides .mr-cx-chip.mr-cx-us{color:var(--amber);border-color:var(--amber-2);background:var(--amber-wash);}
 body:not(.view-staff) #tab-myrides .wl-owed{display:inline-block;width:9px;height:9px;margin-inline-end:8px;border-radius:50%;background:var(--amber-2);box-shadow:0 0 0 2px var(--card);vertical-align:middle;}
@@ -12762,8 +12774,8 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-out .ticke
 html[dir="rtl"] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-out .ticket-num-block .ticket-num,html[dir="rtl"] body:not(.view-staff) .bk-face .ticket-num{text-align:right;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-out .tk-kmark{background:none;color:var(--tk-edge);box-shadow:inset 0 0 0 1.5px var(--tk-edge);}
 .ticket-card.tk-out .tk-logo-t100r{filter:invert(1);} /* its mark is drawn in white only */
-body:not(.view-staff) .land-today.tk-out :is(.land-today-v,.tk-cd.land-today-cd){color:var(--ink-2);}
-body:not(.view-staff) .land-today.tk-out .land-today-n{color:var(--ink);}
+body:not(.view-staff) .land-today.tk-out :is(.land-today-v,.land-today-l,.land-today-z,.tk-cd.land-today-cd){color:var(--ink-2);}
+body:not(.view-staff) .land-today.tk-out .land-today-n{background:var(--card-2);color:var(--ink);}
 body:not(.view-staff) .land-today.tk-out .land-today-go{background:none;border-color:var(--line-2);color:var(--ink);}
 body:not(.view-staff) .wl-collect{margin-top:8px;font-size:var(--fs-15);font-weight:700;line-height:1.35;color:var(--amber);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th .wl-collect{color:var(--night-amber);}
@@ -18712,17 +18724,28 @@ body:not(.view-staff) :is(.t1-info-go,.t1-reg-link,.t1-code .t1-code-copy){clip-
    the widest, and the numbers and labels size from the timer's own width (cqi), never past the cell's slanted cut
    (French, Spanish and Portuguese name the seconds in eight letters, so their labels are a size down). */
 html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-hero :is(.t1-hero-k,.t1-cd-c span,.t1-hero-who,.t1-hero-cta){font-family:var(--t1-ff);font-stretch:125%;font-weight:800;letter-spacing:0;}
-.t1-cd{container-type:inline-size;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));}
+/* two cells since 2026-12-30 (days and hours, then hours and minutes; no seconds): each has half the card, so the numbers
+   and their names keep their full size in every language */
+.t1-cd{container-type:inline-size;grid-template-columns:repeat(2,minmax(0,1fr));}
 .t1-cd.t1-cd-now{container-type:normal;}
 /* a cell's cut takes its top left and its bottom right corner, so the number leans right and the label left, along the slant */
-.t1-cd .t1-cd-c b{font-size:min(var(--fs-34,34px),9cqi);padding-left:6px;}
+.t1-cd .t1-cd-c b{font-size:min(var(--fs-34,34px),18cqi);padding-left:6px;}
 :is(html[lang="ar"],html[lang="ur"]) .t1-cd .t1-cd-c :is(b,span){padding-inline:0;} /* upright letters: nothing to lean along */
 /* the logo's "100" leans forward; the timer's numbers lean the same way (the user, 2026-12-13: "use the font that is used in
    the t100 logo for the countdown"). Archivo ships upright only, so the browser slants it; the real face is Transducer. */
 html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-cd .t1-cd-c b{font-style:oblique 14deg;font-synthesis:style;}
-.t1-cd .t1-cd-c span{font-size:min(var(--fs-12,12px),2.6cqi);white-space:nowrap;padding-right:8px;}
-:is(html[lang="fr"],html[lang="es"],html[lang="pt"]) .t1-cd .t1-cd-c span{font-size:min(var(--fs-12,12px),2.25cqi);}
-:is(html[lang="ar"],html[lang="ur"],html[lang="hi"],html[lang="bn"],html[lang="ne"]) .t1-cd .t1-cd-c span{font-size:min(var(--fs-12,12px),3.5cqi);}
+.t1-cd .t1-cd-c span{font-size:var(--fs-12,12px);white-space:nowrap;padding-right:8px;}
+/* opened once and not registered (_t1Fold): the card as one slim row - the name, the dates, the days left */
+.t1-hero.t1-row{grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;min-height:64px;padding:10px 16px;border-block-width:2px;}
+.t1-row-c{display:grid;gap:2px;min-width:0;}
+.t1-row .t1-hero-h{font-size:var(--fs-15,15px);line-height:1.2;}
+.t1-row-d{font-size:var(--fs-12,12px);font-weight:600;color:rgba(255,255,255,.82);}
+.t1-row-n{display:grid;justify-items:center;min-width:0;}
+.t1-row-n b{font-size:var(--fs-20,20px);font-weight:900;line-height:1.1;color:var(--t1-aqua);font-variant-numeric:tabular-nums;}
+.t1-row-n span{font-size:var(--fs-12,12px);font-weight:700;color:rgba(255,255,255,.82);}
+.t1-row>.cu-ic{flex:none;color:var(--t1-aqua);}
+html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-row :is(.t1-row-d,.t1-row-n span){font-family:var(--t1-ff);font-stretch:125%;letter-spacing:0;text-transform:uppercase;}
+html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-row .t1-row-n b{font-family:var(--t1-ff);font-stretch:125%;font-style:oblique 14deg;font-synthesis:style;letter-spacing:-.03em;}
 .t1-hero .t1-hero-cta{text-align:start;line-height:1.2;min-width:0;overflow-wrap:anywhere;}
 /* ════════════════════════════════════════════════════════════════════════
    TEE PAINTING WORKSHOP (the user, 2026-11-23) - drawing and colouring on MicroMobility T-shirts, a date inside

@@ -54,7 +54,7 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
     await page.evaluate(`_t1PubSet({on:false,cd:true,at:'2099-04-16T00:00:00+03:00'})`);
     const hero = page.locator('#land-events .t1-hero');
     await expect(hero).toBeVisible();
-    await expect(hero.locator('.t1-cd-c')).toHaveCount(4);
+    await expect(hero.locator('.t1-cd-c')).toHaveCount(2); // days and hours: no seconds since 2026-12-30
     await expect(hero.locator('.t1-hero-cta')).toHaveText('Registration opens soon');
     await hero.click();
     const info = page.locator('#confirm-modal .t1-info');
@@ -89,7 +89,7 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
             return Math.min(t.left-o.left-(el.tagName==='B'?8:1),o.right-t.right-(el.tagName==='B'?3:7));});});})()`);
       for (const px of room as number[]) expect(px).toBeGreaterThanOrEqual(0);
     }
-    await expect(hero.locator('.t1-cd-c')).toHaveCount(4);
+    await expect(hero.locator('.t1-cd-c')).toHaveCount(2); // days and hours: no seconds since 2026-12-30
     await expect(hero).toContainText('23-24 April 2027'); // the race's own dates (moved a week from 16-17 April, the user 2026-12-24)
     // T100's lettering: the wide open face standing in for Transducer Extended, upright capitals, tracked in
     const h = hero.locator('.t1-hero-h');
@@ -101,9 +101,9 @@ test.describe('@customer:t100r Saudi Arabia T100', () => {
     await expect(hero.locator('img.t1-logo')).toHaveAttribute('src', '/assets/t100-logo.svg');
     expect(await page.evaluate(`_bdgMedal('t100','gold','').includes('/assets/t100-mark.svg')&&_bdgMedal('t100_sprint','blue','').includes('t100-mark')`)).toBe(true);
     expect(await (await page.request.get('/assets/t100-mark.svg')).text()).toContain('M74.4719 6.74485');
-    // it ticks
-    const s0 = await hero.locator('[data-t1cd="3"]').textContent();
-    await expect.poll(() => hero.locator('[data-t1cd="3"]').textContent(), { timeout: 4000 }).not.toBe(s0);
+    // days and hours, and nothing that moves each second (the owner's pick 77, 2026-12-30; it counted seconds until then)
+    await expect(hero.locator('.t1-cd-c span')).toHaveText(['Days', 'Hours']);
+    await expect(hero.locator('[data-t1cd]')).toHaveCount(2);
     await hero.click();
     const info = page.locator('#confirm-modal .t1-info');
     await expect(info).toBeVisible();

@@ -114,7 +114,7 @@ test.describe('@customer:merch the merch page look', () => {
   test('Arabic words where set, English where not; the home card and pop-up switched off', async ({ page }) => {
     await rider(page, newDb({ pub: pub({ ...LOOK, show: { home_card: false, popup: false } }, TEE_LOOK) }), 'ar');
     await page.locator('html[dir="rtl"]').waitFor();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(1500); // the pop-ups take their turn in one queue (2026-12-30): one that is due opens within a second
     await expect(page.locator('.mch-card')).toHaveCount(0);
     await expect(page.locator('#mch-pop .mch-pop')).toHaveCount(0);
     await page.evaluate('_mchOpen()');
