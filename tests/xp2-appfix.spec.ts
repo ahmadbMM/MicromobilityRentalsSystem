@@ -178,7 +178,7 @@ test.describe('@customer:landing XG10 the Open Sports Day card reads its line fr
     await expect(line).toContainText('9 م');
     await expect(line).not.toContainText(/[٠-٩]/);
     await page.evaluate(`setLang('es')`);
-    await expect(line).toHaveText('Hoy · 9 PM');
+    await expect(line).toHaveText('Hoy · 21:00'); // Spanish writes the day in 24 hours (2026-12-30)
   });
 });
 

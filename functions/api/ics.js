@@ -307,9 +307,14 @@ function feedUrl(v) {
   const s = String(v == null ? '' : v).replace(/\p{Cf}/gu, '').trim().slice(0, 500);
   return /^https?:\/\/[^\s"<>`]+$/i.test(s) ? s : '';
 }
-// "6:30 AM", "7 PM" (fmt12h): Arabic marks the half of the day its own way, Urdu names the part of the day.
+// "6:30 AM", "7 PM" (fmt12h): Arabic marks the half of the day its own way, Urdu names the part of the day, and a
+// language that writes the day in 24 hours reads 19:00 (the page's _hcOf; English keeps 7 PM).
+const FEED_H24 = /^(fr|es|pt|ne|de|id|ja|ru|zh)$/;
 function feedTime(h, mm, lang) {
   const hr = +h % 24, h12 = hr % 12 || 12;
+  if (FEED_H24.test(lang)) {
+    try { return new Intl.DateTimeFormat(`${FEED_LOC[lang]}-u-ca-gregory-nu-latn`, { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' }).format(Date.UTC(2000, 0, 1, hr, +mm)); } catch { return `${hr}:${mm}`; }
+  }
   const suf = lang === 'ur' ? (hr < 4 || hr >= 20 ? 'رات' : hr < 12 ? 'صبح' : hr < 16 ? 'دوپہر' : hr < 18 ? 'سہ پہر' : 'شام')
     : hr >= 12 ? (lang === 'ar' ? 'م' : 'PM') : (lang === 'ar' ? 'ص' : 'AM');
   return mm === '00' ? `${h12} ${suf}` : `${h12}:${mm} ${suf}`;
@@ -317,7 +322,8 @@ function feedTime(h, mm, lang) {
 // "Sat, 26 Dec" as the booking's own alert writes the day (_fmtD): the app's locales, digits 0-9, the Gregorian year.
 const FEED_LOC = { en: 'en-GB', ar: 'ar', fr: 'fr-FR', es: 'es-ES', pt: 'pt-BR', ur: 'ur-PK', hi: 'hi-IN', tl: 'fil-PH', ne: 'ne-NP', bn: 'bn-BD', ms: 'ms-MY', de: 'de-DE', id: 'id-ID', ja: 'ja-JP', ru: 'ru-RU', zh: 'zh-CN' };
 function feedDay(day, lang) {
-  return new Intl.DateTimeFormat(`${FEED_LOC[lang] || 'en-GB'}-u-ca-gregory-nu-latn`, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Riyadh' }).format(new Date(`${day}T12:00:00+03:00`));
+  const s = new Intl.DateTimeFormat(`${FEED_LOC[lang] || 'en-GB'}-u-ca-gregory-nu-latn`, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Riyadh' }).format(new Date(`${day}T12:00:00+03:00`));
+  return lang === 'ar' ? s.replace(/^(\S+)، /, '$1 ') : s; // Arabic: no comma after the weekday, as the page writes a day (_fmtD)
 }
 const FEED_GROUP_KM = { beg: 20, int: 40, f60: 60, f80: 80 };
 function feedEvent(r, w, lang, origin, nowMs) {

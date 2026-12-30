@@ -63,7 +63,7 @@ test('arabic: full translation, phone and VAT stay LTR', async ({ page }) => {
   await page.waitForTimeout(600);
   const f = page.locator('#app-footer');
   await expect(f).toContainText('شارع ذي النورين، الشرفية، جدة 23218');
-  expect(plain(await f.innerText())).toContain('السبت–الخميس 14:00–22:00');
+  expect(plain(await f.innerText())).toContain('من السبت إلى الخميس، 2 م - 10 م · الجمعة: مغلق'); // the hours as every Arabic hour in the app reads (2026-12-30)
   await expect(f).toContainText('جميع الحقوق محفوظة');
   await expect(f).toContainText('الرقم الضريبي: 312555068900003');
   const dirs = await page.evaluate(`[...document.querySelectorAll('#app-footer .mf-ltr')].map(e=>getComputedStyle(e).direction)`) as string[];

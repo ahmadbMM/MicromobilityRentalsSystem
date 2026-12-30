@@ -62,11 +62,14 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
     shown = ''; paint();
   }
   // A clock time as the app writes it (fmt12h); an Arabic or Urdu mark takes its own direction, any other reads left to right.
+  // A language that writes the day in 24 hours reads 21:00 (the app's _hcOf); English keeps 9 PM.
+  var H24 = /^(fr|es|pt|ne|de|id|ja|ru|zh)$/;
   function hm(s) {
-    var x = String(s || '').replace(/(\d{1,2}):(\d{2})/g, function (_, h, m) {
+    var x = String(s || '').replace(/(\d{1,2}):(\d{2})/g, function (y, h, m) {
       h = Number(h);
+      if (H24.test(lang)) try { return new Intl.DateTimeFormat(loc(), { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' }).format(Date.UTC(2000, 0, 1, h, Number(m))); } catch (e) { return y; }
       var u = lang === 'ur' ? (h < 4 || h >= 20 ? 'رات' : h < 12 ? 'صبح' : h < 16 ? 'دوپہر' : h < 18 ? 'سہ پہر' : 'شام') : lang === 'ar' ? (h >= 12 ? 'م' : 'ص') : (h >= 12 ? 'PM' : 'AM');
-      return (h % 12 || 12) + (m === '00' ? '' : ':' + m) + ' ' + u;
+      return (h % 12 || 12) + (m === '00' ? '' : ':' + m) + (lang === 'ar' ? '\u00a0' : ' ') + u;
     });
     return '<bdi' + (/[\u0600-\u06ff]/.test(x) ? '' : ' dir="ltr"') + '>' + esc(x) + '</bdi>';
   }
@@ -82,7 +85,8 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
   }
   function day(d) {
     var x = new Date(d.date + 'T12:00:00+03:00'); if (isNaN(x)) return '';
-    return new Intl.DateTimeFormat(loc(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Riyadh' }).format(x);
+    var s = new Intl.DateTimeFormat(loc(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Riyadh' }).format(x);
+    return lang === 'ar' ? s.replace(/^(\S+)، /, '$1 ') : s; // Arabic: no comma after the weekday, as the app writes a day (_fmtD)
   }
   function fill(k, h) { return esc(t(k)).replace('{0}', function () { return h; }); }
 

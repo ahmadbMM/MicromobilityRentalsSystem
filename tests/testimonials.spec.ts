@@ -213,7 +213,7 @@ test.describe('@customer:testimonials the rider', () => {
     await p.locator('#tst-w-f').fill('جولة رائعة مع فريق رائع، شكراً لكم جميعاً');
     await p.locator('#tst-ok-f').click();
     await p.locator('.tst-send').click();
-    await expect(p.locator('#tst-sent')).toHaveText('شكراً لك. سيراجعها فريقنا قريباً.');
+    await expect(p.locator('#tst-sent')).toHaveText('شكرًا لك. سيراجعها فريقنا قريبًا.');
     expect(calls(db, 'testimonial_send')[0].body.p_lang).toBe('ar');
   });
 });

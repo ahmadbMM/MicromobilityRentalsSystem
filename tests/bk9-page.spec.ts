@@ -175,7 +175,7 @@ test.describe('@customer:bookings bk9 the Bookings page', () => {
   test('Arabic: the day headings and the section links are in Arabic', async ({ page }) => {
     await open(page, [jcc('u1', off(1)), jcc('u4', off(4)), jcc('u20', off(20))], [bk('u1', off(1)), bk('u4', off(4)), bk('u20', off(20))], {}, 'ar');
     const tm = await page.evaluate(`t('mrTomorrow')`) as string;
-    expect(await page.locator('#tab-myrides .mr-day').allTextContents()).toEqual([tm, 'هذا الأسبوع', 'لاحقاً']);
+    expect(await page.locator('#tab-myrides .mr-day').allTextContents()).toEqual([tm, 'هذا الأسبوع', 'لاحقًا']);
     await expect(page.locator('#topbar .chrome-today')).toBeHidden();
   });
 });
