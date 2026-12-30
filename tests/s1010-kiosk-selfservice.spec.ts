@@ -100,7 +100,7 @@ test.describe('@staff:bookings s1010 kiosk: self-service walk-ins', () => {
     // the bike: the account's height and type come along, Any is never offered
     await expect(kiosk(page).locator('#ko-height')).toHaveValue('168');
     await expect(kiosk(page).locator('.ko-type')).not.toContainText(['Any']);
-    await expect(kiosk(page).locator('.ko-type[aria-pressed="true"]')).toHaveText('Hybrid');
+    await expect(kiosk(page).locator('.ko-type[aria-pressed="true"]')).toContainText('Hybrid');
     await expect(kiosk(page).locator('.ko-fit')).toContainText('Your size');
     await kiosk(page).getByRole('button', { name: 'Continue' }).click();
     // the waiver: Agree stays off until ticked

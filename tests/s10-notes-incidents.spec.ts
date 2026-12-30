@@ -130,6 +130,14 @@ test.describe('@staff:bookings round s10: notes, incidents, places left', () => 
     const sent = await serve(page, 'booking_incidents', held, (b) => ({
       session_id: 's0', customer_id: b.booking_id === A ? 'cust-amal' : null, rider_name: b.booking_id === A ? 'Amal Road' : '', created_at: NOW.toISOString(), author_id: 'me', author_name: 'Desk',
     }));
+    const saves: { p_id: number | null; p_data: Record<string, unknown> }[] = [];
+    await page.route('**/rest/v1/rpc/staff_incident_save', (r) => {
+      const b = r.request().postDataJSON(); saves.push(b);
+      const { booking, ...x } = b.p_data;
+      if (b.p_id == null) held.push({ id: 41, booking_id: booking ?? null, session_id: 's0', customer_id: 'cust-amal', rider_name: 'Amal Road', happened_at: NOW.toISOString(), status: 'new', author_id: 'me', author_name: 'Desk', ...x });
+      else Object.assign(held[0], x);
+      return r.fulfill({ status: 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, id: 41, row: held[0] }) });
+    });
     await toRoster(page);
     const labels = () => page.evaluate(`(S._rowMenus['${A}']||[]).map(i=>i.label.replace(/<[^>]+>/g,'').trim())`) as Promise<string[]>;
     const before = await labels();
@@ -142,18 +150,21 @@ test.describe('@staff:bookings round s10: notes, incidents, places left', () => 
     await page.evaluate(`S._rowMenus['${A}'].find(i=>/Record incident/.test(i.label)).act()`);
     const sheet = page.locator('#desk-sheet [role="dialog"]');
     await expect(sheet).toContainText('Record incident · Amal Road');
+    // four buttons and the circuit (31 December 2026): what happened and where record it; the exact kind and a note are written after
+    await sheet.getByRole('button', { name: 'Injury' }).click();
+    expect(saves).toHaveLength(0);
+    await sheet.getByRole('button', { name: 'Place not known' }).click();
+    await expect(sheet.getByRole('status')).toContainText('Recorded');
+    expect(saves).toEqual([{ p_id: null, p_data: { kind: 'injury', booking: A } }]);
+    await sheet.getByRole('button', { name: 'Add details' }).first().click();
     await expect(sheet.getByLabel('When')).toHaveValue(`${DAY}T20:00`); // now, in Riyadh
-    await sheet.locator('.chrome-dact').getByRole('button', { name: 'Record incident' }).click();
-    await expect(sheet.locator('#inc-err')).toHaveText('Choose what happened.');
-    expect(sent).toHaveLength(0);
-    await sheet.getByRole('button', { name: 'First aid given' }).click();
-    await expect(sheet.getByRole('button', { name: 'First aid given' })).toHaveAttribute('aria-pressed', 'true');
+    await sheet.getByLabel('What happened').last().selectOption('first_aid');
     await sheet.getByLabel('Note').fill('Grazed knee, cleaned and dressed');
-    await sheet.locator('.chrome-dact').getByRole('button', { name: 'Record incident' }).click();
+    await sheet.getByRole('button', { name: 'Save' }).click();
     await expect(sheet).toHaveCount(0);
-    expect(sent).toHaveLength(1);
-    expect(sent[0]).toMatchObject({ booking_id: A, kind: 'first_aid', note: 'Grazed knee, cleaned and dressed' });
-    expect(Date.parse(String(sent[0].happened_at))).toBe(NOW.getTime());
+    expect(saves[1]).toEqual({ p_id: 41, p_data: { kind: 'first_aid' } }); // the exact kind goes at once, the rest with Save
+    expect(saves[2]).toMatchObject({ p_id: 41, p_data: { note: 'Grazed knee, cleaned and dressed' } });
+    expect(sent).toHaveLength(0);
     await expect.poll(labels).toContain('Record incident (1)');
     // the account window's Stats part
     await page.evaluate(`openAccountHistory('cust-amal',false,'stats')`);

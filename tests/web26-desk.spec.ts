@@ -108,22 +108,26 @@ test.describe('@staff:bookings incidents', () => {
     happened_at: `${DAY}T16:00:00Z`, status: 'new', action_taken: null, reviewed_name: null, closed_at: null, photo: null, ...x });
 
   test('one is recorded on a session with no booking, with how serious it was', async ({ page }) => {
-    await boot(page, { booking_incidents: [inc(1, { status: 'closed' })] });
-    const sent = writes(page, 'booking_incidents');
+    await boot(page, { booking_incidents: [inc(1, { status: 'closed' })], 'rpc:staff_incident_save': { ok: true, id: 7, row: inc(7, { kind: 'other', rider_name: null, note: null }) } });
+    const calls = rpcs(page), sent = () => calls.filter((c) => c.name === 'staff_incident_save').map((c) => c.body as { p_id: number | null; p_data: Record<string, unknown> });
     await page.evaluate(`setStaffTab('queue');setSfSession('s0');S._staffAuthed=true;_incV2()`);
     await page.waitForFunction(`_incV2()===true`);
     await page.evaluate(`_incOpenS('s0')`);
     const d = page.getByRole('dialog', { name: /Record incident/ });
-    await d.getByRole('button', { name: 'Hazard' }).click();
+    // four buttons and the circuit (31 December 2026); the exact kind, who and how serious are written after
+    await d.getByRole('button', { name: 'Other' }).click();
+    await d.getByRole('button', { name: 'Place not known' }).click();
+    await expect(d.getByRole('status')).toContainText('Recorded');
+    await d.getByRole('button', { name: 'Add details' }).first().click();
+    await d.locator('#inc-kd').selectOption('hazard');
     await d.getByRole('button', { name: 'Clinic' }).click();
     await d.locator('#inc-who').fill('A walker');
     await d.locator('#inc-note').fill('Loose drain cover');
     await d.locator('#inc-save').click();
-    await expect.poll(() => sent.length).toBe(1);
-    const b = (Array.isArray(sent[0].body) ? sent[0].body[0] : sent[0].body) as Record<string, unknown>;
-    expect(b).toMatchObject({ session_id: 's0', kind: 'hazard', rider_name: 'A walker', note: 'Loose drain cover' });
-    expect(b.severity).toBeTruthy();
-    expect(b).not.toHaveProperty('booking_id');
+    await expect.poll(() => sent().length).toBe(3);
+    expect(sent()[0]).toEqual({ p_id: null, p_data: { kind: 'other', session: 's0' } });
+    expect(sent()[1]).toEqual({ p_id: 7, p_data: { kind: 'hazard' } }); // the exact kind goes at once, the rest with Save
+    expect(sent()[2]).toMatchObject({ p_id: 7, p_data: { severity: 'clinic', who: 'A walker', note: 'Loose drain cover' } });
   });
 
   test('History lists the new ones first; following up asks what was done, then closes', async ({ page }) => {

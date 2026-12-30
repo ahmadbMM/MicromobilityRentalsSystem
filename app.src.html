@@ -48007,7 +48007,7 @@ function _wvaLook(sid){
   return a;
 }
 function _dkYWvLine(e){return(_partyOf(e).length>1?`<div class="ci-wvok" data-wva="${esc(e.id)}"${_wvaLook(e.sessionId).ids.has(e.id)?'':' hidden'}>${_tk(12)} <span>${esc(t('wvDone'))}</span></div>`:'')+_dkYNoWvLine(e);}
-function _dkYNoWvLine(e){return _dkYNoWv(e)?`<div class="ci-nowv" data-wvn="${esc(e.id)}">${_artIcon('warn',12)} <span>${esc(t('qYNoWv'))}</span> <button type="button" id="ci-wv" class="btn-sm btn-secondary" data-on-click="${_on('_dkYWvOpen',e.id)}">${esc(t('qYWvAsk'))}</button>${S._wvcGone||_waiverKind(_sessGet(e.sessionId))==='blood'?'':`<button type="button" id="ci-wvc" class="btn-sm btn-secondary" aria-haspopup="dialog" data-on-click="${_on('_wvcOpen',e.id)}">${esc(t('wvcBtn'))}</button>`}</div>`:'';}
+function _dkYNoWvLine(e){return _dkYNoWv(e)?`<div class="ci-nowv" data-wvn="${esc(e.id)}">${_artIcon('warn',12)} <span>${esc(t('qYNoWv'))}</span> <button type="button" id="ci-wv" class="btn-sm btn-secondary" data-on-click="${_on('_dkYWvOpen',e.id)}">${esc(t('qYWvAsk'))}</button>${S._wvcGone||_waiverKind(_sessGet(e.sessionId))==='blood'?'':`<button type="button" id="ci-wvc" class="btn-sm btn-secondary" aria-haspopup="dialog" data-on-click="${_on('_wvcOpen',e.id)}">${esc(t('wvcBtn'))}</button>`}</div>`:_wvcOkLine(e.id);}
 const _dkYWvKeys={blood:['bldWaiverTitle','bldWaiverBody','bldWaiverAgree'],ride:['waiverTitle','waiverBody','waiverAgree'],swim:['swimWaiverTitle','swimWaiverBody','swimWaiverAgree'],activity:['activityWaiverTitle','activityWaiverBody','activityWaiverAgree'],farm:['fhWaiverTitle','fhWaiverBody','fhWaiverAgree']};
 function _dkYWvOpen(id){
   const e=_qGet(id);if(!_dkYNoWv(e))return;

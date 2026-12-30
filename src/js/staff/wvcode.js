@@ -51,9 +51,11 @@ async function _wvcLook(){
   _wvcTick();
 }
 // Agreed: the line in the check-in turns into the tick where it stands (nothing being typed is redrawn), the roster's mark goes.
+function _wvcOkLine(i){return S._wvcOk&&S._wvcOk.has(i)?`<div class="ci-wvok" role="status">${_tk(12)} <span>${esc(t('wvcDone'))}</span></div>`:'';} // and it stays there when the check-in is drawn again
 function _wvcGot(ids){
   ids.forEach(i=>{if(S._wvcW)S._wvcW.delete(i);
-    document.querySelectorAll('#checkin-modal .ci-nowv').forEach(x=>{if(x.getAttribute('data-wvn')===i)x.outerHTML=`<div class="ci-wvok" role="status">${_tk(12)} <span>${esc(t('wvcDone'))}</span></div>`;});});
+    (S._wvcOk=S._wvcOk||new Set()).add(i);
+    document.querySelectorAll('#checkin-modal .ci-nowv').forEach(x=>{if(x.getAttribute('data-wvn')===i)x.outerHTML=_wvcOkLine(i);});});
   const C=S._wvc;if(C&&ids.includes(C.id)){C.st='done';_wvcDraw();}
   renderStaffQueue();_reloadRows(ids).catch(()=>{});
 }
