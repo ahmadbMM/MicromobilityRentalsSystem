@@ -18261,9 +18261,11 @@ function _todayCardHtml(cust){
   // Two moments stand side by side, each a small word over its hour, and the number is a chip on the day's line (the owner's
   // pick 66, 2026-12-30): the line "Gathering 6 AM · Start 6:30 AM #12" broke inside the time. A plain window keeps its one line.
   const two=_sessTwo(sess),tz=two&&sessionTimeZ(sess)!==sessionTime(sess)?t('tzRiyadh').replace('{0}','').replace(/^[\s,،（]+|）$/g,''):'';
+  // The card says which ride it is, in its first line (the user, 2026-12-31: "why doesn't it say saturday social ride anywhere"):
+  // the band's drawing alone named it, and two rides on one day read alike.
   // bk9 #14 (2026-12-09): the card wears its ride's theme, as the ticket it opens does (_tkThemeCls).
   return`<div class="land-today${wl?' wl':''}${sess?' '+_evClass(sess)+(ask?' tk-out':_tkThemeCls(sess)):''}" data-d="${esc(td)}">${_tkArt(sess,ask)}<button type="button" class="land-today-b" data-on-click="${_on("_tkGo",sid)}">
-    <span class="land-today-top"><span class="land-today-k">${esc(on?t(_needsBike(sess)?'onBikeNow':'tkStIn'):wl&&td===now?t(wait):_hxDay(td)+(wl||ask?' · '+t(wait):''))}</span>${num?`<bdi dir="ltr" class="land-today-n">${esc(num)}</bdi>`:''}</span>
+    <span class="land-today-top">${sess?`<b class="land-today-nm">${esc(_evName(sess))}</b>`:''}<span class="land-today-k">${esc(on?t(_needsBike(sess)?'onBikeNow':'tkStIn'):wl&&td===now?t(wait):_hxDay(td)+(wl||ask?' · '+t(wait):''))}</span>${num?`<bdi dir="ltr" class="land-today-n">${esc(num)}</bdi>`:''}</span>
     ${two?`<span class="land-today-t land-today-2">${two.map(x=>`<span class="land-today-c"><span class="land-today-l">${esc(x[0])}</span><b>${_ltrH(x[1])}</b></span>`).join('')}${tz?`<span class="land-today-z">${esc(tz)}</span>`:''}${_rsChip(sess)}</span>`
       :`<span class="land-today-t">${sess?_ltrH(sessionTimeZ(sess)):''}${_rsChip(sess)}</span>`}
     <span class="land-today-v">${esc(_venueName(sess))}${[...new Set(mine.map(e=>_rgSaid(sess,e.rideGroup)))].filter(Boolean).map(x=>` · <bdi>${esc(x)}</bdi>`).join('')} ${_sgChip(sess)}</span>
