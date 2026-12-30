@@ -29319,7 +29319,7 @@ function _tkLand(sid,how,any){
   const h=document.getElementById('tab-myrides'),L=h?[...h.querySelectorAll('.ticket-card .tk-qr-big')]:[];
   const q=(sid?L.find(x=>x.dataset.s===sid):L[0])||(any&&h?h.querySelector('.ticket-card.tk-today')||h.querySelector('.ticket-card'):null);
   if(!q)return false;
-  const bar=document.getElementById('topbar'),bh=(bar&&bar.getBoundingClientRect().height)||0;
+  const bar=document.getElementById('topbar'),bh=((bar&&bar.getBoundingClientRect().height)||0)+(document.body.classList.contains('cb-on')?parseFloat(getComputedStyle(document.body).getPropertyValue('--cb-h'))||0:0); // the no-signal band moves the bar down
   // a computer's two panes: a code already whole in the window stays where it is, and one that is cut comes up inside the ticket's
   // own pane where that scrolls by itself (the window would take the list away and leave the code)
   let r=q.getBoundingClientRect();const whole=()=>{r=q.getBoundingClientRect();return r.top>=bh&&r.bottom<=innerHeight;};
