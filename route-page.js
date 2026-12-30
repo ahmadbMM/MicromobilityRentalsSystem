@@ -192,7 +192,7 @@ function _rtpSvg(tr) {
   const sc = Math.min((W - 2 * pad) / dx, (H - 2 * pad) / dy), ox = (W - dx * sc) / 2, oy = (H - dy * sc) / 2;
   const xy = (p) => [Math.round((ox + (p[1] * k - x0) * sc) * 10) / 10, Math.round((oy + (y0 - p[0]) * sc) * 10) / 10];
   const cum = _rtpCum(tr.pts), st = xy(tr.pts[0]);
-  const marks = tr.turns.map((x, i) => { const c = xy(_rtpAt(tr.pts, cum, x.km * 1000)); return `<circle class="rtp-tn" cx="${c[0]}" cy="${c[1]}" r="8"/><text x="${c[0]}" y="${c[1] + 3.5}" text-anchor="middle">${i + 1}</text>`; }).join('');
+  const marks = tr.turns.map((x, i) => { const c = xy(_rtpAt(tr.pts, cum, x.km * 1000)); return `<circle class="rtp-tn" cx="${c[0]}" cy="${c[1]}" r="8"/><text x="${c[0]}" y="${c[1] + 4.2}" text-anchor="middle">${i + 1}</text>`; }).join('');
   return `<svg class="rtp-map" viewBox="0 0 ${W} ${H}" direction="ltr" role="img" aria-label="${esc(_rtpT('lineAlt'))}" focusable="false"><path d="M${tr.pts.map((p) => xy(p).join(' ')).join('L')}"/><circle class="rtp-st" cx="${st[0]}" cy="${st[1]}" r="5.5"/>${marks}</svg>`;
 }
 function _rtpPaint() {
