@@ -126,7 +126,7 @@ test.describe('@customer:account Riders I book for', () => {
     await page.route('**/rpc/customer_riders_list*', (r) => { n++; return down ? r.abort() : r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(SAVED.slice(0, 1)) }); });
     await page.evaluate(`_BIZ={..._BIZ,saved_riders:true};renderAccount();_accOpen('riders')`);
     const err = page.locator('#abf-host .abf-none[role=alert]');
-    await expect(err).toHaveText('We could not load this page. Check your connection and try again.');
+    await expect(err).toHaveText('No connection. Check your internet and try again.');
     await expect(page.locator('#abf-host li')).toHaveCount(0);
     down = false;
     const was = n;

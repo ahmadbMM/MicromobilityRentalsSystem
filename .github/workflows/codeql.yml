@@ -8,7 +8,8 @@ on:
   pull_request:
   schedule: [{ cron: "37 2 * * 1" }] # Monday 05:37 Saudi time: new checks over code nobody touched
   workflow_dispatch:
-permissions: { contents: read }
+permissions:
+  contents: read
 concurrency: { group: "codeql-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   scan:
