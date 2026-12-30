@@ -195,3 +195,21 @@ function _anWtOpen(sid,k,z){
   const l=_anWtRows(_anWtMonth()).filter(x=>!sid||x.s.id===sid).flatMap(x=>x.w).filter(e=>(!k||_anWtTy(e)===k)&&(!z||_anWtSz(e)===(z==='-'?'':z)));
   _anLsShow(t('a6WtT')+': '+l.length,_anLsP(l,e=>{const y=_anWtTy(e),f=_anWtSz(e);return[typeLabel(y),f&&f!==y?(f==='Kids'?t('typeKids'):f):''].filter(Boolean).join(' ');}));
 }
+// ── Which first ride brings people back: the return figures above it (_anRetentionCurve), by the kind of the first ride ──
+// The same riders and the same days: a rider counts in 30 (or 90) days once that many have passed since the first ride,
+// and came back when another ride falls inside them. Back to: the kind of the next ride, for those back within 90 days.
+function _anFirstBack(entries,nowMs){
+  nowMs=nowMs||Date.now();const by=new Map(),out={};
+  (entries||[]).forEach(e=>{if(!e.customerId)return;const ts=new Date(e.checkedInAt||e.registeredAt||0).getTime();if(!ts)return;let m=by.get(e.customerId);if(!m)by.set(e.customerId,m=new Map());const sid=e.sessionId||('t'+ts);if(!m.has(sid)||ts<m.get(sid))m.set(sid,ts);});
+  by.forEach(m=>{
+    const v=[...m].sort((a,b)=>a[1]-b[1]),kd=sid=>_anYKind(_sessGet(sid)||{id:sid}),k=kd(v[0][0]),o=out[k]||(out[k]={n:0,30:[0,0],90:[0,0],to:{}});o.n++;
+    const nx=v.find(x=>x[1]>v[0][1]);
+    [30,90].forEach(w=>{const ms=w*864e5;if(nowMs-v[0][1]<ms)return;o[w][1]++;if(nx&&nx[1]<=v[0][1]+ms){o[w][0]++;if(w===90){const z=kd(nx[0]);o.to[z]=(o.to[z]||0)+1;}}});
+  });
+  return out;
+}
+function _anFirstBackCard(entries){
+  const D=_anFirstBack(entries),rows=_anYKinds.filter(([k])=>D[k]);if(!rows.length)return'';
+  const c=([a,b])=>b?`<bdi>${Math.round(a/b*100)}%</bdi> <span class="an-muted-600"><bdi>${a} / ${b}</bdi></span>`:'—',kl=k=>t(_anYKinds.find(x=>x[0]===k)[1]);
+  return`<div class="chart-card" id="an-first-back"><div class="chart-card-title">${esc(t('a6BkT'))}</div><div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="an-scroll-x"><table class="t-cards analytics-trend-table an-w100" data-nosort><thead><tr><th>${esc(t('n6pFirstRide'))}</th><th>${esc(t('anColRiders'))}</th><th>${esc(t('a6Bk30'))}</th><th>${esc(t('a6Bk90'))}</th><th>${esc(t('a6BkTo'))}</th></tr></thead><tbody>${rows.map(([k])=>{const o=D[k];return`<tr data-kind="${k}"><td>${esc(kl(k))}</td><td>${o.n}</td><td>${c(o[30])}</td><td>${c(o[90])}</td><td>${Object.entries(o.to).sort((a,b)=>b[1]-a[1]).map(([z,n])=>`<span class="an-bk-to">${esc(kl(z))} <b>${n}</b></span>`).join(' ')||'—'}</td></tr>`;}).join('')}</tbody></table></div></div>`;
+}

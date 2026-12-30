@@ -230,3 +230,20 @@ test.describe('@staff:analytics Waited and never rode', () => {
     await expect(tab(page).locator('#an-wt-host')).toContainText('لم يبقَ أحد في الانتظار');
   });
 });
+
+test.describe('@staff:analytics Which first ride brings people back', () => {
+  test('by the kind of the first ride, adding up to the figures above it', async ({ page }) => {
+    await boot(page, { setup: `
+      S.sessions=[...S.sessions,{id:'j1',day:'Tuesday',session_date:'2026-07-07',capacity:10,status:'closed',created_at:1},{id:'j2',day:'Saturday',session_date:'2026-07-25',ride_kind:'saturday',capacity:10,status:'closed',created_at:1},{id:'j3',day:'Tuesday',session_date:'2026-09-15',capacity:10,status:'closed',created_at:1}];
+      (()=>{const mk=(c,sid,d)=>entryFromDB({id:c+sid,session_id:sid,session_date:d,customer_id:c,name:c,status:'done',paid:true,price:50,type_preference:'Hybrid',queue_num:1,registered_at:d+'T10:00:00Z',checked_in_at:d+'T15:00:00Z'});
+        S.queue=[mk('p','j1','2026-07-07'),mk('p','j2','2026-07-25'),mk('q','j1','2026-07-07'),mk('q','j3','2026-09-15'),mk('r','j1','2026-07-07'),mk('s','j2','2026-07-25'),mk('u','w1','2026-12-22')];})();
+      setStaffTab('analytics')` });
+    await tab(page).getByRole('button', { name: 'Who came for the first time, and who came back?' }).click();
+    const rowOf = (k: string) => tab(page).locator(`#an-first-back tr[data-kind="${k}"] td`);
+    // four first rode at a circuit night: one is a week old and not counted yet, one was back in 30 days, two in 90
+    await expect(rowOf('jcc')).toHaveText(['Circuit nights', '4', '33% 1 / 3', '67% 2 / 3', /Circuit nights 1.*Saturday ride 1|Saturday ride 1.*Circuit nights 1/]);
+    await expect(rowOf('sat')).toHaveText(['Saturday ride', '1', '0% 0 / 1', '0% 0 / 1', '—']);
+    const sums = await page.evaluate(`(()=>{const q=getQueue().filter(_isRide),a=_anRetentionCurve(q),b=Object.values(_anFirstBack(q));return[30,90].map(w=>[a[w].returned,a[w].eligible,b.reduce((s,o)=>s+o[w][0],0),b.reduce((s,o)=>s+o[w][1],0)]);})()`) as number[][];
+    sums.forEach(([r, e, r2, e2]) => { expect(r2).toBe(r); expect(e2).toBe(e); });
+  });
+});

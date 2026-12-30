@@ -821,7 +821,7 @@ function _renderAnalyticsNow(){
     }
     return`
     <div class="analytics-section-title">${t('anNavGrowth')}</div>
-    ${kpis}${targetCard}${trends}${marginCard}${funnel}${_vcCard()}${_rsFnlCard()}${heatCard}${rfm}${basket}${retCard}${ltvCard}${weatherCard}`;
+    ${kpis}${targetCard}${trends}${marginCard}${funnel}${_vcCard()}${_rsFnlCard()}${heatCard}${rfm}${basket}${retCard}${_anFirstBackCard(_allDoneQ)}${ltvCard}${weatherCard}`;
   }
 
   // Rows behind the "Export CSV" button (per-session summary for the current range).
