@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-fcf89ba448';
+const CACHE = 'mmcq-7af5f1ce1d';
 // The build this worker came with (25 December 2026): the hash in the cache's name is also the mark its page carries,
 // <meta name="mm-build" content="...">. scripts/build-html.mjs makes it from every file a phone can hold, so two pages
 // with one mark are one release. The live site sends / with no ETag and no two answers of it are the same bytes
@@ -44,7 +44,7 @@ const RIDER_PARTS = ["./rider-parts/blood.js?v=5fc994c0f8","./rider-parts/blood.
 // file of the site, so the next version is installed with that language's new words and opens in it with no signal.
 const LANG_V = {"ar":"5f0fccb4bb","bn":"0637aa92bd","de":"9e1d60354a","es":"c6f7ca5aaf","fr":"52c365333e","hi":"b9bffa4aca","id":"e24d13085a","ja":"5ede48ac4f","ms":"c7f5ae2491","ne":"61a0e037d6","pt":"59771ffa9c","ru":"52e8fcb1ea","tl":"ec00a96b5b","ur":"14ca8cf540","zh":"7d14be4934"};
 const LANG_KEY = '/__mm-lang';
-const APP_JS = './app.js?v=5dcf74a495';
+const APP_JS = './app.js?v=51f8cbe595';
 const APP_CSS = './app.css?v=51e9042dd2';
 const SHELL = [
   SHELL_KEY,

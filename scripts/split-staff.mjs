@@ -1944,7 +1944,9 @@ export const SIZE_BUDGET_DEFAULT_KB = { customer: 416, staff: 1781, core: 468 };
 // paired), the ticket's lines and the bank rows the ticket pop-up shared rode into the race part, because app.js has no room left
 // (415.9 of 416 on CI). Local 637.6 KB read 640.4 on CI (run 52349619674), and the Doubles words came after: 640 -> 644.
 // The AlUla Trail Race Trip (2026-12-28): a rider part of its own (1.6 KB + its skin) and its words in the fourteen packs, and the race pop-up and the transfer pop-up, which left app.js (no room: 415.9 of 416 on CI) for the ktri and race parts: 644 -> 648.
-SIZE_BUDGET_DEFAULT_KB.rider = 648;
+// A race badge's time (2026-12-30): the time's switch and the ask to link a result first in badge-share.js, with their words in the
+// fifteen packs, about 0.7 KB on a half that main already read at 647.6 on CI (run 52650544673 read 648.3 with them): 648 -> 652.
+SIZE_BUDGET_DEFAULT_KB.rider = 652;
 export const SIZE_BUDGET_ENV = { customer: 'SIZE_BUDGET_CUSTOMER_KB', staff: 'SIZE_BUDGET_STAFF_KB', core: 'SIZE_BUDGET_CORE_KB', rider: 'SIZE_BUDGET_RIDER_KB' };
 
 /** Bytes of the gzipped text, as zlib compresses it at its default level. */
