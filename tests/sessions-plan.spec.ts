@@ -143,4 +143,32 @@ test.describe('@staff:sessions planning ahead', () => {
     await expect.poll(() => sent.length).toBe(1);
     expect(JSON.parse(sent[0]).p_patch.cal_days).toEqual([{ n: 'Test Day', a: '', k: 'hol', f: '2027-02-22', u: '2027-02-23' }]);
   });
+
+  test('the table as boxes: one Save writes what was typed, warns under the riders booked, and one time stays one time', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const patches: string[] = [];
+    page.on('request', (r) => { if (r.method() === 'PATCH' && /\/rest\/v1\/sessions/.test(r.url())) patches.push(decodeURIComponent(r.url()) + ' ' + (r.postData() || '')); });
+    const queue = ['a', 'b', 'c'].map((n, i) => ({ id: 'q' + n, session_id: '2027-01-12', session_date: '2027-01-12', name: 'Test ' + n, status: 'waiting', queue_num: i + 1, created_at: '2027-01-01T00:00:00Z' }));
+    await open(page, [night('2027-01-12'), night('2027-01-14', { day: 'Thursday', bike_slots: '{"_time":"21:00","_total":20}' })], '/sessions', { queue_entries: queue });
+    await page.evaluate(`S.sessView='table';renderSessions()`);
+    await page.getByRole('button', { name: 'Edit the table' }).click();
+    await expect(page.locator('#te-save')).toBeDisabled();
+    await page.fill('#te-st-2027-01-14', '20:30');
+    await page.fill('#te-cap-2027-01-12', '2');
+    await page.locator('#te-save').click();
+    await expect(page.locator('#confirm-modal')).toContainText('3'); // three booked, two places
+    expect(patches).toHaveLength(0);
+    await page.locator('#confirm-modal .btn-red').click();
+    await expect.poll(() => patches.length).toBe(2);
+    const one = patches.find((p) => p.includes('2027-01-14'))!, two = patches.find((p) => p.includes('2027-01-12'))!;
+    expect(JSON.parse(JSON.parse(one.slice(one.indexOf('{'))).bike_slots)._time).toBe('20:30');
+    expect(JSON.parse(two.slice(two.indexOf('{'))).capacity).toBe(2);
+  });
+
+  test('a phone has no table of boxes', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, [night('2027-01-12')]);
+    await page.evaluate(`S.sessView='table';renderSessions()`);
+    await expect(page.getByRole('button', { name: 'Edit the table' })).toHaveCount(0);
+  });
 });

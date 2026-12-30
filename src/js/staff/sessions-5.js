@@ -274,7 +274,8 @@ async function _n6sEditApply(){
   const plan=[];let skipped=0;
   for(const s of list){
     const sl=parseSlots(s.bike_slots)||{},p={};let slc=false,miss=false;
-    if(st||en){const m=String(sl._time||'').match(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})/),a=st||(m?m[1]:'09:00'),b=en||(m?m[2]:a),was=sl._time;sl._time=`${a} - ${b}`;slc=true;
+    if(st||en){const m=String(sl._time||'').match(/(\d{1,2}:\d{2})(?:\s*[-–]\s*(\d{1,2}:\d{2}))?/),a=st||(m?m[1]:'09:00'),b=en||(m?m[2]||'':a),was=sl._time;sl._time=b?`${a} - ${b}`:a;slc=true; // a session with one time keeps one (2026-12-30)
+     
       if(sl._ciw&&_ciwMoved(was,sl._time))delete sl._ciw;} // the self check-in window was for the old time: the setting's applies (2026-12-25)
     // The bike collection is never after the start, as the editor refuses (errCollectLate; bug hunt 2026-11-10): a typed time
     // this session starts before is not given to it, and its own time that a new start now comes before goes back to the

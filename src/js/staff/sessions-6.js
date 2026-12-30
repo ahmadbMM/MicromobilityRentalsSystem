@@ -1009,7 +1009,7 @@ function renderSessions(){
       <div class="result-count">${sessList.length!==_live.length?t('resultOfSessions').replace('{0}',sessList.length).replace('{1}',_live.length):''}</div>
       <div class="ss-bar-acts">${_filtersOn?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_ssClear')}">${t('ssClear')}</button>`:''}</div>
     </div>
-    ${_lay==='table'?_ssBulkHtml()+(sessList.length?_ssTableHtml(displaySessions):_ssEmpty):_lay==='cal'?_sessCalHtml(sessList):sessTwoPane}`}
+    ${_lay==='table'?(S._teOn&&_teCan()?_teBar()+_teHtml(displaySessions):_teBar()+_ssBulkHtml()+(sessList.length?_ssTableHtml(displaySessions):_ssEmpty)):_lay==='cal'?_sessCalHtml(sessList):sessTwoPane}`}
     ${(()=>{
       const deleted=sessions.filter(s=>s.status==='deleted').sort((a,b)=>new Date(b.session_date||b.id)-new Date(a.session_date||a.id));
       if(!deleted.length)return'';

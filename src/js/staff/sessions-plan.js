@@ -159,3 +159,80 @@ function _splDaysRead(id){
   }
   return{v:out.length?out.sort((a,b)=>a.f.localeCompare(b.f)):null};
 }
+// ── Edit the table: start, end, places and waitlist as boxes on a laptop, written by one Save ──
+// S._te: {session id: {st, en, cap, wl}}, only what was typed. Kept over a repaint, asked about before the section is left.
+function _teWide(){return !!(window.matchMedia&&matchMedia('(min-width:1024px)').matches);}
+function _teCan(){return _editOk('sessions')&&!_simpleOn()&&_teWide();}
+function _teN(){return Object.keys(S._te||{}).length;}
+function _teOk(s){return !!s&&s.status!=='deleted'&&!s.cancelled_at&&_ssDay(s)>=todayStr()&&!_isAl(s)&&!_isKtbus(s);}
+function _teWas(s){
+  const sl=parseSlots(s.bike_slots)||{},m=String(sl._time||'').match(/(\d{1,2}:\d{2})(?:\s*[-–]\s*(\d{1,2}:\d{2}))?/)||[],w=waitlistRule(s),p=x=>x?x.padStart(5,'0'):'';
+  return{st:p(m[1]),en:p(m[2]),cap:_editSeats(s)?String(s.spots!=null?s.spots:s.capacity??''):typeof sl._total==='number'?String(sl._total):null,wl:w?String(w.v):'',pct:!!w&&w.m==='pct'}; // cap null: counted by bike type or by the bikes picked, which its own form sets
+}
+function _teOpen(){if(!_teCan())return;_draftReg('spltab','sessions',()=>!!S._teOn&&_teN()>0,_teClose);S._teOn=true;S._te={};S.sessSel=[];renderSessions();}
+function _teClose(){S._teOn=false;S._te={};renderSessions();}
+function _teCancel(){if(_teN()&&_draftAsk('sessions',()=>{}))return;_teClose();}
+function _teSet(v,id,k){
+  const s=_sessGet(id);if(!s)return;const T=S._te||(S._te={}),r={...(T[id]||{})};
+  if(String(v)===String(_teWas(s)[k]))delete r[k];else r[k]=String(v);
+  if(Object.keys(r).length)T[id]=r;else delete T[id];
+  const b=document.getElementById('te-save');if(b){b.disabled=!_teN();b.textContent=_teSaveTx();}
+}
+function _teSaveTx(){const n=_teN();return t('saveBtn')+(n?` (${n})`:'');}
+function _teBar(){
+  if(!_teCan())return'';
+  return S._teOn?`<div class="spl-te-bar"><button type="button" class="btn-secondary" data-on-click="${_on('_teCancel')}">${t('cancelBtn')}</button><button type="button" class="btn-primary" id="te-save"${_teN()?'':' disabled'} data-on-click="${_on('_teSave')}">${esc(_teSaveTx())}</button></div>`
+    :`<div class="spl-te-bar"><button type="button" class="btn-secondary" data-on-click="${_on('_teOpen')}">${t('splTeBtn')}</button></div>`;
+}
+function _teHtml(list){
+  const rows=list.filter(_teOk);
+  return`<div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="table-wrapper ss-tbl-wrap"><table class="ss-tbl spl-te"><caption class="sr-only">${t('splTeBtn')}</caption>
+    <thead><tr>${['colDate','splTeSess','splTeSt','splTeEn','splTeCap','wlCapLabel'].map(k=>`<th scope="col">${esc(t(k))}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(s=>{const w=_teWas(s),e=(S._te||{})[s.id]||{},nm=_evName(s)+' '+_splDayTx(s),x=(k,ty,l,ex)=>`<input type="${ty}" id="te-${k}-${esc(s.id)}" value="${esc(e[k]??w[k])}" aria-label="${esc(t(l)+': '+nm)}"${ex||''} data-on-input="${_on('_teSet',_P('value'),s.id,k)}">`;
+      return`<tr class="ss-tr${S._te&&S._te[s.id]?' ss-on':''}"><td>${esc(_splDayTx(s))}</td><td>${_sessMk(s)} ${esc(_evName(s))}</td><td>${x('st','time','splTeSt')}</td><td>${x('en','time','splTeEn')}</td>
+        <td>${w.cap==null?`<bdi>${_placesCap(s)}</bdi> <span class="ss-c-muted">${esc(t('splTeByBike'))}</span>`:x('cap','text','splTeCap',' data-num inputmode="numeric" min="1" max="500"')}</td><td><span class="spl-te-wl">${x('wl','text','wlCapLabel',` data-num inputmode="numeric" min="0" max="${w.pct?100:500}"`)}${w.pct?'%':''}</span></td></tr>`;}).join('')||`<tr><td colspan="6">${esc(t('ssNone'))}</td></tr>`}</tbody></table></div>`;
+}
+// A session's times laid into its settings, with what follows the start, as the bulk edit does. b empty: one time alone.
+function _teTimes(s,sl,a,b){
+  const was=sl._time;sl._time=b?`${a} - ${b}`:a;
+  if(sl._ciw&&_ciwMoved(was,sl._time))delete sl._ciw;
+  if(sl._collect&&!_twoTimesSess(s)&&_collectLate(sl._collect,a))delete sl._collect;
+}
+function _teSave(){return _busyRun('n6s-edit',_teSaveGo);}
+async function _teSaveGo(){
+  if(!_editOk('sessions')||!_teN())return;
+  const T=S._te,bad=(id,k,m)=>{const e=document.getElementById(`te-${k}-${id}`);if(e){_fieldErr(e,m);e.focus();}else toast(m,'error');};
+  await _sessReload(Object.keys(T)); // the rows as the server holds them now: only what was typed here is laid over them
+  const plan=[];
+  for(const id of Object.keys(T)){
+    const s=_sessGet(id),e=T[id];if(!_teOk(s))continue;
+    const w=_teWas(s),sl={...(parseSlots(s.bike_slots)||{})},p={};let slc=false;
+    if(e.st!=null||e.en!=null){
+      const a=_asciiDigits(e.st??w.st),b=_asciiDigits(e.en??w.en);
+      if(_hhmmToMin(a)==null)return bad(id,'st',t('splTeErrTime'));
+      if(b?_hhmmToMin(b)==null:w.en&&_rideKind(s)!=='vlap')return bad(id,'en',t('splTeErrTime')); // a session with one time keeps one; one with two needs both, as its form says
+      _teTimes(s,sl,a,b);slc=true;
+    }
+    if(e.wl!=null){const v=_asciiDigits(e.wl.trim()),n=v===''?0:Number(v);if(!Number.isInteger(n)||n<0||n>(w.pct?100:500))return bad(id,'wl',t('bizRangeErr').replace('{0}',0).replace('{1}',w.pct?100:500));
+      if(n)sl._wl={m:w.pct?'pct':'count',v:n};else delete sl._wl;slc=true;}
+    if(e.cap!=null&&w.cap!=null){const n=Number(_asciiDigits(e.cap.trim()));if(!Number.isInteger(n)||n<1||n>500)return bad(id,'cap',t('bizRangeErr').replace('{0}',1).replace('{1}',500));
+      p.capacity=n;if(_editSeats(s))p.spots=n;else{sl._total=n;slc=true;}}
+    if(slc)p.bike_slots=JSON.stringify(sl);
+    if(Object.keys(p).length)plan.push([s,p]);
+  }
+  if(!plan.length){_teClose();return;}
+  for(const[s,p]of plan)if(p.bike_slots&&!await _n6sClashGate([{...s,...p}],s.id,s))return;
+  if(!await _dkYCapOk(plan.filter(([,p])=>p.capacity!=null).map(([s,p])=>[s,p.capacity])))return;
+  const done=[];
+  for(const[s,p]of plan){
+    const back={};Object.keys(p).forEach(k=>{back[k]=s[k]===undefined?null:s[k];});
+    if(_writeErr(await _sessPatch(s.id,p),'edit sessions'))break;
+    done.push([s.id,back]);delete T[s.id];
+  }
+  if(!done.length)return;
+  const ids=done.map(x=>x[0]),msg=t('n6sEdited').replace('{0}',done.length);
+  await _sessReload(ids);if(!_teN())S._teOn=false; // a refused row stays typed
+  toast(msg,'success');logAction(msg);
+  pushUndo(msg,async()=>{for(const[id,b]of done){if(_writeErr(await _sessPatch(id,b),'undo edit sessions'))return false;}await _sessReload(ids);renderSessions();renderStaffQueue();});
+  renderSessions();renderStaffQueue();
+}

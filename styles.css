@@ -8835,6 +8835,10 @@ body.view-staff .spl-drs{display:flex;flex-direction:column;gap:12px;margin-bott
 body.view-staff .spl-dr{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid var(--sf-line2);}
 body.view-staff .spl-dr-f{display:flex;flex-direction:column;gap:4px;flex:1 1 150px;min-width:0;font-size:var(--sf-fs-sm);}
 body.view-staff .spl-dr-x{min-height:44px;}
+#tab-sessions .spl-te-bar{display:none;justify-content:flex-end;gap:8px;margin-bottom:10px;}
+@media (min-width:1024px){#tab-sessions .spl-te-bar{display:flex;}}
+#tab-sessions .spl-te input{min-height:44px;width:100%;min-width:96px;}
+#tab-sessions .spl-te-wl{display:flex;align-items:center;gap:6px;}
 #tab-sessions .spl-why{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}
 #tab-sessions .spl-wx{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--orange);}
 #tab-sessions .spl-wx-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
