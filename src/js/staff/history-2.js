@@ -61,14 +61,36 @@ function _receiptMoney(e){
   }
   return out;
 }
-function showReceipt(id){
-  const e=_qGet(id);if(!e)return;
+// Send on WhatsApp (2026-12-30): a rider who asks for their receipt gets it in their own chat. The number is the one the
+// account's WhatsApp is on (_waNum), else the booking's own; none on a ride nothing was paid for (free, on the house, still
+// owed). The text is the pop-up's receipt without the frame and the column padding a chat's letters would break
+// (_rcpHistText), in Arabic on an Arabic desk and in English on any other (_waRiderMsg's rule). The app sends nothing and
+// makes no link to a receipt: staff's own WhatsApp opens with the text, and the tap is recorded on the booking.
+function _rcpHistNum(e){
+  if(!e||_freeSessIds.has(e.sessionId)||_ownFree(e)||!((e.paid&&_bookingAmount(e)>0)||entryPurchases(e).some(p=>p.pay==='paid')))return'';
+  const c=e.customerId?_custById(e.customerId):null;return _waDigits((c&&_waNum(c))||e.phone||'');
+}
+function _rcpHistText(lines){
+  return String(lines||'').split('\n').filter(l=>!/^[╔╚]/.test(l))
+    .map(l=>/^║/.test(l)?l.replace(/^║\s*|\s*║$/g,''):/^─+$/.test(l)?'':l.replace(/^(\s*\S.*?)\s*:\s{2}/,'$1: '))
+    .join('\n').replace(/\n{3,}/g,'\n\n').replace(/!$/gm,'.').trim(); // no exclamation mark in what a rider reads
+}
+function _rcpHistWa(id){
+  const e=_qGet(id),ph=_rcpHistNum(e);if(!ph)return;
+  const was=S.lang;let txt='';
+  try{S.lang=was==='ar'?'ar':'en';txt=_rcpHistText(_rcpHistLines(e));}finally{S.lang=was;}
+  try{window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(txt),'_blank','noopener');}catch(_){}
+  _piiLog(e.customerId,e.id,['phone'],'whatsapp'); // the number was used: recorded like a wa.me tap
+  _waLog('https://wa.me/'+ph,{t:'sendReceipt',b:e.id}); // the shared log's WhatsApp line, and the booking's "messaged" mark
+  closeReceipt();
+}
+function _rcpHistLines(e){
   const bike=getAssignedBikes(e)[0]||null,_nc=_ncEntry(e);
   // The closing lines name the place the session was held (full review 2026-12-22, app02-2): its own location when it has
   // one, the circuit for a bike ride without one, and no place for a bike-free session that names none. Every receipt
   // ended "see you at the Corniche Circuit" over an English address line, a yoga class held elsewhere included.
   const _loc=_sessLoc(_sessDisp(e.sessionId)),_away=_nc||!!_loc;
-  const lines=[
+  return[
     '╔══════════════════════════════════════╗',
     _nc?'║            MICROMOBILITY             ║':'║        MICROMOBILITY RENTALS         ║',
     `║      ${t(_nc?'receiptTitleSess':'receiptTitle').padEnd(32)}║`,
@@ -86,20 +108,26 @@ function showReceipt(id){
     t(_away?'receiptSeeYouSess':'receiptSeeYou'),'',
     t('bh28ReceiptSignOff'),...(_loc?[_loc]:_away?[]:[t('receiptPlace')]), // in the language of the staff member who sends it (bug hunt 2026-10-28)
   ].join('\n');
+}
+function showReceipt(id){
+  const e=_qGet(id);if(!e)return;
+  const lines=_rcpHistLines(e),_nc=_ncEntry(e);
   const subject=encodeURIComponent(`MicroMobility: ${t(_nc?'receiptTitleSess':'receiptTitle')} #${e.queueNum} (${shortDate(e.sessionDate)})`);
   const body=encodeURIComponent(lines);
-  const mailtoLink=`mailto:${encodeURIComponent(_bookEmail(e))}?subject=${subject}&body=${body}`;
+  const em=_bookEmail(e),mailtoLink=`mailto:${encodeURIComponent(em)}?subject=${subject}&body=${body}`;
+  const wa=_rcpHistNum(e);
   const modal=document.getElementById('receipt-modal');
   modal.style.display='flex';
   modal.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_showReceipt_1",_EV,_EL)}">
     <div class="modal-box hist-rc-box" role="dialog" aria-modal="true" aria-labelledby="dlgt-sendReceipt">
       <div class="modal-title" id="dlgt-sendReceipt">${t('sendReceipt')}</div>
-      <div class="modal-sub">${t('authEmail')}: ${esc(_bookEmail(e))}</div>
+      ${em?`<div class="modal-sub">${t('authEmail')}: ${esc(em)}</div>`:''}
       <div class="receipt-box">${esc(lines)}</div>
       <div class="modal-footer">
         <button class="btn-secondary" data-on-click="${_on("closeReceipt")}">${t('cancelBtn')}</button>
-        <a href="${mailtoLink}" class="btn-primary hist-rc-mail"
-           data-on-click="${_on("_on_showReceipt_2",_EV,_EL)}">${t('openEmailApp')}</a>
+        ${em?`<a href="${mailtoLink}" class="${wa?'btn-secondary':'btn-primary'} hist-rc-mail"
+           data-on-click="${_on("_on_showReceipt_2",_EV,_EL)}">${t('openEmailApp')}</a>`:''}
+        ${wa?`<button type="button" class="btn-primary hist-rc-wa" data-on-click="${_on("_rcpHistWa",id)}">${_artIcon('whatsapp',15)} ${t('rcpWaSend')}</button>`:''}
       </div>
     </div>
   </div>`;

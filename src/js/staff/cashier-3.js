@@ -107,7 +107,7 @@ function renderCashier(){
           return _shTools('rc:'+k,{title:t('cashReceiptWord'),
             pri:!refunded&&disp.some(l=>l.pay==='pending')?`<button class="btn-sm btn-green" data-on-click="${_on("_ctMarkReceiptPaid",k)}">${t('cashMarkPaid')}</button>`:'',
             vis:refunded?'':mb('_ctReprint',t('repPrintNow')),
-            grp:[['cashReceiptWord',(refunded?'':mb('showReceiptEdit',t('cashEditBtn'))+mb('_ctShareReceipt',t('cashShare'))+mb('_ctRefundReceipt',t('cashRefund'),'sh-danger'))
+            grp:[['cashReceiptWord',(refunded?'':mb('showReceiptEdit',t('cashEditBtn'))+mb('_ctShareReceipt',t('cashShare'))+(_rcpWaNum(rc.lines)?mb('_rcpWaSend',t('rcpWaSend')):'')+mb('_ctRefundReceipt',t('cashRefund'),'sh-danger'))
               +mb('_ctVoidReceipt',t('cashVoid'),'sh-danger')+_auditBtn('cashier_sales',rc.lines.map(l=>l.id),t('cashReceiptWord'))]]});
         })()}
         </div>

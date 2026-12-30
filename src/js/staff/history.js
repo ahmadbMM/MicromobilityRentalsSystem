@@ -121,7 +121,7 @@ function renderHistory(_resultsOnly){
         ${e.status==='removed'
           ?`<button class="btn-sm btn-green" data-on-click="${_on("doRestoreEntry",e.id)}">${t('restoreEntryBtn')||'Restore'}</button>`
           :`<div class="hist-acts">
-              ${hasEmail&&e.status==='done'?`<button class="btn-sm btn-green" data-on-click="${_on("showReceipt",e.id)}">${t('sendReceipt')}</button>`:''}
+              ${e.status==='done'&&(hasEmail||_rcpHistNum(e))?`<button class="btn-sm btn-green" data-on-click="${_on("showReceipt",e.id)}">${t('sendReceipt')}</button>`:''}
               <button class="btn-sm btn-muted" data-on-click="${_on("confirmHistRemove",e.id)}" aria-label="${esc(t('removeRiderAria').replace('{0}',e.name||('#'+e.queueNum)))}">${t('removeBtn')}</button>
             </div>`}
       </div></td>
