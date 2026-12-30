@@ -112,7 +112,8 @@ test.describe('@platform the app opens once', () => {
     } finally { await s.close(); }
   });
 
-  test('a new build still reaches the next visit: it reloads into it once, and stays', async ({ page }) => {
+  // cx30 96: with a page already on screen (the sign-in form is there from the first paint) a rider's visit is not restarted
+  test('a new build waits for the next opening: this visit is not restarted and shows no bar, the next one runs it', async ({ page }) => {
     const state: State = {};
     const s = await site(state);
     try {
@@ -121,21 +122,23 @@ test.describe('@platform the app opens once', () => {
       state.page = true; state.worker = true;
       loads.length = 0;
       await page.goto(s.url, { waitUntil: 'load' }).catch(() => {});
-      await expect.poll(() => mark(page).catch(() => ''), { timeout: 20000 }).toBe(NEXT);
-      // the new worker has taken over by then or does now, and says so: the page runs that build already
       await expect.poll(() => page.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith('mmcq-'))).catch(() => []), { timeout: 20000 }).toEqual([`mmcq-${NEXT}`]);
       await page.waitForTimeout(2500);
+      expect(loads.length).toBe(1);
+      await expect(page.locator('#upd-bar')).toHaveCount(0);
+      await page.goto(s.url, { waitUntil: 'load' });
+      expect(await mark(page)).toBe(NEXT);
       expect(loads.length).toBe(2);
       await expect(page.locator('#upd-bar')).toHaveCount(0);
     } finally { await s.close(); }
   });
 
-  test('a worker that arrives late with the build the page already runs says nothing; one with another build brings Refresh', async ({ page }) => {
+  test('a worker that arrives late with the build the page already runs says nothing; one with another build waits, with no bar', async ({ page }) => {
     const state: State = {};
     const s = await site(state);
     try {
       await visit(page, s.url);
-      await page.keyboard.press('Shift'); // in use: an update is offered, not forced
+      await page.keyboard.press('Shift'); // in use
       const own = await mark(page);
       const tell = (m?: string) => page.evaluate((x) => navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: { type: 'shell-updated', ...(x ? { mark: x } : {}) } })), m);
       await tell(own);
@@ -143,19 +146,22 @@ test.describe('@platform the app opens once', () => {
       await expect(page.locator('#upd-bar')).toHaveCount(0);
       state.worker = true; state.page = true;
       await update(page);
-      await expect(page.locator('#upd-bar')).toBeVisible({ timeout: 20000 });
+      await expect.poll(() => page.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith('mmcq-'))).catch(() => []), { timeout: 20000 }).toEqual([`mmcq-${NEXT}`]);
+      await expect(page.locator('#upd-bar')).toHaveCount(0);
+      expect(await mark(page)).toBe(own);
+      await page.goto(s.url, { waitUntil: 'load' });
+      expect(await mark(page)).toBe(NEXT);
     } finally { await s.close(); }
   });
 
-  test('a page from before the mark counts as another build, so it reloads as it did', async ({ page }) => {
+  test('a page from before the mark counts as another build: the next opening has the mark', async ({ page }) => {
     const state: State = { bare: true };
     const s = await site(state);
     try {
-      const loads = await visit(page, s.url);
-      state.bare = false; loads.length = 0;
+      await visit(page, s.url);
+      state.bare = false;
       await page.goto(s.url, { waitUntil: 'load' }).catch(() => {});
-      await expect.poll(() => loads.length, { timeout: 20000 }).toBe(2);
-      expect(await mark(page)).toMatch(/^[a-f0-9]{10}$/);
+      await expect.poll(async () => { await page.goto(s.url, { waitUntil: 'load' }).catch(() => {}); return mark(page); }, { timeout: 20000 }).toMatch(/^[a-f0-9]{10}$/);
     } finally { await s.close(); }
   });
 

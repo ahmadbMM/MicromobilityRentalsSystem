@@ -6,6 +6,11 @@ const CACHE = 'mmcq-8e00cb3ef1';
 // (Cloudflare writes into the page), so the mark in the page is the only thing to compare.
 const MARK = CACHE.slice(5);
 const markOf = (html) => (String(html).match(/<meta name="mm-build" content="([a-f0-9]{10})"/) || [])[1] || '';
+// "Must take now" (30 December 2026). A rider's open app keeps the version it runs until its next opening or the next time
+// it is hidden. A release that changes what the server expects raises the number in the page's <meta name="mm-take">
+// (app.src.html) by one; every shell-updated carries the number of the page it announces, and an open page that runs a
+// lower one takes the release at once. takeOf reads it from a page, shellTake from the page this worker holds.
+const takeOf = (html) => Number((String(html).match(/<meta name="mm-take" content="(\d{1,6})"/) || [])[1]) || 0;
 
 // The one key the app shell lives under. './index.html' is deliberately NOT precached and
 // never used as a key: Cloudflare Pages answers /index.html with a 308 to /, so caching it
@@ -15,6 +20,7 @@ const markOf = (html) => (String(html).match(/<meta name="mm-build" content="([a
 // install time, every visit after the worker installed died on it, for good. './' is the
 // canonical shell URL and does not redirect.
 const SHELL_KEY = './';
+const shellTake = () => caches.open(CACHE).then((c) => c.match(SHELL_KEY)).then((r) => (r ? r.text() : '')).then(takeOf, () => 0);
 // The app's own addresses (2026-09-27): every section and sub-view has one (/bookings/waitlist,
 // /community/applications, /my-bookings...). They are answered with the shell like the root, so
 // a deep link opens offline too; the same list is in functions/_middleware.js (APP_ROUTE) and
@@ -70,7 +76,7 @@ const SHELL = [
   './assets/defe-logo.svg', // the Defe run's logo on its date card, flow and ticket (2026-10-18)
   './assets/arena-heros-logo.webp', // the Arena Heros logo on its card, flow and ticket (2026-10-29)
   './assets/arena-heros-hall.webp', // the hall behind it on the card - same screen
-  './hero.webp',
+  ...(LIVE_CUSTOMER_HOST ? [] : ['./hero.webp']), // the open landing's picture: a rider's phone never shows it (30 December 2026)
   './icon-192.png',
   './icon-512.png',
   // What a ticket needs to open with no signal (2026-10-10): the database library (the boot waits for it), the
@@ -119,7 +125,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('message', (e) => {
   const d = e.data;
   // A page this worker has just taken over asks which build it came with (app.src.html, controllerchange).
-  if (d && d.type === 'mark' && e.source) { e.source.postMessage({ type: 'shell-updated', mark: MARK }); return; }
+  if (d && d.type === 'mark' && e.source) { const to = e.source; e.waitUntil(shellTake().then((take) => to.postMessage({ type: 'shell-updated', mark: MARK, take }))); return; }
   if (!d || d.type !== 'lang' || typeof d.lang !== 'string') return;
   e.waitUntil(caches.open(CACHE).then((c) => (/^[a-f0-9]{10}$/.test(LANG_V[d.lang])
     ? c.put(LANG_KEY, new Response(d.lang)).then(() => keepLang(c))
@@ -174,7 +180,7 @@ self.addEventListener('activate', (e) => {
       .then(() => self.clients.claim())
       // With this build's mark: a page that runs it already (the refresh below stored it and the page reloaded into it
       // before this worker had finished its download) ignores the message.
-      .then(() => updated && self.clients.matchAll({ type: 'window' }).then((cs) => cs.forEach((c) => c.postMessage({ type: 'shell-updated', mark: MARK }))))
+      .then(() => updated && Promise.all([shellTake(), self.clients.matchAll({ type: 'window' })]).then(([take, cs]) => cs.forEach((c) => c.postMessage({ type: 'shell-updated', mark: MARK, take }))))
   );
 });
 
@@ -308,7 +314,7 @@ self.addEventListener('fetch', (e) => {
               if (!cached) return c.put(SHELL_KEY, copy).then(() => pageFiles(c, html));
               if (mark && mark === old) return c.put(SHELL_KEY, copy);
               return pageFiles(c, html).then((whole) => whole && c.put(SHELL_KEY, copy).then(() => self.clients.matchAll({ type: 'window' }))
-                .then((cs) => { if (cs) cs.forEach((w) => w.postMessage({ type: 'shell-updated', mark })); }));
+                .then((cs) => { if (cs) cs.forEach((w) => w.postMessage({ type: 'shell-updated', mark, take: takeOf(html) })); }));
             });
           }
           return safe;

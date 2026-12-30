@@ -103,24 +103,29 @@ function _brpWatch() {
 // ── The form ──
 // Opens for the booking a ticket's button names: every rider of the account who may ask on that session now, as the ticket
 // reads them (dep.rows is the ticket's own rule).
-function _brpShow(id) {
+// tag ({id, n}, 2026-12-30): the bike whose own tag the rider opened (the page's link reader), named on a line of its own. When a booking
+// here keeps that bike it is chosen already. When none does, it is the bike of every rider, also of one whose booking keeps another
+// number: a swap leaves the first bike's number on the booking.
+function _brpShow(id, tag) {
   const dep = window._brpDeps || {}, c = S.loggedIn || getSession();
   if (!c || !c.session_token || !dep.rows) return;
   const e0 = getQueue().find((e) => e.id === id);
   if (!e0) return;
   const s = dep.sess(e0.sessionId), rows = dep.rows(s, getQueue().filter((e) => e.customerId === c.id && e.sessionId === e0.sessionId));
-  const opts = [];
+  const opts = [], has = !!tag && rows.some((e) => dep.bikes(e).some((b) => b.id === tag.id));
   rows.forEach((e) => {
     const L = dep.bikes(e);
-    if (L.length) L.forEach((b) => opts.push({ id: e.id, bike: b.id, name: b.name || '', who: e.name || '' }));
-    else opts.push({ id: e.id, bike: null, name: '', ty: dep.type(e.typePreference || 'Any'), who: e.name || '' });
+    if (L.length && (!tag || has)) L.forEach((b) => opts.push({ id: e.id, bike: b.id, name: b.name || '', who: e.name || '' }));
+    else opts.push({ id: e.id, bike: tag ? tag.id : null, tag: !!tag, name: '', ty: dep.type(e.typePreference || 'Any'), who: e.name || '' });
   });
   if (!opts.length) { if (dep.on(e0, s)) _brpAskOpen(id); else if (dep.paint) dep.paint(); return; }
   const several = new Set(opts.map((o) => o.id)).size > 1, swap = rows.some((e) => e.bikeProblem !== undefined);
-  S._brp = { opts, i: several && swap ? -1 : 0, fault: '', busy: false };
+  const own = tag ? opts.findIndex((o) => !o.tag && o.bike === tag.id) : -1, named = !!tag && (own >= 0 || opts.some((o) => o.tag));
+  S._brp = { opts, i: own >= 0 ? own : several && swap ? -1 : 0, fault: '', busy: false };
   const pill = (name, v, label, fn, on) => `<label class="brp-opt"><input type="radio" name="${name}" value="${esc(v)}"${on ? ' checked' : ''} data-on-change="${_on(fn, v)}"><span>${label}</span></label>`;
   const off = !!(dep.offline && dep.offline());
   _brpBox(`<div class="modal-title" id="brp-title">${esc(dep.label ? dep.label() : '')}</div>
+      ${named ? `<div class="brp-tag">${dep.ic('bike', 18)}<span>${_brpT('bike')} <bdi>${esc(tag.n)}</bdi></span></div>` : ''}
       ${opts.length > 1 ? `<div class="brp-lbl brp-lbl-top" id="brp-bike-lbl">${_brpT(several ? 'whose' : 'bike')}</div>
       <div class="brp-opts brp-bikes" role="radiogroup" aria-labelledby="brp-bike-lbl">${opts.map((o, i) => pill('brp-bike', i, several ? `<bdi>${esc(o.who)}</bdi> · <bdi>${o.name ? esc(o.name) : o.ty}</bdi>` : `<bdi>${esc(o.name)}</bdi>`, '_brpBike', i === S._brp.i)).join('')}</div>` : ''}
       <div class="brp-opts" role="radiogroup" aria-labelledby="brp-title">${BRP_FAULTS.filter((k) => swap || !BRP_SIZE.includes(k)).map((k) => pill('brp-fault', k, _brpT(k), '_brpFault', false)).join('')}</div>
@@ -144,7 +149,12 @@ async function _brpSend() {
   B.busy = true; _brpErr('');
   if (btn) btn.disabled = true;
   let r;
-  try { r = await sb.rpc('bike_report', { p_id: c.id, p_token: c.session_token, p_booking: o.id, p_fault: B.fault, p_note: note || null, p_bike: o.bike, ...(swap ? { p_swap: true } : {}) }); } catch (e) { r = { error: e }; }
+  const ask = (bike) => sb.rpc('bike_report', { p_id: c.id, p_token: c.session_token, p_booking: o.id, p_fault: B.fault, p_note: note || null, p_bike: bike, ...(swap ? { p_swap: true } : {}) });
+  try {
+    r = await ask(o.bike);
+    // a database that takes only the bike a booking keeps (before 20261231164000) answers 'none' to the tag's: sent as before, without it
+    if (o.tag && r && !r.error && r.data && r.data.error === 'none') r = await ask(null);
+  } catch (e) { r = { error: e }; }
   B.busy = false;
   const open = S._brp === B, d = r && !r.error ? r.data : null, row = of(o.id), now = new Date().toISOString(); // open: not closed meanwhile
   if (r && r.error && dep.absent && dep.absent(r.error)) S._brpOff = true; // a database without the function: the button goes, without a word

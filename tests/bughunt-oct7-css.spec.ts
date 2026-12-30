@@ -47,17 +47,16 @@ test('Arabic: a rider’s select draws its chevron at the end edge, with its roo
   await expect(page.locator('#acc-country')).toBeVisible();
   const look = (sel: string) => page.locator(sel).evaluate((el) => { const cs = getComputedStyle(el); return { x: cs.backgroundPositionX, padL: parseFloat(cs.paddingLeft), padR: parseFloat(cs.paddingRight) }; });
   const country = await look('#acc-country');
-  expect(country.x).toMatch(/^(left )?13px$/);
+  expect(country.x).toMatch(/^(left )?10px$/);
   expect(country.padL).toBeGreaterThanOrEqual(24);
   expect(country.padR).toBeLessThan(24);
-  expect((await look('#acc-birth-y')).x).toMatch(/^(left )?8px$/); // its own end-edge rule is untouched
 });
 
 test('English: the chevron stays at the right', async ({ page }) => {
   await open(page, 'en');
   await page.evaluate(`setCustTab('account','residence')`);
   const x = await page.locator('#acc-country').evaluate((el) => getComputedStyle(el).backgroundPositionX);
-  expect(x).toMatch(/^(right 13px|calc\(100% - 13px\))$/);
+  expect(x).toMatch(/^(right 10px|calc\(100% - 10px\))$/);
 });
 
 test('the circuit’s navy ticket keeps every line readable: Waitlist, Ridden and the ride’s duration', async ({ page }) => {

@@ -177,6 +177,12 @@ export async function onRequest(context) {
   // A copy whose staff address is its own (the staging copy, scripts/staging-build.mjs) sends nothing on to itself.
   if ((host === SITE_HOST || former) && new URL(STAFF_ORIGIN).hostname !== SITE_HOST) {
     const bike = (reqUrl.searchParams.get('bike') || '').trim();
+    // A bike's own tag on a phone a rider is signed in on (mm_in has a b) and that staff never marked (mm_staff_tap): the
+    // rider's "Problem with the bike" (2026-12-30; app.src.html _btgLink). Every other phone goes to staff, as below.
+    const ck = context.request.headers.get('cookie') || '';
+    if (/^\d{1,6}$/.test(bike) && /(?:^|; *)mm_in=w*b/.test(ck) && !/(?:^|; *)mm_staff_tap=1/.test(ck)) {
+      return new Response(null, { status: 302, headers: { location: `${reqUrl.origin}/my-bookings?bikeproblem=${bike}`, 'cache-control': 'no-store' } });
+    }
     if (path === '/staff' || path.startsWith('/staff/') || STAFF_ROUTE.test(path) || reqUrl.searchParams.has('staff') || reqUrl.searchParams.has('bike')) {
       // A staff section's own address keeps its path and query on the way over. The path is the
       // decoded one, so it is encoded again: a header value holds no character past U+00FF, and an
@@ -356,7 +362,7 @@ self.addEventListener('activate', function (e) {
     .then(function () { return self.registration.unregister(); })
     .catch(function () {})
     .then(function () { return self.clients.matchAll({ type: 'window' }); })
-    .then(function (cs) { cs.forEach(function (c) { c.postMessage({ type: 'shell-updated' }); }); })
+    .then(function (cs) { cs.forEach(function (c) { c.postMessage({ type: 'shell-updated', take: 1e6 }); }); })
     .catch(function () {}));
 });
 `;

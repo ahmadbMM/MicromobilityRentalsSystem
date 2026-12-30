@@ -109,8 +109,8 @@ test.describe('@customer:bookings bk9 the face and More', () => {
     await more.click();
     const dlg = page.locator('#confirm-modal [role="dialog"].tk-acts-dlg');
     await expect(dlg).toBeVisible();
-    await expect(dlg.locator('.chrome-dt')).toContainText('Jeddah Corniche Circuit');
-    await expect(dlg.locator('.tk-act')).toHaveText(['Add to calendar', 'Share', 'Edit', 'Reschedule', 'Cancel']);
+    await expect(dlg.locator('.chrome-dt')).toContainText('Open Sports Day'); // the night's name (the owner's pick 44, 2026-12-30)
+    await expect(dlg.locator('.tk-act')).toHaveText(['Add to calendar', 'Share', 'Edit', 'Move to another date', 'Help', 'Cancel']); // Help since 2026-12-30 (cx30-ticket2.spec.ts)
     const box = (await dlg.boundingBox())!, vp = page.viewportSize()!;
     expect(Math.abs(box.x + box.width / 2 - vp.width / 2)).toBeLessThan(4); // centred
     await dlg.getByRole('button', { name: 'Share' }).click();
@@ -143,7 +143,7 @@ test.describe('@customer:bookings bk9 the face and More', () => {
     expect((await qr.boundingBox())!.width).toBeGreaterThanOrEqual(120);
     await expect(c.locator('.tk-ref')).toHaveText(/^MMC-\d+-q\d+abc$/); // the reference under it carries it too
     await c.getByRole('button', { name: 'More' }).click();
-    await expect(page.locator('#confirm-modal .tk-act')).toHaveText(['Share', 'Edit', 'Reschedule', 'Leave waitlist']); // no calendar on a waitlist, as before
+    await expect(page.locator('#confirm-modal .tk-act')).toHaveText(['Share', 'Edit', 'Move to another date', 'Help', 'Leave waitlist']); // no calendar on a waitlist, as before
   });
 });
 

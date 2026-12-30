@@ -97,7 +97,7 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     await page.reload();
     await waitForSb(page);
     await expect(page.locator('#land-events .mch-card')).toBeVisible();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(1500); // the pop-ups take their turn in one queue (2026-12-30): one that is due opens within a second
     await expect(page.locator('#mch-pop .mch-pop')).toHaveCount(0); // seen once on this account
   });
 
@@ -105,7 +105,7 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     const db = newDb({ pub: pub({ open: false }) });
     await rider(page, db);
     await expect.poll(() => calls(db, 'merch_public').length).toBeGreaterThan(0);
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(1500); // the pop-ups take their turn in one queue (2026-12-30): one that is due opens within a second
     await expect(page.locator('.mch-card')).toHaveCount(0);
     await expect(page.locator('#mch-pop .mch-pop')).toHaveCount(0);
   });
@@ -352,7 +352,7 @@ test.describe('@customer:merch the MMC x KAUST collection, the rider', () => {
     const db = newDb();
     await rider(page, db, false);
     await expect(page.locator('#mch-auth .mch-card')).toBeVisible();
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(1500); // the pop-ups take their turn in one queue (2026-12-30): one that is due opens within a second
     await expect(page.locator('#mch-pop .mch-pop')).toHaveCount(0); // never before sign-in (the owner, 2026-12-25)
     await page.locator('#mch-auth .mch-card').click();
     const b = box(page), tee = b.locator('.mch-item[data-item="tee"]');

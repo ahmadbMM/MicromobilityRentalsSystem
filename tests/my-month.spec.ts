@@ -65,7 +65,7 @@ test.describe('@customer:members the My month card', () => {
     const kinds = card(page).locator('.hub-kinds li');
     await expect(kinds).toHaveCount(3);
     await expect(kinds.nth(0)).toHaveText(/Saturday Social Ride\s*3/);
-    await expect(card(page).locator('.hub-kinds li[data-kind="jcc"]')).toHaveText(/Jeddah Corniche Circuit\s*1/);
+    await expect(card(page).locator('.hub-kinds li[data-kind="jcc"]')).toHaveText(/Open Sports Day\s*1/);
     await expect(card(page).locator('.hub-kinds li[data-kind="swim"]')).toHaveText(/Triathlon Pool Session\s*1/);
     // its own read, with the rider's own token and nothing else; asked once
     const reads = sent.filter((x) => x.fn === 'hub_month');
@@ -221,7 +221,7 @@ test.describe('@customer:members the My month card', () => {
     const pic = page.locator('#badge-pop #shr-img');
     await expect(pic).toBeVisible();
     // the month, the Saturdays, the sessions, the kinds other than the Saturday ride, the badges, the gain; no name, no club line
-    await expect(pic).toHaveAttribute('alt', 'MicroMobility · My month · December 2026 · Saturdays ridden: 3 · Sessions: 5 · Jeddah Corniche Circuit: 1 · Triathlon Pool Session: 1 · Badges earned: 2 · Sessions compared with November: +2');
+    await expect(pic).toHaveAttribute('alt', 'MicroMobility · My month · December 2026 · Saturdays ridden: 3 · Sessions: 5 · Open Sports Day: 1 · Triathlon Pool Session: 1 · Badges earned: 2 · Sessions compared with November: +2');
     expect(await page.evaluate(`(async()=>{const bm=await createImageBitmap(await fetch(document.getElementById('shr-img').src).then(r=>r.blob()));return [bm.width,bm.height];})()`)).toEqual([1080, 1920]);
     await expect(page.locator('#shr-name')).not.toBeChecked();
     await page.locator('#badge-pop label[for="shr-name"]').click();

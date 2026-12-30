@@ -52,6 +52,9 @@ test.describe('@customer:a11y the rider flows (serious and critical findings fai
       await expect(page.locator('#tab-myrides')).toContainText('#7');
       await clean(page, `my rides ${lang}`);
       await page.evaluate(`showCancelReasonModal('q1')`);
+      await expect(page.locator('#cancel-reason-modal #cr-mvl button')).toHaveCount(1); // the dates to move to come first (2026-12-30)
+      await clean(page, `cancel dialog, dates ${lang}`);
+      await page.locator('#cancel-reason-modal .cr-go').click();
       await page.locator('#cancel-reason-modal .cancel-reason-opt').last().click();
       await expect(page.locator('#cancel-other-text')).toBeVisible();
       await clean(page, `cancel dialog ${lang}`);
@@ -71,8 +74,13 @@ test.describe('@customer:a11y the rider flows (serious and critical findings fai
       await open(page, lang, false);
       await page.goto('/signup');
       await waitForSb(page);
-      await expect(page.locator('#a-cc')).toBeVisible();
+      await expect(page.locator('#a-first')).toBeVisible();
       await clean(page, `create account ${lang}`);
+      for (const n of [2, 3]) { // its other two screens (2026-12-30): Sign-in details, Safety
+        await page.evaluate(`_suShow(${n})`);
+        await expect(page.locator(n === 2 ? '#a-cc' : '#su-em-rel')).toBeVisible();
+        await clean(page, `create account, screen ${n} ${lang}`);
+      }
     });
   }
 });

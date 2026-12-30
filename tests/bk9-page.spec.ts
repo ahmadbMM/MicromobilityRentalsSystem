@@ -32,7 +32,7 @@ test.describe('@customer:bookings bk9 the Bookings page', () => {
     await expect(grid.locator('.mr-up')).toHaveCount(3);
     expect(await grid.locator('.mr-day').allTextContents()).toEqual(['Tomorrow', 'This week', 'Later']);
     const row = grid.locator('#up-u3');
-    await expect(row.locator('.mr-up-n')).toHaveText('Jeddah Corniche Circuit');
+    await expect(row.locator('.mr-up-n')).toHaveText('Open Sports Day'); // the night's name after the booking too (the owner's pick 44, 2026-12-30)
     await expect(row.locator('.mr-up-chip')).toHaveText('Pay at the booth');
     await expect(row.locator('.mr-up-l2')).toContainText('2 bikes'); // the rider's own party
     await expect(row.locator('.mr-up-l2')).toContainText(/#\d+–\d+/);
@@ -139,10 +139,10 @@ test.describe('@customer:bookings bk9 the Bookings page', () => {
     const id = await page.evaluate(`getQueue().find(e=>e.sessionId==='u3').id`);
     await page.evaluate(`showCancelReasonModal(${JSON.stringify(id)})`);
     const dlg = page.getByRole('dialog');
-    await expect(dlg.locator('#cr-bk')).toContainText('Jeddah Corniche Circuit');
+    await expect(dlg.locator('#cr-bk')).toContainText('Open Sports Day');
     await expect(dlg.locator('#cr-bk')).toContainText('9 PM');
     await expect(dlg.locator('.cr-who label')).toHaveText(['Spec Rider', 'Sara Rider', 'Everyone']); // a tick box each since 2026-12-25
-    await expect(dlg).toHaveAccessibleName(/Jeddah Corniche Circuit/);
+    await expect(dlg).toHaveAccessibleName(/Open Sports Day/);
   });
 
   test('a ticket reads event, status, date, place, number first; its code is named for the booth; small links are 44px', async ({ page }) => {
@@ -151,7 +151,7 @@ test.describe('@customer:bookings bk9 the Bookings page', () => {
     await expect(tk).toHaveAttribute('role', 'group');
     const txt = (await tk.getAttribute('aria-label')) || '';
     const at = (s: string) => txt.indexOf(s);
-    expect(at('Jeddah Corniche Circuit')).toBe(0);
+    expect(at('Open Sports Day')).toBe(0);
     expect(at('Booked')).toBeGreaterThan(0);
     expect(at('9 PM')).toBeGreaterThan(at('Booked'));
     expect(at('#')).toBeGreaterThan(at('9 PM'));
@@ -162,19 +162,20 @@ test.describe('@customer:bookings bk9 the Bookings page', () => {
     expect(hgt[1]).toBeGreaterThanOrEqual(44);
   });
 
-  test('"You\'re booked" names the circuit as its ticket does and shows the Wallet button once on an iPhone', async ({ page }) => {
+  test('"You\'re booked" names the night as its ticket does, the circuit as its place, and shows the Wallet button once on an iPhone', async ({ page }) => {
     await open(page, [jcc('u2', off(2))], [bk('u2', off(2))]);
     await page.evaluate(`(()=>{window._hasWallet=()=>true;S.lastTickets=[getQueue().find(e=>e.sessionId==='u2')];S.custTab='register';renderRegister();})()`);
     const ok = page.locator('#tab-register .bk-ok');
-    await expect(ok.locator('.bk-ok-s')).toContainText('Jeddah Corniche Circuit');
-    await expect(ok.locator('.bk-ok-s')).not.toContainText('Open Sports Day');
+    await expect(ok.locator('.bk-ok-s')).toContainText('Open Sports Day'); // the owner's pick 44 (2026-12-30): the name, and the circuit once as the place
+    await expect(ok.locator('.bk-ok-s')).not.toContainText('Jeddah Corniche Circuit');
+    await expect(ok.locator('.bk-rows')).toContainText('Jeddah Corniche Circuit');
     await expect(page.locator('#tab-register .btn-wallet:not(.gwallet)')).toHaveCount(1);
   });
 
   test('Arabic: the day headings and the section links are in Arabic', async ({ page }) => {
     await open(page, [jcc('u1', off(1)), jcc('u4', off(4)), jcc('u20', off(20))], [bk('u1', off(1)), bk('u4', off(4)), bk('u20', off(20))], {}, 'ar');
     const tm = await page.evaluate(`t('mrTomorrow')`) as string;
-    expect(await page.locator('#tab-myrides .mr-day').allTextContents()).toEqual([tm, 'هذا الأسبوع', 'لاحقاً']);
+    expect(await page.locator('#tab-myrides .mr-day').allTextContents()).toEqual([tm, 'هذا الأسبوع', 'لاحقًا']);
     await expect(page.locator('#topbar .chrome-today')).toBeHidden();
   });
 });

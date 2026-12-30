@@ -170,6 +170,8 @@ function _rsfCust() { const c = S.loggedIn; return c && c.session_token ? c : nu
 function _rsfTok() { const c = _rsfCust(); return c ? { p_id: c.id, p_token: c.session_token } : { p_id: null, p_token: null }; }
 function _rsfPick(x, en, ar) { return String((x && ((S.lang === 'ar' && x[ar]) || x[en])) || ''); }
 function _rsfDate(d) { const s = String(d || '').slice(0, 10); if (!/^\d{4}-\d\d-\d\d$/.test(s)) return ''; const f = _rsfDep().date; return f ? f(s) : s; }
+// Nothing to list: the app's one empty block (_emptyState); `msg` is a word's key.
+function _rsfNone(msg, icon) { const f = _rsfDep().none, w = esc(_rsfT(msg)); return f ? f(w, { cls: 'rsl-note', icon }) : `<p class="rsl-note">${w}</p>`; }
 function _rsfIc(k, px, flip) { const f = _rsfDep().ic; return f ? f(k, px, flip) : ''; }
 function _rsfLink(u) { return /^https:\/\/[^\s]+$/.test(String(u || '')) ? String(u) : ''; }
 
@@ -321,7 +323,7 @@ function _rsrPaint() {
     if (S._rsrErr) { host.innerHTML = `<div class="rsl-note" role="alert">${esc(_rsfT('errLoad'))} <button type="button" class="btn-secondary rsl-retry" data-on-click="${_on('_rsrReload')}">${esc(_rsfT('retry'))}</button></div>`; return; }
     const sk = _rsfDep().skel; host.innerHTML = sk ? sk() : ''; return;
   }
-  if (!L.items.length) { host.innerHTML = `<p class="rsl-note">${esc(_rsfT('empty'))}</p>`; return; }
+  if (!L.items.length) { host.innerHTML = _rsfNone('empty', 'trophy'); return; }
   const a = document.activeElement, foc = a && a.id === 'rsr-q', ph = _rsfT(_rsrCanFind(L) ? 'searchAll' : 'searchR');
   host.innerHTML = `<div class="rsr"><div class="rsr-find">${_rsbIcS(18)}<input id="rsr-q" type="search" autocomplete="off" maxlength="60" aria-label="${esc(ph)}" placeholder="${esc(ph)}" value="${esc(S._rsrQ || '')}" data-on-input="${_on('_rsrQ', _P('value'))}"></div>
     ${_rsrMenusHtml(L.items)}<div id="rsr-list">${_rsrListHtml(L.items)}</div></div>`;
@@ -359,7 +361,7 @@ function _rsrListHtml(items) {
   if (part === 'fin') return tabs + _rsrFinHtml(pass.length === items.length ? null : new Set(pass.map((x) => Number(x.id))));
   const list = (ws.length ? pass.filter((x) => { const h = _rsrHay(x); return ws.every((w) => h.includes(' ' + w) || h.includes(w)); }) : pass)
     .map((x, n) => ({ x, n })).sort((a, b) => String(b.x.date || '').slice(0, 10).localeCompare(String(a.x.date || '').slice(0, 10)) || a.n - b.n).map((o) => o.x);
-  if (!list.length) return `${tabs}<p class="rsl-note" role="status">${esc(_rsfT('noRace'))}</p>`;
+  if (!list.length) return `${tabs}<div role="status">${_rsfNone('noRace', 'search')}</div>`;
   const star = _rsrCanFav(L), favs = star ? list.filter((x) => x.fav === true) : [], groups = [];
   if (favs.length) groups.push({ h: _rsfT('favs'), cls: ' rsr-favs', rows: favs });
   for (const x of list) {
@@ -415,7 +417,7 @@ function _rsrFinHtml(only) {
   if (st.bad) return `<div class="rsl-note" role="alert">${esc(_rsfT('errLoad'))} <button type="button" class="btn-secondary rsl-retry" data-on-click="${_on('_rsrFindAgain')}">${esc(_rsfT('retry'))}</button></div>`;
   if (!st.rows) { const sk = _rsfDep().skel; return sk ? sk() : ''; }
   const rows = only ? st.rows.filter((r) => only.has(r.rid)) : st.rows, more = st.more ? `<p class="rsl-note rsr-more" role="status">${esc(_rsfT('typeMore'))}</p>` : '';
-  if (!rows.length) return only && st.more ? more : `<p class="rsl-note" role="status">${esc(_rsfT('none'))}</p>${more}`; // the menus cut the first answers away: more may be there
+  if (!rows.length) return only && st.more ? more : `<div role="status">${_rsfNone('none', 'search')}</div>${more}`; // the menus cut the first answers away: more may be there
   return `<ul class="rsl-list rsr-fins">${rows.map((r) => `<li><button type="button" class="rsr-fin" data-on-click="${_on('_rsrFinGo', String(r.rid), r.row)}">
       <span class="rsl-item-tx"><strong><bdi>${esc(r.n)}</bdi></strong><span class="rsl-item-m"><bdi>${esc(r.title)}</bdi>${r.b ? ` · ${esc(_rsfT('bib'))} <bdi dir="ltr">${esc(r.b)}</bdi>` : ''}</span></span>
       <span class="rsb-time" dir="ltr">${esc(r.t)}</span>${_rsfIc('go', 16, 1)}</button></li>`).join('')}</ul>${more}`;
@@ -1012,7 +1014,7 @@ function _rsbList(ans) {
   const again = `<div class="rsl-note" role="alert">${esc(_rsfT('errLoad'))} <button type="button" class="btn-secondary rsl-retry" data-on-click="${_on('_rsbRowsAgain')}">${esc(_rsfT('retry'))}</button></div>`;
   if (V.busy && !V.rows.length) { const sk = _rsfDep().skel; host.innerHTML = sk ? sk() : ''; return; }
   if (V.bad && !V.rows.length) { host.innerHTML = again; return; }
-  if (!V.rows.length) { host.innerHTML = `<p class="rsl-note">${esc(_rsfT('none'))}</p>`; return; }
+  if (!V.rows.length) { host.innerHTML = _rsfNone('none', 'search'); return; }
   const legT = (r) => (B.sort === 't' ? r.t : _rsbSortT(r, B.sort));
   const top = V.rows.filter((x) => !x.pin && (x.r.r || Number.isFinite(_rsbSec(x.r.t)))); // a big race's own row put in front (x.pin) is never on the podium
   const steps = !lead ? [] : asTeams ? [...new Set(top.map((x) => x.r.tm || 'r' + x.r.i))].slice(0, 3).map((k) => top.filter((x) => (x.r.tm || 'r' + x.r.i) === k)) : top.slice(0, 3).map((x) => [x]);
@@ -1142,7 +1144,7 @@ function _rsmPaint() {
     ${_rsmPbHtml(linked)}
     ${P.fail ? `<div class="rsl-note" role="alert">${esc(_rsfT('errLoad'))} <button type="button" class="btn-secondary rsl-retry" data-on-click="${_on('_rsmAgain')}">${esc(_rsfT('retry'))}</button></div>` : _rsmPlacesHtml(P)}
     <section class="rsm-sec" aria-labelledby="rsm-mine-h"><h3 class="rsm-h3" id="rsm-mine-h">${esc(_rsfT('myRaces'))}</h3>
-      ${items.length ? `<ul class="rsm-list">${items.map(_rsmCard).join('')}</ul>` : `<p class="rsl-note">${esc(_rsfT('noMine'))}</p>`}</section>
+      ${items.length ? `<ul class="rsm-list">${items.map(_rsmCard).join('')}</ul>` : _rsfNone('noMine', 'trophy')}</section>
     <section class="rsm-you" aria-labelledby="rsm-you-h"><h3 class="rsm-h3" id="rsm-you-h">${esc(_rsfT('isYou'))}</h3><p>${esc(_rsfT('isYouT'))}</p>
       <button type="button" class="btn-secondary" data-on-click="${_on('_rsmFind')}">${_rsbIcS(16)} ${esc(_rsfT('findRace'))}</button></section>
   </div>`;

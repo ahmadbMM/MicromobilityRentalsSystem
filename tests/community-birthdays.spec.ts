@@ -14,9 +14,9 @@ const DAY = 86_400_000;
 
 async function pickBirth(page: Page, id: string, iso: string) {
   const [y, m, d] = iso.split('-');
-  await page.selectOption(`#${id}-y`, y);
-  await page.selectOption(`#${id}-m`, String(+m));
-  await page.selectOption(`#${id}-d`, String(+d));
+  await page.fill(`#${id}-d`, String(+d));
+  await page.fill(`#${id}-m`, String(+m));
+  await page.fill(`#${id}-y`, y);
 }
 
 test.describe('a community member who has not given both', () => {

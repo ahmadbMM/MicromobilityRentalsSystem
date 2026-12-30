@@ -140,7 +140,7 @@ test.describe('@customer:reserve Remind me when booking opens', () => {
     expect(line(ics, 'UID')).toEqual([`opens-${FAR}@micromobility.sa`]);
     expect(line(ics, 'DTSTART')).toEqual(['20991113T170000Z']); // 8 PM in Riyadh
     expect(line(ics, 'DTEND')).toEqual(['20991113T171500Z']);
-    expect(line(ics, 'SUMMARY')).toEqual(['Booking opens: MicroMobility Ride']);
+    expect(line(ics, 'SUMMARY')).toEqual(['Booking opens: Open Sports Day']); // the circuit night by its name (the owner's pick 44, 2026-12-30)
     expect(line(ics, 'TRIGGER')).toEqual(['PT0M', '-PT10M']);
     expect(line(ics, 'URL')).toEqual([`${origin}/?ev=jcc&session=${FAR}`]);
     expect(line(ics, 'DESCRIPTION')[0]).toBe(`${origin}/?ev=jcc&session=${FAR}`); // the booking link first
@@ -209,10 +209,10 @@ test.describe('@customer:reserve Remind me when booking opens', () => {
     const title = await page.locator('#dlgt-orm').textContent() || '';
     expect(title.startsWith('يفتح الحجز ')).toBe(true);
     expect(title).toContain('13');
-    expect(title).toContain('8 م');
+    expect(title).toContain('8\u00a0م'); // the mark stays with its hour (2026-12-30)
     expect(title).not.toMatch(/[٠-٩]/);
     await expect(pop(page).locator('.orm-acts button')).toHaveText(['إضافة إلى تقويمي', 'إشعار في التحديثات']);
-    expect(line(await icsOf(page, FAR), 'SUMMARY')).toEqual(['يفتح الحجز: جولة مايكروموبيليتي']);
+    expect(line(await icsOf(page, FAR), 'SUMMARY')).toEqual(['يفتح الحجز: يوم الرياضة المفتوح']);
   });
 
   test('the Updates row "Booking is open" opens that date on Reserve', async ({ page }) => {
@@ -257,7 +257,7 @@ test.describe('@customer:reserve /api/ics, a date\'s opening', () => {
     // a circuit night by its ride's name, in English when the language is not one the app speaks
     answer({ ok: true, id: '2099-11-20', date: '2099-11-20', rk: null, ek: null, at: '2099-11-13T17:00:00Z' });
     const c = await (await fn({ request: post({ o: '2099-11-20', w: 'a', l: 'xx' }), env })).text();
-    expect(c).toContain('SUMMARY:Booking opens: MicroMobility Ride');
+    expect(c).toContain('SUMMARY:Booking opens: Open Sports Day');
     expect(c).toContain('URL:https://site.test/?ev=jcc&session=2099-11-20');
   });
 

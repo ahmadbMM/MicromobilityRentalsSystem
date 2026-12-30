@@ -162,7 +162,8 @@ test('a load whose bookings read failed is not a fresh load, and the next good o
   await page.route(/\/rest\/v1\/rpc\/my_bookings/, (r) => r.fulfill(errJson(503, 'XX000', 'upstream timed out')));
   const bad = await page.evaluate(`loadData().then(ok=>({ok,fresh:_lastLoadOk,kept:S.queue.some(e=>e.id==='q-mine')}))`);
   expect(bad).toEqual({ ok: false, fresh: false, kept: true }); // (the retry in a minute is off under test, like every background reload)
-  await expect(page.locator('#toast-container .toast')).toHaveCount(1); // said in words, once
+  // said in words, once: by the quiet band for a rider while the server is out of reach (cx30 52), else by a toast
+  await expect(page.locator('#toast-container .toast, #conn-banner')).toHaveCount(1);
   await page.unroute(/\/rest\/v1\/rpc\/my_bookings/);
   const good = await page.evaluate(`loadData().then(ok=>({ok:ok!==false,fresh:_lastLoadOk}))`);
   expect(good).toEqual({ ok: true, fresh: true });

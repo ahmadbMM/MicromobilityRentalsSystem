@@ -54,6 +54,7 @@ test('switching language mid-signup keeps everything typed', async ({ page }) =>
   await page.evaluate('openAuthModal();switchAuthMode("signup")');
   await page.fill('#a-first', 'Faisal');
   await page.fill('#a-last', 'Babalghoum');
+  await page.evaluate('_suShow(2)'); // the second screen: Sign-in details
   await page.fill('#a-email', 'faisal@example.com');
   await page.fill('#a-phone', '0508566560');
   await page.fill('#a-pwd', 'Zq8xTselah');

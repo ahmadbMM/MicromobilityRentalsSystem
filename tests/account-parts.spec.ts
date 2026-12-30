@@ -133,7 +133,7 @@ test.describe('@customer:account the account page in three parts', () => {
     await expect(lists.locator('.myr-h')).toHaveText(['Rides by bike', 'By event']);
     await expect(lists.nth(0).locator('dt')).toHaveText(['Road', 'Hybrid']);
     await expect(lists.nth(0).locator('dd')).toHaveText(['3', '2']);
-    await expect(lists.nth(1).locator('dt')).toHaveText(['Jeddah Corniche Circuit', 'Saturday Social Ride', 'Triathlon Pool Session']);
+    await expect(lists.nth(1).locator('dt')).toHaveText(['Open Sports Day', 'Saturday Social Ride', 'Triathlon Pool Session']);
     await expect(lists.nth(1).locator('dd')).toHaveText(['4', '1', '1']);
 
     const bd = page.locator('#acc-pane-stats .myr-bd');

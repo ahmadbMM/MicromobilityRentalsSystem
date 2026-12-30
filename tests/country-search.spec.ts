@@ -8,7 +8,7 @@ async function signupForm(page: Page) {
   await stubSupabase(page, {});
   await page.goto('/');
   await waitForSb(page);
-  await page.evaluate('openAuthModal();switchAuthMode("signup")');
+  await page.evaluate('openAuthModal();switchAuthMode("signup");_suShow(2)'); // the number stands on the second screen (2026-12-30)
   await expect(page.locator('#a-cc')).toBeVisible();
 }
 

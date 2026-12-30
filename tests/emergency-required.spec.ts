@@ -3,8 +3,9 @@ import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 
 // The first emergency contact is required of every account (the owner, 2026-10-07: "make the emergency contact
 // obligatory only the first one not the second and unskippable for all the customers and force them even add it in
-// the sign up page"). Create account asks it (the second waits behind "Add a second contact") and saves both once the
-// account exists; an account without one meets the check-up (the server's _customer_asks, 20261007230000) with its
+// the sign up page"). Create account asks it, on its third screen, and saves it once the account exists; the second,
+// optional contact is offered in Account alone (the owner, 2026-12-30: it stood behind "Add a second contact" on the
+// form). An account without one meets the check-up (the server's _customer_asks, 20261007230000) with its
 // own words, no "I don't have one", and Log out as the only other way off. Every person and number here is made up.
 
 const S1 = '2099-01-01';
@@ -27,9 +28,11 @@ test.describe('@customer:auth the emergency contact on Create account', () => {
     await page.fill('#a-first', 'Faisal');
     await page.fill('#a-last', 'Haddad');
     await page.evaluate('setSignupGender("male")');
+    await page.evaluate('_suShow(2)');
     await page.fill('#a-email', 'faisal.haddad@example.com');
     await page.fill('#a-phone', '0508566560');
     await page.fill('#a-pwd', 'Zq8xTselah');
+    await page.evaluate('_suShow(3)');
     await page.fill('#a-height', '175');
   }
   const submit = (page: Page) => page.evaluate('S.signupAck=true;doSignup()');
@@ -38,7 +41,7 @@ test.describe('@customer:auth the emergency contact on Create account', () => {
     await signupPage(page);
     const made = rpcBodies(page, 'customer_signup'), saved = rpcBodies(page, 'customer_set_emergency'), saved2 = rpcBodies(page, 'customer_set_emergency2');
     await expect(page.locator('#su-em-t')).toContainText('Emergency contact');
-    await expect(page.locator('#su-em2-name')).toHaveCount(0); // the second waits behind its button
+    await expect(page.locator('#su-em2-name, #su-em2-add')).toHaveCount(0); // no second contact here, and no button for one: Account offers it
     await submit(page);
     await expect(page.locator('#auth-err')).not.toBeEmpty();
     await page.fill('#su-em-name', 'Nora Haddad');
@@ -53,40 +56,6 @@ test.describe('@customer:auth the emergency contact on Create account', () => {
     expect(made).toHaveLength(1);
     await expect.poll(() => saved.length).toBe(1);
     expect(saved[0]).toEqual({ p_id: made[0].p_id, p_token: 'tok-e', p_name: 'Nora Haddad', p_phone: '+966551234567', p_relation: 'sibling' });
-    expect(saved2).toHaveLength(0);
-  });
-
-  test('the second, once added: all three or none, not the first one’s number', async ({ page }) => {
-    await signupPage(page);
-    const saved = rpcBodies(page, 'customer_set_emergency'), saved2 = rpcBodies(page, 'customer_set_emergency2');
-    await page.fill('#su-em-name', 'Nora Haddad');
-    await page.fill('#su-em-phone', '0551234567');
-    await page.selectOption('#su-em-rel', 'sibling');
-    await page.click('#su-em2-add');
-    await expect(page.locator('#su-em2-name')).toBeFocused();
-    await expect(page.locator('#su-em-name')).toHaveValue('Nora Haddad'); // the repaint keeps what was typed
-    await page.fill('#su-em2-name', 'Lina Saleh');
-    await page.fill('#su-em2-phone', '0551234567');
-    await page.selectOption('#su-em2-rel', 'friend');
-    await submit(page);
-    await expect(page.locator('#auth-err')).toHaveText('The two emergency contacts can’t have the same number.');
-    await page.fill('#su-em2-phone', '0551230077');
-    await submit(page);
-    await page.waitForFunction('document.getElementById("auth-modal").style.display==="none"');
-    await expect.poll(() => saved2.length).toBe(1);
-    expect(saved).toHaveLength(1);
-    expect(saved2[0]).toMatchObject({ p_token: 'tok-e', p_name: 'Lina Saleh', p_phone: '+966551230077', p_relation: 'friend' });
-  });
-
-  test('an added second left empty is not sent', async ({ page }) => {
-    await signupPage(page);
-    const saved2 = rpcBodies(page, 'customer_set_emergency2');
-    await page.fill('#su-em-name', 'Nora Haddad');
-    await page.fill('#su-em-phone', '0551234567');
-    await page.selectOption('#su-em-rel', 'sibling');
-    await page.click('#su-em2-add');
-    await submit(page);
-    await page.waitForFunction('document.getElementById("auth-modal").style.display==="none"');
     expect(saved2).toHaveLength(0);
   });
 });

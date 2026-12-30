@@ -58,9 +58,11 @@ test.describe('@customer:lang the word in the bar', () => {
     await page.locator('#a-first').fill('Sara');
     await page.locator('#a-last').fill('Haddad');
     await page.locator('#sgn-female').click();
+    await page.evaluate('_suShow(2)'); // the second screen: Sign-in details
     await page.locator('#a-email').fill('sara@example.com');
     await page.locator('#a-phone').fill('0500000001');
     await page.locator('#a-pwd').fill('Ride-2026-x');
+    await page.evaluate('_suShow(3)'); // the third screen: Safety
     await page.locator('#a-height').fill('165');
     const typed = () => page.evaluate(`['a-first','a-last','a-email','a-phone','a-pwd','a-height'].map(i=>document.getElementById(i).value)`);
     const before = await typed();
@@ -110,11 +112,11 @@ test.describe('@customer:lang the Arabic words', () => {
     await page.goto('/?lang=ar');
     await waitForSb(page);
     await page.evaluate(`_t1PubSet({on:false,cd:true,at:'2099-04-16T00:00:00+03:00'})`);
-    await expect(page.locator('.t1-hero .t1-cd-c')).toHaveCount(4);
+    await expect(page.locator('.t1-hero .t1-cd-c')).toHaveCount(2); // days and hours: no seconds since 2026-12-30
     const xs = () => page.evaluate(`[...document.querySelectorAll('.t1-hero .t1-cd-c')].map(c=>c.getBoundingClientRect().x)`) as Promise<number[]>;
     const ar = await xs();
     expect(ar).toEqual([...ar].sort((a, b) => b - a));
-    expect(await page.locator('.t1-hero [data-t1cd]').evaluateAll((e) => e.map((b) => getComputedStyle(b).direction))).toEqual(['ltr', 'ltr', 'ltr', 'ltr']);
+    expect(await page.locator('.t1-hero [data-t1cd]').evaluateAll((e) => e.map((b) => getComputedStyle(b).direction))).toEqual(['ltr', 'ltr']);
     await page.evaluate(`setLang('en')`);
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
     const en = await xs();

@@ -60,11 +60,11 @@ for (const lang of ['en', 'ar'] as const) {
       const pad = await page.evaluate(`parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom)`);
       expect(pad).toBe(await bar(page).evaluate((el) => (el as HTMLElement).offsetHeight + 20));
       // the keyboard up: the bar goes; the state is read again as the focus moves (no keyboard here, so a field's focus ends it)
-      await page.evaluate(`document.documentElement.classList.add('kb-open')`);
-      await expect(bar(page)).toBeHidden();
+      // (a new step takes the focus to its heading a moment later, which reads the state again: hence toPass)
+      const up = () => expect(async () => { await page.evaluate(`document.documentElement.classList.add('kb-open')`); await expect(bar(page)).toBeHidden({ timeout: 300 }); }).toPass({ timeout: 8000 });
+      await up();
       await page.evaluate(at(OPEN, 2));
-      await page.evaluate(`document.documentElement.classList.add('kb-open')`);
-      await expect(bar(page)).toBeHidden();
+      await up();
       await page.locator('#reg-height-0').focus();
       await expect.poll(() => page.evaluate(`document.documentElement.classList.contains('kb-open')`)).toBe(false);
       await expect(bar(page)).toBeVisible();

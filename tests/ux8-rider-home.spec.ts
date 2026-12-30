@@ -41,10 +41,10 @@ test.describe('@customer:reserve nothing open', () => {
     await open(page, { sessions: [] });
     await page.evaluate(`setCustTab('register')`);
     const box = page.locator('#tab-register .cu-empty');
-    await expect(box.locator('.cu-empty-title')).toHaveText('No rides are open for booking right now.');
+    await expect(box.locator('.es-msg')).toHaveText('No rides are open for booking right now.');
     await expect(box.locator('a')).toHaveCount(0);
     await expect(page.locator('#tab-register')).not.toContainText('@MicroMobilitySA');
-    expect(await box.evaluate((el) => el.children.length)).toBe(1); // the title alone: no date waits
+    expect(await box.evaluate((el) => el.children.length)).toBe(2); // the icon and the title alone: no date waits
     // a date whose booking has not opened yet gives the one action
     expect(await page.evaluate(`(()=>{const s={id:'zz',session_date:'2099-03-01'};const o=window._ormBtn;window._ormBtn=()=>'<button type="button" class="orm-btn">x</button>';const all=window.allSessions;window.allSessions=()=>[s];const h=_ormEmptyBtn('jcc');window._ormBtn=o;window.allSessions=all;return h;})()`)).toMatch(/orm-btn|^$/);
   });

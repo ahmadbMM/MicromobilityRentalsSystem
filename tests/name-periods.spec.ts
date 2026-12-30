@@ -50,9 +50,11 @@ test('sign-up: "Md. Rahman" is sent as written; "A. Rahman" is an initial and ne
   await page.fill('#a-first', 'A.');
   await page.fill('#a-last', 'Rahman');
   await page.evaluate('setSignupGender("male")');
+  await page.evaluate('_suShow(2)'); // the second screen: Sign-in details
   await page.fill('#a-email', 'rahman@example.com');
   await page.fill('#a-phone', '0508566560');
   await page.fill('#a-pwd', 'Zq8xTselah');
+  await page.evaluate('_suShow(3)'); // the third screen: Safety
   await page.fill('#a-height', '175');
   await page.fill('#su-em-name', 'Sara Ahmed'); await page.fill('#su-em-phone', '511122233'); await page.selectOption('#su-em-rel', 'sibling'); // the required emergency contact
   await page.evaluate('S.signupAck=true;doSignup()');
@@ -76,9 +78,11 @@ test('the database refusing a name reads as the rule, periods included', async (
   await page.fill('#a-first', 'Mohd.');
   await page.fill('#a-last', 'Ali');
   await page.evaluate('setSignupGender("male")');
+  await page.evaluate('_suShow(2)');
   await page.fill('#a-email', 'mohd@example.com');
   await page.fill('#a-phone', '0508566561');
   await page.fill('#a-pwd', 'Zq8xTselah');
+  await page.evaluate('_suShow(3)');
   await page.fill('#a-height', '175');
   await page.fill('#su-em-name', 'Sara Ahmed'); await page.fill('#su-em-phone', '511122233'); await page.selectOption('#su-em-rel', 'sibling'); // the required emergency contact
   await page.evaluate('S.signupAck=true;doSignup()');

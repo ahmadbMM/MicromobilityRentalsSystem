@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test';
 
-/** The birth date is three selects (day, month, year) over a hidden YYYY-MM-DD input. */
+/** The birth date is three typed boxes (day, month, year) over a hidden YYYY-MM-DD input (2026-12-30; they were three lists). */
 async function pickBirth(page: import('@playwright/test').Page, id: string, iso: string) {
   const [y, m, d] = iso.split('-');
-  await page.selectOption(`#${id}-y`, y);
-  await page.selectOption(`#${id}-m`, String(+m));
-  await page.selectOption(`#${id}-d`, String(+d));
+  await page.fill(`#${id}-d`, String(+d));
+  await page.fill(`#${id}-m`, String(+m));
+  await page.fill(`#${id}-y`, y);
 }
 import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 
@@ -169,8 +169,10 @@ test('a birth date that cannot be right is refused before anything is sent', asy
   const calls: string[] = [];
   page.on('request', r => { if (/rpc\/customer_update_profile/.test(r.url())) calls.push(r.url()); });
   await page.evaluate(`selectEvent('jcc')`);
-  // The chooser cannot even offer a future year; a stale device value still gets refused.
-  expect(await page.evaluate(`[...document.querySelectorAll('#pg-birth-y option')].some(o=>o.value==='2099')`)).toBe(false);
+  // A future year can be typed: it is said under the boxes on leaving them, and refused again on the save.
+  await pickBirth(page, 'pg-birth', '2099-01-01');
+  await page.locator('#pg-birth-y').blur();
+  await expect(page.locator('#pg-birth-d-err')).toHaveText("A birth date can't be in the future.");
   await page.evaluate(`_pgBirth('2099-01-01')`);
   await page.selectOption('#pg-nat', 'Egypt');
   await page.evaluate(`_pgSave()`);
@@ -199,21 +201,40 @@ test('a failed save keeps the values and says so', async ({ page }) => {
   expect(await page.evaluate('S.selEvent')).toBe('none');
 });
 
-test('the birth chooser: month names in the rider\'s language, and the day list follows the month', async ({ page }) => {
+test('the birth date boxes: day, month and year typed, each under its label; a date that is not one is never saved', async ({ page }) => {
   await boot(page, eight, { nationality: null, birth_date: null });
+  const calls: string[] = [];
+  page.on('request', r => { if (/rpc\/customer_update_profile/.test(r.url())) calls.push(r.url()); });
   await page.evaluate(`selectEvent('jcc')`);
-  const months = await page.evaluate(`[...document.querySelectorAll('#pg-birth-m option')].map(o=>o.textContent)`) as string[];
-  expect(months.slice(1)).toEqual(['January','February','March','April','May','June','July','August','September','October','November','December']);
-  await page.selectOption('#pg-birth-y', '1996');
-  await page.selectOption('#pg-birth-m', '1');
-  await page.selectOption('#pg-birth-d', '31');
+  const boxes = () => page.evaluate(`['d','m','y'].map(k=>{const e=document.getElementById('pg-birth-'+k);return [e.tagName,e.type,e.inputMode,e.autocomplete,e.maxLength,e.closest('label').querySelector('span').textContent].join()})`);
+  expect(await boxes()).toEqual(['INPUT,text,numeric,bday-day,2,Day', 'INPUT,text,numeric,bday-month,2,Month', 'INPUT,text,numeric,bday-year,4,Year']);
+  await pickBirth(page, 'pg-birth', '1996-01-31');
   await expect(page.locator('#pg-birth')).toHaveValue('1996-01-31');
-  await page.selectOption('#pg-birth-m', '2');                     // February 1996 has 29 days
-  expect(await page.evaluate(`document.querySelectorAll('#pg-birth-d option').length - 1`)).toBe(29);
-  await expect(page.locator('#pg-birth')).toHaveValue('1996-02-29'); // the 31st was clamped, not dropped
+  await page.fill('#pg-birth-m', '2');                             // 31 February is not a date
+  await page.locator('#pg-birth-y').focus();                       // from one box to the next: nothing is said yet
+  await expect(page.locator('#pg-birth-d-err')).toHaveCount(0);
+  await page.locator('#pg-birth-y').blur();
+  await expect(page.locator('#pg-birth-d-err')).toHaveText('Check the birth date: day, month and year.');
+  await page.selectOption('#pg-nat', 'Egypt');
+  await page.evaluate(`_pgSave()`);
+  await expect(page.locator('#profile-gate .pg-msg')).toHaveText('Check the birth date: day, month and year.');
+  await expect(page.locator('#pg-birth-m')).toHaveValue('2');      // drawn again as it was typed
+  await page.locator('#pg-birth-d').focus();
+  await page.locator('#pg-birth-d').blur();                        // left as it is: the page has said it, and says it once
+  await expect(page.locator('#pg-birth-d-err')).toHaveCount(0);
+  await expect(page.locator('#profile-gate .pg-msg')).toHaveCount(1);
+  await page.fill('#pg-birth-m', '13');                            // another mistake: the page's line goes, the boxes say theirs
+  await expect(page.locator('#profile-gate .pg-msg')).toHaveCount(0);
+  await page.locator('#pg-birth-m').blur();
+  await expect(page.locator('#pg-birth-d-err')).toHaveText('Check the birth date: day, month and year.');
+  await page.fill('#pg-birth-m', '2');
+  expect(calls).toHaveLength(0);
+  await page.fill('#pg-birth-d', '٢٩');                            // Arabic digits are read; 1996 was a leap year
+  await expect(page.locator('#pg-birth-d')).toHaveValue('29');
+  await expect(page.locator('#pg-birth')).toHaveValue('1996-02-29');
   await page.evaluate(`setLang('ar')`);
-  const ar = await page.evaluate(`document.querySelector('#pg-birth-m option[value="1"]').textContent`);
-  expect(ar).toBe('يناير');
+  await expect(page.locator('#pg-birth-row .dob-d span')).toHaveText('اليوم');
+  await expect(page.locator('#pg-birth-d')).toHaveValue('29');
 });
 
 // The save writes the whole profile, so everything but the two answers must be what the account

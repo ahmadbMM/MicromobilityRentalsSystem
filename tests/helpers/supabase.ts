@@ -141,6 +141,11 @@ export async function stubSupabase(page: Page, fixtures: Fixtures = {}, failWrit
   // On a window from 1024 px Bookings is two panes, every booking a row of the list beside the open ticket. The specs of a ticket or
   // of the page's rows look at the one column a phone draws, on both projects; tests/xp25-wide.spec.ts turns the two panes on.
   await page.addInitScript(() => { const w = window as unknown as { __mrOne?: boolean }; if (w.__mrOne === undefined) w.__mrOne = true; });
+  // On a phone that holds no sign-in the page draws the sign-in form by itself, before the app's script has come (the script
+  // after #auth-modal). Many specs take the form on screen for the script being ready and call its functions next, so the
+  // stubbed suite starts as it always did; tests/signin-first-paint.spec.ts sets __noPre = false and covers the page's own
+  // form. PW_PRE=1 leaves it on for a whole run, to drive any spec through the form the page drew.
+  if (!process.env.PW_PRE) await page.addInitScript(() => { const w = window as unknown as { __noPre?: boolean }; if (w.__noPre === undefined) w.__noPre = true; });
   // The forced post-ride rating page covers everything for a rider with an unrated finished ride from
   // RATE_FROM (2026-10-03) on, and fixtures dated relative to today cross that day one by one (cust-fit and
   // the badges specs went red on 2026-10-06). Off here; the specs about it call rateGateOn.
@@ -217,6 +222,9 @@ export async function stubSupabase(page: Page, fixtures: Fixtures = {}, failWrit
       // the circuit challenge's laps on Stats (20261114082500, F25): none unless a spec gives an answer, and no 404 in the
       // console (every Stats paint asks it); tests/circuit-challenge.spec.ts
       if (body === undefined && rpc[1] === 'circuit_mine') body = null;
+      // My goal on Stats (20261231161000): no card unless a spec gives an answer, and no 404 in the console (Stats asks it
+      // when it opens); tests/my-goal.spec.ts
+      if (body === undefined && rpc[1] === 'customer_goal') body = null;
       // the learn-to-ride ladder (20261114082100, F21): no Learn to ride row unless a spec gives an answer, and no 404 in the
       // console (every Account open asks it; deep-smoke and modal-smoke count console errors); tests/learn-ladder.spec.ts
       // gives the database without it (PGRST202) by name

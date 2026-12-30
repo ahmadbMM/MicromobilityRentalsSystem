@@ -10,7 +10,7 @@ async function signupForm(page: Page, fixtures: Record<string, unknown> = {}) {
   await stubSupabase(page, fixtures);
   await page.goto('/');
   await waitForSb(page);
-  await page.evaluate('openAuthModal();switchAuthMode("signup")');
+  await page.evaluate('openAuthModal();switchAuthMode("signup");_suShow(2)'); // the second screen, where the number is typed
 }
 
 async function captureRpc(page: Page, fn: string, result: unknown) {
@@ -23,13 +23,16 @@ async function captureRpc(page: Page, fn: string, result: unknown) {
 }
 
 async function fillRest(page: Page) {
+  await page.evaluate('_suShow(1)');
   await page.fill('#a-first', 'Faisal');
   await page.fill('#a-last', 'Babalghoum');
   await page.evaluate('setSignupGender("male");S.signupHeard="invited"');
-  await page.fill('#a-email', 'faisal@example.com');
-  await page.fill('#a-pwd', 'Zq8xTselah');
+  await page.evaluate('_suShow(3)'); // the third screen: Safety
   await page.fill('#a-height', '175');
   await page.fill('#su-em-name', 'Sara Ahmed'); await page.fill('#su-em-phone', '511122233'); await page.selectOption('#su-em-rel', 'sibling'); // the required emergency contact
+  await page.evaluate('_suShow(2)');
+  await page.fill('#a-email', 'faisal@example.com');
+  await page.fill('#a-pwd', 'Zq8xTselah');
 }
 
 test('a national number that starts with its country code digits keeps the code', async ({ page }) => {

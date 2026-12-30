@@ -125,11 +125,11 @@ test.describe('@customer:featured Featured dates', () => {
     await expect(card).toHaveCount(1);
     await expect(card).toHaveClass(/\bev-jcc\b/);
     await expect(card).toHaveAttribute('data-feat', JCC);
-    await expect(card.locator('.feat-name')).toHaveText('Jeddah Corniche Circuit');
+    await expect(card.locator('.feat-name')).toHaveText('Open Sports Day'); // the night's name on every rider screen (the owner's pick 44, 2026-12-30)
     await expect(card.locator('.feat-date')).toContainText('17');
     await expect(card.locator('.feat-meta').first()).toContainText('9 PM - 11 PM');
     await expect(card.locator('.feat-foot')).toContainText(/from\s.*SAR\s57\.50/); // the cheapest bike of the night, as its own date card says it
-    await expect(card.locator('.feat-foot')).not.toContainText('Jeddah Corniche Circuit'); // the night is named by its place: said once
+    await expect(card.locator('.feat-foot')).toContainText('Jeddah Corniche Circuit'); // the circuit is the night's place, as every featured card says where: said once
     // the tile's colour is the circuit's own, and the card is inside the page at a phone's width
     await page.setViewportSize({ width: 320, height: 700 });
     const [c, w] = await Promise.all([card.boundingBox(), page.locator('#land-events').boundingBox()]);
@@ -163,7 +163,7 @@ test.describe('@customer:featured Featured dates', () => {
     await custBoot(page, [withSlot(jcc, { _feat: 1 }), withSlot({ ...event, open_to_all: false }, { _feat: 1 })], { 'rpc:community_member': false }, 'ar');
     const cards = page.locator('#land-events .feat-card');
     await expect(cards).toHaveCount(1);
-    await expect(cards.locator('.feat-name')).toHaveText('حلبة كورنيش جدة');
+    await expect(cards.locator('.feat-name')).toHaveText('يوم الرياضة المفتوح'); // the night's name on every rider screen (the owner's pick 44, 2026-12-30)
     await expect(page.locator('#land-events .hx-fy h2')).toHaveText('لك');
   });
 

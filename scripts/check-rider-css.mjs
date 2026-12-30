@@ -7,7 +7,13 @@
 //   - a font-size (or a font shorthand) with a raw px length outside var(): use a step, var(--fs-15) (with the old px
 //     as its fallback when the rule also reaches the staff page);
 //   - calc(N * var(--fs-u)) with N inside the scale's range (12-34): the step is the answer there; calc() is for the few
-//     sizes outside it (a 10px mark, a 60px numeral);
+//     sizes above it (a 60px numeral);
+//   - calc(N * var(--fs-u)) with N under 12: nothing a rider reads is smaller than 12px (2026-12-30);
+//   - a raw font-weight (2026-12-30): the four the typeface has are tokens, --fw-body 400, --fw-label 500, --fw-strong 600 and
+//     --fw-title 700; text of 15px or smaller takes one step less than a title or a button would. An event design with
+//     its own typeface keeps its weights (OWN_FACE below);
+//   - min(a step, a share of the box or the screen): with no floor it draws a 12px label at 6px on a small phone (the T100
+//     timer's, 2026-12-30). A numeral (--fs-34, a ticket number's --tk-cap) may;
 //   - a border-radius with a raw length (0, 50% / 100% and var() pass);
 //   - a height or min-height under 44px on a control (a button, a .btn, a tab, a chip, a stepper or a tick).
 // The rules written before the sweep that it left alone are listed in scripts/rider-css-baseline.json ({ sel, prop,
@@ -40,14 +46,31 @@ export function pxOf(raw) {
   return m ? Number(m[1]) * (m[2] === 'px' ? 1 : 16) : NaN;
 }
 
+// The event designs set in their own typeface (the T100, the Arena race, KAUST's triathlon, the farm night, the tee painting
+// workshop, yoga): their titles, and everything on the T100's own blocks, keep the weights that face was drawn for. A rule is one of them when it names such a face
+// itself or styles one of these classes.
+const FACE = /'(?:Barlow Condensed|Rubik|Marcellus|Archivo)'|var\(--(?:ar-face|t1-ff)\)/;
+const OWN_FACE = new RegExp([
+  String.raw`\.t1-(?!bp-|sw|sum)[\w-]+`, // T100's own blocks are whole in Archivo; its price list, summary and staff switch are not
+  String.raw`\.th-t100r[^{]*\.ticket-num(?![\w-])`,
+  String.raw`\.kt-k(?![\w-])`, // the word KAUST inside its title
+  String.raw`\.(?:ar-flow-name|(?:yg|tp|fh|kt)-(?:card-title|flow-name))(?![\w-])`,
+  String.raw`\.ev-(?:runher|arena) \.lec-title(?![\w-])`,
+  String.raw`\.ar-skin[^{]*\.(?:page-title|form-title|run-h)(?![\w-])`,
+].join('|'));
+export const ownFace = (sel, decls = []) => OWN_FACE.test(sel) || decls.some((d) => /^font(?:-family)?$/.test(d.prop) && FACE.test(d.value));
+
 /** What is wrong with one declaration of a rider rule `sel`, or '' when nothing is. */
 export function badRiderDecl(prop, value, sel = '') {
   const raw = val(value);
   if (prop === 'font-size' || prop === 'font') {
-    for (const m of raw.matchAll(FS_CALC)) { const n = Number(m[1]); if (n >= 12 && n <= 34) return 'calc() size inside the type scale'; }
+    for (const m of raw.matchAll(FS_CALC)) { const n = Number(m[1]); if (n >= 12 && n <= 34) return 'calc() size inside the type scale'; if (n < 12) return 'text under 12px'; }
+    if (prop === 'font' && /(?:^|\s)(?:[1-9]\d\d|bold|bolder|lighter)\s/i.test(noVars(raw))) return 'raw font-weight';
+    if (/\bmin\(/.test(raw) && /\d(?:cq[wihb]|cqmin|cqmax|vw|vi|vmin)\b/.test(raw) && !/var\(--(?:fs-34|tk-cap)\b/.test(raw)) return 'text sized by its box, with no floor';
     const v = noVars(raw.replace(FS_CALC, 'UNIT'));
     return /(?:^|[^\w.-])\d*\.?\d+px\b/.test(v) ? 'raw px font-size' : '';
   }
+  if (prop === 'font-weight') return /^(?:\d+|bold|bolder|lighter|normal)$/i.test(noVars(raw)) ? 'raw font-weight' : '';
   if (/^border(?:-(?:top|bottom|start|end)-(?:left|right|start|end))?-radius$/.test(prop)) {
     for (const m of noVars(raw).matchAll(/(-?\d*\.?\d+)(px|rem|em)\b/g)) if (Number(m[1]) !== 0) return 'raw radius';
     return '';
@@ -68,7 +91,9 @@ export function riderCssOffenders(css, isStaffSel) {
         const sels = splitSelectors(t.prelude);
         if (sels.every(isStaffSel)) continue;
         const sel = t.prelude.replace(/\s+/g, ' ').trim();
-        for (const { prop, value } of declarations(t.body)) {
+        const ds = declarations(t.body), own = ownFace(sel, ds);
+        for (const { prop, value } of ds) {
+          if (own && prop === 'font-weight') continue;
           const why = sels.map((s) => isStaffSel(s) ? '' : badRiderDecl(prop, value, s)).find(Boolean) || '';
           if (why) out.push({ sel, prop, value: val(value), why, at });
         }

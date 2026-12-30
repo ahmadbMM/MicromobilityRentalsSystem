@@ -212,12 +212,13 @@ function feedAnswer(body) {
 }
 
 export const FEED_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
-// Each row is the app's own string of that name, in FEED_LANGS order: ride = icsRideTitle; the kinds = ev...Name;
+// Each row is the app's own string of that name, in FEED_LANGS order: ride = landJccCardTitle (a circuit night's name, Open
+// Sports Day; the circuit is its place, the row jcc); the kinds = ev...Name;
 // jcc, jyc, gym = evJccName, venueJyc, venueGymnation; meet = meetPointLbl; gather, start = commGatherShort,
 // commStartShort; doors, heat = vlDoorsShort, vlHeatShort; arrive, dinner = fhArrive, fhDinner (the Farm House Night); dRide, dMeet, dBike, dVisit = icsDesc...; gMale, gFemale, gMixed = sgMale,
 // sgFemale, sgMixed; alarm = icsAlarm.
 export const FEED_WORDS = {
-  ride: ['MicroMobility Ride', 'جولة مايكروموبيليتي', 'Sortie MicroMobility', 'Recorrido MicroMobility', 'Passeio MicroMobility', 'MicroMobility رائیڈ', 'MicroMobility राइड', 'Ride sa MicroMobility', 'MicroMobility राइड', 'MicroMobility রাইড', 'Kayuhan MicroMobility', 'MicroMobility Fahrt', 'Gowes MicroMobility', 'MicroMobilityライド', 'Заезд MicroMobility', 'MicroMobility 骑行'],
+  ride: ['Open Sports Day', 'يوم الرياضة المفتوح', 'Journée sportive ouverte', 'Jornada deportiva abierta', 'Dia de esporte aberto', 'اوپن اسپورٹس ڈے', 'ओपन स्पोर्ट्स डे', 'Open Sports Day', 'खुला खेल दिवस', 'ওপেন স্পোর্টস ডে', 'Hari Sukan Terbuka', 'Offener Sporttag', 'Hari Olahraga Terbuka', 'オープン・スポーツデー', 'Открытый день спорта', '开放运动日'],
   petromin: ['Petromin night', 'ليلة بترومين', 'Soirée Petromin', 'Noche Petromin', 'Noite Petromin', 'پیٹرومن کی رات', 'पेट्रोमिन की रात', 'Petromin night', 'पेट्रोमिन को रात', 'Petromin-এর রাত', 'Malam Petromin', 'Petromin-Abend', 'Malam Petromin', 'Petrominナイト', 'Вечер Petromin', 'Petromin 之夜'],
   swim: ['Triathlon Pool Session', 'جلسة مسبح الترايثلون', 'Séance piscine triathlon', 'Sesión de piscina de triatlón', 'Sessão de piscina de triatlo', 'ٹرائیتھلون پول سیشن', 'ट्रायथलॉन पूल सेशन', 'Triathlon Pool Session', 'ट्रायथलन पूल सेसन', 'ট্রায়াথলন পুল সেশন', 'Sesi Kolam Triatlon', 'Triathlon-Schwimmeinheit im Pool', 'Sesi Renang Triathlon', 'トライアスロン・プールセッション', 'Триатлон: тренировка в бассейне', '铁人三项泳池训练'],
   workshop: ['T100 Triathlon Prep', 'T100 التحضير للترايثلون', 'Préparation triathlon T100', 'Preparación de triatlón T100', 'Preparação para triatlo T100', 'T100 ٹرائیتھلون تیاری', 'T100 ट्रायथलॉन तैयारी', 'T100 Triathlon Prep', 'T100 ट्रायथलन तयारी', 'T100 ট্রায়াথলন প্রস্তুতি', 'Persediaan Triatlon T100', 'T100-Triathlon-Vorbereitung', 'Persiapan Triathlon T100', 'T100トライアスロン対策', 'Подготовка к триатлону T100', 'T100 铁人三项备赛'],
@@ -306,9 +307,14 @@ function feedUrl(v) {
   const s = String(v == null ? '' : v).replace(/\p{Cf}/gu, '').trim().slice(0, 500);
   return /^https?:\/\/[^\s"<>`]+$/i.test(s) ? s : '';
 }
-// "6:30 AM", "7 PM" (fmt12h): Arabic marks the half of the day its own way, Urdu names the part of the day.
+// "6:30 AM", "7 PM" (fmt12h): Arabic marks the half of the day its own way, Urdu names the part of the day, and a
+// language that writes the day in 24 hours reads 19:00 (the page's _hcOf; English keeps 7 PM).
+const FEED_H24 = /^(fr|es|pt|ne|de|id|ja|ru|zh)$/;
 function feedTime(h, mm, lang) {
   const hr = +h % 24, h12 = hr % 12 || 12;
+  if (FEED_H24.test(lang)) {
+    try { return new Intl.DateTimeFormat(`${FEED_LOC[lang]}-u-ca-gregory-nu-latn`, { hour: 'numeric', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' }).format(Date.UTC(2000, 0, 1, hr, +mm)); } catch { return `${hr}:${mm}`; }
+  }
   const suf = lang === 'ur' ? (hr < 4 || hr >= 20 ? 'رات' : hr < 12 ? 'صبح' : hr < 16 ? 'دوپہر' : hr < 18 ? 'سہ پہر' : 'شام')
     : hr >= 12 ? (lang === 'ar' ? 'م' : 'PM') : (lang === 'ar' ? 'ص' : 'AM');
   return mm === '00' ? `${h12} ${suf}` : `${h12}:${mm} ${suf}`;
@@ -316,7 +322,8 @@ function feedTime(h, mm, lang) {
 // "Sat, 26 Dec" as the booking's own alert writes the day (_fmtD): the app's locales, digits 0-9, the Gregorian year.
 const FEED_LOC = { en: 'en-GB', ar: 'ar', fr: 'fr-FR', es: 'es-ES', pt: 'pt-BR', ur: 'ur-PK', hi: 'hi-IN', tl: 'fil-PH', ne: 'ne-NP', bn: 'bn-BD', ms: 'ms-MY', de: 'de-DE', id: 'id-ID', ja: 'ja-JP', ru: 'ru-RU', zh: 'zh-CN' };
 function feedDay(day, lang) {
-  return new Intl.DateTimeFormat(`${FEED_LOC[lang] || 'en-GB'}-u-ca-gregory-nu-latn`, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Riyadh' }).format(new Date(`${day}T12:00:00+03:00`));
+  const s = new Intl.DateTimeFormat(`${FEED_LOC[lang] || 'en-GB'}-u-ca-gregory-nu-latn`, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Riyadh' }).format(new Date(`${day}T12:00:00+03:00`));
+  return lang === 'ar' ? s.replace(/^(\S+)، /, '$1 ') : s; // Arabic: no comma after the weekday, as the page writes a day (_fmtD)
 }
 const FEED_GROUP_KM = { beg: 20, int: 40, f60: 60, f80: 80 };
 function feedEvent(r, w, lang, origin, nowMs) {

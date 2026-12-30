@@ -22,9 +22,11 @@ async function signupForm(page: Page, first: string, last: string) {
   await page.fill('#a-first', first);
   await page.fill('#a-last', last);
   await page.evaluate('setSignupGender("male")');
+  await page.evaluate('_suShow(2)'); // the second screen: Sign-in details
   await page.fill('#a-email', 'faisal@example.com');
   await page.fill('#a-phone', '0508566560');
   await page.fill('#a-pwd', 'Zq8xTselah');
+  await page.evaluate('_suShow(3)'); // the third screen: Safety
   await page.fill('#a-height', '175');
   await page.fill('#su-em-name', 'Sara Ahmed'); await page.fill('#su-em-phone', '511122233'); await page.selectOption('#su-em-rel', 'sibling'); // the required emergency contact
 }

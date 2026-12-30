@@ -7,7 +7,7 @@
 // A file of its own, fetched when Account > Updates opens (_inbShow in app.src.html), with its own words in all ten
 // languages; the words it shares with the page (the tabs' names, Try again) are the page's own, which rider code names
 // already. Hand-written, not generated; the build stamps its address (INB_V).
-/* global S, sb, esc, t, _on, getSession, shortDate, _cuIc, _dayWord, _ksaYmd, _skelHtml, _rpcAbsent, setCustTab, _parsePath,
+/* global S, sb, esc, t, _on, getSession, shortDate, _cuIc, _emptyState, _dayWord, _ksaYmd, _skelHtml, _rpcAbsent, setCustTab, _parsePath,
    _wlcOk, _wlcOpen, _commNavOn, _hubGo, VOL_PORTAL, _inbMark, _featOpen, _stcSeek, _dvId, _tkHm, _commaJoin, askConfirm, _accOutAll, _accPwdOpen */
 const INB_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const INB_T = {
@@ -131,7 +131,7 @@ function _inbDraw() {
       : _skelHtml(3, 'inb-skel');
     return;
   }
-  if (!h.rows.length) { body.innerHTML = `<div class="inb-card inb-empty" role="status">${_cuIc('bell', 24)}<strong>${esc(_iT('empty'))}</strong></div>`; return; }
+  if (!h.rows.length) { body.innerHTML = `<div role="status">${_emptyState(esc(_iT('empty')), { cls: 'inb-empty', icon: 'bell' })}</div>`; return; }
   // Keep the focused row across a repaint, found again by what it does.
   const key = (x) => x.getAttribute('data-on-click') || x.getAttribute('href');
   const was = document.activeElement && body.contains(document.activeElement) ? key(document.activeElement) : null;
