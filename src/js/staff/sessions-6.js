@@ -1073,10 +1073,10 @@ function _cpyDayDraw(){
     ${c?`<div class="cpy-sum"><span>${t('cpyAns')}</span><strong>${Number(d.answered)||0}</strong></div>${Object.keys(by).map(k=>`<div class="cpy-sum"><span>${typeLabel(k)}</span><bdi>${esc(by[k].join(' · '))}</bdi></div>`).join('')}
       ${c.open&&d.can&&!d.full?lnk('cpyEmpL','co',c.key):`<div class="set-hint" role="status">${t(d.full?'bkcWlFull':'cpyShut')}</div>`}${lnk('cpyOrgL','cn',c.org_key)}`:''}
     <div class="form-group"><label for="cpy-dn">${t('ridersCompany')}</label><input type="text" id="cpy-dn" maxlength="80" autocomplete="off" value="${esc(D.name)}"${dis} data-on-input="${_on('_cpyDayV','name',_P('value'))}"></div>
-    <div class="form-group"><label for="cpy-dm">${t('cpyMax')}</label><input type="text" data-num inputmode="numeric" id="cpy-dm" maxlength="4" autocomplete="off" value="${esc(D.max)}"${dis} data-on-input="${_on('_cpyDayV','max',_P('value'))}"></div>
+    <div class="form-group"><label for="cpy-dm">${t('cpyPlaces')}</label><input type="text" data-num inputmode="numeric" id="cpy-dm" maxlength="4" autocomplete="off" value="${esc(D.max)}"${dis} data-on-input="${_on('_cpyDayV','max',_P('value'))}"></div>
     ${ev?`<label class="ss-tog" for="cpy-db"><input type="checkbox" id="cpy-db"${D.bikes?' checked':''}${dis} data-on-change="${_on('_cpyDayV','bikes',_P('checked'))}"><span>${t('cpyAskB')}</span></label>`:''}`;
   const can=D.d&&!D.fail&&ed&&(c||d.can);
-  _wsDlg(t('cpyMake'),`${esc(_evName(s))} · ${esc(shortDate(s.session_date||s.id))}`,`<div class="cpy-day">${body}</div>`,
+  _wsDlg(t('cpyMake'),`<bdi>${esc(_evName(s))}</bdi> · ${esc(shortDate(s.session_date||s.id))}`,`<div class="cpy-day">${body}</div>`,
     (can&&c?`<button type="button" class="btn-secondary"${dis} data-on-click="${_on('_cpyDaySave',!c.open)}">${t(c.open?'cpyClose':'cpyReopen')}</button>`:'')+
     (can?`<button type="button" class="btn-primary" id="cpy-dgo"${dis} data-on-click="${_on('_cpyDaySave')}">${t(c?'saveBtn':'cpyGo')}</button>`:''));
 }

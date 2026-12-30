@@ -22,7 +22,7 @@ function _apDefs(k,lite){ // lite: the tests alone (_apTests), without the lists
     // contain a comment"): the thread _scCardHtml shows on the card, read by _scEnsure as the list paints.
     ['cmt',t('scTitle'),[['yes',t('apCmtYes')],['no',t('apCmtNo')]],(a,v)=>(_scOf(k==='la'?'learn_app':'community_app',a.id).length>0)===(v==='yes')],
     ['sent',t('apSent'),[['today',t('bdKpiToday')],days(7),days(30),days(90)],(a,v)=>{const d=_ksaDayOf(a.created_at);return v==='today'?d===today:d>=_ksaDaysAgo(+v);}],
-    ['wait',t('zvFWait'),[30,55,90].map(n=>[String(n),t('stlDays').replace('{0}',String(n))]),(a,v)=>_ksaDayOf(a.created_at)<=_ksaDaysAgo(+v)],
+    ['wait',t('zvFWait'),[30,55,90].map(n=>[String(n),t('stlDays').replace('{0}',t('acRxRamDays').replace('{0}',String(n)))]),(a,v)=>_ksaDayOf(a.created_at)<=_ksaDaysAgo(+v)],
     ['spent',t('spLbl'),_spOpts(),(a,v)=>{const s=_apSpent(k,a);return s!=null&&_spIn(v,s);}],
     ['acct',t('gsKindAccount'),[['yes',t('apAcctYes')],['no',t('apAcctNo')]],(a,v)=>!!_apAcct(k,a)===(v==='yes')],
     ['gender',t('genderLabel'),[['male',t('genderMale')],['female',t('genderFemale')],un],(a,v)=>v==='unset'?!a.gender:a.gender===v],

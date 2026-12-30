@@ -11902,6 +11902,7 @@ body.view-staff .pl-ed .pl-del{margin-inline-start:auto;}
 #tab-team .tm-invite .tm-add select{flex:0 1 180px;min-height:var(--sf-ctl-size);}
 .tm-pwd-box{max-width:420px;width:calc(100% - 32px);}
 .tm-pwd-box .tm-pwd{font-family:var(--font-mono);font-size:var(--sf-fs-xl);font-weight:600;letter-spacing:0;text-align:center;padding:14px;border:1px dashed var(--border);border-radius:var(--sf-r-ctl);margin:12px 0;user-select:all;}
+#confirm-modal .form-group[hidden]{display:none;}
 #tab-messages .sm-qt{border-collapse:collapse;margin:4px 0 14px;font-size:var(--sf-fs-sm);}
 #tab-messages .sm-qt :is(th,td){padding:6px 0;padding-inline-end:24px;text-align:start;border-bottom:1px solid var(--border);}
 #tab-messages .sm-qt td{font-variant-numeric:tabular-nums;}
@@ -21516,7 +21517,9 @@ html[dir="rtl"] .cpy-box .cpy-logo{object-position:right center;}
 .cpy-box .cpy-lang{min-height:44px;padding:0 4px;border:0;background:none;color:var(--ink-2);font-family:var(--font-body);font-weight:600;font-size:var(--fs-15,14px);cursor:pointer;flex:none;}
 .cpy-box .cpy-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:8px;}
 .cpy-box .fx-list{margin-top:14px;}
-.cpy-box .fx-opt{min-width:0;padding:0 6px;overflow-wrap:anywhere;}
+.cpy-box .fx-seg{display:flex;flex-wrap:wrap;}
+.cpy-box .fx-opt{flex:1 0 auto;max-width:100%;padding:0 10px;}
+.cpy-box label.fx-lbl{color:var(--ink);font-size:var(--fs-15,14px);font-weight:700;}
 .cpy-box .cpy-tk{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:var(--r-tile,12px);background:var(--card);text-align:center;}
 .cpy-box .cpy-tk .wg-sess{text-align:start;margin-top:12px;}
 .cpy-box .cpy-nm{margin-top:10px;font-weight:700;font-size:var(--fs-17,16px);color:var(--ink);overflow-wrap:anywhere;}
@@ -21532,5 +21535,6 @@ body.view-staff .pl-ed .cpy-lgf img{object-fit:contain;background:var(--sf-card,
 body.view-staff .pl-ed .cpy-nights{max-height:240px;overflow-y:auto;}
 .cpy-day :is(.cpy-lnk,.cpy-sum){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:var(--sf-fs-md);}
 .cpy-day .cpy-lnk button{min-height:44px;flex:none;}
+.cpy-day .cpy-lnk{margin-top:8px;}
 .cpy-day .cpy-sum strong{font-size:var(--sf-fs-lg,18px);font-variant-numeric:tabular-nums;}
 .cpy-day .form-group{margin-top:12px;}

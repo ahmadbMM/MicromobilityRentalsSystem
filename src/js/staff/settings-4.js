@@ -285,7 +285,7 @@ function _cpySetHtml(){
   return`<div class="pl-set">${isAdmin()?`<button type="button" class="btn-primary" id="cpy-add" data-on-click="${_on('_cpyEdit','')}">${t('cpyAdd')}</button>`:''}
     <div class="pl-list">${(S._cpyL||[]).map(c=>`<div class="pl-row cpy-row" data-cpy="${esc(c.id)}">
       <span class="pl-row-ph">${_safeUrl(c.logo)?`<img src="${esc(_safeUrl(c.logo))}" alt="" loading="lazy" decoding="async">`:_cuIc('briefcase',20)}</span>
-      <span class="pl-row-t"><strong><bdi>${esc(c.name)}</bdi></strong><small>${[_sarA(esc(_sar(c.price))),t(c.all_nights?'cpyAll':'cpyPick')+(c.all_nights?'':': '+c.nights.length),c.open?'':t('cpyShut')].filter(Boolean).join(' · ')}</small></span>
+      <span class="pl-row-t"><strong><bdi>${esc(c.name)}</bdi></strong><small>${[_money(c.price),t(c.all_nights?'cpyAll':'cpyPick')+(c.all_nights?'':': '+c.nights.length),c.open?'':t('cpyShut')].filter(Boolean).join(' · ')}</small></span>
       <span class="cpy-acts">${isAdmin()?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_cpyEdit',c.id)}">${t('editBtn')}</button>`:''}<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_cpyCopy','co',c.key)}">${t('refCopy')}</button><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_cpyBill',c.id)}">${t('cpyBill')}</button></span></div>`).join('')||_emptyState(t('cpyNone'))}</div></div>`;
 }
 function _cpyEdit(id){
@@ -354,7 +354,7 @@ async function _cpyBillGo(id){
   if(!r||r.error||typeof f!=='function'){_wsDlgErr(r&&r.error&&_rpcAbsent(r.error)?'dbPending':'errConnection');return;}
   if(!((r.data||{}).companies||[]).length){_wsDlgErr('cpyNoBill');return;}
   const mon=_fmtD(new Date(m+'-15T12:00:00Z'),{month:'long',year:'numeric',timeZone:'UTC'});
-  closeConfirm();if(!_openReport(_reportShell({rid:'monthbill',partner:c.name,kind:t('cpyBill'),title:esc(c.name)+' · '+esc(mon),body:f({data:r.data}),maxWidth:'900px'}),940,800))toast(t('repPopupBlocked'),'info');
+  closeConfirm();if(!_openReport(_reportShell({rid:'monthbill',kind:t('cpyBill'),title:esc(c.name)+' · '+esc(mon),body:f({data:r.data}),maxWidth:'900px'}),940,800))toast(t('repPopupBlocked'),'info');
 }
 function _mfaOffer(){return S._mfaNeed!==undefined&&['admin','manager','owner'].includes(S.staffRole);}
 // ── Settings > Business and > Pricing (2026-10-09) ──────────────────────────────────────────────

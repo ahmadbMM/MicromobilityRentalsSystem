@@ -77,7 +77,7 @@ async function _smQtLoad(){
 }
 function _smQtHtml(){
   const L=(S._smQt||[]).slice(0,4);if(!L.length)return'';
-  const c=(n,a)=>`<td><bdi>${_sarA(esc(_sar(a)))}</bdi> <small>(${Number(n)||0})</small></td>`;
+  const c=(n,a)=>`<td>${_money(a)} <small>(${Number(n)||0})</small></td>`;
   return`<table class="sm-qt"><thead><tr><th scope="col">${t('srrHQuarter')}</th><th scope="col">${t('smDOffered')}</th><th scope="col">${t('smDWon')}</th></tr></thead><tbody>${L.map(x=>`<tr><th scope="row"><bdi dir="ltr">${esc(String(x.q).replace('-',' '))}</bdi></th>${c(x.offered_n,x.offered)}${c(x.won_n,x.won)}</tr>`).join('')}</tbody></table>`;
 }
 function _smRow(m){
@@ -110,7 +110,7 @@ function _smRow(m){
       ${m.people?kv(t('askPeople'),esc(String(m.people))):''}
       ${kv(t('ibgCity'),esc(_smCity(m)))}
       ${kv(t('prbSetBikes'),esc(_smBikes(m)))}
-      ${_smDealOn(m)?(m.quote_amount!=null&&m.deal!=='lost'?kv(t('payAmount'),`<bdi>${_sarA(esc(_sar(m.quote_amount)))}</bdi>`):'')+(m.deal==='lost'?kv(t('payReason'),esc(m.lost_reason||'')):'')+(m.next_call?kv(t('smNextCall'),esc(shortDate(m.next_call))):''):''}
+      ${_smDealOn(m)?(m.quote_amount!=null&&m.deal!=='lost'?kv(t('payAmount'),`<bdi>${_money(m.quote_amount)}</bdi>`):'')+(m.deal==='lost'?kv(t('payReason'),esc(m.lost_reason||'')):'')+(m.next_call?kv(t('smNextCall'),esc(shortDate(m.next_call))):''):''}
       ${m.session_id?kv(t('colSession'),_deskTabOk('sessions')?`<button type="button" class="ca-link sm-sess" data-on-click="${_on('_n6tToSess',m.session_id)}">${esc(_smSessLbl(m.session_id))}</button>`:esc(_smSessLbl(m.session_id))):''}
       ${kv(t('smLblLang'),esc(lang))}
       ${acct?kv(t('wsLblAccount'),`<button type="button" class="ca-link" data-on-click="${_on("showEditCustomerModal",acct.id)}">${esc(acct.name||acct.email||acct.id)}</button>`):''}
