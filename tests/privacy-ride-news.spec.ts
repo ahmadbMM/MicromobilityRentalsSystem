@@ -126,9 +126,11 @@ test.describe('sign-up: the confirmation is required, ride news is not', () => {
     await page.fill('#a-first', 'Faisal');
     await page.fill('#a-last', 'Babalghoum');
     await page.evaluate('setSignupGender("male");S.signupHeard="invited"');
+    await page.evaluate('_suShow(2)'); // the second screen: Sign-in details
     await page.fill('#a-email', 'faisal@example.com');
     await page.fill('#a-phone', '0508566560');
     await page.fill('#a-pwd', 'Zq8xTselah');
+    await page.evaluate('_suShow(3)'); // the third screen: Safety
     await page.fill('#a-height', '175');
     await page.fill('#su-em-name', 'Sara Ahmed'); await page.fill('#su-em-phone', '511122233'); await page.selectOption('#su-em-rel', 'sibling'); // the required emergency contact
   }
@@ -137,7 +139,7 @@ test.describe('sign-up: the confirmation is required, ride news is not', () => {
     await stubSupabase(page, {});
     await page.goto('/');
     await waitForSb(page);
-    await page.evaluate('openAuthModal();switchAuthMode("signup")');
+    await page.evaluate('openAuthModal();switchAuthMode("signup");_suShow(3)'); // the ticks are on the third screen
     await expect(page.locator('#su-ack')).toHaveAttribute('aria-checked', 'false');
     await expect(page.locator('#su-ack')).toHaveAttribute('aria-required', 'true');
     await expect(page.locator('#su-news')).toHaveAttribute('aria-checked', 'false');

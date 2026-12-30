@@ -58,9 +58,11 @@ test.describe('@customer:lang the word in the bar', () => {
     await page.locator('#a-first').fill('Sara');
     await page.locator('#a-last').fill('Haddad');
     await page.locator('#sgn-female').click();
+    await page.evaluate('_suShow(2)'); // the second screen: Sign-in details
     await page.locator('#a-email').fill('sara@example.com');
     await page.locator('#a-phone').fill('0500000001');
     await page.locator('#a-pwd').fill('Ride-2026-x');
+    await page.evaluate('_suShow(3)'); // the third screen: Safety
     await page.locator('#a-height').fill('165');
     const typed = () => page.evaluate(`['a-first','a-last','a-email','a-phone','a-pwd','a-height'].map(i=>document.getElementById(i).value)`);
     const before = await typed();

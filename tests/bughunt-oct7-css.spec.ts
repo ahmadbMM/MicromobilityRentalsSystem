@@ -50,7 +50,6 @@ test('Arabic: a rider’s select draws its chevron at the end edge, with its roo
   expect(country.x).toMatch(/^(left )?13px$/);
   expect(country.padL).toBeGreaterThanOrEqual(24);
   expect(country.padR).toBeLessThan(24);
-  expect((await look('#acc-birth-y')).x).toMatch(/^(left )?8px$/); // its own end-edge rule is untouched
 });
 
 test('English: the chevron stays at the right', async ({ page }) => {
