@@ -109,7 +109,8 @@ function renderDashboard(){
   const alerts=_ntRows();
   // an alert: its mark, what it is and how many, as a count badge in its tone (the bell's sentence without its number)
   const alertHtml=alerts.length?alerts.map(r=>{const lbl=t(r.key).replace(/\s*[:\uFF1A]\s*\{0\}\s*$/,'');
-    return`<button type="button" class="dash-row dash-alert"${_n6tDashOk(r.go)?` data-on-click="${_on(...r.go)}"`:' disabled'}>${_artIcon(_own(DASH_AL_IC,r.k)?DASH_AL_IC[r.k]:'bell',16)}<span class="dash-row-main">${esc(lbl.includes('{0}')?r.txt:lbl)}</span><span class="dash-n ${r.c}">${r.n}</span></button>`;}).join(''):_emptyState(t('dashAllClear'));
+    const one=r.k==='safepl'&&r.items.length===1&&r.items[0]; // the number is in its words, with Open beside them
+    return`<button type="button" class="dash-row dash-alert"${_n6tDashOk(r.go)?` data-on-click="${_on(...(one?one.go:r.go))}"`:' disabled'}>${_artIcon(_own(DASH_AL_IC,r.k)?DASH_AL_IC[r.k]:'bell',16)}<span class="dash-row-main">${esc(one?one.txt:lbl.includes('{0}')?r.txt:lbl)}</span><span class="dash-n ${r.c}">${one?t('openBtn'):r.n}</span></button>`;}).join(''):_emptyState(t('dashAllClear'));
   const tz=ts=>{try{return _ksaYmd(ts);}catch(_){return'';}};
   const seen=new Set(),feed=[...(S._dbLog||[]),...(S.fullLog||[])].filter(i=>i&&i.ts&&tz(i.ts)===today)
     .sort((a,b)=>b.ts-a.ts).filter(i=>{const k=`${i.label}|${i.by}|${Math.round(i.ts/1000)}`;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,8);
@@ -186,7 +187,7 @@ function _dnaCard(q){
     return`<button type="button" class="dna-tile dna-${x.tone}" data-dna="${esc(x.key)}" data-on-click="${_on(...x.go)}" aria-label="${esc(l+': '+x.n)}"><strong>${x.n}</strong><span>${esc(l)}</span></button>`;}).join('')}</div>`:_emptyState(t('dashAllClear'))}</div>`;
 }
 // The Dashboard's alert marks, one per bell kind (_ntKindsNow); the bell's own mark for any other.
-const DASH_AL_IC={mention:'note',bdr:'medal',stoord:'bag',refowed:'wallet',flags:'flag',long:'clock',coopen:'flag',kiosk:'walk',ws:'wrench',apps:'people',learn:'person',bday:'cake',msgs:'note',attn:'bike',lowrate:'star',stock:'box',vlate:'cup',natnew:'globe',closeout:'print',remind:'bell',wlfree:'ticket',sneeds:'info',sfull:'chart',vsign:'hand',vopen:'hand',gonogo:'warn'};
+const DASH_AL_IC={mention:'note',bdr:'medal',stoord:'bag',refowed:'wallet',flags:'flag',long:'clock',coopen:'flag',kiosk:'walk',ws:'wrench',apps:'people',learn:'person',bday:'cake',msgs:'note',attn:'bike',lowrate:'star',stock:'box',vlate:'cup',natnew:'globe',closeout:'print',remind:'bell',wlfree:'ticket',sneeds:'info',sfull:'chart',vsign:'hand',vopen:'hand',gonogo:'warn',safepl:'ticket'};
 // ── The fuller Today page (2026-11-06, ST10) ──
 // Each of today's sessions carries its own ways on: its Bookings, its card in Sessions and its Volunteers, each only
 // for an account that can open that section. Then three cards: today's volunteers, the people waiting on staff

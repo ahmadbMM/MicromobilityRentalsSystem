@@ -245,7 +245,7 @@ function _lkBoardHtml(day){
     return`<button type="button" class="lk-tile ${cls}" dir="auto" data-on-click="${_on("_lkSheetOpen",l.code,day)}"><span class="lk-t-code">${esc(l.code)}</span><span class="lk-t-sub" dir="${_isRtl()?'rtl':'ltr'}">${sub}</span>${od?`<span class="lk-t-flag">${esc(t('lkOverdue'))}</span>`:''}</button>`;};
   const sweep=day<=todayStr()&&!_lkSweepCounts(day).ahead&&(rows.some(r=>r.status==='reserved'&&!r.booking_id)||inUse)?`<div class="lk-sweep"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_lkSweepAsk",day)}">${t('lkSweep')}</button></div>`:'';
   return`<div class="lk-stats">${stat(free,'lkFree')}${stat(waiting.length,'lkReservedS',waiting.length?'lk-st-warn':'')}${stat(inUse,'lkInUse')}${stat(over,'lkOverdue',over?'lk-st-bad':'')}</div>
-    ${sweep}${_lkArrivalsHtml(day)}
+    ${sweep}${_lkKeysHtml(day)}${_lkArrivalsHtml(day)}
     <div class="lk-grid" dir="ltr">${units.map(tile).join('')}</div>`; // as the cabinet stands, in Arabic and Urdu too
 }
 function _lkResIn(r,k){return k==='open'?_lkLive(r):k==='waiting'?r.status==='reserved':k==='in_use'?(r.status==='in_use'):r.status===k;}
@@ -270,13 +270,18 @@ function _lkResRow(r,day){
     :r.status==='returned'&&r.locker_id?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on("_lkUndoBack",r.id,day)}">${t('undoBtn')}</button><button type="button" class="btn-sm btn-muted" data-on-click="${_on("_lkEdOpen",r.id,day)}">${t('lkEdit')}</button>`:r.status==='returned'?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on("_lkEdOpen",r.id,day)}">${t('lkEdit')}</button>`:'';
   return`<div class="lk-res-row${od?' lk-over':''}">
     <div class="lk-res-code">${code?esc(code):'—'}</div>
-    <div class="lk-res-who">${_lkWho(r)}<div class="lk-muted"><bdi>${esc(_lkPeriodTxt(r.period))}</bdi> · ${esc(_money(r.price,_NOISO))} · ${esc(_lkPayTxt(r))}</div></div>
+    <div class="lk-res-who">${_lkWho(r)}<div class="lk-muted"><bdi>${esc(_lkPeriodTxt(r.period))}</bdi> · ${esc(_money(r.price,_NOISO))} · ${esc(_lkPayTxt(r))}</div></div>${_lkLive(r)?_lkCc(r,day):''}
     <div class="lk-res-st">${esc(st)}</div>
     <div class="lk-res-acts">${acts}${!giving&&(r.status==='in_use'||r.status==='returned')?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on("_lkItemOpen",r.id,day)}">${t('lkItems')}</button>`:''}</div>
   </div>`;
 }
 // Tonight's arrivals (the owner, 2026-11-09): the lockers reserved and waiting for their key, the earliest time first.
 function _lkStartOf(p){return String(LK_TIMES[p]||'').slice(0,5);}
+// The keys still out, on the board (the owner's pick 23): who has each one, the late ones first, with call and WhatsApp.
+function _lkKeysHtml(day){
+  const out=_lkRows(day).filter(r=>r.status==='in_use'&&r.locker_id).sort((a,b)=>_lkOverdue(b)-_lkOverdue(a)||String(_lkCodeOf(a)).localeCompare(String(_lkCodeOf(b)),'en',{numeric:true}));
+  return out.length?`<div class="lk-arr lk-keys"><div class="lk-units-h"><span>${esc(t('lkKeysOut'))} (${out.length})</span></div><div class="lk-res">${out.map(r=>_lkResRow(r,day)).join('')}</div></div>`:'';
+}
 function _lkArrivalsHtml(day){
   const due=_lkRows(day).filter(r=>r.status==='reserved').sort((a,b)=>_lkStartOf(a.period).localeCompare(_lkStartOf(b.period))||String(a.created_at).localeCompare(String(b.created_at)));
   if(!due.length)return'';

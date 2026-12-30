@@ -78,7 +78,7 @@ const REM_MSG_NC={
     r2:"নমস্কার {first_name},\nমাইক্রোমোবিলিটির সঙ্গে {ride} আজ {time}-এ শুরু হচ্ছে। শিগগিরই দেখা হবে!\n\nআসতে পারবেন না? দয়া করে বুকিং থেকে বাতিল করুন, যাতে অন্য কেউ আপনার জায়গা পান:\n{cancel_link}"},
   ms:{"r24":"Hai {first_name},\nIni peringatan daripada MicroMobility: {ride} adalah pada {date} pada {time}. Jumpa di sana!\n\nTidak dapat hadir? Sila batalkan dalam Tempahan supaya seseorang dalam senarai menunggu mendapat tempat anda:\n{cancel_link}","r2":"Hai {first_name},\n{ride} bersama MicroMobility bermula hari ini pada {time}. Jumpa nanti!\n\nTidak dapat hadir? Sila batalkan dalam Tempahan supaya orang lain boleh mengambil tempat anda:\n{cancel_link}","offer":"Hai {first_name},\nBerita baik daripada MicroMobility: satu tempat telah kosong untuk {ride}, {date} pada {time}.\n\nIa milik anda jika anda menuntutnya dalam masa {minutes} minit:\n{claim_link}\n\nSelepas itu, ia akan diberikan kepada orang seterusnya dalam senarai menunggu."},
 };
-function _remDefault(id,lang,sess){if(id==='remind_late')return N6C_LATE_MSG[lang]||N6C_LATE_MSG.en;const m=REM_MSG[lang]||REM_MSG.en,nc=_noCycle(sess)?(REM_MSG_NC[lang]||REM_MSG_NC.en):null,k=id==='remind_24h'?'r24':id==='remind_2h'?'r2':id==='wl_offer'?'offer':id==='wl_moved'?'moved':'';return !k?'':(nc&&nc[k])||m[k];}
+function _remDefault(id,lang,sess){if(id.startsWith('wm_'))return(WM_MSG[lang]||WM_MSG.en)[id.slice(3)]||'';if(id==='remind_late')return N6C_LATE_MSG[lang]||N6C_LATE_MSG.en;const m=REM_MSG[lang]||REM_MSG.en,nc=_noCycle(sess)?(REM_MSG_NC[lang]||REM_MSG_NC.en):null,k=id==='remind_24h'?'r24':id==='remind_2h'?'r2':id==='wl_offer'?'offer':id==='wl_moved'?'moved':'';return !k?'':(nc&&nc[k])||m[k];}
 // "Running late?" (BK13, 2026-11-07): to a rider not here once the ride began. No cycling words, so it reads right on
 // a swim or a run too (the owner, 2026-10-18). Template remind_late.
 const N6C_LATE_MSG={
@@ -94,6 +94,78 @@ const N6C_LATE_MSG={
   bn:"নমস্কার {first_name},\nআমরা মাইক্রোমোবিলিটি থেকে বলছি। {ride} {time}-এ শুরু হয়ে গেছে, কিন্তু আমরা এখনও আপনাকে দেখিনি। আপনি কি পথে আছেন? দয়া করে উত্তর দিয়ে জানান।\n\nআসতে পারবেন না? দয়া করে বুকিং থেকে বাতিল করুন, যাতে অন্য কেউ আপনার জায়গা পান:\n{cancel_link}",
   ms:"Hai {first_name},\nIni MicroMobility. {ride} telah bermula pada {time} dan kami belum nampak anda lagi. Adakah anda dalam perjalanan? Sila balas untuk memaklumkan kami.\n\nTidak dapat hadir? Sila batalkan dalam Tempahan supaya orang lain boleh mengambil tempat anda:\n{cancel_link}",
 };
+// The ready words for a booking's moment (the owner's picks 10, 11 and 25, 30 December 2026), behind the roster's WhatsApp sign (_wmId says
+// which), the ticked riders' Message and Still out. No cycling words but where a bike is out. Templates wm_later, wm_out ...
+const WM_MSG={
+  en:{later:"Hi {first_name}, this is MicroMobility about your booking:\n{ride}, {date} at {time}.",
+    out:"Hi {first_name}, this is MicroMobility.\nYour ride time is over. Please bring the bike back to the booth.",
+    close:"Hi {first_name}, this is MicroMobility.\nWe close at {end_time}.\nPlease bring the bike back to the booth.",
+    pay:"Hi {first_name}, this is MicroMobility.\nYour booking for {ride} on {date} still has SAR {amount} to pay. You can pay at the booth.",
+    done:"Hi {first_name}, thank you for coming to {ride} with MicroMobility.\nHow was it? Rate it here: {link}",
+    start:"Hi {first_name}, this is MicroMobility.\n{ride} on {date} now starts at {time}. See you there."},
+  ar:{later:"مرحبًا {first_name}، معك مايكروموبيليتي بخصوص حجزك:\n{ride}، {date} الساعة {time}.",
+    out:"مرحبًا {first_name}، معك مايكروموبيليتي.\nانتهى وقت الجولة. يُرجى إعادة الدراجة إلى الكشك.",
+    close:"مرحبًا {first_name}، معك مايكروموبيليتي.\nنغلق الساعة {end_time}.\nيُرجى إعادة الدراجة إلى الكشك.",
+    pay:"مرحبًا {first_name}، معك مايكروموبيليتي.\nيتبقى على حجز {ride} يوم {date} مبلغ {amount} ريال. يمكن الدفع عند الكشك.",
+    done:"مرحبًا {first_name}، شكرًا على الحضور إلى {ride} مع مايكروموبيليتي.\nكيف كانت التجربة؟ التقييم هنا: {link}",
+    start:"مرحبًا {first_name}، معك مايكروموبيليتي.\nموعد بدء {ride} يوم {date} أصبح الساعة {time}. نراك هناك."},
+  fr:{later:"Bonjour {first_name}, ici MicroMobility au sujet de votre réservation :\n{ride}, {date} à {time}.",
+    out:"Bonjour {first_name}, ici MicroMobility.\nVotre temps de sortie est terminé. Merci de rapporter le vélo au stand.",
+    close:"Bonjour {first_name}, ici MicroMobility.\nNous fermons à {end_time}.\nMerci de rapporter le vélo au stand.",
+    pay:"Bonjour {first_name}, ici MicroMobility.\nIl reste {amount} SAR à payer pour votre réservation {ride} du {date}. Vous pouvez payer au stand.",
+    done:"Bonjour {first_name}, merci de votre venue à {ride} avec MicroMobility.\nComment était-ce ? Votre avis ici : {link}",
+    start:"Bonjour {first_name}, ici MicroMobility.\n{ride}, le {date}, commence désormais à {time}. À bientôt."},
+  es:{later:"Hola {first_name}, te escribimos de MicroMobility por tu reserva:\n{ride}, {date} a las {time}.",
+    out:"Hola {first_name}, somos MicroMobility.\nTu tiempo de salida ha terminado. Por favor, devuelve la bici en el puesto.",
+    close:"Hola {first_name}, somos MicroMobility.\nCerramos a las {end_time}.\nPor favor, devuelve la bici en el puesto.",
+    pay:"Hola {first_name}, somos MicroMobility.\nTu reserva de {ride} del {date} tiene SAR {amount} por pagar. Puedes pagar en el puesto.",
+    done:"Hola {first_name}, gracias por venir a {ride} con MicroMobility.\n¿Qué tal fue? Valóralo aquí: {link}",
+    start:"Hola {first_name}, somos MicroMobility.\n{ride} del {date} empieza ahora a las {time}. Nos vemos allí."},
+  pt:{later:"Olá {first_name}, aqui é a MicroMobility sobre a sua reserva:\n{ride}, {date} às {time}.",
+    out:"Olá {first_name}, aqui é a MicroMobility.\nO seu tempo de passeio terminou. Por favor, devolva a bicicleta no balcão.",
+    close:"Olá {first_name}, aqui é a MicroMobility.\nFechamos às {end_time}.\nPor favor, devolva a bicicleta no balcão.",
+    pay:"Olá {first_name}, aqui é a MicroMobility.\nA sua reserva para {ride} em {date} tem SAR {amount} por pagar. Pode pagar no balcão.",
+    done:"Olá {first_name}, agradecemos a sua presença em {ride} com a MicroMobility.\nComo foi? Avalie aqui: {link}",
+    start:"Olá {first_name}, aqui é a MicroMobility.\n{ride} em {date} começa agora às {time}. Até lá."},
+  ur:{later:"السلام علیکم {first_name}، مائیکرو موبیلیٹی کی طرف سے آپ کی بکنگ کے بارے میں:\n{ride}، {date} کو {time} بجے۔",
+    out:"السلام علیکم {first_name}، یہ مائیکرو موبیلیٹی ہے۔\nآپ کی رائیڈ کا وقت ختم ہو گیا ہے۔ براہ کرم سائیکل بوتھ پر واپس لے آئیں۔",
+    close:"السلام علیکم {first_name}، یہ مائیکرو موبیلیٹی ہے۔\nہم {end_time} بجے بند کرتے ہیں۔\nبراہ کرم سائیکل بوتھ پر واپس لے آئیں۔",
+    pay:"السلام علیکم {first_name}، یہ مائیکرو موبیلیٹی ہے۔\n{date} کی {ride} کی بکنگ پر SAR {amount} ادا کرنا باقی ہے۔ ادائیگی بوتھ پر کی جا سکتی ہے۔",
+    done:"السلام علیکم {first_name}، مائیکرو موبیلیٹی کے ساتھ {ride} میں آنے کا شکریہ۔\nکیسا رہا؟ یہاں ریٹنگ دیں: {link}",
+    start:"السلام علیکم {first_name}، یہ مائیکرو موبیلیٹی ہے۔\n{date} کو {ride} اب {time} بجے شروع ہوگی۔ وہاں ملاقات ہوگی۔"},
+  hi:{later:"नमस्ते {first_name}, माइक्रोमोबिलिटी की ओर से आपकी बुकिंग के बारे में:\n{ride}, {date} को {time} बजे।",
+    out:"नमस्ते {first_name}, यह माइक्रोमोबिलिटी है।\nआपकी राइड का समय पूरा हो गया है। कृपया साइकिल बूथ पर वापस ले आएँ।",
+    close:"नमस्ते {first_name}, यह माइक्रोमोबिलिटी है।\nहम {end_time} बजे बंद करते हैं।\nकृपया साइकिल बूथ पर वापस ले आएँ।",
+    pay:"नमस्ते {first_name}, यह माइक्रोमोबिलिटी है।\n{date} की {ride} की बुकिंग पर SAR {amount} बाकी है। भुगतान बूथ पर किया जा सकता है।",
+    done:"नमस्ते {first_name}, माइक्रोमोबिलिटी के साथ {ride} में आने के लिए धन्यवाद।\nकैसा रहा? यहाँ रेटिंग दें: {link}",
+    start:"नमस्ते {first_name}, यह माइक्रोमोबिलिटी है।\n{date} को {ride} अब {time} बजे शुरू होगा। वहीं मिलते हैं।"},
+  tl:{later:"Hi {first_name}, MicroMobility ito tungkol sa booking mo:\n{ride}, {date} nang {time}.",
+    out:"Hi {first_name}, MicroMobility ito.\nTapos na ang oras ng ride mo. Pakibalik ang bike sa booth.",
+    close:"Hi {first_name}, MicroMobility ito.\nMagsasara kami nang {end_time}.\nPakibalik ang bike sa booth.",
+    pay:"Hi {first_name}, MicroMobility ito.\nMay SAR {amount} pang babayaran sa booking mo sa {ride} noong {date}. Puwedeng magbayad sa booth.",
+    done:"Hi {first_name}, salamat sa pagpunta sa {ride} kasama ang MicroMobility.\nKumusta ito? Mag-rate dito: {link}",
+    start:"Hi {first_name}, MicroMobility ito.\nAng {ride} sa {date} ay magsisimula na nang {time}. Kita tayo roon."},
+  ne:{later:"नमस्ते {first_name}, माइक्रोमोबिलिटीबाट तपाईंको बुकिङबारे:\n{ride}, {date} मा {time} बजे।",
+    out:"नमस्ते {first_name}, यो माइक्रोमोबिलिटी हो।\nतपाईंको राइडको समय सकियो। कृपया साइकल बुथमा फिर्ता ल्याउनुहोस्।",
+    close:"नमस्ते {first_name}, यो माइक्रोमोबिलिटी हो।\nहामी {end_time} बजे बन्द गर्छौँ।\nकृपया साइकल बुथमा फिर्ता ल्याउनुहोस्।",
+    pay:"नमस्ते {first_name}, यो माइक्रोमोबिलिटी हो।\n{date} को {ride} को बुकिङमा SAR {amount} तिर्न बाँकी छ। भुक्तानी बुथमा गर्न सकिन्छ।",
+    done:"नमस्ते {first_name}, माइक्रोमोबिलिटीसँग {ride} मा आउनुभएकोमा धन्यवाद।\nकस्तो रह्यो? यहाँ रेटिङ दिनुहोस्: {link}",
+    start:"नमस्ते {first_name}, यो माइक्रोमोबिलिटी हो।\n{date} को {ride} अब {time} बजे सुरु हुन्छ। त्यहीँ भेटौँला।"},
+  bn:{later:"নমস্কার {first_name}, মাইক্রোমোবিলিটি থেকে আপনার বুকিং সম্পর্কে:\n{ride}, {date} তারিখে {time}-এ।",
+    out:"নমস্কার {first_name}, আমরা মাইক্রোমোবিলিটি থেকে বলছি।\nআপনার রাইডের সময় শেষ। দয়া করে সাইকেলটি বুথে ফিরিয়ে আনুন।",
+    close:"নমস্কার {first_name}, আমরা মাইক্রোমোবিলিটি থেকে বলছি।\nআমরা {end_time}-এ বন্ধ করি।\nদয়া করে সাইকেলটি বুথে ফিরিয়ে আনুন।",
+    pay:"নমস্কার {first_name}, আমরা মাইক্রোমোবিলিটি থেকে বলছি।\n{date} তারিখের {ride} বুকিংয়ে SAR {amount} বাকি আছে। বুথে পরিশোধ করা যাবে।",
+    done:"নমস্কার {first_name}, মাইক্রোমোবিলিটির সঙ্গে {ride}-এ আসার জন্য ধন্যবাদ।\nকেমন লাগল? এখানে রেটিং দিন: {link}",
+    start:"নমস্কার {first_name}, আমরা মাইক্রোমোবিলিটি থেকে বলছি।\n{date} তারিখের {ride} এখন {time}-এ শুরু হবে। সেখানে দেখা হবে।"},
+  ms:{later:"Hai {first_name}, ini MicroMobility tentang tempahan anda:\n{ride}, {date} pada {time}.",
+    out:"Hai {first_name}, ini MicroMobility.\nMasa kayuhan anda sudah tamat. Sila pulangkan basikal ke gerai.",
+    close:"Hai {first_name}, ini MicroMobility.\nKami tutup pada {end_time}.\nSila pulangkan basikal ke gerai.",
+    pay:"Hai {first_name}, ini MicroMobility.\nTempahan anda untuk {ride} pada {date} masih ada SAR {amount} untuk dibayar. Bayaran boleh dibuat di gerai.",
+    done:"Hai {first_name}, terima kasih kerana hadir ke {ride} bersama MicroMobility.\nBagaimana pengalaman anda? Beri penilaian di sini: {link}",
+    start:"Hai {first_name}, ini MicroMobility.\n{ride} pada {date} kini bermula pada {time}. Jumpa di sana."},
+};
+// The ready text of a booking, filled in, in the rider's language.
+function _wmText(e,id){const s=_sessGet(e.sessionId);return s&&id?_remText(id,e,s,_remLangOf(e)):'';}
 // The rider's language, as their nationality suggests it (no account stores a language); staff change it per rider.
 const REM_NAT_LANG={ur:['PK'],hi:['IN'],bn:['BD'],ms:['MY','BN'],ne:['NP'],tl:['PH'],fr:['FR','BE','CH','LU','MC','SN','CI','CM','ML','BF','NE','TD','GA','CG','CD','BJ','TG','GN','MG','DJ','KM','HT','CF','RW','BI'],es:['ES','MX','AR','CO','CL','PE','VE','EC','GT','CU','BO','DO','HN','PY','SV','NI','CR','PA','UY','GQ'],pt:['PT','BR','AO','MZ','CV','GW','ST','TL'],
   ar:['SA','AE','KW','QA','BH','OM','YE','IQ','SY','JO','LB','PS','EG','SD','LY','TN','DZ','MA','MR','SO','DJ','KM']};
@@ -114,7 +186,8 @@ function _remVars(e,sess,lang,extra){
   const raw=_timeText((parseSlots(sess&&sess.bike_slots)||{})._time||'09:00 - 11:00').split('-').map(x=>x.trim());
   const start=_gathersTime(sess)&&raw[1]?raw[1]:raw[0];
   return{first_name:String(e.name||'').trim().split(/\s+/)[0]||'',ride:_evName(sess),date:_remDate(sess.session_date||sess.id,lang),time:_remTime(start,lang),
-    cancel_link:CA_SITE+'/'+CUST_PATHS.myrides+'?lang='+encodeURIComponent(lang),...(extra||{})};
+    cancel_link:CA_SITE+'/'+CUST_PATHS.myrides+'?lang='+encodeURIComponent(lang),
+    end_time:_sessEnded(sess)?'':_remTime(raw[_gathersTime(sess)?2:1],lang),amount:_brOwes(e)?String(_brAmt(e)):'',link:_rgRated(e)?'':CA_SITE,...(extra||{})}; // an hour already past, nothing to pay, or a ride already rated: that line is left out
 }
 function _remText(id,e,sess,lang,extra){const v=_remVars(e,sess,lang,extra);return _bkFirst(_tplUse(id,lang,v)??_tplFill(_remDefault(id,lang,sess),v));}
 // What this device marked before the database had the columns (kept for the session only).
@@ -122,13 +195,60 @@ function _remWhen(e){const l=S._remLocal&&S._remLocal[e.id];return l||(e.reminde
 // The rows carry reminded_at once the database has it (entryFromDB keeps undefined for a row read without it).
 function _remColOk(){return(S.queue||[]).some(e=>e.remindedAt!==undefined);}
 // ── The sheet ────────────────────────────────────────────────────────────────────────────────────
+// The riders of the sheet's kind, in its order: Still out the longest on a bike first; Message the ticked ones as ticked.
+function _remRows(g){
+  if(g.kind==='msg')return g.ids.map(id=>_qGet(id)).filter(Boolean);
+  if(g.kind==='out')return(_qBySession().get(g.sid)||[]).filter(e=>e.status==='active'&&!_isOwnBike(e)&&!_ncEntry(e)).sort((a,b)=>(_activeMinutes(b)||0)-(_activeMinutes(a)||0));
+  return _n6cRemRows(g.sid,g.kind).slice().sort((a,b)=>(a.queueNum||0)-(b.queueNum||0));
+}
+function _remSess(g,e){return _sessGet(g.kind==='msg'?e.sessionId:g.sid);}
+// Written to about the bike still out: by this sheet, or by any desk in the last half hour (the booking keeps when: wa_at).
+function _remOutAt(e){const l=(S._remOutL||{})[e.id];return l||(e.waAt&&Date.now()-Date.parse(e.waAt)<18e5?e.waAt:null);}
+function _remOutOpen(sid){openRemindSheet(sid,'out');}
+// Message the ticked riders: a ready text or the desk's own, one chat after another, each in the rider's language.
+const WM_PICK=['wm_start','wm_later','wm_out','wm_close','wm_pay','wm_done','remind_24h','remind_2h','remind_late'];
+function _remMsgOpen(){
+  const ids=(S.sfSelected||[]).filter(id=>_qGet(id));if(!ids.length)return;
+  if(!_editOk('queue')){toast(t('roMode'),'info');return;}
+  {const ae=document.activeElement;S._remRet=ae&&ae!==document.body?ae:null;}
+  S._rem={sid:_qGet(ids[0]).sessionId,kind:'msg',run:null,lang:{},only:null,ids,tpl:'',txt:{},tab:'',sent:{}};
+  _tplLoad().then(()=>{const g=S._rem;if(g&&g.kind==='msg'&&!g.run&&!Object.keys(g.txt).length)_remPaint();});
+  _remPaint();
+}
+// The text of one language as it stands in the sheet: what staff typed, else the ready text's; their own starts at the greeting.
+function _wmSrc(g,l){return g.txt[l]!=null?g.txt[l]:g.tpl?_tplOver(g.tpl,l)??(l!=='ar'?_tplOver(g.tpl,'en'):null)??_bkFirst(_remDefault(g.tpl,l,_sessGet(g.sid))):_wmHi(l);}
+function _wmHi(l){return _remDefault('wm_start',l).split('{first_name}')[0]+'{first_name}'+(l==='ar'||l==='ur'?'،':',')+'\n';}
+function _wmBlank(g,l){const v=_wmSrc(g,l).trim();return!v||v===_wmHi(l).trim();}
+// The rider's language where it has words, else English, else the first language staff wrote.
+function _wmLang(g,e){const l=_remLangOf(e);return[l,'en',..._wmLangs(g)].find(x=>!_wmBlank(g,x))||'';}
+function _wmLangs(g){return[...new Set([..._remRows(g).map(_remLangOf),'en'])].sort((a,b)=>LANGS_ST.findIndex(l=>l.code===a)-LANGS_ST.findIndex(l=>l.code===b));}
+function _wmFor(g,e){
+  const l=_wmLang(g,e),s=_remSess(g,e);if(!l||!s||(/\{amount\}/.test(_wmSrc(g,l))&&!_brOwes(e)))return''; // nothing to pay: no message about paying
+  if(g.tpl&&g.txt[l]==null)return _remText(g.tpl,e,s,l);
+  return _bkFirst(_tplFill(_wmSrc(g,l),_remVars(e,s,l)));
+}
+function _wmPick(v){const g=S._rem;if(!g)return;g.tpl=WM_PICK.includes(v)?v:'';g.txt={};_remPaint();}
+function _wmTab(l){const g=S._rem;if(!g)return;g.tab=l;_remPaint();}
+function _wmTyped(v){
+  const g=S._rem;if(!g)return;const l=g.tab||'en';g.txt[l]=String(v||'');
+  document.querySelectorAll('#confirm-modal [data-wm-to]').forEach(b=>{const e=_qGet(b.getAttribute('data-wm-to'));b.disabled=!e||!_remPhone(e)||!_wmFor(g,e);});
+  const go=document.getElementById('wm-go');if(go)go.disabled=!_remRows(g).some(e=>!g.sent[e.id]&&_remPhone(e)&&_wmFor(g,e));
+}
+function _wmHead(g){
+  const ls=_wmLangs(g);if(!ls.includes(g.tab))g.tab=ls.includes(S.lang)?S.lang:ls[0];
+  const lb=c=>(LANGS_ST.find(l=>l.code===c)||{}).label||c;
+  return`<label class="rpt-fld" for="wm-tpl">${esc(t('wmText'))}<select id="wm-tpl" class="filter-select rpt-w100" data-on-change="${_on('_wmPick',_P('value'))}"><option value="">${esc(t('wmOwn'))}</option>${WM_PICK.map(id=>`<option value="${id}"${g.tpl===id?' selected':''}>${esc(t((_tplDef(id)||[])[1]||id))}</option>`).join('')}</select></label>
+    ${ls.length>1?`<div class="seg-kind wm-tabs" role="group" aria-label="${esc(t('setLanguage'))}">${ls.map(l=>`<button type="button" class="toggle-btn${g.tab===l?' active':''}" aria-pressed="${g.tab===l}" lang="${l}" data-on-click="${_on('_wmTab',l)}">${esc(lb(l))}</button>`).join('')}</div>`:''}
+    <textarea id="wm-txt" class="ca-msg wm-txt" dir="${_isRtl(g.tab)?'rtl':'ltr'}" aria-label="${esc(t('wmText')+' · '+lb(g.tab))}" data-on-input="${_on('_wmTyped',_P('value'))}">${esc(_wmSrc(g,g.tab))}</textarea>`;
+}
 function openRemindSheet(sid,kind,only){ // only: the bookings to list (the Saturday ride section's "Message the silent ones", 2026-12-12)
   const sess=_sessGet(sid);if(!sess)return;
   if(!_editOk('queue')){toast(t('roMode'),'info');return;}
   if(!kind){const st=_hhmmToMin(String((parseSlots(sess.bike_slots)||{})._time||'').split('-')[0].trim());
     let now=0;try{now=_hhmmToMin(_dtf('en-GB',{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()))||0;}catch(_){}
     kind=String(sess.session_date||sid).slice(0,10)===todayStr()&&st!=null&&st-now<=6*60?'2h':'24h';
-    if(kind==='2h'&&_n6cRemRows(sid,'late',1).length)kind='late';} // the ride has begun with riders not here: Running late? (BK13), even when every one of them already said so (the list then has nobody to send to)
+    if(kind==='2h'&&_n6cRemRows(sid,'late',1).length)kind='late';
+    {const en=_ksaAt(String(sess.session_date||sid).slice(0,10),(String((parseSlots(sess.bike_slots)||{})._time||'').split('-')[1]||'').trim());if(!only&&kind!=='24h'&&Number.isFinite(en)&&Date.now()>=en-27e5&&_remRows({sid,kind:'out'}).length)kind='out';}} // the last three quarters of an hour with bikes out: Still out // the ride has begun with riders not here: Running late? (BK13), even when every one of them already said so (the list then has nobody to send to)
   {const ae=document.activeElement;S._remRet=ae&&ae!==document.body?ae:null;}
   S._rem={sid,kind,run:null,lang:{},only:Array.isArray(only)?new Set(only):null};
   _tplLoad().then(()=>{if(S._rem&&S._rem.sid===sid)_remPaint();});
@@ -138,55 +258,58 @@ function _remClose(){if(S._rem&&S._rem.run)_remRunEnd();S._rem=null;closeConfirm
 function _on_rem_bd(event,el){const R=S._rem&&S._rem.run;if(event.target===el&&!(R&&R.i<R.list.length))_remClose();} // not mid-run (app48-4)
 function _remSet(k,v){const g=S._rem;if(!g||g.run)return;g[k]=v;_remPaint();}
 function _remLangSet(id,v){const g=S._rem;if(!g)return;g.lang[id]=v;_remPaint();}
-function _remTplId(){return S._rem&&S._rem.kind==='2h'?'remind_2h':S._rem&&S._rem.kind==='late'?'remind_late':'remind_24h';}
+function _remTplId(){return S._rem&&S._rem.kind==='out'?'wm_close':S._rem&&S._rem.kind==='2h'?'remind_2h':S._rem&&S._rem.kind==='late'?'remind_late':'remind_24h';}
 // Not reminded yet with this reminder: a 24 h reminder counts once any reminder went; a 2 h one only a 2 h one. The server's
 // push the evening before (reminded_kind 'push', 20261114000200) counts as the day before's, so the WhatsApp run skips that rider.
 function _remKindKey(k){return k==='2h'?'remKind2':k==='late'?'n6cLateKind':k==='push'?'remKindPush':'remKind24';}
-function _remDone(e,kind){if(kind==='late')return !!_n6cLateAt(e);const w=_remWhen(e);return !!w&&(kind==='24h'||w.kind==='2h');}
+function _remDone(e,kind){if(kind==='msg')return!!(S._rem&&S._rem.sent&&S._rem.sent[e.id]);if(kind==='out')return!!_remOutAt(e);if(kind==='late')return !!_n6cLateAt(e);const w=_remWhen(e);return !!w&&(kind==='24h'||w.kind==='2h');}
 function _remPaint(){
   const g=S._rem,m=document.getElementById('confirm-modal');if(!g||!m)return;
   const sess=_sessGet(g.sid);if(!sess){_remClose();return;}
-  const rows=_n6cRemRows(g.sid,g.kind).slice().sort((a,b)=>(a.queueNum||0)-(b.queueNum||0)),todo=rows.filter(e=>!_remDone(e,g.kind)&&_remPhone(e));
+  const msg=g.kind==='msg',out=g.kind==='out',rows=_remRows(g),todo=rows.filter(e=>!_remDone(e,g.kind)&&_remPhone(e)&&(!msg||_wmFor(g,e)));
   const noNum=rows.filter(e=>!_remPhone(e)).length;
   let body='';
   if(g.run){
     const R=g.run,cur=R.list[R.i];
     body=cur?`<div class="seg-prog" aria-live="polite"><div class="seg-pn">${esc(t('segMsgProg').replace('{0}',R.i+1).replace('{1}',R.list.length))}</div>
-      <div class="seg-who"><bdi>${esc(cur.name||'')}</bdi> · #${esc(String(cur.queueNum??''))} · <bdi dir="ltr">${_pii('phone',cur.phone||'',cur.customerId,cur.id)}</bdi> · ${esc(_langOf(_remLangOf(cur)).label)}</div>
+      <div class="seg-who"><bdi>${esc(cur.name||'')}</bdi> · #${esc(String(cur.queueNum??''))} · <bdi dir="ltr">${_pii('phone',cur.phone||'',cur.customerId,cur.id)}</bdi> · ${esc(_langOf(msg?_wmLang(g,cur)||'en':_remLangOf(cur)).label)}</div>
+      ${msg||out?`<div class="wm-prev" dir="auto">${esc(msg?_wmFor(g,cur):_remText('wm_close',cur,sess,_remLangOf(cur)))}</div>`:''}
       <div class="seg-acts"><button type="button" class="btn-green" data-on-click="${_on("_remRunOpen")}">${_artIcon('whatsapp',13)} ${t('segMsgOpen')}</button><button type="button" class="btn-secondary" data-on-click="${_on("_remRunSkip")}">${t('segMsgSkip')}</button><button type="button" class="btn-secondary" data-on-click="${_on("_remRunStop")}">${t('segMsgStop')}</button></div>
       <div class="am-meta">${esc(t('segMsgDone').replace('{0}',R.sent).replace('{1}',R.skipped))}</div></div>`
       :`<div class="seg-prog" aria-live="polite"><b>${esc(t('segMsgFinished'))}</b><div class="am-meta">${esc(t('segMsgDone').replace('{0}',R.sent).replace('{1}',R.skipped))}</div>
       <div class="seg-acts"><button type="button" class="btn-secondary" data-on-click="${_on("_remRunBack")}">${t('remBackToList')}</button></div></div>`;
   }else{
     const lopts=cur=>LANGS_ST.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===cur?' selected':''}>${esc(l.label)}</option>`).join('');
-    body=`<div class="seg-kind" role="group" aria-label="${esc(t('remKindLbl'))}">${[['24h','remKind24'],['2h','remKind2'],['late','n6cLateKind']].map(([k,l])=>`<button type="button" class="toggle-btn${g.kind===k?' active':''}" aria-pressed="${g.kind===k}" data-on-click="${_on("_remSet","kind",k)}">${t(l)}</button>`).join('')}</div>
-      <div class="am-meta">${esc(t('remSummary').replace('{0}',rows.length).replace('{1}',todo.length).replace('{2}',noNum))}</div>
-      ${(g.kind==='late'?_n6cLateColOk():_remColOk())||!rows.length?'':`<div class="am-meta rem-local">${t('remLocalOnly')}</div>`}
-      <div class="seg-acts"><button type="button" class="btn-primary" data-on-click="${_on("_remRunStart")}"${todo.length?'':' disabled'}>${esc(t('remSendAll').replace('{0}',todo.length))}</button></div>
-      ${rows.length?`<ul class="rem-list">${rows.map(e=>{const w=g.kind==='late'?(_n6cLateAt(e)?{at:_n6cLateAt(e),kind:'late'}:null):_remWhen(e),ph=_remPhone(e),lg=_remLangOf(e);
+    body=`${msg?_wmHead(g):`<div class="seg-kind" role="group" aria-label="${esc(t('remKindLbl'))}">${[['24h','remKind24'],['2h','remKind2'],['late','n6cLateKind'],..._needsBike(sess)?[['out','remKindOut']]:[]].map(([k,l])=>`<button type="button" class="toggle-btn${g.kind===k?' active':''}" aria-pressed="${g.kind===k}" data-on-click="${_on("_remSet","kind",k)}">${t(l)}</button>`).join('')}</div>`}
+      <div class="am-meta">${esc(t(msg?'wmSummary':out?'remOutSum':'remSummary').replace('{0}',rows.length).replace('{1}',todo.length).replace('{2}',noNum))}</div>
+      ${msg||out||(g.kind==='late'?_n6cLateColOk():_remColOk())||!rows.length?'':`<div class="am-meta rem-local">${t('remLocalOnly')}</div>`}
+      <div class="seg-acts"><button type="button" id="wm-go" class="btn-primary" data-on-click="${_on("_remRunStart")}"${todo.length?'':' disabled'}>${esc(t(msg||out?'wmSendAll':'remSendAll').replace('{0}',todo.length))}</button></div>
+      ${rows.length?`<ul class="rem-list">${rows.map(e=>{const at=msg?g.sent[e.id]:out?_remOutAt(e):null,w=g.kind==='late'?(_n6cLateAt(e)?{at:_n6cLateAt(e),kind:'late'}:null):_remWhen(e),ph=_remPhone(e),lg=_remLangOf(e);
         return `<li class="rem-row${_remDone(e,g.kind)?' done':''}"><div class="rem-who"><b><bdi>${esc(e.name||'')}</bdi></b> <span class="rem-num">#${esc(String(e.queueNum??''))}</span>
-          <div class="rem-st">${w?esc(t('remRemindedAt').replace('{0}',fmt12h(_fmtD(new Date(w.at),{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hour12:false},'en-GB'))).replace('{1}',t(_remKindKey(w.kind)))):t('remNotYet')}${ph?'':' · '+esc(t('remNoNumber'))}</div></div>
+          <div class="rem-st">${msg||out?(out?`${esc(t('remOutFor').replace('{0}',fmtDur(_activeMinutes(e))))} · `:'')+esc(at?t('wmSentAt').replace('{0}',_n6cHm(at)):t('wmNotYet')):w?esc(t('remRemindedAt').replace('{0}',fmt12h(_fmtD(new Date(w.at),{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hour12:false},'en-GB'))).replace('{1}',t(_remKindKey(w.kind)))):t('remNotYet')}${ph?'':' · '+esc(t('remNoNumber'))}</div></div>
           <select class="filter-select rem-lang" aria-label="${esc(t('remLangLbl').replace('{0}',e.name||''))}" data-on-change="${_on("_remLangSet",e.id,_P("value"))}">${lopts(lg)}</select>
-          <button type="button" class="btn-sm btn-green rem-send" data-on-click="${_on("_remSendOne",e.id)}"${ph?'':' disabled'}>${_artIcon('whatsapp',13)} ${t('remSend')}</button></li>`;}).join('')}</ul>`:_emptyState(t('remNone'))}`;
+          <button type="button" class="btn-sm btn-green rem-send" data-wm-to="${esc(e.id)}" data-on-click="${_on("_remSendOne",e.id)}"${ph&&(!msg||_wmFor(g,e))?'':' disabled'}>${_artIcon('whatsapp',13)} ${t('remSend')}</button></li>`;}).join('')}</ul>`:_emptyState(t(out?'remOutNone':'remNone'))}`;
   }
   m.style.display='block';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_rem_bd",_EV,_EL)}"><div class="confirm-box seg-dlg rem-dlg" role="dialog" aria-modal="true" aria-labelledby="rem-title">
-    <div class="bdg-head"><h2 class="bdg-title" id="rem-title">${esc(t('remTitle').replace('{0}',_evName(sess)+' '+shortDate(sess.session_date||sess.id)))}</h2><button type="button" class="bdg-x x-close" data-on-click="${_on("_remClose")}" aria-label="${esc(t('closeBtn'))}">&times;</button></div>
+    <div class="bdg-head"><h2 class="bdg-title" id="rem-title">${esc(msg?t('wmTitle'):t('remTitle').replace('{0}',_evName(sess)+' '+shortDate(sess.session_date||sess.id)))}</h2><button type="button" class="bdg-x x-close" data-on-click="${_on("_remClose")}" aria-label="${esc(t('closeBtn'))}">&times;</button></div>
     <div class="seg-body">${body}</div>
   </div></div>`;
 }
 // One rider: their chat opens with the message in their language, and the booking says it was sent.
 async function _remSendOne(id){
-  const g=S._rem;if(!g)return;const e=_qGet(id),sess=_sessGet(g.sid);if(!e||!sess)return;
+  const g=S._rem;if(!g)return;const e=_qGet(id),sess=e&&_remSess(g,e);if(!e||!sess)return;
   const ph=_remPhone(e);if(!ph)return;
-  const lang=_remLangOf(e);
-  try{window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(_remText(_remTplId(),e,sess,lang)),'_blank','noopener');}catch(_){}
+  const lang=_remLangOf(e),txt=g.kind==='msg'?_wmFor(g,e):_remText(_remTplId(),e,sess,lang);if(!txt)return;
+  try{window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(txt),'_blank','noopener');}catch(_){}
   _piiLog(e.customerId,e.id,['phone'],'whatsapp'); // the number left the mask: recorded like a wa.me tap
-  _waLog('https://wa.me/'+ph,{t:_remTplId(),b:e.id}); // and the shared log's WhatsApp line (s10b)
+  _waLog('https://wa.me/'+ph,{t:g.kind==='msg'?g.tpl:_remTplId(),b:e.id}); // and the shared log's WhatsApp line (s10b)
   await _remMark([e],g.kind);
   _remPaint();
 }
 async function _remMark(list,kind){
+  if(kind==='msg'){const g=S._rem;if(g&&g.sent)list.forEach(e=>{g.sent[e.id]=new Date().toISOString();});return;}
+  if(kind==='out'){S._remOutL=S._remOutL||{};list.forEach(e=>{S._remOutL[e.id]=new Date().toISOString();});return;}
   if(kind==='late')return _n6cLateMark(list); // its own column (late_msg_at): a 24 h or 2 h mark stays as it was
   const at=new Date().toISOString();
   S._remLocal=S._remLocal||{};
@@ -202,15 +325,15 @@ async function _remMark(list,kind){
 }
 function _remRunStart(){
   const g=S._rem;if(!g)return;
-  const list=_n6cRemRows(g.sid,g.kind).slice().sort((a,b)=>(a.queueNum||0)-(b.queueNum||0)).filter(e=>!_remDone(e,g.kind)&&_remPhone(e));
+  const list=_remRows(g).filter(e=>!_remDone(e,g.kind)&&_remPhone(e)&&(g.kind!=='msg'||_wmFor(g,e)));
   if(!list.length)return;
   g.run={list,i:0,sent:0,skipped:0};_remPaint();
 }
 async function _remRunOpen(){
   const g=S._rem,R=g&&g.run,cur=R&&R.list[R.i];if(!cur)return;
-  const sess=_sessGet(g.sid);if(!sess)return;
-  try{window.open('https://wa.me/'+_remPhone(cur)+'?text='+encodeURIComponent(_remText(_remTplId(),cur,sess,_remLangOf(cur))),'_blank','noopener');}catch(_){}
-  _waLog('https://wa.me/'+_remPhone(cur),{t:_remTplId(),b:cur.id}); // the shared log's WhatsApp line (s10b)
+  const sess=_remSess(g,cur);if(!sess)return;
+  try{window.open('https://wa.me/'+_remPhone(cur)+'?text='+encodeURIComponent(g.kind==='msg'?_wmFor(g,cur):_remText(_remTplId(),cur,sess,_remLangOf(cur))),'_blank','noopener');}catch(_){}
+  _waLog('https://wa.me/'+_remPhone(cur),{t:g.kind==='msg'?g.tpl:_remTplId(),b:cur.id}); // the shared log's WhatsApp line (s10b)
   _piiLog(cur.customerId,cur.id,['phone'],'whatsapp');
   R.sent++;R.i++;
   if(R.i>=R.list.length)_remRunEnd();
@@ -221,7 +344,7 @@ async function _remRunOpen(){
 function _remRunSkip(){const R=S._rem&&S._rem.run;if(!R)return;R.skipped++;R.i++;if(R.i>=R.list.length)_remRunEnd();_remPaint();}
 function _remRunStop(){const R=S._rem&&S._rem.run;if(!R)return;R.skipped+=R.list.length-R.i;R.i=R.list.length;_remRunEnd();_remPaint();}
 function _remRunBack(){const g=S._rem;if(!g)return;g.run=null;_remPaint();}
-function _remRunEnd(){const g=S._rem,R=g&&g.run;if(!R||R.logged)return;R.logged=true;const s=_sessGet(g.sid);logAction(t('remLog').replace('{0}',t(g.kind==='2h'?'remKind2':g.kind==='late'?'n6cLateKind':'remKind24')).replace('{1}',R.sent).replace('{2}',s?_evName(s)+' '+shortDate(s.session_date||s.id):g.sid));}
+function _remRunEnd(){const g=S._rem,R=g&&g.run;if(!R||R.logged)return;R.logged=true;const s=_sessGet(g.sid);if(g.kind==='msg'){logAction(t('wmLog').replace('{0}',R.sent));return;}logAction(t('remLog').replace('{0}',t(g.kind==='out'?'remKindOut':g.kind==='2h'?'remKind2':g.kind==='late'?'n6cLateKind':'remKind24')).replace('{1}',R.sent).replace('{2}',s?_evName(s)+' '+shortDate(s.session_date||s.id):g.sid));}
 
 // ── A place is free: who gets it ─────────────────────────────────────────────────────────────────
 // 'staff': the next riders in line, each with Give the place (the promotion the desk always made, now by
@@ -277,10 +400,14 @@ function _wloPaint(){
         :`<button type="button" class="btn-sm btn-primary" data-on-click="${_on("_wloGive",e.id)}"${_wloOwn(sess,e)?room(e.id):' disabled'}>${t('wloGive')}</button>`}</span></li>`;};
   const hereL=night?line.filter(e=>e.hereAt):[],restL=night?line.filter(e=>!e.hereAt):line;
   if(night&&g.fold===undefined)g.fold=!hereL.length;
+  // Before the day (the owner's pick 9, 30 December 2026): the riders whose bike has a place come first, in their order, the rest under
+  // Waiting for another type. When nobody's bike has one, the line stands as it is.
+  const can=night?[]:line.filter(e=>_wloOwn(sess,e)||_wloAlso(sess,e)),first=can.length?can:line,other=can.length?line.filter(e=>!can.includes(e)):[];
   const lineHtml=night&&line.length?`${hereL.length?`<h3 class="wlo-h">${t('wtHereH')} (${hereL.length})</h3><ul class="rem-list">${hereL.map(row).join('')}</ul>`:''}
       ${restL.length?`<h3 class="wlo-h"><button type="button" class="wt-fold" aria-expanded="${!!g.fold}" data-on-click="${_on('_wtFold')}">${t('wtNotHere')} (${restL.length}) ${_artIcon('chev',12)}</button></h3>${g.fold?`<ul class="rem-list">${restL.map(row).join('')}</ul>`:''}`:''}`
-    :line.length?`<h3 class="wlo-h">${t('wloNextUp')}</h3><ul class="rem-list">${line.slice(0,WLO_SHOW).map(row).join('')}</ul>
-      ${line.length>WLO_SHOW?`<div class="am-meta">${esc(t('wloMore').replace('{0}',line.length-WLO_SHOW))}</div>`:''}`:`<div class="am-meta">${t('wloNobody')}</div>`;
+    :line.length?`<h3 class="wlo-h">${t('wloNextUp')}</h3><ul class="rem-list">${(g.all?first:first.slice(0,WLO_SHOW)).map(row).join('')}</ul>
+      ${g.all?'':_nOfM(Math.min(first.length,WLO_SHOW),first.length,_on('_wloAll'),0,'wlo-all')}
+      ${other.length?`<h3 class="wlo-h"><button type="button" class="wt-fold" aria-expanded="${!!g.oth}" data-on-click="${_on('_wloOth')}">${t('wloOther')} (${other.length}) ${_artIcon('chev',12)}</button></h3>${g.oth?`<ul class="rem-list">${other.map(row).join('')}</ul>`:''}`:''}`:`<div class="am-meta">${t('wloNobody')}</div>`;
   m.style.display='block';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_wlo_bd",_EV,_EL)}"><div class="confirm-box seg-dlg rem-dlg" role="dialog" aria-modal="true" aria-labelledby="wlo-title">
     <div class="bdg-head"><h2 class="bdg-title" id="wlo-title">${esc(t('wloTitle').replace('{0}',_evName(sess)+' '+shortDate(sess.session_date||sess.id)))}</h2><button type="button" class="bdg-x x-close" data-on-click="${_on("_wloClose")}" aria-label="${esc(t('closeBtn'))}"${dis}>&times;</button></div>
@@ -300,6 +427,8 @@ function _wloOwn(s,e){const l=_needsBike(s)?_capLeft(s,e.typePreference):null;re
 function _wloAlso(s,e){return Object.keys(e.wlAlso||{}).find(ty=>!_typeClosed(s,ty)&&_capLeft(s,ty)>0)||'';}
 // The dialog follows what other desks and the riders do while it is open (renderStaffQueue calls it).
 function _wtSig(sid){const s=_sessGet(sid)||{};return[_wlFree(sid),s.wl_closed_at||'',..._wlLine(sid).map(e=>[e.id,e.hereAt||'',e.hereOk,e.typePreference,_orTxt(e)].join())].join('|');}
+function _wloAll(){const g=S._wlo;if(!g)return;g.all=true;_wloPaint();const x=document.querySelectorAll('#confirm-modal .rem-list .btn-primary')[WLO_SHOW];if(x)try{x.focus({preventScroll:true});}catch(_){}}
+function _wloOth(){const g=S._wlo;if(!g)return;g.oth=!g.oth;_wloPaint();const b=document.querySelector('#confirm-modal .wt-fold');if(b)b.focus({preventScroll:true});}
 function _wtFold(){const g=S._wlo;if(!g)return;g.fold=!g.fold;_wloPaint();const b=document.querySelector('#confirm-modal .wt-fold');if(b)b.focus({preventScroll:true});}
 // Here, or not after all: for a rider without a phone, or one who went home.
 async function _wtTick(id){

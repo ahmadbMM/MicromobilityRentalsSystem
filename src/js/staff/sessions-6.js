@@ -20,6 +20,22 @@ function _sfpOn(s){
   const d=_ssDay(s),td=todayStr();if(d<td)return'past';if(d>td||s.cancelled_at||s.wl_closed_at||s.status==='closed')return'';
   const tm=_stcTm(s);return tm&&Date.now()<tm.go&&((_qBySession().get(s.id)||[]).some(e=>e.status==='waitlist'&&!_isOwnBike(e))||((S._sfp||{})[s.id]||{}).msg||_sfpNights(s.id).length)?'today':'';
 }
+// The bell and the Dashboard say it from midday on (the owner's pick 1, 30 December 2026): "Tonight is full: 12 more places are safe",
+// as soon as anybody waits, to an admin, whose tap it is. The number is the database's, read at most every five minutes; the line
+// opens the session on these lines, and staff decide there.
+function _sfpBell(add){
+  if(!isAdmin()||S._sfpNoDb||!_deskTabOk('sessions')||S.view!=='staff')return;
+  const noon=Date.now()>=_ksaAt(todayStr(),'12:00'),A=S._sfp||(S._sfp={}),items=[];
+  if(noon)(S.sessions||[]).forEach(s=>{
+    if(!s||_ssDay(s)!==todayStr()||_sfpOn(s)!=='today')return;
+    const x=A[s.id]||(A[s.id]={n:{}});
+    if(!x.busy&&!x.w&&!(Date.now()-x.at<3e5))setTimeout(()=>{if(!x.busy&&!x.w)_sfpLoad(s.id);},0);
+    const d=x.d,n=d&&d.can&&Array.isArray(d.rows)?d.rows.reduce((a,r)=>a+(r.more>0&&r.waiting+(r.also||0)>0?r.more:0),0):0;
+    if(n)items.push({id:'sp:'+s.id,txt:_tn('ntiSafePl',n).replace('{0}',n),open:1,go:['_sfpGo',s.id]});
+  });
+  add('safepl',items,'ntSafePl','warn',['setStaffTab','sessions'],true);
+}
+function _sfpGo(sid){_n6rBellGo(sid);setTimeout(()=>{const el=[...document.querySelectorAll('[data-sfp]')].find(x=>x.dataset.sfp===sid);if(el)el.scrollIntoView({block:'center'});},60);}
 function _sfpNights(sid){const d=((S._sfp||{})[sid]||{}).d;return d&&Array.isArray(d.nights)?d.nights:[];}
 function _sfpKey(s){const n={};(_qBySession().get(s.id)||[]).forEach(e=>{const k=e.typePreference+e.status+(e.toReserve||e.assignedBikeId?1:0);n[k]=(n[k]||0)+1;});return JSON.stringify([s.bike_slots,s.capacity,s.out_bikes,s.svc_out,s.status,s.wl_closed_at,s.closed_types,Object.keys(n).sort().map(k=>k+n[k])]);}
 function _sfpSlot(s){
@@ -33,7 +49,7 @@ async function _sfpLoad(sid,k){
   let r;try{r=await sb.rpc('staff_safe_places',{p_session_id:sid});}catch(e){r={error:e};}
   x.busy=false;x.err=false;
   if(r.error){if(_rpcAbsent(r.error)||r.error.code==='42501')S._sfpNoDb=true;else x.err=true;}else x.d=r.data&&r.data.ok?r.data:null; // no function yet, or an account that may not ask: nothing shows
-  _sfpPaint(sid);
+  _sfpPaint(sid);_ntkKey=null;_ntSync();if(S.staffTab==='dashboard')renderDashboard();
 }
 function _sfpPaint(sid){
   document.querySelectorAll('[data-sfp]').forEach(el=>{

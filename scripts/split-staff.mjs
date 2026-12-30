@@ -633,7 +633,7 @@ export const STAFF_PARTS = {
 // 2026-11-18: the check-in drawer's Last ride (_lfbBox) and the ⋯ menu's Book next week (_bnwItem) are drawn here and named by the
 // core through _s10W (built names; _sntLoad names them so they ride in this part); _bnwOpen and the rest are reached from them
 // 2026-11-19: the rider's note for the desk, in the check-in drawer (_dntCi, as _lfbBox) and the roster mark's pop-up (_dntOpen)
-  desk: ['renderCollect', '_tvOpen', '_deskNoteEdit', '_myShiftOpen', '_partyJoin', '_partyLeave', '_n6cPrepOpen', '_n6cFtOpen', '_tcOpen', 'closeOutSession', 'confirmNoShow', '_ciAllPaid', '_sntLoad', '_sntOpen', '_incLoad', '_incOpen', '_incOpenS', '_outPick', '_outSend', '_retOutLoad', '_incHist', '_ckOpen',
+  desk: ['renderCollect', '_tvOpen', '_deskNoteEdit', '_myShiftOpen', '_partyJoin', '_dupOpen', '_partyLeave', '_n6cPrepOpen', '_n6cFtOpen', '_tcOpen', 'closeOutSession', 'confirmNoShow', '_ciAllPaid', '_sntLoad', '_sntOpen', '_incLoad', '_incOpen', '_incOpenS', '_outPick', '_outSend', '_retOutLoad', '_incHist', '_ckOpen',
     '_crwLoad', '_crwOpen', '_hlpOpen', '_hlpSeen', '_bmvOpen', '_qclCall', '_qclNext', '_qclOpen', '_qclScreen', '_qclRx', '_lnfOpen', '_nwxBoot', '_dntOpen', '_nsrOpen', '_nlOpen'], // 2026-11-18: Tonight's crew (its read and pop-up) and Call for help (the caller's pop-up, and the other devices' call from a presence sync, which the core's _hlpSync hands over only when a call or an answer is in it); 2026-11-07: the bike prep sheet and the first-timers to follow up; 2026-11-10: Booking card (a booking's ticket as its rider sees it, and its picture); 2026-11-10 (round s10): the handover notes' read and pop-up, Record incident, History > Incidents
   // 2026-12-22 (sc L03): Release no-shows, the dialog tonight's Bookings opens (_nsrOpen); its button stays in the core
 // 2026-10-10: the desk outbox's store (IndexedDB), its replay and the unsynced list (the list, the overlay and the chip stay in the core)
@@ -642,7 +642,7 @@ export const STAFF_PARTS = {
   kiosk: ['_kioskOpen'], deposits: ['_depTake', '_depSettle', '_depSettleOpen'],
   // 2026-10-09 (R7): ride reminders on WhatsApp and who a freed waitlist place goes to (staff pick or a timed offer)
   // 2026-11-04: and telling the riders a freed place went to (its list and row chip stay in the core; its words in all ten languages here)
-  remind: ['openRemindSheet', 'openWlOffers', '_ptOpen'],
+  remind: ['openRemindSheet', 'openWlOffers', '_ptOpen', '_remMsgOpen', '_remOutOpen'],
   // 2026-11-16: the week's WhatsApp announcement and each session's (the dialog from the Bookings week's head, the types' built-in
   // texts in English and Arabic, which the templates editor asks for through _annDef)
   announce: ['_annOpen', '_annDef', '_ivtOpen'], // 2026-11-19: + Invite to a session (a booking's ⋯ menu, an account window), with its ready message

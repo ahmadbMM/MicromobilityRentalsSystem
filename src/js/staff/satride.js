@@ -558,9 +558,19 @@ function _sr2NoShowAll(){
 // _commBook, with the type and height said here) so it has its booking number; the check-in is the row's (_sr2CheckIn).
 // No price, payment, add-ons, party, km or waitlist. Someone already on the ride is said so, with their booking a tap away.
 function _sr3kW(){return S._sr3k||null;}
-function _sr3kWalkOpen(sid){
+// q: what a search in Bookings found nobody for (the owner's pick 6, 30 December 2026): the account it can only be is picked, a person
+// with no account starts as a new one with it filled in.
+function _sr3kWalkOpen(sid,q){
   const s=_sessGet(sid);if(!s||_rideKind(s)!=='saturday'||!_sr3kWho()||!(_editOk('queue')||_sr2Ed()))return;
-  S._sr3k={sid,mode:'acct',q:'',cid:'',nm:'',ph:'',own:'',ty:'Any',h:'',rg:'',ci:true,busy:false,err:''};_sr3kPaint(true);
+  S._sr3k={sid,mode:'acct',q:'',cid:'',nm:'',ph:'',own:'',ty:'Any',h:'',rg:'',ci:true,busy:false,err:''};
+  q=String(q||'').trim();
+  if(q.length>1){
+    const w=S._sr3k,cs=(S.customers||[]).filter(c=>_dkXAcctHit(c,q)),num=/^[\d\s+().\-]+$/.test(_asciiDigits(q));
+    w.q=q;
+    if(cs.length===1){w.cid=cs[0].id;w.h=cs[0].height?String(cs[0].height):'';}
+    else if(!cs.length&&(num?q.replace(/\D/g,'').length>4:!/[\d@]/.test(q))){w.mode='new';w[num?'ph':'nm']=q;}
+  }
+  _sr3kPaint(true);
 }
 function _sr3kClose(){S._sr3k=null;closeConfirm();}
 // a live booking of this person on the ride: the picked account's, or (a new person) the account the name and mobile link
