@@ -119,7 +119,7 @@ test.describe('@customer:account the Updates list', () => {
     expect(at(page)).toBe('/my-bookings');
   });
 
-  test('unread to read: the count on the two rows, the new rows marked once, and opening the list clears it all', async ({ page }) => {
+  test('unread to read: the count on its row, first in Settings, the new rows marked once, and opening the list clears it all', async ({ page }) => {
     const log = await boot(page, { 'rpc:customer_updates_unread': unread(2) });
     await expect.poll(() => sent(log, 'customer_updates_unread')).toBe(1);
     expect(log.find((x) => x.fn === 'customer_updates_unread')!.body).toEqual({ p_id: 'c1', p_token: 'tok-spec' });
@@ -127,14 +127,15 @@ test.describe('@customer:account the Updates list', () => {
     await expect.poll(() => badge(page)).toEqual([2]);
     expect(sent(log, 'customer_updates')).toBe(0);
     await page.evaluate(`setCustTab('account')`);
-    await expect(page.locator('#acc-v-notifications')).toHaveText('2');
-    await page.evaluate(`_accOpen('notifications')`);
-    expect(at(page)).toBe('/account/notifications');
-    const way = page.locator('#acc-pg-notifications #acc-r-updates');
+    // a row of its own, the first of Settings, since 2026-12-30 (it was a row on the Notifications page); Notifications no longer carries the count
+    const way = page.locator('#tab-account .acc-menu #acc-r-updates');
     await expect(way).toBeVisible();
+    expect(await page.evaluate(`document.getElementById('acc-r-updates').parentElement.firstElementChild.id`)).toBe('acc-r-updates');
+    await expect(page.locator('#acc-pg-notifications #acc-r-updates')).toHaveCount(0);
     await expect(way.locator('.acc-row-t')).toHaveText('Updates');
     await expect(way.locator('.acc-row-v')).toHaveText('2');
-    // still unread: looking at Notifications is not opening the list
+    await expect(page.locator('#acc-v-notifications')).not.toHaveText('2');
+    // still unread: looking at the menu is not opening the list
     expect(sent(log, 'customer_updates')).toBe(0);
     await way.click();
     await expect.poll(() => at(page)).toBe('/account/updates');
@@ -149,9 +150,9 @@ test.describe('@customer:account the Updates list', () => {
     await expect(page.locator('#acc-v-updates')).toHaveText('');
     await expect(page.locator('#acc-v-notifications')).not.toHaveText('2');
     expect(sent(log, 'customer_updates_unread')).toBe(1);
-    // Back from the list is Notifications, the page that opened it
+    // Back from the list is the menu, which opened it
     await page.goBack();
-    await expect.poll(() => at(page)).toBe('/account/notifications');
+    await expect.poll(() => at(page)).toBe('/account');
     await expect(way.locator('.acc-row-v')).toHaveText('');
   });
 
@@ -193,12 +194,12 @@ test.describe('@customer:account the Updates list', () => {
   });
 
   test('a rider with push off still gets rows: no key, no switches, and the list is there', async ({ page }) => {
-    const log = await boot(page, { 'rpc:customer_updates_unread': unread(1) }, { path: '/account/notifications' });
+    const log = await boot(page, { 'rpc:customer_updates_unread': unread(1) }, { path: '/account' });
     // push is dormant in this build (no public key): no switch is drawn and nothing subscribes
     expect(await page.evaluate('VAPID_PUBLIC_KEY')).toBe('');
     await expect(page.locator('#acc-push input')).toHaveCount(0);
-    await expect(page.locator('#acc-pg-notifications #acc-r-updates')).toBeVisible();
-    await page.locator('#acc-pg-notifications #acc-r-updates').click();
+    await expect(page.locator('#tab-account .acc-menu #acc-r-updates')).toBeVisible();
+    await page.locator('#tab-account .acc-menu #acc-r-updates').click();
     await expect(page.locator('#inb-body .inb-list > li')).toHaveCount(6);
     expect(sent(log, 'customer_push_subscribe')).toBe(0);
   });
@@ -213,9 +214,9 @@ test.describe('@customer:account the Updates list', () => {
     await page.evaluate(`_commTap()`);
     await expect(page.locator('#hub-body .hub-card').first()).toBeVisible();
     await expect(page.locator('#hub-body button#hub-inb')).toHaveCount(0);
-    await page.evaluate(`setCustTab('account','notifications')`);
+    await page.evaluate(`setCustTab('account')`);
     await expect(page.locator('#acc-r-updates')).toBeHidden();
-    await expect(page.locator('#acc-pg-notifications .inb-entry')).toBeHidden();
+    expect(await page.evaluate(`['#customer-tab-nav [data-ctab="account"]','#bnav-account','#topbar-right .cust-topbar-link'].map(q=>document.querySelector(q).classList.contains('has-dot'))`)).toEqual([false, false, false]);
     // never asked again
     await page.evaluate(`_commNavPaint()`);
     expect(sent(log, 'customer_updates_unread')).toBe(1);
@@ -294,20 +295,17 @@ test.describe('@customer:account the Updates list', () => {
     expect(await page.evaluate('[S._inb, S._inbList]')).toEqual([null, null]);
   });
 
-  test('two pages deep: Back from the list is Notifications, Back again the menu, and the browser\'s Back then leaves the account', async ({ page }) => {
+  test('one page deep since 2026-12-30: Back from the list is the menu, and the browser\'s Back then leaves the account', async ({ page }) => {
     await boot(page, { 'rpc:customer_updates_unread': unread(1) });
     const start = at(page);
     await page.evaluate(`setCustTab('account')`);
     expect(at(page)).toBe('/account');
-    await page.evaluate(`_accOpen('notifications')`);
-    await page.locator('#acc-pg-notifications #acc-r-updates').click();
+    await page.locator('#tab-account .acc-menu #acc-r-updates').click();
     await expect.poll(() => at(page)).toBe('/account/updates');
-    await page.evaluate('custBack()');
-    await expect.poll(() => at(page)).toBe('/account/notifications');
     await page.evaluate('custBack()');
     await expect.poll(() => at(page)).toBe('/account');
     await expect.poll(() => page.evaluate('S.accPage')).toBe(null);
-    // the menu was reached by going back, not by a new entry on top of the two pages
+    // the menu was reached by going back, not by a new entry on top of the page
     await page.goBack();
     await expect.poll(() => at(page)).toBe(start);
   });
