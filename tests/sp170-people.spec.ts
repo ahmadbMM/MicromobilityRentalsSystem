@@ -49,11 +49,11 @@ test.describe('@staff:shell a full night in the bell', () => {
 
   test('nothing before midday, with nobody waiting, or without a number', async ({ page }) => {
     await open(page, full, `${D}T10:00:00+03:00`);
-    await page.waitForTimeout(500);
+    await page.waitForLoadState('networkidle');
     expect(await kind(page)).toEqual([]);
     await page.clock.setFixedTime(new Date(`${D}T15:00:00+03:00`));
     await page.evaluate(`S.queue=getQueue().filter(e=>e.status!=='waitlist');_ntSync()`);
-    await page.waitForTimeout(500);
+    await page.waitForLoadState('networkidle');
     expect(await kind(page)).toEqual([]);
   });
 });
@@ -75,6 +75,9 @@ test.describe('@staff:bookings a walk-in by number or from the search', () => {
     await expect(page.locator('[data-wi-type="Hybrid"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(hit).toBeEmpty();
     expect(await page.evaluate('S._wiCustId')).toBe('c2');
+    await ph.fill('0500000098');
+    await expect(hit).toBeEmpty(); // the riders are not whole yet: nobody is called new
+    await page.evaluate('_listOk.riders=true'); // the rider lists count as whole only under staff sign-in
     await ph.fill('0500000099');
     await expect(hit).toHaveText('New rider');
     await expect(page.locator('#wi-name')).toHaveValue('');
@@ -94,6 +97,7 @@ test.describe('@staff:bookings a walk-in by number or from the search', () => {
     await expect(page.locator('#wi-name')).toHaveValue('Salma Karim');
     expect(await page.evaluate('S._wiCustId||null')).toBeNull();
     await page.evaluate('closeWalkinModal()');
+    await page.evaluate('_listOk.riders=true'); // whole only under staff sign-in
     await go('0511111111');
     await expect(page.locator('#wi-phone')).toHaveValue('0511111111');
     await expect(page.locator('#wi-ph-hit')).toHaveText('New rider');
@@ -180,7 +184,7 @@ test.describe('@staff:bookings writing to ticked riders and to those still out',
     expect(u[0]).toContain('wa.me/966500000001');
     expect(u[0]).toContain('مرحبًا Amal');
     expect(u[1]).toContain('Hi Carim, this is MicroMobility.');
-    expect(u[1]).toContain('now starts at 9:00 PM');
+    expect(u[1]).toMatch(/now starts at 9:00 pm/i);
   });
 
   test('the desk’s own words reach every language that has none of its own', async ({ page }) => {

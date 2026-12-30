@@ -182,10 +182,12 @@ function _remTime(hhmm,lang){
 }
 function _remDate(d,lang){try{return _fmtD(new Date(String(d).slice(0,10)+'T12:00:00Z'),{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'},_langOf(lang).locale);}catch(_){return String(d).slice(0,10);}}
 // The message's fill-ins: the first name, the ride, its day and start time in the rider's language, and the links.
+// The ride's name in the language the text is written in, whatever language the desk reads.
+function _remName(s,l){const was=S.lang;try{S.lang=l;return _evName(s);}finally{S.lang=was;}}
 function _remVars(e,sess,lang,extra){
   const raw=_timeText((parseSlots(sess&&sess.bike_slots)||{})._time||'09:00 - 11:00').split('-').map(x=>x.trim());
   const start=_gathersTime(sess)&&raw[1]?raw[1]:raw[0];
-  return{first_name:String(e.name||'').trim().split(/\s+/)[0]||'',ride:_evName(sess),date:_remDate(sess.session_date||sess.id,lang),time:_remTime(start,lang),
+  return{first_name:String(e.name||'').trim().split(/\s+/)[0]||'',ride:_remName(sess,lang),date:_remDate(sess.session_date||sess.id,lang),time:_remTime(start,lang),
     cancel_link:CA_SITE+'/'+CUST_PATHS.myrides+'?lang='+encodeURIComponent(lang),
     end_time:_sessEnded(sess)?'':_remTime(raw[_gathersTime(sess)?2:1],lang),amount:_brOwes(e)?String(_brAmt(e)):'',link:_rgRated(e)?'':CA_SITE,...(extra||{})}; // an hour already past, nothing to pay, or a ride already rated: that line is left out
 }
@@ -237,7 +239,7 @@ function _wmTyped(v){
 function _wmHead(g){
   const ls=_wmLangs(g);if(!ls.includes(g.tab))g.tab=ls.includes(S.lang)?S.lang:ls[0];
   const lb=c=>(LANGS_ST.find(l=>l.code===c)||{}).label||c;
-  return`<label class="rpt-fld" for="wm-tpl">${esc(t('wmText'))}<select id="wm-tpl" class="filter-select rpt-w100" data-on-change="${_on('_wmPick',_P('value'))}"><option value="">${esc(t('wmOwn'))}</option>${WM_PICK.map(id=>`<option value="${id}"${g.tpl===id?' selected':''}>${esc(t((_tplDef(id)||[])[1]||id))}</option>`).join('')}</select></label>
+  return`<label class="rpt-fld" for="wm-tpl">${esc(t('wmText'))}<select id="wm-tpl" class="filter-select rpt-w100" data-on-change="${_on('_wmPick',_P('value'))}"><option value="">${esc(t('wmWrite'))}</option>${WM_PICK.map(id=>`<option value="${id}"${g.tpl===id?' selected':''}>${esc(t((_tplDef(id)||[])[1]||id))}</option>`).join('')}</select></label>
     ${ls.length>1?`<div class="seg-kind wm-tabs" role="group" aria-label="${esc(t('setLanguage'))}">${ls.map(l=>`<button type="button" class="toggle-btn${g.tab===l?' active':''}" aria-pressed="${g.tab===l}" lang="${l}" data-on-click="${_on('_wmTab',l)}">${esc(lb(l))}</button>`).join('')}</div>`:''}
     <textarea id="wm-txt" class="ca-msg wm-txt" dir="${_isRtl(g.tab)?'rtl':'ltr'}" aria-label="${esc(t('wmText')+' · '+lb(g.tab))}" data-on-input="${_on('_wmTyped',_P('value'))}">${esc(_wmSrc(g,g.tab))}</textarea>`;
 }

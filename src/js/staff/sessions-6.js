@@ -31,7 +31,7 @@ function _sfpBell(add){
     const x=A[s.id]||(A[s.id]={n:{}});
     if(!x.busy&&!x.w&&!(Date.now()-x.at<3e5))setTimeout(()=>{if(!x.busy&&!x.w)_sfpLoad(s.id);},0);
     const d=x.d,n=d&&d.can&&Array.isArray(d.rows)?d.rows.reduce((a,r)=>a+(r.more>0&&r.waiting+(r.also||0)>0?r.more:0),0):0;
-    if(n)items.push({id:'sp:'+s.id,txt:_tn('ntiSafePl',n).replace('{0}',n),open:1,go:['_sfpGo',s.id]});
+    if(n)items.push({id:'sp:'+s.id,txt:_tn('ntiSafePl',n).replace('{0}',n),open:t('openBtn'),go:['_sfpGo',s.id]});
   });
   add('safepl',items,'ntSafePl','warn',['setStaffTab','sessions'],true);
 }

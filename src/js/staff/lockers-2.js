@@ -280,7 +280,7 @@ function _lkStartOf(p){return String(LK_TIMES[p]||'').slice(0,5);}
 // The keys still out, on the board (the owner's pick 23): who has each one, the late ones first, with call and WhatsApp.
 function _lkKeysHtml(day){
   const out=_lkRows(day).filter(r=>r.status==='in_use'&&r.locker_id).sort((a,b)=>_lkOverdue(b)-_lkOverdue(a)||String(_lkCodeOf(a)).localeCompare(String(_lkCodeOf(b)),'en',{numeric:true}));
-  return out.length?`<div class="lk-arr lk-keys"><div class="lk-units-h"><span>${esc(t('lkKeysOut'))} (${out.length})</span></div><div class="lk-res">${out.map(r=>_lkResRow(r,day)).join('')}</div></div>`:'';
+  return out.length?`<div class="lk-keys"><div class="lk-units-h"><span>${esc(t('lkKeysOut'))} (${out.length})</span></div><div class="lk-res">${out.map(r=>_lkResRow(r,day)).join('')}</div></div>`:'';
 }
 function _lkArrivalsHtml(day){
   const due=_lkRows(day).filter(r=>r.status==='reserved').sort((a,b)=>_lkStartOf(a.period).localeCompare(_lkStartOf(b.period))||String(a.created_at).localeCompare(String(b.created_at)));

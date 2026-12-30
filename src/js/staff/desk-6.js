@@ -458,7 +458,7 @@ function _dupOpen(id,two){
   _dkSheet(t('dupTitle'),`<div class="dk-dup"><div class="dk-sheet-muted"><bdi dir="ltr">${_pii('phone',fmtPhone(e.phone),e.customerId,e.id)}</bdi></div>${two?`<div class="dk-dup-q">${esc(t('dupWhich'))}</div>`:''}
     ${rows.map(x=>`<div class="dk-dup-c"><div class="dk-dup-t"><b><bdi>#${esc(String(x.queueNum??''))} ${esc(x.name||'')}</bdi></b> ${statusBadgeFor(x)}<span>${line(x)}</span><span>${esc(t('reservedAtLabel'))} ${esc(shortDate(_ksaDayOf(x.registeredAt)))} · <bdi>${esc(_riderClock(x.registeredAt))}</bdi></span></div>${two?x.status==='active'?`<span class="dk-sheet-muted">${esc(t(_needsBike(s)?'dupOnBike':'dupIn'))}</span>`:`<button type="button" class="btn-sm btn-red" aria-label="${esc(t('dupCancel')+' #'+(x.queueNum??''))}" data-on-click="${_on('_dupCancel',x.id)}">${t('dupCancel')}</button>`:''}</div>`).join('')}</div>`,
     two?`<button type="button" class="btn-secondary" data-on-click="${_on('_dupOpen',id)}">${t('coBack')}</button>`
-      :`<div class="dk-dup-a"><button type="button" class="btn-primary" data-on-click="${_on('_dupJoin',id)}">${t('dupParty')}</button><button type="button" class="btn-secondary" data-on-click="${_on('_dupOpen',id,1)}">${t('dupTwice')}</button><button type="button" class="btn-secondary" data-on-click="${_on('_dupLeave',id)}">${t('dupLeave')}</button></div>`);
+      :`<div class="dk-dup-a"><button type="button" class="btn-primary" data-on-click="${_on('_dupPartyGo',id)}">${t('dupParty')}</button><button type="button" class="btn-secondary" data-on-click="${_on('_dupOpen',id,1)}">${t('dupTwice')}</button><button type="button" class="btn-secondary" data-on-click="${_on('_dupLeave',id)}">${t('dupLeave')}</button></div>`);
 }
 function _dupCancel(id){_dkClose();staffCancelEntry(id);}
 function _dupLeave(id){
@@ -467,7 +467,7 @@ function _dupLeave(id){
   _dkClose();renderStaffQueue();
 }
 // Every booking on the number joins the first one's party, in one write and one undo.
-function _dupJoin(id){return _busyRun('dupJoin',async()=>{
+function _dupPartyGo(id){return _busyRun('dupPartyGo',async()=>{
   const rows=_dupRows(_qGet(id)),x=rows[0];if(rows.length<2){_dkClose();return;}
   const gid=x.groupId||uid(),ids=[...new Set(rows.flatMap(r=>_partyOf(r).map(m=>m.id)).concat(rows.map(r=>r.id)))].filter(i=>(_qGet(i)||{}).groupId!==gid);
   _dkClose();
