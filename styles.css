@@ -21245,6 +21245,18 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
 .atw-cal .atw-td{border-color:var(--green-d)}
 .atw-cal .atw-d[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--bg)}
 .atw-cal .atw-d:disabled{opacity:.4;cursor:default}
+/* My shifts: the card in Settings and the pop-up (over the page an account sees outside its hours too) */
+#ats-modal .modal-backdrop{z-index:calc(var(--z-gate-top) + 1)}
+#ats-modal .ats-box{width:min(calc(92vw / var(--sf-z,1)),440px);max-height:calc(100 * var(--dvh) / var(--sf-z,1) - 40px);display:flex;flex-direction:column}
+.ats-body{overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:14px;text-align:start}
+.ats-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.set-card .ats-l{max-height:420px;overflow-y:auto}
+.ats-li{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-top:1px solid var(--sf-line2,var(--border));font-size:var(--sf-fs-sm);overflow-wrap:anywhere}
+.ats-li:first-child{border-top:0;padding-top:0}
+.ats-top,.ats-row,.ats-month{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px}
+.ats-top{font-size:var(--sf-fs-md);font-variant-numeric:tabular-nums}
+.ats-month{padding:10px 12px;border-radius:var(--sf-r-ctl);background:var(--s3);font-size:var(--sf-fs-sm)}
+#ats-modal .ats-body>.btn-secondary{min-height:44px}
 /* JCC Volunteers at the close-out and on Team */
 .jv-row .jv-tick{display:flex;align-items:center;gap:10px;text-align:start}
 /* the tick keeps its size: the row's input rule (width:100%, 44px tall) made it a big box that squeezed the name (2026-12-17) */
