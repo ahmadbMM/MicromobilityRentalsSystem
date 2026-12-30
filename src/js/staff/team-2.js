@@ -858,8 +858,8 @@ function _rtaHtml(){
   if(!S.dataLoaded){if(!R.wait){R.wait=1;Promise.resolve(_loadInFlight||loadData()).catch(()=>{}).then(()=>{R.wait=0;if(S.staffTab==='team'&&S.teamView==='rota')renderTeam();});}return skeletonList();}
   if(o.miss)return`<div class="tm-note">${t('dbPending')}</div>`;
   const[a,b]=_rtaWeek(R.wk),wk=_rtaSess(a,b),td=todayStr(),now=_rtaSess(td,td),ids=[...new Set([...wk,...now].map(s=>String(s.id)))];
-  if(R.fresh){R.fresh=0;ids.forEach(i=>{o.ask.delete(i);R.vhAsk.delete(i);});}
-  _crwNeed(ids);_rtaPeople();
+  if(R.fresh){R.fresh=0;ids.forEach(i=>{o.ask.delete(i);R.vhAsk.delete(i);});_atw().at={};}
+  _crwNeed(ids);_atwNeed(a,b);_rtaPeople();
   const P=_pt();if(P.people===null&&!P.busy&&!P.loadErr)_ptLoad();
   const T=_tm();if(!T.busy&&!R.tmAsked&&(!T.more||Date.now()-(R.tmAt||0)>60000)){R.tmAsked=1;R.tmAt=Date.now();_tmLoad();}
   const w=_editOk('queue');
@@ -867,7 +867,7 @@ function _rtaHtml(){
     <strong class="rta-wk">${esc(shortDate(a))} – ${esc(shortDate(b))}</strong>
     <button type="button" class="btn-sm btn-muted" aria-label="${esc(t('rtaNext'))}" data-on-click="${_on('_rtaWk',1)}"><span aria-hidden="true">›</span></button></span>
     <button type="button" class="btn-sm btn-muted" data-on-click="${_on('_rtaWk',0)}"${R.wk?'':' disabled'}>${t('rtaThisWeek')}</button>
-    ${w&&_crwMayAdd()?`<button type="button" class="btn-sm btn-secondary rta-copy" data-on-click="${_on('_rtaCopy')}">${t('rtaCopy')}</button>`:''}</div>`;
+    ${isAdmin()?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_atnSet')}">${t('atnTitle')}</button>`:''}${w&&_crwMayAdd()?`<button type="button" class="btn-sm btn-secondary rta-copy" data-on-click="${_on('_rtaCopy')}">${t('rtaCopy')}</button>`:''}</div>`;
   const list=wk.length?wk.map(s=>_rtaCard(s,w)).join(''):_emptyState(t('rtaNone'));
   return _rtaTonight(now)+`<div class="form-section tm-sec rta-week">${nav}<div class="rta-list">${list}</div>${_rtaHours(wk)}</div>`;
 }
@@ -876,20 +876,65 @@ function _rtaCard(s,w){
   const R=_rta(),o=_crw(),sid=String(s.id),l=_crwOf(sid),roles=_rtaRoles(s),pk=R.pick[sid]||{},got=o.got.has(sid);
   const grp=CRW_ROLES.map(rl=>{const xs=l.filter(x=>x.role===rl).sort((x,y)=>String(x.name||'').localeCompare(String(y.name||'')));if(!xs.length)return'';
     const rs=roles.includes(rl)?roles:roles.concat(rl);
-    return`<div class="rta-role"><span class="rta-rl">${esc(t(CRW_K[rl]))}</span>${xs.map(x=>{const id=String(x.id),nm=String(x.name||'—');return`<span class="rta-chip" data-crew="${esc(id)}"><bdi>${esc(nm)}</bdi>${w?`<select class="filter-select rta-rs" aria-label="${esc(t('crwRoleOf').replace('{0}',nm))}" data-on-change="${_on('_rtaRole',sid,id,_P('value'))}">${rs.map(r=>`<option value="${r}"${r===x.role?' selected':''}>${esc(t(CRW_K[r]))}</option>`).join('')}</select><button type="button" class="rta-x" aria-label="${esc(t('removeBtn')+' · '+nm)}" data-on-click="${_on('_rtaDel',sid,id)}">${_artIcon('close',12)}</button>`:''}</span>`;}).join('')}</div>`;}).join('');
+    return`<div class="rta-role"><span class="rta-rl">${esc(t(CRW_K[rl]))}</span>${xs.map(x=>{const id=String(x.id),nm=String(x.name||'—');return`<span class="rta-chip" data-crew="${esc(id)}"><bdi>${esc(nm)}</bdi>${w?`<select class="filter-select rta-rs" aria-label="${esc(t('crwRoleOf').replace('{0}',nm))}" data-on-change="${_on('_rtaRole',sid,id,_P('value'))}">${rs.map(r=>`<option value="${r}"${r===x.role?' selected':''}>${esc(t(CRW_K[r]))}</option>`).join('')}</select><button type="button" class="rta-x" aria-label="${esc(t('removeBtn')+' · '+nm)}" data-on-click="${_on('_rtaDel',sid,id)}">${_artIcon('close',12)}</button>`:''}</span>${_atwOff(sid,x.staff_user_id)?`<span class="rta-mk off">${esc(t('atwAway'))}</span>`:''}`;}).join('')}</div>`;}).join('');
   const on=new Set(l.map(x=>String(x.staff_user_id))),ppl=(S._crwPpl||[]).filter(x=>!on.has(x.u));
-  const add=w&&_crwMayAdd()?`<div class="rta-add"><select id="rta-who-${esc(sid)}" class="filter-select" aria-label="${esc(t('crwWho'))}" data-on-change="${_on('_rtaPick',sid,'who',_P('value'))}"><option value="">${esc(t(S._crwPpl?'crwPickWho':R.pplErr?'errConnection':'loadingLabel'))}</option>${ppl.map(x=>`<option value="${esc(x.u)}"${x.u===pk.who?' selected':''}>${esc(x.n+(x.pt?' · '+t('crwPt'):'')+(l=>l.length?' · '+_crwClashTxt(l):'')(_crwClash(sid,x.u)))}</option>`).join('')}</select>
+  const add=w&&_crwMayAdd()?`<div class="rta-add"><select id="rta-who-${esc(sid)}" class="filter-select" aria-label="${esc(t('crwWho'))}" data-on-change="${_on('_rtaPick',sid,'who',_P('value'))}"><option value="">${esc(t(S._crwPpl?'crwPickWho':R.pplErr?'errConnection':'loadingLabel'))}</option>${ppl.map(x=>`<option value="${esc(x.u)}"${x.u===pk.who?' selected':''}>${esc(x.n+(x.pt?' · '+t('crwPt'):'')+(_atwOff(sid,x.u)?' · '+t('atwAway'):'')+(l=>l.length?' · '+_crwClashTxt(l):'')(_crwClash(sid,x.u)))}</option>`).join('')}</select>
     <select id="rta-role-${esc(sid)}" class="filter-select" aria-label="${esc(t('crwRole'))}" data-on-change="${_on('_rtaPick',sid,'role',_P('value'))}"><option value="">${esc(t('crwRole'))}</option>${roles.map(r=>`<option value="${r}"${r===pk.role?' selected':''}>${esc(t(CRW_K[r]))}</option>`).join('')}</select>
     <button type="button" class="btn-sm btn-green" data-on-click="${_on('_rtaAdd',sid)}">${t('crwAdd')}</button><span class="inc-err rta-err" role="alert">${esc(pk.err||'')}</span></div>`:'';
-  return`<div class="rta-s" data-sid="${esc(sid)}"><div class="rta-sh"><strong>${esc(_evName(s))}</strong> <span class="rta-when" dir="ltr">${esc(_rtaWhen(s))}</span></div>
+  return`<div class="rta-s" data-sid="${esc(sid)}"><div class="rta-sh"><strong>${esc(_evName(s))}</strong> <span class="rta-when" dir="ltr">${esc(_rtaWhen(s))}</span></div>${_atnHtml(s,w&&_crwMayAdd())}
     ${grp||`<p class="snt-none">${esc(got?t('crwNone'):t('loadingLabel'))}</p>`}${add}</div>`;
 }
-// Planned hours a person this week (the night's times, as the close-out counts them)
+// The night against the numbers set for its kind of ride: a mark a role, then Full, or a button that opens the picker on the role that is short.
+function _atnHtml(s,w){
+  const l=_atnRows(s);if(!l)return'';
+  const short=l.reduce((a,x)=>a+Math.max(0,x.n-x.on),0),sid=String(s.id);
+  return`<div class="atn">${l.map(x=>`<span class="rta-mk ${x.on>=x.n?'ok':x.on?'off':'atn-0'}">${esc(t('atnOf').replace('{0}',t(CRW_K[x.r])).replace('{1}',x.on).replace('{2}',x.n))}</span>`).join('')}${!short?`<span class="atn-full">${_artIcon('check',14)} ${esc(t('atnFull'))}</span>`:w?`<button type="button" class="btn-sm btn-secondary atn-add" data-on-click="${_on('_atnAdd',sid)}">${esc(t('atnAdd').replace('{0}',short))}</button>`:`<span class="atn-full atn-less">${esc(t('atnShort').replace('{0}',short))}</span>`}</div>`;
+}
+function _atnAdd(sid){
+  const x=(_atnRows(_sessGet(sid))||[]).find(y=>y.on<y.n);if(!x)return;
+  _rtaPick(sid,'role',x.r);renderTeam();const f=document.getElementById('rta-who-'+sid);if(f)try{f.focus();}catch(_){}
+}
+// Settings > Business, at its People needed card
+function _atnSet(){
+  S.setView='business';setStaffTab('settings');let n=0;
+  const go=()=>{const c=document.querySelector('[data-biz-card="crewneed"]');if(c){c.scrollIntoView({block:'start'});const f=c.querySelector('summary');if(f)f.focus({preventScroll:true});}else if(S.staffTab==='settings'&&n++<40)setTimeout(go,100);};go();
+}
+// Planned hours a person this week (the night's times, as the close-out counts them), each with Send: their week written out
+// in WhatsApp, in the language picked (2026-12-30). Nothing goes by itself: the message opens and a person sends it.
 function _rtaHours(wk){
-  const by=new Map();
-  wk.forEach(s=>{const h=Number(_ptcNightH(s))||0;_crwOf(s.id).forEach(x=>{const u=String(x.staff_user_id),e=by.get(u)||{n:String(x.name||'—'),c:0,h:0};e.c++;e.h+=h;by.set(u,e);});});
+  const R=_rta(),by=new Map(),ml=R.ml||(S.lang==='ar'?'ar':'en');
+  wk.forEach(s=>{const h=Number(_ptcNightH(s))||0;_crwOf(s.id).forEach(x=>{const u=String(x.staff_user_id),e=by.get(u)||{u,n:String(x.name||'—'),c:0,h:0,l:[]};e.c++;e.h+=h;e.l.push([s,x.role]);by.set(u,e);});});
   if(!by.size)return'';
-  return`<div class="rta-sum"><h3 class="axh-h">${esc(t('rtaPlanned'))}</h3><ul>${[...by.values()].sort((x,y)=>y.h-x.h||x.n.localeCompare(y.n)).map(e=>`<li><bdi>${esc(e.n)}</bdi> <span class="pt-dim">${esc(t('rtaShiftsN').replace('{0}',e.c))} · ${esc(_ptH(e.h))}</span></li>`).join('')}</ul></div>`;
+  const ready=_langLoaded(ml);if(!ready&&R.mlAsk!==ml){R.mlAsk=ml;Promise.resolve(loadLangPack(ml)).then(()=>{R.mlAsk='';if(_langLoaded(ml)&&S.staffTab==='team'&&S.teamView==='rota')renderTeam();},()=>{R.mlAsk='';});}
+  if((isAdmin()||S.staffRole==='owner')&&_ibg().rows===null&&!R.numAsk){R.numAsk=1;Promise.resolve(_ibgLoad()).then(()=>{if(S.staffTab==='team'&&S.teamView==='rota')renderTeam();});}
+  return`<div class="rta-sum"><div class="rta-sumh"><h3 class="axh-h">${esc(t('rtaPlanned'))}</h3>
+    <span class="rta-ml" role="group" aria-label="${esc(t('atkLang'))}">${[['en','tplEnglish'],['ar','tplArabic']].map(([l,k])=>`<button type="button" class="toggle-btn${ml===l?' active':''}" aria-pressed="${ml===l}" data-on-click="${_on('_atkLang',l)}">${esc(t(k))}</button>`).join('')}</span>
+    <button type="button" class="btn-sm btn-muted" data-on-click="${_on('_rtaPrint')}">${_artIcon('print',14)} ${esc(t('repPrintBtn'))}</button></div>
+    <ul>${[...by.values()].sort((x,y)=>y.h-x.h||x.n.localeCompare(y.n)).map(e=>{const p=_atkNum(e.u);return`<li><span class="rta-who"><bdi>${esc(e.n)}</bdi> <span class="pt-dim">${esc(t('rtaShiftsN').replace('{0}',e.c))} · ${esc(_ptH(e.h))}${p?'':' · '+esc(t('atkNoNum'))}</span></span>${ready?`<a class="btn-sm btn-secondary atk-send" href="${esc('https://wa.me/'+p+'?text='+encodeURIComponent(_atkText(e,ml)))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t('atkSendTo').replace('{0}',e.n))}">${esc(t('atkSend'))}</a>`:''}</li>`;}).join('')}</ul>${_atpHtml([...by.values()])}</div>`;
+}
+// What the planned hours of the part-timers cost, at each person's own rate or their kind's (2026-12-30). Rates are the admins' (the
+// people list is read by them alone), so nobody else has the line. Volunteers are not paid; somebody without a rate is named.
+function _atpHtml(l){
+  if(!isAdmin()||!Array.isArray(_pt().people))return'';
+  const ppl=new Map(_pt().people.filter(p=>p.active&&!_jvVol(p)).map(p=>[String(p.user_id),p])),x=l.filter(e=>ppl.has(e.u)).map(e=>({...e,r:Number(_ptRateOf(ppl.get(e.u),_ptKind(ppl.get(e.u).kind_id)))||0}));if(!x.length)return'';
+  const no=x.filter(e=>!e.r);
+  return`<div class="atp"><span>${esc(t('atpCost'))} <small class="pt-dim">${esc(_ptH(x.reduce((a,e)=>a+(e.r?e.h:0),0)))}</small></span><strong>${_money(Math.round(x.reduce((a,e)=>a+e.h*e.r,0)*100)/100)}</strong>${no.length?`<small class="pt-dim">${esc(t('atpOut').replace('{0}',()=>_commaJoin(no.map(e=>e.n))))}</small>`:''}</div>`;
+}
+// The number a person's week goes to: the one on their profile, else on their ID badge; none, and WhatsApp asks who it is for.
+function _atkNum(uid){const p=((_tm().prof||{})[uid]||{}).phone||(_tmxBadge(uid)||{}).phone||'';const d=p?_waDigits(p):'';return/^\d{8,15}$/.test(d)?d:'';}
+function _atkLang(l){_rta().ml=l==='ar'?'ar':'en';renderTeam();}
+// The words of another language for as long as fn runs (its pack is here: _langLoaded)
+function _atLg(l,fn){const was=S.lang;S.lang=l;try{return fn();}finally{S.lang=was;}}
+function _atkText(e,l){
+  return _atLg(l,()=>{const[a,b]=_rtaWeek(_rta().wk),nm=e.n==='—'?'':e.n.split(/\s+/)[0];
+    return[t('atkHi').replace('{0}',()=>nm).replace('{1}',()=>_coXDay(a)+' – '+_coXDay(b)),...e.l.map(([s,r])=>[_coXDay(s.session_date),_evName(s)+' · '+sessionTime(s),t('atkPlace').replace('{0}',()=>_venueName(s)),_safeUrl(s.meet_url)||'',t('atkRole').replace('{0}',()=>t(CRW_K[r]||'crwRoleDesk'))].filter(Boolean).join('\n'))].join('\n\n').replace(/[\u2066-\u2069]/g,'');});
+}
+// The whole week on one sheet: a night a line, a role a column.
+function _rtaPrint(){
+  const[a,b]=_rtaWeek(_rta().wk),wk=_rtaSess(a,b),span=esc(shortDate(a))+' – '+esc(shortDate(b)),on=CRW_ROLES.filter(r=>wk.some(s=>_crwOf(s.id).some(x=>x.role===r)||(_atnNeed(s)||[]).some(x=>x[0]===r)));
+  const cell=(s,r)=>{const l=_crwOf(s.id).filter(x=>x.role===r).map(x=>`<bdi>${esc(String(x.name||'—'))}</bdi>`),n=((_atnNeed(s)||[]).find(x=>x[0]===r)||[])[1]||0;return l.join('<br>')+(n>l.length?`${l.length?'<br>':''}<i>${esc(t('atnShort').replace('{0}',n-l.length))}</i>`:'');};
+  const body=`<table><thead><tr><th>${t('rp2Night')}</th><th>${t('colSession')}</th><th>${t('infoWhere')}</th>${on.map(r=>`<th>${esc(t(CRW_K[r]))}</th>`).join('')}</tr></thead><tbody>${wk.map(s=>`<tr><td class="rp-day"><b>${esc(_coXDay(s.session_date))}</b><br>${esc(sessionTime(s))}</td><td>${esc(_evName(s))}</td><td>${esc(_venueName(s))}</td>${on.map(r=>`<td>${cell(s,r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  _openReport(_reportShell({rid:'rota',kind:esc(t('rtaTab')),title:span,docTitle:esc(t('rtaTab'))+' '+span,maxWidth:'1180px',body}));
 }
 // Tonight's crew (T13): today's sessions (KSA), each person signed in today or not, and their hours for the night logged or not.
 function _rtaTonight(now){
@@ -967,7 +1012,9 @@ async function _rtaCopy(){
   const twice=[...new Set(rows.flatMap(x=>{const l=_crwClash(x.session_id,x.staff_user_id,rows);if(!l.length)return[];
     const nm=(prev.flatMap(p=>_crwOf(p.id)).find(c=>String(c.staff_user_id)===x.staff_user_id)||{}).name||'—';
     return[`${nm}: ${_crwClashTxt([_sessGet(x.session_id),...l].sort((p,q)=>_sessStart(p).localeCompare(_sessStart(q))))}`];}))];
-  if(!await askConfirm({title:t('rtaCopy'),body:esc(t('rtaCopyAsk').replace('{0}',rows.length))+(twice.length?`<div class="rta-twice"><b>${esc(t('rtaClashH'))}</b><ul>${twice.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''),confirmLabel:t('rtaCopy'),confirmClass:'btn-primary'}))return;
+  await _atwRead(a,b);
+  const nmOf=u=>(prev.flatMap(p=>_crwOf(p.id)).find(c=>String(c.staff_user_id)===u)||{}).name||'—',gone=[...new Set(rows.filter(x=>_atwOff(x.session_id,x.staff_user_id)).map(x=>`${nmOf(x.staff_user_id)}: ${_coXDay(_atwDay(x.session_id))}`))];
+  if(!await askConfirm({title:t('rtaCopy'),body:esc(t('rtaCopyAsk').replace('{0}',rows.length))+(twice.length?`<div class="rta-twice"><b>${esc(t('rtaClashH'))}</b><ul>${twice.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')+(gone.length?`<div class="rta-twice"><b>${esc(t('atwCopyH'))}</b><ul>${gone.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''),confirmLabel:t('rtaCopy'),confirmClass:'btn-primary'}))return;
   R.busy=1;let n=0,bad=0;
   try{for(const x of rows){let r;try{r=await sb.from('session_crew').insert(x).select();}catch(e){r={error:e};}
     if(r&&r.error&&r.error.code==='23505')continue; // added already (another desk)

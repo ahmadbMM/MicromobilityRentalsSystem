@@ -207,7 +207,7 @@ const TMX_SHIRTS=['XS','S','M','L','XL','XXL','XXXL'];
 function _tmxLangName(c){if(c==='other')return t('tmxLangOther');try{return new Intl.DisplayNames([_locale()],{type:'language'}).of(c)||c;}catch(_){return c;}}
 function _tmxP(uid){
   const X=_tmx();
-  if(!X.prof||X.prof.uid!==uid){const p=((_tm().prof||{})[uid])||{};X.prof={uid,langs:Array.isArray(p.languages)?[...p.languages]:[],skills:String(p.skills||''),shirt:String(p.shirt||''),dirty:false};}
+  if(!X.prof||X.prof.uid!==uid){const p=((_tm().prof||{})[uid])||{};X.prof={uid,langs:Array.isArray(p.languages)?[...p.languages]:[],skills:String(p.skills||''),shirt:String(p.shirt||''),phone:p.phone?'+'+p.phone:'',dirty:false};}
   return X.prof;
 }
 function _tmxLang(c){const P=_tmx().prof;if(!P)return;const i=P.langs.indexOf(c);if(i>=0)P.langs.splice(i,1);else if(P.langs.length<12)P.langs.push(c);P.dirty=true;_tmxPaint();}
@@ -216,6 +216,7 @@ async function _tmxPSave(){
   const X=_tmx(),P=X.prof,a=P&&_tmxAcct(P.uid);if(!a||!isAdmin()||X.pBusy)return;
   const out={},sk=P.skills.replace(/\s+/g,' ').trim().slice(0,300);
   if(P.langs.length)out.languages=P.langs.slice(0,12);if(sk)out.skills=sk;if(TMX_SHIRTS.includes(P.shirt))out.shirt=P.shirt;
+  if(P.phone.trim()){const d=_waDigits(_asciiDigits(P.phone));if(!/^\d{8,15}$/.test(d)){const f=document.getElementById('tmx-phone');if(f){_fieldErr(f,t('kioskPhoneErr'));f.focus();}return;}out.phone=d;}
   X.pBusy=true;let r;
   try{
     if(!await _pinApprove(t('tmxProfSave')))return;
@@ -230,12 +231,13 @@ function _tmxProfHtml(a){
   const T=_tm();if(T.profMissing)return'';
   const P=_tmxP(a.user_id);
   if(!isAdmin()){
-    const l=[P.langs.length?_tmxDl(t('tmxLangs'),P.langs.map(_tmxLangName).join(', ')):'',P.skills?_tmxDl(t('tmxSkills'),P.skills):'',P.shirt?_tmxDl(t('tmxShirt'),P.shirt):''].join('');
+    const l=[P.langs.length?_tmxDl(t('tmxLangs'),P.langs.map(_tmxLangName).join(', ')):'',P.skills?_tmxDl(t('tmxSkills'),P.skills):'',P.shirt?_tmxDl(t('tmxShirt'),P.shirt):'',P.phone?_tmxDl(t('vlShPhone'),fmtPhone(P.phone),true):''].join('');
     return l?`<dl class="tmx-dl">${l}</dl>`:'';
   }
   return`<div class="tmx-f"><span class="tm-lbl" id="tmx-l-lang">${t('tmxLangs')}</span><div class="tm-chips" role="group" aria-labelledby="tmx-l-lang">${TMX_LANGS.map(c=>{const on=P.langs.includes(c);return`<button type="button" class="toggle-btn tm-chip${on?' active':''}" aria-pressed="${on}" id="tmx-lg-${c}" data-on-click="${_on('_tmxLang',c)}">${esc(_tmxLangName(c))}</button>`;}).join('')}</div></div>
     <div class="tmx-f2"><label class="tmx-f"><span class="tm-lbl">${t('tmxSkills')}</span><textarea id="tmx-skills" rows="2" maxlength="300" data-on-input="${_on('_tmxPSet','skills',_P('value'))}">${esc(P.skills)}</textarea></label>
     <label class="tmx-f tmx-f-shirt"><span class="tm-lbl">${t('tmxShirt')}</span><select id="tmx-shirt" class="filter-select" data-on-change="${_on('_tmxPSet','shirt',_P('value'))}"><option value="">-</option>${TMX_SHIRTS.map(s=>`<option value="${s}"${P.shirt===s?' selected':''}>${s}</option>`).join('')}</select></label></div>
+    <label class="tmx-f"><span class="tm-lbl">${t('vlShPhone')}</span><input id="tmx-phone" type="tel" inputmode="tel" autocomplete="off" dir="ltr" maxlength="24" value="${esc(P.phone)}" data-on-input="${_on('_tmxPSet','phone',_P('value'))}"></label>
     <div class="tm-save"><button type="button" class="btn-sm btn-green" id="tmx-p-save" data-on-click="${_on('_tmxPSave')}"${P.dirty?'':' disabled'}>${t('saveBtn')}</button></div>`;
 }
 async function _tmxActLoad(more){
@@ -447,7 +449,7 @@ async function _tmInvite(){
   // password is handed over, and say plainly what is missing when it cannot
   const chk=await _tmInviteCheck(r&&r.data&&r.data.user_id,email);
   if(chk.ok===false){_tmInviteBroken(email,chk.missing);_tmLoad();return;}
-  _tmPwdShow(email,pwd);_tmLoad();
+  _tmPwdShow(email,pwd,{name,role});_tmLoad();
   if(chk.ok===null)toast(t('tmInvUnchecked'),'warning');
 }
 // After staff_invite (2026-10-09, migration 20261009208000): staff_invite_check reads back the staff row, the
@@ -550,14 +552,36 @@ async function _tmInfoSave(uid){
 }
 // The temporary password, once, in a centred dialog with Copy: it is not kept anywhere on this page.
 function _on__tmPwd_1(event,el){if(event.target===el)closeConfirm()}
-function _tmPwdShow(email,pwd){
+// wel (a new sign-in only, 2026-12-30): {name, role}, and a welcome message to copy or open in WhatsApp stands under the password.
+function _tmPwdShow(email,pwd,wel){
   const host=document.getElementById('confirm-modal');if(!host)return;
   host.style.display='block';
   host.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_on__tmPwd_1',_EV,_EL)}"><div class="modal-box tm-pwd-box" role="dialog" aria-modal="true" aria-labelledby="tm-pwd-h">
     <div class="modal-title" id="tm-pwd-h">${t('tmTempPwd')}</div><div class="ca-sub">${esc(t('tmTempPwdSub').replace('{0}',email))}</div>
     <div class="tm-pwd" dir="ltr" id="tm-pwd-val">${esc(pwd)}</div>
-    <div class="modal-footer"><button type="button" class="btn-secondary" data-on-click="${_on('_tmPwdCopy',pwd)}">${t('tmCopy')}</button><button type="button" class="btn-primary" data-on-click="${_on('closeConfirm')}">${t('closeBtn')}</button></div>
+    ${wel?`<button type="button" class="btn-secondary tm-pwd-cp" data-on-click="${_on('_tmPwdCopy',pwd)}">${t('tmCopy')}</button><div id="tm-wel" class="tm-wel"></div>`:''}
+    <div class="modal-footer">${wel?'':`<button type="button" class="btn-secondary" data-on-click="${_on('_tmPwdCopy',pwd)}">${t('tmCopy')}</button>`}<button type="button" class="btn-primary" data-on-click="${_on('closeConfirm')}">${t('closeBtn')}</button></div>
   </div></div>`;
+  if(wel){_tm().wel={...wel,email,l:S.lang==='ar'?'ar':'en'};_welDraw();}
+}
+// The welcome message: the address, the sign-in email, the Home Screen, the sections the role opens. Never the password.
+function _welText(w){
+  return _atLg(w.l,()=>{const secs=_roleTabs(w.role).filter(k=>k!=='settings'&&k!=='satride').map(_sectionName);
+    return[t('welHi').replace('{0}',()=>w.name.split(' ')[0]),t('welAddr').replace('{0}',()=>_isStaffHost()?location.origin:STAFF_ORIGIN)+'\n'+t('welMail').replace('{0}',()=>w.email),t('welPwd'),t('welHome'),secs.length?t('welSecs').replace('{0}',()=>_commaJoin(secs)):''].filter(Boolean).join('\n\n').replace(/[\u2066-\u2069]/g,'');});
+}
+function _welDraw(){
+  const w=_tm().wel,el=document.getElementById('tm-wel');if(!w||!el)return;
+  if(!_langLoaded(w.l)){el.innerHTML=_ldg();const l=w.l;Promise.resolve(loadLangPack(l)).then(()=>{if(_langLoaded(l))_welDraw();else if(l!=='en'){w.l='en';_welDraw();}},()=>{});return;}
+  const x=_welText(w);
+  el.innerHTML=`<div class="tm-wel-h"><h3 id="tm-wel-t">${t('welTitle')}</h3><span class="rta-ml" role="group" aria-label="${esc(t('atkLang'))}">${[['en','tplEnglish'],['ar','tplArabic']].map(([l,k])=>`<button type="button" class="toggle-btn${w.l===l?' active':''}" id="tm-wel-${l}" aria-pressed="${w.l===l}" data-on-click="${_on('_welLang',l)}">${esc(t(k))}</button>`).join('')}</span></div>
+    <div class="tm-wel-m" id="tm-wel-m" tabindex="0" role="group" aria-labelledby="tm-wel-t" lang="${w.l}" dir="${w.l==='ar'?'rtl':'ltr'}">${esc(x)}</div>
+    <div class="tm-wel-a"><button type="button" class="btn-secondary" data-on-click="${_on('_welCopy')}">${t('welCopy')}</button><a class="btn-secondary" href="${esc('https://wa.me/?text='+encodeURIComponent(x))}" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>`;
+}
+function _welLang(l){const w=_tm().wel;if(!w)return;w.l=l==='ar'?'ar':'en';_welDraw();const f=document.getElementById('tm-wel-'+w.l);if(f)f.focus();}
+async function _welCopy(){
+  const w=_tm().wel;if(!w)return;
+  try{await navigator.clipboard.writeText(_welText(w));toast(t('tmCopied'),'success');}
+  catch(_){const v=document.getElementById('tm-wel-m');if(v)try{const rg=document.createRange();rg.selectNodeContents(v);const sel=getSelection();sel.removeAllRanges();sel.addRange(rg);}catch(_){}}
 }
 // writeText answers a promise: a refusal (no clipboard, page not focused) used to say Copied and leave an
 // unhandled rejection. Refused, the password is selected on the dialog to copy by hand.

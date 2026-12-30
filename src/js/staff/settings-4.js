@@ -90,7 +90,7 @@ function _tmxMyHtml(){
     const hrs=_axhCall('Summary',S._myHours||null),nx=_tmxNextShift();
     body=`<dl class="tmx-dl">${row('tmInviteRole',_roleLabel(r,!!S._piiMin))}${row('tmCanSees',nm(sees))}${row('tmCanChanges',nm(ch))}${row('tmCanLimits',off.length?off.join(', '):t('tmCanNoLimit'))}${hrs!=null?row('axhRowLbl',hrs,true):''}${nx?row('tmxNextShift',nx):''}</dl>`;
   }
-  return`<section class="form-section set-card tmx-my" aria-labelledby="set-h-my"><h2 class="form-title" id="set-h-my">${t('tmxMyTitle')}</h2>${body}</section>`;
+  return`<section class="form-section set-card tmx-my" aria-labelledby="set-h-my"><h2 class="form-title" id="set-h-my">${t('tmxMyTitle')}</h2>${body}${_deskTabOk('queue')?`<button type="button" class="btn-secondary" aria-haspopup="dialog" data-on-click="${_on('_prcOpen')}">${esc(t('prcTitle'))}</button>`:''}</section>`;
 }
 // ── The work check-in's pop-up (2026-12-24; the bar's button and the state are the core's _pckBtn / _pckBoot) ──
 // Check in and Check out each read the device's position once and hand it to the server, which measures the distance to
@@ -234,6 +234,7 @@ ${S._piiMin?'':`      <section class="form-section set-card jv-my" aria-labelled
         <div class="ca-sub">${t('jvMySub')}</div><div id="jv-my-box">${_jvMyHtml()}</div>
       </section>`}
       ${_tmxMyHtml()}
+      ${_atwSetHtml()}
       <section class="form-section set-card" aria-labelledby="set-h-nt"><h2 class="form-title" id="set-h-nt">${t('setNotif')}</h2>
         <div class="ca-sub">${t('setNotifSub')}</div>
         ${NT_GROUPS.map(([g,secs])=>{const ks=kinds.filter(x=>secs?secs.split(' ').includes(x[2]):!inG.includes(x[2]));return ks.length?`<div class="set-togs set-ntg" role="group" aria-label="${esc(t(g))}"><div class="set-ntg-h" aria-hidden="true">${esc(t(g))}</div>${ks.map(([k,l])=>`<label class="set-tog"><input type="checkbox" data-nt-kind="${k}"${off.includes(k)?'':' checked'} data-on-change="${_on('_setNtToggle',k,_P('checked'))}"><span>${t(l)}</span></label>`).join('')}</div>`:'';}).join('')}
@@ -451,6 +452,7 @@ const BIZ_CARDS=[
   ['coming','bizCardComing','bizCardComingSub',[['ask_min','bizAskMin','askmin'],['come_last','bizComeLast','time'],['come_keep_min','bizComeKeep','int',[0,120]]]],
   // The usual list of what riders bring, per kind of session (2026-12-27): _brKeys; empty until staff tick it
   ['bring','mrBringK','bizCardBringSub',[['bring_usual','','bring']]],
+  ['crewneed','atnTitle','atnSub',[['crew_need','','crewneed']]], // people a night needs by role and kind of ride (2026-12-30): empty until an admin fills it; _atnNeed
   ['arrive','harStaff','harBizSub',[['help_kinds','harBizL','helpkinds']]], // what riders can ask for in Account > Riding (card 64): all four until one is switched off; _help_kinds_on in the database
   ['give','gvT','gvBizSub',[['give_kinds','','givekinds']]], // the kinds of session whose place a rider may give to another account (2026-12-25): none until an admin ticks one; _give_ok in the database
   ['gonogo','n6rBizCard','n6rBizCardSub',[['gonogo_on','n6rBizOn','bool']]], // minimum riders and a decision time per session: off until an admin ticks it (2026-11-06, OT02)
@@ -485,6 +487,7 @@ function _bizTillOk(){
   if(S._bizTill===undefined&&sb){S._bizTill=null;Promise.resolve(sb.from('till_moves').select('id').limit(1)).then(r=>{S._bizTill=!!r&&!r.error;if(S._bizTill)_setAgain();},()=>{});}
   return S._bizTill===true;
 }
+function _atnRoles(kk){return CRW_ROLES.filter(r=>r!=='bikes'||_kindHas(kk,'bike'));}
 function _bizFieldHtml(card,[k,l,kind,ex],ro){
   if(_BIZ_W26.includes(k)&&!_bizTillOk())return'';
   const id=`biz-${k}`,dis=ro?' disabled':'',cur=_biz(k,undefined),def=_bizDefOf(k);
@@ -505,6 +508,8 @@ function _bizFieldHtml(card,[k,l,kind,ex],ro){
   if(kind==='nums'){const v=Array.isArray(cur)?cur:def||[];return`<div class="form-group">${lab}<input id="${id}" type="text" inputmode="numeric" dir="ltr" maxlength="60" value="${esc(v.join(', '))}"${dis}></div>`;}
   if(kind==='bring')return Object.keys(SS_KIND_KEY).map(kk=>{const on=_brUsual(kk);return`<details class="lvl-fld biz-br"><summary><b>${esc(_ssKindName(kk))}</b><span data-biz-br-n>${esc(_commaJoin(on.map(x=>t('brT_'+x))))}</span></summary>
       <div class="biz-br-l" role="group" aria-label="${esc(_ssKindName(kk))}">${_brOf(kk).map(x=>`<label class="set-tog"><input type="checkbox" data-biz-br="${kk}:${x}"${on.includes(x)?' checked':''}${dis}><span>${esc(t('brT_'+x))}</span></label>`).join('')}</div></details>`;}).join('');
+  if(kind==='crewneed'){const v=cur&&typeof cur==='object'?cur:{};return Object.keys(SS_KIND_KEY).map(kk=>{const o=v[kk]&&typeof v[kk]==='object'?v[kk]:{},rs=_atnRoles(kk);return`<details class="lvl-fld biz-br"><summary><b>${esc(_ssKindName(kk))}</b><span>${esc(_commaJoin(rs.filter(r=>o[r]>0).map(r=>t(CRW_K[r])+' '+o[r])))}</span></summary>
+      <div class="biz-kpi">${rs.map(r=>`<div class="form-group"><label for="${id}-${kk}-${r}">${esc(t(CRW_K[r]))}</label><input id="${id}-${kk}-${r}" type="text" data-num inputmode="numeric" min="0" max="30" step="1" value="${o[r]>0?esc(String(o[r])):''}"${dis}></div>`).join('')}</div></details>`;}).join('');}
   if(kind==='mfarule'){const on=!!S._acs.rule;return`<div class="acs-rule"><span>${t('acsRuleL')}: <b>${t(on?'acsOn':'acsOff')}</b></span>${ro?'':`<button type="button" class="btn-sm btn-secondary" id="acs-rule" data-on-click="${_on('_acsRule',!on)}">${t(on?'acsRuleStop':'acsRuleGo')}</button>`}</div>`;}
   if(kind==='cistates')return _n6cStField(id,cur,dis);
   if(kind==='types'){const on=Array.isArray(cur)?cur:[];return`<fieldset class="biz-checks" id="${id}"><legend>${t(l)}</legend>${DEP_TYPES.map(ty=>`<label class="set-tog"><input type="checkbox" data-biz-ty="${esc(ty)}"${on.includes(ty)?' checked':''}${dis}><span>${esc(typeLabel(ty))}</span></label>`).join('')}</fieldset>`;}
@@ -534,7 +539,7 @@ function _bizFieldHtml(card,[k,l,kind,ex],ro){
 }
 function _bizHtml(){
   const ro=!isAdmin();
-  const cards=BIZ_CARDS.filter(c=>c[0]!=='signins'||S._acs).map(([id,tl,sub,fs])=>`<section class="form-section set-card${id==='reasons'||id==='lists'||id==='bring'?' set-wide':''}" aria-labelledby="biz-h-${id}" data-biz-card="${id}">
+  const cards=BIZ_CARDS.filter(c=>c[0]!=='signins'||S._acs).map(([id,tl,sub,fs])=>`<section class="form-section set-card${id==='reasons'||id==='lists'||id==='bring'||id==='crewneed'?' set-wide':''}" aria-labelledby="biz-h-${id}" data-biz-card="${id}">
     <h2 class="form-title" id="biz-h-${id}">${t(tl)}</h2><div class="ca-sub">${t(sub)}</div>
     ${fs.map(f=>_bizFieldHtml(id,f,ro)).join('')}
     <div id="biz-err-${id}" class="set-err" role="alert"></div>
@@ -567,6 +572,8 @@ function _bizRead(id){
     else if(kind==='nums'){const raw=_asciiDigits(val(fid));if(!raw){patch[k]=null;continue;}const l=raw.split(/[,\s،]+/).filter(Boolean).map(Number);
       if(!l.every(n=>Number.isInteger(n)&&n>=1&&n<=120)||l.length>10)return{err:[fid,t('bizRangeErr').replace('{0}',1).replace('{1}',120)]};patch[k]=[...new Set(l)].sort((a,b)=>a-b);}
     else if(kind==='bring'){const o={};document.querySelectorAll('[data-biz-br]').forEach(x=>{if(!x.checked)return;const[a,b]=x.getAttribute('data-biz-br').split(':');(o[a]=o[a]||[]).push(b);});patch[k]=Object.keys(o).length?o:null;}
+    else if(kind==='crewneed'){const o={};for(const kk of Object.keys(SS_KIND_KEY))for(const r of _atnRoles(kk)){const at=`${fid}-${kk}-${r}`,raw=_asciiDigits(val(at));if(!raw)continue;const n=Number(raw);
+      if(!Number.isInteger(n)||n<0||n>30){const d=(document.getElementById(at)||{closest(){}}).closest('details');if(d)d.open=true;return{err:[at,t('bizRangeErr').replace('{0}',0).replace('{1}',30)]};}if(n)(o[kk]=o[kk]||{})[r]=n;}patch[k]=Object.keys(o).length?o:null;}
     else if(kind==='types'){const l=[...document.querySelectorAll('[data-biz-ty]')].filter(x=>x.checked).map(x=>x.getAttribute('data-biz-ty'));patch[k]=l.length?l:null;}
     else if(kind==='cistates'){patch[k]=_n6cStRead(fid);}
     else if(kind==='bool'){patch[k]=!!(document.getElementById(fid)||{}).checked;}

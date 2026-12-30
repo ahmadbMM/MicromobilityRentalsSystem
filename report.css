@@ -146,6 +146,7 @@ th[aria-sort="descending"] .rp-sbtn::after{content:"\25BC"}
 :root .rp-empty{text-align:center;color:#777;padding:18px}
 :root .rp-b8{font-weight:800}
 /* the session report (printSessionReport): the row's number, the booking number, the status's ink */
+:root .rp-day{white-space:nowrap} /* the rota's night and its hours */
 :root .rp-seq{color:#9aa39c;font-weight:500;width:1%;white-space:nowrap} /* a counter, not a booking number: faint beside it */
 :root .rp-b7{font-weight:600}
 :root .rp-st{font-weight:700;color:#111512}
