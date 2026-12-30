@@ -793,7 +793,7 @@ function renderMarket(){
   const gtab=([g,l,vs])=>{const on=grp&&grp[0]===g,c=vs.includes('needs')?vn('needs'):vs.reduce((a,k)=>a+vn(k),0);return`<button type="button" class="filter-pill${on?' active':''}" aria-pressed="${!!on}" data-mk-grp="${g}" data-on-click="${_on('_mkView',vs[0])}">${esc(t(l))}${c?` <span class="tab-badge">${c}</span>`:''}</button>`;};
   let body;try{body=_own(MK_BODY,v)?MK_BODY[v]():_mkS2(v)[0]();}catch(e){console.error('marketplace view failed',e);body=_loadErr(esc(t('errSomethingWrong')),_on('_mkView',v));}
   el.innerHTML=`${_secHead(esc(t('mkTitle')),'',`<div class="mk-head-acts">${_mkHead(v)}</div>`,'mk-head')}
-    <div class="filter-bar mk-views"><div class="filter-row sec-tabs cmy-nav mk-grp">${G.map(gtab).join('')}</div>${grp&&grp[2].length>1?`<div class="filter-row sec-tabs cmy-nav mk-sub">${grp[2].map(tab).join('')}</div>`:''}</div>
+    <div class="filter-bar mk-views"><div class="filter-row sec-tabs cmy-nav mk-grp">${_srchPhone()?G.map(x=>x[2].map(tab).join('')).join(''):G.map(gtab).join('')}</div>${grp&&grp[2].length>1&&!_srchPhone()?`<div class="filter-row sec-tabs cmy-nav mk-sub">${grp[2].map(tab).join('')}</div>`:''}</div>
     <div class="form-section ws-mt0 mk-body mk-v-${v}">${body==null?'':body}</div>`;
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null&&f.setSelectionRange)f.setSelectionRange(pos[0],pos[1]);}catch(_){}}
 }

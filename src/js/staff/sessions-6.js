@@ -1022,19 +1022,22 @@ function renderSessions(){
   const _dowMap={all:'filterAll'};DAY_NAMES.forEach((n,i)=>{_dowMap['d'+i]=()=>dayLabel(n);}); // 'd' keeps the keys in this order (a digit key would sort before 'all')
   const _sortRev=S.sessSortDir!==(S.sessSort==='date'?-1:1);
   const _filtersOn=!!(S.sessQ||[S.sessStatusFilter,S.sessLocFilter,S.sessKind,S.sessFill,S.sessDow,S.sessGen,S.sessFlag,S.sessRange].some(v=>v&&v!=='all'));
+  const _lays=[['list','ssLayCards'],['table','ssLayTable'],['cal','calViewCal'],...(_ssBlk('figs')?[['sum','shSummary']]:[])];
+  const _newB=_editOk('sessions')?`<button class="btn-primary" title="${esc(t('sessionsSub'))}" data-on-click="${_on("_on_renderSessions_50",_EV,_EL)}">${t('newSession')}</button>`:'';
+  const _ssTools=`<button type="button" class="btn-secondary" data-on-click="${_on('_ssCustOpen')}">${t('ssCustomize')}</button>
+        <button type="button" class="btn-secondary t1-sw-btn" aria-haspopup="dialog" data-on-click="${_on('_t1SwOpen')}">${esc(t('t1SwBtn'))}${_t1On()?` <span class="t1-sw-live">${esc(t('t1SwLive'))}</span>`:''}</button>
+        <button type="button" class="btn-secondary ss-bpr" data-on-click="${_on('_bprOpen')}">${ICON_EXPORT} ${t('bprTitle')}</button>`;
   _sessEl.innerHTML=`<div class="ss-page${S.sessDense?' ss-dense':''}">
     <div class="section-header">
       <div>
         <h1 class="page-title">${t('sessionsTitle')}</h1>
       </div>
       <div class="ss-head-btns">
-        <div class="view-toggle sess-view-toggle" role="group" aria-label="${esc(t('ssLayout'))}">
-          ${[['list','ssLayCards'],['table','ssLayTable'],['cal','calViewCal'],...(_ssBlk('figs')?[['sum','shSummary']]:[])].map(([v,k])=>`<button type="button" class="view-toggle-btn${_lay===v?' active':''}" aria-pressed="${_lay===v}" data-on-click="${_on('_ssLay',v)}">${t(k)}</button>`).join('')}
+        ${_srchPhone()?_shTools('sh:sess',{title:t('sessionsTitle'),pri:_newB,grp:[['ssLayout',_lays.map(([v,k])=>`<button type="button" data-on-click="${_on('_ssLay',v)}">${_lay===v?_artIcon('check',13)+' ':''}${t(k)}</button>`).join('')],['moreActionsLbl',_ssTools]]}):`<div class="view-toggle sess-view-toggle" role="group" aria-label="${esc(t('ssLayout'))}">
+          ${_lays.map(([v,k])=>`<button type="button" class="view-toggle-btn${_lay===v?' active':''}" aria-pressed="${_lay===v}" data-on-click="${_on('_ssLay',v)}">${t(k)}</button>`).join('')}
         </div>
-        <button type="button" class="btn-secondary" data-on-click="${_on('_ssCustOpen')}">${t('ssCustomize')}</button>
-        <button type="button" class="btn-secondary t1-sw-btn" aria-haspopup="dialog" data-on-click="${_on('_t1SwOpen')}">${esc(t('t1SwBtn'))}${_t1On()?` <span class="t1-sw-live">${esc(t('t1SwLive'))}</span>`:''}</button>
-        <button type="button" class="btn-secondary ss-bpr" data-on-click="${_on('_bprOpen')}">${ICON_EXPORT} ${t('bprTitle')}</button>
-        ${_editOk('sessions')?`<button class="btn-primary" title="${esc(t('sessionsSub'))}" data-on-click="${_on("_on_renderSessions_50",_EV,_EL)}">${t('newSession')}</button>`:''}
+        ${_ssTools}
+        ${_newB}`}
       </div>
     </div>
     ${_lay==='sum'?_ssFigsHtml(_live):''}
@@ -1052,7 +1055,7 @@ function renderSessions(){
         +_sel('sessDow','ssDow',_dowMap,S.sessDow)
         +(_anyGen||(S.sessGen&&S.sessGen!=='all')?_sel('sessGen','sgLabel',{all:'filterAll',mixed:'sgMixed',male:'sgMale',female:'sgFemale'},S.sessGen):'')
         +_sel('sessFlag','ssFlag',SS_FLAG,S.sessFlag),[..._fS(S,'sessStatusFilter=all sessKind=all'),..._fS(S,'sessFill=all sessLocFilter=all sessDow=all sessGen=all sessFlag=all',1)]]})}
-    <div class="filter-bar">
+    <div class="filter-bar${sessList.length===_live.length&&!_filtersOn?' ss-cnt-none':''}">
       <div class="result-count">${sessList.length!==_live.length?t('resultOfSessions').replace('{0}',sessList.length).replace('{1}',_live.length):''}</div>
       <div class="ss-bar-acts">${_filtersOn?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_ssClear')}">${t('ssClear')}</button>`:''}</div>
     </div>

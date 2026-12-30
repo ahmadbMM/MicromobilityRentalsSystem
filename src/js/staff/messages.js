@@ -92,10 +92,10 @@ function _smRow(m){
   else if(m.status==='new'&&!_sm().noAssign)when.push(esc(t('smWaiting').replace('{0}',_smDur(Date.now()-Date.parse(m.created_at)))));
   const B=(cls,key,fn,primary)=>`<button type="button" class="${primary?'btn-primary':'btn-secondary'} btn-sm ${cls}" data-on-click="${_on(...fn)}">${t(key)}</button>`;
   const flow={
-    new:B('sm-reply','smReplyBtn',['_smReply',id],1)+B('sm-replied','smMarkRepliedBtn',['_smMove',id,'replied'])+B('sm-close','smCloseBtn',['_smMove',id,'closed']),
-    replied:B('sm-close','smCloseBtn',['_smMove',id,'closed'],1)+B('sm-reply','smReplyAgainBtn',['_smReply',id]),
-    closed:B('sm-reopen','smReopenBtn',['_smMove',id,'new']),
-  }[m.status]||'';
+    new:[B('sm-reply','smReplyBtn',['_smReply',id],1),B('sm-replied','smMarkRepliedBtn',['_smMove',id,'replied'])+B('sm-close','smCloseBtn',['_smMove',id,'closed'])],
+    replied:[B('sm-close','smCloseBtn',['_smMove',id,'closed'],1),B('sm-reply','smReplyAgainBtn',['_smReply',id])],
+    closed:['',B('sm-reopen','smReopenBtn',['_smMove',id,'new'])],
+  }[m.status]||['',''],wd=_waDigits(m.phone);
   return`<div class="ca-row sm-row" data-sm-id="${esc(m.id)}" data-status="${esc(m.status)}">
     <div class="ca-head">
       ${_lsBox('sm',m.id,_smRef(m))}<div class="ws-grow"><div class="ca-name"><bdi dir="ltr" class="ws-ref">${esc(_smRef(m))}</bdi> ${esc(m.name)}${m.company?` <span class="sm-company">· ${esc(m.company)}</span>`:''}</div><div class="ca-when">${when.join(' · ')}</div></div>
@@ -114,9 +114,12 @@ function _smRow(m){
       ${m.session_id?kv(t('colSession'),_deskTabOk('sessions')?`<button type="button" class="ca-link sm-sess" data-on-click="${_on('_n6tToSess',m.session_id)}">${esc(_smSessLbl(m.session_id))}</button>`:esc(_smSessLbl(m.session_id))):''}
       ${kv(t('smLblLang'),esc(lang))}
       ${acct?kv(t('wsLblAccount'),`<button type="button" class="ca-link" data-on-click="${_on("showEditCustomerModal",acct.id)}">${esc(acct.name||acct.email||acct.id)}</button>`):''}
+      ${_sm().noAssign?'':`<label class="ca-kv sm-assign"><span>${t('smAssignee')}</span><select class="filter-select" aria-label="${esc(t('smAssignee')+' '+_smRef(m))}" data-on-change="${_on('_smAssign',id,_P('value'))}"><option value="">${esc(t('smUnassigned'))}</option>${[...new Set([...(S.teamMembers||[]),m.assigned_to].filter(Boolean))].sort().map(n=>`<option value="${esc(n)}"${m.assigned_to===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`}
     </div>
     ${m.staff_notes?`<div class="ws-line ws-staff-note"><span>${t('wsLblStaffNotes')}</span>${esc(m.staff_notes)}</div>`:''}
-    <div class="ca-actions">${flow}${_smDealOn(m)&&_editOk('messages')?B('sm-dealb','smDealBtn',['_smDeal',id]):''}${_smCanSess(m)?B('sm-mksess','smMkSess',['_smMakeSess',id]):''}${B('sm-notes','smNotesBtn',['_smNotes',id])}${_sm().noAssign?'':`<label class="sm-assign"><span class="filter-field-lbl">${t('smAssignee')}</span><select class="filter-select" aria-label="${esc(t('smAssignee')+' '+_smRef(m))}" data-on-change="${_on('_smAssign',id,_P('value'))}"><option value="">${esc(t('smUnassigned'))}</option>${[...new Set([...(S.teamMembers||[]),m.assigned_to].filter(Boolean))].sort().map(n=>`<option value="${esc(n)}"${m.assigned_to===n?' selected':''}>${esc(n)}</option>`).join('')}</select></label>`}</div>
+    ${_jobActs('sm:'+id,{title:_smRef(m)+' '+m.name,go:flow[0],tel:_jobTel(m.phone,m.customer_id,'sm:'+id),
+      wa:wd?`<a class="ca-ic ca-chat" href="https://wa.me/${esc(wd)}" target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp"${_piiAttrs('whatsapp',m.customer_id,'sm:'+id,'phone')}>${_artIcon('whatsapp',16)}</a>`:'',
+      rest:flow[1]+(_smDealOn(m)&&_editOk('messages')?B('sm-dealb','smDealBtn',['_smDeal',id]):'')+(_smCanSess(m)?B('sm-mksess','smMkSess',['_smMakeSess',id]):'')+B('sm-notes','smNotesBtn',['_smNotes',id])})}
   </div>`;
 }
 function _smIn(m,f){return f==='all'||(f==='call'?_smCalls().includes(m):_own(SM_DEAL_KEY,f)?m.deal===f:m.status===f);}

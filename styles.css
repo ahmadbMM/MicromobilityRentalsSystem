@@ -12431,8 +12431,6 @@ body.view-staff .pl-ed .dwn-row{display:grid;grid-template-columns:repeat(auto-f
 #tab-messages .sm-qt :is(th,td){padding:6px 0;padding-inline-end:24px;text-align:start;border-bottom:1px solid var(--border);}
 #tab-messages .sm-qt td{font-variant-numeric:tabular-nums;}
 #tab-messages .sm-qt small{color:var(--muted);font-size:var(--sf-fs-sm);}
-#tab-messages .sm-assign{display:inline-flex;align-items:center;gap:6px;margin:0;margin-inline-start:auto;}
-#tab-messages .sm-assign select{min-height:var(--sf-ctl-size);max-width:200px;}
 /* ── Settings > Personal and Display (2026-10-09): the staffer's own choices ── */
 .tpl-box .rm-langs{flex-wrap:wrap;}
 #tab-settings .set-seg{display:flex;flex-wrap:wrap;gap:8px;}
@@ -22699,3 +22697,93 @@ body.view-staff .pl-ed .cpy-nights{max-height:240px;overflow-y:auto;}
 .cpy-day .cpy-lnk{margin-top:8px;}
 .cpy-day .cpy-sum strong{font-size:var(--sf-fs-lg,18px);font-variant-numeric:tabular-nums;}
 .cpy-day .form-group{margin-top:12px;}
+
+/* ══ STAFF ROUND SP170, THE LOOK (2026-12-31) ═══════════════════════════════════════════════════════════════════════
+   131 One line of tools on a phone (_ltPhone): the search, Filters as an icon, a More; the pills slide in one row under. */
+.ltp{display:flex;flex-direction:column;gap:8px;min-width:0;width:100%;}
+.ltp-line,.ltp-2{display:flex;align-items:center;gap:8px;min-width:0;}
+.ltp-line>*{flex:none;}
+.ltp-line .ltp-pills{flex:1 1 0;}
+.ltp-pills{display:flex;align-items:center;gap:6px;min-width:0;}
+.ltp-more{display:inline-flex;align-items:center;justify-content:center;}
+@media (max-width:767px){
+  body.view-staff .ltp-line>.search-wrap.srch-wide{flex:1 1 0!important;width:auto!important;min-width:0!important;margin:0;}
+  body.view-staff .ltp-line>.search-wrap .search-input{min-height:44px;width:100%!important;max-width:none;text-overflow:ellipsis;}
+  body.view-staff .ltp-line>:is(.filter-toggle,.f-clr,.ltp-more,.sps-cam-b){min-width:44px;width:auto;min-height:44px;margin:0;padding:0 10px;justify-content:center;}
+  body.view-staff .ltp:not(.ltp-noq) .ltp-line>.filter-toggle{gap:4px;}
+  body.view-staff .ltp:not(.ltp-noq) .ltp-line>.filter-toggle .f-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+  body.view-staff .ltp-line>:is(.filter-toggle,.sps-cam-b) svg{width:18px;height:18px;}
+  body.view-staff .ltp-view{min-height:44px;min-width:0;max-width:112px;flex:0 1 auto;}
+  body.view-staff .ltp-2>.ltp-view{max-width:180px;}
+  body.view-staff .ltp-view>bdi{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  body.view-staff .ltp-2>*{flex:none;margin:0;}
+  body.view-staff .ltp-2>.ltp-pills{flex:1 1 0;}
+  body.view-staff .ltp-2>:is(select,label){flex:1 1 0;min-width:0;max-width:none;}
+  body.view-staff .ltp-2>label select{width:100%;}
+  body.view-staff .ltp-2>.pb-bar{flex:1 1 100%;}
+  body.view-staff .ltp-2>:is(button,a){min-height:44px;}
+  body.view-staff .ltp-2:has(>.ltp-pills)>:not(.ltp-pills){flex:0 1 auto;}
+  body.view-staff .ltp>.filter-more{margin:0;}
+  body.view-staff .filter-bar:has(>.ltp){display:block;padding:0;border:0;background:transparent;box-shadow:none;margin:0 0 12px;}
+  body.view-staff #tab-sessions .ltp{margin-bottom:8px;}
+  body.view-staff #tab-sessions .ss-cnt-none{display:none;}
+  /* the simple phone view keeps the search alone, and a More only where it holds the section's own work */
+  html[data-staff-simple] body.view-staff #view-staff .tab-panel :is(.ltp-lite,.ltp-view):not(:is(#tab-history,#cact-host,#vapps-host) *){display:none!important;}
+  /* 132 Tab rows on a phone: one sliding row in every section (_tabRowsShow puts the chosen tab in sight). */
+  body.view-staff #view-staff#view-staff :is(.sec-tabs:not(.q-views),.cmy-nav,.hist-tabs,.inv-tabs,.vl-st-tabs,.pm-co-row,.vx-tabs,.tm-views,.ask-tabs>.filter-row,.cr-tabs,.mrc-tabs,.web-ed-tabs,.dc-views,.set-views,.bzg-pills,.ltp-pills,.ltp-pills>span),
+  body.view-staff #cust-modal#cust-modal .ah-tabs{display:flex!important;flex-flow:row nowrap;align-items:stretch;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+    width:auto;max-width:100%;min-width:0;}
+  body.view-staff #view-staff#view-staff :is(.sec-tabs:not(.q-views),.cmy-nav,.hist-tabs,.inv-tabs,.vl-st-tabs,.pm-co-row,.vx-tabs,.tm-views,.ask-tabs>.filter-row,.cr-tabs,.mrc-tabs,.web-ed-tabs,.dc-views,.set-views,.bzg-pills,.ltp-pills,.ltp-pills>span)>*,
+  body.view-staff #cust-modal#cust-modal .ah-tabs>*{flex:0 0 auto;width:auto;min-width:0;height:auto;min-height:44px;white-space:nowrap;text-align:center;justify-content:center;}
+  body.view-staff #view-staff#view-staff .ltp-pills>span{overflow:visible;gap:6px;}
+  body.view-staff #view-staff#view-staff :is(.sec-tabs:not(.q-views),.cmy-nav,.hist-tabs,.inv-tabs,.vl-st-tabs,.vx-tabs,.ltp-pills)::-webkit-scrollbar{display:none;}
+  body.view-staff #tab-lockers .lk-tools{display:flex;align-items:flex-end;gap:8px;margin-top:8px;}
+  body.view-staff #tab-lockers .lk-tools>.lk-day{flex:1 1 0;margin:0;}
+  body.view-staff #tab-lockers .lk-tools>button{min-height:44px;margin:0;}
+}
+/* 133, 134 A job's row (Workshop, website Messages): one green button, call and WhatsApp as icons, a More; its facts two to
+   a row on a phone. */
+body.view-staff .job-acts{align-items:center;gap:8px;flex-wrap:nowrap;}
+body.view-staff .ca-actions.job-acts>button:first-child:not(.ca-ic,.job-more){min-width:0;max-width:260px;}
+body.view-staff .ca-actions.job-acts>:is(.ca-ic,.job-more){display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--sf-ctl-size);min-width:var(--sf-ctl-size);height:var(--sf-ctl-size);padding:0;border-radius:var(--sf-r-ctl);cursor:pointer;}
+body.view-staff #tab-messages .sm-assign{margin:0;}
+body.view-staff #tab-messages .sm-assign select{width:100%;min-width:0;max-width:240px;min-height:var(--sf-ctl-size);margin-top:2px;}
+@media (max-width:767px){
+  body.view-staff :is(#tab-workshop,#tab-messages) .ca-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;}
+  body.view-staff .ca-actions.job-acts>button:first-child:not(.ca-ic,.job-more){flex:1 1 0;max-width:none;min-height:44px;}
+  body.view-staff .ca-actions.job-acts>:is(.ca-ic,.job-more){width:44px;min-width:44px;height:44px;}
+}
+/* 138 Bikes: the types without bikes, a line each, after the list */
+#tab-bikes .flt-none{margin-top:20px;}
+/* 135 Bookings: the line that stays while the list scrolls also names the session. Its words take room only then, inside a
+   line whose height does not change. */
+body.view-staff #tab-queue .q-lc-t{display:none;font-weight:600;font-size:var(--sf-fs-sm);color:var(--text);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+body.view-staff #tab-queue.q-stuck .q-lc-t{display:block;align-self:center;padding-inline-end:6px;}
+body.view-staff #tab-queue.q-find #q-results{min-height:calc(100 * var(--dvh));}
+body.view-staff #tab-queue .q-lc-appr .stat-strip{border-inline-start:0;padding-inline-start:0;}
+@media (max-width:767px){
+  body.view-staff #tab-queue.q-stuck .q-lc-nums>:is(.q-lc-all,.q-lc-sep){display:none;}
+  body.view-staff #tab-queue.q-stuck .q-lc-nums .q-lc-t{font-size:var(--sf-fs-xs);line-height:1.15;white-space:normal;max-height:40px;text-align:start;}
+  body.view-staff #tab-queue .q-lc-appr .stat-strip{overflow-x:auto;scrollbar-width:none;}
+}
+@media (max-width:767px){
+  body.view-staff .sh-more .sh-dt{white-space:nowrap;}
+  /* Sessions: the title, New session and a More on one row */
+  body.view-staff #tab-sessions .section-header{flex-direction:row;align-items:center;flex-wrap:nowrap;gap:8px;}
+  body.view-staff #tab-sessions .section-header>div:first-child{flex:1 1 auto;width:auto;min-width:0;}
+  body.view-staff #tab-sessions .ss-head-btns{width:auto;flex:none;flex-wrap:nowrap;}
+  body.view-staff #tab-sessions .ss-head-btns>button{min-height:44px;}
+  body.view-staff #tab-sessions .sh-more .sh-ml{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+  body.view-staff #tab-sessions .sh-more{min-width:44px;}
+}
+/* Small faults (sp170): the time boxes of the session forms as the date and text boxes; no line at the end of a card's first
+   row; the no-connection band leaves the title its room; the check-in's tick a space before its word; a scan button's words
+   wrap where they do not fit. */
+body.view-staff #tab-sessions input[type="time"]:is(.ss-time,.ss-time2,.ss-collect){background:var(--sf-card);border:1px solid var(--sf-ctl);border-radius:var(--sf-r-ctl);min-height:var(--sf-ctl-size);font-weight:400;}
+body.view-staff.cbs-on #view-staff .view-main{padding-top:calc(var(--cbs-h,0px) + 14px);}
+body.view-staff :is(#checkin-modal,#walkin-modal) .ci-opts .toggle-btn{gap:6px;}
+@media (max-width:767px){
+  body.view-staff table.t-cards.t-cards:is(#_x,*) td:first-child{position:static;box-shadow:none;}
+  body.view-staff #scan-modal .scan-tg>span{white-space:normal;overflow-wrap:anywhere;line-height:1.15;}
+  body.view-staff #scan-modal .scan-tg{min-height:44px;flex:1 1 0;min-width:0;justify-content:center;}
+}

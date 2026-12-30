@@ -201,7 +201,7 @@ function renderStore(){
   const G=S._stoNav=STO_GROUPS.map(([g,l,vs])=>[g,l,vs.filter(shown)]).filter(x=>x[2].length),grp=G.find(x=>x[2].includes(v))||G[0]; // S._stoNav: what the nav offers (specs read it)
   const gtab=([g,l,vs])=>{const on=grp&&grp[0]===g,c=vs.reduce((a,k)=>a+(Number(n[k])||0),0);return`<button type="button" class="filter-pill${on?' active':''}" aria-pressed="${!!on}" data-sto-grp="${g}" data-on-click="${_on("_stoView",vs[0])}">${esc(t(l))}${c?` <span class="tab-badge">${c}</span>`:''}</button>`;};
   el.innerHTML=`${_secHead(esc(t('tabStore')),'',head?`<div class="sto-head-acts">${head}</div>`:'','sto-head')}
-    <div class="filter-bar sto-views"><div class="filter-row sec-tabs cmy-nav sto-grp">${G.map(gtab).join('')}${_secFoldPills('store')}</div>${grp&&grp[2].length>1?`<div class="filter-row sec-tabs cmy-nav sto-sub">${grp[2].map(tab).join('')}</div>`:''}</div>
+    <div class="filter-bar sto-views"><div class="filter-row sec-tabs cmy-nav sto-grp">${_srchPhone()?G.map(x=>x[2].map(tab).join('')).join(''):G.map(gtab).join('')}${_secFoldPills('store')}</div>${grp&&grp[2].length>1&&!_srchPhone()?`<div class="filter-row sec-tabs cmy-nav sto-sub">${grp[2].map(tab).join('')}</div>`:''}</div>
     <div class="form-section ws-mt0">${body()}</div>`;
   const k=fid&&document.getElementById(fid);
   if(k){try{k.focus({preventScroll:true});if(sel!=null&&k.setSelectionRange)k.setSelectionRange(sel[0],sel[1]);}catch(_){}}

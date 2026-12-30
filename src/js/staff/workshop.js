@@ -51,15 +51,15 @@ function _wsRow(j){
   const when=[esc(t('wsSentOn').replace('{0}',fmtStamp(j.created_at)))];
   if(j.status!=='new'&&j.updated_by&&j.updated_by!=='website')when.push(esc(t('flgBy').replace('{0}',j.updated_by)));
   const B=(cls,key,fn,primary)=>`<button type="button" class="${primary?'btn-primary':'btn-secondary'} btn-sm ${cls}" data-on-click="${_on(...fn)}">${t(key)}</button>`;
-  const flow={
-    new:B('ws-confirm','wsConfirmBtn',['_wsSchedule',id],1)+B('ws-cancel','wsCancelBtn',['_wsCancel',id]),
-    confirmed:B('ws-in','wsBikeInBtn',['_wsMove',id,'in_workshop'],1)+B('ws-resched','wsRescheduleBtn',['_wsSchedule',id])+B('ws-cancel','wsCancelBtn',['_wsCancel',id]),
-    in_workshop:B('ws-ready','wsReadyBtn',['_wsReady',id],1)+B('ws-parts','wsPartsBtn',['_wsMove',id,'awaiting_parts']),
-    awaiting_parts:B('ws-partsin','wsPartsInBtn',['_wsMove',id,'in_workshop'],1)+B('ws-ready','wsReadyBtn',['_wsReady',id]),
-    ready:B('ws-collected','wsCollectedBtn',['_wsMove',id,'completed'],1),
-    completed:B('ws-reopen','wsReopenBtn',['_wsReopen',id]),
-    cancelled:B('ws-reopen','wsReopenBtn',['_wsReopen',id]),
-  }[j.status]||'';
+  const flow={ // the next step, then what else the stage allows (behind the ⋯)
+    new:[B('ws-confirm','wsConfirmBtn',['_wsSchedule',id],1),B('ws-cancel sh-danger','wsCancelBtn',['_wsCancel',id])],
+    confirmed:[B('ws-in','wsBikeInBtn',['_wsMove',id,'in_workshop'],1),B('ws-resched','wsRescheduleBtn',['_wsSchedule',id])+B('ws-cancel sh-danger','wsCancelBtn',['_wsCancel',id])],
+    in_workshop:[B('ws-ready','wsReadyBtn',['_wsReady',id],1),B('ws-parts','wsPartsBtn',['_wsMove',id,'awaiting_parts'])],
+    awaiting_parts:[B('ws-partsin','wsPartsInBtn',['_wsMove',id,'in_workshop'],1),B('ws-ready','wsReadyBtn',['_wsReady',id])],
+    ready:[B('ws-collected','wsCollectedBtn',['_wsMove',id,'completed'],1),''],
+    completed:['',B('ws-reopen','wsReopenBtn',['_wsReopen',id])],
+    cancelled:['',B('ws-reopen','wsReopenBtn',['_wsReopen',id])],
+  }[j.status]||['',''];
   const open=!!W.hist[j.id];
   const paid=_wsPaidOf(j);
   const can=_editOk('workshop'),more=can&&j.status!=='cancelled'?((!paid||paid.due>0)&&Number(j.price_final??j.price_quoted)>0?B('ws-pay','wsPayBtn',['_wsPayOpen',id],j.status==='ready'||j.status==='completed'):'')+(W.noX?'':B('ws-mech','wsMechBtn',['_wsMechOpen',id])+B('ws-partadd','wsAddPartBtn',['_wsPartOpen',id])):'';
@@ -86,7 +86,9 @@ function _wsRow(j){
     ${j.lane==='pickup'?line(t('wsLblAddress'),esc(j.pickup_address||'')):''}
     ${line(t('wsLblNotes'),esc(j.notes||''))}
     ${line(t('wsLblStaffNotes'),esc(j.staff_notes||''),'ws-staff-note')}
-    <div class="ca-actions">${can?flow:''}${more}${B('ws-msg','wsMsgBtn',['_wsMsgOpen',id])}${can?B('ws-edit','wsEditBtn',['_wsEdit',id]):''}<button type="button" class="btn-secondary btn-sm ws-hist-btn" aria-expanded="${open}" data-on-click="${_on("_wsHist",id)}">${t(open?'wsHideHistoryBtn':'wsHistoryBtn')}</button></div>
+    ${_jobActs('ws:'+id,{title:_wsRef(j)+' '+j.name,go:can?flow[0]:'',tel:_jobTel(j.phone,j.customer_id,'ws:'+id),
+      wa:`<button type="button" class="ca-ic ca-chat ws-msg" title="WhatsApp" aria-label="${esc(t('wsMsgBtn'))}" data-on-click="${_on('_wsMsgOpen',id)}">${_artIcon('whatsapp',16)}</button>`,
+      rest:more+(can?flow[1]+B('ws-edit','wsEditBtn',['_wsEdit',id]):'')+`<button type="button" class="btn-secondary btn-sm ws-hist-btn" data-on-click="${_on("_wsHist",id)}">${t(open?'wsHideHistoryBtn':'wsHistoryBtn')}</button>`})}
     ${open?_wsHistHtml(j):''}
   </div>`;
 }
