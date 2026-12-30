@@ -574,7 +574,7 @@ const appCssRes = customerCss(riderSkins.css, out + '\n' + appCode + '\n' + ride
 // left as they were in scripts/rider-css-baseline.json (a list that only shrinks).
 {
   const c = checkRiderCss(cssSource, out + '\n' + appCode + '\n' + riderSideText, staffAll, loadRiderAllow());
-  if (c.offenders.length || c.stale.length) throw new Error(`build: styles.css's rider rules left their tokens (use a --fs-* step, an --r-* step and 44px controls, or add a reason to scripts/rider-css-allow.json):\n${c.offenders.map((o) => `  ${o.why}: ${o.sel} { ${o.prop}: ${o.value} }`).concat(c.stale.map((a) => `  allow-list entry matches nothing (take it out of scripts/rider-css-allow.json or rider-css-baseline.json): ${a.sel} { ${a.prop}: ${a.value} }`)).join('\n')}`);
+  if (c.offenders.length || c.stale.length) throw new Error(`build: styles.css's rider rules left their tokens (use a --fs-* step, a --fw-* weight, an --r-* step and 44px controls, or add a reason to scripts/rider-css-allow.json):\n${c.offenders.map((o) => `  ${o.why}: ${o.sel} { ${o.prop}: ${o.value} }`).concat(c.stale.map((a) => `  allow-list entry matches nothing (take it out of scripts/rider-css-allow.json or rider-css-baseline.json): ${a.sel} { ${a.prop}: ${a.value} }`)).join('\n')}`);
   console.log(`build: rider CSS on its tokens (type scale, radius ladder, 44px controls; ${c.allowed} listed exceptions)`);
 }
 // ── One look (2026-12-25): the website's brand tokens, the motion switch, shadow steps, no declaration that never applies, the width scale, one icon stroke ──

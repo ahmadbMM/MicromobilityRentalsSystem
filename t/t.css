@@ -1,4 +1,4 @@
-/* A rider's own ticket page (t/index.html). The app's own colours, sizes and shapes (styles.css, the customer tokens); light only. */
+/* A rider's own ticket page (t/index.html). The app's own colours, sizes, weights and shapes (styles.css, the customer tokens); light only. */
 @font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 700;font-display:swap;src:url(/fonts/SpaceGrotesk-var-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 @font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400 500;font-display:swap;src:url(/fonts/IBMPlexArabic-400-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
 @font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:600 700;font-display:swap;src:url(/fonts/IBMPlexArabic-600-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
@@ -7,6 +7,7 @@
 *{box-sizing:border-box;}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font:400 .9375rem/1.45 'Space Grotesk','IBM Plex Sans Arabic','Noto Sans Devanagari',system-ui,sans-serif;padding:0 16px max(24px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased;}
+html:is([lang="ar"],[lang="ur"]) body{font-size:1rem;} /* Arabic reads smaller than Latin at one size, as in the app (styles.css, --fs-15) */
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:420px;margin:0 auto;padding:12px 0;}
 header img{height:28px;width:auto;}
 select{min-height:44px;max-width:60%;padding:0 12px;border:1px solid var(--line-3);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:1rem;}
@@ -16,9 +17,9 @@ p,h1{margin:0;overflow-wrap:anywhere;}
 h1{font-size:1.625rem;font-weight:700;line-height:1.2;}
 .ride{margin-top:4px;font-weight:600;font-size:1.0625rem;}
 .day,.hrs{color:var(--ink-2);}
-.st{display:inline-block;margin-top:12px;padding:6px 12px;border-radius:8px;background:var(--amber-wash);color:var(--amber);font-weight:600;}
+.st{display:inline-block;margin-top:12px;padding:6px 12px;border-radius:8px;background:var(--amber-wash);color:var(--amber);font-weight:500;}
 .st.in{background:var(--go-wash);color:var(--go-2);}
-.st.off{background:none;color:var(--red);font-size:1.0625rem;}
+.st.off{background:none;color:var(--red);font-size:1.0625rem;font-weight:600;}
 .qr{position:relative;width:232px;height:232px;margin:16px auto 0;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line);}
 .qr canvas{display:block;width:232px;height:232px;}
 .qr [hidden]{display:none;}
@@ -34,7 +35,7 @@ h1{font-size:1.625rem;font-weight:700;line-height:1.2;}
 .clk i{width:8px;height:8px;border-radius:50%;background:var(--go);}
 .num{margin-top:10px;font-size:1.0625rem;}
 .num b{font-size:1.25rem;}
-.at{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);font-weight:600;}
+.at{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);font-weight:500;}
 .col{margin-top:12px;color:var(--ink-2);}
 :is(.col,.old,.hrs) bdi{white-space:nowrap;}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:12px;padding:10px 16px;border:1px solid var(--line-3);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer;}
@@ -43,5 +44,5 @@ h1{font-size:1.625rem;font-weight:700;line-height:1.2;}
 :is(.btn,select):focus-visible{outline:2px solid var(--go);outline-offset:2px;}
 .say p{margin-top:8px;color:var(--ink-2);}
 .load{padding:64px 0;text-align:center;color:var(--ink-2);}
-.old{margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--amber-wash);color:var(--amber);font-weight:600;text-align:center;}
+.old{margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--amber-wash);color:var(--amber);font-weight:500;text-align:center;}
 @media (max-width:339px){.card{padding:16px;}}

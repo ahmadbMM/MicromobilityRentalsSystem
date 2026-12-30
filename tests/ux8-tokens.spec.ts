@@ -8,17 +8,26 @@ import { stubSupabase, loginCustomer, unlockStaff, waitForSb, staffReady } from 
 const run = (file: string, code: string) => execFileSync(process.execPath, ['--input-type=module', '-e', `import * as m from './scripts/${file}'; ${code}`], { encoding: 'utf8' });
 
 test.describe('the build checks', () => {
-  test('rider CSS: a raw px size, an in-scale calc(), a raw radius and a control under 44px are refused; tokens pass', () => {
+  test('rider CSS: a raw px size, an in-scale calc(), a size under 12px, a raw weight, a raw radius and a control under 44px are refused; tokens pass', () => {
     const cases: [string, string, string, boolean][] = [
       ['font-size', '14px', '.x', true], ['font-size', 'var(--fs-15)', '.x', false], ['font-size', 'var(--fs-15,14px)', '.x', false],
       ['font-size', 'calc(22 * var(--fs-u))', '.x', true], ['font-size', 'calc(60 * var(--fs-u,1px))', '.x', false],
-      ['font', '600 13px/1.2 inherit', '.x', true], ['border-radius', '10px', '.x', true], ['border-radius', 'var(--r-tile,10px)', '.x', false],
+      ['font', '600 13px/1.2 inherit', '.x', true],
+      // 2026-12-30: the four weights are tokens, and nothing a rider reads is under 12px
+      ['font-weight', '600', '.x', true], ['font-weight', '800', '.x', true], ['font-weight', 'bold', '.x', true], ['font-weight', 'var(--fw-strong)', '.x', false],
+      ['font-weight', 'var(--fw-title,800)', '.x', false], ['font-weight', 'inherit', '.x', false], ['font', '600 var(--fs-13)/1.2 inherit', '.x', true],
+      ['font', 'var(--fw-label) var(--fs-13)/1.2 inherit', '.x', false], ['font-size', 'calc(10 * var(--fs-u))', '.x', true], ['border-radius', '10px', '.x', true], ['border-radius', 'var(--r-tile,10px)', '.x', false],
       ['border-radius', '50%', '.x', false], ['border-radius', '0', '.x', false],
       ['min-height', '36px', '.rsb-tab', true], ['min-height', '44px', '.rsb-tab', false], ['height', '32px', 'button.go', true],
       ['height', '20px', '.rsb-tab::after', false], ['height', '20px', '.rsb-mark', false],
     ];
     const got = JSON.parse(run('check-rider-css.mjs', `console.log(JSON.stringify(${JSON.stringify(cases)}.map(([p, v, s]) => m.badRiderDecl(p, v, s) !== '')))`));
     expect(got).toEqual(cases.map((c) => c[3]));
+  });
+  test('rider CSS: an event design with its own typeface keeps its weights, by the face it names or by its class', () => {
+    const css = `.a{font-weight:800}.t1-hero-h{font-weight:900}.fh-card-title b{font-weight:800}.q{font-family:'Rubik',sans-serif;font-weight:800}.q2{font-family:var(--face);font-weight:800}`;
+    const got = JSON.parse(run('check-rider-css.mjs', `console.log(JSON.stringify(m.riderCssOffenders(${JSON.stringify(css)}, () => false).map((o) => o.sel)))`));
+    expect(got).toEqual(['.a', '.q2']);
   });
   test('staff CSS: a raw hex colour, a raw z-index and a raw radius are refused; a token and a token\'s own hex pass', () => {
     const cases: [string, string, boolean][] = [
