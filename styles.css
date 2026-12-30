@@ -11882,6 +11882,25 @@ body.view-staff .pl-ed .pl-del{margin-inline-start:auto;}
 
 /* ── Settings > Business / Pricing, saved views, KPI targets, Team accounts (2026-10-09) ── */
 #tab-settings .set-views{margin:4px 0 14px;flex-wrap:wrap;}
+#tab-settings .shw-list,#tab-settings .lnk-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;}
+#tab-settings .shw-list{gap:8px;}
+#tab-settings .shw-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:12px;border:1px solid var(--sf-line2);border-radius:var(--sf-r-card);background:var(--sf-card);}
+#tab-settings .shw-main{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere;}
+#tab-settings .shw-dl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 24px;margin:0;font-size:var(--sf-fs-sm);}
+#tab-settings .shw-dl dt{color:var(--muted);font-size:var(--sf-fs-xs);}
+#tab-settings .shw-dl dd{margin:0;}
+#tab-settings .shw-go{grid-column:2;grid-row:1;min-height:44px;}
+#tab-settings .lnk{display:flex;flex-direction:column;gap:14px;align-items:flex-start;}
+#tab-settings .lnk .form-section{width:100%;margin:0;}
+#tab-settings .lnk-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:12px 0;border-top:1px solid var(--sf-line2);}
+#tab-settings .lnk-row:first-child{border-top:0;}
+#tab-settings .lnk-t{display:flex;flex-wrap:wrap;gap:2px 12px;min-width:0;flex:1 1 260px;}
+#tab-settings .lnk-u{flex-basis:100%;color:var(--muted);font-size:var(--sf-fs-sm);overflow-wrap:anywhere;text-align:start;}
+#tab-settings .lnk-acts{display:flex;flex-wrap:wrap;gap:8px;}
+#tab-settings .lnk-acts .btn-sm{min-height:44px;display:inline-flex;align-items:center;}
+#tab-settings .lnk-off strong,#tab-settings .lnk-offl{color:var(--muted);}
+#tab-settings .lnk-offl{font-size:var(--sf-fs-sm);}
+#confirm-modal .lnk-qr{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;overflow-wrap:anywhere;}
 #tab-settings .biz-pair{border:1px solid var(--border);border-radius:var(--sf-r-ctl);padding:10px 12px;margin:0;display:flex;flex-direction:column;gap:8px;min-width:0;}
 #tab-settings .biz-pair legend{font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);padding:0 4px;}
 /* the usual list of what riders bring, a kind a row (2026-12-27) */
