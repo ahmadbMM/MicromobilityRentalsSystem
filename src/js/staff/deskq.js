@@ -139,6 +139,17 @@ async function _dqRun(){
   if(done.length)toast(t('dqSyncedToast').replace('{0}',done.length));
   if(attn)toast(t('dqAttnToast').replace('{0}',attn),'warning');
 }
+// A corrected height on the booking and, for the account's own rider, on the account (staff_rider_height, 20261231170000).
+// Before that function is in the database: the two rows written as the booking editor writes them.
+async function _ackHWrite(a){
+  const r=await sb.rpc('staff_rider_height',a);
+  if(!r||!r.error||!_rpcAbsent(r.error))return r;
+  const w=await sb.from('queue_entries').update({height:a.p_height,size:a.p_size||null}).eq('id',a.p_booking).select('id'); // fire-and-forget: the caller reads the answer
+  if(w&&w.error)return w;
+  const e=_qGet(a.p_booking),c=e&&e.customerId?_custById(e.customerId):null,n=s=>String(s||'').trim().toLowerCase();
+  if(c&&n(c.name)===n(e.name)){const u=await sb.from('customers').update({height:a.p_height}).eq('id',c.id);if(u&&u.error)return u;}
+  return{data:{ok:_landed(w)}};
+}
 // One change sent: {ok,data}, {net} (no answer: tried again later) or {why} (refused: needs attention).
 async function _dqSend(op){
   const a=op.args||{};
@@ -200,6 +211,11 @@ async function _dqSend(op){
     let r;try{r=await _roFree(()=>sb.rpc(op.kind==='area'?'staff_collect_set':'staff_record_waiver',a));}catch(e){r={error:e};}
     if(r&&r.error)return fail(r);
     return r&&r.data&&r.data.ok===true?{ok:true,data:r.data}:{why:t(op.kind==='area'?'coNotSaved':'errSomethingWrong')};
+  }
+  if(op.kind==='height'){ // a height put right in the check-in (2026-12-30)
+    let r;try{r=await _roFree(()=>_ackHWrite(a));}catch(e){r={error:e};}
+    if(r&&r.error)return fail(r);
+    return r&&r.data&&r.data.ok===true?{ok:true,data:r.data}:{why:t('errSomethingWrong')};
   }
   if(op.kind==='house'){ // On the house after its check-in landed (F10): the PIN / manager door stands; Retry asks for it here
     const opt={kind:'house',amount:Number(op.amt)||0},call=x=>sb.rpc('staff_set_house',{p_booking_id:op.bid,p_on:true,...x});

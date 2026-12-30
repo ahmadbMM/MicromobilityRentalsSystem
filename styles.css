@@ -18280,6 +18280,14 @@ body.view-staff .ivt-box .ivt-add:disabled{opacity:.5;cursor:default;}
    or under or an incident), tonight's first-timers on the First-timers pop-up, the close-night list's rebook item. */
 #checkin-modal .lfb{margin:6px 0;padding:6px 10px;border-radius:var(--r-md,var(--sf-r-ctl));background:rgba(var(--warn-rgb),.12);color:var(--text);font-size:var(--sf-fs-sm);display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere;}
 #checkin-modal .lfb.lfb-bad{background:rgba(var(--red-rgb),.1);border:1px solid rgba(var(--red-rgb),.35);}
+/* The height, corrected inside the check-in (2026-12-30) */
+#checkin-modal .ack-hb{min-height:44px;cursor:pointer;font-family:inherit;gap:8px;}
+#checkin-modal .ack-hb0{background:none;border-style:dashed;}
+#checkin-modal .ack-hed{display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+#checkin-modal .ack-hed label{margin:0;font-size:var(--sf-fs-sm);}
+#checkin-modal .ack-hed input{width:84px;min-height:44px;text-align:center;font-size:var(--sf-fs-xl);font-weight:600;}
+#checkin-modal .ack-hed b{min-width:28px;color:var(--green);font-size:var(--sf-fs-xl);}
+#checkin-modal .ack-hed .btn-sm{min-height:44px;}
 /* Money owed from an earlier night, at the check-in and on the account (2026-12-30) */
 .ack-owed{display:flex;flex-direction:column;gap:6px;margin:8px 0;}
 .ack-owe{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:var(--sf-r-ctl);background:rgba(var(--warn-rgb),.12);color:var(--text);font-size:var(--sf-fs-sm);overflow-wrap:anywhere;}

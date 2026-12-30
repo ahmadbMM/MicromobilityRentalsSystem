@@ -9,7 +9,7 @@ function _incAhSec(a){
 // The desk part's half: the notes' pop-up, Record incident and History > Incidents.
 function _s10Miss(e){return /PGRST205|42P01/.test(String((e&&e.code)||''));}
 async function _sntLoad(ids,force){
-  const o=_snt();ids=ids.map(String).filter(i=>i&&(force||!o.ask.has(i)));if(!ids.length||o.miss)return[_sntBell,_sntDash,_incAhSec,_lfbBox,_bnwItem,_sxhBox,_dntCi,_lrOpen,_crCiBox,_ackOwed,_ackOwedAh].length; // these ride in this part (_s10W); 2026-11-18: the check-in drawer's Last ride and Store order to hand over, the ⋯ menu's Book next week
+  const o=_snt();ids=ids.map(String).filter(i=>i&&(force||!o.ask.has(i)));if(!ids.length||o.miss)return[_sntBell,_sntDash,_incAhSec,_lfbBox,_bnwItem,_sxhBox,_dntCi,_lrOpen,_crCiBox,_ackOwed,_ackOwedAh,_ackHChip,_ackHWhy,_ackHCommit].length; // these ride in this part (_s10W); 2026-11-18: the check-in drawer's Last ride and Store order to hand over, the ⋯ menu's Book next week
   ids.forEach(i=>o.ask.add(i));
   let r;try{r=await sb.from('session_notes').select().in('session_id',ids).order('created_at').limit(1000);}catch(e){r={error:e};}
   if(!r||r.error){if(_s10Miss(r&&r.error)){o.miss=true;_sntPaint('');}else ids.forEach(i=>o.ask.delete(i));return;} // a failed read is asked again by the next paint, as _ckLoad and _crwLoad do (full review 2026-12-22, app57-3)
