@@ -10222,6 +10222,7 @@ async function _suTaken(email,fullPhone,ms){
     return said?'':null;
   })();
   const at=await(ms?Promise.race([ask,new Promise(r=>setTimeout(r,ms,null))]):ask); // ms: a weak signal holds Continue no longer than this
+  if(ms){const v=_suVals();if(S.suStep!==2||v.email+'|'+_normPhone(v.rawPhone,v.cc)!==k)return true;} // Back, or another email or number, while it was asked: the answer is about neither, and the next Continue asks again
   if(at){_suHas(at,at==='a-email'?'errEmailExists':'errPhoneExists');return true;}
   if(at==='')S._suFree=k;
   return false;
@@ -10229,6 +10230,7 @@ async function _suTaken(email,fullPhone,ms){
 // Continue: this screen's boxes are checked, and on the second screen an email or number that already has an account is
 // said there, not after the last screen.
 async function _suNext(){
+  if(Date.now()-(S._suAt||0)<600)return; // a second tap made while this code was still on its way: both run now, one after the other (_authSubmit saw only the taps)
   const n=S.suStep||1,v=_suVals();
   if(_suSay(_suErrs(v).filter(x=>(SU_AT[x[0]]||3)===n),n)||S._authBusy)return;
   if(n===2){
@@ -12595,7 +12597,7 @@ function _runPanelHtml(sess){
       </div>`:''}
       ${nd.email?`<div class="form-group"><label for="run-email">${t('emailAddr')}</label>
         <input type="email" id="run-email" autocomplete="email" value="${esc(val('email',all?String(r.email||''):''))}" placeholder="your@email.com" data-on-input="${_on("_runIn","email",_EL)}"></div>`:''}
-      ${nd.dob?`<div class="form-group"><label for="run-dob-d">${t('birthDateLabel')}</label>${dobFieldHtml('run-dob',val('dob',all&&/^\d{4}-\d{2}-\d{2}$/.test(String(r.birth_date||''))?String(r.birth_date):''),{onchange:'_runDob'})}</div>`:''}`:''}
+      ${nd.dob?`<div class="form-group"><label for="run-dob-d">${t('birthDateLabel')}</label>${dobFieldHtml('run-dob',val('dob',all&&/^\d{4}-\d{2}-\d{2}$/.test(String(r.birth_date||''))?String(r.birth_date):''),{auto:1,onchange:'_runDob'})}</div>`:''}`:''}
     <div class="run-h">${t('emTitle')}</div>
     ${(nd.em||D.emEdit)?`${_emFieldsHtml('run-em-',ev,{name:D.emname,cc:D.emcc,phone:D.emphone,rel:D.emrel},'_runEmIn')}`
       :`<div class="run-em-card"><div class="cu-f1-min0"><div class="run-em-n">${esc(ev.name)}</div><div class="run-em-m">${esc(t('emRel_'+ev.rel))} · <bdi dir="ltr">${esc(ev.phone)}</bdi></div></div>
@@ -12999,7 +13001,7 @@ function _bldPanelHtml(sess){
     <div class="form-group"><label for="bld-phone">${t('vlShPhone')}</label><input type="tel" id="bld-phone" dir="ltr" autocomplete="tel" value="${esc(val('phone',r.phone||''))}" data-on-input="${_on("_runIn","phone",_EL)}"></div>
     <div class="form-group" id="bld-gender-g"${vis?'':' hidden'}><div class="bld-bt-l" id="bld-gender-lab">${t('genderLabel')}</div><input type="hidden" id="bld-gender" value="${esc(gen)}"><div class="bld-roles" role="group" aria-labelledby="bld-gender-lab">${['male','female'].map(x=>`<button type="button" class="bld-pick${gen===x?' on':''}" aria-pressed="${gen===x?'true':'false'}" data-gender="${x}" data-on-click="${_on("_bldPickGender",x)}">${esc(t(x==='male'?'genderMale':'genderFemale'))}</button>`).join('')}</div></div>
     <div class="form-group" id="bld-email-g"${vis?' hidden':''}><label for="run-email">${t('authEmail')}</label><input type="email" id="run-email" autocomplete="email" value="${esc(val('email',String(r.email||'')))}" placeholder="your@email.com" data-on-input="${_on("_runIn","email",_EL)}"></div>
-    <div class="form-group"><label for="run-dob-d">${t('birthDateLabel')}</label>${dobFieldHtml('run-dob',val('dob',/^\d{4}-\d{2}-\d{2}$/.test(String(r.birth_date||''))?String(r.birth_date):''),{onchange:'_runDob'})}</div>
+    <div class="form-group"><label for="run-dob-d">${t('birthDateLabel')}</label>${dobFieldHtml('run-dob',val('dob',/^\d{4}-\d{2}-\d{2}$/.test(String(r.birth_date||''))?String(r.birth_date):''),{auto:1,onchange:'_runDob'})}</div>
     <div class="form-group"><label for="bld-nat">${t('nationalityLabel')}</label><select id="bld-nat" data-on-change="${_on("_runIn","nat",_EL)}"><option value="">${t('selectCountryOpt')}</option>${nationalityOpts(nat)}</select></div></div></div>`;
 }
 // Which club or community (queue_entries.blood_club, 20261105150000; the owner, 2026-11-05): typed, or "I don't have one", donor or visitor alike.
@@ -15960,7 +15962,7 @@ function _vlPanelHtml(sess){
       </div>`:''}
       ${nd.email?`<div class="form-group"><label for="run-email">${t('emailAddr')}</label>
         <input type="email" id="run-email" autocomplete="email" value="${esc(val('email',''))}" placeholder="your@email.com" data-on-input="${_on("_runIn","email",_EL)}"></div>`:''}
-      ${nd.dob?`<div class="form-group"><label for="run-dob-d">${t('birthDateLabel')}</label>${dobFieldHtml('run-dob',val('dob',''),{onchange:'_runDob'})}</div>`:''}`:''}
+      ${nd.dob?`<div class="form-group"><label for="run-dob-d">${t('birthDateLabel')}</label>${dobFieldHtml('run-dob',val('dob',''),{auto:1,onchange:'_runDob'})}</div>`:''}`:''}
     <div class="run-h">${t('emTitle')}</div>
     ${(nd.em||D.emEdit)?`${_emFieldsHtml('run-em-',ev,{name:D.emname,cc:D.emcc,phone:D.emphone,rel:D.emrel},'_runEmIn')}`
       :`<div class="run-em-card"><div class="cu-f1-min0"><div class="run-em-n">${esc(ev.name)}</div><div class="run-em-m">${esc(t('emRel_'+ev.rel))} · <bdi dir="ltr">${esc(ev.phone)}</bdi></div></div>
@@ -17073,6 +17075,7 @@ function _dobSync(id){
 function _dobLeave(id,ev){
   const row=document.getElementById(id+'-row'),hid=document.getElementById(id),y=document.getElementById(id+'-y');
   if(!row||!hid||!y||!y.value||(ev&&ev.relatedTarget&&row.contains(ev.relatedTarget)))return;
+  if(row.parentElement.querySelector(':scope>.pg-msg'))return; // a refused save has said it there already; typing takes that line away
   const e=_dobErr(hid.value);if(e)_fieldErr(document.getElementById(id+'-d'),e);
 }
 // Resolves true when the gate took the screen (the caller stops there); false to carry on.
@@ -18526,7 +18529,7 @@ function _afxItemHtml(k,g){
   else if(k==='email')body=`<input id="afx-email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" value="${esc(v.email||'')}" placeholder="your@email.com" aria-labelledby="afx-l-${k}" data-on-input="${_on("_afxClr","email")}"${dis}>`;
   else if(k==='phone'){const p=v.phone||{};const cc=p.cc||'+966';
     body=`<div class="phone-row"><select class="phone-cc" id="afx-cc" autocomplete="tel-country-code" aria-label="${esc(t('a11yDialCode'))}" data-on-change="${_on("_afxMobSync")}"${dis}>${_ccOpts(cc)}</select><input class="phone-num" id="afx-phone" type="tel" inputmode="tel" autocomplete="tel" value="${esc(p.num||'')}" placeholder="5x xxx xxxx" aria-labelledby="afx-l-${k}" data-on-input="${_on("_on_afxPhone",_EV,_EL)}"${dis}></div>`;}
-  else if(k==='birth_date')body=dobFieldHtml('afx-birth',v.birth_date||'',{onchange:'_afxBirth',disabled:!!g.saving});
+  else if(k==='birth_date')body=dobFieldHtml('afx-birth',v.birth_date||'',{auto:1,onchange:'_afxBirth',disabled:!!g.saving});
   else if(k==='gender')body=seg('gender',[['male',t('genderMale')],['female',t('genderFemale')]]);
   else if(k==='nationality')body=`<select id="afx-nat" class="${v.nationality?'':'ph'}" aria-labelledby="afx-l-${k}" data-on-change="${_on("_on_afxNat",_EV,_EL)}"${dis}><option value="">${esc(t('selectNationalityOpt'))}</option>${nationalityOpts(v.nationality||'')}</select>`;
   else if(k==='height')body=`<input id="afx-height" type="text" data-h3 inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(v.height||'')}" placeholder="${esc(t('heightPlaceholder'))}" aria-labelledby="afx-l-${k}" data-on-input="${_on("_afxClr","height")}"${dis}>`;

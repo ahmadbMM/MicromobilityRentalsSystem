@@ -108,6 +108,15 @@ test.describe('@customer:runher Run for Her', () => {
     await expect(page.locator('#tab-register .bk-ok .bk-two a')).toHaveAttribute('href', run.meet_url);
   });
 
+  test('a missing birth date is asked in three boxes the phone may fill in, as it does the name and email beside them', async ({ page }) => {
+    await custBoot(page, { 'rpc:customer_profile': profile({ birth_date: null }), 'rpc:customer_emergency': contact }, { birth_date: null });
+    await page.locator('#land-events .landing-event-card.ev-runher').click();
+    await expect.poll(() => page.evaluate('S.selSession')).toBe(RUN);
+    await page.locator('#tab-register .mm-reg-foot .btn-primary').click();
+    await expect(page.locator('#run-dob-d')).toBeVisible();
+    expect(await page.evaluate(`['run-first','run-email','run-dob-d','run-dob-m','run-dob-y'].map(i=>document.getElementById(i).autocomplete)`)).toEqual(['given-name', 'email', 'bday-day', 'bday-month', 'bday-year']);
+  });
+
   test('an account that holds everything is asked the distance only', async ({ page }) => {
     await custBoot(page, { 'rpc:customer_profile': profile({ name: 'Sara Haddad', email: 'sara@example.com' }), 'rpc:customer_emergency': contact }, { name: 'Sara Haddad' });
     await page.locator('#land-events .landing-event-card.ev-runher').click();
