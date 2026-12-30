@@ -329,7 +329,7 @@ function _mrbXlsx(){
 }
 function _mrbCsv(){
   const o=_mrbOpts(),b=_mrbBuild(o);if(!b.rows.length){toast(t('vrbNoRows'),'warning');return;}
-  const csv=_mrbRows(b,o).map(r=>r.map(_csvCell).join(',')).join('\n'),url=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
+  const csv=[..._mrbRows(b,o),[_takenBy(b.rows.length)]].map(r=>r.map(_csvCell).join(',')).join('\n'),url=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download=_mrbFile(o,'csv');a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},4000);
   _mrbDone(b,'export');
 }

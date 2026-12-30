@@ -40,6 +40,9 @@ function _csvParse(text){
     cell+=c;
   }
   if(cell!==''||row.length)end();
+  // a sheet exported here and read back in: its last line says who took it (_takenBy), and is no row
+  const z=rows.length>1&&rows[0].length>1?rows[rows.length-1].filter(x=>String(x).trim()):[];
+  if(z.length===1&&/MicroMobility/.test(z[0])&&/\d/.test(z[0]))rows.pop();
   return rows;
 }
 // A real calendar day, not just the shape of one: 2026-13-01 is refused.
