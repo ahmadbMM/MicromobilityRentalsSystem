@@ -127,6 +127,18 @@ test.describe('@customer:bookings cx30 Move to another date first, then Cancel (
     await expect(dlg.locator('.cr-acts button')).toHaveText(['Cancel booking', 'Keep booking']);
   });
 
+  test('many dates on a small phone: they scroll on their own, and Cancel stays in sight under them', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await open(page, [2, 3, 4, 5, 6, 7, 8, 9].map((k) => jcc('u' + k, off(k))), [bk('u2', off(2))]);
+    await page.evaluate(`showCancelReasonModal(${JSON.stringify(await idOf(page, 'u2'))})`);
+    const dlg = page.locator('#cancel-reason-modal');
+    await expect(dlg.locator('#cr-mvl button')).toHaveCount(7);
+    await expect(dlg.locator('.cr-go')).toBeInViewport({ ratio: 1 });
+    await dlg.locator('#cr-mvl button').last().scrollIntoViewIfNeeded();
+    await expect(dlg.locator('#cr-mvl button').last()).toBeInViewport();
+    await expect(dlg.locator('.cr-go')).toBeInViewport({ ratio: 1 });
+  });
+
   test('a date tapped there moves the booking, and the dialog goes', async ({ page }) => {
     const rows = [bk('u2', off(2))];
     const moved: string[] = [];
@@ -248,6 +260,8 @@ test.describe('@customer:paint cx30 the workshop ticket carries its bank transfe
     await expect(box.locator('.vt-cp')).toHaveCount(4);
     await expect(box.locator('.pg-btn')).toHaveText('Send receipt');
     await expect(box.locator('.pg-btn')).toBeDisabled();
+    const x = (await box.locator('.vt-x').boundingBox())!; // its close button has the size of the others
+    expect(Math.min(x.width, x.height)).toBeGreaterThanOrEqual(44);
     await expect(box).not.toContainText(/QR|deadline|before|by \d/i);
   });
 
