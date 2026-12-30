@@ -10362,7 +10362,7 @@ function doLogout(silent){
   {const pc=S.loggedIn||getSession();if(pc&&pushEnabled())pushUnsubscribe(pc).catch(()=>{});S._pp=null;S._pcFor=null;S._rmDone=null;S._ppErr='';}
   const _outId=((S.loggedIn||getSession())||{}).id; // the account leaving: its Community copies go below
   S._har=S._rkt=S._gl=null;if(document.querySelector('.har-pop,.lkr-box,.mt-pop,.gl-pop'))closeConfirm(); // Help when I arrive, a locked ride's box (it says whether an application waits), a rider's ticket link: never left open for the next person
-  S._abf=null; // the riders they book for (Account): not the next person's
+  S._abf=S._rdOut=null; // the riders they book for (Account), and the names removed from them: not the next person's
   S.loggedIn=null;clearSession();_fnlNew(silent?1:2);S._commAccess=null;S._sr3mAsk=0;
   try{_kpOut(silent||_kpOff()?'b':'bw');}catch(e){} // the copies the two sites' servers keep; logged out on the main website already: a sign-in made there since stands
   if(!silent)_cochPark(''); // a company's join code still kept from a link (F26) was for whoever just signed out, not the next person on this phone; a sign-in that only ended (silent) keeps it for their way back in
@@ -22891,9 +22891,9 @@ function _rdPicks(i){
   const c=S.loggedIn||getSession();if(!c)return[];
   const used=new Set(Array.from({length:S.regQty},(_,j)=>j===i?'':_rdKey(_rdName(j)))),out=[],past=_rdPast();
   if(!used.has(_rdKey(c.name)))out.push({k:_rdKey(c.name),name:c.name,me:true});
-  const sv=_svrOn()&&S._svr?S._svr.rows:[],gone=S._svr&&S._svr.gone||[];
+  const sv=_svrOn()&&S._svr?S._svr.rows:[],gone=S._rdOut||[]; // S._rdOut: 'account|name' removed in this visit, here or in Account; a past booking does not offer them again
   sv.forEach(r=>{const k=_rdKey(r.name),p=past.find(x=>x.k===k);if(!used.has(k))out.push({k,name:r.name,h:r.height_cm,ty:r.bike_type,at:p&&p.h===r.height_cm?p.at:'',id:r.id});});
-  const rest=past.filter(p=>!used.has(p.k)&&!gone.includes(p.k)&&!sv.some(r=>_rdKey(r.name)===p.k));
+  const rest=past.filter(p=>!used.has(p.k)&&!gone.includes(c.id+'|'+p.k)&&!sv.some(r=>_rdKey(r.name)===p.k));
   return out.concat(rest.slice(0,Math.max(0,6-out.filter(x=>x.id).length)));
 }
 function _rdPicksHtml(i){
@@ -23023,7 +23023,7 @@ function _rvAddHtml(s){
 async function _svrLoad(){
   const c=S.loggedIn||getSession();if(!_svrOn()||!c||!c.session_token||!sb)return;
   if(S._svr&&S._svr.for===c.id)return S._svr.p; // on its way: whoever saves waits for it (_svrKeep)
-  const o=S._svr={for:c.id,rows:[],gone:[]};
+  const o=S._svr={for:c.id,rows:[]};
   o.p=sb.rpc('customer_riders_list',{p_id:c.id,p_token:c.session_token}).then(x=>x,e=>({error:e})).then(r=>{
   if(S._svr!==o||r.error||!Array.isArray(r.data))return; // no list, no names: the bookings' own are there
   o.ok=true;o.rows=r.data.filter(x=>x&&x.id&&x.name);_rdPicksPaint();});
@@ -23032,6 +23032,7 @@ async function _svrLoad(){
 // The riders named in a booking that stands. A seat has no height or bike: what is saved of that rider stays.
 async function _svrKeep(entries){
   const c=S.loggedIn||getSession();if(!c||!c.session_token)return;
+  if(S._rdOut)S._rdOut=S._rdOut.filter(k=>!entries.some(e=>k===c.id+'|'+_rdKey(e.name))); // booked again: offered again
   await _svrLoad();const read=S._svr&&S._svr.for===c.id&&S._svr.ok,old=read?S._svr.rows:[],me=_rdKey(c.name),did=new Set([me]);
   for(const e of entries){
     const k=_rdKey(e.name);if(!k||did.has(k))continue;did.add(k);
@@ -23047,7 +23048,7 @@ async function _svrGone(id){
   const c=S.loggedIn||getSession(),o=S._svr;S._svrX=null;if(!c||!o)return;
   let r;try{r=await sb.rpc('customer_rider_remove',{p_id:c.id,p_token:c.session_token,p_rider_id:id});}catch(e){r={error:e};}
   if(r.error){_errNote(t('errConnection'));_rdPicksPaint();return;}
-  const x=o.rows.find(y=>y.id===id);o.rows=o.rows.filter(y=>y.id!==id);if(x)o.gone.push(_rdKey(x.name)); // false: another device removed it first
+  const x=o.rows.find(y=>y.id===id);o.rows=o.rows.filter(y=>y.id!==id);if(x)(S._rdOut=S._rdOut||[]).push(c.id+'|'+_rdKey(x.name)); // false: another device removed it first
   if(S._abf)S._abf.at=0;
   _rdPicksPaint();
 }
@@ -23101,7 +23102,8 @@ async function _abfGone(id){
   m.x=null;if(S._abf!==m)return;
   if(!bad){ // false from the server: another device removed it first; gone either way
     const r=m.rows[at];m.rows=m.rows.filter(y=>y.id!==id);
-    const o=S._svr;if(o&&o.for===c.id){o.rows=o.rows.filter(y=>y.id!==id);if(r)o.gone.push(_rdKey(r.name));} // a booking being made offers the name no more
+    if(r)(S._rdOut=S._rdOut||[]).push(c.id+'|'+_rdKey(r.name)); // the next booking of this visit does not offer the name from a past one
+    const o=S._svr;if(o&&o.for===c.id)o.rows=o.rows.filter(y=>y.id!==id); // nor the booking being made
   }
   _abfPaint();
   const h=document.getElementById('abf-host'),b=h?h.querySelectorAll('.abf-x'):[],f=bad?h&&h.querySelector(`[data-abf="${CSS.escape(String(id))}"]`):b[at]||b[at-1]||document.getElementById('acc-pg-riders-h');

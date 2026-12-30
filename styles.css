@@ -4002,6 +4002,7 @@
     /* Popovers scale in from their trigger (150ms, strong ease-out); modals stay centered */
     @keyframes payMenuIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
     .pay-menu-popup{transform-origin:top left;animation:payMenuIn var(--t-fast) var(--ease) both;}
+    body:not(.view-staff) .pay-menu-popup:not(.modal-backdrop){max-height:calc(100 * var(--dvh) - 16px);overflow-y:auto;} /* sixteen languages on a low screen, or in a larger text: the list scrolls, its first row on the screen */
     /* The pay and language menus are placed by JS: `left` under the pressed control in LTR, `right`
        in RTL. The menu is direction-aware on its own - it grows from the anchored corner and its
        rows and their text run from the start edge; its inline padding (5px) and shadow (0 6px 24px)
@@ -19348,25 +19349,37 @@ html[data-rfs="115"] body:not(.view-staff){--fs-u:calc(.0625rem * 1.15);}
 html[data-rfs="130"] body:not(.view-staff){--fs-u:calc(.0625rem * 1.3);}
 html.ios-dt[data-rfs="115"] body:not(.view-staff){--fs-u:clamp(1.15px, calc(1rem / 17 * 1.15), 1.35px);}
 html.ios-dt[data-rfs="130"] body:not(.view-staff){--fs-u:clamp(1.3px, calc(1rem / 17 * 1.3), 1.35px);}
-/* What Large and Larger need on a phone, so that no word is cut, broken in two or drawn over another (every rider screen
-   and pop-up seen at 320 to 390px in English, Arabic, Malay and Portuguese): Account's rows put the value under the name
-   (the empty ::after keeps a row without a value centred); its three-part switch and the Community page's take one step
-   less on the narrowest phones; the T-shirt sizes' "Not set", each bike on the riders step and Help's two buttons take a row of their own; a
-   ticket's date may break; a mobile number's box gives way to its digits; a date card's name takes two lines; the long titles and the T100 card's words take a step less on the narrowest; the count beside "Badges to earn" goes under it; the tab bar's names stop at 12px (13px with
+/* What Large and Larger need so that no word is cut, broken in two or drawn over another. Seen at 130% at 320, 360 and 390px in
+   English, Arabic, Malay or Portuguese: the main rider screens and pop-ups, and the steps and the ticket of each session kind;
+   at 115% the main screens only.
+   At every width (the menu is a narrow column beside its page on a computer too): Account's rows put the value under the name
+   (the empty ::after keeps a row without a value centred). */
+html[data-rfs] body:not(.view-staff) #tab-account .acc-menu .acc-row:not([hidden]){display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:0 12px;align-content:center;}
+html[data-rfs] body:not(.view-staff) #tab-account .acc-menu .acc-row-ic{grid-row:1 / span 2;}
+html[data-rfs] body:not(.view-staff) #tab-account .acc-menu .acc-row-t{grid-column:2;white-space:normal;overflow-wrap:anywhere;}
+html[data-rfs] body:not(.view-staff) #tab-account .acc-menu .acc-row-v{grid-column:2;grid-row:2;max-width:none;text-align:start;white-space:normal;overflow-wrap:anywhere;}
+html[data-rfs] body:not(.view-staff) #tab-account .acc-menu .acc-row>.cu-ic{grid-column:3;grid-row:1 / span 2;}
+html[data-rfs] body:not(.view-staff) #tab-account .acc-menu .acc-row:not([hidden])::after{content:'';grid-column:2;grid-row:2;}
+/* On a phone: Account's three-part switch and the Community page's take one step less on the narrowest phones; the T-shirt
+   sizes' "Not set", each bike on the riders step, Victory Lap's three times and Help's two buttons take a row of their own; a
+   ticket's date and its buttons' words may break and its title takes three lines (five and a step less on the narrowest); the
+   KAUST pass link stays in its card; Details puts each fact under its name on the narrowest; T100's code stays on one line, with its Copy button under it on the narrowest; a mobile
+   number's box gives way to its digits; a date card's name takes two lines; the long titles and the T100 card's words take a
+   step less on the narrowest; the count beside "Badges to earn" goes under it; the tab bar's names stop at 12px (13px with
    four tabs), where they still fit side by side. */
 @media (max-width:480px){
-  html[data-rfs] body:not(.view-staff) #tab-account .acc-menu .acc-row:not([hidden]){display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:0 12px;align-content:center;}
-  html[data-rfs] body:not(.view-staff) #tab-account .acc-menu .acc-row-ic{grid-row:1 / span 2;}
-  html[data-rfs] body:not(.view-staff) #tab-account .acc-menu .acc-row-t{grid-column:2;white-space:normal;overflow-wrap:anywhere;}
-  html[data-rfs] body:not(.view-staff) #tab-account .acc-menu .acc-row-v{grid-column:2;grid-row:2;max-width:none;text-align:start;white-space:normal;overflow-wrap:anywhere;}
-  html[data-rfs] body:not(.view-staff) #tab-account .acc-menu .acc-row>.cu-ic{grid-column:3;grid-row:1 / span 2;}
-  html[data-rfs] body:not(.view-staff) #tab-account .acc-menu .acc-row:not([hidden])::after{content:'';grid-column:2;grid-row:2;}
   html[data-rfs] body:not(.view-staff) .tsz-grid.tsz-none>.tsz-b:first-child{grid-column:1 / -1;}
   html[data-rfs] body:not(.view-staff) .bk-tiles .bk-tile{grid-column:1 / -1;flex-direction:row;gap:10px;padding:8px 10px;text-align:start;}
   html[data-rfs] body:not(.view-staff) .bk-tiles .bk-tile .bk-pic{width:80px;}
   html[data-rfs] body:not(.view-staff) .bk-tiles .bk-tile .bk-t{flex:1;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;}
   html[data-rfs] body:not(.view-staff) .rh-talk{grid-template-columns:1fr;}
   html[data-rfs] body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when :is(.tk-seg,.tk-collect){white-space:normal;}
+  html[data-rfs] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card .ticket-num.tk-title{-webkit-line-clamp:3;line-clamp:3;}
+  html[data-rfs] body:not(.view-staff) .t1-code-v{font-size:min(var(--fs-20),5vw);}
+  html[data-rfs] body:not(.view-staff) .vl-t5{grid-template-columns:1fr;}
+  html[data-rfs] body:not(.view-staff) :is(#tab-myrides,#tab-register) .cu-tk-btns :is(.cu-tk-cal,.cu-tk-dir,.cu-tk-live,.cu-tk-more){white-space:normal;overflow-wrap:anywhere;}
+  html[data-rfs] body:not(.view-staff) :is(.ktb-gate,.ktb-gate-no){grid-template-columns:minmax(0,1fr);}
+  html[data-rfs] body:not(.view-staff) .ktb-gate-go{white-space:normal;}
   html[data-rfs] body:not(.view-staff) .sess-card:has(>.sess-band)>.sess-card-kicker .sess-comm-chip.has-ic{flex:0 1 auto;white-space:normal;font-size:var(--fs-17);}
   html[data-rfs] body:not(.view-staff) .mr-bm-t{flex-wrap:wrap;row-gap:4px;}
   html[data-rfs] body:not(.view-staff) .cust-bnav-btn{font-size:min(var(--fs-12), .8125rem);}
@@ -19377,7 +19390,15 @@ html.ios-dt[data-rfs="130"] body:not(.view-staff){--fs-u:clamp(1.3px, calc(1rem 
   html[data-rfs] body:not(.view-staff) .phone-row .phone-num{min-width:0;padding-inline:8px;} /* a mobile number whole, beside its code */
   html[data-rfs] body:not(.view-staff) .phone-row .phone-cc{width:96px!important;padding-inline:8px 28px;}
   html[data-rfs] body:not(.view-staff) .pg-title{font-size:var(--fs-20);}
-  html[data-rfs] body:not(.view-staff) .t1-flow-head{flex-direction:column;align-items:flex-start;}
+  html[data-rfs] body:not(.view-staff) .ev-info .ev-info-facts>div{grid-template-columns:minmax(0,1fr);gap:0;}
+  html[data-rfs] body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card .ticket-num.tk-title{font-size:min(var(--fs-26),8.2vw);-webkit-line-clamp:5;line-clamp:5;}
+  html[data-rfs] body:not(.view-staff) .t1-code-v{font-size:min(var(--fs-20),4.7vw);}
+  html[data-rfs] body:not(.view-staff) .t1-code{grid-template-columns:minmax(0,1fr);}
+  html[data-rfs] body:not(.view-staff) .t1-code .t1-code-copy{grid-column:1;grid-row:auto;justify-self:start;}
+  html[data-rfs] body:not(.view-staff) :is(.t1-flow-head,.t1-gate-top){flex-direction:column;align-items:flex-start;}
+  html[data-rfs] body:not(.view-staff) .t1-info-head{flex-wrap:wrap;}
+  html[data-rfs] body:not(.view-staff) .t1-info-head .t1-info-hk{order:1;flex:1 0 100%;}
+  html[data-rfs] body:not(.view-staff) .t1-info-head .t1-info-mark{margin-inline-end:auto;}
   html[data-rfs] body:not(.view-staff) .t1-hero .t1-hero-cta{font-size:var(--fs-12);}
 }
 
