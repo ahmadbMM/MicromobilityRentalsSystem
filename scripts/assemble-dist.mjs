@@ -50,7 +50,9 @@ const BUILT_JS = new Set(['app.js', 'staff.js', 'service-worker.js']);
 // screen, the boards) came after the first figure: CI reads 328.9 KB. The same files went out as written until now, 401 KB.
 // 332 -> 195 (2026-12-25): the modules ship with their English alone (scripts/cut-words.mjs): 173.7 KB.
 // 195 -> 180 (2026-12-25): 177.0 KB measured, and 1.5 %.
-const SIDE_BUDGET_KB = 180;
+// 180 -> 184 (2026-12-30): a race badge's time in badge-share.js (its second switch, the ask to link a result first, the
+// pictures by what they carry): 179.4 KB locally, 180.4 on CI (run 52657053800, which deployed nothing).
+const SIDE_BUDGET_KB = 184;
 export const DIRS = ['functions', 'staff', 'staff-parts', 'rider-parts', 'vendor', 'splash', 'fonts', 'lang', 'assets', 'cities', 't']; // t: a rider's own ticket page (2026-12-27); staff-parts: the staff half's sections, written by build-html; rider-parts: the one-off events' steps and skins, the same way (2026-12-08)
 
 // Which requests run functions/_middleware.js (2026-10-05). With no _routes.json every request did:
