@@ -158,7 +158,7 @@ test.describe('@customer:bookings cx30 Move to another date first, then Cancel (
     const id = await idOf(page, 'u1'), sent = await moves(page, id);
     await page.evaluate(`_loadRiderPart('attend')`);
     await page.evaluate(`_tkActsOpen(${JSON.stringify(id)},'cal.share.edit.resch.cancel')`);
-    const b = (await page.locator('.tk-act-cancel').boundingBox())!, at: [number, number] = [b.x + b.width / 2, b.y + b.height / 2];
+    const at = await spot(page, '.tk-act-cancel');
     await page.mouse.click(...at);
     const dlg = page.locator('#cancel-reason-modal');
     await expect(dlg.locator('#cr-mvl button')).toHaveCount(7);
@@ -170,6 +170,45 @@ test.describe('@customer:bookings cx30 Move to another date first, then Cancel (
     await expect(dlg.locator('#cr-mvl button')).toHaveCount(7); // still there, and now it can be used
     await dlg.locator('#cr-mvl button').first().click();
     await expect.poll(() => sent.map((c) => c.to)).toEqual(['u3']);
+  });
+
+  // where a finger on that button lands, once a tap there reaches it (the start screen has gone, the pop-up stands still)
+  async function spot(page: Page, sel: string): Promise<[number, number]> {
+    await page.locator(sel).click({ trial: true });
+    const b = (await page.locator(sel).boundingBox())!;
+    return [b.x + b.width / 2, b.y + b.height / 2];
+  }
+  // the first tap on the button at `sel`, then at once a second one at the very same place
+  async function twice(page: Page, sel: string) {
+    const at = await spot(page, sel);
+    await page.mouse.click(...at);
+    const box = page.locator('#reschedule-modal .modal-box');
+    await expect(box).toBeFocused();
+    await page.mouse.click(...at);
+    await page.keyboard.press('Enter');
+    await expect.poll(() => page.evaluate(`[...document.querySelectorAll('#reschedule-modal .dk-rs-opt')].filter(b=>b.inert).length`)).toBe(0);
+  }
+  for (const dates of [2, 4, 7])
+    test(`two quick taps on Move to another date in More move nothing, ${dates} dates to go to; then one tap on a date moves`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await open(page, [1, 3, 4, 5, 6, 7, 8, 9].slice(0, dates + 1).map((k) => jcc('u' + k, off(k))), [bk('u1', off(1))]);
+      const id = await idOf(page, 'u1'), sent = await moves(page, id), L = page.locator('#reschedule-modal .dk-rs-opt');
+      await page.evaluate(`_loadRiderPart('attend')`);
+      await page.evaluate(`_tkActsOpen(${JSON.stringify(id)},'cal.share.edit.resch.cancel')`);
+      await twice(page, '.tk-act-resch');
+      expect(sent).toEqual([]);
+      await expect(L).toHaveCount(dates);
+      await L.first().click();
+      await expect.poll(() => sent.map((c) => c.to)).toEqual(['u3']);
+    });
+
+  test('two quick taps on Move to another date under a type that ran out move nothing', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, [jcc('t0', off(0), { closed_types: ['Hybrid'] }), ...[1, 3, 4, 5].map((k) => jcc('u' + k, off(k)))], [bk('t0', off(0), { type_preference: 'Hybrid' })]);
+    const sent = await moves(page, await idOf(page, 't0'));
+    await page.evaluate(`_loadRiderPart('attend')`);
+    await twice(page, '.tk-tyo button:last-child'); // on a date it does nothing, beside the dialog it closes it: where the ticket stands decides
+    expect(sent).toEqual([]);
   });
 
   test('a move on its way: no second date, no Cancel and no Keep booking until the answer is here', async ({ page }) => {
@@ -312,6 +351,21 @@ test.describe('@customer:bookings cx30 a total says VAT included (40)', () => {
     await expect(page.locator('#tab-register .cu-rv .cu-sum-lbl .tot-vat')).toHaveText('VAT included');
   });
 
+  test('a computer’s side card: the words go with a total of 0 and come back with a price', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const pw = off(6) + '-pw';
+    await open(page, [{ id: pw, day: 'Tuesday', session_date: off(6), capacity: 30, status: 'open', created_at: 2, event_kind: 'community', ride_kind: 'petromin', paid_ride: true, needs_approval: false, hide_queue: false, title: 'Petromin Wednesday Ride', bike_slots: '{"_time":"20:00 - 22:00"}' }], []);
+    await page.evaluate(`S.selEvent='community';S.selSession=${JSON.stringify(pw)};S.regQty=1;S.regRiderNames=['Spec Rider'];S.regBikeHeights=['175'];S.regBikeTypes=['Road'];S.regStep=2;setCustTab('register')`);
+    const k = page.locator('#reg-side-lbl'), sum = page.locator('#reg-side-sum'), pill = (ty: string) => page.locator(`[data-type-slot="0"][data-type="${ty}"]`);
+    await expect(k).toHaveText('Total VAT included');
+    await pill('Own').click();
+    await expect(sum).not.toHaveText(/[1-9]/);
+    await expect(k).toHaveText('Total');
+    await pill('Road').click();
+    await expect(sum).toHaveText(/[1-9]/);
+    await expect(k).toHaveText('Total VAT included');
+  });
+
   test('Arabic', async ({ page }) => {
     await open(page, [jcc('u2', off(2))], [bk('u2', off(2))], {}, 'ar');
     await expect(rides(page).locator('.cu-tk-total-k').first()).toHaveText('الإجمالي شامل الضريبة'); // the Total, then the two words beside it
@@ -426,6 +480,14 @@ test.describe('@customer:bookings cx30 a bike type that ran out tonight (57)', (
     await page.locator('#reschedule-modal .x-close').click();
     await box.locator('button').first().click();
     await expect.poll(() => page.evaluate(`S.custTab+'|'+S.selSession`)).toBe('register|t0');
+  });
+
+  test('the only type still open is one this rider is not offered: Move to another date alone', async ({ page }) => {
+    const all = ['Hybrid', 'Road', 'Mountain', 'Gravel', 'Kids'], btn = rides(page).locator('.tk-tyo button');
+    await open(page, [jcc('t0', off(0), { closed_types: all }), jcc('u4', off(4))], [bk('t0', off(0), { type_preference: 'Hybrid' })]);
+    await expect(btn).toHaveText(['Choose another bike type', 'Move to another date']); // Road Carbon is left, and offered
+    await page.evaluate(`(()=>{const c=S.loggedIn||getSession(),r=(S.customers||[]).find(x=>x.id===c.id)||c;r.hidden_types='Road Carbon';renderMyRides();})()`);
+    await expect(btn).toHaveText(['Move to another date']);
   });
 
   test('staff closing a type on a circuit night read that its riders are told; on another ride they do not', async ({ page }) => {

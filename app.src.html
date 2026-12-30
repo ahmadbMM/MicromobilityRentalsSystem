@@ -22369,7 +22369,7 @@ function _setRegAddonQty(id,delta){
   let a=S.regAddons.find(x=>x.id===id);
   if(!a){if(delta>0)S.regAddons.push({id,qty:1});}
   else{a.qty=Math.min(max,Math.max(0,a.qty+delta));if(a.qty<=0)S.regAddons=S.regAddons.filter(x=>x.id!==id);}
-  S._regPatch=['reg-ad-body','reg-rv-ad','reg-sum','reg-side-sum','reg-book']; // the Book button's amount too (bug hunt 2026-12-09) // the rows and the sums, not the whole step (row 14); the wide screen's side total too (bug hunt 2026-11-11)
+  S._regPatch=['reg-ad-body','reg-rv-ad','reg-sum','reg-side-lbl','reg-side-sum','reg-book']; // the Book button's amount too (bug hunt 2026-12-09) // the rows and the sums, not the whole step (row 14); the wide screen's side total too (bug hunt 2026-11-11)
   renderRegister();
 }
 // A tap anywhere on an add-on's row picks it or takes it off; its own buttons (the tick, the picture, Nutrition, − and +)
@@ -23229,7 +23229,7 @@ function _regSideHtml(sess,top,rv){ // rv: the review, whose own card has the pl
     ${(_isRun(sess)&&_runKmOk(S.regRunKm))?`<div class="reg-side-row"><span>${t('runKmLabel')}</span><span>${esc(_runKmTxt(S.regRunKm))}</span></div>`:''}
     ${(_isKtri(sess)&&_ktRaceOk(S.regTriRace))?`<div class="reg-side-row"><span>${t('ktRaceK')}</span><span>${esc(_ktRaceName(S.regTriRace))}</span></div>`:''}
     ${_isRace(sess)?_vlSideRows():''}
-    ${rv||_isBlood(sess)||_vlKamin(sess)?'':`<div class="reg-side-total"><span>${_totLbl(/[1-9]/.test(_regGrandStr(sess))?1:0,sess)}</span><bdi id="reg-side-sum">${esc(_regGrandStr(sess))}</bdi></div>`}
+    ${rv||_isBlood(sess)||_vlKamin(sess)?'':`<div class="reg-side-total"><span id="reg-side-lbl">${_totLbl(/[1-9]/.test(_regGrandStr(sess))?1:0,sess)}</span><bdi id="reg-side-sum">${esc(_regGrandStr(sess))}</bdi></div>`}
     ${_isRace(sess)&&!rv?`<div class="price-note">${_vlKamin(sess)?'':t(_isArena(sess)?'arPriceNote':'vlPriceNote')+' '}${esc(_vlPayLine(sess))}</div>`:''}
   `;
   return`<aside class="reg-side">${top||''}${rows.trim()?`<h2 class="reg-side-h">${t('regSummary')}</h2>${rows}`:''}</aside>`; // nothing to list (an event's review): the strip alone, no heading over nothing
@@ -23256,6 +23256,7 @@ function setBikeType(idx,type){
 
   const _ss=_sessDisp(S.selSession);
   const sd=document.getElementById('reg-side-sum');if(sd)sd.textContent=_regGrandStr(_ss);
+  const sl=document.getElementById('reg-side-lbl');if(sl)sl.innerHTML=_totLbl(/[1-9]/.test(_regGrandStr(_ss))?1:0,_ss); // VAT included comes and goes with the price
   // The code's discount line follows the type as well: a Road-only code stops applying the moment
   // the rider switches to a Hybrid, and the line kept promising the old discount.
   const dl=document.getElementById('reg-promo-disc-review');if(dl)dl.innerHTML=_promoDiscLine(_regPromoDisc());
@@ -25448,7 +25449,7 @@ function _tkTypeOutHtml(s,g,state){
 }
 function _tyoHtml(s,L){
   const ty=[...new Set(L.map(e=>e.typePreference))],fixed=_isApprovalRide(s)||_isRun(s)||_isRace(s)||_isBlood(s);
-  const other=!fixed&&bikeTypeOpts(false,_noCarbon(s)).some(x=>x!=='Any'&&x!=='Kids'&&!_typeClosed(s,x)&&(_capLeft(s,x)??1)>0),mv=_crMoves(s);
+  const other=!fixed&&bikeTypeOpts(false,_noCarbon(s)).some(x=>x!=='Any'&&x!=='Kids'&&!_regTypeHidden(x)&&!_typeClosed(s,x)&&(_capLeft(s,x)??1)>0),mv=_crMoves(s);
   return`<div class="wt-tk tk-tyo" role="note">${ty.map(x=>`<div class="tk-tyo-t">${t('tkTypeOut').replace('{0}',()=>`<bdi>${typeLabel(x)}</bdi>`)}</div>`).join('')}${other||mv?`<div class="stc-row rl-one">${other?`<button type="button" class="btn-secondary" data-on-click="${_on('_tyoEdit',s.id)}">${t('tkTypeOther')}</button>`:''}${mv?`<button type="button" class="btn-secondary" data-on-click="${_on('showRescheduleModal',s.id)}">${t('moveNight')}</button>`:''}</div>`:''}</div>`;
 }
 function _tyoEdit(sid){const s=_sessDisp(sid);if(s)_on_renderBookingTicket_1(null,null,_evOf(s),sid);}
@@ -42796,19 +42797,25 @@ function _offlineStop(retry){
 // reasons are asked after Cancel (why: that second step, the riders ticked on the first still ticked). Every other booking
 // opens on the reasons as before. The move's button under the reasons, and its lead on "wrong date" (2026-12-25), went with it.
 function _crWhy(id){showCancelReasonModal(id,1);}
+// A dialog with dates opens right under the finger that tapped Cancel or Move to another date: a second tap, or Enter, moved
+// the booking to the date lying there. For a moment what sel names cannot be tapped, and the keyboard is on the dialog itself.
+function _mvHold(m,sel){
+  const hold=[...m.querySelectorAll(sel)],bx=m.querySelector('.modal-box');hold.forEach(x=>{x.inert=true;});setTimeout(()=>hold.forEach(x=>{x.inert=false;}),600);
+  bx.setAttribute('tabindex','-1');try{bx.focus({preventScroll:true});}catch(_){}
+}
 function _crMvList(){const c=S._crw,ids=c?_crIds():[];return c?_rsListHtml(c.sid,_rsMoving(c.sid,c.sp&&ids.length?ids:undefined),'_crMoveTo'):'';} // nobody ticked yet: as for the whole booking
 async function _crMoveTo(to,el){
-  const c=S._crw,ids=_crIds();if(!c||S._crBusy)return;
+  const c=S._crw,ids=_crIds();if(!c||S._crMvBusy)return;
   if(!ids.length){_crErr(t('crWhoPick'));return;}
   if(_isOffline()){_crErr(t('offlineActTitle'));return;}
   _crErr('');S._rsFrom='cancel-reason-modal';S._rsIds=ids; // moved: the dialog goes with the list (closeRescheduleModal)
   const rm=document.getElementById('reschedule-modal');if(rm&&!rm.firstElementChild)rm.style.display='none'; // the list's own box is not up: a question is asked in the page's pop-up (_chgAsk)
   // On its way: nothing else in the dialog can be tapped, and it stays (closeCancelReasonModal), until the answer is here. A
   // question is asked in the page's own pop-up, over it.
-  const m=document.getElementById('cancel-reason-modal'),busy=S._crBusy={},L=[...m.querySelectorAll('button,.cr-who input')].filter(x=>!x.disabled);
+  const m=document.getElementById('cancel-reason-modal'),busy=S._crMvBusy={},L=[...m.querySelectorAll('button,.cr-who input')].filter(x=>!x.disabled);
   L.forEach(x=>{x.disabled=true;});if(el)el.setAttribute('aria-busy','true');
   try{await rescheduleBooking(c.sid,to);}finally{
-    if(S._crBusy===busy)S._crBusy=null;
+    if(S._crMvBusy===busy)S._crMvBusy=null;
     L.forEach(x=>{x.disabled=false;});if(el)el.removeAttribute('aria-busy');
     const a=document.activeElement;if(el&&el.isConnected&&(!a||a===document.body))try{el.focus({preventScroll:true});}catch(_){}
   }
@@ -42860,13 +42867,8 @@ function showCancelReasonModal(id,why){
   </div>`;
   window._cancelReason=null;window._cancelCustomReason='';
   // the booking window decides which dates are open yet: read once, and the dates drawn again when it lands (as the list of dates)
-  if(_first&&S._bw===undefined&&!S._bwBusy)_bwLoad().then(()=>{const l=document.getElementById('cr-mvl');if(l&&!S._crBusy&&S._crw&&S._crw.id===_e.id){l.innerHTML=_crMvList();if(!l.firstElementChild)showCancelReasonModal(id,1);}});
-  // Opened by a tap on Cancel in More, right under the finger: a second tap, or Enter, moved the booking to the date lying there.
-  // For a moment nothing below can be tapped, and the keyboard is on the dialog itself, not on a date.
-  if(_first){
-    const hold=[...m.querySelectorAll('.cr-mvl,.cr-acts')],bx=m.querySelector('.modal-box');hold.forEach(x=>{x.inert=true;});setTimeout(()=>hold.forEach(x=>{x.inert=false;}),600);
-    bx.setAttribute('tabindex','-1');try{bx.focus({preventScroll:true});}catch(_){}
-  }
+  if(_first&&S._bw===undefined&&!S._bwBusy)_bwLoad().then(()=>{const l=document.getElementById('cr-mvl');if(l&&!S._crMvBusy&&S._crw&&S._crw.id===_e.id){l.innerHTML=_crMvList();if(!l.firstElementChild)showCancelReasonModal(id,1);}});
+  if(_first)_mvHold(m,'.cr-mvl,.cr-acts');
   if(why){ // the second step: who was ticked stays ticked, and the keyboard is on the first reason
     const all=_c.L.every(x=>_c.ids.has(x));m.querySelectorAll('.cr-who input').forEach(i=>{i.checked=i.value?_c.ids.has(i.value):all;});
     const b=m.querySelector('.cr-go'),r=m.querySelector('input[name="cr-reason"]');if(b)b.textContent=_crGoTxt();if(r)try{r.focus({preventScroll:true});}catch(_){}
@@ -42874,7 +42876,7 @@ function showCancelReasonModal(id,why){
 }
 // What is missing is said in the dialog, by the buttons, not in a bar that goes (2026-10-11).
 function _crErr(msg){const el=[...document.querySelectorAll('.cr-err')].pop();if(el){el.textContent=msg||'';if(msg)el.scrollIntoView({block:'nearest'});}}
-function closeCancelReasonModal(done){if(S._crBusy&&done!==1)return;S._crBusy=null;const m=document.getElementById('cancel-reason-modal');if(m){m.style.display='none';m.innerHTML='';}window._cancelReason=null;window._cancelCustomReason='';}
+function closeCancelReasonModal(done){if(S._crMvBusy&&done!==1)return;S._crMvBusy=null;const m=document.getElementById('cancel-reason-modal');if(m){m.style.display='none';m.innerHTML='';}window._cancelReason=null;window._cancelCustomReason='';}
 async function confirmCancelWithReason(id){
   const idx=window._cancelReason,ids=_crIds();
   if(!ids.length){_crErr(t('crWhoPick'));return;}
@@ -43063,6 +43065,7 @@ function showRescheduleModal(fromSessionId,ids){
       <div class="dk-sub12">${ids&&moving.length<_rsMoving(fromSessionId).length?moving.map(e=>`<bdi>${esc(e.name||'')}</bdi>`).join(', '):t('rescheduleSub')}</div>
       ${list}
     </div></div>`;
+  _mvHold(m,'.dk-rs-opt');
 }
 // Opened from a box (_crMove): closed without a move, that box stands again as it was; moved (done), it goes too.
 function closeRescheduleModal(done){
