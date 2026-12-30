@@ -101,7 +101,7 @@ test.describe('@staff:reports bike types and prices', () => {
     // closed types out, the past only
     await dlg(page).locator('[data-bpr="closed"]').click();
     await dlg(page).locator('[data-bpr-when="past"]').click();
-    await expect(dlg(page).locator('#bpr-count')).toContainText('1 sessions'); // the past night
+    await expect(dlg(page).locator('#bpr-count')).toContainText('1 session '); // the past night
     await dlg(page).locator('[data-bpr-when="up"]').click();
     await dlg(page).locator('[data-bpr-lay="t"]').click();
     r = await pdf(page);

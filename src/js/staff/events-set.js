@@ -17,6 +17,6 @@ async function _evsSave(){
   if(!isAdmin()||S._evsBusy)return;
   const E=_evsEd(),c=k=>E[k].map(x=>({t:String(x.t).replace(/\s+/g,' ').trim(),d:/^\d{1,3}$/.test(String(x.d).trim())?Math.min(365,Number(x.d)):null})).filter(x=>x.t),items={race:c('race'),trip:c('trip')};
   S._evsBusy=true;const ok=await _optWrite('event_plans',items);S._evsBusy=false;if(!ok)return;
-  logAction(t('evsTitle'),{k:'settings',e:'staff_options',id:'event_plans'});
+  logAction(_lgw(()=>t('evsTitle')),{k:'settings',e:'staff_options',id:'event_plans'});
   S._evsEd=null;_evsEd().said=t('setSaved');_evsAgain('evs-save');
 }

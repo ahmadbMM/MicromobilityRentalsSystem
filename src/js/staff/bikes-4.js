@@ -51,7 +51,7 @@ async function _saveBikeEditNow(){
   await loadData();
   _resetBikeForm();
   toast(t('toastBikeUpdated'));
-  pushUndo(`${t('undoEditBike')} ${name}`,async()=>{
+  pushUndo(_lgw(()=>`${t('undoEditBike')} ${name}`),async()=>{
     const r=await sb.from('bikes').update(prev).eq('id',bid);
     if(_writeErr(r,'undo edit bike'))return false;
     await _wr(sb.from('bikes').update({photo:prevPhoto}).eq('id',bid),'undo edit bike');
@@ -80,7 +80,7 @@ async function toggleRetire(id){
   if(!await _bkStatusWrite(id,{status:newStatus,retired_date:newRetired},prevStatus,'retire bike'))return;
   await loadData();
   toast(`${bike.name} ${isRetired?t('restoreBtn').toLowerCase():t('retiredLabel').toLowerCase()}`);
-  pushUndo(`${isRetired?t('undoRestoreBike'):t('undoRetire')} ${bike.name}`,async()=>{
+  pushUndo(_lgw(()=>`${isRetired?t('undoRestoreBike'):t('undoRetire')} ${bike.name}`),async()=>{
     if(!await _bkStatusWrite(id,{status:prevStatus,retired_date:prevRetired},newStatus,'undo'))return false;
     await loadData();renderBikes();
   });
@@ -91,7 +91,7 @@ async function releaseBike(id){
   if(!await _bkStatusWrite(id,{status:'available'},'in-use','release bike'))return; // refused, or no longer in use: no "released" toast
   await loadData();
   toast(`${bike.name} ${t('releaseBikeToast')}`);
-  pushUndo(`${t('undoRelease')} ${bike.name}`,async()=>{
+  pushUndo(_lgw(()=>`${t('undoRelease')} ${bike.name}`),async()=>{
     if(!await _bkStatusWrite(id,{status:'in-use'},'available','undo release'))return false; // not over a bike handed out, retired or sent to the workshop since
     await loadData();renderBikes();
   });
@@ -107,7 +107,7 @@ async function setMissing(id){
   if(!await _bkStatusWrite(id,{status:toMissing?'missing':'available',retired_date:toMissing?_todayISO():null},prevStatus,'mark missing'))return;
   await loadData();
   toast(`${bike.name}: ${toMissing?t('missingLabel'):t('foundBtn')}`);
-  pushUndo(`${toMissing?t('missingBtn'):t('foundBtn')} ${bike.name}`,async()=>{
+  pushUndo(_lgw(()=>`${toMissing?t('missingBtn'):t('foundBtn')} ${bike.name}`),async()=>{
     if(!await _bkStatusWrite(id,{status:prevStatus,retired_date:prevRetired},toMissing?'missing':'available','undo'))return false;
     await loadData();renderBikes();
   });
@@ -172,7 +172,7 @@ async function _bsvSave(){
   S._wrRow=m=>{if(btn)btn.disabled=false;err(r&&r.error&&_s10Miss(r.error)?t('dbPending'):r&&r.error&&String(r.error.code||'')==='23P01'?t('bsvErrOverlap'):m);};
   if(_writeErr(r,'book bike service'))return;
   closeConfirm();
-  logAction(t('bsvLog').replace('{0}',b.name).replace('{1}',shortDate(from)).replace('{2}',shortDate(to))+(why?' · '+why:''),{k:'bike',e:'bike',id:String(id)});
+  logAction(_lgw(()=>t('bsvLog').replace('{0}',b.name).replace('{1}',shortDate(from)).replace('{2}',shortDate(to))+(why?' · '+why:'')),{k:'bike',e:'bike',id:String(id)});
   await _bsvLoad();_bsvAfter();
 }
 async function _bsvCancel(id){
@@ -180,7 +180,7 @@ async function _bsvCancel(id){
   if(!await askConfirm({title:t('bsvCancelQ'),body:esc(t('bsvLine').replace('{0}',shortDate(x.from_date)).replace('{1}',shortDate(x.to_date))),confirmLabel:t('bsvCancel'),confirmClass:'btn-red'}))return;
   let r;try{r=await sb.from('bike_service_bookings').update({cancelled_at:new Date().toISOString()}).eq('id',x.id).select('id');}catch(e){r={error:e};}
   if(_writeErr(r,'cancel bike service'))return;
-  logAction(t('bsvCancelLog').replace('{0}',b.name).replace('{1}',shortDate(x.from_date)),{k:'bike',e:'bike',id:String(id)});
+  logAction(_lgw(()=>t('bsvCancelLog').replace('{0}',b.name).replace('{1}',shortDate(x.from_date))),{k:'bike',e:'bike',id:String(id)});
   await _bsvLoad();_bsvAfter();
 }
 // The nights' counts are the database's (svc_out): read the sessions of the coming days again, then repaint.
@@ -194,7 +194,7 @@ async function setMaintenance(id){
   if(!await _bkStatusWrite(id,{status:newStatus,retired_date:toMaint?_todayISO():null},prevStatus,'maintenance'))return;
   await loadData();
   toast(`${bike.name} ${toMaint?t('maintLabel').toLowerCase():t('availLabel').toLowerCase()}`);
-  pushUndo(`${t('maintBtn')} ${bike.name}`,async()=>{
+  pushUndo(_lgw(()=>`${t('maintBtn')} ${bike.name}`),async()=>{
     if(!await _bkStatusWrite(id,{status:prevStatus,retired_date:prevRetired},newStatus,'undo'))return false;
     await loadData();renderBikes();
   });
@@ -250,7 +250,7 @@ async function bkBulkRetire(){
     await loadData();
     if(ok.length){
       toast(t('bkBulkUpdated').replace('{0}',ok.length));
-      _bkBulkUndo(`${t('undoRetire')} (${ok.length})`,ok.map(b=>({id:b.id,status:b.status,retired_date:b.retired_date||null})),'retired');
+      _bkBulkUndo(_lgw(()=>`${t('undoRetire')} (${ok.length})`),ok.map(b=>({id:b.id,status:b.status,retired_date:b.retired_date||null})),'retired');
     }
     renderBikes();
   }});
@@ -264,7 +264,7 @@ async function bkBulkMaintenance(){
     await loadData();
     if(ok.length){
       toast(t('bkBulkUpdated').replace('{0}',ok.length));
-      _bkBulkUndo(`${t('maintBtn')} (${ok.length})`,ok.map(b=>({id:b.id,status:b.status,retired_date:b.retired_date||null})),'maintenance');
+      _bkBulkUndo(_lgw(()=>`${t('maintBtn')} (${ok.length})`),ok.map(b=>({id:b.id,status:b.status,retired_date:b.retired_date||null})),'maintenance');
     }
     renderBikes();
   }});
@@ -279,7 +279,7 @@ async function bkBulkPrice(){
   await loadData();
   if(ok.length){
     toast(t('bkBulkUpdated').replace('{0}',ok.length));
-    _bkBulkUndo(`${t('bkBulkSetPrice')} (${ok.length})`,ok.map(b=>({id:b.id,rental_price:b.rental_price??null})));
+    _bkBulkUndo(_lgw(()=>`${t('bkBulkSetPrice')} (${ok.length})`),ok.map(b=>({id:b.id,rental_price:b.rental_price??null})));
   }
   renderBikes();
 }

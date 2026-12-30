@@ -39,7 +39,7 @@ function _coXAsk(id,n){
     <div class="confirm-box" id="co-x-ask" role="dialog" aria-modal="true" aria-labelledby="co-x-ask-t">
       <div class="chrome-dh10"><div class="chrome-dt" id="co-x-ask-t">${esc(t(_noCycle(_sessGet(id))?'coXAskTitleNc':'coXAskTitle'))}</div>
         <button type="button" data-on-click="${_on("closeConfirm")}" aria-label="${esc(t('closeBtn'))}" class="chrome-xt x-close">&times;</button></div>
-      <div class="chrome-dbody">${esc(t(_noCycle(_sessGet(id))?'coXAskBodyNc':'coXAskBody').replace('{0}',String(n)))}</div>
+      <div class="chrome-dbody">${esc(_tnk(_noCycle(_sessGet(id))?'coXAskBodyNc':'coXAskBody',n).replace('{0}',String(n)))}</div>
       <div class="chrome-dact"><button type="button" class="btn-secondary" data-on-click="${_on("closeConfirm")}">${esc(t('coXJustClose'))}</button>
         <button type="button" class="btn-primary chrome-mw100" data-on-click="${_on(['closeConfirm'],['closeOutSession',id])}">${esc(t('coXOutNow'))}</button></div>
     </div></div>`;
@@ -65,7 +65,7 @@ function _n6bCoBlock(sid,pend,fin,ck){
   const bad=pend.filter(o=>o.st==='attention').length;
   confirmDialog({
     title:t('closeOutTitle'),
-    body:`<div class="co-x-body"><b>${esc(t('n6bCoUnsent').replace('{0}',String(pend.length)))}</b>${bad?` <span>${esc(t('n6bCoAttn').replace('{0}',String(bad)))}</span>`:''}</div>`,
+    body:`<div class="co-x-body"><b>${esc(_tnk('n6bCoUnsent',pend.length).replace('{0}',String(pend.length)))}</b>${bad?` <span>${esc(t('n6bCoAttn').replace('{0}',String(bad)))}</span>`:''}</div>`,
     confirmLabel:t(bad===pend.length?'n6bCoSee':'n6bSendNow'),confirmClass:'btn-primary',
     onConfirm:async()=>{
       if(bad<pend.length){if(!_dqCanSend()){toast(t('syncOfflineToast'),'warning');return;}await _dqFlush();}
@@ -184,8 +184,8 @@ async function closeOutSession(sid,fin){ // fin: from the Saturday ride's Finish
       await _addonStockRows(nsIds.map(id=>was.get(id).entry),1);
       // The log names who was completed on staff's word alone (paid, never checked in), for whoever reads the night back.
       const rodeIn=toRode.filter(e=>doneIds.includes(e.id));
-      logAction(`${t('closeOutTitle')} · ${shortDate(sess.session_date||sid)} · ${doneIds.length}/${nsIds.length}${kept.length?' · '+t('coStillOut').replace('{0}',String(kept.length)):''}${rodeIn.length?` · ${t(nc?'coXCame':'coXRode')}: ${rodeIn.map(e=>`#${e.queueNum} ${e.name||''}`).join(', ')}`:''}`);
-      logAction(ck.open.length?t('ckLogOpen').replace('{0}',ck.open.length).replace('{1}',ck.open.join(', ')):t('ckLogDone'),{k:'checklist',e:'session',id:sid}); // what the checklist left open, for whoever reads the night back
+      logAction(_lgw(()=>`${t('closeOutTitle')} · ${shortDate(sess.session_date||sid)} · ${doneIds.length}/${nsIds.length}${kept.length?' · '+t('coStillOut').replace('{0}',String(kept.length)):''}${rodeIn.length?` · ${t(nc?'coXCame':'coXRode')}: ${rodeIn.map(e=>`#${e.queueNum} ${e.name||''}`).join(', ')}`:''}`));
+      logAction(_lgw(()=>ck.open.length?t('ckLogOpen').replace('{0}',ck.open.length).replace('{1}',ck.open.join(', ')):t('ckLogDone')),{k:'checklist',e:'session',id:sid}); // what the checklist left open, for whoever reads the night back
       await loadDataLight();renderStaffQueue();
       if(!nsErr)toast(t('closeOutDoneToast').replace('{0}',String(doneIds.length)).replace('{1}',String(nsIds.length))+(kept.length?' · '+t('coStillOut').replace('{0}',String(kept.length)):'')); // a rider kept on a bike is said, not only logged
       // Back to the page that closes the night (the owner, 2026-12-30): the drawer, the part-timers' hours and the summary are
@@ -194,7 +194,7 @@ async function closeOutSession(sid,fin){ // fin: from the Saturday ride's Finish
       if((doneIds.length||nsIds.length)&&!_coCount(sid))await _ckStep(sid,'closeout');
       _ckOpen('close',sid);
       if(!doneIds.length&&!nsIds.length)return;
-      pushUndo(`${t('closeOutTitle')} ${shortDate(sess.session_date||sid)}`,async()=>{
+      pushUndo(_lgw(()=>`${t('closeOutTitle')} ${shortDate(sess.session_date||sid)}`),async()=>{
         // Only the rows this close-out changed, each guarded on what it made them. A returned rider
         // is un-returned as a single Return's undo does (the bike only if still free, claimed
         // atomically), the checked-in and the no-shows go back to waiting, and the no-shows

@@ -159,7 +159,7 @@ async function _doorIn(id){
   else{
     if(!d.noop){
       Object.assign(e,{status:'active',checkedInAt:new Date().toISOString(),checkedInBy:by},rg?{rideGroup:rg}:{},d.bikes&&d.bikes.length===1?{assignedBikeId:String(d.bikes[0])}:d.reservation_dropped?{assignedBikeId:null}:{});
-      logAction(`Check in: #${e.queueNum} ${e.name}`,{k:'checkin',e:'booking',id,via:'door'});
+      logAction(_lgwCi(`#${e.queueNum} ${e.name}`),{k:'checkin',e:'booking',id,via:'door'});
     }
     _reloadRows([id]).then(_doorPaint,()=>{}); // the row as the server has it (another desk may have been first)
   }

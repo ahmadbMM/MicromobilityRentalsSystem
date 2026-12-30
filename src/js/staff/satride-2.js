@@ -58,7 +58,7 @@ async function _sr3wRtSave(){
   if(S._sr3wRt!==r)return;
   r.busy=false;
   if(x&&x.error){r.err=_rpcAbsent(x.error)?t('dbPending'):_sr3wErr(x.error);_sr3wRtPaint();return;}
-  logAction(`${t('sr3wRouteEdit')} · ${r.sid}`);
+  logAction(_lgw(()=>`${t('sr3wRouteEdit')} · ${r.sid}`));
   _sr3wRtClose();await _sessReload([r.sid]);_sr2Paint();
 }
 // ── the settings dialog (admins): the four warning limits and the skip dates ──
@@ -96,7 +96,7 @@ async function _sr3wSetSave(){
   d.busy=false;
   if(x&&x.error){d.err=_rpcAbsent(x.error)?t('dbPending'):_sr3wErr(x.error);_sr3wSetPaint();return;}
   if(x&&x.data&&typeof x.data==='object'&&!Array.isArray(x.data))S._sr3wSet=x.data;
-  S._sr3wSetAt=Date.now();logAction(t('sr3wSet'));_sr3wSetClose();_sr2Paint();
+  S._sr3wSetAt=Date.now();logAction(_lgw(()=>t('sr3wSet')));_sr3wSetClose();_sr2Paint();
 }
 // ── n8 cancel or move the ride in one step (admins) ──
 function _sr3wCxOpen(){
@@ -116,7 +116,7 @@ function _sr3wCxPaint(){
     ${c.k==='move'?`<div class="form-group"><label for="sr3w-cx-d">${esc(t('sr3wCxDate'))}</label><input id="sr3w-cx-d" type="date" min="${min}" value="${esc(c.d)}" data-on-change="${_on('_sr3wCxSet','d',_P('value'))}"></div>`:''}
     ${c.k==='cancel'?_offRow('sr3w-off',c.off,'_sr3wOffSet'):''}
     <div class="form-group"><label for="sr3w-cx-why">${esc(t('sr3wCxWhy'))}</label><input id="sr3w-cx-why" type="text" maxlength="200" dir="auto" value="${esc(c.why)}" data-on-input="${_on('_sr3wCxSet','why',_P('value'))}"></div>
-    <div class="sr2-dim">${esc(t(c.k==='move'?'sr3wMvN':'sr3wCxN').replace('{0}',String(n)))}</div>
+    <div class="sr2-dim">${esc(_tnk(c.k==='move'?'sr3wMvN':'sr3wCxN',n).replace('{0}',String(n)))}</div>
     <div role="alert" class="sr2-pop-err" id="sr3w-cx-err">${esc(c.err)}</div>`,
     `<button type="button" class="btn-secondary" data-on-click="${_on('_sr3wCxClose')}">${esc(t('closeBtn'))}</button><button type="button" class="${c.k==='move'?'btn-primary':'btn-red'} sr3w-cx-go"${c.busy?' disabled aria-busy="true"':''} data-on-click="${_on('_sr3wCxGo')}">${esc(t(c.k==='move'?(c.ok&&c.ok===c.d?'n6sAnywayOne':'sr3wMvGo'):'sr3wCxGo'))}</button>`,'_sr3wCxClose');
 }
@@ -152,7 +152,7 @@ async function _sr3wCxGo(){
       if(live.length)await _sr2Far('sessions','exec'+'CancelNight'); // Cancel session's own run: the server, the PIN, the money, its Undo
       else{
         const r=await _gatedRpc(t('cnTitle'),a=>_cnRpc({p_id:sid,p_reason:why||null,p_wallet:[],...a},c.off));
-        if(r&&!_writeErr(r,'cancel session')){logAction(`${t('cnTitle')} · ${sid}`);await _sessReload([sid]);}
+        if(r&&!_writeErr(r,'cancel session')){logAction(_lgw(()=>`${t('cnTitle')} · ${sid}`));await _sessReload([sid]);}
       }
       if((_sessGet(sid)||{}).cancelled_at)nid=sid;
     }
@@ -206,7 +206,7 @@ function _sr3wNext(force){
   Promise.resolve(sb.rpc('staff_sat_next_draft')).then(async({data,error})=>{
     S._sr3wNxBusy=false;
     if(error){if(_rpcAbsent(error))S._sr3wNxOff=true;return;}
-    if(data&&data.created&&data.id){await _sessReload([data.id]);logAction(`${t('sr3wMade').replace('{0}',shortDate(data.date||data.id))}`);toast(t('sr3wMade').replace('{0}',shortDate(data.date||data.id)),'success');_sr2Paint();}
+    if(data&&data.created&&data.id){await _sessReload([data.id]);logAction(_lgw(()=>`${t('sr3wMade').replace('{0}',shortDate(data.date||data.id))}`));toast(t('sr3wMade').replace('{0}',shortDate(data.date||data.id)),'success');_sr2Paint();}
   },()=>{S._sr3wNxBusy=false;});
 }
 // Every paint of the section: the settings, the forecast, and the backstop.

@@ -168,7 +168,7 @@ async function _lkAsGo(){
     if(x.onBk)d=await _lkAddTo(e,p,true); // the night offers lockers: on the booking
     else{
       d=await _lkCall('staff_locker_walkup',{p_customer:e.customerId||null,p_name:e.name||'',p_period:p,p_day:day},day);
-      if(d){logAction(`${t('lkAssign')}: #${e.queueNum??''} ${e.name||''} · ${_lkPeriodTxt(p)}`,{k:'locker',e:'booking',id:e.id});_lkTill(e.customerId||null,e.name||'',[{p,code:d.code||'',lk:d.id||null}],false);}
+      if(d){logAction(_lgw(()=>`${t('lkAssign')}: #${e.queueNum??''} ${e.name||''} · ${_lkPeriodTxt(p)}`),{k:'locker',e:'booking',id:e.id});_lkTill(e.customerId||null,e.name||'',[{p,code:d.code||'',lk:d.id||null}],false);}
     }
     if(!d)return false;
     if(d.id)P.rid=d.id;

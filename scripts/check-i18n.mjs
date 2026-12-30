@@ -20,7 +20,7 @@
 //     built away from the call.
 //
 // Counts, copies and the modules (2026-12-26). What parity cannot see, each a FAIL:
-//   - a count in one form: an English "{0} days" outside a plural base (key_one, key_two ... read by _tn()), which gives
+//   - a count in one form: an English "{0} days" outside a plural base (key_one, key_two ... read by _tn() or _tnk()), which gives
 //     Arabic, Urdu and Russian one form for every number. The keys that were so already are in scripts/i18n-allow.json
 //     ("oneForm"): take a key off it when it becomes a base, never add one without a reason.
 //   - a plural base short of a form one of the languages counts in (Intl.PluralRules), or a _tn('base') with no base.
@@ -155,7 +155,7 @@ const NOT_PLURAL = new Set(['emRel', 'rcxC', 'heard', 'mrs']);
   const COUNT = /\{(?:\d+|n)\}\s+(?!(?:is|has|was|does|its|this|as|us|plus|needs|wants|says|asks|gets|goes|starts|ends|opens|closes|comes|leaves|joins|leads|keeps|takes|reads|shows)\b)[a-z]+s\b/i;
   const oneForm = enKeys.filter((k) => !FORM.test(k) && COUNT.test(en[k]));
   const known = new Set(ALLOW.oneForm);
-  fail('a count written in one form for every number; make it a plural base (key_zero, _one, _two, _few, _many, _other) read by _tn()', oneForm.filter((k) => !known.has(k)));
+  fail('a count written in one form for every number; make it a plural base (key_zero, _one, _two, _few, _many, _other) read by _tn() or _tnk()', oneForm.filter((k) => !known.has(k)));
   fail('scripts/i18n-allow.json lists as "oneForm" what is no longer one: take it off', ALLOW.oneForm.filter((k) => !oneForm.includes(k)));
   const need = new Set(LANGS.flatMap((l) => new Intl.PluralRules(l.locale).resolvedOptions().pluralCategories));
   const bases = enKeys.filter((k) => k.endsWith('_other')).map((k) => k.slice(0, -6)).filter((b) => !NOT_PLURAL.has(b));
@@ -264,6 +264,11 @@ function readKeyArg(node) {
     if (!readKeyArg(node.arguments[0])) dynamicCalls++;
   }
   if (node.type === 'CallExpression' && node.callee.type === 'Identifier' && node.callee.name === '_tn' && node.arguments[0] && typeof node.arguments[0].value === 'string') counted.add(node.arguments[0].value);
+  // _tnk picks the same forms and leaves the holes to its caller; it may choose between two bases, and says a key with no forms as it is.
+  if (node.type === 'CallExpression' && node.callee.type === 'Identifier' && node.callee.name === '_tnk' && node.arguments.length) {
+    const bases = (x) => (x.type === 'Literal' ? [x.value] : x.type === 'ConditionalExpression' ? [...bases(x.consequent), ...bases(x.alternate)] : []);
+    for (const b of bases(node.arguments[0])) if (typeof b === 'string' && !(b in en)) counted.add(b);
+  }
   for (const k of Object.keys(node)) {
     if (k === 'type' || k === 'start' || k === 'end') continue;
     const v = node[k];
@@ -347,7 +352,7 @@ function readKeyArg(node) {
   }
 }
 
-fail("_tn() counts with a base that has no key_other in en", [...counted].filter((b) => !(`${b}_other` in en)));
+fail("_tn() or _tnk() counts with a base that has no key_other in en", [...counted].filter((b) => !(`${b}_other` in en)));
 
 // The hand-written lazy modules shipped beside app.js (member-hub.js, rider-updates.js, ...) call the same global t()
 // (full review 2026-12-22: rider-updates.js asked for 'tabReserve', which exists nowhere, and the Updates page printed

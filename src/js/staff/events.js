@@ -206,7 +206,7 @@ async function _evxAddGo(){
   if(!a.title){X.err=t('evxErrT');_evxPaint();const i=document.getElementById('evx-a-title');if(i)i.focus();return;}
   const sid=X.sid,d=await _evxSend('staff_event_task_add',{p_session:sid,p_rows:[a]});if(!d)return;
   if(d.ok!==true){X.err=t('errSomethingWrong');_evxPaint();return;}
-  X.plan[sid].tasks.push(...d.tasks);X.add={title:'',due:X.add.due,who:X.add.who};logAction(`${t('evxAdd')}: ${a.title}`,{k:'event',e:'sessions',id:sid});_evxPaint();
+  X.plan[sid].tasks.push(...d.tasks);X.add={title:'',due:X.add.due,who:X.add.who};logAction(_lgw(()=>`${t('evxAdd')}: ${a.title}`),{k:'event',e:'sessions',id:sid});_evxPaint();
   const i=document.getElementById('evx-a-title');if(i)i.focus();
 }
 async function _evxStart(){
@@ -214,24 +214,24 @@ async function _evxStart(){
   const day=_ssDay(s),rows=_evxUsual(s).slice(0,60).map(x=>({title:x.t,due:x.d===''||x.d==null?null:_ksaYmd(Date.parse(day+'T09:00:00Z')-Number(x.d)*864e5),who:null}));if(!rows.length)return;
   const sid=X.sid,d=await _evxSend('staff_event_task_add',{p_session:sid,p_rows:rows});if(!d)return;
   if(d.ok!==true){X.err=t(d.error==='started'?'evxStarted':'errSomethingWrong');await _evxPlanLoad(sid);return;}
-  X.plan[sid].tasks=d.tasks;logAction(t('evxStart'),{k:'event',e:'sessions',id:sid});_evxPaint();
+  X.plan[sid].tasks=d.tasks;logAction(_lgw(()=>t('evxStart')),{k:'event',e:'sessions',id:sid});_evxPaint();
 }
 async function _evxPatch(id,p,log){
   const X=S._evx;if(!X)return false;const sid=X.sid,d=await _evxSend('staff_event_task_set',{p_id:Number(id),p_patch:p});if(!d)return false;
   if(d.ok!==true){X.err=t('evxGone');X.ed=null;await _evxPlanLoad(sid);return false;}
   const T=X.plan[sid];T.tasks=p.removed?T.tasks.filter(x=>String(x.id)!==String(id)):T.tasks.map(x=>String(x.id)===String(id)?d.task:x);
-  X.ed=null;logAction(`${log}: ${d.task?d.task.title:''}`,{k:'event',e:'sessions',id:sid});_evxPaint();return true;
+  X.ed=null;logAction(_lgw(()=>`${_lgwV(log)}: ${d.task?d.task.title:''}`),{k:'event',e:'sessions',id:sid});_evxPaint();return true;
 }
-function _evxDone(id){const X=S._evx,x=X&&(_evxTasks(X)||[]).find(y=>String(y.id)===String(id));if(x)_evxPatch(id,{done:!x.done_at},t(x.done_at?'evxUndoneLog':'evxDoneLog'));}
+function _evxDone(id){const X=S._evx,x=X&&(_evxTasks(X)||[]).find(y=>String(y.id)===String(id));if(x)_evxPatch(id,{done:!x.done_at},_lgw(()=>t(x.done_at?'evxUndoneLog':'evxDoneLog')));}
 function _evxEdSave(){
   const X=S._evx,E=X&&X.ed;if(!E)return;
   if(!E.title.trim()){X.err=t('evxErrT');_evxPaint();return;}
-  _evxPatch(E.id,{title:E.title.trim(),due:E.due||'',who:E.who||''},t('evxEdLog'));
+  _evxPatch(E.id,{title:E.title.trim(),due:E.due||'',who:E.who||''},_lgw(()=>t('evxEdLog')));
 }
 async function _evxDrop(id){
   const X=S._evx,x=X&&(_evxTasks(X)||[]).find(y=>String(y.id)===String(id));if(!x||X.busy)return;
   if(!await askConfirm({title:t('evxDropT'),body:esc(x.title),confirmLabel:t('removeBtn'),confirmClass:'btn-red'})||S._evx!==X)return;
-  _evxPatch(id,{removed:true},t('evxDropLog'));
+  _evxPatch(id,{removed:true},_lgw(()=>t('evxDropLog')));
 }
 // ── Villas (60): the AlUla trip's dates side by side ──
 // The men's villas and the women's are two dates of one trip (gender_only): every AlUla date within ten days of this one is
@@ -274,7 +274,7 @@ async function _evxPut(id,villa){
   if(d!==true){X.err=t('errSomethingWrong');_evxPaint();return;}
   if(villa)X.v.sel[String(e.sessionId)]=villa;
   _qPut({..._qGet(id)||e,villa:villa||null});X.q=S.queue;
-  logAction(`${t('alVillaK')}: ${e.name||''} · ${villa||'—'}${was&&was!==villa?` (${was})`:''}`);
+  logAction(_lgw(()=>`${t('alVillaK')}: ${e.name||''} · ${villa||'—'}${was&&was!==villa?` (${was})`:''}`));
   _evxPaint();try{renderStaffQueue();}catch(_){}
 }
 // The villas' names and beds. A villa somebody sleeps in is renamed (they move with the name) but not taken off.
@@ -296,7 +296,7 @@ async function _evxVSave(){
   X.plan[E.sid].villas=d.villas;
   const ren=new Map(L.filter(r=>r.was&&r.was!==r.n).map(r=>[r.was,r.n]));
   if(ren.size){S.queue=(S.queue||[]).map(e=>String(e.sessionId)===E.sid&&ren.has(e.villa)?{...e,villa:ren.get(e.villa)}:e);X.q=S.queue;try{renderStaffQueue();}catch(_){}}
-  X.v.ed=null;logAction(`${t('evxVEdit')}: ${d.villas.map(v=>`${v.n} (${v.b})`).join(', ')}`,{k:'event',e:'sessions',id:E.sid});_evxPaint();
+  X.v.ed=null;logAction(_lgw(()=>`${t('evxVEdit')}: ${d.villas.map(v=>`${v.n} (${v.b})`).join(', ')}`),{k:'event',e:'sessions',id:E.sid});_evxPaint();
 }
 // The list for the villas: names and distances only, no money and no phone.
 function _evxVText(X,S2){

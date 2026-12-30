@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
+import { jobTap } from './helpers/job-more';
 
 // Messages from micromobility.sa - business enquiries, Help centre questions and job applications - land in the
 // staff page (owner, 2026-09-24). Staff reply on WhatsApp or by email (the message is marked as
@@ -67,14 +68,14 @@ test('a message shows who sent it, what about, the text, and the account', async
   await expect(c).toContainText('Fleet programmes');
   await expect(c.locator('.sm-text')).toHaveText('We need 20 bikes\nfor our guests.');
   await expect(c.locator('a[href="mailto:omar@example.test"]')).toBeVisible();
-  await expect(c.locator('a[href="tel:+966551234567"]')).toBeVisible();
+  await expect(c.locator('a.ca-call[href="tel:+966551234567"]')).toBeVisible();
   await expect(c.locator('.ca-kv', { hasText: 'Account' })).toContainText('Omar Hassan');
 });
 
 test('Reply opens a frame in the sender\'s language; sending it marks the message replied', async ({ page }) => {
   const writes = await open(page, { site_messages: [msg({ lang: 'ar', name: 'سارة علي', kind: 'help', topic: 'warranty', company: null })] });
   await expect(card(page, 7)).toContainText('Warranty');
-  await card(page, 7).getByRole('button', { name: 'Reply', exact: true }).click();
+  await jobTap(page, card(page, 7), 'Reply', true);
   const text = dialog(page).locator('#sm-reply-text');
   await expect(text).toHaveValue(/^مرحباً سارة،/); // no link in it, none on top (2026-11-18)
   await expect(text).toHaveValue(/M-0007/);
@@ -94,7 +95,7 @@ test('Reply opens a frame in the sender\'s language; sending it marks the messag
 
 test('switching the reply language swaps an untouched frame', async ({ page }) => {
   await open(page);
-  await card(page, 7).getByRole('button', { name: 'Reply', exact: true }).click();
+  await jobTap(page, card(page, 7), 'Reply', true);
   const text = dialog(page).locator('#sm-reply-text');
   await expect(text).toHaveValue(/^Hi Omar,/);
   await dialog(page).locator('#sm-reply-lang').selectOption('ar');
@@ -104,22 +105,22 @@ test('switching the reply language swaps an untouched frame', async ({ page }) =
 
 test('Mark replied, Close and Reopen move the message', async ({ page }) => {
   const writes = await open(page);
-  await card(page, 7).getByRole('button', { name: 'Mark replied' }).click();
+  await jobTap(page, card(page, 7), 'Mark replied');
   await expect.poll(() => writes.length).toBe(1);
   expect(writes[0].body).toEqual({ status: 'replied', updated_by: 'Spec Staff' });
   await panel(page).locator('[data-sm-filter="replied"]').click();
-  await card(page, 7).getByRole('button', { name: 'Close' }).click();
+  await jobTap(page, card(page, 7), 'Close');
   await expect.poll(() => writes.length).toBe(2);
   expect(writes[1].body).toEqual({ status: 'closed', updated_by: 'Spec Staff' });
   await panel(page).locator('[data-sm-filter="closed"]').click();
-  await card(page, 7).getByRole('button', { name: 'Reopen' }).click();
+  await jobTap(page, card(page, 7), 'Reopen');
   await expect.poll(() => writes.length).toBe(3);
   expect(writes[2].body).toEqual({ status: 'new', updated_by: 'Spec Staff' });
 });
 
 test('notes are saved, and admins can delete spam', async ({ page }) => {
   const writes = await open(page);
-  await card(page, 7).getByRole('button', { name: 'Notes' }).click();
+  await jobTap(page, card(page, 7), 'Notes');
   await expect(dialog(page).locator('.sm-delete')).toBeVisible();
   await dialog(page).locator('#sm-n').fill('Called back, sending a quote Sunday');
   await dialog(page).getByRole('button', { name: 'Save' }).click();
@@ -130,7 +131,7 @@ test('notes are saved, and admins can delete spam', async ({ page }) => {
   await page.route(/\/rest\/v1\/site_messages\?id=eq\.7/, r => r.request().method() === 'DELETE'
     ? r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify([{ id: 7 }]) })
     : r.fallback());
-  await card(page, 7).getByRole('button', { name: 'Notes' }).click();
+  await jobTap(page, card(page, 7), 'Notes');
   await dialog(page).locator('.sm-delete').click();
   await dialog(page).getByRole('button', { name: 'Delete message' }).click();
   await expect(card(page, 7)).toHaveCount(0);
@@ -186,7 +187,7 @@ test('a failed save says so and leaves the message as it was', async ({ page }) 
   await page.goto('/');
   await waitForSb(page);
   await page.evaluate(`setStaffTab('messages')`);
-  await card(page, 7).getByRole('button', { name: 'Mark replied' }).click();
+  await jobTap(page, card(page, 7), 'Mark replied');
   await expect(page.locator('#err-bar-el')).toContainText('did not save'); // the error bar, like every refused write
   await expect(card(page, 7)).toContainText('New');
 });

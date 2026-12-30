@@ -47,7 +47,7 @@ test.describe('@staff:bookings employee lists', () => {
     const csv = ['Employee ID,Name,Mobile,Company', 'P100,Ahmed Ali,0551234567,Petromin', 'P300,Mona-Saad,0557654321,Petromin', 'P300,Mona Saad,,Petromin',
       ',No Id,,Petromin', 'P400,R2 D2,,Petromin', 'P500,Other Person,,Petrolube', 'P600,Fahad Noor,,'].join('\n');
     await page.locator('#confirm-modal input[type=file]').setInputFiles({ name: 'petromin.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
-    await expect(page.locator('#confirm-modal .rim-sum')).toHaveText('2 new · 1 updates · 1 repeated · 3 errors');
+    await expect(page.locator('#confirm-modal .rim-sum')).toHaveText('New: 2 · Updates: 1 · Repeated: 1 · Errors: 3');
     await expect(page.locator('#confirm-modal tr.rim-err')).toHaveCount(3);
     await expect(page.locator('#confirm-modal tr', { hasText: 'Mona Saad' }).first()).toContainText('New'); // the hyphen is a space: letters and spaces only
     await page.locator('#confirm-modal button', { hasText: 'Import 3' }).click();
@@ -68,7 +68,7 @@ test.describe('@staff:bookings employee lists', () => {
     await expect.poll(() => page.evaluate('S._rosterBusy===false')).toBe(true); // the list's read draws the dialog once more, with a new file box
     const csv = ['Employee ID,Name,Mobile,Company', 'P100,,0551234567,Petromin', 'P600,Fahad Noor,,Petromin'].join('\n');
     await page.locator('#confirm-modal input[type=file]').setInputFiles({ name: 'petromin.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
-    await expect(page.locator('#confirm-modal .rim-sum')).toHaveText('1 new · 0 updates · 0 repeated · 1 errors');
+    await expect(page.locator('#confirm-modal .rim-sum')).toHaveText('New: 1 · Updates: 0 · Repeated: 0 · Errors: 1');
     await page.locator('#confirm-modal .rim-rep input').click(); // replace on: P100 (on the list) would be marked as left
     await expect(page.locator('#rim-risk')).toContainText('Rows with a name error: 1');
     await expect(page.locator('#confirm-modal button', { hasText: 'Import 1' })).toBeDisabled();

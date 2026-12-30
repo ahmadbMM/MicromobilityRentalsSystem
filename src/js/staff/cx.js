@@ -63,7 +63,7 @@ function _sftPaint(){
   const lopts=l=>LANGS_ST.map(x=>`<option value="${esc(x.code)}"${x.code===l?' selected':''}>${esc(x.label||x.code)}</option>`).join('');
   const li=x=>{const ph=(x.c&&_waNum(x.c))||x.e.phone||'',wa=_waDigits(ph),s=_sessGet(x.e.sessionId),nm=(x.c&&x.c.name)||x.e.name||'',l=_sftLang(x.cid);
     return`<li class="n6c-ft-row sft-row" data-cid="${esc(x.cid)}"><div class="n6c-ft-who"><b><bdi>${esc(nm)}</bdi></b>${x.ans?` <span class="sft-ans">${esc(t('sftAnswered'))}</span>`:''}
-      <div class="am-meta">${esc((s?_evName(s)+' · ':'')+shortDate(_n6cRideKey(x.e).slice(0,10))+' · '+t('n6cFtDays').replace('{0}',String(x.days)))}</div>
+      <div class="am-meta">${esc((s?_evName(s)+' · ':'')+shortDate(_n6cRideKey(x.e).slice(0,10))+' · '+_tn('cntDaysAgo',x.days))}</div>
       ${ph?`<div class="am-meta"><bdi dir="ltr">${_pii('phone',fmtPhone(ph),x.cid,x.e.id)}</bdi></div>`:''}</div>
       <div class="n6c-ft-acts"><select class="filter-select sft-lang" aria-label="${esc(t('remLangLbl').replace('{0}',nm))}" data-on-change="${_on('_sftLangSet',x.cid,_P('value'))}">${lopts(l)}</select>
       ${wa?`<a class="btn-sm btn-green" data-wa-t="care_ask" data-wa-c="${esc(x.cid)}" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent(_sftText(x,l))}" target="_blank" rel="noopener">${_artIcon('whatsapp',13)} WhatsApp</a>`:''}

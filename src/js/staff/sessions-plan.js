@@ -230,7 +230,7 @@ async function _teSaveGo(){
     done.push([s.id,back]);delete T[s.id];
   }
   if(!done.length)return;
-  const ids=done.map(x=>x[0]),msg=t('n6sEdited').replace('{0}',done.length);
+  const ids=done.map(x=>x[0]),msg=_lgw(()=>_tnk('n6sEdited',done.length).replace('{0}',done.length));
   await _sessReload(ids);if(!_teN())S._teOn=false; // a refused row stays typed
   toast(msg,'success');logAction(msg);
   pushUndo(msg,async()=>{for(const[id,b]of done){if(_writeErr(await _sessPatch(id,b),'undo edit sessions'))return false;}await _sessReload(ids);renderSessions();renderStaffQueue();});

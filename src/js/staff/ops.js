@@ -171,7 +171,7 @@ function _rwlHtml(){
   const x=_opsGet('rnw','staff_renewals',6e4,()=>_opsDraw('settings','renewals'));
   if(x.st!=='ok')return x.st===''?skeletonList():`<div class="set-hint" role="status">${esc(t(x.st==='no'?'dbPending':'errConnection'))}</div>`;
   const rows=x.d.rows||[];
-  return`<div class="pl-set"><button type="button" class="btn-primary" id="rnw-add" data-on-click="${_on('_rwlEdit','')}">${esc(t('rnwAdd'))}</button>
+  return`<div class="pl-set"><button type="button" class="btn-primary" id="rnw-add" title="${esc(t('rnwSub'))}" data-on-click="${_on('_rwlEdit','')}">${esc(t('rnwAdd'))}</button>
     ${rows.length?`<div class="pl-list">${rows.map(r=>{const n=_opsDays(r.on),c=n<=7?' red':n<=60?' warn':'';return`<button type="button" class="pl-row" data-rnw="${esc(r.id)}" data-on-click="${_on('_rwlEdit',r.id)}">
       <span class="nt-dot-inline${c}" aria-hidden="true"></span><span class="pl-row-t"><strong>${esc(r.what)}</strong><small>${esc([_fmtD(new Date(r.on+'T12:00:00Z'),{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}),_opsLeft(n),r.who,r.paper?t('rnwPaper'):''].filter(Boolean).join(' · '))}</small></span></button>`;}).join('')}</div>`:_emptyState(t('rnwNone'))}</div>`;
 }
@@ -218,7 +218,7 @@ async function _rwlSave(){
     if(r&&r.error){if(_rpcAbsent(r.error))E.err=['what','dbPending'];else _writeErr(r,'renewal');}else E.err=[['what','on','who','paper'].includes(k)?k:'what',k==='paper'?'webEdUploadType':'errFieldRequired'];
     if(_opsO().ed===E)_rwlRender();return;
   }
-  logAction(t('setTabRenewals')+': '+what);
+  logAction(_lgw(()=>t('setTabRenewals')+': '+what));
   _opsO().ed=null;closeConfirm();_rwlAgain();
 }
 async function _rwlDel(){
@@ -226,5 +226,5 @@ async function _rwlDel(){
   if(await askConfirm({title:t('rnwDelQ').replace('{0}',()=>E.was.what),body:'',confirmLabel:t('pmInvRemove'),confirmClass:'btn-red'})!==true){_opsO().ed=E;_rwlRender();return;}
   let r;try{r=await sb.rpc('staff_renewal_del',{p_id:E.id});}catch(e){r={error:e};}
   if(_writeErr(r,'renewal')){_opsO().ed=E;_rwlRender();return;}
-  logAction(t('setTabRenewals')+': '+E.was.what+' · '+t('pmInvRemove'));_opsO().ed=null;_rwlAgain();
+  logAction(_lgw(()=>t('setTabRenewals')+': '+E.was.what+' · '+t('pmInvRemove')));_opsO().ed=null;_rwlAgain();
 }

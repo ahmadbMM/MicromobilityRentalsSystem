@@ -27,7 +27,7 @@ function _bdgRideHtml(b){
     <div class="form-group"><label for="bdg-ride">${t('bdgRidePick')}</label><select id="bdg-ride" data-on-change="${_on("_on__bdgRide_1",_EV,_EL)}">${rides.map(r=>`<option value="${esc(r.s.id)}"${r===cur?' selected':''}>${esc(_scanSessLabel(r.s))} (${r.ids.length})</option>`).join('')}</select></div>
     <div class="form-group"><label for="bdg-rnote">${t('bdgNoteLabel')} <span class="label-hint">(${t('optionalLabel')})</span></label><input id="bdg-rnote" type="text" maxlength="140" value="${esc(S._bdgRideNote||'')}" placeholder="${esc(t('bdgNotePh'))}" data-on-input="${_on("_on__bdgRide_2",_EV,_EL)}"></div>
     <div class="am-meta">${t('bdgRideHint')}</div>
-    <button type="button" class="btn-primary btn-sm bdg-go"${fresh.length?'':' disabled'} data-on-click="${_on("_bdgGiveRide",b.id,cur.s.id)}">${t('bdgRideGo').replace('{0}',fresh.length)}</button>
+    <button type="button" class="btn-primary btn-sm bdg-go"${fresh.length?'':' disabled'} data-on-click="${_on("_bdgGiveRide",b.id,cur.s.id)}">${_tnk('bdgRideGo',fresh.length).replace('{0}',fresh.length)}</button>
   </div>`;
 }
 // Give to a rider (the owner, 2026-10-02: "add a button besides add to a ride called add to a
@@ -62,7 +62,7 @@ async function _bdgGiveRider(bid,cid){
   S._bdgRiderNote='';
   const went=_bdgWentIn(rows,r);_bdgMerge(went);
   if(!went.includes(row)){_bdgAfter(cid);_bdgLoad(true);return;} // given meanwhile from another desk: theirs stands, read it
-  const msg=t('bdgGiven').replace('{0}',_bdgName(b)).replace('{1}',c.name||'');
+  const msg=_lgw(()=>t('bdgGiven').replace('{0}',_bdgName(b)).replace('{1}',c.name||''));
   toast(msg);
   pushUndo(msg,async()=>{if(!await _bdgUngive(went,'undo badge'))return false;_bdgDrop(went);_bdgAfter(cid);});
   _bdgAfter(cid);
@@ -84,7 +84,7 @@ async function _bdgGiveRide(bid,sid){
   if(!ins.length){_bdgAfter();return;}
   _bdgMerge(ins);
   if(!got){_bdgAfter();return;}
-  const msg=t('bdgRideDone').replace('{0}',_bdgName(b)).replace('{1}',got).replace('{2}',_scanSessLabel(r.s));
+  const msg=_lgw(()=>_tnk('bdgRideDone',got,1).replace('{0}',_bdgName(b)).replace('{1}',got).replace('{2}',_scanSessLabel(r.s)));
   toast(msg);
   pushUndo(msg,async()=>{if(!await _bdgUngive(ins,'undo badge'))return false;_bdgDrop(ins);_bdgAfter();});
   _bdgAfter();
@@ -149,7 +149,7 @@ async function _bdgSave(){
   e.busy=false;
   if(_writeErr(r,'save badge'))return;
   S.badges=[...(S.badges||[]).filter(b=>b.id!==id),{system:false,auto:false,retired:false,...(_bdgById(id)||{}),...row,id}];
-  S._bdgEdit=null;const msg=`${t('bdgSaved')}: ${e.system?_bdgName(e):row.name}`;toast(msg);logAction(msg);renderCommunity();
+  S._bdgEdit=null;const msg=_lgw(()=>`${t('bdgSaved')}: ${e.system?_bdgName(e):row.name}`);toast(msg);logAction(msg);renderCommunity();
 }
 // A badge's "Customers and members see it" switch (the user, 2026-11-12: "add a switch to all badges that has to do
 // with the visibility of the badges to customers and members"). Off, only its holders see it: badges.held_only, which
@@ -163,17 +163,17 @@ async function _bdgVisSet(id,on){
   const r=await sb.from('badges').update({held_only:!on}).eq('id',id);
   S._bdgVisBusy=null;
   if(_writeErr(r,'badge visibility')){renderCommunity();return;}
-  b.held_only=!on;const msg=`${_bdgName(b)}: ${t(on?'bdgVisSw':'bdgVisHeld')}`;toast(msg);logAction(msg);renderCommunity();
+  b.held_only=!on;const msg=_lgw(()=>`${_bdgName(b)}: ${t(on?'bdgVisSw':'bdgVisHeld')}`);toast(msg);logAction(msg);renderCommunity();
 }
 async function _bdgRetire(id,on){
   const b=_bdgById(id);if(!b)return;
   const r=await sb.from('badges').update({retired:!!on}).eq('id',id);if(_writeErr(r,'retire badge'))return;
-  b.retired=!!on;const msg=`${t(on?'bdgRetired':'bdgRestore')}: ${_bdgName(b)}`;toast(msg);logAction(msg);renderCommunity();
+  b.retired=!!on;const msg=_lgw(()=>`${t(on?'bdgRetired':'bdgRestore')}: ${_bdgName(b)}`);toast(msg);logAction(msg);renderCommunity();
 }
 async function _bdgDelete(id){
   const b=_bdgById(id);if(!b||b.system)return;
   if(!_bdgArm('del|'+id)){renderCommunity();return;}
   S._bdgSure=null;
   const r=await sb.from('badges').delete().eq('id',id);if(_writeErr(r,'delete badge')){renderCommunity();return;}
-  S.badges=(S.badges||[]).filter(x=>x.id!==id);const msg=`${t('bdgDeleted')}: ${_bdgName(b)}`;toast(msg);logAction(msg);renderCommunity();
+  S.badges=(S.badges||[]).filter(x=>x.id!==id);const msg=_lgw(()=>`${t('bdgDeleted')}: ${_bdgName(b)}`);toast(msg);logAction(msg);renderCommunity();
 }

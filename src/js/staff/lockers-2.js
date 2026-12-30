@@ -18,9 +18,8 @@ function renderLockers(){
   else if(!L.lockers||!L.days[day])body=L.err?_loadErr(t('errConnection'),_on("_lkReload")):skeletonList();
   else body=v==='units'?_lkUnitsHtml():v==='reservations'?_lkResHtml(day):_lkBoardHtml(day);
   const dayPick=v==='units'||v==='history'||v==='items'||v==='report'?'':`<label class="filter-field lk-day"><span class="filter-field-lbl">${t('lkDay')}</span><input type="date" id="lk-day" value="${esc(day)}" data-on-change="${_on("_lkSetDay",_P("value"))}"></label>`;
-  el.innerHTML=`${_secHead(t('tabLockers'),t('lkSub'))}
-    <div class="filter-bar"><div class="filter-row sec-tabs">${tab('board','lkViewBoard')}${tab('reservations','lkViewRes')}${tab('units','lkViewUnits')}${tab('items','lkItems')}${tab('report','lkViewReport')}${tab('history','lkViewHist')}${dayPick}
-      ${v==='units'||v==='items'||v==='report'||L.gone||!_editOk('lockers')?'':`<button type="button" class="btn-primary btn-sm lk-rent-btn" data-on-click="${_on("_lkRentOpen",'',day)}">${t('lkRent')}</button>`}${_dqChipHtml()}</div></div>
+  el.innerHTML=`${_secHead(t('tabLockers'))}
+    <div class="filter-bar"><div class="filter-row sec-tabs">${tab('board','lkViewBoard')}${tab('reservations','lkViewRes')}${tab('units','lkViewUnits')}${tab('items','lkItems')}${tab('report','lkViewReport')}${tab('history','lkViewHist')}</div>${(x=>x?`<div class="filter-row lk-tools">${x}</div>`:'')(`${dayPick}${v==='units'||v==='items'||v==='report'||L.gone||!_editOk('lockers')?'':`<button type="button" class="btn-primary btn-sm lk-rent-btn" data-on-click="${_on("_lkRentOpen",'',day)}">${t('lkRent')}</button>`}${_dqChipHtml()}`)}</div>
     <div class="form-section ws-mt0">${body}</div>`;
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos[0],pos[1]);}catch(_){}}
 }
@@ -191,7 +190,7 @@ async function _lkEdSave(){
   else if(Number(d.back)>0){toast(t('lkBackWal').replace('{0}',_money(Number(d.back),_NOISO)),'info');if(typeof _cwLoad==='function')_cwLoad(true).catch(()=>{});}
   else if(!noOff)toast(t('lkEdSaved'));
   if(noOff)toast(t('dbPending'),'warning'); // the rest is saved, the account is still on it
-  logAction(`${t('lkEdTitle')}: ${nm}${d.code?' · '+d.code:''} · ${_lkPeriodTxt(d.period||P.p)}${d.day&&d.day!==P.day0?' · '+shortDate(d.day):''}`,{k:'locker',e:'locker_rental',id:P.id});
+  logAction(_lgw(()=>`${t('lkEdTitle')}: ${nm}${d.code?' · '+d.code:''} · ${_lkPeriodTxt(d.period||P.p)}${d.day&&d.day!==P.day0?' · '+shortDate(d.day):''}`),{k:'locker',e:'locker_rental',id:P.id});
   if(open())_lkEdClose();
 }
 async function _lkEdRefund(keep){
@@ -208,7 +207,7 @@ async function _lkEdRefund(keep){
   await _lkEdAfter(d,P);
   haptic();toast(t('lkRefunded').replace('{0}',_money(Number(d.amount)||0,_NOISO)),'info');
   if(typeof _cwLoad==='function')_cwLoad(true).catch(()=>{});
-  logAction(`${t('lkRefundTitle')}: ${r.name||''} · ${_money(Number(d.amount)||0,_NOISO)}${keep?' · '+t('lkHouseOn'):''}`,{k:'locker',e:'locker_rental',id:P.id});
+  logAction(_lgw(()=>`${t('lkRefundTitle')}: ${r.name||''} · ${_money(Number(d.amount)||0,_NOISO)}${keep?' · '+t('lkHouseOn'):''}`),{k:'locker',e:'locker_rental',id:P.id});
   if(S._lkEd!==P)return;
   if(keep)_lkEdDraw();else _lkEdClose();
 }
@@ -225,7 +224,7 @@ async function _lkEdHouse(on){
   const d=res.data&&typeof res.data==='object'?res.data:{};
   await _lkEdAfter(d,P);
   haptic();toast(t(on?'lkHouseOn':'lkHouseOffToast'));
-  logAction(`${t('lkTitle')} ${_lkCodeOf(r)}: ${r.name||''} · ${t(on?'lkHouseOn':'lkHouseOff')}`,{k:'locker',e:'locker_rental',id:P.id});
+  logAction(_lgw(()=>`${t('lkTitle')} ${_lkCodeOf(r)}: ${r.name||''} · ${t(on?'lkHouseOn':'lkHouseOff')}`),{k:'locker',e:'locker_rental',id:P.id});
   if(S._lkEd===P)_lkEdDraw();
 }
 function _lkEdCancel(){const P=S._lkEd;if(!P||P.busy)return;const id=P.id,day=P.day0;_lkEdClose();_lkCancelAsk(id,day);}
@@ -414,7 +413,7 @@ async function _lkItemSave(){
   // none open it left out the history line and the list
   const open=S._lkIt===P;
   if(refused){if(open)_lkItemDraw();return;}
-  logAction(`${t('lkItems')}${l?' '+l.code:''}: ${_lkItStTxt(row.state)}${row.note?' · '+row.note:''}`,{k:'locker',e:'locker_rental',id:P.rid});
+  logAction(_lgw(()=>`${t('lkItems')}${l?' '+l.code:''}: ${_lkItStTxt(row.state)}${row.note?' · '+row.note:''}`),{k:'locker',e:'locker_rental',id:P.rid});
   if(open){toast(t('lkItSaved'),'success');_lkItemClose();}
   _lkItemsLoad(true);
 }
@@ -448,7 +447,7 @@ function _lkRpCalc(){
 }
 function _lkRpHtml(){
   const R=_lkRpState();
-  const pill=n=>`<button type="button" class="filter-pill${R.days===n?' active':''}" aria-pressed="${R.days===n}" data-on-click="${_on("_lkRpDays",n)}">${esc(t('lkRpDays').replace('{0}',String(n)))}</button>`;
+  const pill=n=>`<button type="button" class="filter-pill${R.days===n?' active':''}" aria-pressed="${R.days===n}" data-on-click="${_on("_lkRpDays",n)}">${esc(_tn('cntDays',n))}</button>`;
   const head=`<div class="filter-row lk-res-f">${pill(7)}${pill(30)}${pill(90)}<button type="button" class="btn-sm btn-secondary lk-rp-csv" data-on-click="${_on("_lkRpCsv")}"${R.rows&&R.rows.length?'':' disabled'}>${ICON_EXPORT} ${t('anExportCsv')}</button></div>`;
   if(!R.rows)return head+(R.err?_loadErr(t('errConnection'),_on("_lkRpLoad",true)):skeletonList());
   const {days,tot}=_lkRpCalc();
@@ -492,7 +491,7 @@ async function _lkOutGo(){return _busyRun('lkOut',async()=>{ // a second tap whi
   if(_roNow()){_roRefusal();return;}
   const l=_lkById(P.id);
   if(await _wr(sb.from('lockers').update({status:'out',note:why}).eq('id',P.id),'locker status'))return;
-  logAction(`${l?l.code:''}: ${t('lkOutSvc')} · ${_lkWhyTxt(why)}`,{k:'locker',e:'locker',id:P.id});
+  logAction(_lgw(()=>`${l?l.code:''}: ${t('lkOutSvc')} · ${_lkWhyTxt(why)}`),{k:'locker',e:'locker',id:P.id});
   _lkOutClose();if(S._lkUE)delete S._lkUE[P.id];if(S._lkUH===P.id)_lkUnitHistFetch(P.id);
   await _lkRehome(P.id,l);
   await _lkLoad(true,S.lkDay||todayStr());
@@ -513,8 +512,8 @@ async function _lkRehome(id,l){
     if(a.error){left++;why=a.error;continue;} // still on this door: said below with the server's words (bug hunt 2026-11-18: skipped in silence)
     x.locker_id=to?to.id:null;n++;
   }
-  if(n){toast(t('lkRehomed').replace('{0}',String(n)),'info');logAction(`${l?l.code:''}: ${t('lkRehomed').replace('{0}',String(n))}`,{k:'locker',e:'locker',id});}
-  if(left){toast(`${t('lkRehomeLeft').replace('{0}',String(left))} · ${_lkSay(why)}`,'error');logAction(`${l?l.code:''}: ${t('lkRehomeLeft').replace('{0}',String(left))}`,{k:'locker',e:'locker',id});}
+  if(n){toast(t('lkRehomed').replace('{0}',String(n)),'info');logAction(_lgw(()=>`${l?l.code:''}: ${t('lkRehomed').replace('{0}',String(n))}`),{k:'locker',e:'locker',id});}
+  if(left){toast(`${t('lkRehomeLeft').replace('{0}',String(left))} · ${_lkSay(why)}`,'error');logAction(_lgw(()=>`${l?l.code:''}: ${t('lkRehomeLeft').replace('{0}',String(left))}`),{k:'locker',e:'locker',id});}
 }
 async function _lkUnitHist(id){
   S._lkUH=S._lkUH===id?null:id;renderLockers();if(!S._lkUH)return;
@@ -580,7 +579,7 @@ async function _lkAddUnits(){
   if(!rows.length){toast(t('lkAddNone'));renderLockers();return;}
   if(await _wr(sb.from('lockers').insert(rows),'add lockers'))return;
   toast(_tn('lkUnitsAdded',String(rows.length)));
-  logAction(`${t('lkAddUnits')}: ${rows[0].code}${rows.length>1?'–'+rows[rows.length-1].code:''}`,{k:'locker',e:'locker',id:rows[0].code});
+  logAction(_lgw(()=>`${t('lkAddUnits')}: ${rows[0].code}${rows.length>1?'–'+rows[rows.length-1].code:''}`),{k:'locker',e:'locker',id:rows[0].code});
   S._lkAdd={from:'',to:''};
   await _lkLoad(true,S.lkDay||todayStr());
 }
@@ -591,7 +590,7 @@ function _lkUnitSet(id,st){
     if(_roNow()){_roRefusal();return;}
     if(await _wr(sb.from('lockers').update(st==='available'?{status:st,note:''}:{status:st}).eq('id',id),'locker status'))return;
     if(S._lkUE)delete S._lkUE[id];if(S._lkUH===id)_lkUnitHistFetch(id);
-    logAction(`${l.code}: ${t(st==='available'?'lkInSvc':st==='out'?'lkOutSvc':'lkRetired')}`,{k:'locker',e:'locker',id});
+    logAction(_lgw(()=>`${l.code}: ${t(st==='available'?'lkInSvc':st==='out'?'lkOutSvc':'lkRetired')}`),{k:'locker',e:'locker',id});
     if(st!=='available')await _lkRehome(id,l);
     await _lkLoad(true,S.lkDay||todayStr());
   });

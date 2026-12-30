@@ -80,7 +80,7 @@ function _askListHtml(){
         extra:_askCan()?`<button type="button" class="btn-sm btn-primary ask-new" data-on-click="${_on('_askNew')}">${_askIc('plus',13)} ${esc(t('askNew'))}</button>`:''})}</div>
       <div class="ask-list" id="ask-list">${L.map(_askRowHtml).join('')||_emptyState(esc(t(A.pages.length?'askNoMatch':'askEmpty')))}</div>`;
   }
-  return`${_secHead(esc(t('tabAsk')),esc(t('askSub')))}${_pplDeskHead('ask')}<div class="form-section ws-mt0">${body}</div>`;
+  return`${_secHead(esc(t('tabAsk')))}${_pplDeskHead('ask')}<div class="form-section ws-mt0">${body}</div>`;
 }
 
 // ── One page: its setup, its answers, its results ──
@@ -629,7 +629,7 @@ function _askGLook(ro){
     <div class="form-group ask-f"><div class="ask-lbl" id="ask-l-lay">${esc(t('askLayout'))}</div><div class="ask-opts" role="group" aria-labelledby="ask-l-lay">${lb('stack','askLayStack')}${lb('steps','askLaySteps')}</div></div>
     <label class="web-switch ask-sw"><input type="checkbox" class="web-toggle" role="switch" id="ask-react"${L.reactions===true?' checked':''}${dis} data-on-change="${_on('_askLookFlag','reactions',_P('checked'))}"><span>${esc(t('askReact'))}</span></label>
     <div class="form-group ask-f"><div class="ask-lbl" id="ask-l-scr">${esc(t('askScr'))}</div><div class="ask-opts ask-scr" role="group" aria-labelledby="ask-l-scr">${on('qr','askScrQr')}${on('count','askScrCount')}</div></div>
-    <div class="ask-two"><div class="form-group ask-f"><label for="ask-scr-rot">${esc(t('askRotate'))}</label><select id="ask-scr-rot"${dis} data-on-change="${_on('_askScrSet','rotate',_P('value'))}">${secs.map(n=>`<option value="${n}"${n===sc.rotate?' selected':''}>${esc(n?t('askSecs').replace('{0}',n):t('askOff'))}</option>`).join('')}</select></div></div>`);
+    <div class="ask-two"><div class="form-group ask-f"><label for="ask-scr-rot">${esc(t('askRotate'))}</label><select id="ask-scr-rot"${dis} data-on-change="${_on('_askScrSet','rotate',_P('value'))}">${secs.map(n=>`<option value="${n}"${n===sc.rotate?' selected':''}>${esc(n?_tnk('askSecs',n).replace('{0}',n):t('askOff'))}</option>`).join('')}</select></div></div>`);
 }
 // Blocked words (ask_pages.block_words, 200 of 40 characters): a written answer that holds one waits for approval with a
 // Flagged mark, whatever its question says. A chip takes its word away; several words go in at once with commas.
@@ -672,7 +672,7 @@ function _askQMove(i,dir){
 async function _askQDel(i){
   const C=_ask().cur,d=C&&C.d,q=d&&d.qs[i];if(!q||!_askCan())return;
   const s=_askQStat(q.id),n=s?s.answers|0:0;
-  if(n&&!await askConfirm({title:t('askQDelAsk').replace('{0}',n),body:esc(_askQTitle(q)),confirmLabel:t('deleteBtn'),confirmClass:'btn-red'}))return;
+  if(n&&!await askConfirm({title:_tnk('askQDelAsk',n).replace('{0}',n),body:esc(_askQTitle(q)),confirmLabel:t('deleteBtn'),confirmClass:'btn-red'}))return;
   if(_ask().cur!==C||d.qs[i]!==q)return;
   d.qs.splice(i,1);if(q.id!=null)d.del.push(q.id);renderAsk();
 }
@@ -971,7 +971,7 @@ function _askQDone(){
   const C=_ask().cur,Q=C&&C.q;if(!Q)return;
   const v=Q.v,r=_askCfgNorm(v.kind,v.config);
   const err=r.err||(v.kind==='pin'&&!/^https:\/\//i.test(v.image||'')?'askPinNeedsPic':''); // the database refuses a pin with no picture
-  if(err){Q.err=t(err).replace('{0}',(ASK_OPTS[v.kind]||[2])[0]);_askQDraw();const e=document.getElementById('ask-q-err');if(e)e.scrollIntoView({block:'nearest'});return;}
+  if(err){{const mn=(ASK_OPTS[v.kind]||[2])[0];Q.err=_tnk(err,mn).replace('{0}',mn);};_askQDraw();const e=document.getElementById('ask-q-err');if(e)e.scrollIntoView({block:'nearest'});return;}
   for(const k of['title_en','title_ar','help_en','help_ar'])v[k]=String(v[k]||'').trim();
   v.config=r.cfg;_askLookTidy(v);
   if(Q.i>=0)C.d.qs[Q.i]=v;else C.d.qs.push(v);
@@ -1157,7 +1157,7 @@ function _askFormCells(a,q){
   return((q&&q.config&&q.config.fields)||[]).map(x=>{const v=f[x.id],o=x.type==='choice'&&v!=null?(x.options||[]).find(y=>y.id===v):null;return[nm(x)||String(x.id),v==null?'':o?nm(o)||String(v):String(v)];});
 }
 // A quiz answer's points, and the time it took when its question was on the clock.
-function _askPts(a){return a.score==null?'':' · '+t('askPts').replace('{0}',a.score)+(a.ms==null?'':' · '+t('askSecN').replace('{0}',(a.ms/1000).toFixed(1)));}
+function _askPts(a){return a.score==null?'':' · '+_tnk('askPts',a.score).replace('{0}',a.score)+(a.ms==null?'':' · '+t('askSecN').replace('{0}',(a.ms/1000).toFixed(1)));}
 // A question with a right answer to reveal: a quiz always, a multiple choice, a number or a pin when one was set.
 function _askHasRight(q){const c=(q&&q.config)||{};return ASK_QUIZ.includes(q.kind)||(q.kind==='choice'&&Array.isArray(c.correct)&&c.correct.length>0)||(q.kind==='number'&&typeof c.correct==='number')||(q.kind==='pin'&&!!c.correct&&typeof c.correct==='object');}
 function _askStTxt(s){return t(s==='pending'?'askAWait':s==='approved'?'askAOk':'askANo');}
@@ -1592,7 +1592,7 @@ function _askStatsHtml(){
   let h=_askVStats([[t('askAnswers'),ans],[t('askPeople'),ppl],[t('askAOk'),N(s.approved)],[t('askAWait'),N(s.pending)],[t('askANo'),N(s.rejected)],[t('askFlagged'),N(s.flagged)]]);
   if(s.first_at)h+=`<div class="am-meta ask-s-when">${esc(t('askFirst'))} <bdi>${esc(fmtStamp(s.first_at))}</bdi> · ${esc(t('askLast'))} <bdi>${esc(fmtStamp(s.last_at))}</bdi></div>`;
   const G=[];
-  if(s.audience!=null){const a=N(s.audience);G.push(card('reach',t('askReach'),_askVBars([{l:t('askPeople'),v:ppl,x:t('askReachOf').replace('{0}',ppl).replace('{1}',a)+pct(ppl,a)}],Math.max(a,ppl,1)),1));}
+  if(s.audience!=null){const a=N(s.audience);G.push(card('reach',t('askReach'),_askVBars([{l:t('askPeople'),v:ppl,x:_tnk('askReachOf',a,1).replace('{0}',ppl).replace('{1}',a)+pct(ppl,a)}],Math.max(a,ppl,1)),1));}
   if(ans){
     const days=A(s.by_day).slice(-90),hrs=A(s.by_hour),hh=i=>String(i).padStart(2,'0'),g=O(s.by_gender),ag=O(s.by_age),mb=O(s.by_member),Q=_askQMap();
     if(days.length)G.push(card('day',t('askByDay'),_askVTime(days.map(d=>({l:_askDay(d.d),v:N(d.n),x:_askDay(d.d)+' · '+N(d.n)})),Math.ceil(days.length/6),t('askByDay'))+_askVTable([t('askDay'),t('askAnswers'),t('askPeople')],days.map(d=>[_askDay(d.d),N(d.n),N(d.people)])),1));
@@ -2031,14 +2031,14 @@ async function printAskReport(){
   const b=_akrBuild(d,o,st),what=t('askRbTitle'),rt=_akrRndTxt(st);
   const html=_reportShell({rid:'ask',kind:esc(what),title:esc(_askT(st.page)||st.page.slug||''),subtitle:esc([_askUrl(st.page.slug).replace(/^https?:\/\//,''),rt].filter(Boolean).join(' · ')),
     maxWidth:b.cols.length>10?'1500px':'1180px',body:_akrHtml(b,o,st)});
-  logAction(t('logPrintedReport'));_piiExport(what,b.rows.length,_piiCols(b.cols.map(_akrCl)),'print');
+  logAction(_lgw(()=>t('logPrintedReport')));_piiExport(what,b.rows.length,_piiCols(b.cols.map(_akrCl)),'print');
   if(_openReport(html,1300,760,null)===null)toast(t('repPopupBlocked'),'info');
   });
 }
 async function exportAskXlsx(){
   const st=S._akr;if(!st)return;
   const o=_akrOpts(),d=await _akrData(true);if(!d||S._akr!==st)return;
-  const b=_akrBuild(d,o,st),T=_akrTally(b,o,st),what=t('askRbTitle'),grp=b.grp!=='none',sheets=[];
+  const b=_akrBuild(d,o,st),T=_akrTally(b,o,st),what=_lgw(()=>t('askRbTitle')),grp=b.grp!=='none',sheets=[];
   // a sheet of question blocks: each question's line (amber), its table's head (bold) and rows, and a blank line between
   const blocks=(name,L,head)=>{const rows=[],s=[];let w=1;L.forEach(x=>{if(rows.length){rows.push(['']);s.push(0);}rows.push([head(x)]);s.push(2);
     if(x.t&&x.t.rows.length){rows.push(x.t.head);s.push(5);x.t.rows.forEach(r=>{rows.push(r);s.push(0);});w=Math.max(w,x.t.head.length);}else{rows.push([t('askNoAnswers')]);s.push(0);}});
@@ -2055,7 +2055,7 @@ async function exportAskXlsx(){
   _piiExport(what,b.rows.length,_piiCols(b.cols.map(_akrCl)),'export');
   const rn=st.rnd==='all'?'-all':st.rnd?'-r'+st.rnd:'';
   _vrbXlsx(sheets,`ask-${st.page.slug||st.pid}${rn}_${o.set||'report'}.xlsx`);
-  try{logAction(t('logCsvExport').replace('{0}',what).replace('{1}',String(b.rows.length)));}catch(_){}
+  try{logAction(_lgw(()=>_tnk('logCsvExport',b.rows.length,1).replace('{0}',_lgwV(what)).replace('{1}',String(b.rows.length))));}catch(_){}
 }
 // The builder's dialog, for the page on screen: its questions as they are now, the round on screen.
 function _akrOpen(){

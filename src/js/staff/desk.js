@@ -90,7 +90,7 @@ function _tcFoot(){
     </div>`;
 }
 function _tcWho(){const r=S._tc,e=r&&_qGet(r.id);return e?_rowWho(e):'';}
-function _tcLog(k){const r=S._tc,msg=t(k).replace('{0}',_tcWho());if(r)logAction(msg,{k:'book',e:'booking',id:r.id});return msg;}
+function _tcLog(k){const r=S._tc,msg=_lgw(()=>t(k).replace('{0}',_tcWho()));if(r)logAction(msg,{k:'book',e:'booking',id:r.id});return msg;}
 // Inside the tap, with the file already made: no await before navigator.share.
 function _tcShare(){
   const r=S._tc;if(!r||!r.file)return;

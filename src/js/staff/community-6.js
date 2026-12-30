@@ -45,7 +45,7 @@ function _amVolLoad(){
   },fail);
 }
 function _amDefs(all){
-  const un=['unset',t('acrGenderUnset')],today=_ksaDaysAgo(0),days=n=>[String(n),t('acrLastDays').replace('{0}',String(n))];
+  const un=['unset',t('acrGenderUnset')],today=_ksaDaysAgo(0),days=n=>[String(n),_tn('cntLastDays',n)];
   const cm=n=>n+' '+t('cmUnit'),ig=n=>_igFmt(n);
   const txt=f=>(c,v)=>v==='unset'?!_amTv(c[f]):_amTv(c[f])===v;
   const band=(n,v)=>v==='0'?n===0:v==='1'?n>=1:v==='3'?n>=3:v==='5'?n>=5:true;

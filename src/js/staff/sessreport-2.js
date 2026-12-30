@@ -3,7 +3,7 @@ function _igCsvRows(tot,sec){
   if(!S.igRows||(!sec.ig&&!sec.igAvg))return[];
   const out=[[]];
   if(sec.ig)out.push([t('igTitle'),tot.sum,_igOfTxt(tot)]);
-  if(sec.igAvg){const c=_igAvg();out.push([t('igSectAvg'),_igAvgOf(tot)??'',t('igAvgOf').replace('{0}',String(tot.counted)),...(c?[t('igCommAvg').replace('{0}',String(Math.round(c.avg)))]:[])]);}
+  if(sec.igAvg){const c=_igAvg();out.push([t('igSectAvg'),_igAvgOf(tot)??'',_tnk('igAvgOf',tot.counted).replace('{0}',String(tot.counted)),...(c?[t('igCommAvg').replace('{0}',String(Math.round(c.avg)))]:[])]);}
   return out;
 }
 function _igCellTxt(cid){const n=_igNum(cid);return n==null?'':_igFmt(n);}

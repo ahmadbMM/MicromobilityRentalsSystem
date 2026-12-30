@@ -26,16 +26,16 @@ function renderHistory(_resultsOnly){
     ${isAdmin()?`<button type="button" class="filter-pill${S.histView==='incidents'?' active':''}" aria-pressed="${S.histView==='incidents'?'true':'false'}" data-on-click="${_on("_on_renderHistory_9",'incidents')}">${t('incdTitle')}</button>`:''}
   </div>`;
   // Incidents recorded on bookings (round s10, item 49): admins, the latest 200 (the desk part's _incHist)
-  if(S.histView==='incidents'&&isAdmin()){const h=document.getElementById('tab-history');if(h){h.innerHTML=`${_secHead(t('historyTitle'),t('histSub2'),'','hist-mb8')}${_hvPills}<div id="inc-host"></div>`;_incHist();}return;}
+  if(S.histView==='incidents'&&isAdmin()){const h=document.getElementById('tab-history');if(h){h.innerHTML=`${_secHead(t('historyTitle'),'','','hist-mb8')}${_hvPills}<div id="inc-host"></div>`;_incHist();}return;}
   if(_histMoneyViews().some(([k])=>k===S.histView)){ // the audit trail, the exceptions report and the tills (2026-10-09)
     const _hm=document.getElementById('tab-history');
-    if(_hm){_hm.innerHTML=`${_secHead(t('historyTitle'),t('histSub2'),'','hist-mb8')}${_hvPills}<div id="mny-host"></div>`;renderMoneyView(S.histView);}
+    if(_hm){_hm.innerHTML=`${_secHead(t('historyTitle'),'','','hist-mb8')}${_hvPills}<div id="mny-host"></div>`;renderMoneyView(S.histView);}
     return;
   }
   if(['audit','exceptions','till','access','incidents'].includes(S.histView))S.histView='rides'; // a view this account may not open
   if(S.histView==='log'){ // the Action Log lives inside the History tab (Customer activity moved to Customers, 2026-10-07)
     const _hl=document.getElementById('tab-history');
-    if(_hl){_hl.innerHTML=`${_secHead(t('historyTitle'),t('histSub2'),'','hist-mb8')}${_hvPills}<div id="hist-log-host"></div>`;renderLogs();}
+    if(_hl){_hl.innerHTML=`${_secHead(t('historyTitle'),'','','hist-mb8')}${_hvPills}<div id="hist-log-host"></div>`;renderLogs();}
     return;
   }
   const sessions=allSessions();
@@ -131,12 +131,11 @@ function renderHistory(_resultsOnly){
   // The bulk button and the "X of Y" line are kept apart so the redraw that spares the focused search box
   // brings them up to date as well (bug hunt 2026-10-28).
   const _hBulk=(S.histSelected||[]).length?`<button id="hist-bulk-paid" class="btn-sm btn-green hist-nowrap" data-on-click="${_on("bulkHistMarkPaid")}">${t('histMarkSelPaid').replace('{0}',S.histSelected.length)}</button>`:'';
-  const _hRc=filtered.length!==hist.length?t('resultOfRecords').replace('{0}',filtered.length).replace('{1}',hist.length):'';
+  const _hRc=filtered.length!==hist.length?_tnk('resultOfRecords',hist.length,1).replace('{0}',filtered.length).replace('{1}',hist.length):'';
   if(!_resultsOnly)document.getElementById('tab-history').innerHTML=`
     <div class="section-header hist-mb8">
       <div>
         <h1 class="page-title">${t('historyTitle')}</h1>
-        <div class="page-sub hist-mb0">${t('historySub')} <span>· ${t('histWindowNote')}</span></div>
       </div>
       <div class="hist-action-btns hist-btns">
         ${_hBulk}
@@ -169,7 +168,7 @@ function renderHistory(_resultsOnly){
     <div class="filter-bar">
       ${listToolbar({key:'hist',q:{v:S.histSearch,fn:_on("setHistSearch",_P("value")),ph:t('searchPlaceholder'),id:'hist-search-input'},
         pre:`<label class="filter-sess"><span class="filter-field-lbl">${t('colSession')}</span>
-          ${_spk(`<select id="hist-sess-sel" class="filter-select" data-on-change="${_on("setHistSess",_P("value"))}" aria-label="${esc(t('colSession'))}">${sessOpts}</select>`)}</label>`,
+          ${_spk(`<select id="hist-sess-sel" class="filter-select" title="${esc(t('histWindowNote'))}" data-on-change="${_on("setHistSess",_P("value"))}" aria-label="${esc(t('colSession'))}">${sessOpts}</select>`)}</label>`,
         views:'history',csv:_on("exportHistoryCSV"),csvAny:S.histSess!=='all',f:[_fField(t('filterStatus'),`<select class="filter-select" data-on-change="${_on("setHistStatus",_P("value"))}" aria-label="${esc(t('filterStatus'))}">${hStatusOpts}</select>`)
         +_fField(t('filterPay'),`<select class="filter-select" data-on-change="${_on("setHistPay",_P("value"))}" aria-label="${esc(t('filterPay'))}">${hPayOpts}</select>`)
         +_fField(t('histRangeLabel'),`<select class="filter-select" data-on-change="${_on("setHistRange",_P("value"))}" aria-label="${esc(t('histRangeLabel'))}">${hRangeOpts}</select>`)
@@ -237,7 +236,7 @@ async function bulkHistMarkPaid(){
   // The rows that did flip paid are logged even when another write was refused part-way (then said after): a retry
   // found them paid and their money was never logged (bug hunt 2026-11-10). The money logged is what was written:
   // a price-0 row reset to its fare was logged as 0 (bug hunt 2026-10-28).
-  if(done.length){const ids=done.map(e=>e.id);logAction(`${t('logBulkPaid').replace('{0}',ids.length)} · ${t(method==='cash'?'cashCash':'cashCard')}`,{k:'pay',e:'booking',id:ids.join(','),amt:_dueOf(done.map(e=>(e.price===0&&!e.promoCode)?{...e,price:_entryFallbackPrice(e)}:e))});} // what the desk took: the wallet's part is not the card's (full review 2026-12-22, app65-1)
+  if(done.length){const ids=done.map(e=>e.id);logAction(_lgw(()=>`${t('logBulkPaid').replace('{0}',ids.length)} · ${t(method==='cash'?'cashCash':'cashCard')}`),{k:'pay',e:'booking',id:ids.join(','),amt:_dueOf(done.map(e=>(e.price===0&&!e.promoCode)?{...e,price:_entryFallbackPrice(e)}:e))});} // what the desk took: the wallet's part is not the card's (full review 2026-12-22, app65-1)
   if(_writeErr(res,'bulk mark paid')){await loadDataLight();renderHistory();return;}
   S.histSelected=[];
   await loadDataLight();renderHistory();

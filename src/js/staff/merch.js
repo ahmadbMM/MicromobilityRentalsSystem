@@ -123,7 +123,7 @@ async function _mrcPickup(id,pk){
   const d=r&&r.data;
   if(!d||!d.ok){toast(t(d&&d.error==='state'?'mrcStateErr':'mrcGone'),'error');_mrcLoad(true);return;}
   x.pickup=d.pickup||pk;
-  const msg=t('mrcPkDone').replace('{0}',x.ref).replace('{1}',t(MRC_PK[was]||'mrcPkBranch')).replace('{2}',t(MRC_PK[x.pickup]));
+  const msg=_lgw(()=>t('mrcPkDone').replace('{0}',x.ref).replace('{1}',t(MRC_PK[was]||'mrcPkBranch')).replace('{2}',t(MRC_PK[x.pickup])));
   logAction(msg,{k:'merch',e:'merch_orders',id:String(x.id)});toast(msg,'success');
   renderMerch();
 }
@@ -303,7 +303,7 @@ function _mrbPrint(){
   const o=_mrbOpts(),b=_mrbBuild(o),what=t('mrbTitle'),h=_mrbHead(o);
   let html=_reportShell({rid:'merch',kind:esc(what),title:esc(h.title),subtitle:esc(h.sub),maxWidth:b.cols.length>9?'1500px':'1180px',body:_mrbHtml(b,o)});
   if(o.orient==='l'||o.orient==='p')html=html.replace('<html ',`<html data-or="${o.orient}" `);
-  logAction(t('logPrintedReport'));_piiExport(what,b.rows.length,_mrbPii(b.cols),'print');
+  logAction(_lgw(()=>t('logPrintedReport')));_piiExport(what,b.rows.length,_mrbPii(b.cols),'print');
   if(_openReport(html,1300,760,null)===null)toast(t('repPopupBlocked'),'info');
 }
 // The list as text rows (CSV, Copy): the group first when grouped, the money as on the sheet.
@@ -313,7 +313,7 @@ function _mrbRows(b,o){
   return rows;
 }
 function _mrbFile(o,ext){return`merch-${o.set||'report'}_${_ksaDayOf(Date.now())}.${ext}`;}
-function _mrbDone(b,via){const what=t('mrbTitle');_piiExport(what,b.rows.length,_mrbPii(b.cols),via);try{logAction(t('logCsvExport').replace('{0}',what).replace('{1}',String(b.rows.length)));}catch(_){}}
+function _mrbDone(b,via){const what=_lgw(()=>t('mrbTitle'));_piiExport(what,b.rows.length,_mrbPii(b.cols),via);try{logAction(_lgw(()=>_tnk('logCsvExport',b.rows.length,1).replace('{0}',_lgwV(what)).replace('{1}',String(b.rows.length))));}catch(_){}}
 function _mrbXlsx(){
   const o=_mrbOpts(),b=_mrbBuild(o),T=_mrbTally(b),g=o.group!=='none',sh=[],on=k=>o.secs.includes(k);
   if(!b.rows.length&&!b.O.length){toast(t('vrbNoRows'),'warning');return;}
@@ -337,7 +337,7 @@ async function _mrbCopy(){
   const o=_mrbOpts(),b=_mrbBuild(o);if(!b.rows.length){toast(t('vrbNoRows'),'warning');return;}
   const h=_mrbHead(o),txt=[h.title,h.sub,'',..._mrbRows(b,o).map(r=>r.map(v=>String(v).replace(/[\t\n]+/g,' ')).join('\t'))].filter((v,i)=>v||i>1).join('\n');
   try{await navigator.clipboard.writeText(txt);}catch(_){toast(t('errSomethingWrong'),'error');return;}
-  _mrbDone(b,'copy');toast(t('mrbCopied').replace('{0}',b.rows.length),'success');
+  _mrbDone(b,'copy');toast(_tnk('mrbCopied',b.rows.length).replace('{0}',b.rows.length),'success');
 }
 // The dialog. From the Orders toolbar, or a Reports card (the section opened first; the orders read when not yet).
 function _mrbOpen(){

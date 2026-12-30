@@ -229,7 +229,7 @@ function renderVolunteers(listOnly){
     const id={roster:'vm-list',shift:'vd-list',applications:'va-list'}[v],l=id&&document.getElementById(id);
     if(l){l.innerHTML=v==='roster'?_vmRosterRows():v==='shift'?_vdListHtml(_vdSid()):_vaRows();_vmSelPaint();_vdSelPaint();_vaSelPaint();return;}
   }
-  const head=`<h1 class="page-title">${esc(t('tabVolunteers'))}</h1><div class="page-sub">${esc(t('zvSubTeam'))}</div>`;
+  const head=`<h1 class="page-title">${esc(t('tabVolunteers'))}</h1>`;
   if(!W.rows){
     let body;
     if(W.missing)body=_emptyState(t('zvNotSetUp'));

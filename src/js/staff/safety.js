@@ -67,8 +67,8 @@ function _sfsTrendsHtml(){
   const byPlace=cnt(L.map(x=>String(x.session_location||'').trim())).filter(([,n])=>n>1).slice(0,5);
   const av=(k,l)=>{const a=_sfsAvg(L,k);return`<div class="sfs-avg"><span>${esc(t(l))}</span>${a?`<b dir="ltr">${esc(a.a)}</b>${_sfsStars(Math.round(Number(a.a)))}<span class="am-meta">${esc(t('sfsAvgN').replace('{0}',a.n))}</span>`:`<span class="am-meta">${esc(t('sfsNoRate'))}</span>`}</div>`;};
   const chip=(l,n,hot)=>`<span class="sfs-tchip${hot?' hot':''}">${esc(l)} <b dir="ltr">${n}</b></span>`;
-  const rep=[...bySess.map(([sid,n])=>{const x=L.find(y=>String(y.session_id)===sid);return`<li><button type="button" class="ca-link sfs-rep" data-on-click="${_on('_sfsSet','sess',sid)}"><bdi>${esc(_sfsSessLbl(x))}</bdi></button> <span class="am-meta">${esc(t('sfsRepN').replace('{0}',n))}</span></li>`;}),
-    ...byPlace.map(([p,n])=>`<li><bdi>${esc(p)}</bdi> <span class="am-meta">${esc(t('sfsRepN').replace('{0}',n))}</span></li>`)];
+  const rep=[...bySess.map(([sid,n])=>{const x=L.find(y=>String(y.session_id)===sid);return`<li><button type="button" class="ca-link sfs-rep" data-on-click="${_on('_sfsSet','sess',sid)}"><bdi>${esc(_sfsSessLbl(x))}</bdi></button> <span class="am-meta">${esc(_tnk('sfsRepN',n).replace('{0}',n))}</span></li>`;}),
+    ...byPlace.map(([p,n])=>`<li><bdi>${esc(p)}</bdi> <span class="am-meta">${esc(_tnk('sfsRepN',n).replace('{0}',n))}</span></li>`)];
   // folded on a phone, where it filled the first screen (ui30); open on a desk unless staff fold it
   const open=S._sfsTr!=null?S._sfsTr:!_srchPhone();
   return`<details class="sfs-tr"${open?' open':''}><summary class="sfs-tr-h" data-on-click="${_on('_sfsTrTog',_EV,_EL)}">${esc(t('sfsTrends'))} <span class="am-meta">${esc(t('sfsTotal').replace('{0}',L.length))}</span></summary><div class="sfs-trends" role="group" aria-label="${esc(t('sfsTrends'))}">
@@ -150,7 +150,7 @@ async function _sfsStatus(id,st){
   const x=_sfsGet(id);if(!x||!SFS_ST[st]||x.status===st)return;
   const prev=x.status;
   if(!(await _sfsWrite(x,{p_status:st},'safety feedback '+st)))return;
-  const msg=t(SFS_DONE[st]).replace('{0}',_sfsWho(x));
+  const msg=_lgw(()=>t(SFS_DONE[st]).replace('{0}',_sfsWho(x)));
   pushUndo(msg,async()=>{let u;try{u=await sb.rpc('staff_safety_set',{p_id:Number(x.id),p_status:prev,p_note:null,p_reply:null});}catch(e){u={error:e};}if(u&&u.error){_writeErr(u,'safety feedback undo');return false;}_sfsLoad(true);},{k:'safety',e:'safety_feedback',id:String(x.id)});
   toast(msg,'success');
   await _sfsLoad(true);
@@ -163,7 +163,7 @@ async function _sfsSave(id){
   if(!nCh&&!rCh){S._sfsEd=null;_sfsPaint();return;}
   if(!(await _sfsWrite(x,{p_note:nCh?note:null,p_reply:rCh?reply:null},'safety feedback note')))return;
   if(S._sfsDraft)delete S._sfsDraft[id];S._sfsEd=null;
-  const msg=t(rCh&&reply?'sfsDoneReply':'sfsDoneNote').replace('{0}',_sfsWho(x));
+  const msg=_lgw(()=>t(rCh&&reply?'sfsDoneReply':'sfsDoneNote').replace('{0}',_sfsWho(x)));
   logAction(msg,{k:'safety',e:'safety_feedback',id:String(x.id)});
   toast(msg,'success');
   await _sfsLoad(true);
@@ -193,6 +193,6 @@ function renderSafety(){
         f:[main,adv,[..._fS(_sfsV,'kind cause sev'),..._fS(_sfsV,'sess from to',true)],renderSafety],views:'safety',csv:_on('_sfsCsv')})}</div>
       <div id="sfs-list">${_sfsListHtml()}</div>`;
   }
-  el.innerHTML=`${_secHead(esc(t('sfsTitle')),esc(t('sfsSub')))}${_secFoldRow('safety')}<div class="form-section ws-mt0">${body}</div>`;
+  el.innerHTML=`${_secHead(esc(t('sfsTitle')))}${_secFoldRow('safety')}<div class="form-section ws-mt0">${body}</div>`;
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos[0],pos[1]);}catch(_){}}
 }

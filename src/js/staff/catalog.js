@@ -535,7 +535,7 @@ function _catModelsListHtml(){
       <td data-sort="${esc((m.brand+' '+m.name).trim())}"><strong>${esc((m.brand?m.brand+' ':'')+m.name)}</strong><div class="cat-slug">${esc(_catPath(m))}</div></td>
       <td>${esc(c?_catBi(c.name_en,c.name_ar):'—')}${s?` › ${esc(_catBi(s.name_en,s.name_ar))}`:''}</td>
       <td>${m.ride_type?typeLabel(m.ride_type):'—'}</td><td class="num">${ph.length}</td>
-      <td data-sort="${m.published?1:0}"><button type="button" class="cat-pub${m.published?' on':''}" aria-pressed="${!!m.published}" data-on-click="${_on("_catTogglePub",m.id)}">${m.published?t('catPublishedShort'):t('catDraft')}</button></td>
+      <td data-sort="${m.published?1:0}"><button type="button" class="cat-pub${m.published?' on':''}" title="${esc(t('catSub'))}" aria-pressed="${!!m.published}" data-on-click="${_on("_catTogglePub",m.id)}">${m.published?t('catPublishedShort'):t('catDraft')}</button></td>
       <td class="num">${esc(fmtStamp(m.updated_at))}</td>
       <td><span class="cat-tools"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_catEdit",m.id)}">${t('editBtn')}</button>${m.published?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_webPreview",_catPath(m))}">${t('catPreview')}</button>`:''}</span></td></tr>`;}).join('')}
     </tbody></table></div>`:_emptyState(C.models.length?t('catNoMatch'):t('catEmptyModels'),{icon:'bike'});
@@ -581,10 +581,10 @@ function _catCatsHtml(){
       ${E&&!E.isNew&&E.id===c.id?`<li>${_catCatFormHtml()}</li>`:''}`;};
   const top=_catTop();
   const list=top.map((c,i)=>{const subs=_catSubs(c.id);return row(c,top,i)+subs.map((s,k)=>row(s,subs,k)).join('')+(E&&E.isNew&&E.d.parent_id===c.id?`<li class="sub">${_catCatFormHtml()}</li>`:'');}).join('');
-  return`<div class="card web-card"><div class="section-label">${t('catViewCats')}</div><div class="page-sub web-card-sub">${t('catCatsSub')}</div>
+  return`<div class="card web-card"><div class="section-label">${t('catViewCats')}</div>
     ${list?`<ul class="cat-tree">${list}</ul>`:`<div class="web-muted">${t('catCatEmpty')}</div>`}
     ${E&&E.isNew&&!E.d.parent_id?_catCatFormHtml():''}
-    <div class="web-ed-list-foot"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_catCatEdit",null,null)}">${t('catAddCat')}</button></div></div>`;
+    <div class="web-ed-list-foot"><button type="button" class="btn-sm btn-secondary" title="${esc(t('catCatsSub'))}" data-on-click="${_on("_catCatEdit",null,null)}">${t('catAddCat')}</button></div></div>`;
 }
 function _catFldFormHtml(){
   const F=_cat().fed,d=F.d;
@@ -607,7 +607,7 @@ function _catFieldsHtml(){
     ${C.fields.map(f=>`<tr data-field="${esc(f.key)}"><td class="cat-slug">${esc(f.key)}</td><td>${esc(f.label_en)}${f.label_ar?` <span class="web-muted" lang="ar">${esc(f.label_ar)}</span>`:''}</td><td>${esc(_catBi(f.group_en,f.group_ar))}</td><td>${esc(_catBi(f.unit_en,f.unit_ar))}</td><td class="num">${f.sort}</td><td class="num">${used(f.key)}</td>
       <td><span class="cat-tools"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_catFldEdit",f.key)}">${t('editBtn')}</button><button type="button" class="btn-sm btn-red" data-on-click="${_on("_catFldDelete",f.key)}">${t('deleteBtn')}</button></span></td></tr>`).join('')}
     </tbody></table></div>`:`<div class="web-muted">${t('catFieldsEmpty')}</div>`;
-  return`<div class="card web-card"><div class="section-label">${t('catViewFields')}</div><div class="page-sub web-card-sub">${t('catFieldsSub')}</div>${table}
+  return`<div class="card web-card"><div class="section-label">${t('catViewFields')}</div>${table}
     ${F?_catFldFormHtml():''}
     <div class="web-ed-list-foot"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_catFldEdit",null)}">${t('catAddField')}</button></div></div>`;
 }
@@ -620,7 +620,7 @@ function renderCatalog(){
   _draftReg('cat','catalog',()=>{const C=_cat();return !!((C.ed&&C.ed.dirty)||(C.ced&&C.ced.dirty)||(C.fed&&C.fed.dirty));},()=>{const C=_cat();[C.ed,C.ced].forEach(x=>{if(x&&!x.busy)_catDrop(x);});C.ed=null;C.ced=null;C.fed=null;}); // a model's edits not saved (s10, item 40); a save under way still sends its files (app-13#1)
   const C=_cat();
   if(!C.loaded&&!C.busy&&!C.err)_catLoad();
-  const head=`<div class="section-header"><div><h1 class="page-title">${t('tabCatalog')}</h1><div class="page-sub">${t('catSub')}</div></div>
+  const head=`<div class="section-header"><div><h1 class="page-title">${t('tabCatalog')}</h1></div>
     <div class="web-head-btns"><button type="button" class="btn-primary btn-sm" data-on-click="${_on("_webPreview","/bikes")}">${t('catOpenSite')}</button></div></div>`;
   if(!C.loaded&&!C.err){el.innerHTML=head+`<div class="card web-card" role="status">${t('loadingLabel')}…</div>`;return;}
   if(C.err&&!C.loaded){

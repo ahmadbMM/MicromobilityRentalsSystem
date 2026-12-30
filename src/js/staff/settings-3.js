@@ -91,7 +91,7 @@ function renderDashboard(){
   const leg=(c,l,n)=>`<span><i class="db-${c}"></i>${esc(l)} <b>${n}</b></span>`;
   const heroGo=_n6tDashOk(['setStaffTab','queue']);
   const hero=`<button type="button" class="dash-hero"${heroGo?` data-on-click="${_on('setStaffTab','queue')}"`:' disabled'}><span class="dash-hero-k">${esc(t(_dnc?'dashBookedTodayNc':'dashBookedToday'))}</span>
-    <span class="dash-hero-n"><strong>${riders}</strong>${cap?`<span>${esc(t('dashOfPlaces').replace('{0}',cap))}</span>`:''}</span>
+    <span class="dash-hero-n"><strong>${riders}</strong>${cap?`<span>${esc(_tnk('dashOfPlaces',cap).replace('{0}',cap))}</span>`:''}</span>
     ${cap?`<span class="dash-bar" aria-hidden="true">${[['on',onBikes],['done',done],['wait',waiting]].map(([c,n])=>`<i class="db-${c}" data-cssv="${_cssv({'--w':pc(n)})}"></i>`).join('')}</span>`:''}
     <span class="dash-leg">${leg('on',t(_dnc?'dashInNow':'dashOnBikes'),onBikes)}${leg('done',t(_dnc?'dashDoneTodayNc':'dashDoneToday'),done)}${leg('wait',t('dashWaiting'),waiting)}${cap?leg('free',t('dashPlacesFree'),free):''}</span></button>`;
   // the same weekday a week ago, only when its bookings are on this device (a boot that holds the live nights alone would
@@ -116,7 +116,7 @@ function renderDashboard(){
   const seen=new Set(),feed=[...(S._dbLog||[]),...(S.fullLog||[])].filter(i=>i&&i.ts&&tz(i.ts)===today)
     .sort((a,b)=>b.ts-a.ts).filter(i=>{const k=`${i.label}|${i.by}|${Math.round(i.ts/1000)}`;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,8);
   const hhmm=ts=>{try{return _fmtD(new Date(ts),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ});}catch(_){return'';}};
-  const feedHtml=feed.length?feed.map(i=>`<div class="dash-feed-row"><span><strong>${esc(i.by||'')}</strong> — ${esc([_stgLine,_stgDiff][0](i.label))}</span><small>${esc(hhmm(i.ts))}</small></div>`).join(''):_emptyState(t('dashNoActivity'));
+  const feedHtml=feed.length?feed.map(i=>`<div class="dash-feed-row"><span><strong>${esc(i.by||'')}</strong> — ${esc(i.p?_lgwSay(i.p,i.label):[_stgLine,_stgDiff][0](i.label))}</span><small>${esc(hhmm(i.ts))}</small></div>`).join(''):_emptyState(t('dashNoActivity'));
   // A figure this account cannot open gives its place to one of its own (s10, item 34), and without Bookings or Sessions the
   // main figure is its own too: a mechanic sees the workshop's queue and the bikes due, not three greyed tiles.
   const kps=[[t('dashCollected'),_money(collected),colSub,['setStaffTab','cashier']],[t('dashAvailBikes'),avail,fleet?esc(t('dashOfFleet').replace('{0}',fleet)):'',['_on_goInventoryBikes']],
@@ -124,7 +124,7 @@ function renderDashboard(){
   let top=hero;
   if(!heroGo&&!okSs&&own.length){const[l,v,sub,go]=own.shift();top=`<button type="button" class="dash-hero" data-on-click="${_on(...go)}"><span class="dash-hero-k">${esc(l)}</span><span class="dash-hero-n"><strong>${v}</strong></span>${sub?`<span class="dash-leg">${sub}</span>`:''}</button>`;}
   while(kps.length<3&&own.length)kps.push(own.shift());
-  el.innerHTML=`<h1 class="page-title">${t('dashTitle')}</h1><div class="page-sub">${t('dashSub')}</div>
+  el.innerHTML=`<h1 class="page-title">${t('dashTitle')}</h1>
     ${_bstDash()}${_dnaCard(q)}
     <div class="dash-top">${top}<div class="dash-kpis">${kps.map(x=>kpi(...x)).join('')}</div></div>
     ${_dashWeek()}${_dashGiven()?'':_kpiCard()}
@@ -271,7 +271,7 @@ function _n6uDashCards(ids){
   // opens its list, for the sections this account has. Nothing is read for it: the applications are counted by their probe
   // (_appsProbe) until People or the bell has read them, and until then the card offers the way to them.
   {
-    const ok=_deskTabOk,rows=[],r=(key,n,go)=>{if(n)rows.push(_n6uDashRow(t(key).replace('{0}',n),null,go));};
+    const ok=_deskTabOk,rows=[],r=(key,n,go)=>{if(n)rows.push(_n6uDashRow(_tnk(key,n).replace('{0}',n),null,go));};
     if(ok('community')){
       const ca=Array.isArray(S._caApps)?_caPending().length:S._caWaitN;
       if(ca==null)rows.push(_n6uDashRow(t('dashPplApps'),null,['_on_goCommunity','applications']));else r('ntApps',ca,['_on_goCommunity','applications']);

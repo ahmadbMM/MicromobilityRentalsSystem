@@ -329,7 +329,7 @@ async function _mksShGo(act,p){
   }
   const s=r.data&&r.data.shop;
   if(s&&s.id!=null)M.sh.L=(M.sh.L||[]).map(y=>String(y.id)===String(s.id)?s:y);
-  const msg=_mksT(MKS_SHDONE[act],_mksShName(s||x));
+  const msg=_lgw(()=>_mksT(MKS_SHDONE[act],_mksShName(s||x)));
   logAction(msg,{k:'market',e:'market_shops',id:String(x.id)});
   toast(msg,'success');
   if(M.pop===P){P.mode='view';P.snap=null;P.f={note:''};_mksPopDraw();}
@@ -409,7 +409,7 @@ async function _mksCaSave(){
   if(_mksRefused(r,P,'','mksCaSlug')){if(M.pop===P)_mksPopDraw();return;}
   _mksCaPut(r.data&&r.data.category);
   if(P.isNew&&P.parent)M.ca.open[P.parent]=true; // the new product type is shown where it was added
-  const msg=_mksT('mksSavedX',p.name_en);
+  const msg=_lgw(()=>_mksT('mksSavedX',p.name_en));
   logAction(msg,{k:'market',e:'market_categories',id:slug});
   toast(msg,'success');
   if(M.pop===P)_mksPopClose(true);
@@ -424,7 +424,7 @@ async function _mksCaVis(slug,on){
   V.wr=false;
   if(_mksRefused(r)){_mksPaint();return;}
   _mksCaPut(r.data&&r.data.category);
-  const msg=_mksT(on?'mksCaDoneShow':'mksCaDoneHide',c.name_en);
+  const msg=_lgw(()=>_mksT(on?'mksCaDoneShow':'mksCaDoneHide',c.name_en));
   pushUndo(msg,async()=>{const u=await _mksRpc('staff_market_category_save',{p:{slug,visible:!on}});if(u.error){_writeErr(u,'market category undo');return false;}_mksCaPut(u.data&&u.data.category);_mksPaint();},{k:'market',e:'market_categories',id:slug});
   toast(msg,'success');
   _mksPaint();
@@ -552,14 +552,14 @@ async function _mksOuSave(publish){
   if(x&&x.id!=null){P.id=Number(x.id);P.st=x.status||P.st;}
   P.snap=_mksSnap(P);
   if(gone.length)_mksPhotoGone(gone);
-  const nm=v.p.title||t('mksOuUntitled'),meta={k:'market',e:'market_listings',id:String(P.id)};
+  const nm=_lgw(()=>v.p.title||t('mksOuUntitled')),meta={k:'market',e:'market_listings',id:String(P.id)};
   if(publish&&P.id!=null){
     r=await _mksRpc('staff_market_company_state',{p_listing:P.id,p_action:'publish',p_price:null});
-    if(_mksRefused(r,P,v.p.category)){P.busy=false;logAction(_mksT('mksSavedX',nm),meta);if(M.pop===P)_mksPopDraw();_mkOursLoad(true).then(_mksPaint);return;} // saved all the same, and logged so
+    if(_mksRefused(r,P,v.p.category)){P.busy=false;logAction(_lgw(()=>_mksT('mksSavedX',_lgwV(nm))),meta);if(M.pop===P)_mksPopDraw();_mkOursLoad(true).then(_mksPaint);return;} // saved all the same, and logged so
     x=(r.data&&r.data.listing)||x;did='publish';
   }
   P.busy=false;
-  const msg=_mksT(did?MKS_OUDONE[did]:'mksSavedX',nm);
+  const msg=_lgw(()=>_mksT(did?MKS_OUDONE[did]:'mksSavedX',nm));
   logAction(msg,meta);
   toast(msg,'success');
   if(M.pop===P)_mksPopClose(true);
@@ -630,7 +630,7 @@ async function _mksOuDo(x,act,price){
     if(P&&P.k==='ours'&&String(P.id)===String(x.id)){P.busy=false;_mksPopClose(true);}
     if(x.status==='draft'&&Array.isArray(ph))_mksPhotoGone(ph); // never on sale: its photos go at once
   }
-  const msg=_mksT(MKS_OUDONE[act]||'mksSavedX',_mksOuName(x));
+  const msg=_lgw(()=>_mksT(MKS_OUDONE[act]||'mksSavedX',_mksOuName(x)));
   logAction(msg,{k:'market',e:'market_listings',id:String(x.id)});
   toast(msg,'success');
   await _mkOursLoad(true);_mksPaint();
@@ -702,7 +702,7 @@ async function _mksCoSet(id,on){
   if(_mksRefused(r)){_mkComLoad(true).then(_mksPaint);return;}
   const put=row=>{if(row&&row.listing_id!=null&&V.L)V.L={...V.L,items:V.L.items.map(y=>String(y.listing_id)===String(row.listing_id)?row:y)};else _mkComLoad(true).then(_mksPaint);};
   put(r.data&&r.data.row);
-  const msg=_mksT(on?'mksCoDoneGot':'mksCoDoneUn',x.title||'#'+x.listing_id);
+  const msg=_lgw(()=>_mksT(on?'mksCoDoneGot':'mksCoDoneUn',x.title||'#'+x.listing_id));
   pushUndo(msg,async()=>{const u=await _mksRpc('staff_market_commission_set',{p_listing:Number(x.listing_id),p_received:!on,p_note:on?null:x.note||null});if(u.error){_writeErr(u,'market commission undo');return false;}put(u.data&&u.data.row);_mksCount();_mksPaint();},{k:'market',e:'market_listings',id:String(x.listing_id)});
   toast(msg,'success');
   _mksCount();_mksPaint();
@@ -769,7 +769,7 @@ function _mksSetOn(on){
     const prev=(_web().rows['marketplace.on']||{}).value;
     if(prev===on){_mksPaint();return;}
     if(!(await _webRestore([{key:'marketplace.on',value:on}]))){_mksPaint();return;} // refused: nothing to undo
-    const msg=t(on?'mksSeOnLog':'mksSeOffLog');
+    const msg=_lgw(()=>t(on?'mksSeOnLog':'mksSeOffLog'));
     pushUndo(msg,async()=>{const r=await _webRestore([{key:'marketplace.on',value:prev===undefined?null:prev}]);_mksCount();_mksPaint();return r;},{k:'settings',e:'site_content',id:'marketplace.on'});
     toast(msg,'success');
     _mksCount();_mksPaint();
@@ -826,7 +826,7 @@ async function _mksSetSave(sure){
   M.setBusy=false;
   if(!ok){_mksPaint();return;}
   M.set=null;
-  pushUndo(_mksT('mksSeSavedLog',ch.map(k=>k.replace('marketplace.','')).join(', ')),async()=>{const r=await _webRestore(prev);_mks().set=null;_mksCount();_mksPaint();return r;},{k:'settings',e:'site_content',id:'marketplace'});
+  pushUndo(_lgw(()=>_mksT('mksSeSavedLog',ch.map(k=>k.replace('marketplace.','')).join(', '))),async()=>{const r=await _webRestore(prev);_mks().set=null;_mksCount();_mksPaint();return r;},{k:'settings',e:'site_content',id:'marketplace'});
   toast(t('mksSaved'),'success');
   if(ch.includes('marketplace.company_on'))_mksCount(); // Our listings follows the switch (staff_market_counts says company_on)
   _mksPaint();
@@ -920,7 +920,7 @@ async function _mksCkSave(){
   if(_mksRefused(r,P)){_mksPopDraw();if(/MKT_STATE|MKT_GONE/.test(String((r.error&&r.error.message)||'')))_mkChecksLoad(true).then(_mksPaint);return;}
   const row=r.data&&r.data.request,V=M.ck;
   if(row&&row.id!=null&&V.L)V.L={...V.L,items:V.L.items.map(y=>String(y.id)===String(row.id)?row:y)};else _mkChecksLoad(true).then(_mksPaint);
-  const msg=_mksT(MKS_CKDONE[P.act],P.x.listing_title||'#'+P.x.listing_id);
+  const msg=_lgw(()=>_mksT(MKS_CKDONE[P.act],P.x.listing_title||'#'+P.x.listing_id));
   logAction(msg,{k:'market',e:'market_check_requests',id:String(P.id)});
   toast(msg,'success');
   M.pop=null;_mksPopDraw();_mksCount();_mksPaint();

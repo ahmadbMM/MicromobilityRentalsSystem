@@ -78,7 +78,7 @@ async function _inoSent(){
   S._inoBusy=false;
   if(r.error){_writeErr(r,'stock order');return;}
   if(!r.data||!r.data.ok)return _wsDlgErr('rcvErrQty');
-  closeConfirm();const msg=t('inoSaved').replace('{0}',lines.length);logAction(msg);toast(msg,'success');
+  closeConfirm();const msg=_lgw(()=>t('inoSaved').replace('{0}',lines.length));logAction(msg);toast(msg,'success');
   _inoLoad(true);
 }
 function _inoCard(list){
@@ -100,7 +100,7 @@ async function _inoNo(b,item,sure){
   try{r=await sb.rpc('staff_stock_order_close',{p_batch:b,p_item:item});}catch(e){r={error:e};}
   S._inoBusy=false;O.ask='';
   if(r.error){_writeErr(r,'stock order');renderInventory();return;}
-  const it=(S.inventory||[]).find(i=>i.id===item),msg=t('inoGone').replace('{0}',it?it.name:'—');logAction(msg);toast(msg,'success');
+  const it=(S.inventory||[]).find(i=>i.id===item),msg=_lgw(()=>t('inoGone').replace('{0}',it?it.name:'—'));logAction(msg);toast(msg,'success');
   O.L=O.L.filter(l=>!(l.batch===b&&l.item===item));renderInventory();_inoLoad(true);
 }
 function _inoRecvOpen(b){
@@ -130,7 +130,7 @@ async function _inoRecvSave(){
   S._inoBusy=false;
   if(r.error){_writeErr(r,'receive stock');return;}
   if(!r.data||!r.data.ok){closeConfirm();toast(t('inoChanged'),'warning');_inoLoad(true);return;}
-  closeConfirm();const n=lines.reduce((s,l)=>s+l.qty,0),msg=t('inoGot').replace('{0}',n);logAction(msg);toast(msg,'success');
+  closeConfirm();const n=lines.reduce((s,l)=>s+l.qty,0),msg=_lgw(()=>t('inoGot').replace('{0}',n));logAction(msg);toast(msg,'success');
   await _inoFresh(lines.map(l=>l.item));_invXLoad(true);_inoLoad(true);
 }
 // The counts and costs as the server holds them after a delivery (the cost is an average it works out).

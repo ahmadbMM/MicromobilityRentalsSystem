@@ -161,6 +161,6 @@ async function _pdrMove(){
     }catch(e){_logError('desk picture move: '+String((e&&e.message)||e),'settings',true);if(++bad>=3)break;} // three in a row: the signal or the store, not one picture
     say();
   }
-  logAction(t('pdrMove')+': '+t('pdrMoved').replace('{0}',M.n).replace('{1}',M.of));
+  logAction(_lgw(()=>t('pdrMove')+': '+t('pdrMoved').replace('{0}',M.n).replace('{1}',M.of)));
   S._pdrMv=null;if(M.n<M.of)toast(t('pdrMoved').replace('{0}',M.n).replace('{1}',M.of),'warning');_pdrFill();
 }

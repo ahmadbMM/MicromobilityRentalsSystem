@@ -287,7 +287,7 @@ function _esMoveAsk(sess,newDate){
     m.style.display='block';
     m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_on__esMove_bg',_EV,_EL)}"><div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="es-mv-t">
       <div class="${n?'chrome-dh10':'chrome-dh18'}"><div class="chrome-dt" id="es-mv-t">${esc(t('n6rMoveAsk').replace('{0}',_evName(sess)).replace('{1}',shortDate(_ssDay(sess))).replace('{2}',shortDate(newDate)))}</div></div>
-      ${n?`<div class="chrome-dbody">${esc(t('n6rMoveRiders').replace('{0}',String(n)))}</div>`:''}
+      ${n?`<div class="chrome-dbody">${esc(_tnk('n6rMoveRiders',n).replace('{0}',String(n)))}</div>`:''}
       <div class="chrome-dact"><button type="button" class="btn-secondary" data-on-click="${_on('_esMoveDone',null)}">${t('cancelBtn')}</button><button type="button" id="es-mv-copy" class="btn-secondary" data-on-click="${_on('_esMoveDone','copy')}">${t('cloneSessBtn')}</button><button type="button" id="es-mv-move" class="btn-primary" data-on-click="${_on('_esMoveDone','move')}">${t('n6rMoveGo')}</button></div>
     </div></div>`;
     // Closed or drawn over by another dialog without an answer: answered Cancel, as askConfirm does, so Save session is not left held
@@ -588,7 +588,7 @@ async function _saveSessionEdit(){
       if(la!==(sess.meet_lat==null?null:Number(sess.meet_lat))||lo!==(sess.meet_lng==null?null:Number(sess.meet_lng))){_patch.meet_lat=la;_patch.meet_lng=lo;}
     }
     {const _rs=S.editSessRideStatus||null;if(_esRsShow(sess)&&_rs!==(sess.ride_status||null)){_patch.ride_status=_rs;
-      _after.push(()=>logAction(`${t('esRs')}: ${_evName(sess)} ${shortDate(newDate)} · ${t((ES_RS.find(x=>x[0]===(_rs||''))||ES_RS[0])[1])}`));}
+      _after.push(()=>logAction(_lgw(()=>`${t('esRs')}: ${_evName(sess)} ${shortDate(newDate)} · ${t((ES_RS.find(x=>x[0]===(_rs||''))||ES_RS[0])[1])}`)));}
     if('off_reason' in sess&&_rs==='cancelled'&&(S.editSessOff||null)!==(sess.off_reason||null))_patch.off_reason=S.editSessOff||null;}
     // The date's own words (an event's description; a line in any other date's Details), as the box says them
     {const _d=String(document.getElementById('es-desc')?.value??S.editSessDesc??'').trim().slice(0,2000)||null;
@@ -598,7 +598,7 @@ async function _saveSessionEdit(){
     // Who can book (the owner, 2026-10-27), sent only when the pick changed (Mixed writes null). Null: the picker was never opened.
     {const _sgW=_sessGender(sess),_sgN=typeof S.editSessGender==='string'?(_sgVal(S.editSessGender)||null):_sgW;
     if(_sgN!==_sgW){_patch.gender_only=_sgN;_after.push(()=>{
-      logAction(`${t('sgLabel')}: ${_evName(sess)} · ${_sgTxt({...sess,gender_only:_sgN})||t('sgMixed')}`);
+      logAction(_lgw(()=>`${t('sgLabel')}: ${_evName(sess)} · ${_sgTxt({...sess,gender_only:_sgN})||t('sgMixed')}`));
       // Those booked already keep their places (the server judges a booking as it is made or moved, not after): staff
       // are told how many are of the other gender, to move or cancel by hand.
       const _sgO=_sgN?(_qBySession().get(newId)||[]).filter(e=>['waiting','waitlist','active'].includes(e.status)&&_sgNo({gender_only:_sgN},e.customerId&&(S.customers||[]).find(c=>c.id===e.customerId))).length:0;
@@ -642,12 +642,12 @@ async function _saveSessionEdit(){
     // date move would otherwise re-insert the row gated.
     Object.assign(_patch,{ride_kind:_kindEdit,paid_ride:_paidEdit,...((_wsEdit||_sndEdit)?{open_to_all:true}:_evEd?{open_to_all:_evAll,price:_evPr}:_prEd?{price:_evPr}:{})});
     if(_prEd&&_evPr!==Number(sess.price||0))_after.push(()=>{
-      logAction(`${t('sessPriceLabel')}: ${_evName(sess)} ${_evPr}`);
+      logAction(_lgw(()=>`${t('sessPriceLabel')}: ${_evName(sess)} ${_evPr}`));
       // The price trigger prices a booking as it is made: the ones already on it stay as they were.
       const n=(_qBySession().get(newId)||[]).filter(e=>!e.paid&&['waiting','waitlist'].includes(e.status)).length;
       if(n)toast(t('sessPriceBookedNote').replace('{0}',String(n)),'warning');
     });
-    if(_evEd&&_evAll!==!!sess.open_to_all)_after.push(()=>logAction(`${t('sessWhoLabel')}: ${_evName(sess)} · ${t(_evAll?'sessWhoAll':'sessWhoMembers')}`));
+    if(_evEd&&_evAll!==!!sess.open_to_all)_after.push(()=>logAction(_lgw(()=>`${t('sessWhoLabel')}: ${_evName(sess)} · ${t(_evAll?'sessWhoAll':'sessWhoMembers')}`)));
     if(_paidEdit||_swimEdit||_wsEdit){ // Run for Her keeps its breakfast stop since 2026-10-14
       _ce.breakfast_name=null;_ce.breakfast_url=null; // neither ride has a breakfast stop
       // The pool session still meets somewhere, so it keeps the meeting point and must save
@@ -668,7 +668,7 @@ async function _saveSessionEdit(){
     else if(_rvManWas||_rvWas!==_rvNow)_patch.reveal_at=_rvNow?new Date(_rvNow).toISOString():null;
     // The members limit (sessions.member_cap, 20261017120000), sent only when it changed.
     {const _mcEl=document.getElementById('es-mcap');if(_mcEl){const v=String(_mcEl.value||'').trim(),n=v===''?null:Math.max(0,Math.min(10000,parseInt(v,10)||0)),was=sess.member_cap==null?null:Number(sess.member_cap);
-      if(n!==was){_patch.member_cap=n;_after.push(()=>logAction(`${t('mcapLabel')}: ${_evName(sess)} ${n==null?'—':n}`));}}}
+      if(n!==was){_patch.member_cap=n;_after.push(()=>logAction(_lgw(()=>`${t('mcapLabel')}: ${_evName(sess)} ${n==null?'—':n}`)));}}}
   }
     {const _pl=_plPatch(sess,slots._pl||'');if(slots._pl)delete _patch.meet_url;Object.assign(_patch,_pl);} // the place's name and pin, over the typed ones
     if(_writeErr(await _sessPatch(newId,_patch),'save session')){
@@ -680,7 +680,7 @@ async function _saveSessionEdit(){
     toast(t('toastSessionUpdated').replace('{0}',displayDate));
     _after.forEach(f=>f());
     const _follow=!!S.editSessFollow&&newId===oldId;S.editSessFollow=false;
-    pushUndo(`${t('undoEditSession')} ${displayDate}`,async()=>{
+    pushUndo(_lgw(()=>`${t('undoEditSession')} ${displayDate}`),async()=>{
       const currentId=newId!==oldId?newId:oldId;
       // What the edit wrote goes back from the snapshot, every column of it; the rest of the row
       // is taken as it is NOW, so a list published or a place taken since the edit stands.

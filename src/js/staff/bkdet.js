@@ -120,6 +120,6 @@ async function _bdxSaveGo(){
   if(S._bdx!==b)return;
   b.busy=false;
   if(bad){_bdxPaint();return;}
-  logAction(`${t('bdxBtn')}: #${e.queueNum??''} ${e.name||''} · ${said.join(' · ')}`,{k:'edit',e:'booking',id:e.id});
+  logAction(_lgw(()=>`${t('bdxBtn')}: #${e.queueNum??''} ${e.name||''} · ${said.join(' · ')}`),{k:'edit',e:'booking',id:e.id});
   toast(t('vlEdSaved'),'success');renderStaffQueue();_bdxBack();
 }

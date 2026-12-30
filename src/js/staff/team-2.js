@@ -50,9 +50,9 @@ function _ptPeopleHtml(){
   const add=free.length?`<div class="tm-add pt-add">
       <select id="pt-add-acct" class="filter-select" aria-label="${esc(t('ptPickAcct'))}" data-on-change="${_on('_ptSetAdd','addAcct',_P('value'))}"><option value="">${esc(t('ptPickAcct'))}</option>${free.map(a=>`<option value="${esc(a.user_id)}"${P.addAcct===a.user_id?' selected':''}>${esc(_ptAcctName(a))}${a.display_name&&a.email?' · '+esc(a.email):''}</option>`).join('')}</select>
       ${_jvCatSel('pt-add-cat',P.addCat||'part_timer','addCat')}${_jvPlaceSel('pt-add-place',P.addPlace||'','addPlace')}${_pckKindSel('pt-add-kind',P.addKind||'','addKind')}
-      <button type="button" class="btn-sm btn-green" data-on-click="${_on('_ptAddPerson')}">${t('ptAdd')}</button>
+      <button type="button" class="btn-sm btn-green" title="${esc(t('ptPeopleSub'))}" data-on-click="${_on('_ptAddPerson')}">${t('ptAdd')}</button>
     </div>`:`<div class="ca-sub pt-allin">${t('ptAllAdded')}</div>`;
-  return`<div class="form-section tm-sec pt-people"><h2 class="form-title">${t('ptPeople')}</h2><div class="ca-sub">${t('ptPeopleSub')}</div>
+  return`<div class="form-section tm-sec pt-people"><h2 class="form-title">${t('ptPeople')}</h2>
     <div class="tm-ops">${rows||_emptyState(t('ptNone'))}</div>${add}</div>`;
 }
 function _ptAcctName(a){return String((a&&a.display_name)||'').trim()||String((a&&a.email)||'').split('@')[0]||'—';}
@@ -71,7 +71,7 @@ async function _ptAddPerson(){
   let r;try{r=await sb.from('part_timers').insert(_jvCols({user_id:a.user_id,name,active:true,category:cat,place_id:pl,...(S._pckDb?{kind_id:_pckKindIn(P.addKind,cat)}:{})})).select(_jvSel()).single();}finally{P._wBusy=false;}
   if(_writeErr(r,'part-timer add'))return;
   P.people=[...(P.people||[]),r.data].sort((x,y)=>String(x.name).localeCompare(String(y.name)));P.addAcct='';P.addKind='';
-  const msg=t('ptAdded').replace('{0}',r.data.name);logAction(msg);toast(`${msg}`);renderTeam();
+  const msg=_lgw(()=>t('ptAdded').replace('{0}',r.data.name));logAction(msg);toast(`${msg}`);renderTeam();
 }
 async function _ptSavePerson(id){
   const P=_pt(),p=_ptPerson(id);if(!p)return;
@@ -86,13 +86,13 @@ async function _ptSavePerson(id){
   const r=await sb.from('part_timers').update(S._jvDb===false?{name}:{name,category:cat,place_id:pl,...(S._pckDb?{kind_id:_pckKindIn(_ptDr('ed-kind',p.kind_id==null?'':String(p.kind_id)),cat),own_rate:own}:{})}).eq('user_id',id).select(_jvSel()).single();
   if(_writeErr(r,'part-timer save'))return;
   Object.assign(p,r.data);P.editPerson=null;if(P.f.who===p.user_id)_ptRateSync();
-  const msg=t('ptSaved').replace('{0}',p.name),now=_ptOwn(p);logAction(S._pckDb&&now!==was?`${msg} · ${t('ptOwnRate')}: ${now==null?'—':_money(now,_NOISO)}`:msg);toast(`${msg}`);renderTeam();
+  const msg=_lgw(()=>t('ptSaved').replace('{0}',p.name)),now=_ptOwn(p);logAction(_lgw(()=>S._pckDb&&now!==was?`${_lgwV(msg)} · ${t('ptOwnRate')}: ${now==null?'—':_money(now,_NOISO)}`:_lgwV(msg)));toast(`${msg}`);renderTeam();
 }
 async function _ptToggleActive(id){
   const p=_ptPerson(id);if(!p)return;
   const r=await sb.from('part_timers').update({active:!p.active}).eq('user_id',id).select(_jvSel()).single();
   if(_writeErr(r,'part-timer active'))return;
-  Object.assign(p,r.data);logAction(`${p.active?t('ptActivate'):t('ptDeactivate')}: ${p.name}`);renderTeam();
+  Object.assign(p,r.data);logAction(_lgw(()=>`${p.active?t('ptActivate'):t('ptDeactivate')}: ${p.name}`));renderTeam();
 }
 
 // The category and place pickers of the add and edit rows (their choice kept in P[k] / P.dr[k] across redraws).
@@ -104,7 +104,7 @@ async function _jvAdminUnlink(uid){
   const p=_ptPerson(uid);if(!p)return;
   if(!await askConfirm({title:t('jvUnlinkFor'),body:esc(p.name),confirmLabel:t('jvUnlink'),confirmClass:'btn-red'}))return;
   const r=await sb.rpc('staff_unlink_rider',{p_user:uid});if(_writeErr(r,'rider unlink'))return;
-  _pt().links.delete(uid);if(S._tpy){S._tpy.vh={};S._tpy.ask.clear();}logAction(`${t('jvUnlinkFor')}: ${p.name}`);toast(t('jvUnlinked'));renderTeam();
+  _pt().links.delete(uid);if(S._tpy){S._tpy.vh={};S._tpy.ask.clear();}logAction(_lgw(()=>`${t('jvUnlinkFor')}: ${p.name}`));toast(t('jvUnlinked'));renderTeam();
 }
 // An admin links the account to a rider account picked from the riders list (the user, 2026-12-13: "allow admins to link
 // too"); staff_admin_link_rider (20261213260000) checks admin, follows a merged account and refuses one linked elsewhere.
@@ -137,7 +137,7 @@ async function _jvAdminLink(cid){
   const ln=await sb.rpc('staff_crew_links').then(x=>x,e=>({error:e}));
   const P=_pt();if(ln&&!ln.error)P.links=new Map((ln.data||[]).map(x=>[x.user_id,x]));else P.links.set(uid,{user_id:uid,customer_id:d.id,rider_name:d.name,total_hours:0});
   if(S._tpy){S._tpy.vh={};S._tpy.ask.clear();} // Payroll's month reads the linked rider's hours
-  const m=t('jvLinkedFor').replace('{0}',p.name||'').replace('{1}',d.name||'');logAction(m);toast(m);renderTeam();
+  const m=_lgw(()=>t('jvLinkedFor').replace('{0}',p.name||'').replace('{1}',d.name||''));logAction(m);toast(m);renderTeam();
 }
 
 // ── Places: where part-timers and volunteers work ──
@@ -155,11 +155,11 @@ function _jvPlacesHtml(){
         <button type="button" class="btn-sm btn-muted" data-on-click="${_on('_jvEditPlace',x.id)}">${t('editBtn')}</button>
         <button type="button" class="btn-sm btn-muted" data-on-click="${_on('_jvTogglePlace',x.id)}">${x.active?t('ptDeactivate'):t('ptActivate')}</button>
       </span></div>`;}).join('');
-  return`<div class="form-section tm-sec jv-places"><h2 class="form-title">${t('jvPlaces')}</h2><div class="ca-sub">${t('jvPlacesSub')}</div>
+  return`<div class="form-section tm-sec jv-places"><h2 class="form-title">${t('jvPlaces')}</h2>
     <div class="tm-ops">${rows||_emptyState(t('jvPlaceNone'))}</div>
     <div class="tm-add pt-add">
       <input id="pt-np-name" type="text" maxlength="60" value="${esc(_ptDr('np-name',''))}" placeholder="${esc(t('jvPlacePh'))}" aria-label="${esc(t('jvPlace'))}" data-on-input="${_on('_ptSetDr','np-name',_P('value'))}">
-      <button type="button" class="btn-sm btn-green" data-on-click="${_on('_jvAddPlace')}">${t('jvPlaceAdd')}</button>
+      <button type="button" class="btn-sm btn-green" title="${esc(t('jvPlacesSub'))}" data-on-click="${_on('_jvAddPlace')}">${t('jvPlaceAdd')}</button>
     </div></div>`;
 }
 function _jvEditPlace(id){const P=_pt();P.editPlace=id;delete P.dr['ep-name'];delete P.dr['ep-ll'];delete P.dr['ep-r'];renderTeam();}
@@ -175,7 +175,7 @@ async function _jvAddPlace(){
   let r;try{r=await sb.from('part_timer_places').insert({name,active:true}).select(_pckPlSel()).single();}finally{P._wBusy=false;}
   if(_writeErr(r,'place add'))return;
   P.places=[...(P.places||[]),r.data].sort((a,b)=>String(a.name).localeCompare(String(b.name)));delete P.dr['np-name'];
-  const msg=t('jvPlaceAdded').replace('{0}',r.data.name);logAction(msg);toast(msg);renderTeam();
+  const msg=_lgw(()=>t('jvPlaceAdded').replace('{0}',r.data.name));logAction(msg);toast(msg);renderTeam();
 }
 async function _jvSavePlace(id){
   const P=_pt(),x=_jvPlace(id);if(!x)return;
@@ -184,13 +184,13 @@ async function _jvSavePlace(id){
   const r=await sb.from('part_timer_places').update({name,...pt}).eq('id',id).select(_pckPlSel()).single();
   if(_writeErr(r,'place save'))return;
   Object.assign(x,r.data);P.editPlace=null;
-  const msg=t('jvPlaceSaved').replace('{0}',x.name);logAction(msg);toast(msg);renderTeam();
+  const msg=_lgw(()=>t('jvPlaceSaved').replace('{0}',x.name));logAction(msg);toast(msg);renderTeam();
 }
 async function _jvTogglePlace(id){
   const x=_jvPlace(id);if(!x)return;
   const r=await sb.from('part_timer_places').update({active:!x.active}).eq('id',id).select(_pckPlSel()).single();
   if(_writeErr(r,'place active'))return;
-  Object.assign(x,r.data);logAction(`${x.active?t('ptActivate'):t('ptDeactivate')}: ${x.name}`);renderTeam();
+  Object.assign(x,r.data);logAction(_lgw(()=>`${x.active?t('ptActivate'):t('ptDeactivate')}: ${x.name}`));renderTeam();
 }
 
 // ── Kinds of work, each with its rate per hour ──
@@ -208,7 +208,7 @@ function _ptKindsHtml(){
         <button type="button" class="btn-sm btn-muted" data-on-click="${_on('_ptEditKind',k.id)}">${t('editBtn')}</button>
         <button type="button" class="btn-sm btn-muted" data-on-click="${_on('_ptToggleKind',k.id)}">${k.active?t('ptDeactivate'):t('ptActivate')}</button>
       </span></div>`;}).join('');
-  return`<div class="form-section tm-sec pt-kinds"><h2 class="form-title">${t('ptKinds')}</h2><div class="ca-sub">${t('ptKindsSub')}</div>
+  return`<div class="form-section tm-sec pt-kinds"><h2 class="form-title">${t('ptKinds')}</h2>
     <div class="tm-ops">${rows||_emptyState(t('ptKindNone'))}</div>
     <div class="tm-add pt-add">
       <input id="pt-nk-name" type="text" maxlength="60" value="${esc(_ptDr('nk-name',''))}" placeholder="${esc(t('ptKindPh'))}" aria-label="${esc(t('ptKind'))}" data-on-input="${_on('_ptSetDr','nk-name',_P('value'))}">
@@ -232,7 +232,7 @@ async function _ptAddKind(){
   let r;try{r=await sb.from('part_timer_kinds').insert({...v,active:true}).select('id,name,rate,active').single();}finally{P._wBusy=false;}
   if(_writeErr(r,'part-timer kind add'))return;
   P.kinds=[...(P.kinds||[]),r.data].sort((a,b)=>String(a.name).localeCompare(String(b.name)));delete P.dr['nk-name'];delete P.dr['nk-rate'];
-  const msg=t('ptKindAdded').replace('{0}',r.data.name);logAction(`${msg} · ${_money(r.data.rate,_NOISO)}`);toast(`${msg}`);renderTeam();
+  const msg=_lgw(()=>t('ptKindAdded').replace('{0}',r.data.name));logAction(_lgw(()=>`${_lgwV(msg)} · ${_money(r.data.rate,_NOISO)}`));toast(`${msg}`);renderTeam();
 }
 async function _ptSaveKind(id){
   const P=_pt(),k=_ptKind(id);if(!k)return;
@@ -240,13 +240,13 @@ async function _ptSaveKind(id){
   const r=await sb.from('part_timer_kinds').update(v).eq('id',id).select('id,name,rate,active').single();
   if(_writeErr(r,'part-timer kind save'))return;
   Object.assign(k,r.data);P.editKind=null;if(P.f.kind===String(k.id))_ptRateSync();
-  const msg=t('ptKindSaved').replace('{0}',k.name);logAction(`${msg} · ${_money(k.rate,_NOISO)}`);toast(`${msg}`);renderTeam();
+  const msg=_lgw(()=>t('ptKindSaved').replace('{0}',k.name));logAction(_lgw(()=>`${_lgwV(msg)} · ${_money(k.rate,_NOISO)}`));toast(`${msg}`);renderTeam();
 }
 async function _ptToggleKind(id){
   const k=_ptKind(id);if(!k)return;
   const r=await sb.from('part_timer_kinds').update({active:!k.active}).eq('id',id).select('id,name,rate,active').single();
   if(_writeErr(r,'part-timer kind active'))return;
-  Object.assign(k,r.data);logAction(`${k.active?t('ptActivate'):t('ptDeactivate')}: ${k.name}`);renderTeam();
+  Object.assign(k,r.data);logAction(_lgw(()=>`${k.active?t('ptActivate'):t('ptDeactivate')}: ${k.name}`));renderTeam();
 }
 
 // ── Log hours ──
@@ -321,8 +321,8 @@ async function _ptSaveShift(force){
   const was=P.editId;
   P.shifts=[r.data,...(P.shifts||[]).filter(x=>x.id!==r.data.id)].sort((a,b)=>String(b.work_date).localeCompare(String(a.work_date)));
   P.editId=null;P.f={...f,sid:'',hours:'',note:''};
-  const msg=(was?t('ptUpdated'):t('ptLogged')).replace('{0}',String(row.hours)).replace('{1}',p.name);
-  logAction(`${msg} · ${k.name} · ${date}${s?' · '+_ptSessLabel(s):''} · ${_money(_ptAmt(r.data),_NOISO)}`);toast(`${msg}`);renderTeam();
+  const msg=_lgw(()=>(was?t('ptUpdated'):t('ptLogged')).replace('{0}',String(row.hours)).replace('{1}',p.name));
+  logAction(_lgw(()=>`${_lgwV(msg)} · ${k.name} · ${date}${s?' · '+_ptSessLabel(s):''} · ${_money(_ptAmt(r.data),_NOISO)}`));toast(`${msg}`);renderTeam();
 }
 // A volunteer's hours (2026-12-17): to the rider account their staff account links, as the Volunteers section adds hours
 // (staff_volunteer_hours_add), with no session so no free ride, certificate or event badge (volunteer nights are hours only).
@@ -351,8 +351,8 @@ async function _ptSaveVol(p,again){
   if(s&&S._rta){S._rta.vhAsk.delete(String(s.id));delete S._rta.vh[String(s.id)];} // the rota reads the night again
   if(S._tpy){S._tpy.vh={};S._tpy.ask.clear();} // and Payroll its month
   P.f={...f,sid:'',hours:'',note:''};
-  const msg=t('ptLogged').replace('{0}',String(h2)).replace('{1}',p.name);
-  logAction(`${msg} · ${t('jvToVolHours')} · ${ln.rider_name||''} · ${date}${s?' · '+_ptSessLabel(s)+(typed?' · '+typed:''):''}`);toast(msg);renderTeam();
+  const msg=_lgw(()=>t('ptLogged').replace('{0}',String(h2)).replace('{1}',p.name));
+  logAction(_lgw(()=>`${_lgwV(msg)} · ${t('jvToVolHours')} · ${ln.rider_name||''} · ${date}${s?' · '+_ptSessLabel(s)+(typed?' · '+typed:''):''}`));toast(msg);renderTeam();
 }
 function _ptDelShift(id){
   const P=_pt(),x=(P.shifts||[]).find(s=>s.id===id);if(!x||x.payout_id!=null)return;
@@ -360,7 +360,7 @@ function _ptDelShift(id){
     const r=await sb.from('part_timer_shifts').delete().eq('id',id);
     if(_writeErr(r,'part-timer hours delete'))return;
     P.shifts=(P.shifts||[]).filter(s=>s.id!==id);if(P.editId===id)_ptCancelEdit();
-    logAction(`${t('ptDeleted')}: ${_ptName(x.part_timer_id)} · ${x.work_date} · ${_ptH(x.hours)} · ${_money(_ptAmt(x),_NOISO)}`);toast(`${t('ptDeleted')}`);renderTeam();
+    logAction(_lgw(()=>`${t('ptDeleted')}: ${_ptName(x.part_timer_id)} · ${x.work_date} · ${_ptH(x.hours)} · ${_money(_ptAmt(x),_NOISO)}`));toast(`${t('ptDeleted')}`);renderTeam();
   }});
 }
 
@@ -486,7 +486,7 @@ async function _ptcSave(){
     // The part-timers' entries are in although the volunteers' are not (full review 2026-12-22, app50-1): they come off
     // the lines and join "already logged", so a second Save sends the volunteers only and never the same entries twice.
     if(r&&Array.isArray(r.data)){C.had.push(...r.data);C.rows.forEach(x=>{if(!x.vol)x.on=false;});
-      logAction(`${t('ptcTitle')} · ${_ptSessLabel(s)} · ${ptL.join(', ')} · ${_money(pts.reduce((n,x)=>n+x.hours*x.rate,0),_NOISO)}`);}
+      logAction(_lgw(()=>`${t('ptcTitle')} · ${_ptSessLabel(s)} · ${ptL.join(', ')} · ${_money(pts.reduce((n,x)=>n+x.hours*x.rate,0),_NOISO)}`));}
     _writeErr(v,'volunteer hours at close-out');
     if(S._ptc===C){C.dup=false;_ptcDraw();}
     if(r&&S.staffTab==='team')renderTeam();
@@ -497,7 +497,7 @@ async function _ptcSave(){
   const bad=new Set(v&&v.data&&Array.isArray(v.data.failed)?v.data.failed.map(x=>String(x.user_id)):[]);
   const okV=vols.filter(x=>!bad.has(String(x.user_id))),saved=[...pts.map(x=>x.part_timer_id),...okV.map(x=>x.user_id)];
   if(saved.length){const f=globalThis['_ck'+'Step'];if(typeof f==='function')f(s.id,'hours');} // the night's closing step, with who added them
-  if(saved.length)logAction(`${t('ptcTitle')} · ${_ptSessLabel(s)} · ${[...ptL,...okV.map(x=>`${C.names.get(x.user_id)||''} ${t('jvCatVol')} ${_ptH(x.hours)}`)].join(', ')}${pts.length?' · '+_money(pts.reduce((n,x)=>n+x.hours*x.rate,0),_NOISO):''}`);
+  if(saved.length)logAction(_lgw(()=>`${t('ptcTitle')} · ${_ptSessLabel(s)} · ${[...ptL,...okV.map(x=>`${C.names.get(x.user_id)||''} ${t('jvCatVol')} ${_ptH(x.hours)}`)].join(', ')}${pts.length?' · '+_money(pts.reduce((n,x)=>n+x.hours*x.rate,0),_NOISO):''}`));
   // A volunteer whose hours another device logged since this opened, refused for that: asked here, as one known beforehand is;
   // the lines that were saved come off, so a second Save sends those volunteers only.
   const twice=v&&v.data&&Array.isArray(v.data.failed)?v.data.failed.filter(_ptTwice).map(x=>String(x.user_id)):[];
@@ -619,7 +619,7 @@ async function _ptPay(ids){
   const r=await sb.rpc('staff_pt_pay',{p_shift_ids:ids,p_paid_on:day,p_method:pay.method||'cash',p_note:String(pay.note||'').trim().slice(0,300)});
   if(_writeErr(r,'part-timer pay'))return;
   const got=Array.isArray(r.data)?r.data:[];
-  got.forEach(po=>logAction(`${t('ptPayDone').replace('{0}',_ptName(po.part_timer_id))} · ${_ptH(po.hours)} · ${_money(po.amount,_NOISO)} · ${_ptMethod(po.method)} · ${po.paid_on}`));
+  got.forEach(po=>logAction(_lgw(()=>`${t('ptPayDone').replace('{0}',_ptName(po.part_timer_id))} · ${_ptH(po.hours)} · ${_money(po.amount,_NOISO)} · ${_ptMethod(po.method)} · ${po.paid_on}`)));
   toast(`${t('ptPayDone').replace('{0}',got.map(po=>_ptName(po.part_timer_id)).join(', '))}`);
   // the entries carry their payment here at once, then the server's copy is read (bug hunt 2026-11-18): emptied first, a read
   // that failed showed them still owed
@@ -642,7 +642,7 @@ function _ptUnpay(id){
   confirmDialog({title:t('ptUndoPay'),body:esc(`${t('ptUndoAsk')} ${_ptName(po.part_timer_id)} · ${shortDate(po.paid_on)} · ${_money(po.amount,_NOISO)}`),confirmLabel:t('ptUndoPay'),confirmClass:'btn-red',onConfirm:async()=>{
     const r=await sb.rpc('staff_pt_unpay',{p_payout_id:id});
     if(_writeErr(r,'part-timer unpay'))return;
-    logAction(`${t('ptUndone')}: ${_ptName(po.part_timer_id)} · ${po.paid_on} · ${_money(po.amount,_NOISO)}`);toast(`${t('ptUndone')}`);
+    logAction(_lgw(()=>`${t('ptUndone')}: ${_ptName(po.part_timer_id)} · ${po.paid_on} · ${_money(po.amount,_NOISO)}`));toast(`${t('ptUndone')}`);
     P.shifts=(P.shifts||[]).map(x=>x.payout_id===id?{...x,payout_id:null}:x);P.payouts=(P.payouts||[]).filter(x=>x.id!==id); // as the payment's
     if(S.staffTab==='team')renderTeam();_ptLoad(true);
   }});
@@ -668,12 +668,12 @@ function _ptSlipOf(id){
   const P=_pt(),po=_ptPayout(id);if(!po)return;
   const L=(P.shifts||[]).filter(x=>x.payout_id===id);
   if(!_openReport(_ptSlipDoc(po.part_timer_id,L,po),900,760))toast(t('repPopupBlocked'),'info');
-  else logAction(`${t('ptSlip')}: ${_ptName(po.part_timer_id)} · ${po.paid_on}`);
+  else logAction(_lgw(()=>`${t('ptSlip')}: ${_ptName(po.part_timer_id)} · ${po.paid_on}`));
 }
 function _ptStatementOf(pid){
   const L=_ptChosen().filter(x=>x.part_timer_id===pid);if(!L.length)return;
   if(!_openReport(_ptSlipDoc(pid,L,null),900,760))toast(t('repPopupBlocked'),'info');
-  else logAction(`${t('ptStatement')}: ${_ptName(pid)}`);
+  else logAction(_lgw(()=>`${t('ptStatement')}: ${_ptName(pid)}`));
 }
 function _ptCsv(){
   const P=_pt(),L=_ptChosen().slice().sort((a,b)=>String(a.work_date).localeCompare(String(b.work_date))),tot=_ptSum(L);
@@ -751,11 +751,11 @@ function _pckAdmHtml(){
     return`<tr data-ck="${x.id}"><td>${esc(shortDate(_ksaYmd(x.in_at)))}</td><td><bdi>${esc(_ptName(x.part_timer_id))}</bdi></td><td><bdi dir="ltr">${_ksaHm(x.in_at)}–${_ksaHm(x.out_at)}</bdi></td><td>${esc(_ptH(h))}</td>
       <td class="pt-acts">${x.out_by==='admin'?`<span class="tm-pin">${esc(t('pckAdmBy'))}</span>`:''}${pend?`<span class="tm-pin pck-warn pck-pend">${esc(t('pckAdmPend'))}</span>${x.category==='volunteer'?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_pckAdmSettle',x.id)}">${esc(t('pckAdmSettle'))}</button>`:''}`:''}</td></tr>`;};
   const noPoint=(P.places||[]).some(x=>x.active)&&!(P.places||[]).some(x=>x.active&&x.lat!=null);
-  return`<div class="form-section tm-sec pck-adm" id="pck-adm"><h2 class="form-title">${esc(t('pckAdmTitle'))}</h2><div class="ca-sub">${esc(t('pckAdmSub'))}</div>
+  return`<div class="form-section tm-sec pck-adm" id="pck-adm"><h2 class="form-title">${esc(t('pckAdmTitle'))}</h2>
     ${noPoint?`<div class="tm-note" id="pck-nopoint">${esc(t('pckAdmNoPoint'))}</div>`:''}
     ${on.length?`<div class="pt-h">${esc(t('pckAdmNow'))} <span class="pt-dim">(${on.length})</span></div><div class="tm-ops" id="pck-now">${on.map(x=>row(x,false)).join('')}</div>`:''}
     ${left.length?`<div class="pt-h">${esc(t('pckOpenRow'))} <span class="pt-dim">(${left.length})</span></div><div class="tm-ops" id="pck-left">${left.map(x=>row(x,true)).join('')}</div>`:''}
-    ${done.length?`<div class="pt-h">${esc(t('pckAdmLatest'))}</div><div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="table-wrap"><table class="t-cards queue-table pt-table pck-table"><thead><tr><th>${t('colDate')}</th><th>${t('ptWho')}</th><th>${esc(t('pckAdmTimes'))}</th><th>${t('ptTotHours')}</th><th>${t('colStatus')}</th></tr></thead><tbody>${done.map(tr).join('')}</tbody></table></div>`:''}
+    ${done.length?`<div class="pt-h">${esc(t('pckAdmLatest'))}</div><div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="table-wrap"><table class="t-cards queue-table pt-table pck-table"><thead><tr><th>${t('colDate')}</th><th>${t('ptWho')}</th><th>${esc(t('pckAdmTimes'))}</th><th title="${esc(t('pckAdmSub'))}">${t('ptTotHours')}</th><th>${t('colStatus')}</th></tr></thead><tbody>${done.map(tr).join('')}</tbody></table></div>`:''}
     ${open.length||done.length?'':_emptyState(t('pckAdmNone'))}</div>`;
 }
 // The time a person left, typed by an admin (a stretch still open): Riyadh time, not before the check-in, not ahead of
@@ -791,7 +791,7 @@ async function _pckAdmClose(){
   if(_writeErr(r,'check-out by an admin'))return;
   const d=(r&&r.data)||{};
   closeConfirm();S._pckC=null;
-  if(d.ok){const msg=t('pckAdmClosed').replace('{0}',_ptName(x.part_timer_id)).replace('{1}',_ptH(d.h));logAction(`${msg} · ${_pckAdmAt(x.in_at)}–${_ksaHm(d.out)}`);toast(msg);}
+  if(d.ok){const msg=_lgw(()=>t('pckAdmClosed').replace('{0}',_ptName(x.part_timer_id)).replace('{1}',_ptH(d.h)));logAction(_lgw(()=>`${_lgwV(msg)} · ${_pckAdmAt(x.in_at)}–${_ksaHm(d.out)}`));toast(msg);}
   _ptLoad();
 }
 async function _pckAdmVoid(id){
@@ -799,7 +799,7 @@ async function _pckAdmVoid(id){
   if(!await askConfirm({title:t('pckAdmVoid'),body:`<bdi>${esc(_ptName(x.part_timer_id))}</bdi> · ${esc(t('pckSince').replace('{0}',_pckAdmAt(x.in_at)))}`,confirmLabel:t('pckAdmVoid'),confirmClass:'btn-red'}))return;
   let r;try{r=await sb.rpc('staff_clock_void',{p_id:id});}catch(e){r={error:e};}
   if(_writeErr(r,'check-in cancel'))return;
-  const msg=`${t('pckAdmVoid')}: ${_ptName(x.part_timer_id)} · ${_pckAdmAt(x.in_at)}`;logAction(msg);toast(msg);
+  const msg=_lgw(()=>`${t('pckAdmVoid')}: ${_ptName(x.part_timer_id)} · ${_pckAdmAt(x.in_at)}`);logAction(msg);toast(msg);
   _ptLoad();
 }
 async function _pckAdmSettle(id){
@@ -808,7 +808,7 @@ async function _pckAdmSettle(id){
   if(_writeErr(r,'check-in hours'))return;
   const d=(r&&r.data)||{};
   if(!d.ok){toast(t(d.error==='not_linked'?'jvNoRider':'errConnection'),'error');if(d.error!=='not_linked')_ptLoad();return;}
-  const msg=`${t('pckAdmSettle')}: ${_ptName(x.part_timer_id)} · ${_ptH(d.h)}`;logAction(msg);toast(msg);
+  const msg=_lgw(()=>`${t('pckAdmSettle')}: ${_ptName(x.part_timer_id)} · ${_ptH(d.h)}`);logAction(msg);toast(msg);
   _ptLoad();
 }
 function _ptHtml(){
@@ -969,7 +969,7 @@ async function _rtaAdd(sid){
   if(r&&r.error&&r.error.code==='23505'){R.pick[sid]={who:'',role,err:t('crwAlready').replace('{0}',nm)};await _crwLoad([sid],true);renderTeam();return;} // another desk added them first
   if(_writeErr(r,'crew add'))return;
   const row=r&&Array.isArray(r.data)&&r.data[0];
-  logAction(`${t('crwTitle')}: ${(row&&row.name)||nm} · ${t(CRW_K[role])} · ${_ptSessLabel(s)}`);
+  logAction(_lgw(()=>`${t('crwTitle')}: ${(row&&row.name)||nm} · ${t(CRW_K[role])} · ${_ptSessLabel(s)}`));
   R.pick[sid]={who:'',role:'',err:''};
   if(row)_rtaPut('INSERT',row);else await _crwLoad([sid],true);
   renderTeam();
@@ -984,7 +984,7 @@ async function _rtaRole(sid,id,v){
   if(_writeErr(r,'crew role')){renderTeam();return;}
   const row=r&&Array.isArray(r.data)&&r.data[0];
   if(!row){await _crwLoad([sid],true);const y=_crwOf(sid).find(z=>String(z.id)===String(id));if(y&&y.role===from)_writeErr({error:{code:'42501',message:'refused'}},'crew role');else toast(t('crwChanged'),'warning');renderTeam();return;}
-  logAction(`${t('crwTitle')}: ${x.name||''} · ${t(CRW_K[from])} → ${t(CRW_K[v])}`);
+  logAction(_lgw(()=>`${t('crwTitle')}: ${x.name||''} · ${t(CRW_K[from])} → ${t(CRW_K[v])}`));
   _rtaPut('UPDATE',row);renderTeam();
 }
 async function _rtaDel(sid,id){
@@ -994,7 +994,7 @@ async function _rtaDel(sid,id){
   R.busy=0;
   if(_writeErr(r,'crew remove'))return;
   if(!(r&&r.data||[]).length){await _crwLoad([sid],true);if(_crwOf(sid).some(z=>String(z.id)===String(id)))_writeErr({error:{code:'42501',message:'refused'}},'crew remove');renderTeam();return;}
-  logAction(`${t('crwTitle')}: ${t('removeBtn')} · ${x.name||''}`);
+  logAction(_lgw(()=>`${t('crwTitle')}: ${t('removeBtn')} · ${x.name||''}`));
   _rtaPut('DELETE',x);renderTeam();
 }
 // Copy last week: last week's crew onto this week's sessions on the same weekday and start time; anyone already on a night is skipped.
@@ -1022,7 +1022,7 @@ async function _rtaCopy(){
     if(_writeErr(r,'crew copy')){bad++;break;}
     n++;const row=Array.isArray(r.data)&&r.data[0];if(row)_rtaPut('INSERT',row);}}
   finally{R.busy=0;}
-  logAction(`${t('rtaCopy')} · ${a} – ${b} · ${n}`);
+  logAction(_lgw(()=>`${t('rtaCopy')} · ${a} – ${b} · ${n}`));
   toast(t('rtaCopied').replace('{0}',n),bad?'warning':'success');
   await _crwLoad(cur.map(s=>String(s.id)),true);renderTeam();
 }
@@ -1190,7 +1190,7 @@ async function _axhSave(){
   E.busy=true;let r;try{r=await sb.rpc('staff_set_access_hours',{p_user:E.uid,p_hours:out});}finally{E.busy=false;}
   if(_writeErr(r,'access hours'))return;
   const T=_tm();if(T.hours){if(out)T.hours[E.uid]=out;else delete T.hours[E.uid];}
-  const msg=t('axhSaved').replace('{0}',E.name);logAction(`${msg} · ${_axhSummary(out)}`);toast(msg);_axhEdClose();renderTeam();
+  const msg=_lgw(()=>t('axhSaved').replace('{0}',E.name));logAction(_lgw(()=>`${_lgwV(msg)} · ${_axhSummary(out)}`));toast(msg);_axhEdClose();renderTeam();
 }
 
 // Custom bikes (2026-12-01) is opened and changed by whoever opens and changes Sales, as the database reads it
@@ -1241,12 +1241,12 @@ async function _tmSave(uid){
     if(!pc.can_see_pii_unmasked)delete pc.can_see_pii_unmasked; // off is the default; a database before 20261009220000 refuses the name
     const rc=await sb.rpc('staff_set_caps',{p_user:uid,p_caps:pc});
     if(_writeErr(rc,'staff caps')){ // the role and sections are saved: logged and read again; the draft stays for the rights
-      logAction(`${t('acctSaved').replace('{0}',a.email||'')} · ${d.role}${lv.view?' · '+lv.view.join(','):''}${lv.edit?' / '+lv.edit.join(','):''}`);_tmLoad();return;}
-    logAction(t('tmCapsLog').replace('{0}',a.email||'').replace('{1}',TM_CAPS.filter(c=>pc[_tmCapKey(c[0])]).map(c=>t(c[1])).join(', ')||'-'));
+      logAction(_lgw(()=>`${t('acctSaved').replace('{0}',a.email||'')} · ${d.role}${lv.view?' · '+lv.view.join(','):''}${lv.edit?' / '+lv.edit.join(','):''}`));_tmLoad();return;}
+    logAction(_lgw(()=>t('tmCapsLog').replace('{0}',a.email||'').replace('{1}',TM_CAPS.filter(c=>pc[_tmCapKey(c[0])]).map(c=>t(c[1])).join(', ')||'-')));
   }
   delete T.edit[uid];
-  const msg=t('acctSaved').replace('{0}',a.email||'');
-  logAction(`${msg} · ${d.role}${lv.view?' · '+lv.view.join(','):''}${lv.edit?' / '+lv.edit.join(','):''}`);toast(`${msg}`);
+  const msg=_lgw(()=>t('acctSaved').replace('{0}',a.email||''));
+  logAction(_lgw(()=>`${_lgwV(msg)} · ${d.role}${lv.view?' · '+lv.view.join(','):''}${lv.edit?' / '+lv.edit.join(','):''}`));toast(`${msg}`);
   _tmLoad();
 }
 async function _tmAdd(){
@@ -1261,7 +1261,7 @@ function _tmRemove(name){
   confirmDialog({title:t('removeBtn'),body:esc(name),confirmLabel:t('removeBtn'),confirmClass:'btn-red',onConfirm:()=>{
     S.teamMembers=(S.teamMembers||[]).filter(n=>n!==name);_teamRosterSave([],[name]);
     const T=_tm();T.ops=(T.ops||[]).filter(o=>o.name!==name);renderTeam();
-    logAction(`${t('removeBtn')}: ${name}`);
+    logAction(_lgw(()=>`${t('removeBtn')}: ${name}`));
   }});
 }
 async function _tmSetPin(name){
@@ -1271,12 +1271,12 @@ async function _tmSetPin(name){
   if(!/^\d{4}$/.test(pin)){toast(t('opsPinBad'),'error');return;}
   const r=await sb.rpc('staff_set_operator_pin',{p_name:name,p_pin:pin});
   if(_writeErr(r,'operator pin'))return;
-  const msg=t('opsPinSaved').replace('{0}',name);logAction(msg);toast(`${msg}`);_tmLoad();
+  const msg=_lgw(()=>t('opsPinSaved').replace('{0}',name));logAction(msg);toast(`${msg}`);_tmLoad();
 }
 async function _tmClearPin(name){
   const r=await sb.rpc('staff_set_operator_pin',{p_name:name,p_pin:null});
   if(_writeErr(r,'operator pin'))return;
-  const msg=t('opsPinCleared').replace('{0}',name);logAction(msg);toast(`${msg}`);_tmLoad();
+  const msg=_lgw(()=>t('opsPinCleared').replace('{0}',name));logAction(msg);toast(`${msg}`);_tmLoad();
 }
 // ── Team > Open Sports Days (the user, 2026-12-30; migration 20261230100000) ──
 // Which of a few named people attended each Open Sports Day and which did not, when they came and left, and the figures of

@@ -24,7 +24,7 @@ function _accSelCols(){const o=_accOpts(),all=_accColsAll();const sel=all.filter
 const _ACC_TYPES=['Road','Hybrid','Mountain','Kids','Road Carbon','Any','Own'];
 function _accFilterDefs(){
   const distinct=k=>[...new Set(getCustomers().map(c=>String(c[k]||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-  const all=['all',t('filterAll')],days=n=>[String(n),t('acrLastDays').replace('{0}',String(n))];
+  const all=['all',t('filterAll')],days=n=>[String(n),_tn('cntLastDays',n)];
   return [
     ['fTag',t('acrFilterTag'),[all,['any',t('acrTagAny')],['none',t('acrTagNone')],..._tagsShown().sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(tg=>[tg.id,_tgName(tg)])]],
     ['fGender',t('genderLabel'),[all,['male',t('genderMale')],['female',t('genderFemale')],['unset',t('acrGenderUnset')]]],
@@ -159,7 +159,7 @@ function _accNatParts(o){
   if(!o.sections.natMissing&&!o.sections.natFew)return [];
   const tally=_accNatTallyNow(); // afresh, as printed (the People paints keep the kept one)
   const among=k=>_ACC_NAT_IN.some(([x])=>x===o[k])?o[k]:'both';
-  const note=t('acrNatNote').replace('{0}',tally.total)+(tally.blank?' '+t('acrNatBlank').replace('{0}',tally.blank):'');
+  const note=_tnk('acrNatNote',tally.total).replace('{0}',tally.total)+(tally.blank?' '+t('acrNatBlank').replace('{0}',tally.blank):'');
   const out=[];
   if(o.sections.natMissing){
     const m=_accNatMissing(tally),mi=among('natMissingIn'),names=list=>list.map(nat=>({nat}));
@@ -233,7 +233,7 @@ function _accReportHtml(title){
   const base=comm?getCustomers().filter(c=>_hasTagNow(c.id,TAG_COMMUNITY)):getCustomers();
   const bst=_accStatsM(),bs=c=>bst[c.id]||_ACC_EMPTY;
   const pctTxt=(n,of)=>{const p=n/of*100;return(p>0&&p<1?'<1':String(Math.round(p)))+'%';};
-  const pct=(n,of)=>of?t(comm?'acrPctComm':'acrPctAll').replace('{0}',pctTxt(n,of)).replace('{1}',String(of)):'';
+  const pct=(n,of)=>of?_tnk(comm?'acrPctComm':'acrPctAll',of,1).replace('{0}',pctTxt(n,of)).replace('{1}',String(of)):'';
   // The list's completed rides as a share of every ride the whole customer database completed, whatever the
   // list is (the user, 2026-11-12: "add a new tile called percentage of rides completed out of the whole
   // customer database"): a community report's 41% means community members rode 41% of all rides.
@@ -277,7 +277,7 @@ async function printAccountReport(){
   if(!await _pinApprove(t('acrTitle'))||!await _reauth())return;
   // the keypad's tap may no longer count as the one that opens a window: say so, the PIN holds for the next tap
   if(!_openReport(_accReportHtml(),1200,800)){toast(t('repPopupBlocked'),'info');return;}
-  logAction(t('logPrintedReport'));_piiExport(t('acrTitle'),n,_piiCols(_accSelCols().map(c=>t(c.key))),'print');
+  logAction(_lgw(()=>t('logPrintedReport')));_piiExport(t('acrTitle'),n,_piiCols(_accSelCols().map(c=>t(c.key))),'print');
 }
 // Every account's details in one file: admins only, with the operator's PIN (2026-10-04 audit).
 async function exportAccountsCsv(){

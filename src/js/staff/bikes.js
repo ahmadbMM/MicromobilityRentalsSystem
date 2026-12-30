@@ -405,7 +405,8 @@ function renderBikes(_resultsOnly){
   }
 
   const typeColorMap={Road:'#0c7a3d',Hybrid:'#0c7a3d',Mountain:'#0c7a3d',Kids:'#0c7a3d',Gravel:'#0c7a3d'}; // one accent: section markers are all brand green
-  const typeSections=['Road','Hybrid','Mountain','Kids','Gravel'].map(ty=>renderTypeSection(ty,typeColorMap[ty])).join('');
+  const typeRows=['Road','Hybrid','Mountain','Kids','Gravel'].map(ty=>renderTypeSection(ty,typeColorMap[ty])),noneYet=h=>h.startsWith('<div class="flt-tp">');
+  const typeSections=typeRows.filter(h=>!noneYet(h)).join(''),typesNone=typeRows.filter(noneYet).join(''); // a type without bikes: one line with its Add, after everything else (sp170, 138)
   const retiredBikes=bkCut(bikes.filter(b=>_bkOut(b)&&(S.bkTypeFilter==='all'||b.type===S.bkTypeFilter)));
   const outOpen=S.bkShowRetired||(!!bkSearch&&retiredBikes.length>0); // a search that finds one there opens it
   // The section holds both; each bike says which it is - a bike in for a repair is coming back,
@@ -524,7 +525,7 @@ function renderBikes(_resultsOnly){
     <div id="bk-results"></div>`;
   // Results in their own host so typing in the search never destroys the focused input
   // (a destroyed input closes the phone keyboard — focus() can't reopen it).
-  const _bkResults=`${bulkBar}${typeSections}${retiredSection}`;
+  const _bkResults=`${bulkBar}${typeSections}${retiredSection}${typesNone?`<div class="flt-none">${typesNone}</div>`:''}`;
   const _bkHost=document.getElementById('bk-results');
   if(_bkHost)_bkHost.innerHTML=_bkResults;
   if(!_resultsOnly)_figFit(document.getElementById('tab-bikes'));
@@ -546,9 +547,8 @@ function _bkPageHtml(b){
       <div class="bk-page-qr" data-u="${esc(u)}">${window.qrcode?_bkQrSvg(u,112):''}</div>
       <div class="bk-page-info">
         <div class="bk-page-h">${t('bkPageTitle')}</div>
-        <div class="bk-page-sub">${t('bkPageSub')}</div>
         <a class="bk-page-url" href="${esc(u)}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(u.replace(/^https:\/\//,''))}</a>
-        <div class="bk-page-btns"><button type="button" class="btn-secondary btn-sm bk-page-copy" data-on-click="${_on("_bkCopyPageUrl",b.bike_number)}">${t('bkPageCopy')}</button><button type="button" class="btn-secondary btn-sm bk-page-qrdl" data-on-click="${_on("_bkDownloadQr",b.bike_number)}">${t('bkPageQrBtn')}</button></div>
+        <div class="bk-page-btns"><button type="button" class="btn-secondary btn-sm bk-page-copy" title="${esc(t('bkPageSub'))}" data-on-click="${_on("_bkCopyPageUrl",b.bike_number)}">${t('bkPageCopy')}</button><button type="button" class="btn-secondary btn-sm bk-page-qrdl" data-on-click="${_on("_bkDownloadQr",b.bike_number)}">${t('bkPageQrBtn')}</button></div>
       </div>
     </div>`;
 }

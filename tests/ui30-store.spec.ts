@@ -36,20 +36,20 @@ const sec = (page: Page) => page.locator('#tab-store');
 const spyAccount = (page: Page) => page.evaluate(`window.__ah=[];window.openAccountHistory=(id)=>{window.__ah.push(id);}`);
 
 test.describe('@staff:store ui30 the Store', () => {
-  test('the views sit in four named groups, the open group\'s views under them; a phone has cells three to a row', async ({ page }) => {
+  test('the views sit in four named groups, the open group\'s views under them; a phone has every view in one sliding row', async ({ page }) => {
     await staff(page, { 'rpc:staff_store_orders': [order('o1', 1001, 'paid')] });
     await page.evaluate(`setStaffTab('store')`);
     await expect(sec(page).locator('.sto-grp .filter-pill')).toHaveText([/^Sales/, /^Catalogue/, /^Marketing/, /^Setup/, /^Custom bikes/, /^Merch/]); // the Store's two folded views end the row (2026-12-08): six cells, still two rows on a phone
     await expect(sec(page).locator('[data-sto-grp="sell"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(sec(page).locator('.sto-sub .filter-pill').first()).toHaveText(/^Orders/);
-    await expect(sec(page).locator('.page-sub')).toBeVisible();
+    await expect(sec(page).locator('.page-sub')).toHaveCount(0); // no line under a section's title (sp170, 137)
     await sec(page).locator('[data-sto-grp="catalog"]').click();
     await expect.poll(() => new URL(page.url()).pathname).toBe('/store/products');
     await expect(sec(page).locator('.sto-sub .filter-pill.active')).toHaveText('Products');
     await page.setViewportSize({ width: 390, height: 844 });
-    await sec(page).locator('[data-sto-grp="sell"]').click();
-    for (const row of ['.sto-grp', '.sto-sub'])
-      expect(await sec(page).locator(row).evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length)).toBe(3);
+    await sec(page).locator('.sto-grp > *', { hasText: /^Orders/ }).click();
+    await expect(sec(page).locator('.sto-sub')).toHaveCount(0);
+    expect(await sec(page).locator('.sto-grp > *').evaluateAll((l) => new Set(l.map((e) => Math.round(e.getBoundingClientRect().top))).size)).toBe(1);
     const y = await sec(page).locator('.sto-row').first().evaluate((e) => e.getBoundingClientRect().top);
     expect(y).toBeLessThan(640); // was about 720 under nine rows of pills
   });

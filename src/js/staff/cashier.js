@@ -195,13 +195,13 @@ async function _ctBook(cart,o){
 // After a receipt is booked: the stock of its items, its line in the log, its locker lines named to their rentals.
 async function _ctBooked(b){
   await _addonStockBatch(b.rows,-1); // decrement stock for stocked items (summed per item — no concurrent-write race)
-  logAction(`${t('cashierTitle')}: ${t('cashReceiptWord')} ×${b.n}${b.cust?` (${b.cust})`:''}`,{k:'sale',e:'receipt',id:b.rid,amt:_rcTotal(b.rows)});
+  logAction(_lgw(()=>`${t('cashierTitle')}: ${t('cashReceiptWord')} ×${b.n}${b.cust?` (${b.cust})`:''}`),{k:'sale',e:'receipt',id:b.rid,amt:_rcTotal(b.rows)});
   if(b.lk.length)_lkLinkSend(b.lk);
 }
 // Every change to a recorded receipt goes into the shared action log, like the sale itself: a
 // receipt that can be voided, refunded or re-priced without a trace is money nobody can ask about.
 // The customer is any line's: an MM Team line carries none, and a receipt's first line can be one (2026-10-07).
-function _rcLog(what,rows,extra,kind,key){const cust=((rows||[]).find(r=>r&&r.customer_name)||{}).customer_name||'';const k=key||((rows||[])[0]&&(rows[0].receipt_id||rows[0].id))||null;logAction(`${t('cashierTitle')}: ${what} · ${t('cashReceiptWord')} ${_money(_rcTotal(rows),_NOISO)}${extra||''}${cust?` (${cust})`:''}`,{k:kind||'receipt',e:'receipt',id:k,amt:_rcTotal(rows)});}
+function _rcLog(what,rows,extra,kind,key){const cust=((rows||[]).find(r=>r&&r.customer_name)||{}).customer_name||'';const k=key||((rows||[])[0]&&(rows[0].receipt_id||rows[0].id))||null;logAction(_lgw(()=>`${t('cashierTitle')}: ${what} · ${t('cashReceiptWord')} ${_money(_rcTotal(rows),_NOISO)}${extra||''}${cust?` (${cust})`:''}`),{k:kind||'receipt',e:'receipt',id:k,amt:_rcTotal(rows)});}
 // Voiding takes the receipt out of the takings (a refund keeps it), so it asks first - and why
 // (2026-10-09): a reason is required, picked from the common ones or typed (_askMoneyReason).
 async function _ctVoidReceipt(key){

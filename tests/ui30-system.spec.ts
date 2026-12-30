@@ -27,24 +27,25 @@ const deskOnly = () => test.beforeEach(async () => test.skip(test.info().project
 
 test.describe('@staff:ui30 one section header', () => {
   deskOnly();
-  test('the new sections open with the title, a one-line page-sub and their buttons on one header row', async ({ page }) => {
+  test('the new sections open with the title and their buttons on one header row, no explaining line', async ({ page }) => {
     await staff(page);
     for (const [tab, panel] of [['store', 'store'], ['payments', 'payments'], ['safety', 'safety'], ['testimonials', 'testimonials'], ['ask', 'ask'], ['chat', 'chat'], ['reports', 'reports'], ['lockers', 'lockers']]) {
       await page.evaluate(`setStaffTab('${tab}')`);
       const head = page.locator(`#tab-${panel} .sec-head`).first();
       await expect(head, tab).toBeVisible();
       await expect(head.locator('h1.page-title'), tab).not.toBeEmpty();
-      await expect(head.locator('.page-sub'), tab).not.toBeEmpty();
+      await expect(head.locator('.page-sub'), tab).toHaveCount(0);
     }
     // the Marketplace where the database has none yet: the same header over its empty state
     await page.evaluate(`S._mkMode='absent';renderMarket()`);
-    await expect(page.locator('#tab-market .sec-head .page-sub')).toHaveText(/marketplace/);
+    await expect(page.locator('#tab-market .sec-head h1')).toHaveText('Marketplace');
+    await expect(page.locator('#tab-market .sec-head .page-sub')).toHaveCount(0);
   });
 
-  test("History's log keeps the header with its sub, and the title stays put between views", async ({ page }) => {
+  test("History's log keeps the header, and the title stays put between views", async ({ page }) => {
     await staff(page);
     await page.evaluate(`S.histView='log';setStaffTab('history')`);
-    await expect(page.locator('#tab-history .sec-head .page-sub')).toHaveText(/action log/);
+    await expect(page.locator('#tab-history .sec-head h1')).toBeVisible();
     await page.evaluate(`setStaffTab('store')`);
     const y1 = await page.locator('#tab-store .sec-head h1').evaluate((h) => h.getBoundingClientRect().top);
     await page.evaluate(`S.stoView='codes';setStaffTab('store')`);

@@ -310,7 +310,7 @@ async function _sgDismiss(cid,kind,key){
     else if(!(r&&r.error&&String(r.error.code||'')==='23505')){S._wrRow=m=>{S._sgErr={k,m};};if(_writeErr(r,'dismiss suggestion')){_ahRender(true);return;}} // said on the suggestion, never on a bar; 23505: dismissed already
   }
   const D=_sgDis();D.add(k);if(S._sgOff){try{localStorage.setItem(SG_LS,JSON.stringify([...D].slice(-500)));}catch(_){}}
-  logAction(`${t('sgDismissed')}: ${(_custById(cid)||{}).name||cid} · ${reason}`);
+  logAction(_lgw(()=>`${t('sgDismissed')}: ${(_custById(cid)||{}).name||cid} · ${reason}`));
   S._sgAsk=null;S._sgErr=null;S._sgV=(S._sgV||0)+1;_ahRender(true);
 }
 function _sgDupGo(cid,oid){closeCustomerProfile();S._mgA=String(cid);S._mgB=String(oid);S._mgQa='';_pplGo('community','duplicates');}
@@ -370,7 +370,7 @@ async function _ieWrite(cid,f,v){
   if((f==='name'||f==='phone')&&was)await _wr(sb.from('queue_entries').update(f==='name'?{name:v}:{phone:v}).eq('customer_id',cid).eq('name',was).in('status',['waiting','waitlist','active']),'update bookings');
   if(f==='name'||f==='phone')getQueue().forEach(e=>{if(String(e.customerId)===cid&&e.name===was&&['waiting','waitlist','active'].includes(e.status))e[f]=v;});
   c[f]=v;if(S._ah&&S._ah.custId===cid&&f==='name')S._ah.name=v;if(S._ah&&S._ah.custId===cid&&f==='phone')S._ah.phone=v;
-  logAction(`${t('naEditTitle')}: ${f==='name'?was+' → '+v:(c.name||'')} · ${t(f==='height'?'heightLabel':IE_F[f])}`);
+  logAction(_lgw(()=>`${t('naEditTitle')}: ${f==='name'?was+' → '+v:(c.name||'')} · ${t(f==='height'?'heightLabel':IE_F[f])}`));
   return true;
 }
 async function _ieSave(){
@@ -463,8 +463,8 @@ function _arList(){
     const act=x.hand?`<span class="am-meta ar-done">${_artIcon('check',12)} ${esc(_arHandTxt(x.hand))}</span>`
       :`${hand?`<button type="button" class="btn-sm btn-primary ar-hand" data-on-click="${_on('_arHandOpen',x.cid)}" aria-label="${esc(t('arContacted')+' · '+(x.c.name||''))}">${esc(t('arContacted'))}</button>`:''}${f?`<span class="am-meta">${_artIcon('clock',12)} ${esc(_fupWhen(f))}</span>`:o.miss||!ed?'':`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_fupOpen',x.cid)}" aria-label="${esc(t('arAddFup')+' · '+(x.c.name||''))}">${esc(t('arAddFup'))}</button>`}`;
     return`<tr data-cust="${esc(x.cid)}"><td>${P.on?_pbBox('ar',x.cid,x.c.name):''}<button type="button" class="ar-who" data-on-click="${_on('openAccountHistory',x.cid)}">${esc(x.c.name||x.c.email||'—')}</button>${x.member?` <span class="ppl-mem">${esc(t('pplMember'))}</span>`:''}</td>
-      <td>${x.rides}</td><td>${x.usual?esc(t('arEvery').replace('{0}',String(x.usual))):'—'}</td>
-      <td>${esc(shortDate(x.last))} <span class="am-meta${x.why==='quiet'?' ar-hot':''}">${esc(t('arAgo').replace('{0}',String(x.since)))}</span></td>
+      <td>${x.rides}</td><td>${x.usual?esc(_tnk('arEvery',x.usual).replace('{0}',String(x.usual))):'—'}</td>
+      <td>${esc(shortDate(x.last))} <span class="am-meta${x.why==='quiet'?' ar-hot':''}">${esc(_tn('cntDaysAgo',x.since))}</span></td>
       <td><span class="ar-over">${esc(_tn('amDelOverN',x.over))}</span></td>
       <td class="ar-acts">${act}</td></tr>`;};
   const thead=`<thead><tr><th scope="col">${esc(t('nameLabel'))}</th><th scope="col">${esc(t('custTotalRides'))}</th><th scope="col">${esc(t('arUsual'))}</th><th scope="col">${esc(t('acrColLastRide'))}</th><th scope="col">${esc(t('arOver'))}</th><th scope="col">${esc(t('afuTab'))}</th></tr></thead>`;
@@ -507,7 +507,7 @@ async function _arHandSave(){
   S._n6qCtSig=String(S._n6qCtSig||'')+'+'+(row.id||''); // the list's memo moves
   S._arHand=null;closeConfirm();
   const who=_fupWho({customer_id:k});
-  logAction(`${t('arContacted')}: ${who} · ${t(AR_HOW[ch])}${note?' · '+note.slice(0,60):''}`,{k:'followup',e:'customer',id:k});
+  logAction(_lgw(()=>`${t('arContacted')}: ${who} · ${t(AR_HOW[ch])}${note?' · '+note.slice(0,60):''}`),{k:'followup',e:'customer',id:k});
   toast(t('arContactedToast').replace('{0}',who),'success');
   if(S.view==='staff'&&S.staffTab==='community')renderCommunity();
   if(S._ah&&S._ah.custId===k){S._ah.sig=null;try{_ahRender(true);}catch(_){}if(S._n6qTl&&S._n6qTl.cid===k)_n6qTlPaint();}

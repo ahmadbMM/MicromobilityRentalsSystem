@@ -38,7 +38,7 @@ async function _bkCheckClear(id,to){
   let r;try{r=await sb.from('bikes').update(patch).eq('id',id).eq('status','check').select('id');}catch(e){r={error:e};}
   if(_writeErr(r,'bike check'))return;
   if(!(r.data||[]).length){toast(t('chkGone'),'warning');await loadData();}
-  else{Object.assign(b,patch);const msg=t(to==='maintenance'?'chkToMaint':'chkCleared').replace('{0}',b.name);logAction(msg);toast(msg);}
+  else{Object.assign(b,patch);const msg=_lgw(()=>t(to==='maintenance'?'chkToMaint':'chkCleared').replace('{0}',b.name));logAction(msg);toast(msg);}
   renderBikes();
   const pm=document.getElementById('bike-profile-modal');if(pm&&pm.style.display==='flex'&&pm.querySelector(`#bp-fleet[data-bike="${CSS.escape(id)}"]`))openBikeProfile(id);
 }
@@ -102,7 +102,7 @@ async function _bpFleetFill(id){
     <div class="flx-list">${logHtml}</div>`;
 }
 function _svcDownH(x){const a=Date.parse(x&&x.down_from||''),z=Date.parse(x&&x.down_to||'');return isNaN(a)||isNaN(z)||z<a?0:(z-a)/36e5;}
-function _svcHours(h){return h>=48?t('svcDays').replace('{0}',Math.round(h/24*10)/10):t('svcHoursN').replace('{0}',Math.round(h*10)/10);}
+function _svcHours(h){return h>=48?_tn('cntDays',Math.round(h/24*10)/10):t('svcHoursN').replace('{0}',Math.round(h*10)/10);}
 // The add-an-entry dialog. Parts are picked from the stock (any item) with a quantity; their cost is the
 // item's cost now. A service stamps the bike serviced; "Back in service" frees a bike in maintenance or
 // on check.
@@ -223,7 +223,7 @@ async function _svcRepsClose(b,L,back){
   const ids=L.map(r=>r.id),by=_opName()||null,W=_ws();
   if(_writeErr(await sb.from('bike_reports').update({status:'resolved',resolved_by:by}).in('id',ids).eq('status','open').select('id').then(x=>x,e=>({error:e})),'bike report',()=>_svcRepsClose(b,L,back)))return;
   (W.br||[]).forEach(r=>{if(ids.includes(r.id)&&r.status==='open'){r.status='resolved';r.resolved_by=by;r.resolved_at=new Date().toISOString();}});
-  logAction(t('wsMovedToast').replace('{0}',t('brTitle')+' · '+b.name).replace('{1}',t('brResolved')));
+  logAction(_lgw(()=>t('wsMovedToast').replace('{0}',t('brTitle')+' · '+b.name).replace('{1}',t('brResolved'))));
   // The check asked for by a low rating goes with it, once the bike is back.
   if(back&&(L.some(r=>/^Rating: /.test(r.note))||(W.cxk||[]).some(x=>String(x.id)===b.id))){
     const c=await sb.rpc('staff_bike_check_clear',{p_bike:b.id}).then(x=>x,e=>({error:e}));
@@ -269,7 +269,7 @@ async function _svcSave(){
   }
   if(v.back&&(cur.status==='maintenance'||cur.status==='check')){const sp={status:'available',retired_date:null};if(await _bkStatusWrite(b.id,sp,cur.status,'bike after service'))Object.assign(cur,sp);}
   const reps=v.reps.filter(r=>r.on);if(reps.length)await _svcRepsClose(b,reps,!['maintenance','check','missing','retired'].includes(cur.status));
-  const msg=t('svcSaved').replace('{0}',b.name);logAction(`${msg} · ${row.work||parts.map(p=>p.name).join(', ')}`);toast(msg);
+  const msg=_lgw(()=>t('svcSaved').replace('{0}',b.name));logAction(_lgw(()=>`${_lgwV(msg)} · ${row.work||parts.map(p=>p.name).join(', ')}`));toast(msg);
   renderBikes();if(v.rep==null)openBikeProfile(b.id);else if(S.staffTab==='workshop')renderWorkshop();
 }
 // Fleet report, a row a bike over the last 12 months: its rides and what they took, the maintenance log's cost and downtime, repairs

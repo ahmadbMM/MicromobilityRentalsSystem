@@ -139,7 +139,10 @@ function _on__commAccounts_4(event,el){_amFilter('amFixing',!S.amFixing)}
 function _on__commAccounts_5(event,el){S._amFocused=true}
 function _on__commAccounts_6(event,el){S._amFocused=false}
 // Accounts' buttons, at the end of its view's head (_pplView): New account, Select and the ⋯ (reports, archive).
-function _amHeadActs(){return`<button type="button" class="btn-sm btn-primary am-new" data-on-click="${_on("showNewAcctModal")}">+ ${t('naBtn')}</button><button type="button" class="btn-sm ${S.amSel?'btn-green':'btn-secondary'}" aria-pressed="${S.amSel?'true':'false'}" data-on-click="${_on("_amSelMode")}">${_artIcon(S.amSel?'boxOn':'boxOff',13)} ${S.amSel?t('doneBtn'):t('amSelBtn')}</button>${_rowMenu('am:tools',[
+// A phone has Select and the reports in the list's own More, after Saved views (sp170, 131).
+function _amPhTools(){const b=(f,h)=>`<button type="button" class="btn-sm" data-on-click="${_on(f)}">${h}</button>`;
+  return b('_accOpenBuilder',`${ICON_EXPORT} ${esc(t('acrTitle'))}`)+b('printDefaultAccountReport',`${ICON_PRINT} ${esc(t('acrPrintDefault'))}`)+(isAdmin()?b('_accEditDefault',esc(t('acrEditDefault')))+b('_arcOpen',esc(t('arcBtn'))):'');}
+function _amHeadActs(){return`<button type="button" class="btn-sm btn-primary am-new" data-on-click="${_on("showNewAcctModal")}">+ ${t('naBtn')}</button>${_srchPhone()&&!S.amSel?'':`<button type="button" class="btn-sm ${S.amSel?'btn-green':'btn-secondary'}" aria-pressed="${S.amSel?'true':'false'}" data-on-click="${_on("_amSelMode")}">${_artIcon(S.amSel?'boxOn':'boxOff',13)} ${S.amSel?t('doneBtn'):t('amSelBtn')}</button>`}${_srchPhone()?'':_rowMenu('am:tools',[
       {label:`${ICON_EXPORT} ${esc(t('acrTitle'))}`,act:()=>_accOpenBuilder()},
       {label:`${ICON_PRINT} ${esc(t('acrPrintDefault'))}`,act:()=>printDefaultAccountReport()},
       isAdmin()?{label:esc(t('acrEditDefault')),act:()=>_accEditDefault()}:null,
@@ -170,7 +173,7 @@ function _commAccounts(){
   const custPanel=`<div class="form-section">
     ${filterPills}
     ${listToolbar({key:'am',cls:'cmy-am-frow',q:{v:S.amSearch,fn:_on("_amSearchInput",_P("value")),ph:t('amSearchPh'),id:'am-search',cls:'cmy-am-srch',
-      at:`type="text" data-on-focus="${_on("_on__commAccounts_5",_EV,_EL)}" data-on-blur="${_on("_on__commAccounts_6",_EV,_EL)}"`},f:_amPanel(),views:'accounts'})}
+      at:`type="text" data-on-focus="${_on("_on__commAccounts_5",_EV,_EL)}" data-on-blur="${_on("_on__commAccounts_6",_EV,_EL)}"`},f:_amPanel(),views:'accounts',..._srchPhone()?{selFn:S.amSel?'':_on('_amSelMode'),extra:_amPhTools()}:{}})}
     ${S.amSel?`<div id="am-sel-bar" class="am-selbar" role="group" aria-label="${esc(t('amSelBtn'))}">${_amSelBarInner()}</div>`:''}
     <div class="am-list">
       <div class="am-head${S.amSel?' am-selmode':''}" aria-hidden="true">${S.amSel?'<span class="am-sel"></span>':''}

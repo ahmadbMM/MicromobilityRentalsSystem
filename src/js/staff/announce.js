@@ -1527,7 +1527,7 @@ async function _ivtAddGo(){
   else{
     // refused, or a full type's question answered Pick another (it closed this pop-up): the add step again
     if(!b.entries.length||_writeErr(b.res,'add rider')){_ivtRender();return;}
-    logAction(t('commAddBtn')+': '+who.name+' ('+(pending?t('statusWaiting'):t('commAddDestList'))+' · '+_annRowLbl(s)+')');
+    logAction(_lgw(()=>t('commAddBtn')+': '+who.name+' ('+(pending?t('statusWaiting'):t('commAddDestList'))+' · '+_annRowLbl(s)+')'));
     toast(t('commAddedToast').replace('{0}',who.name)+_capWlSay(b.entries));
     m.bk=String(b.entries[0].id);m.row=b.entries[0]; // what was booked, until the reload brings the row
   }
@@ -1599,5 +1599,5 @@ async function _ivtCopy(){
   catch(_e){const el=document.getElementById('ivt-text');if(el){el.focus();el.select();try{ok=!!document.execCommand('copy');}catch(_){}}}
   if(!ok)return;
   toast(t('caCopied'),'success');
-  logAction(t('ivtLog').replace('{0}',who.name||(who.ph?'+'+who.ph:'')).replace('{1}',_annRowLbl(s)),m.bid?{k:'whatsapp',e:'booking',id:m.bid}:m.cid?{k:'whatsapp',e:'account',id:m.cid}:{k:'whatsapp'});
+  logAction(_lgw(()=>t('ivtLog').replace('{0}',who.name||(who.ph?'+'+who.ph:'')).replace('{1}',_annRowLbl(s))),m.bid?{k:'whatsapp',e:'booking',id:m.bid}:m.cid?{k:'whatsapp',e:'account',id:m.cid}:{k:'whatsapp'});
 }

@@ -18,8 +18,8 @@ function _commActivities(){
   if(!S._ac)return`<div class="am-meta">${t('mbLoading')}</div>`;
   const tab=S._acTabV||'goals',n=_acPendingN(),sg=_acSgNewN();
   const pill=(k,l)=>`<button type="button" class="filter-pill${tab===k?' active':''}" data-on-click="${_on('_acSub',k)}">${l}</button>`;
-  return`<div class="form-section cmy-mt0"><h2 class="form-title">${t('acTab')}</h2><div class="cmy-am-sub">${t('acSub')}</div>
-    <div class="filter-row">${pill('goals',t('acGoals'))}${pill('laps',t('acLaps'))}${pill('report',t('acReport'))}${pill('numbers',t('acNumbers'))}${pill('club',t('acNumClub'))}${pill('vote',t('acVote'))}${pill('squads',t('acSquads'))}${pill('photos',t('acPhotos')+_cnt(n))}${S._acSgMissing?'':pill('suggest',t('acSg')+_cnt(sg))}${pill('welcome',t('acWelcome'))}${pill('updates',t('acUpdates'))}</div>
+  return`<div class="form-section cmy-mt0"><h2 class="form-title">${t('acTab')}</h2>
+    <div class="filter-row" role="group" aria-label="${esc(t('acTab'))}" title="${esc(t('acSub'))}">${pill('goals',t('acGoals'))}${pill('laps',t('acLaps'))}${pill('report',t('acReport'))}${pill('numbers',t('acNumbers'))}${pill('club',t('acNumClub'))}${pill('vote',t('acVote'))}${pill('squads',t('acSquads'))}${pill('photos',t('acPhotos')+_cnt(n))}${S._acSgMissing?'':pill('suggest',t('acSg')+_cnt(sg))}${pill('welcome',t('acWelcome'))}${pill('updates',t('acUpdates'))}</div>
     <div class="cmy-mt12">${tab==='updates'?_acUpdHtml():tab==='vote'?_acVoteHtml():tab==='goals'?_acGoalsHtml():tab==='laps'?_acLapsHtml():tab==='report'?_acRepHtml():tab==='numbers'?_acNumHtml():tab==='club'?_acClubHtml():tab==='squads'?_acSquadsHtml():tab==='photos'?_acPhotosHtml():tab==='suggest'?_acSgHtml():_acWelcomeHtml()}</div></div>`;
 }
 // ── Send an update (My interests, 2026-11-18; migration 20261118210300): one line in English and in Arabic to the members
@@ -59,7 +59,7 @@ async function _acUpdSend(){
   const en=String(S._acUpdEn||'').trim(),ar=String(S._acUpdAr||'').trim(),to=S._acUpdTo||'';
   if(!en||!ar){toast(t('acUpdNeed'),'error');const f=document.getElementById(en?'ac-upd-ar':'ac-upd-en');if(f)f.focus();return;}
   const n=Number(to?(U.n.keys||{})[to]:U.n.members)||0;
-  if(!await askConfirm({title:t('acUpdates'),body:esc(t('acUpdConfirm').replace('{0}',n)),confirmLabel:esc(t('acUpdSend')),confirmClass:'btn-primary'}))return;
+  if(!await askConfirm({title:t('acUpdates'),body:esc(_tnk('acUpdConfirm',n).replace('{0}',n)),confirmLabel:esc(t('acUpdSend')),confirmClass:'btn-primary'}))return;
   S._acUpdSending=true;const go=document.getElementById('ac-upd-go');if(go)go.disabled=true;
   let r;try{r=await sb.rpc('staff_updates_interest',{p_interest:to||null,p_en:en,p_ar:ar});}catch(e){r={error:e};}
   S._acUpdSending=false;if(go)go.disabled=false;
@@ -115,7 +115,7 @@ async function _acSgWrite(id,args,what){
   S._acSgSaving=false;
   if(_writeErr(r,'suggestion'))return false;
   if(r.data&&r.data.id!=null)Object.assign(x,r.data);
-  const c=_custById(x.customer_id);logAction(`${t('acSg')}: ${(c&&c.name)||x.customer_id} · ${what}`);
+  const c=_custById(x.customer_id);logAction(_lgw(()=>`${t('acSg')}: ${(c&&c.name)||x.customer_id} · ${what}`));
   renderCommunity();return true;
 }
 function _acSgSet(id,st){_acSgWrite(id,{p_status:st},t(AC_SG_ST[st]||'acSgNew'));}

@@ -152,13 +152,13 @@ async function _mtsSet(id,status){
     await _wr(sb.from('mentor_offers').update({status:'ended',ended_by:'staff'}).eq('profile_id',id).eq('status','matched'),'mentorship');
     await _wr(sb.from('mentor_offers').update({status:'declined',ended_by:'staff'}).eq('profile_id',id).in('status',['offered','proposed']),'mentorship');
   }
-  _mtsLog(`profile ${status}`,id);
+  _mtsLog(()=>_mtsLbl(MTS_ST_K,status),id);
   _mtsLoad(true);
 }
 // Every mentorship change staff make leaves an Activity log line, as adding or removing a mentor does (app71-8).
-function _mtsLog(what,pid,cid){
+function _mtsLog(what,pid,cid){ // what: a function giving the words, so the line keeps their keys (_lgw)
   const p=((S._mts&&S._mts.p)||[]).find(x=>x.id===pid)||{},who=cid||p.customer_id,c=who?_custById(who):null;
-  logAction(`Mentorship: ${what}: ${p.num?'Profile '+p.num:'a request'}${c&&c.name?' · '+c.name:''}`,{k:'mentor',e:'customer',id:who||pid});
+  logAction(_lgw(()=>`${t('mtsTitle')}: ${what()}: ${p.num?t('mtsProfileN').replace('{0}',p.num):t('mtsRequest')}${c&&c.name?' · '+c.name:''}`),{k:'mentor',e:'customer',id:who||pid});
 }
 // The profile ids among `ids` that still hold a matched offer, read live: the device's copy can be minutes old (app71-2).
 // null when the read fails.
@@ -178,7 +178,7 @@ async function _mtsOfSet(id,status){
   if(status==='ended'){const live=await _mtsStillMatched([o.profile_id]);
     const others=live?live.length>0:((S._mts&&S._mts.o)||[]).some(x=>x.profile_id===o.profile_id&&x.id!==id&&x.status==='matched');
     if(!others)await _wr(sb.from('mentor_profiles').update({status:'open'}).eq('id',o.profile_id).eq('status','matched'),'mentorship');}
-  _mtsLog(status==='declined'?'offer declined':status==='matched'?'offer marked accepted':status==='ended'?'match ended':`offer ${status}`,o.profile_id,o.mentor_id);
+  _mtsLog(()=>`${t('mtsMentor')} · ${_mtsLbl(MTS_OF_K,status)}`,o.profile_id,o.mentor_id);
   _mtsLoad(true);
 }
 
@@ -210,7 +210,7 @@ async function _mtsProposeGo(){
   const bad=await _wr(sb.from('mentor_offers').update({status:'proposed',summary:v||null,by_staff:(_opName()||'Staff').slice(0,60)}).eq('id',id).eq('status','offered'),'mentorship');
   if(go)go.disabled=false;
   if(bad)return;
-  {const o=((S._mts&&S._mts.o)||[]).find(x=>x.id===id);_mtsLog('offer proposed',o&&o.profile_id,o&&o.mentor_id);}
+  {const o=((S._mts&&S._mts.o)||[]).find(x=>x.id===id);_mtsLog(()=>t('mtsOfProposed'),o&&o.profile_id,o&&o.mentor_id);}
   closeConfirm();_mtsLoad(true);
 }
 
@@ -293,7 +293,7 @@ async function _mtsSave(){
   if(r&&r.error&&String(r.error.code)==='23505')return say(/num/.test(String(r.error.message||''))?'mtsDupNum':'mtsDupStudent');
   if(_writeErr(r,'mentorship'))return;
   {const p=ed.id?((S._mts&&S._mts.p)||[]).find(x=>x.id===ed.id):null,who=ed.cid||(p&&p.customer_id),c=who?_custById(who):null;
-    logAction(`Mentorship: profile ${ed.id?'edited':'added'}: ${p&&p.num?'Profile '+p.num:(c&&c.name)||who||''}`,{k:'mentor',e:'customer',id:who||ed.id});}
+    logAction(_lgw(()=>`${t('mtsTitle')}: ${t(ed.id?'mtsEditTitle':'mtsAddTitle')}: ${p&&p.num?t('mtsProfileN').replace('{0}',p.num):(c&&c.name)||who||''}`),{k:'mentor',e:'customer',id:who||ed.id});}
   closeConfirm();_mtsLoad(true);
 }
 
@@ -333,7 +333,7 @@ async function _mtsMSave(){
   if(go)go.disabled=false;
   if(r&&r.error&&String(r.error.code)==='23505')return say('mtsMDup');
   if(_writeErr(r,'mentorship'))return;
-  if(ok){const c=_custById(ed.cid);logAction(`Mentorship: ${ed.back?'mentor added again':'mentor added'}: ${(c&&c.name)||ed.cid}`,{k:'mentor',e:'customer',id:ed.cid});}
+  if(ok){const c=_custById(ed.cid);logAction(_lgw(()=>`${t('mtsTitle')}: ${t('mtsAddMentor')}: ${(c&&c.name)||ed.cid}`),{k:'mentor',e:'customer',id:ed.cid});}
   closeConfirm();_mtsLoad(true);
 }
 // Staff take a mentor off the programme, as mentor_quit does for the member: their offers are declined, their matches end,
@@ -351,7 +351,7 @@ async function _mtsMQuit(cid){
   const live=await _mtsStillMatched(was);
   const alone=was.filter(pid=>live?!live.includes(pid):!O.some(o=>o.profile_id===pid&&o.mentor_id!==cid&&o.status==='matched'));
   if(alone.length)await _wr(sb.from('mentor_profiles').update({status:'open'}).in('id',alone).eq('status','matched'),'mentorship');
-  const c=_custById(cid);logAction(`Mentorship: mentor removed: ${(c&&c.name)||cid}`,{k:'mentor',e:'customer',id:cid});
+  const c=_custById(cid);logAction(_lgw(()=>`${t('mtsTitle')}: ${t('mtsMRemove')}: ${(c&&c.name)||cid}`),{k:'mentor',e:'customer',id:cid});
   _mtsLoad(true);
 }
 
@@ -405,7 +405,7 @@ async function _mtsOfSave(){
   if(go)go.disabled=false;
   if(r&&r.error&&String(r.error.code)==='23505')return say('mtsOfDup');
   if(_writeErr(r,'mentorship'))return;
-  const c=_custById(of.cid);logAction(`Mentorship: offer added on ${p&&p.num?'Profile '+p.num:'a request'}: ${(c&&c.name)||of.cid}`,{k:'mentor',e:'customer',id:of.cid});
+  const c=_custById(of.cid);logAction(_lgw(()=>`${t('mtsTitle')}: ${t('mtsAddOffer')}: ${p&&p.num?t('mtsProfileN').replace('{0}',p.num):t('mtsRequest')} · ${(c&&c.name)||of.cid}`),{k:'mentor',e:'customer',id:of.cid});
   closeConfirm();_mtsLoad(true);
 }
 

@@ -80,7 +80,7 @@ function _waLog(url,src){
   const e=o.b?_qGet(o.b):null,c=e?null:(o.c&&_custById(o.c))||(S.customers||[]).find(x=>x&&!x.merged_into&&(_waDigits(_waNum(x))===ph||_waDigits(x.phone)===ph))||null;
   const tp=o.t?_tplDef(o.t):null,nm=(e&&e.name)||(c&&(c.name||c.email))||'+'+ph;
   if(e)_wamSet(e); // the booking keeps who messaged last, and when (bkx 22)
-  logAction(`WhatsApp: ${tp?t(tp[1]):o.t?t(o.t):t('walMsg')} · ${nm}`,e?{k:'whatsapp',e:'booking',id:e.id}:c?{k:'whatsapp',e:'account',id:c.id}:{k:'whatsapp'});
+  logAction(_lgw(()=>`WhatsApp: ${tp?t(tp[1]):o.t?t(o.t):t('walMsg')} · ${nm}`),e?{k:'whatsapp',e:'booking',id:e.id}:c?{k:'whatsapp',e:'account',id:c.id}:{k:'whatsapp'});
   if(S._ah)setTimeout(()=>{if(S._ah){S._ah.sig=null;_ahRender();}},0); // its Messages sent, once the tap has opened the chat
 }
 // The WhatsApp mark (bkx 22, 2026-12-08): the booking keeps who last opened its rider's chat and when (queue_entries.wa_by /

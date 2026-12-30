@@ -220,7 +220,7 @@ async function _refAhSet(cid,v){
   const d=r.data||{};
   if(d.ok!==true){toast(t(REF_AH_ERR[d.reason]||'refAhErrInvalid'),'error');return;}
   const who=(_custById(cid)||{}).name||String(cid);
-  logAction(v?t('refAhLog').replace('{0}',who).replace('{1}',v):t('refAhLogOff').replace('{0}',who));
+  logAction(_lgw(()=>v?t('refAhLog').replace('{0}',who).replace('{1}',v):t('refAhLogOff').replace('{0}',who)));
   toast(t(v?'refAhLinked':'refAhRemoved'));
   S._refAh=null;if(S._ah&&String(S._ah.custId)===String(cid))_refAhLoad(String(cid)); // as _refReview: only while its window is open
 }

@@ -65,14 +65,14 @@ async function _mfaCard(){
 async function _mfaSet(){
   const b=document.getElementById('mfa-set');if(b)b.disabled=true;
   let ok=false;try{ok=await _mfaOpen({old:(await _mfaList()).old});}catch(e){_logError('second step: '+String((e&&e.message)||e),'auth',true);toast(t('errConnection'),'error');}
-  if(ok)logAction(t('acsLogOn'));
+  if(ok)logAction(_lgw(()=>t('acsLogOn')));
   _acsRead(true);_mfaCard();
 }
 async function _mfaOff(id){
   if(!await askConfirm({title:t('acsTurnOff'),body:esc(t('acsOffBody')),confirmLabel:t('acsTurnOff'),confirmClass:'btn-red'}))return;
   let r;try{r=await sb.auth.mfa.unenroll({factorId:id});}catch(e){r={error:e};}
   if(r&&r.error){_logError('second step: '+String(r.error.message||r.error),'auth',true);toast(t('errConnection'),'error');return;}
-  logAction(t('acsLogOff'));try{await sb.auth.refreshSession();}catch(_){}
+  logAction(_lgw(()=>t('acsLogOff')));try{await sb.auth.refreshSession();}catch(_){}
   _acsRead(true);_mfaCard();
 }
 // Settings > Business: the database asks every admin for it. It refuses until each has one (their names come back).

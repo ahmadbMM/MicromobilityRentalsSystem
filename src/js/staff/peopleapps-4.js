@@ -11,7 +11,7 @@ function _apDistinct(k,get){return[...new Set(((k==='la'?S._laApps:S._caApps)||[
 // The filters, each [key, label, options [[value,label]], test(a, value)]. '' (All) is no filter.
 function _apDefs(k,lite){ // lite: the tests alone (_apTests), without the lists of answers the panel's selects offer
   const un=['unset',t('acrUnknown')],yn=[['yes',t('caYes')],['no',t('caNo')]];
-  const today=_ksaDaysAgo(0),days=n=>[String(n),t('acrLastDays').replace('{0}',String(n))];
+  const today=_ksaDaysAgo(0),days=n=>[String(n),_tn('cntLastDays',n)];
   const cm=n=>t('caHeightCm').replace('{0}',n);
   const age=a=>{const n=_apAge(a);return n==null?'unset':n<18?'u18':n<30?'18-29':n<45?'30-44':'45';};
   const ht=a=>{const h=Number(a.height)||0;return !h?'unset':h<150?'u150':h<165?'150':h<180?'165':'180';};
@@ -22,7 +22,7 @@ function _apDefs(k,lite){ // lite: the tests alone (_apTests), without the lists
     // contain a comment"): the thread _scCardHtml shows on the card, read by _scEnsure as the list paints.
     ['cmt',t('scTitle'),[['yes',t('apCmtYes')],['no',t('apCmtNo')]],(a,v)=>(_scOf(k==='la'?'learn_app':'community_app',a.id).length>0)===(v==='yes')],
     ['sent',t('apSent'),[['today',t('bdKpiToday')],days(7),days(30),days(90)],(a,v)=>{const d=_ksaDayOf(a.created_at);return v==='today'?d===today:d>=_ksaDaysAgo(+v);}],
-    ['wait',t('zvFWait'),[30,55,90].map(n=>[String(n),t('stlDays').replace('{0}',t('acRxRamDays').replace('{0}',String(n)))]),(a,v)=>_ksaDayOf(a.created_at)<=_ksaDaysAgo(+v)],
+    ['wait',t('zvFWait'),[30,55,90].map(n=>[String(n),t('stlDays').replace('{0}',_tn('cntDays',n))]),(a,v)=>_ksaDayOf(a.created_at)<=_ksaDaysAgo(+v)],
     ['spent',t('spLbl'),_spOpts(),(a,v)=>{const s=_apSpent(k,a);return s!=null&&_spIn(v,s);}],
     ['acct',t('gsKindAccount'),[['yes',t('apAcctYes')],['no',t('apAcctNo')]],(a,v)=>!!_apAcct(k,a)===(v==='yes')],
     ['gender',t('genderLabel'),[['male',t('genderMale')],['female',t('genderFemale')],un],(a,v)=>v==='unset'?!a.gender:a.gender===v],
@@ -151,7 +151,7 @@ function _apCsv(k){
   const workH=[t('caLblProf'),t('caLblWork'),t('heardLabel'),t('amLblInsta'),'LinkedIn',t('caLblNews'),t('caLblLang')];
   let rows;
   if(k==='la'){
-    const lr=(a,l)=>[_laName(a,l),t(LA_WHO_TAG[l.who]||'laOtherTag'),l.age!=null&&l.age!==''?t('caAgeYears').replace('{0}',l.age):'',_caGender(l.gender),l.height?t('caHeightCm').replace('{0}',l.height):'',l.level?t(LA_LEVEL[l.level]||'')||l.level:''].filter(Boolean).join(', ');
+    const lr=(a,l)=>[_laName(a,l),t(LA_WHO_TAG[l.who]||'laOtherTag'),l.age!=null&&l.age!==''?_tnk('caAgeYears',l.age).replace('{0}',l.age):'',_caGender(l.gender),l.height?t('caHeightCm').replace('{0}',l.height):'',l.level?t(LA_LEVEL[l.level]||'')||l.level:''].filter(Boolean).join(', ');
     rows=[[...head,t('caLblGender'),t('caLblNat'),t('caLblHeight'),...workH,t('aprColLearners'),t('laLblNotes'),t('aprColLesson'),t('laLblPlace'),...tail],
       ...L.map(a=>[...who(a),...person(a),...work(a),_laLearners(a).map(l=>lr(a,l)).join(' | '),a.notes||'',a.lesson_at?d(a.lesson_at):'',a.lesson_place||'',...end(a)])];
   }else{
@@ -203,7 +203,7 @@ function _aprData(R){
       {h:t('aprByStaff'),head:[t('aprStaff'),t('caApproved'),t('caRejected')],rows:[...by].sort((a,b)=>(b[1][0]+b[1][1])-(a[1][0]+a[1][1])||a[0].localeCompare(b[0])).map(([w,x])=>[w,x[0],x[1]])}],
     note:cut&&early&&early<cut?t('aprBkNote').replace('{0}',shortDate(cut)):''};
 }
-function _aprPeriod(R){return R.days?t('cfnDays').replace('{0}',R.days):t('aprAll');}
+function _aprPeriod(R){return R.days?_tn('cntDays',R.days):t('aprAll');}
 function _aprTbl(T,cls){return`<table class="${cls}"><thead><tr>${T.head.map((c,i)=>`<th${i?' class="cfn-num"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${T.rows.map(r=>`<tr>${r.map((v,i)=>i?`<td class="cfn-num">${esc(String(v))}</td>`:`<td><bdi>${esc(String(v))}</bdi></td>`).join('')}</tr>`).join('')}</tbody></table>`;}
 function _aprBody(D){
   if(!D)return _ldg();
@@ -225,7 +225,7 @@ function _aprRender(){
         <div class="modal-title cmy-m0" id="apr-title">${esc(t('aprTitle'))} · ${esc(t(R.k==='la'?'appsLearn':'appsCommunity'))}</div>
         <button type="button" class="ca-x x-close" data-on-click="${_on("_aprClose")}" aria-label="${esc(t('closeBtn'))}">&times;</button>
       </div>
-      <div class="cfn-range" role="group" aria-label="${esc(t('cfnRange'))}">${APR_DAYS.map(n=>`<button type="button" class="filter-pill${R.days===n?' active':''}" aria-pressed="${R.days===n?'true':'false'}" data-apr-days="${n}" data-on-click="${_on("_aprDays",n)}">${esc(n?t('cfnDays').replace('{0}',n):t('aprAll'))}</button>`).join('')}</div>
+      <div class="cfn-range" role="group" aria-label="${esc(t('cfnRange'))}">${APR_DAYS.map(n=>`<button type="button" class="filter-pill${R.days===n?' active':''}" aria-pressed="${R.days===n?'true':'false'}" data-apr-days="${n}" data-on-click="${_on("_aprDays",n)}">${esc(n?_tn('cntDays',n):t('aprAll'))}</button>`).join('')}</div>
       <div class="cfn-body apr-body">${_aprBody(D)}</div>${x}
     </div></div>`;
 }
@@ -241,7 +241,7 @@ function _aprPdf(){
   const tl=([l,v])=>`<div class="total-item"><span class="total-num">${esc(String(v))}</span><span class="total-lbl">${esc(l)}</span></div>`;
   const body=`<div class="totals">${D.stats.map(tl).join('')}</div>${D.tables.map(T=>`<h2>${esc(T.h)}</h2>${T.rows.length?_aprTbl(T,''):`<div class="rp-none">${esc(t('aprNone'))}</div>`}`).join('')}${D.note?`<p>${esc(D.note)}</p>`:''}`;
   const html=_reportShell({rid:'apps',kind:esc(t('aprTitle')),title:esc(t(R.k==='la'?'appsLearn':'appsCommunity')),subtitle:esc(_aprPeriod(R)),maxWidth:'900px',body});
-  logAction(t('logPrintedReport'));
+  logAction(_lgw(()=>t('logPrintedReport')));
   S._rxAuto={until:Date.now()+60000,tab:''}; // saved as a PDF, not shown (as a Reports card's PDF button)
   if(_openReport(html,1000,760,null)===null){S._rxAuto=null;toast(t('repPopupBlocked'),'info');}
 }
@@ -272,7 +272,7 @@ async function _apHidePut(k,a,on){
 async function _apHide(k,id,on){
   const a=(k==='la'?_laFind:_caFind)(id);if(!a||!!a.hidden_at===!!on)return;
   if(!(await _apHidePut(k,a,on)))return;
-  const msg=t(on?'apHiddenToast':'apUnhiddenToast').replace('{0}',k==='la'?_laWho(a):a.name||'');
+  const msg=_lgw(()=>t(on?'apHiddenToast':'apUnhiddenToast').replace('{0}',k==='la'?_laWho(a):a.name||''));
   // The row as the list holds it when Undo runs (bug hunt 2026-11-18, as _laUndoTo): a reload meanwhile replaced the one kept
   // above, and the undo wrote the database but left the card as it was.
   pushUndo(msg,async()=>{const cur=(k==='la'?_laFind:_caFind)(id)||a;if(!!cur.hidden_at===!on)return;if(!(await _apHidePut(k,cur,!on)))return false;});
@@ -486,7 +486,7 @@ async function _caApGo(){
     const acct=_caAcct(a); // found before the decision, the way the dialog found it
     _caApClose();
     if(!(await _caDecide(a,'rejected')))return;
-    logAction(t('caRejectedToast').replace('{0}',a.name));
+    logAction(_lgw(()=>t('caRejectedToast').replace('{0}',a.name)));
     toast(t('caRejectedToast').replace('{0}',a.name));
     if(acct)try{await _caGiveTags(acct.id,a.name,pickTags,dropComm);}catch(e){toast((e&&e.message)||t('errServerError'),'error');}
     renderCommunity();
@@ -520,7 +520,7 @@ async function _caApGo(){
     let r;try{r=await sb.from('community_applications').update({invited_session:rideId}).eq('id',a.id);}catch(e){r={error:e};}
     if(r&&r.error&&!/invited_session/.test(String(r.error.message||'')))_writeErr(r,'application invite');
   }
-  const done=t(inv?'caInvitedToast':'caApprovedToast').replace('{0}',a.name);
+  const done=_lgw(()=>t(inv?'caInvitedToast':'caApprovedToast').replace('{0}',a.name));
   logAction(done);
   toast(done,'success');
   // The tags and the ride come after the approval, on the account it landed on. Neither may keep
@@ -575,8 +575,8 @@ async function _caReGo(a,pickTags,rideId,rg,ty){
     S._caWorking=false;renderCommunity();return;}
   S._caWorking=false;
   a.invited_session=rideId;
-  const s=_sessGet(rideId),done=t('caReinvitedToast').replace('{0}',a.name);
-  logAction(done+(s?' · '+dayLabel(s.day)+' '+shortDate(s.session_date||s.id):''));
+  const s=_sessGet(rideId),done=_lgw(()=>t('caReinvitedToast').replace('{0}',a.name));
+  logAction(_lgw(()=>_lgwV(done)+(s?' · '+dayLabel(s.day)+' '+shortDate(s.session_date||s.id):'')));
   toast(done,'success');
   renderCommunity();
   _caMsgOpen(a.id,'invite'); // the invitation card's message, now naming the new ride
@@ -609,7 +609,7 @@ async function _caGiveTags(cid,name,pickTags,dropComm){
   if(tids.includes(TAG_BLACKLIST)&&dropComm&&_hasTagNow(cid,TAG_COMMUNITY)
     &&!(await _wr(sb.from('customer_tags').delete().eq('customer_id',cid).eq('tag_id',TAG_COMMUNITY),'application tags')))
     S.customerTags=(S.customerTags||[]).filter(ct=>!(ct.customer_id===cid&&ct.tag_id===TAG_COMMUNITY));
-  logAction(t('amTagsTitle')+': '+name+' · '+[...tids,...vipDone].map(tid=>((S.tags||[]).find(tg=>tg.id===tid)||{}).name||tid).join(', '));
+  logAction(_lgw(()=>t('amTagsTitle')+': '+name+' · '+[...tids,...vipDone].map(tid=>((S.tags||[]).find(tg=>tg.id===tid)||{}).name||tid).join(', ')));
 }
 // Answers what came of the ride (2026-10-05): 'booked', 'dup' (on it already, so the place stands),
 // 'failed' (no place saved: the message must not say there is one), or null with no ride picked.
@@ -647,7 +647,7 @@ async function _caApExtras(a,d,pickTags,rideId,comm=true,strip=false,rg=null,ty=
   const b=await _commBook(sess,[who],{rideGroup:rg,own});
   if(b.dup){toast(t('commAddDup'),'warning');return'dup';}
   if(!b.entries.length||_writeErr(b.res,'add rider'))return'failed';
-  logAction(t('commAddBtn')+': '+who.name+' ('+t('commAddDestList')+' · '+dayLabel(sess.day)+' '+shortDate(sess.session_date||sess.id)+')');
+  logAction(_lgw(()=>t('commAddBtn')+': '+who.name+' ('+t('commAddDestList')+' · '+dayLabel(sess.day)+' '+shortDate(sess.session_date||sess.id)+')'));
   toast(t('commAddedToast').replace('{0}',who.name));
   loadDataLight().then(()=>renderStaffQueue()).catch(()=>{}); // not awaited: the welcome message waits for nothing
   return'booked';
@@ -697,7 +697,7 @@ async function _caInvTag(id,which){
       const row={customer_id:cid,tag_id:TAG_COMMUNITY,added_by:(_opName()||'staff').slice(0,60),added_at:Date.now(),note:'Community application'};
       const bad=(lapsed&&await _wr(sb.from('customer_tags').delete().eq('customer_id',cid).eq('tag_id',TAG_COMMUNITY),'application tags'))
         ||await _wr(sb.from('customer_tags').insert([row]),'application tags');
-      if(!bad){_ctMerge([row]);logAction(t('caInvCommToast').replace('{0}',a.name));}
+      if(!bad){_ctMerge([row]);logAction(_lgw(()=>t('caInvCommToast').replace('{0}',a.name)));}
     }
   }finally{S._caWorking=false;}
   if(ban?_isBlacklisted(cid):_hasTagNow(cid,TAG_COMMUNITY))toast(t(ban?'caInvBanToast':'caInvCommToast').replace('{0}',a.name),'success');
@@ -736,8 +736,8 @@ async function _caRevoke(id){
     }
   }finally{S._caWorking=false;}
   if(done){
-    const msg=t('caRevokedToast').replace('{0}',a.name);
-    logAction(msg+(day?' · '+day:''));
+    const msg=_lgw(()=>t('caRevokedToast').replace('{0}',a.name));
+    logAction(_lgw(()=>_lgwV(msg)+(day?' · '+day:'')));
     toast(msg,'success');
   }
   renderCommunity();

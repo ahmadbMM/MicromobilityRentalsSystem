@@ -15,7 +15,7 @@ async function _depTake(e,bikeId,v,say){ // say(msg): a refusal is handed to the
   if(_writeErr(r,'deposit',()=>_depTake(e,bikeId,v)))return false;
   const d=(r.data||[])[0]||{...row,id:'dep-'+uid(),taken_at:new Date().toISOString(),returned_at:null,kept_amount:0,kept_reason:''};
   S._deps=[d,...(S._deps||[]).filter(x=>x.id!==d.id)];
-  logAction(`${t('depTakenLog').replace('{0}',_money(v.amt,_NOISO)).replace('{1}',_depMethodName(v.m))}: #${e.queueNum??''} ${e.name||''}`,{k:'deposit',e:'booking',id:e.id,amt:v.amt});
+  logAction(_lgw(()=>`${t('depTakenLog').replace('{0}',_money(v.amt,_NOISO)).replace('{1}',_depMethodName(v.m))}: #${e.queueNum??''} ${e.name||''}`),{k:'deposit',e:'booking',id:e.id,amt:v.amt});
   return true;
 }
 async function _depSettle(id,kept,why){
@@ -36,7 +36,7 @@ async function _depSettle(id,kept,why){
   if(d)Object.assign(d,(r.data||[])[0]||patch);
   S._deps=(S._deps||[]).slice();
   const who=d?` · ${d.customer_name||''}`:'';
-  logAction(kept>0?`${t('depKeptLog').replace('{0}',_money(kept,_NOISO))}${who} · ${String(why||'').slice(0,80)}`:`${t('depReturnedLog')}${who}`,{k:'deposit',e:'booking',id:d?d.booking_id:id,amt:kept>0?kept:0});
+  logAction(_lgw(()=>kept>0?`${t('depKeptLog').replace('{0}',_money(kept,_NOISO))}${who} · ${String(why||'').slice(0,80)}`:`${t('depReturnedLog')}${who}`),{k:'deposit',e:'booking',id:d?d.booking_id:id,amt:kept>0?kept:0});
   return true;
 }
 // Undo return: the deposit that return settled is held again (full review 2026-12-22, app53-2). The undo left it recorded
@@ -49,7 +49,7 @@ async function _depReopen(id){
   const d=(S._deps||[]).find(x=>x.id===id);
   if(d)Object.assign(d,n);S._deps=(S._deps||[]).slice();
   if(n.returned_at){toast(t('depReopenNo'),'warning');return false;}
-  logAction(`${t('depReopenedLog')}${n.customer_name?' · '+n.customer_name:''}`,{k:'deposit',e:'booking',id:n.booking_id,amt:Number(n.amount)||0});
+  logAction(_lgw(()=>`${t('depReopenedLog')}${n.customer_name?' · '+n.customer_name:''}`),{k:'deposit',e:'booking',id:n.booking_id,amt:Number(n.amount)||0});
   return true;
 }
 // A held deposit settled outside the return (a bulk return, the night's summary): Return, or keep part.

@@ -60,7 +60,7 @@ function _cochsRemove(cid,rid){
     went=true;
     if(_roNow()){_roRefusal();return;}
     if(await _wr(sb.rpc('staff_company_challenge_remove',{p_challenge:cid,p_customer:rid}),'company challenge remove'))return;
-    logAction(`${t('removeBtn')}: ${r.name||rid} · ${t('cochsTab')} · ${c.company}`);
+    logAction(_lgw(()=>`${t('removeBtn')}: ${r.name||rid} · ${t('cochsTab')} · ${c.company}`));
     haptic();await _cochsLoad(true);
     if(S.staffTab==='community'&&S.communityTab==='companies')_cochsRiders(cid);
   }});
@@ -99,7 +99,7 @@ async function _cochsSave(){
   if(r&&!r.error&&r.data&&r.data.error==='gone'){toast(t('cochsErrGone'),'error');if(S._cochsD===d){S._cochsD=null;if(up)_mnyClose();}_cochsLoad(true);return;} // deleted on another device meanwhile (bug hunt 2026-11-18)
   if(r&&!r.error&&(!r.data||r.data.ok!==true)){d.err=t(r.data&&r.data.error==='taken'?'cochsErrTaken':'cochsErrFields');if(up)_cochsDraw();else toast(d.err,'error');return;}
   if(_writeErr(r,'company challenge save')){if(up)_cochsDraw();return;}
-  logAction(`${t('cochsTab')}: ${co} · ${code} · ${d.from} – ${d.to}`);
+  logAction(_lgw(()=>`${t('cochsTab')}: ${co} · ${code} · ${d.from} – ${d.to}`));
   S._cochsD=null;if(up)_mnyClose();haptic();
   _cochsLoad(true);
 }
@@ -110,7 +110,7 @@ function _cochsDel(){
     went=true;
     if(_roNow()){_roRefusal();return;}
     if(await _wr(sb.rpc('staff_company_challenge_delete',{p_id:d.id}),'company challenge delete'))return;
-    logAction(`${t('deleteBtn')}: ${t('cochsTab')} · ${d.company}`);
+    logAction(_lgw(()=>`${t('deleteBtn')}: ${t('cochsTab')} · ${d.company}`));
     haptic();_cochsLoad(true);
   }});
   S._afterConfirm=()=>{if(!went&&S.staffTab==='community'&&S.communityTab==='companies'){S._cochsD=d;_cochsDraw();}}; // cancelled: the dialog is back, as it was typed

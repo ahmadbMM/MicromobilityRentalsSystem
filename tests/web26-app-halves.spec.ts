@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, loginCustomer, waitForSb } from './helpers/supabase';
+import { jobPick, jobHas } from './helpers/job-more';
 
 // The booking app's halves of the website round (2026-12-26): a business enquiry's group on the staff Messages row and a
 // session made from it, before and after the columns (20261226010000); Change password at its own address; both locker times
@@ -36,7 +37,7 @@ test.describe('@staff:messages a session from a business enquiry', () => {
     await expect(c.locator('.ca-kv', { hasText: 'City' })).toContainText('Riyadh');
     await expect(c.locator('.ca-kv', { hasText: 'Bikes' })).toContainText('Our bikes');
     await expect(c.locator('.ca-kv', { hasText: 'Date wanted' })).toBeVisible();
-    await c.locator('.sm-mksess').click();
+    await jobPick(page, c, 'Make a session from this');
     await expect(page.locator('#sess-add-form')).toBeVisible();
     await expect(page.locator('#ns-date')).toHaveValue('2099-06-10');
     await expect(page.locator('#ns-spots')).toHaveValue('25');
@@ -48,13 +49,13 @@ test.describe('@staff:messages a session from a business enquiry', () => {
     await expect.poll(() => saved.length).toBe(1);
     expect(saved[0].session_id).toBe(made[0].id);
     await page.evaluate(`setStaffTab('messages')`);
-    await expect(c.locator('.sm-mksess')).toHaveCount(0);
+    await expect.poll(() => jobHas(page, 'sm-mksess')).toBe(false);
     await expect(c.locator('.sm-sess')).toBeVisible();
   });
 
   test('a form opened the usual way after it carries nothing of the enquiry', async ({ page }) => {
     await open(page, msg(grp), true);
-    await page.locator('.sm-mksess').click();
+    await jobPick(page, page.locator('.sm-row[data-sm-id="7"]'), 'Make a session from this');
     await expect(page.locator('#sess-add-form')).toBeVisible();
     await page.evaluate(`_n6rNsOpen('')`);
     expect(await page.evaluate(`[S._nsDone,S.newSessLocation,S.newSessTitle]`)).toEqual([null, '', '']);
@@ -62,16 +63,16 @@ test.describe('@staff:messages a session from a business enquiry', () => {
 
   test('before the columns the message reads as it did, and still has its assignee', async ({ page }) => {
     await open(page, msg(), false);
-    await expect(page.locator('.sm-mksess')).toHaveCount(0);
+    await expect.poll(() => jobHas(page, 'sm-mksess')).toBe(false);
     await expect(page.locator('.sm-assign')).toBeVisible();
     expect(await page.evaluate(`[!!S._sm.noGrp,!!S._sm.noAssign]`)).toEqual([true, false]);
   });
 
   test('an account that only looks at Sessions has no button', async ({ page }) => {
     await open(page, msg(grp), true, 'ar');
-    await expect(page.locator('.sm-mksess')).toHaveText('إنشاء جلسة من هذه الرسالة');
+    await expect.poll(() => jobHas(page, 'إنشاء جلسة من هذه الرسالة')).toBe(true);
     await page.evaluate(`S._myEdit=['messages'];renderMessages()`);
-    await expect(page.locator('.sm-mksess')).toHaveCount(0);
+    await expect.poll(() => jobHas(page, 'sm-mksess')).toBe(false);
   });
 });
 

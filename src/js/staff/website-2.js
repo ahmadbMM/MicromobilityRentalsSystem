@@ -150,7 +150,7 @@ async function _webEdSave(secKey){
   if(_writeErr(r,'website editor save')){_webEdSyncSave(secKey);return;}
   // Only what was sent is done with: an edit made while it saved (typed, or a photo that landed) stays unsaved.
   keys.forEach(k=>{if(E.edits[k]===sent[k])delete E.edits[k];});
-  pushUndo(t('webSavedLog').replace('{0}',_webLbl(pg.label)+' · '+_webLbl(sec.label)),()=>_webRestore(prev));
+  pushUndo(_lgw(()=>t('webSavedLog').replace('{0}',_webLbl(pg.label)+' · '+_webLbl(sec.label))),()=>_webRestore(prev));
   toast(t('webSaved'));
   _web().busy=false;await _webLoad(keys);
 }
@@ -372,11 +372,11 @@ function _webEditorHtml(){
       ${open?`<div class="web-ed-sec-body">${s.hint?`<div class="web-hint">${esc(_webLbl(s.hint))}</div>`:''}
         ${(s.fields||[]).map(f=>_webEdFieldBlock(sk+'.'+f.id,f)).join('')}
         <div class="web-actions"><button type="button" class="btn-secondary" data-web-discard="${esc(sk)}" data-on-click="${_on("_webEdDiscard",sk)}" ${dirty&&!held?'':'disabled'}>${t('webDiscard')}</button>
-          <button type="button" class="btn-primary" data-web-save="${esc(sk)}" data-on-click="${_on("_webEdSave",sk)}" ${dirty&&!held?'':'disabled'}>${saving?t('webSaving'):t('publishBtn')}</button></div>
+          <button type="button" class="btn-primary" title="${esc(t('webSub'))}" data-web-save="${esc(sk)}" data-on-click="${_on("_webEdSave",sk)}" ${dirty&&!held?'':'disabled'}>${saving?t('webSaving'):t('publishBtn')}</button></div>
       </div>`:''}
     </div>`;
   }).join('');
-  return`<div class="card web-card"><div class="section-label">${t('webEditor')}</div><div class="page-sub web-card-sub">${t('webEditorSub')}</div>
+  return`<div class="card web-card"><div class="section-label">${t('webEditor')}</div>
     ${_webFindHtml()}
     <div class="web-ed-tabs" role="group" aria-label="${esc(t('webEditor'))}">${tabs}</div>${_wlgPageHtml(old.get(pg.page))}${secs}</div>`;
 }
@@ -397,7 +397,7 @@ function _pkWebCard(){
 }
 async function _pkWebSet(on){
   if(_roNow()){_roRefusal();renderWebsite();return;}
-  const k='account.passkeys',prev=(_web().rows[k]||{}).value,msg=t(on?'pkWebOnLog':'pkWebOffLog');
+  const k='account.passkeys',prev=(_web().rows[k]||{}).value,msg=_lgw(()=>t(on?'pkWebOnLog':'pkWebOffLog'));
   if(!(await _webRestore([{key:k,value:{on:!!on}}]))){renderWebsite();return;}
   pushUndo(msg,()=>_webRestore([{key:k,value:prev===undefined?null:prev}]));
   logAction(msg,{k:'settings',e:'site_content',id:k});
@@ -409,7 +409,7 @@ function renderWebsite(){
   _draftReg('web','website',()=>_webDirty()||Object.keys(_webEd().edits).length>0,()=>{_web().draft={};_webEd().edits={};_webEdSweep();}); // its texts and sections typed, not saved (s10, item 40)
   const W=_web();
   if(!W.loaded&&!W.busy)_webLoad();
-  const head=`<div class="section-header"><div><h1 class="page-title">micromobility.sa</h1><div class="page-sub">${t('webSub')}</div></div>
+  const head=`<div class="section-header"><div><h1 class="page-title">micromobility.sa</h1></div>
     <div class="web-head-btns"><button type="button" class="btn-primary btn-sm" data-on-click="${_on("_webPreview")}">${t('webPreview')}</button>
     <button type="button" class="btn-secondary btn-sm" data-on-click="${_on("_webPhonePreview")}">${t('webPhonePreview')}</button>
     <a class="btn-secondary btn-sm web-open" href="${SITE_URL}" target="_blank" rel="noopener noreferrer">${t('webOpenSite')}</a></div></div>`;
@@ -425,7 +425,6 @@ function renderWebsite(){
   </div>`;
   const texts=`<div class="card web-card">
     <div class="section-label">${t('webCsCard')}</div>
-    <div class="page-sub web-card-sub">${t('webCsCardSub')}</div>
     <div class="web-grid" role="group" aria-label="${esc(t('webCsCard'))}">
       <div class="web-grid-h" aria-hidden="true"></div><div class="web-grid-h">English</div><div class="web-grid-h" lang="ar">العربية</div>
       ${SITE_TEXTS.map(f=>{const v=_webShown(f);return`<div class="web-lbl">${t(f.label)}</div>
@@ -434,12 +433,11 @@ function renderWebsite(){
     </div>
     <div class="web-actions">
       <button type="button" class="btn-secondary" id="web-discard" data-on-click="${_on("_webDiscard")}" disabled>${t('webDiscard')}</button>
-      <button type="button" class="btn-primary" id="web-save" data-on-click="${_on("_webSaveTexts")}" disabled>${t('saveBtn')}</button>
+      <button type="button" class="btn-primary" id="web-save" title="${esc(t('webSub'))}" data-on-click="${_on("_webSaveTexts")}" disabled>${t('saveBtn')}</button>
     </div>
   </div>`;
   const pages=`<div class="card web-card">
     <div class="section-label">${t('webPages')}</div>
-    <div class="page-sub web-card-sub">${t('webPagesSub')}</div>
     <div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="table-wrapper"><table class="t-cards web-table web-pages"><thead><tr><th>${t('webColPage')}</th><th>${t('colStatus')}</th><th>${t('webColVisible')}</th><th><span class="sr-only">${t('colActions')}</span></th></tr></thead><tbody>
       ${SITE_PAGES.map(p=>{
         const nm=S.lang==='ar'?p.ar:p.en,home=p.key==='home';
@@ -447,7 +445,7 @@ function renderWebsite(){
         const on=p.built&&(home?!cs:_webPageOn(p.key));
         const st=!p.built?`<span class="web-muted">${t('webPageNotBuilt')}</span>`:home?(cs?esc(t('webCsSwitch')):t('webPageLive')):on?(cs?t('webPageReady'):t('webPageLive')):t('webPageHidden');
         return`<tr><td>${esc(nm)}</td><td>${st}</td>
-        <td><input type="checkbox" class="web-toggle" role="switch" data-web-page="${esc(p.key)}" ${on?'checked':''} ${p.built&&!home?`data-on-change="${_on("_webSetPage",p.key,_P("checked"))}"`:'disabled'} aria-label="${esc(nm+' · '+t('webColVisible'))}"></td>
+        <td><input type="checkbox" class="web-toggle" role="switch" title="${esc(t('webPagesSub'))}" data-web-page="${esc(p.key)}" ${on?'checked':''} ${p.built&&!home?`data-on-change="${_on("_webSetPage",p.key,_P("checked"))}"`:'disabled'} aria-label="${esc(nm+' · '+t('webColVisible'))}"></td>
         <td>${p.built?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_webPreview",home?'':'/'+p.key)}" aria-label="${esc(t('webPreviewPage')+' · '+nm)}">${t('webPreviewPage')}</button>`:''}</td></tr>`;}).join('')}
     </tbody></table></div>
   </div>`;

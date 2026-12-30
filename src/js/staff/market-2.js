@@ -261,7 +261,7 @@ async function _mkAct(id,act,note,link){
   // that was held or reserved would come back on sale, which nobody decided: that hide is logged with no Undo, and
   // Restore stays a button of its own. The state before is the database's own word when its event says it.
   const hev=act==='hide'&&d&&Array.isArray(d.events)?d.events.find(e=>e&&e.action==='hide'):null,from=(hev&&hev.detail&&hev.detail.status)||st0;
-  const msg=t(MK_DONE[act]).replace('{0}',_mkName(d||was)),meta={k:'market',e:'market_listings',id:String(id)},back=act==='hide'?(['live','sold','expired'].includes(from)?'restore':''):{check:'uncheck',uncheck:'check'}[act];
+  const msg=_lgw(()=>t(MK_DONE[act]).replace('{0}',_mkName(d||was))),meta={k:'market',e:'market_listings',id:String(id)},back=act==='hide'?(['live','sold','expired'].includes(from)?'restore':''):{check:'uncheck',uncheck:'check'}[act];
   if(back&&link&&typeof link==='object')link.undo=true;
   if(back)pushUndo(msg,async()=>{
     if((await _mkUndo('staff_market_listing_set',{p_listing:Number(id),p_action:back,p_note:null}))===false)return false;
@@ -428,11 +428,11 @@ async function _mkSnAdd(){
   const N=_mkM().sn,no=N.no.replace(/\s+/g,'').toUpperCase();
   if(!/^[A-Z0-9-]{4,40}$/.test(no)||no.replace(/-/g,'').length<4){N.bad=true;_mkPaint();const i=document.getElementById('mk-sn-no');if(i)i.focus();return;}
   const d=await _mkSnSet({p_action:'add',p_serial:no,p_id:null,p_note:N.note.trim()||null},'staff_market_serial_set');if(!d)return;
-  N.no=N.note='';_mkSnDone(t('mkSnAdded')+': '+no+(Number(d.held)?' · '+t('mkVHeld')+': '+d.held:''),d.added&&d.item?{p_action:'clear',p_serial:null,p_id:Number(d.item.id),p_note:null}:null);
+  N.no=N.note='';_mkSnDone(_lgw(()=>t('mkSnAdded')+': '+no+(Number(d.held)?' · '+t('mkVHeld')+': '+d.held:'')),d.added&&d.item?{p_action:'clear',p_serial:null,p_id:Number(d.item.id),p_note:null}:null);
 }
 async function _mkSnTake(id){
   const f=_mkM().sn.d.items.find(x=>Number(x.id)===id);if(!f)return;
-  if(await _mkSnSet({p_action:'clear',p_serial:null,p_id:id,p_note:null},'staff_market_serial_set'))_mkSnDone(t('mkSnOff')+': '+f.serial,{p_action:'add',p_serial:f.serial,p_id:null,p_note:f.note||null});
+  if(await _mkSnSet({p_action:'clear',p_serial:null,p_id:id,p_note:null},'staff_market_serial_set'))_mkSnDone(_lgw(()=>t('mkSnOff')+': '+f.serial),{p_action:'add',p_serial:f.serial,p_id:null,p_note:f.note||null});
 }
 function _mkSnDone(msg,back){
   const m={k:'market',e:'market_serial_flags',id:msg};
@@ -451,7 +451,7 @@ async function _mkSnMatch(v){
   const P=_mkM().pop,d=P&&P.t==='listing'&&P.d;if(!d)return;
   const r=await _mkSnSet({p_listing:Number(d.id),p_match:v,p_serial:d.serial,p_photo:d.serial_photo,p_note:null},'staff_market_serial_match');if(!r)return;
   if(r.listing)_mkPut(r.listing);
-  const msg=t(v==null?'mkSnUndo':v?'mkSnYes':'mkSnNo')+': '+d.serial+' · '+_mkName(d);logAction(msg,{k:'market',e:'market_listings',id:String(d.id)});toast(msg,'success');
+  const msg=_lgw(()=>t(v==null?'mkSnUndo':v?'mkSnYes':'mkSnNo')+': '+d.serial+' · '+_mkName(d));logAction(msg,{k:'market',e:'market_listings',id:String(d.id)});toast(msg,'success');
   _mkAfter();if(_mkM().view!=='stolen')_mkSnLoad(true);
 }
 // Hide: the reason picked, as the sentence its seller reads in English and Arabic, then the note staff typed.
@@ -549,7 +549,7 @@ async function _mkRep(id,act,note,quiet,noUndo){
   let r;try{r=await sb.rpc('staff_market_report_set',{p_report:Number(id),p_action:act,p_note:note?String(note).slice(0,300):null});}catch(e){r={error:e};}
   M.wr=false;
   if(r&&r.error){_mkFail(r,'market report '+act);_mkPaint();return false;}
-  const d=r.data&&r.data.report,msg=t(MK_RDONE[act]).replace('{0}',_mkRepName(d||x||{id})),meta={k:'market',e:'market_reports',id:String(id)};
+  const d=r.data&&r.data.report,msg=_lgw(()=>t(MK_RDONE[act]).replace('{0}',_mkRepName(d||x||{id}))),meta={k:'market',e:'market_reports',id:String(id)};
   if(d&&typeof d==='object'){ // the answer, at once: in the list (a second tap finds the report decided) and in a listing's pop-up that names it
     const put=l=>Array.isArray(l)?l.map(y=>Number(y.id)===Number(id)?d:y):l,P=M.pop;
     M.R.rows=put(M.R.rows);if(M.N)M.N.rows=put(M.N.rows);if(P&&P.t==='listing'&&P.d)P.d.reports=put(P.d.reports);
@@ -567,7 +567,7 @@ async function _mkThreadLoad(){
   let r;try{r=await sb.rpc('staff_market_thread',{p_thread:P.id});}catch(e){r={error:e};}
   if(_mkM().pop!==P)return;
   const e=r&&r.error,m=String((e&&e.message)||'');
-  if(!e&&r&&r.data&&typeof r.data==='object'&&!Array.isArray(r.data)){P.d=r.data;logAction(t('mkLogThread').replace('{0}',_mkName({id:P.d.listing_id,title:P.d.listing_title})),{k:'market',e:'market_threads',id:String(P.id)});}
+  if(!e&&r&&r.data&&typeof r.data==='object'&&!Array.isArray(r.data)){P.d=r.data;logAction(_lgw(()=>t('mkLogThread').replace('{0}',_mkName({id:P.d.listing_id,title:P.d.listing_title}))),{k:'market',e:'market_threads',id:String(P.id)});}
   else P.err=e&&(String(e.code)==='42501'||/^FORBIDDEN/.test(m))?'mkErrThread':(e&&/^MKT_GONE/.test(m))||!e?'mkErrGone':'net';
   _mkPopDraw();
 }
@@ -638,7 +638,7 @@ async function _mkAsSellerLoad(){
   const d=r&&!r.error?r.data:null;
   if(d&&Array.isArray(d.items)){
     P.d=d.items.filter(x=>String(x.customer_id)===P.cid&&x.status!=='deleted');
-    logAction(t('mkLogAsSeller').replace('{0}',String((P.s&&P.s.name)||P.cid)),{k:'market',e:'market_sellers',id:P.cid});
+    logAction(_lgw(()=>t('mkLogAsSeller').replace('{0}',String((P.s&&P.s.name)||P.cid))),{k:'market',e:'market_sellers',id:P.cid});
   }else P.err='net';
   _mkPopDraw();
 }
@@ -712,7 +712,7 @@ async function _mkSeller(cid,act,note){
     if(P&&P.t==='listing'&&P.d&&P.d.seller&&String(P.d.seller.customer_id)===String(cid))P.d.seller=s;
   }
   if(P&&P.t==='ask')M.pop=null; // the reason was for this
-  const msg=t(MK_SDONE[act]).replace('{0}',String((s&&s.name)||(was&&was.name)||cid)),meta={k:'market',e:'market_sellers',id:String(cid)};
+  const msg=_lgw(()=>t(MK_SDONE[act]).replace('{0}',String((s&&s.name)||(was&&was.name)||cid))),meta={k:'market',e:'market_sellers',id:String(cid)};
   const back=act==='note'?(was?'note':''):{strike:'unstrike',suspend:'restore',met:'unmet',unmet:'met'}[act];
   if(back)pushUndo(msg,()=>_mkUndo('staff_market_seller_set',{p_customer:String(cid),p_action:back,p_note:back==='note'?(was.staff_note||null):null}),meta);else logAction(msg,meta);
   toast(msg,'success');
@@ -781,7 +781,7 @@ function _mkHead(v){return(_own(MK_HEAD,v)?MK_HEAD[v]():'')+(S._mkCounts&&S._mkC
 function renderMarket(){
   const el=document.getElementById('tab-market');if(!el)return;
   const M=_mkM();
-  if(S._mkMode!=='full'){el.innerHTML=`${_secHead(esc(t('mkTitle')),esc(t('mkSub')))}<div class="form-section ws-mt0">${_emptyState(esc(t('mkNoDb')))}</div>`;return;}
+  if(S._mkMode!=='full'){el.innerHTML=`${_secHead(esc(t('mkTitle')))}<div class="form-section ws-mt0">${_emptyState(esc(t('mkNoDb')))}</div>`;return;}
   if(!_mkViewOk(M.view))M.view='listings';
   const v=M.view,C=S._mkCounts||{};
   _mkCount();_mkNamesLoad();if(v!=='stolen'&&!M.sn)_mkSnLoad();
@@ -792,8 +792,8 @@ function renderMarket(){
   const G=MK_GROUPS.map(([g,l,vs])=>[g,l,vs.filter(_mkViewOk)]).filter(x=>x[2].length),grp=G.find(x=>x[2].includes(v))||G[0];
   const gtab=([g,l,vs])=>{const on=grp&&grp[0]===g,c=vs.includes('needs')?vn('needs'):vs.reduce((a,k)=>a+vn(k),0);return`<button type="button" class="filter-pill${on?' active':''}" aria-pressed="${!!on}" data-mk-grp="${g}" data-on-click="${_on('_mkView',vs[0])}">${esc(t(l))}${c?` <span class="tab-badge">${c}</span>`:''}</button>`;};
   let body;try{body=_own(MK_BODY,v)?MK_BODY[v]():_mkS2(v)[0]();}catch(e){console.error('marketplace view failed',e);body=_loadErr(esc(t('errSomethingWrong')),_on('_mkView',v));}
-  el.innerHTML=`${_secHead(esc(t('mkTitle')),esc(t('mkSub')),`<div class="mk-head-acts">${_mkHead(v)}</div>`,'mk-head')}
-    <div class="filter-bar mk-views"><div class="filter-row sec-tabs cmy-nav mk-grp">${G.map(gtab).join('')}</div>${grp&&grp[2].length>1?`<div class="filter-row sec-tabs cmy-nav mk-sub">${grp[2].map(tab).join('')}</div>`:''}</div>
+  el.innerHTML=`${_secHead(esc(t('mkTitle')),'',`<div class="mk-head-acts">${_mkHead(v)}</div>`,'mk-head')}
+    <div class="filter-bar mk-views"><div class="filter-row sec-tabs cmy-nav mk-grp">${_srchPhone()?G.map(x=>x[2].map(tab).join('')).join(''):G.map(gtab).join('')}</div>${grp&&grp[2].length>1&&!_srchPhone()?`<div class="filter-row sec-tabs cmy-nav mk-sub">${grp[2].map(tab).join('')}</div>`:''}</div>
     <div class="form-section ws-mt0 mk-body mk-v-${v}">${body==null?'':body}</div>`;
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null&&f.setSelectionRange)f.setSelectionRange(pos[0],pos[1]);}catch(_){}}
 }

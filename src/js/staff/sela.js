@@ -38,7 +38,7 @@ async function printSelaReport(){
   const s=d.sess;
   const html=_reportShell({rid:'sela',kind:t('selaRepBtn'),title:`${shortDate(s.session_date||s.id)} &middot; ${esc(_evName(s))}`,
     refNo:'MM-RPT-'+String(s.session_date||s.id).slice(2,10).replace(/-/g,'')+'-SELA',maxWidth:'1180px',body});
-  logAction(t('logPrintedReport'));_piiExport(t('selaRepBtn'),d.rows.length,_piiCols(d.head),'print');
+  logAction(_lgw(()=>t('logPrintedReport')));_piiExport(t('selaRepBtn'),d.rows.length,_piiCols(d.head),'print');
   if(_openReport(html,1200,760,win)===null)toast(t('repPopupBlocked'),'info');
 }
 async function exportSelaXlsx(){
@@ -72,5 +72,5 @@ async function exportSelaXlsx(){
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download=`run-for-her_${String(d.sess.session_date||d.sess.id).slice(0,10)}_sela.xlsx`;a.rel='noopener';
   document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},4000);
-  try{logAction(t('logCsvExport').replace('{0}','Sela').replace('{1}',String(d.rows.length)));}catch(_){}
+  try{logAction(_lgw(()=>_tnk('logCsvExport',d.rows.length,1).replace('{0}','Sela').replace('{1}',String(d.rows.length))));}catch(_){}
 }

@@ -113,7 +113,7 @@ function _bkCsvPreview(text){
   const li=r=>`<tr${r.errs.length?' class="flt-rd"':''}><td>${r.line}</td><td>${esc(r.bike.bike_number??'')}</td><td>${esc(r.bike.name)}</td><td>${esc(r.bike.type)} · ${esc(r.bike.size)}</td><td>${esc([r.bike.brand,r.bike.model].filter(Boolean).join(' '))}</td><td>${r.errs.length?r.errs.map(k=>esc(t(k).replace('{0}',r.bike.name||''))).join(', '):esc(t('bkImportOk'))}</td></tr>`;
   confirmDialog({title:t('bkImportTitle'),
     body:`<div id="bk-import-sum">${esc(t('bkImportReady').replace('{0}',ok.length).replace('{1}',bad.length))}</div><div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="table-wrapper flt-csvwrap"><table class="queue-table bk-import-table flt-fs12"><thead><tr><th>#</th><th>${t('bikeNumberLabel')}</th><th>${t('bikeNameLabel')}</th><th>${t('bikeTypeLabel')}</th><th>${t('bikeBrand')}</th><th><span class="sr-only">${t('colActions')}</span></th></tr></thead><tbody>${rows.map(li).join('')}</tbody></table></div>`,
-    confirmLabel:t('bkImportGo').replace('{0}',ok.length),confirmClass:'btn-green',onConfirm:()=>_bkCsvImport()});
+    confirmLabel:_tnk('bkImportGo',ok.length).replace('{0}',ok.length),confirmClass:'btn-green',onConfirm:()=>_bkCsvImport()});
   if(!ok.length){const b=document.querySelector('#confirm-modal .btn-green');if(b)b.disabled=true;}
 }
 async function _bkCsvImport(){
@@ -140,7 +140,7 @@ async function _bkCsvImport(){
   for(const b of bikes){if(!ids.includes(b.id))continue;const k=(b.brand||'')+'|'+(b.model||'')+'|'+(b.groupset||'');if(seenBM.has(k))continue;seenBM.add(k);try{await _autoSaveBkOpts(b.brand,b.model,b.groupset);}catch(_){}}
   await loadData();
   if(!ids.length){renderBikes();return;}
-  const msg=t('bkImportDone').replace('{0}',ids.length);
+  const msg=_lgw(()=>_tnk('bkImportDone',ids.length).replace('{0}',ids.length));
   toast(msg);
   pushUndo(msg,async()=>{
     const r=await sb.from('bikes').delete().in('id',ids);
@@ -195,7 +195,7 @@ async function _addBikeNow(){
   await loadData();
   _resetBikeForm();
   toast(`${bike.name} ${t('toastAddedToFleet')}`);
-  pushUndo(`${t('undoAddBike')} ${name}`,async()=>{
+  pushUndo(_lgw(()=>`${t('undoAddBike')} ${name}`),async()=>{
     const r=await sb.from('bikes').delete().eq('id',bike.id);
     if(_writeErr(r,'undo add bike'))return false;
     await loadData();renderBikes();

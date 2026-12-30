@@ -126,7 +126,7 @@ async function _drawerCountLegacy(c){
   const _cv=parseFloat(_asciiDigits(raw));
   if(String(raw).trim()===''||!Number.isFinite(_cv)){toast(t('errFieldRequired'),'error');return;} // a blank box is not "counted 0"
   const counted=Math.round(_cv*100)/100,diff=Math.round((counted-exp)*100)/100;
-  logAction(`${t('drawerCountTitle')} · ${c.shop?t('tillShopCtx'):shortDate(c.day)} · ${t('drawerExpected')} ${exp} · ${t('drawerCounted')} ${counted} · ${diff>=0?'+':''}${diff}`,{k:'till_count',e:c.shop?'till':'session',id:c.sid||c.day,amt:diff});
+  logAction(_lgw(()=>`${t('drawerCountTitle')} · ${c.shop?t('tillShopCtx'):shortDate(c.day)} · ${t('drawerExpected')} ${exp} · ${t('drawerCounted')} ${counted} · ${diff>=0?'+':''}${diff}`),{k:'till_count',e:c.shop?'till':'session',id:c.sid||c.day,amt:diff});
   toast(diff===0?t('drawerExactToast'):t('drawerDiffToast').replace('{0}',(diff>0?'+':'')+diff),diff===0?undefined:'warning');
   if(S.staffTab==='cashier')renderCashier();
 }
@@ -204,7 +204,7 @@ async function _tillMvGo(){
   if(!(r.data&&r.data.ok)){toast(t('tillGone'),'warning');return recordDrawerCount(T.c.sid||SHOP_CTX);}
   if(r.data.row&&!T.mv.some(m=>m.id===r.data.row.id))T.mv.push(r.data.row);
   T.mvId=null;T.mode='';T.f.mva=T.f.mvr='';
-  logAction(`${_tillMvName(kind)} · ${T.c.label} · ${_money(amt,_NOISO)}${why?' · '+why:''}`,{k:'till_move',e:'till',id:T.row.id,amt:kind==='float_add'?amt:-amt});
+  logAction(_lgw(()=>`${_tillMvName(kind)} · ${T.c.label} · ${_money(amt,_NOISO)}${why?' · '+why:''}`),{k:'till_move',e:'till',id:T.row.id,amt:kind==='float_add'?amt:-amt});
   await _tillSrvRead(T);if(S._till!==T)return;
   _tillDraw();
 }
@@ -239,7 +239,7 @@ async function _tillOpenGo(){
   if(r.error&&_errKind(r.error)==='dup'){toast(t('tillAlreadyOpen'),'warning');return recordDrawerCount(T.c.sid||SHOP_CTX);}
   if(_writeErr(r,'open till')){_tillDraw();return;}
   T.row=(r.data||[])[0]||{float:fl,opened_at:new Date().toISOString(),opened_by_name:_opName()};
-  logAction(`${t('tillOpened')} · ${T.c.label} · ${t('tillFloat')} ${_money(fl,_NOISO)}${T.left?` · ${t('tillLeft').replace('{0}',[fmtStamp(T.left.at),T.left.by].filter(Boolean).join(' · ')).replace('{1}',_money(T.left.cash,_NOISO))}`:''}`,{k:'till_open',e:'till',id:T.row.id,amt:fl});
+  logAction(_lgw(()=>`${t('tillOpened')} · ${T.c.label} · ${t('tillFloat')} ${_money(fl,_NOISO)}${T.left?` · ${t('tillLeft').replace('{0}',[fmtStamp(T.left.at),T.left.by].filter(Boolean).join(' · ')).replace('{1}',_money(T.left.cash,_NOISO))}`:''}`),{k:'till_open',e:'till',id:T.row.id,amt:fl});
   toast(t('tillOpened'));
   // A till opened after another of the day was closed: that one's takings are not in this drawer (app43-1)
   const p=await _tillPriorRead(T.c,T.row);if(S._till!==T)return;
@@ -264,7 +264,7 @@ async function _tillCountGo(){
   // what the count is checked against is the database's (bug hunt 2026-11-18, sql14-2): it works it out for anyone but an admin
   const k0=(r.data||[])[0],ex=k0&&k0.expected_cash!=null&&isFinite(k0.expected_cash)?Number(k0.expected_cash):exp;
   const diff=Math.round((cash-ex)*100)/100;
-  logAction(`${t('drawerCountTitle')} · ${T.c.label} · ${t('drawerExpected')} ${ex} · ${t('drawerCounted')} ${cash} · ${diff>=0?'+':''}${diff}`,{k:'till_count',e:'till',id:T.row.id,amt:diff});
+  logAction(_lgw(()=>`${t('drawerCountTitle')} · ${T.c.label} · ${t('drawerExpected')} ${ex} · ${t('drawerCounted')} ${cash} · ${diff>=0?'+':''}${diff}`),{k:'till_count',e:'till',id:T.row.id,amt:diff});
   T.f.cash=T.f.notes='';if(T.den)T.den={};
   if(!_tillBlind())toast(diff===0?t('drawerExactToast'):t('drawerDiffToast').replace('{0}',(diff>0?'+':'')+diff),diff===0?undefined:'warning');
   _tillDraw();
@@ -309,7 +309,7 @@ async function _tillCloseGo(){
   {const H=S._tillH;if(H&&Array.isArray(H.rows)){const i=H.rows.findIndex(x=>x.id===T.last.id);if(i>=0)H.rows[i]=T.last;}}
   const ex=T.last.expected_cash!=null&&isFinite(T.last.expected_cash)?Number(T.last.expected_cash):exp; // the database's figure
   const diff=Math.round((cash-ex)*100)/100;
-  logAction(`${t('tillClose')} · ${T.c.label} · ${t('drawerExpected')} ${ex} · ${t('drawerCounted')} ${cash} · ${diff>=0?'+':''}${diff}`,{k:'till_close',e:'till',id:T.last.id,amt:diff});
+  logAction(_lgw(()=>`${t('tillClose')} · ${T.c.label} · ${t('drawerExpected')} ${ex} · ${t('drawerCounted')} ${cash} · ${diff>=0?'+':''}${diff}`),{k:'till_close',e:'till',id:T.last.id,amt:diff});
   toast(diff===0?t('drawerExactToast'):t('drawerDiffToast').replace('{0}',(diff>0?'+':'')+diff),diff===0?undefined:'warning');
   _tillDraw();
   if(S.staffTab==='history'&&S.histView==='till')_tillHistLoad();
@@ -339,7 +339,7 @@ function _tillHistDraw(noLoad){
   const byStaff={},byNight={};
   closed.forEach(r=>{const who=r.closed_by_name||_personName(r.closed_by)||'—';const a=byStaff[who]||(byStaff[who]={n:0,v:0});a.n++;a.v+=v(r);const b=byNight[r.day]||(byNight[r.day]={n:0,v:0});b.n++;b.v+=v(r);});
   h.innerHTML=`<div class="mny-wrap">
-    <div class="mny-h"><h3 class="mny-h3">${t('tillTitle')}</h3><span class="mny-note">${t('tillSub')}</span></div>
+    <div class="mny-h"><h3 class="mny-h3">${t('tillTitle')}</h3></div>
     <div class="mny-filters">${_rngFields('_tillH','_tillHistLoad')}
       ${_editOk('cashier')?`<button type="button" class="btn-primary" data-on-click="${_on("recordDrawerCount")}">${t('tillTitle')}</button>`:''}</div>
     ${H.busy?_ldg(rows.length):''}
@@ -422,7 +422,7 @@ async function _tillZ(id){
     ${deps&&deps.length?`<h2>${t('depZTitle')}</h2><table><thead><tr><th>${t('depColWho')}</th><th>${t('logColAmount')}</th><th>${t('depColHow')}</th><th>${t('depColState')}</th></tr></thead><tbody>${deps.map(d=>`<tr><td><bdi>${esc(d.customer_name||'')}</bdi></td><td>${_rpAmt(d.amount)}</td><td>${esc(_depMethodName(d.method))}${d.ref?' · '+esc(d.ref):''}</td><td>${d.returned_at?(Number(d.kept_amount)>0?esc(t('depStateKept').replace('{0}',_money(d.kept_amount,_NOISO)))+(d.kept_reason?' · '+esc(d.kept_reason):''):esc(t('depStateBack'))):esc(t('depStateHeld'))}</td></tr>`).join('')}</tbody></table>`:''}
     ${tot.cats.length?`<h2>${t('coSales')}</h2><table><tbody>${tot.cats.map(x=>`<tr><td>${esc(_invCatLabel(x.cat))} ×${x.qty}</td><td>${_rpAmt(x.value)}</td></tr>`).join('')}</tbody></table>`:''}`;
   const win=_openReport(_reportShell({rid:'z',kind:t('tillZ'),title:c.label,subtitle:shortDate(row.day),body,refNo:'MM-Z-'+String(row.day).replace(/-/g,'').slice(2)+'-'+String(row.id||'').replace(/[^a-z0-9]/gi,'').slice(-4).toUpperCase()}),1000,760,w);
-  if(win)logAction(`${t('tillZ')} · ${c.label}`,{k:'till_z',e:'till',id});else toast(t('repPopupBlocked'),'info');
+  if(win)logAction(_lgw(()=>`${t('tillZ')} · ${c.label}`),{k:'till_z',e:'till',id});else toast(t('repPopupBlocked'),'info');
 }
 
 // ── M5: the Team report (Analytics > Team, admins) ────────────────────────────────────────────────
@@ -467,7 +467,7 @@ function renderTeamReport(noLoad){
   if(noLoad!==true&&(M.acts==null||M.key!==M.from+'~'+M.to)&&!M.busy){_tmLoadData();return;}
   const rows=_tmRows(),hasH=Array.isArray(M.hours);
   h.innerHTML=`<div class="mny-wrap mny-team">
-    <div class="mny-h"><h3 class="mny-h3">${t('tmTitle')}</h3><span class="mny-note">${t('tmNote')}</span></div>
+    <div class="mny-h"><h3 class="mny-h3">${t('tmTitle')}</h3></div>
     <div class="mny-filters">${_rngFields('_tmS','_tmLoadData')}<button type="button" class="btn-secondary" data-on-click="${_on("_tmCsv")}">${_artIcon('download',12)} ${t('logsExportBtn')}</button></div>
     ${M.busy?_ldg(rows.length):''}
     ${M.noCols?`<div class="mny-note">${t('auNoDb')}</div>`:''}${M.cut?`<div class="mny-note">${t('bh28ReadCut')}</div>`:''}

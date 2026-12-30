@@ -59,7 +59,7 @@ function printCommunityRoster(sess){
     subtitle:`${dayLabel(sess.day)} &middot; ${shortDate(sess.session_date||sess.id)}${_bfAt(sess)?` &middot; ${esc(_bfAt(sess))}`:''}`,
     refNo:'MM-RPT-'+String(sess.session_date||sess.id).slice(2,10).replace(/-/g,''),
     body});
-  logAction(t('logPrintedReport'));_piiExport('roster '+(sess.session_date||sess.id),riders.length,['phone'],'print');
+  logAction(_lgw(()=>t('logPrintedReport')));_piiExport('roster '+(sess.session_date||sess.id),riders.length,['phone'],'print');
   _openReport(html,1100,760);
 }
 // km: one distance of Run for Her (3 | 5 | 'none'), from the builder's per-distance lines: that
@@ -206,6 +206,6 @@ function printSessionReport(km){
     // A free run has neither.
     note:(_run||_isBlood(sess))?'':`${t('repVatIncl')} <strong>${_rpSar(vatIncl)}</strong>`,
     body});
-  logAction(t('logPrintedReport'));{const o=_repOpts().cols;_piiExport('report '+(sess.session_date||sess.id),entries.length,[o.phone&&'phone',o.em&&'emergency'],'print');}
+  logAction(_lgw(()=>t('logPrintedReport')));{const o=_repOpts().cols;_piiExport('report '+(sess.session_date||sess.id),entries.length,[o.phone&&'phone',o.em&&'emergency'],'print');}
   if(_openReport(html,1100,760)===null)toast(t('repPopupBlocked'),'info'); // opened after the contacts' read, past the tap: the next tap opens at once
 }

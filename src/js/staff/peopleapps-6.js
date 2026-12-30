@@ -70,7 +70,7 @@ function _laSchedule(id){
   // Every learner on its own line: name (tag) · age · riding so far.
   // A part not given is left out ("undefined years" and an empty "·" showed before).
   const sub=_laLearners(a).map(l=>[`${esc(_laName(a,l)||t('caNoAnswer'))} (${esc(t(LA_WHO_TAG[l.who]||'laOtherTag'))})`,
-    l.age!=null&&l.age!==''?esc(t('caAgeYears').replace('{0}',l.age)):'',l.level&&LA_LEVEL[l.level]?esc(t(LA_LEVEL[l.level])):''].filter(Boolean).join(' · ')).join('<br>');
+    l.age!=null&&l.age!==''?esc(_tnk('caAgeYears',l.age).replace('{0}',l.age)):'',l.level&&LA_LEVEL[l.level]?esc(t(LA_LEVEL[l.level])):''].filter(Boolean).join(' · ')).join('<br>');
   _wsDlg(t(cur?'laReschedTitle':'laSchedTitle').replace('{0}',who),sub,
     `${_wsWhenFields(cur?cur.date:'',cur?cur.time:'')}
     <div class="form-group"><label for="la-place">${t('laLblPlace')} <span class="label-hint">${t('laPlaceHint')}</span></label><input type="text" id="la-place" maxlength="120" value="${esc(place)}"></div>`,
@@ -96,7 +96,7 @@ async function _laScheduleSave(id){
   closeConfirm();
   Object.assign(a,{status:'scheduled',lesson_at:r.lesson_at||iso,lesson_place:r.lesson_place!=null?r.lesson_place:(place||null),
     decided_at:new Date().toISOString(),decided_by:_opName()||null,customer_id:r.customer_id||a.customer_id,existing_account:!!r.existing,account_oauth:!!r.oauth});
-  const msg=t('laSetToast').replace('{0}',_laWho(a)).replace('{1}',fmtStamp(a.lesson_at));
+  const msg=_lgw(()=>t('laSetToast').replace('{0}',_laWho(a)).replace('{1}',fmtStamp(a.lesson_at)));
   logAction(msg);toast(msg,'success');
   renderCommunity();
   // A new account's first message carries its password; a moved lesson only the new time.
@@ -118,7 +118,7 @@ function _laUndoTo(a,prev){const id=a.id;return async()=>{if(!(await _laDecide(_
 async function _laDone(id){
   const a=_laFind(id);if(!a||a.status!=='scheduled'||S._laWorking)return;
   if(!(await _laDecide(a,'done')))return;
-  const msg=t('laDoneToast').replace('{0}',_laWho(a));
+  const msg=_lgw(()=>t('laDoneToast').replace('{0}',_laWho(a)));
   pushUndo(msg,_laUndoTo(a,'scheduled'));toast(msg,'success');renderCommunity();
 }
 async function _laCancel(id){
@@ -128,7 +128,7 @@ async function _laCancel(id){
   if(!ok)return;
   const prev=a.status;
   if(!(await _laDecide(a,'cancelled')))return;
-  const msg=t('laCancelledToast').replace('{0}',_laWho(a));
+  const msg=_lgw(()=>t('laCancelledToast').replace('{0}',_laWho(a)));
   pushUndo(msg,_laUndoTo(a,prev));toast(msg);renderCommunity();
 }
 async function _laReopen(id){

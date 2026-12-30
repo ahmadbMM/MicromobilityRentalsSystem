@@ -113,7 +113,7 @@ test.describe('@staff:sessions the Sessions section, second round', () => {
     await page.getByRole('menuitem', { name: 'Bikes out of service' }).click();
     const dlg = page.getByRole('dialog', { name: /Bikes out of service/ });
     await dlg.getByLabel('Road', { exact: true }).fill('1');
-    await expect(dlg.locator('#n6r-out-warn')).toContainText('Road: 2 riders, 1 places');
+    await expect(dlg.locator('#n6r-out-warn')).toContainText('Road: 2 riders · 1 place');
     await dlg.getByRole('button', { name: 'Save' }).click();
     await expect.poll(() => w.length).toBe(1);
     expect(JSON.parse(w[0].body)).toEqual({ out_bikes: { Road: 1 } });

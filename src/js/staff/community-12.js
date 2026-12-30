@@ -29,7 +29,7 @@ function renderBadgeRequests(){
   _bdrLoad();_bdgLoad(); // the badges and who holds them: Give, and "Already holds this badge"
   const W=_bdrV(),rows=S._bdrRows;
   const a=document.activeElement,fid=a&&a.id&&el.contains(a)&&/^(bdr-q|bdr-n-\d+)$/.test(a.id)?a.id:'',pos=fid?[a.selectionStart,a.selectionEnd]:null; // a search or a note in use
-  const head=`${_secHead(t('bdrStTitle'),t('bdrStSub'))}${_pplDeskHead('badgereq')}`;
+  const head=`${_secHead(t('bdrStTitle'))}${_pplDeskHead('badgereq')}`;
   let body;
   if(S._bdrGone)body=_emptyState(t('bdrStNoDb'));
   else if(!rows)body=S._bdrErr?_loadErr(t('errConnection'),_on("_bdrLoad",true)):skeletonList();
@@ -46,7 +46,7 @@ function renderBadgeRequests(){
     body=`<div class="filter-bar">${listToolbar({key:'bdr',q:{v:W.q,fn:_on("_bdrQ",_P("value")),ph:t('bdrStSearch')},
         pills:pill('pending',t('bdrStFWait'))+pill('given',t('bdrStFGiven'))+pill('declined',t('bdrStFNo'))+pill('all',t('filterAll'))+pill('hidden',t('apHidden')),
         f:[main,'',_fS(W,'badge pf')],csv:_on("_bdrCsv"),
-        sel:{ids:_bdrShown().filter(r=>_bdrSt(r)==='pending').map(r=>r.id),acts:(n,ids)=>`<button type="button" class="btn-sm btn-primary" data-on-click="${_on("_bdrBulk",ids,'given')}">${esc(t('bdrBulkGive').replace('{0}',n))}</button><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_bdrBulk",ids,'declined')}">${esc(t('bdrBulkNo').replace('{0}',n))}</button>`}})}</div>
+        sel:{ids:_bdrShown().filter(r=>_bdrSt(r)==='pending').map(r=>r.id),acts:(n,ids)=>`<button type="button" class="btn-sm btn-primary" data-on-click="${_on("_bdrBulk",ids,'given')}">${esc(_tnk('bdrBulkGive',n).replace('{0}',n))}</button><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_bdrBulk",ids,'declined')}">${esc(_tnk('bdrBulkNo',n).replace('{0}',n))}</button>`}})}</div>
       <div id="bdr-list">${_bdrListHtml()}</div>`;
   }
   el.innerHTML=`${head}<div class="form-section ws-mt0">${body}</div>`;
@@ -84,14 +84,14 @@ function _bdrStRow(r){
     <div class="bdr-side">${pf}${p?'':hide}</div></div>
     ${p?`<div class="bdr-dec">
       <div class="form-group"><label for="bdr-n-${esc(String(r.id))}">${t('bdgNoteLabel')} <span class="label-hint">(${t('optionalLabel')})</span></label><input id="bdr-n-${esc(String(r.id))}" type="text" maxlength="140" value="${esc((S._bdrNote||{})[r.id]||'')}" placeholder="${esc(t('bdrStNotePh'))}" data-on-input="${_on("_bdrNoteIn",r.id,_EL)}"></div>
-      <div class="bdr-acts">${_bdgCanGive(b)?`<button type="button" class="btn-sm btn-primary" data-on-click="${_on("_bdrGive",r.id)}">${t(held?'bdrStClose':'bdgGiveBtn')}</button>`:''}<button type="button" class="btn-sm ${sure?'btn-red':'btn-secondary'}" data-on-click="${_on("_bdrDecline",r.id)}">${t(sure?'bdrStDeclineSure':'bdrStDecline')}</button>${_appCustBtn(c&&c.id)}${hide}</div>
+      <div class="bdr-acts">${_bdgCanGive(b)?`<button type="button" class="btn-sm btn-primary" title="${esc(t('bdrStSub'))}" data-on-click="${_on("_bdrGive",r.id)}">${t(held?'bdrStClose':'bdgGiveBtn')}</button>`:''}<button type="button" class="btn-sm ${sure?'btn-red':'btn-secondary'}" title="${esc(t('bdrStSub'))}" data-on-click="${_on("_bdrDecline",r.id)}">${t(sure?'bdrStDeclineSure':'bdrStDecline')}</button>${_appCustBtn(c&&c.id)}${hide}</div>
     </div>`:''}
   </div>`;
 }
 // Several answered at once (staff round s10, item 30): asked once, then each goes the way one does (Give writes the badge
 // first, Decline needs no second tap here), with its own log line and undo; the note typed on a row goes with it.
 async function _bdrBulk(ids,st){
-  const rs=ids.map(_bdrRow).filter(r=>r&&r.status==='pending'),l=t(st==='given'?'bdrBulkGive':'bdrBulkNo').replace('{0}',rs.length);
+  const rs=ids.map(_bdrRow).filter(r=>r&&r.status==='pending'),l=_tnk(st==='given'?'bdrBulkGive':'bdrBulkNo',rs.length).replace('{0}',rs.length);
   if(!rs.length||!await askConfirm({title:l,body:'',confirmLabel:l,confirmClass:st==='given'?'btn-primary':'btn-red'}))return;
   for(const r of rs){if(st==='declined')S._bdgSure='bdr|'+r.id;await(st==='given'?_bdrGive:_bdrDecline)(r.id);}
   const left=rs.filter(r=>(_bdrRow(r.id)||{}).status==='pending').length;
@@ -125,7 +125,7 @@ async function _bdrHide(id,on){
   const r=_bdrRow(id);if(!r||!!r.hidden_at===!!on)return;
   if(S._bdrNoHide){toast(t('auNoDb'),'warning');return;}
   if(!await _bdrHidePut(id,on))return;
-  const b=_bdgById(r.badge_id),c=_custById(r.customer_id),msg=t(on?'apHiddenToast':'apUnhiddenToast').replace('{0}',[b&&_bdgName(b),c&&c.name].filter(Boolean).join(' · '));
+  const b=_bdgById(r.badge_id),c=_custById(r.customer_id),msg=_lgw(()=>t(on?'apHiddenToast':'apUnhiddenToast').replace('{0}',[b&&_bdgName(b),c&&c.name].filter(Boolean).join(' · ')));
   pushUndo(msg,async()=>{if(!await _bdrHidePut(id,!on))return false;});
   toast(msg,'success');
 }
@@ -153,7 +153,7 @@ async function _bdrGive(id){
       if(went.length){const st=await _bdrStatus(id);if(st&&st!=='given'&&await _bdgUngive(went,'give requested badge'))_bdgDrop(went);}
       _bdgAfter(r.customer_id);return;
     }
-    const msg=t('bdgGiven').replace('{0}',_bdgName(b)).replace('{1}',(c&&c.name)||'');
+    const msg=_lgw(()=>t('bdgGiven').replace('{0}',_bdgName(b)).replace('{1}',(c&&c.name)||''));
     toast(msg);
     pushUndo(msg,async()=>{if(went.length&&!await _bdgUngive(went,'undo badge'))return false;_bdgDrop(went);if(!await _bdrReopen(id))return false;_bdgAfter(r.customer_id);});
     _bdgAfter(r.customer_id);
@@ -166,7 +166,7 @@ async function _bdrDecline(id){
   S._bdgSure=null;S._bdrWr=true;
   try{
     if(!await _bdrAnswer(r,'declined')){_bdrRepaint();return;}
-    const msg=t('bdrStDeclined').replace('{0}',b?_bdgName(b):'').replace('{1}',(c&&c.name)||'');
+    const msg=_lgw(()=>t('bdrStDeclined').replace('{0}',b?_bdgName(b):'').replace('{1}',(c&&c.name)||''));
     toast(msg);
     pushUndo(msg,async()=>{if(!await _bdrReopen(id))return false;_bdrRepaint();});
     _bdrRepaint();

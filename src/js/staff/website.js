@@ -70,8 +70,8 @@ async function _webSaveTexts(){
   W.saving=false;
   if(bad){_webSyncActions();return;}
   W.draft={};
-  const names=changes.map(c=>t((SITE_TEXTS.find(f=>f.key===c.key)||{}).label||'')).join(', ');
-  pushUndo(t('webSavedLog').replace('{0}',names),()=>_webRestore(changes.map(c=>({key:c.key,value:c.prev}))));
+  const names=_lgw(()=>changes.map(c=>t((SITE_TEXTS.find(f=>f.key===c.key)||{}).label||'')).join(', '));
+  pushUndo(_lgw(()=>t('webSavedLog').replace('{0}',_lgwV(names))),()=>_webRestore(changes.map(c=>({key:c.key,value:c.prev}))));
   toast(t('webSaved'));
   W.busy=false;await _webLoad(changes.map(c=>c.key));
 }
@@ -96,7 +96,7 @@ function _webSetComingSoon(on){
     onConfirm:async()=>{
       const prev=(_web().rows['site.coming_soon']||{}).value;
       if(!(await _webRestore([{key:'site.coming_soon',value:on}])))return; // refused: nothing to undo
-      pushUndo(on?t('webCsOnLog'):t('webCsOffLog'),()=>_webRestore([{key:'site.coming_soon',value:prev===undefined?null:prev}]));
+      pushUndo(_lgw(()=>on?t('webCsOnLog'):t('webCsOffLog')),()=>_webRestore([{key:'site.coming_soon',value:prev===undefined?null:prev}]));
     }
   });
 }
@@ -107,7 +107,7 @@ async function _webSetPage(key,on){
   const p=SITE_PAGES.find(x=>x.key===key);
   if(!p||!p.built||key==='home'){renderWebsite();return;}
   const k='page.'+key+'.visible',prev=(_web().rows[k]||{}).value,nm=S.lang==='ar'?p.ar:p.en;
-  const msg=(on?t('webPageOnLog'):t('webPageOffLog')).replace('{0}',nm);
+  const msg=_lgw(()=>(on?t('webPageOnLog'):t('webPageOffLog')).replace('{0}',nm));
   if(!(await _webRestore([{key:k,value:!!on}])))return;
   pushUndo(msg,()=>_webRestore([{key:k,value:prev===undefined?null:prev}]));
   toast(msg);

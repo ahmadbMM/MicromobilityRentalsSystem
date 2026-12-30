@@ -1,4 +1,4 @@
-function _bdAgo(days){return days===1?t('bdYesterday'):t('bdDaysAgo').replace('{0}',days);}
+function _bdAgo(days){return days===1?t('bdYesterday'):_tn('cntDaysAgo',days);}
 // The earliest ride each member has booked from today on, one pass over the queue.
 function _bdNextRides(today){
   const m=new Map();
@@ -116,7 +116,7 @@ function _commBirthdays(){
   const langs=['auto',...Object.keys(BD_MSG)];
   const langSel=`<label class="filter-field bd-lang"><span class="filter-field-lbl">${t('bdMsgLang')}</span><select class="filter-select" data-on-change="${_on("_bdSetLang",_P("value"))}">${langs.map(l=>`<option value="${l}"${(S._bdLang||'auto')===l?' selected':''}>${l==='auto'?esc(t('bdMsgAuto')):esc(_langOf(l).label||l)}</option>`).join('')}</select></label>`;
   return`<div class="form-section cmy-mt0">
-    <div class="bd-head"><div><h2 class="form-title">${t('commTabBirthdays')}</h2><div class="page-sub cmy-bd-sub">${t(comm?'bdSub':'bdSubAll')}</div></div>
+    <div class="bd-head"><div><h2 class="form-title">${t('commTabBirthdays')}</h2></div>
       <div class="bd-head-btns">${_bdRows(BD_TAG).rows.length?`<button type="button" class="btn-sm btn-secondary" id="bd-wk-btn" data-on-click="${_on("_bdWkOpen")}">${_artIcon('print',13)} ${t('bdWkBtn')}</button>`:''}${rows.length?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_bdIcs")}">${_artIcon('download',13)} ${t('bdCalendar')}</button>`:''}</div></div>
     ${B.missing?`<div class="bd-missing">${t(comm?'bdMissing':'bdMissingAll').replace('{0}',B.missing)}</div>`:''}
     ${hero}
@@ -157,7 +157,7 @@ async function _bdIcs(){
   document.body.appendChild(a);a.click();document.body.removeChild(a);
   setTimeout(()=>URL.revokeObjectURL(url),1500);
   _piiExport(t('commTabBirthdays')+' (.ics)',B.rows.length,['birth_date'],'export');
-  toast(t('bdCalendarDone').replace('{0}',B.rows.length),'success');
+  toast(_tnk('bdCalendarDone',B.rows.length).replace('{0}',B.rows.length),'success');
 }
 // ── A week of birthdays on paper (the user, 2026-11-11: "add a print button in birthdays section that makes me choose a
 // saturday then it prints all the names that have their birthdays from the sunday before that saturday until the
@@ -182,7 +182,7 @@ function _bdWkRows(sat){
   return{sun,sat,rows};
 }
 function _bdWkRange(sun,sat){const f={weekday:'short',day:'numeric',month:'short'};return _bdDate(sun,f)+' – '+_bdDate(sat,f)+' '+_bdDate(sat,{year:'numeric'});}
-function _bdWkInfo(sat){const W=_bdWkRows(sat),n=W.rows.length;return`<div>${esc(_bdWkRange(_isoAddDays(sat,-6),sat))} · ${esc(n?(n===1?t('bdWkOne'):t('bdWkN').replace('{0}',n)):t('bdWkNone'))}</div>${_bdCkWkList(W)}`;}
+function _bdWkInfo(sat){const W=_bdWkRows(sat),n=W.rows.length;return`<div>${esc(_bdWkRange(_isoAddDays(sat,-6),sat))} · ${esc(n?(n===1?t('bdWkOne'):_tnk('bdWkN',n).replace('{0}',n)):t('bdWkNone'))}</div>${_bdCkWkList(W)}`;}
 // Eight weeks back to twelve ahead.
 function _bdWkOpen(){
   const cur=_bdWkSat(),sats=Array.from({length:21},(_,i)=>_isoAddDays(cur,(i-8)*7));

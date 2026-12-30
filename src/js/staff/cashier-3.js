@@ -148,7 +148,6 @@ function renderCashier(){
   el.innerHTML=`<div class="sl-wrap">
     <div class="sl-head">
       <div><h1 class="page-title">${t('cashierTitle')}</h1>
-        <div class="page-sub">${t('cashTabSub')}</div>
         ${_outboxCount()?`<div role="button" tabindex="0" data-on-click="${_on("_outboxRetryOrClear")}" data-on-keydown="${_on("_on_renderCashier_3",_EV,_EL)}" title="${t('cashPendingSync').replace('{0}',_outboxCount())}" class="sl-sync">↻ ${t('cashPendingSync').replace('{0}',_outboxCount())}</div>`:''}</div>
       <div class="sl-head-r">
         <label class="filter-sess"><span class="filter-field-lbl">${t('colSession')}</span>${_spk(`<select id="ct-sess-sel" aria-label="${esc(t('colSession'))}" data-on-change="${_on("_ctSet","_ctSession",_P("value"))}" class="filter-select sl-sess">${sessOpts}</select>`)}</label>

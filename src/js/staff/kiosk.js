@@ -124,7 +124,7 @@ async function _koSubmit(){
     if(r&&r.error){_writeLog(r.error,'kiosk signup','rpc');return fail(_isNameCharsErr(r.error)?t('errNameChars'):_isNameShortErr(r.error)?t('errNameShort'):'');}
     K.acct.id=id;delete patch.height;delete patch.type_preference;
     S.customers=[...(S.customers||[]),{id,name:K.acct.name,email:'',phone:K.acct.phone,height:(h&&h>=HEIGHT_MIN&&h<=250)?h:null,type_preference:ty&&ty!=='None'?ty:'Any',nationality:patch.nationality||null,created_at:new Date().toISOString()}];
-    logAction(t('logAcctCreated')+K.acct.name+' · '+t('kioskBadge'));
+    logAction(_lgw(()=>t('logAcctCreated')+K.acct.name+' · '+t('kioskBadge')));
   }
   if(Object.keys(patch).length){
     const r=await sb.from('customers').update(patch).eq('id',K.acct.id);
@@ -147,7 +147,7 @@ async function _koSubmit(){
   if(_writeErr(res,'kiosk booking'))return fail('');
   if(ver){e.waiverVersion=ver;e.waiverAt=at;}
   S.queue=[...getQueue().filter(x=>x.id!==e.id),e];
-  logAction(`${t('kioskBadge')}: #${e.queueNum} ${e.name}`,{k:'kiosk',e:'booking',id:e.id});
+  logAction(_lgw(()=>`${t('kioskBadge')}: #${e.queueNum} ${e.name}`),{k:'kiosk',e:'booking',id:e.id});
   K.busy=false;K.res={id:e.id,qn:e.queueNum,name:e.name,sid:s.id};
   _koGo('done');
   try{_ntSync();}catch(_){}
@@ -171,7 +171,7 @@ function _koHelpGo(){
   S._hlpMe={...(S._hlpMe||{}),help:{id,at:new Date().toISOString(),where:'kiosk',note:'',name:t('kioskBadge'),d:_hlpDev()}};
   S._koHelp={st:'on',id};S._koHelpT=setTimeout(_koHelpEnd,6e5);
   _n6bPresSet();_koHelpDraw();
-  logAction(t('hlpLogCall').replace('{0}',_hlpWhere('kiosk')));
+  logAction(_lgw(()=>t('hlpLogCall').replace('{0}',_hlpWhere('kiosk'))));
 }
 // A colleague's answer, from a presence sync (_hlpSeen names it when the call is this tablet's)
 function _koHelpCame(){
@@ -205,7 +205,7 @@ function _kioskClose(){
   S._kiosk=null;
   const h=document.getElementById('kiosk');if(h)h.remove();
   document.body.classList.remove('kiosk-on');
-  logAction(t('kioskOffLog'));
+  logAction(_lgw(()=>t('kioskOffLog')));
   try{renderStaffQueue();}catch(_){}
 }
 // ── Drawing ──

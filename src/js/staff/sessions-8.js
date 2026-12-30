@@ -211,7 +211,7 @@ async function _addSession(){
     if(S._nsDone&&createdIds.length)await S._nsDone(createdIds[0]); // the enquiry keeps the session made for it
     _n6sFormReset();S.showAddSession=false;S._nsTplId=null;S._nsAuto=null;S._nsFilledFrom=null;S.newSessKm={};S.newSessLvl={};S.newSessOne=false;S.newSessMore={};S.newSessInv='';S.newSessRoute='';S.newSessDesc='';S.newSessPrice='';S.newSessOpenAll=true;S.newSessGender='';S.newSessDate='';S.newSessAssignedIds=[];S.newSessStartTime='21:00';S.newSessEndTime='23:00';S.newSessCollect='';S.newSessWlCollect=null;S.nsAddonsOpen=false;S.newSessRepeat='1';S.newSessDays=[];S.newSessAddons=[];S.newSessEvent='jcc';S.newSessSpots='';S.newSessTitle='';S.newSessTitleAr='';S.newSessMapUrl='';S.newSessBfSel='';S.newSessBfName='';S.newSessBfUrl='';S.newSessReveal='';S.newSessRevealMan=false;
     S.newSessTypeSizes={Road:_emptySizes(),Hybrid:_emptySizes(),Mountain:_emptySizes(),Kids:_emptySizes()};
-    if(created>1)toast(t('toastRecurringCreated').replace('{0}',created));
+    if(created>1)toast(_tnk('toastRecurringCreated',created).replace('{0}',created));
     else toast(`${shortDate(createdDates[0]||date)} - ${t('toastSessionReady')}`);
     renderSessions();
   }catch(e){
@@ -242,7 +242,7 @@ async function toggleSession(id,newStatus){
     await _sessReload([id]);
     const lbl={open:t('sessOpened'),closed:t('sessClosed'),full:t('statusFull')+'.',fbk:t('ssFbkDone')}[newStatus]||newStatus;
     toast(lbl);
-    pushUndo(`${t('undoSessionStatus')} ${shortDate(prev?.session_date||id)} → ${fb?t('ssFbkLbl'):_own(SESS_STATUS_KEY,newStatus)?t(SESS_STATUS_KEY[newStatus]):newStatus}`,async()=>{ // the status in words, not its code (2026-10-05)
+    pushUndo(_lgw(()=>`${t('undoSessionStatus')} ${shortDate(prev?.session_date||id)} → ${fb?t('ssFbkLbl'):_own(SESS_STATUS_KEY,newStatus)?t(SESS_STATUS_KEY[newStatus]):newStatus}`),async()=>{ // the status in words, not its code (2026-10-05)
       // Only the Full, no waitlist mark goes back, on the session as it is now: the whole earlier bike_slots took a time,
       // places or levels edited since back with it (full review 2026-12-22, app38-3)
       let _sl={};
@@ -278,7 +278,7 @@ function _tcapSlot(o){const r={};Object.keys(o||{}).forEach(ty=>{const n=parseIn
 function _tcapKey(pre){return pre==='es'?'editSessTypeCaps':'newSessTypeCaps';}
 function _tcapOver(pre){
   const n=Object.values(_tcapSlot(S[_tcapKey(pre)])).reduce((a,x)=>a+x,0),tot=parseInt(document.getElementById(pre+'-total')?.value||(pre==='es'?S.editSessTotal:S.newSessTotal)||'10')||10;
-  return n>tot?t('tcapOver').replace('{0}',n).replace('{1}',tot):'';
+  return n>tot?_tnk('tcapOver',tot,1).replace('{0}',n).replace('{1}',tot):'';
 }
 function _tcapHtml(pre,s){
   const k=_tcapKey(pre),o=S[k]=S[k]||{};
@@ -338,7 +338,7 @@ async function _tcWrite(id,next){
     if(_writeErr(await sb.from('sessions').update({closed_types:next}).eq('id',id),'closed bike types',()=>_tcWrite(id,next)))return;
     await _sessReload([id]);
     toast(t('typesClosedSaved'));
-    pushUndo(`${t('undoTypesClosed')} ${shortDate(prevS?.session_date||id)} → ${next.length?next.map(typeLabel).join(', '):'-'}`,async()=>{
+    pushUndo(_lgw(()=>`${t('undoTypesClosed')} ${shortDate(prevS?.session_date||id)} → ${next.length?next.map(typeLabel).join(', '):'-'}`),async()=>{
       if(_writeErr(await sb.from('sessions').update({closed_types:prev}).eq('id',id),'undo closed bike types'))return false;
       await _sessReload([id]);renderSessions();
     });
@@ -414,7 +414,7 @@ async function _sessPurgeRun(ids){
   let r;try{r=await _sessPurge(ids);}catch(e){r={gone:[],kept:[],err:{error:e}};}
   if(r.gone.length){
     const byId=new Map(allSessions().map(x=>[x.id,x]));
-    r.gone.forEach(id=>{const x=byId.get(id);logAction(`${t('sessPurgeBtn')}: ${shortDate((x&&x.session_date)||id)}${x&&x.title?' - '+x.title:''}`);});
+    r.gone.forEach(id=>{const x=byId.get(id);logAction(_lgw(()=>`${t('sessPurgeBtn')}: ${shortDate((x&&x.session_date)||id)}${x&&x.title?' - '+x.title:''}`));});
     await loadData();
     toast(ids.length===1?t('sessPurged'):t('sessPurgedN').replace('{0}',String(r.gone.length)),'success');
   }

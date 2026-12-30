@@ -118,7 +118,7 @@ async function _fupSave(){
   const row=r&&Array.isArray(r.data)&&r.data[0];
   if(row)_fup().rows.set(String(row.id),row);
   closeConfirm();
-  logAction(`${t('afuLog')}: ${_fupWho({customer_id:cid})} · ${shortDate(due)} · ${note.slice(0,60)}`,{k:'followup',e:'customer',id:cid});
+  logAction(_lgw(()=>`${t('afuLog')}: ${_fupWho({customer_id:cid})} · ${shortDate(due)} · ${note.slice(0,60)}`),{k:'followup',e:'customer',id:cid});
   _fupPaint();
 }
 // Mark done: the database stamps who and when; a refusal is said (an update RLS turns away answers no row).
@@ -131,7 +131,7 @@ async function _fupDone(id){
   const row=r&&Array.isArray(r.data)&&r.data[0];
   if(!row){_writeErr({error:{code:'42501',message:'refused'}},'follow-up done');return;}
   o.rows.set(String(row.id),{...r0,...row,done_at:row.done_at||new Date().toISOString(),done_by_name:row.done_by_name||S._meName||_opName()||''});
-  logAction(`${t('afuLogDone')}: ${_fupWho(r0)} · ${String(r0.note||'').slice(0,60)}`,{k:'followup',e:'customer',id:r0.customer_id});
+  logAction(_lgw(()=>`${t('afuLogDone')}: ${_fupWho(r0)} · ${String(r0.note||'').slice(0,60)}`),{k:'followup',e:'customer',id:r0.customer_id});
   _fupPaint();
   _fupNextOpen(r0);
 }
@@ -165,7 +165,7 @@ async function _fupNextGo(k){
   const row=r&&Array.isArray(r.data)&&r.data[0];
   if(row)_fup().rows.set(String(row.id),row);
   S._fupNext=null;closeConfirm();
-  logAction(`${t('afuLog')}: ${_fupWho({customer_id:cid})} · ${shortDate(due)} · ${note.slice(0,60)}`,{k:'followup',e:'customer',id:cid});
+  logAction(_lgw(()=>`${t('afuLog')}: ${_fupWho({customer_id:cid})} · ${shortDate(due)} · ${note.slice(0,60)}`),{k:'followup',e:'customer',id:cid});
   toast(t('afuDueOn').replace('{0}',shortDate(due)),'success');
   _fupPaint();
 }
@@ -184,7 +184,7 @@ async function _fupDel(id){
   if(_writeErr(r,'follow-up delete'))return;
   if(!(r&&r.data||[]).length){_writeErr({error:{code:'42501',message:'refused'}},'follow-up delete');return;}
   o.rows.delete(String(id));
-  logAction(`${t('afuLog')}: ${t('scDeleteBtn')} · ${_fupWho(r0)} · ${String(r0.note||'').slice(0,60)}`,{k:'followup',e:'customer',id:r0.customer_id});
+  logAction(_lgw(()=>`${t('afuLog')}: ${t('scDeleteBtn')} · ${_fupWho(r0)} · ${String(r0.note||'').slice(0,60)}`),{k:'followup',e:'customer',id:r0.customer_id});
   _fupPaint();
 }
 // ── Messages sent: the WhatsApp chats staff opened to this person (s10b), from the shared log (staff_actions kind
@@ -197,8 +197,8 @@ function _walAhSec(cid){
   cid=String(cid);const W=_wal(),at=W.at.get(cid);
   if(!at||Date.now()-at>12e4){W.at.set(cid,Date.now());_walLoad(cid);}
   const bids=_walBids(cid),seen=new Set(),l=[];
-  (W.rows.get(cid)||[]).forEach(r=>{if(r.client_id)seen.add(r.client_id);l.push({ts:Date.parse(r.at)||0,lbl:r.action,by:r.who});});
-  (S.fullLog||[]).forEach(i=>{if(_walMine(cid,i.m,bids)&&!seen.has(i.cid))l.push({ts:i.ts,lbl:i.label,by:i.by});});
+  (W.rows.get(cid)||[]).forEach(r=>{if(r.client_id)seen.add(r.client_id);l.push({ts:Date.parse(r.at)||0,lbl:_lgwSay(_lgwRead(r.view),r.action),by:r.who});});
+  (S.fullLog||[]).forEach(i=>{if(_walMine(cid,i.m,bids)&&!seen.has(i.cid))l.push({ts:i.ts,lbl:_lgwSay(i.p,i.label),by:i.by});});
   if(!l.length)return'';
   l.sort((a,b)=>b.ts-a.ts);
   return`<div class="bdg-strip-sec wal-ah"><div class="bdg-strip-h">${esc(t('walTitle'))} <span class="ah-n">${l.length}</span></div><ul class="wal-list">${l.slice(0,10).map(x=>`<li class="wal-li"><span class="wal-what">${esc(String(x.lbl||'').replace(/^WhatsApp: /,''))}</span><span class="sc-meta">${esc((x.by||t('scStaff'))+' · '+fmtStamp(new Date(x.ts).toISOString()))}</span></li>`).join('')}</ul></div>`;
@@ -207,7 +207,7 @@ async function _walLoad(cid){
   const W=_wal();if(!sb)return;
   const bids=[..._walBids(cid)].slice(-100),qv=v=>'"'+String(v).replace(/["\\]/g,'')+'"';
   const run=cols=>sb.from('staff_actions').select(cols).eq('kind','whatsapp').or(`and(entity.eq.account,entity_id.eq.${qv(cid)})${bids.length?`,and(entity.eq.booking,entity_id.in.(${bids.map(qv).join(',')}))`:''}`).order('at',{ascending:false}).limit(30);
-  let r;try{r=await run('at,action,who,kind,entity,entity_id,client_id');}catch(e){r={error:e};} // client_id since 20261111180100
+  let r;try{r=await run('at,action,who,view,kind,entity,entity_id,client_id');}catch(e){r={error:e};} // client_id since 20261111180100
   if(!r||r.error)return; // asked again with the window after two minutes
   const b=new Set(bids),nw=(r.data||[]).filter(x=>_walMine(cid,x,b)),same=JSON.stringify(W.rows.get(cid)||[])===JSON.stringify(nw);
   W.rows.set(cid,nw);if(same)return; // nothing new: the window stays as it is
@@ -252,11 +252,11 @@ async function _pkRemove(cid,id){
   if(_roNow()){_roRefusal();return;}
   cid=String(cid);const L=_pkO().m.get(cid)||[],p=id?L.find(x=>String(x.id)===id):null;if(id&&!p)return;
   const c=_custById(cid),nm=(c&&c.name)||'';
-  if(!await askConfirm({title:id?t('pkRemoveQ').replace('{0}',()=>_pkLabel(p.label)):t('pkRemoveAllQ').replace('{0}',String(L.length)).replace('{1}',()=>nm),confirmLabel:t(id?'pkRemove':'pkRemoveAll'),confirmClass:'btn-red'}))return;
+  if(!await askConfirm({title:id?t('pkRemoveQ').replace('{0}',()=>_pkLabel(p.label)):_tnk('pkRemoveAllQ',L.length).replace('{0}',String(L.length)).replace('{1}',()=>nm),confirmLabel:t(id?'pkRemove':'pkRemoveAll'),confirmClass:'btn-red'}))return;
   let r;try{r=await sb.rpc('staff_passkey_remove',{p_customer:cid,p_passkey:id||null});}catch(e){r={error:e};}
   if(r.error){toast(_rpcSay(r.error),'error');return;}
   const n=Number(r.data&&r.data.removed)||0;
-  logAction(t('pkLog').replace('{0}',()=>nm).replace('{1}',String(n)),{k:'customer',e:'customer',id:cid});
+  logAction(_lgw(()=>t('pkLog').replace('{0}',()=>nm).replace('{1}',String(n))),{k:'customer',e:'customer',id:cid});
   toast(t('pkRemovedT').replace('{0}',String(n)));
   _pkO().m.set(cid,id?L.filter(x=>x!==p):[]);_pkO().at.set(cid,Date.now());
   if(S._ah){S._ah.sig=null;try{_ahRender();}catch(_){}}
@@ -398,7 +398,7 @@ async function _prdOwnerSave(){
   }
   if(v)o.own.set(cid,row);else o.own.delete(cid);
   closeConfirm();
-  logAction(`${t('prdOwner')}: ${_fupWho({customer_id:cid})} · ${v?(row.owner_name||_prdName(v)||'—'):t('prdOwnerNone')}`,{k:'owner',e:'customer',id:cid});
+  logAction(_lgw(()=>`${t('prdOwner')}: ${_fupWho({customer_id:cid})} · ${v?(row.owner_name||_prdName(v)||'—'):t('prdOwnerNone')}`),{k:'owner',e:'customer',id:cid});
   _prdPaint();
 }
 // ── Family links (3): accounts that share a family_id; each may be a parent or a child there. Staff only (members never
@@ -483,7 +483,7 @@ async function _prdFamAddTo(oid){
   if(!(r&&r.data||[]).length){_writeErr({error:{code:'42501',message:'refused'}},'family link');return;}
   (r.data||[]).forEach(x=>o.fam.set(String(x.customer_id),x));
   closeConfirm();
-  logAction(`${t('prdFamily')}: ${_fupWho({customer_id:cid})} + ${_fupWho({customer_id:oid})}`,{k:'family',e:'customer',id:cid});
+  logAction(_lgw(()=>`${t('prdFamily')}: ${_fupWho({customer_id:cid})} + ${_fupWho({customer_id:oid})}`),{k:'family',e:'customer',id:cid});
   _prdPaint();
 }
 async function _prdFamRole(xid,v){
@@ -530,7 +530,7 @@ async function _prdFamDrop(xid){
   if(_writeErr(r,'family remove'))return;
   if(!(r&&r.data||[]).length){_writeErr({error:{code:'42501',message:'refused'}},'family remove');return;}
   (r.data||[]).forEach(x=>o.fam.delete(String(x.customer_id)));
-  logAction(`${t('prdFamily')}: ${t('removeBtn')} · ${_fupWho({customer_id:xid})}`,{k:'family',e:'customer',id:xid});
+  logAction(_lgw(()=>`${t('prdFamily')}: ${t('removeBtn')} · ${_fupWho({customer_id:xid})}`),{k:'family',e:'customer',id:xid});
   _prdPaint();
 }
 // Book for the family: the walk-in form with this account first and the rest of the family as its other riders, each
@@ -580,7 +580,7 @@ async function _prdExport(cid){
   document.body.appendChild(a);a.click();
   setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},4000);
   const n=1+Object.values(d.tables&&typeof d.tables==='object'?d.tables:{}).reduce((s,v)=>s+(Array.isArray(v)?v.length:0),0);
-  logAction(`${t('prdExportLog')}: ${who}`,{k:'export',e:'customer',id:String(cid)});
+  logAction(_lgw(()=>`${t('prdExportLog')}: ${who}`),{k:'export',e:'customer',id:String(cid)});
   try{_piiExport(t('prdExportLog')+' · '+who,n,PII_FIELDS,'export');}catch(_){}
 }
 // The hook Bookings calls (one call in statusCellHtml and one in the check-in drawer): the rider's account's newest note.

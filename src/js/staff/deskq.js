@@ -271,38 +271,38 @@ async function _dqAfter(op,res){
     const got=Array.isArray(d.bikes)?d.bikes.map(String):[];
     if(got.length)await _dropOtherReservations(got,op.bid);
     if(op.dep)await _depTake(e,got[0]||(op.args&&op.args.p_bike_id)||null,op.dep); // the deposit taken at a queued check-in reaches the ledger (bug hunt 2026-10-28)
-    logAction(`Check in: ${op.label||''}`,{k:'checkin',e:'booking',id:op.bid});
+    logAction(_lgwCi(op.label||''),{k:'checkin',e:'booking',id:op.bid});
   }else if(op.kind==='return'){
     if(d.noop===true&&!d.replayed)return;
     if((op.bikeIds||[]).length)try{await _fleetAfterReturn(op.bid,op.bikeIds,op.cond||'ok',op.photo||null,d,{notes:op.args&&op.args.p_notes,oos:op.oos});}catch(_){}
     else if(op.cond&&op.cond!=='ok')await _retTicket(op.bid,[],op.args&&op.args.p_notes,op.photo,op.cond); // a bike with no number: its report, as at the desk
     if(op.dep)await _depSettle(op.dep.id,op.dep.kept,op.dep.why); // the deposit settled on the Return sheet (bug hunt 2026-11-11)
     try{localStorage.removeItem('cq_ct_'+op.bid);}catch(_){}
-    logAction(`${t('retTitle')}: ${op.label||''}${op.cond&&op.cond!=='ok'?' · '+op.cond:''}`);
+    logAction(_lgw(()=>`${t('retTitle')}: ${op.label||''}${op.cond&&op.cond!=='ok'?' · '+op.cond:''}`));
   }else if(op.kind==='noshow'){
     if(d.noop)return;
     const pr=op.was==='waiting'&&op.held?await _autoPromoteOldestWaitlist(op.sid,op.bid):false;
     if(op.was==='waiting')await _restockAddonsOnExit(e);
     if(pr&&pr.phone)_promoNudge(pr);else if(_wlOffTxt(op.bid))toast(t('toastNoShow')+_wlOffTxt(op.bid),'info');
-    logAction(`${t('noShowBtn')}: ${op.label||''}`,{k:'noshow',e:'booking',id:op.bid});
+    logAction(_lgw(()=>`${t('noShowBtn')}: ${op.label||''}`),{k:'noshow',e:'booking',id:op.bid});
   }else if(op.kind==='move'){ // what the move does once it has landed, as the desk does after a direct one
     if(d.noop)return;
     if(op.args.status==='waiting')await _consumeAddonsOnEnter(e);
     else if(op.was==='waiting'){await _restockAddonsOnExit(e);if(op.args.status==='waitlist'&&op.wl)await _wlTakeAns(op.bid,op.wl);} // the bike choices given offline go on the booking (bug hunt 2026-12-09)
-    logAction(`${t(op.lk||'colStatus')}: ${op.label||''}`);
+    logAction(_lgw(()=>`${t(op.lk||'colStatus')}: ${op.label||''}`));
   }else if(op.kind==='walkin'){ // the riders a full type's Add to waitlist sent waitlisted: on the Waitlist's bike pages now (2026-12-24)
     if(op.wl&&op.wl.length)await _capWlPark(op.wl,op.ents); // a send that found its rows there already (noop) parks them too: nothing had, the first answer was lost
   }else if(op.kind==='pay'){
-    logAction(`${t('colPayment')}: ${op.label||''}`,{k:'pay',e:'booking',id:op.bid,amt:op.args&&op.args.paid?op.args.price:null});
+    logAction(_lgw(()=>`${t('colPayment')}: ${op.label||''}`),{k:'pay',e:'booking',id:op.bid,amt:op.args&&op.args.paid?op.args.price:null});
   }else if(op.kind==='later'){ // F10
     if(op.args&&op.args.assigned_bike_id)await _dropOtherReservations([op.args.assigned_bike_id],op.bid);
-    if(op.args&&(op.args.paid!==undefined||op.args.price!==undefined))logAction(`${t('colPayment')}: ${op.label||''}`,{k:'pay',e:'booking',id:op.bid,amt:op.args.price!==undefined?op.args.price:null});
+    if(op.args&&(op.args.paid!==undefined||op.args.price!==undefined))logAction(_lgw(()=>`${t('colPayment')}: ${op.label||''}`),{k:'pay',e:'booking',id:op.bid,amt:op.args.price!==undefined?op.args.price:null});
   }else if(op.kind==='waiver'){
-    logAction(`${t('qYWvDone')}: ${op.label||''}`,{k:'waiver',e:'booking',id:(op.wids||[op.bid]).join(',')});
+    logAction(_lgw(()=>`${t('qYWvDone')}: ${op.label||''}`),{k:'waiver',e:'booking',id:(op.wids||[op.bid]).join(',')});
   }else if(op.kind==='house'){
     if(d.noop)return;
     const x=_qGet(op.bid);if(x)Object.assign(x,{paid:true,price:0,pay_method:null});
-    logAction(`${t('colPayment')}: ${op.label||''} · ${t('onTheHouseLabel')}`,{k:'pay',e:'booking',id:op.bid,amt:0});
+    logAction(_lgw(()=>`${t('colPayment')}: ${op.label||''} · ${t('onTheHouseLabel')}`),{k:'pay',e:'booking',id:op.bid,amt:0});
   }else if(op.kind==='vtimes'){
     _dqOwnDone(op);
   }else if(op.kind==='crew'){ // the database writes its own line; the picture taken as the bike went out follows it
@@ -310,7 +310,7 @@ async function _dqAfter(op,res){
     _dqOwnDone(op,!d.noop);
   }else if(op.kind==='locker'){
     if(d.booking_id&&'addons' in d)_lkRowsApply([{id:d.booking_id,addons:d.addons}]);
-    if(!d.noop||d.replayed)logAction(`${t(op.lk)}: ${op.label||''}`,{k:'locker',e:'locker_rental',id:op.args.p_rental});
+    if(!d.noop||d.replayed)logAction(_lgw(()=>`${t(op.lk)}: ${op.label||''}`),{k:'locker',e:'locker_rental',id:op.args.p_rental});
     _dqOwnDone(op,!d.noop);
   }
 }

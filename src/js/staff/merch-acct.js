@@ -34,7 +34,7 @@ async function _mraPay(cid,id,how){
   if(r&&r.error){_writeErr(r,'merch release payment');_mraPaint(cid);return;}
   O.ask=null;
   const k=((O.by[cid]||{}).rows||[]).find(x=>x.id===id),ok=!!(r.data&&r.data.ok);
-  if(ok&&k){k.pay=how;const msg=t('mrlPaySaved').replace('{0}',(_custById(cid)||{}).name||'—').replace('{1}',t({card:'mrlPaidCard',cash:'mrlPaidCash',transfer:'mrlPaidTransfer'}[how])).replace('{2}',k.release);logAction(msg,{k:'merch',e:'merch_release_takes',id:String(id)});toast(msg,'success');S._mrlAt=0;}
+  if(ok&&k){k.pay=how;const msg=_lgw(()=>t('mrlPaySaved').replace('{0}',(_custById(cid)||{}).name||'—').replace('{1}',t({card:'mrlPaidCard',cash:'mrlPaidCash',transfer:'mrlPaidTransfer'}[how])).replace('{2}',k.release));logAction(msg,{k:'merch',e:'merch_release_takes',id:String(id)});toast(msg,'success');S._mrlAt=0;}
   else toast(t('mrlErrGone'),'error');
   _mraPaint(cid);_mraLoad(cid,true);
 }

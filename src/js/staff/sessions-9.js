@@ -214,10 +214,10 @@ async function _execCancelNight(){
   const freed=new Set((Array.isArray(d.bikes)?d.bikes:[]).map(String)); // the server freed them; this device's copy follows
   if(freed.size)S.bikes=(S.bikes||[]).map(x=>freed.has(String(x.id))?{...x,status:'available'}:x);
   await _addonStockRows(landed.filter(id=>was.get(id).status!=='waitlist').map(id=>was.get(id).entry),1);
-  logAction(`${t('cnTitle')} · ${sid} · ${Number(d.cancelled)||0}${why?' · '+why:''}`);
+  logAction(_lgw(()=>`${t('cnTitle')} · ${sid} · ${Number(d.cancelled)||0}${why?' · '+why:''}`));
   const lbl=x=>{const e=byId.get(x.id);return`${e&&e.queueNum?'#'+e.queueNum+' ':''}${(e&&e.name)||x.name||''}`;};
-  (Array.isArray(d.wallet)?d.wallet:[]).forEach(x=>logAction(`${t('cwRefundTo')}: ${lbl(x)}`,{k:'refund',e:'booking',id:x.id,amt:Number(x.amount)||0}));
-  (Array.isArray(d.by_hand)?d.by_hand:[]).forEach(x=>logAction(`${t('cwKRefund')}: ${lbl(x)} · ${_cnHow(x.method,x.card,x.amount)}`,{k:'refund',e:'booking',id:x.id,amt:Number(x.amount)||0}));
+  (Array.isArray(d.wallet)?d.wallet:[]).forEach(x=>logAction(_lgw(()=>`${t('cwRefundTo')}: ${lbl(x)}`),{k:'refund',e:'booking',id:x.id,amt:Number(x.amount)||0}));
+  (Array.isArray(d.by_hand)?d.by_hand:[]).forEach(x=>logAction(_lgw(()=>`${t('cwKRefund')}: ${lbl(x)} · ${_cnHow(x.method,x.card,x.amount)}`),{k:'refund',e:'booking',id:x.id,amt:Number(x.amount)||0}));
   closeCancelNight();S._cnWal=new Set();S._cnWhy='';S._cnOff='';
   await _sessReload([sid]);await loadDataLight();renderStaffQueue();renderSessions();
   if(Number(d.to_wallet)>0||Number(d.wallet_back)>0)_cwLoad(true).catch(()=>{});
@@ -228,7 +228,7 @@ async function _execCancelNight(){
   // admin may write a code (bug hunt 2026-11-11: the Undo kept them). Otherwise there is no Undo, as once money moved.
   const ext=Array.isArray(d.extended)?d.extended:[];
   if(!landed.length||moved||(ext.length&&!(isAdmin()&&ext.every(x=>x&&x.code&&('was' in x)))))return;
-  pushUndo(`${t('cnTitle')} ${shortDate(sid)}`,()=>_cnUndo(sid,landed,was,prev,ext));
+  pushUndo(_lgw(()=>`${t('cnTitle')} ${shortDate(sid)}`),()=>_cnUndo(sid,landed,was,prev,ext));
 }
 // What is left to do by hand once the session is cancelled: the card and cash refunds, each with its rider's number, and
 // a line for each thing the server did by itself (wallets, online refunds owed, the organiser's money, codes given back).
@@ -281,12 +281,12 @@ async function _execCancelNightOld(sid,rows,was,prev){
   await _wr(sb.from('sessions').update({status:'closed',cancelled_at:prev.ca||new Date().toISOString(),opens_at:null}).eq('id',sid),'close session');
   // A cancelled booking hands its add-ons back, exactly as a single cancel does (a waitlist row never held any).
   await _addonStockRows(landed.filter(id=>was.get(id).status!=='waitlist').map(id=>was.get(id).entry),1);
-  logAction(`${t('cnTitle')} · ${sid} · ${landed.length}`);
+  logAction(_lgw(()=>`${t('cnTitle')} · ${sid} · ${landed.length}`));
   closeCancelNight();
   await loadDataLight();renderStaffQueue();
   toast(t('cnDoneToast').replace('{0}',String(landed.length)));
   if(!landed.length)return;
-  pushUndo(`${t('cnTitle')} ${shortDate(sid)}`,()=>_cnUndo(sid,landed,was,prev));
+  pushUndo(_lgw(()=>`${t('cnTitle')} ${shortDate(sid)}`),()=>_cnUndo(sid,landed,was,prev));
 }
 // Each row goes back to exactly what it was: its status, the bike it was riding (re-claimed atomically — it may be out
 // under someone else by now) or the one held for it, and the add-ons it had reserved. The session gets its own status,

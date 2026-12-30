@@ -9,7 +9,7 @@ function _n6rOutOver(s,o){
 function _n6rOutLine(s){
   const o=_n6rOut(s),k=Object.keys(o).filter(ty=>Number(o[ty])>0);if(!k.length)return'';
   const ov=_n6rOutOver(s,o);
-  return`<div class="n6r-line">${esc(t('n6rOutLine').replace('{0}',k.map(ty=>typeLabel(ty)+' '+o[ty]).join(', ')))}${ov.length?` <span class="n6r-flag n6r-flag-over">${esc(ov.map(([l,h,p])=>t('n6rOverBy').replace('{0}',l).replace('{1}',String(h)).replace('{2}',String(p))).join('; '))}</span>`:''}</div>`;
+  return`<div class="n6r-line">${esc(t('n6rOutLine').replace('{0}',k.map(ty=>typeLabel(ty)+' '+o[ty]).join(', ')))}${ov.length?` <span class="n6r-flag n6r-flag-over">${esc(ov.map(([l,h,p])=>`${l}: ${_tn('cntRiders',h)} · ${_tn('cntPlaces',p)}`).join('; '))}</span>`:''}</div>`;
 }
 // ── More places on a full circuit night (the owner's pick 25, 2026-12-25; staff_safe_places, 20261227190000) ──
 // On the day of a circuit night with a waitlist: one line a bike type with the bikes ready, booked, waiting and how many more places are
@@ -86,7 +86,7 @@ function _sfpOpen(sid,ty){return _busyRun('sfp',async()=>{
       const d=a.data||{};delete x.n[ty];
       if(d.ok){
         x.msg=t('sfpDone').replace('{0}',typeLabel(ty)).replace('{1}',d.opened).replace('{2}',d.seated).replace('{3}',d.offered);
-        logAction(t('sfpLog').replace('{0}',d.opened).replace('{1}',typeLabel(ty)).replace('{2}',shortDate(_ssDay(s))));
+        logAction(_lgw(()=>t('sfpLog').replace('{0}',d.opened).replace('{1}',typeLabel(ty)).replace('{2}',shortDate(_ssDay(s)))));
       }else x.msg=d.error==='less'?t('sfpLess').replace('{0}',d.more):t('sfpChg');
     }
     await _sessReload([sid]);await loadDataLight();
@@ -112,7 +112,7 @@ function _n6rOutUseFleet(){const fl=_n6rFleetOut();document.querySelectorAll('#c
 function _n6rOutWarn(){
   const s=_sessGet(S._n6rOutSid),el=document.getElementById('n6r-out-warn');if(!s||!el)return;
   const ov=_n6rOutOver(s,_n6rOutRead());
-  el.textContent=ov.length?t('n6rOutWarn')+' '+ov.map(([l,h,p])=>t('n6rOverBy').replace('{0}',l).replace('{1}',String(h)).replace('{2}',String(p))).join('; '):'';
+  el.textContent=ov.length?t('n6rOutWarn')+' '+ov.map(([l,h,p])=>`${l}: ${_tn('cntRiders',h)} · ${_tn('cntPlaces',p)}`).join('; '):'';
 }
 async function _n6rOutSave(){
   const sid=S._n6rOutSid,s=_sessGet(sid);if(!s)return;
@@ -120,9 +120,9 @@ async function _n6rOutSave(){
   if(await _wr(sb.from('sessions').update({out_bikes:o}).eq('id',sid),'bikes out of service'))return;
   closeConfirm();await _sessReload([sid]);renderSessions();
   const txt=Object.keys(o).map(ty=>typeLabel(ty)+' '+o[ty]).join(', ')||'0';
-  logAction(t('n6rOutLog').replace('{0}',shortDate(_ssDay(s))).replace('{1}',txt));
+  logAction(_lgw(()=>t('n6rOutLog').replace('{0}',shortDate(_ssDay(s))).replace('{1}',txt)));
   toast(t('n6rSaved'),'success');
-  pushUndo(t('n6rOutTitle')+' '+shortDate(_ssDay(s)),async()=>{
+  pushUndo(_lgw(()=>t('n6rOutTitle')+' '+shortDate(_ssDay(s))),async()=>{
     if(await _wr(sb.from('sessions').update({out_bikes:was}).eq('id',sid),'undo bikes out of service'))return false;
     await _sessReload([sid]);renderSessions();
   });
@@ -135,7 +135,7 @@ function _n6rGoHtml(s){
   const g=_n6rGo(s);if(!g)return'';
   const when=isFinite(g.at)?_n6rRiyadhLocal(new Date(g.at).toISOString()).replace('T',' '):'';
   const live=(_qBySession().get(s.id)||[]).some(e=>['waiting','waitlist','active'].includes(e.status));
-  return`<div class="n6r-line${g.short?' n6r-go-short':''}">${esc(t('n6rGoLine').replace('{0}',String(g.min)).replace('{1}',String(g.n)))}${when?` · ${esc(t('n6rGoBy').replace('{0}',when))}`:''}
+  return`<div class="n6r-line${g.short?' n6r-go-short':''}">${esc(_tnk('n6rGoLine',g.min).replace('{0}',String(g.min)).replace('{1}',String(g.n)))}${when?` · ${esc(t('n6rGoBy').replace('{0}',when))}`:''}
     ${g.short?` <span class="n6r-flag n6r-flag-over">${esc(t('n6rGoShort').replace('{0}',String(g.short)))}</span>`:''}${g.short&&g.due?` <span class="n6r-flag n6r-flag-over">${esc(t('n6rGoDue'))}</span>`:''}
     ${g.short&&live&&_ssDay(s)>=todayStr()&&_editOk('sessions')?` <button type="button" class="btn-sm btn-red" data-on-click="${_on('_n6rGoCancel',s.id)}">${t('n6rGoCancel')}</button>`:''}</div>`;
 }
@@ -157,7 +157,7 @@ async function _n6rGoSave(){
   const upd={go_min:n>0?Math.min(1000,n):null,go_decide_at:n>0&&isFinite(at)?new Date(at).toISOString():null};
   if(await _wr(sb.from('sessions').update(upd).eq('id',sid),'minimum riders'))return;
   closeConfirm();await _sessReload([sid]);renderSessions();
-  logAction(t('n6rGoLog').replace('{0}',shortDate(_ssDay(s))).replace('{1}',upd.go_min?String(upd.go_min):'0'));
+  logAction(_lgw(()=>t('n6rGoLog').replace('{0}',shortDate(_ssDay(s))).replace('{1}',upd.go_min?String(upd.go_min):'0')));
   toast(t('n6rSaved'),'success');
 }
 // Calling the night off is the desk's own Cancel session (showCancelNight): its message here tells each rider they
@@ -226,7 +226,7 @@ async function _rnwApply(ids,win){
   closeConfirm();
   const got=done.map(x=>x.id),names=got.map(id=>{const s=_sessGet(id);return s?_evName(s)+' '+shortDate(_ssDay(s)):id;}).join(', ');
   await _sessReload(got);renderSessions();
-  pushUndo(win?t('ssRainLog').replace('{0}',names).replace('{1}',_rnwWhen(Date.parse(win.f))).replace('{2}',_rnwWhen(Date.parse(win.u))):t('ssRainLogOff').replace('{0}',names),async()=>{
+  pushUndo(_lgw(()=>win?t('ssRainLog').replace('{0}',names).replace('{1}',_rnwWhen(Date.parse(win.f))).replace('{2}',_rnwWhen(Date.parse(win.u))):t('ssRainLogOff').replace('{0}',names)),async()=>{
     for(const x of done){if(!await _rnwWrite(x.id,x.was))return false;}
     await _sessReload(got);renderSessions();
   });
@@ -269,7 +269,7 @@ function _n6rRotaAdd(sid){return _busyRun('n6rRota',async()=>{
   const row={id:uid(),session_id:sid,role,name};
   if(await _wr(sb.from('session_rota').insert(row),'staff rota'))return;
   S._n6rRota.set(sid,[..._n6rRotaOf(sid),row]);
-  logAction(t('n6rRotaLog').replace('{0}',t(N6R_ROLE_KEY[role])).replace('{1}',name).replace('{2}',shortDate(String(sid).slice(0,10))));
+  logAction(_lgw(()=>t('n6rRotaLog').replace('{0}',t(N6R_ROLE_KEY[role])).replace('{1}',name).replace('{2}',shortDate(String(sid).slice(0,10)))));
   renderSessions();
 });}
 function _n6rRotaDel(id){return _busyRun('n6rRotaDel:'+id,()=>_n6rRotaDelGo(id));} // one removal a name: a double tap logged it twice
@@ -278,7 +278,7 @@ async function _n6rRotaDelGo(id){
   if(!row)return;
   if(await _wr(sb.from('session_rota').delete().eq('id',id),'staff rota'))return;
   S._n6rRota.set(sid,_n6rRotaOf(sid).filter(x=>x.id!==id));
-  logAction(t('n6rRotaLogDel').replace('{0}',t(N6R_ROLE_KEY[row.role]||'n6rRota')).replace('{1}',row.name).replace('{2}',shortDate(String(sid).slice(0,10))));
+  logAction(_lgw(()=>t('n6rRotaLogDel').replace('{0}',t(N6R_ROLE_KEY[row.role]||'n6rRota')).replace('{1}',row.name).replace('{2}',shortDate(String(sid).slice(0,10)))));
   renderSessions();
 }
 function _n6rRotaMove(from,to){const m=S._n6rRota;if(!m||!m.has(from))return;m.set(to,m.get(from).map(x=>({...x,session_id:to})));m.delete(from);}
@@ -287,7 +287,7 @@ function _n6rRotaMove(from,to){const m=S._n6rRota;if(!m||!m.has(from))return;m.s
 function _n6rLeadText(s){
   const lead=_n6rRotaOf(s.id).filter(x=>x.role==='lead').map(x=>x.name).join(', ');
   const n=(_qBySession().get(s.id)||[]).filter(e=>['waiting','active','done'].includes(e.status)).length;
-  return t('n6rLeadMsg').replace('{0}',lead||t('n6rRoleLead')).replace('{1}',_evName(s)).replace('{2}',shortDate(_ssDay(s))+' '+sessionTime(s)).replace('{3}',String(n))
+  return _tnk('n6rLeadMsg',n,3).replace('{0}',lead||t('n6rRoleLead')).replace('{1}',_evName(s)).replace('{2}',shortDate(_ssDay(s))+' '+sessionTime(s)).replace('{3}',String(n))
     .replace('{4}',location.origin+'/bookings?session='+encodeURIComponent(s.id));
 }
 async function _n6rLeadCopy(sid){
@@ -308,7 +308,7 @@ function _n6rPrintLead(sid){
     </tbody></table></section>`;
   const html=_reportShell({rid:'lead',kind:t('n6rLeadSheet'),title:esc(_evName(s)+_sgDot(s)),subtitle:`${esc(dayLabel(s.day)||'')} &middot; ${esc(shortDate(_ssDay(s)))} &middot; ${_ltrH(esc(sessionTime(s)))}`,
     refNo:'MM-LEAD-'+_ssDay(s).slice(2).replace(/-/g,''),body});
-  logAction(t('n6rLeadLog').replace('{0}',shortDate(_ssDay(s))));_piiExport('lead roster '+_ssDay(s),rows.length,['phone'],'print');
+  logAction(_lgw(()=>t('n6rLeadLog').replace('{0}',shortDate(_ssDay(s)))));_piiExport('lead roster '+_ssDay(s),rows.length,['phone'],'print');
   _openReport(html,1100,760);
 }
 // The volunteer block's cut-off follows the form's date and times as they change (_vsfFollow, drawn by its part).
@@ -559,7 +559,7 @@ function renderSessions(){
           <label for="ns-repeat">${t('repeatWeeksLabel')} &nbsp;<span class="label-hint">${t('repeatWeeksHint')}</span></label>
           <select id="ns-repeat" class="ss-mw240" data-on-change="${_on("_on_renderSessions_2",_EV,_EL)}">
             <option value="1"${(S.newSessRepeat||'1')==='1'?' selected':''}>${(S.newSessDays||[]).length?t('repeatOneWeekOpt'):t('repeatOnceOpt')}</option>
-            ${[2,3,4,6,8,12].map(n=>`<option value="${n}"${String(S.newSessRepeat)===String(n)?' selected':''}>${t('repeatWeeksOpt').replace('{0}',n)}</option>`).join('')}
+            ${[2,3,4,6,8,12].map(n=>`<option value="${n}"${String(S.newSessRepeat)===String(n)?' selected':''}>${_tnk('repeatWeeksOpt',n).replace('{0}',n)}</option>`).join('')}
           </select>
         </div>
       </div>
@@ -1022,20 +1022,22 @@ function renderSessions(){
   const _dowMap={all:'filterAll'};DAY_NAMES.forEach((n,i)=>{_dowMap['d'+i]=()=>dayLabel(n);}); // 'd' keeps the keys in this order (a digit key would sort before 'all')
   const _sortRev=S.sessSortDir!==(S.sessSort==='date'?-1:1);
   const _filtersOn=!!(S.sessQ||[S.sessStatusFilter,S.sessLocFilter,S.sessKind,S.sessFill,S.sessDow,S.sessGen,S.sessFlag,S.sessRange].some(v=>v&&v!=='all'));
+  const _lays=[['list','ssLayCards'],['table','ssLayTable'],['cal','calViewCal'],...(_ssBlk('figs')?[['sum','shSummary']]:[])];
+  const _newB=_editOk('sessions')?`<button class="btn-primary" title="${esc(t('sessionsSub'))}" data-on-click="${_on("_on_renderSessions_50",_EV,_EL)}">${t('newSession')}</button>`:'';
+  const _ssTools=`<button type="button" class="btn-secondary" data-on-click="${_on('_ssCustOpen')}">${t('ssCustomize')}</button>
+        <button type="button" class="btn-secondary t1-sw-btn" aria-haspopup="dialog" data-on-click="${_on('_t1SwOpen')}">${esc(t('t1SwBtn'))}${_t1On()?` <span class="t1-sw-live">${esc(t('t1SwLive'))}</span>`:''}</button>
+        <button type="button" class="btn-secondary ss-bpr" data-on-click="${_on('_bprOpen')}">${ICON_EXPORT} ${t('bprTitle')}</button>`;
   _sessEl.innerHTML=`<div class="ss-page${S.sessDense?' ss-dense':''}">
     <div class="section-header">
       <div>
         <h1 class="page-title">${t('sessionsTitle')}</h1>
-        <div class="page-sub">${t('sessionsSub')}</div>
       </div>
       <div class="ss-head-btns">
-        <div class="view-toggle sess-view-toggle" role="group" aria-label="${esc(t('ssLayout'))}">
-          ${[['list','ssLayCards'],['table','ssLayTable'],['cal','calViewCal'],...(_ssBlk('figs')?[['sum','shSummary']]:[])].map(([v,k])=>`<button type="button" class="view-toggle-btn${_lay===v?' active':''}" aria-pressed="${_lay===v}" data-on-click="${_on('_ssLay',v)}">${t(k)}</button>`).join('')}
+        ${_srchPhone()?_shTools('sh:sess',{title:t('sessionsTitle'),pri:_newB,grp:[['ssLayout',_lays.map(([v,k])=>`<button type="button" data-on-click="${_on('_ssLay',v)}">${_lay===v?_artIcon('check',13)+' ':''}${t(k)}</button>`).join('')],['moreActionsLbl',_ssTools]]}):`<div class="view-toggle sess-view-toggle" role="group" aria-label="${esc(t('ssLayout'))}">
+          ${_lays.map(([v,k])=>`<button type="button" class="view-toggle-btn${_lay===v?' active':''}" aria-pressed="${_lay===v}" data-on-click="${_on('_ssLay',v)}">${t(k)}</button>`).join('')}
         </div>
-        <button type="button" class="btn-secondary" data-on-click="${_on('_ssCustOpen')}">${t('ssCustomize')}</button>
-        <button type="button" class="btn-secondary t1-sw-btn" aria-haspopup="dialog" data-on-click="${_on('_t1SwOpen')}">${esc(t('t1SwBtn'))}${_t1On()?` <span class="t1-sw-live">${esc(t('t1SwLive'))}</span>`:''}</button>
-        <button type="button" class="btn-secondary ss-bpr" data-on-click="${_on('_bprOpen')}">${ICON_EXPORT} ${t('bprTitle')}</button>
-        ${_editOk('sessions')?`<button class="btn-primary" data-on-click="${_on("_on_renderSessions_50",_EV,_EL)}">${t('newSession')}</button>`:''}
+        ${_ssTools}
+        ${_newB}`}
       </div>
     </div>
     ${_lay==='sum'?_ssFigsHtml(_live):''}
@@ -1053,8 +1055,8 @@ function renderSessions(){
         +_sel('sessDow','ssDow',_dowMap,S.sessDow)
         +(_anyGen||(S.sessGen&&S.sessGen!=='all')?_sel('sessGen','sgLabel',{all:'filterAll',mixed:'sgMixed',male:'sgMale',female:'sgFemale'},S.sessGen):'')
         +_sel('sessFlag','ssFlag',SS_FLAG,S.sessFlag),[..._fS(S,'sessStatusFilter=all sessKind=all'),..._fS(S,'sessFill=all sessLocFilter=all sessDow=all sessGen=all sessFlag=all',1)]]})}
-    <div class="filter-bar">
-      <div class="result-count">${sessList.length!==_live.length?t('resultOfSessions').replace('{0}',sessList.length).replace('{1}',_live.length):''}</div>
+    <div class="filter-bar${sessList.length===_live.length&&!_filtersOn?' ss-cnt-none':''}">
+      <div class="result-count">${sessList.length!==_live.length?_tnk('resultOfSessions',_live.length,1).replace('{0}',sessList.length).replace('{1}',_live.length):''}</div>
       <div class="ss-bar-acts">${_filtersOn?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_ssClear')}">${t('ssClear')}</button>`:''}</div>
     </div>
     ${_lay==='table'?(S._teOn&&_teCan()?_teBar()+_teHtml(displaySessions):_teBar()+_ssBulkHtml()+(sessList.length?_ssTableHtml(displaySessions):_ssEmpty)):_lay==='cal'?_sessCalHtml(sessList):sessTwoPane}`}
@@ -1140,6 +1142,6 @@ async function _cpyDaySave(open){
   const here=S._cpyD===D&&!!document.querySelector('#confirm-modal .cpy-day');D.busy=false;
   if(_writeErr(r,'company day')){if(here)_cpyDayDraw();return;}
   if(!r.data||!r.data.ok){if(here){_cpyDayDraw();_wsDlgErr((r.data||{}).error==='session'?'cpyNotOn':'errWriteValue');}return;}
-  logAction(`${t('cpyMake')}: ${nm}`);if(!here)return;_cpyDaySet(D,r.data);_cpyDayDraw();
+  logAction(_lgw(()=>`${t('cpyMake')}: ${nm}`));if(!here)return;_cpyDaySet(D,r.data);_cpyDayDraw();
 }
 async function _cpyDayCopy(h,key){const u=CA_SITE+'/#'+h+'='+key;try{await navigator.clipboard.writeText(u);toast(t('ssLinkCopied'),'success');}catch(_){toast(u,'info');}}

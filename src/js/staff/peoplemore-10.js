@@ -7,7 +7,7 @@ function _acVoteHtml(){
     const open=S._acRound===r.id,tl=S._acTally&&S._acTally.id===r.id?S._acTally.rows:null,tlErr=!!(S._acTally&&S._acTally.id===r.id&&S._acTally.err);
     return`<div class="am-tag-row" data-round="${esc(r.id)}"><strong>${esc(r.label)}</strong><span class="am-meta">${esc(_acDate(r.opens_on))} – ${esc(_acDate(r.closes_on))}${r.winner_name?' · '+esc(t('acWinner').replace('{0}',r.winner_name)):''}</span>
       <div class="cmy-am-tacts"><button type="button" class="btn-sm ${open?'btn-primary':'btn-secondary'}" aria-expanded="${open}" data-on-click="${_on('_acRoundOpen',r.id)}">${t('acVotes')}</button>${can?_acSureBtn('rd'+r.id,t('deleteBtn'),'_acRoundDel',r.id):''}</div></div>
-      ${open?`<div class="tg-holders">${tlErr?_loadErr(esc(t('errConnection')),_on('_acRoundOpen',r.id,true)):!tl?`<div class="am-meta">${t('mbLoading')}</div>`:tl.length?tl.map(x=>`<div class="tg-row"><span class="tg-who"><strong>${esc(x.name||'—')}</strong><small>${esc(t('acVotesN').replace('{0}',x.votes))}</small></span>${r.winner_id||!can?'':_acSureBtn('cr'+x.customer_id,t('acCrown'),'_acCrown',r.id,x.customer_id,x.name||'')}</div>`).join(''):_emptyState(t('acNoVotes'))}</div>`:''}`;
+      ${open?`<div class="tg-holders">${tlErr?_loadErr(esc(t('errConnection')),_on('_acRoundOpen',r.id,true)):!tl?`<div class="am-meta">${t('mbLoading')}</div>`:tl.length?tl.map(x=>`<div class="tg-row"><span class="tg-who"><strong>${esc(x.name||'—')}</strong><small>${esc(_tnk('acVotesN',x.votes).replace('{0}',x.votes))}</small></span>${r.winner_id||!can?'':_acSureBtn('cr'+x.customer_id,t('acCrown'),'_acCrown',r.id,x.customer_id,x.name||'')}</div>`).join(''):_emptyState(t('acNoVotes'))}</div>`:''}`;
   }).join('')||_emptyState(t('acNone'));
   const titles=(S.titles||[]).filter(x=>!x.retired&&!x.auto_rides&&!x.path_step); // a path step is never a prize (app50-2): giving one takes the step held away
   return rows+(S._acRoundNew?`<div class="inline-form bdg-form"><div class="form-row">${_acField('ac-r-en','acLabelEn','type="text" maxlength="40"')}${_acField('ac-r-ar','acLabelAr','type="text" maxlength="40" dir="rtl"')}</div>
@@ -22,7 +22,7 @@ async function _acRoundSave(){
   if(!row.label||!row.label_ar||!row.opens_on||!row.closes_on||row.closes_on<row.opens_on){toast(t('acNeedAll'),'error');return;}
   row.id='rotm_'+uid();
   const r=await sb.from('rotm_rounds').insert(row);if(_writeErr(r,'save vote'))return;
-  S._ac.rounds=[row,...S._ac.rounds];S._acRoundNew=false;logAction(`${t('acNewRound')}: ${row.label}`);renderCommunity();
+  S._ac.rounds=[row,...S._ac.rounds];S._acRoundNew=false;logAction(_lgw(()=>`${t('acNewRound')}: ${row.label}`));renderCommunity();
 }
 async function _acRoundOpen(id,again){ // again: Try again after a failed read, which keeps the panel open
   if(!again||S._acRound!==id){S._acRound=S._acRound===id?null:id;}renderCommunity();if(!S._acRound)return;
@@ -58,7 +58,7 @@ async function _acCrown(id,cid,name){
   }
   const r=await sb.from('rotm_rounds').update({winner_id:cid,winner_name:name}).eq('id',id);if(_writeErr(r,'set winner')){renderCommunity();return;}
   x.winner_id=cid;x.winner_name=name;
-  logAction(t('acWinner').replace('{0}',name));renderCommunity();
+  logAction(_lgw(()=>t('acWinner').replace('{0}',name)));renderCommunity();
 }
 // ── challenges and the goal
 // Templates and suggestions (2026-11-04). A template only fills the form, so staff check it first. It can only ask for what
@@ -106,8 +106,8 @@ function _acTplList(today){
 function _acTplHtml(){
   const{all,now}=_acTplList(todayStr()),more=!!S._acTplAll,ar=S.lang==='ar';
   const row=f=>`<div class="am-tag-row" data-tpl="${esc(f.id)}"><strong><bdi>${esc(ar?f.name_ar:f.name)}</bdi></strong><span class="am-meta">${t(f.kind==='goal'?'acKindGo':'acKindCh')} · ${esc(String(f.target))} · ${esc(_acDate(f.from))} – ${esc(_acDate(f.to))}</span><span class="am-meta">${t(f.why)}</span>
-    <div class="cmy-am-tacts"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_acTplUse',f.id)}">${t('acTplUse')}</button></div></div>`;
-  return`<h2 class="form-title cmy-mt12">${t('acTplTitle')}</h2><div class="cmy-am-sub">${t('acTplHint')}</div>
+    <div class="cmy-am-tacts"><button type="button" class="btn-sm btn-secondary" title="${esc(t('acTplHint'))}" data-on-click="${_on('_acTplUse',f.id)}">${t('acTplUse')}</button></div></div>`;
+  return`<h2 class="form-title cmy-mt12">${t('acTplTitle')}</h2>
     ${now.length?`<div class="am-meta"><strong>${t('acTplNow')}</strong></div>${now.map(row).join('')}`:''}
     <button type="button" class="btn-secondary cmy-mt12" aria-expanded="${more}" data-on-click="${_on('_acTplMore')}">${t(more?'acTplLess':'acTplAll')}</button>
     ${more?`<div class="cmy-mt12">${all.map(row).join('')}</div>`:''}
@@ -155,11 +155,11 @@ async function _acGoalSave(){
   if(!row.name||!row.name_ar||!row.starts_on||!row.ends_on||row.ends_on<row.starts_on||!Number.isInteger(tg)||tg<1||tg>100000){toast(t('acNeedAll'),'error');return;}
   if(ed){
     const r=await sb.from('hub_goals').update(row).eq('id',ed);if(_writeErr(r,'save goal'))return;
-    S._ac.goals=S._ac.goals.map(x=>x.id===ed?{...x,...row}:x);S._acGoalNew=false;logAction(`${t('editBtn')}: ${row.name}`);renderCommunity();return;
+    S._ac.goals=S._ac.goals.map(x=>x.id===ed?{...x,...row}:x);S._acGoalNew=false;logAction(_lgw(()=>`${t('editBtn')}: ${row.name}`));renderCommunity();return;
   }
   row.id='goal_'+uid();
   const r=await sb.from('hub_goals').insert(row);if(_writeErr(r,'save goal'))return;
-  S._ac.goals=[row,...S._ac.goals];S._acGoalNew=false;logAction(`${t('acNewGoal')}: ${row.name}`);renderCommunity();
+  S._ac.goals=[row,...S._ac.goals];S._acGoalNew=false;logAction(_lgw(()=>`${t('acNewGoal')}: ${row.name}`));renderCommunity();
 }
 async function _acGoalOpen(id,again){ // again: Try again after a failed read, which keeps the panel open
   if(!again||S._acGoal!==id){S._acGoal=S._acGoal===id?null:id;}renderCommunity();if(!S._acGoal)return;
@@ -198,7 +198,7 @@ function _acLapsHtml(){
   const can=_editOk('community'),ar=S.lang==='ar';
   const rows=S._acLaps.map(g=>{
     const open=S._acLapOpen===g.id,n=S._acLapTot&&S._acLapTot.get(g.id),u=_acLapUrl(g);
-    return`<div class="am-tag-row" data-lap="${esc(g.id)}"><strong><bdi>${esc((ar&&g.name_ar)||g.name)}</bdi></strong><span class="am-meta">${esc(t('acLapMeta').replace('{0}',g.target).replace('{1}',g.min_gap_s))} · ${esc(_acDate(g.starts_on))} – ${esc(_acDate(g.ends_on))}${n?' · '+esc(t('acLapTot').replace('{0}',n.riders).replace('{1}',n.laps).replace('{2}',n.done)):''}</span>
+    return`<div class="am-tag-row" data-lap="${esc(g.id)}"><strong><bdi>${esc((ar&&g.name_ar)||g.name)}</bdi></strong><span class="am-meta">${esc(_tnk('acLapMeta',g.target).replace('{0}',g.target).replace('{1}',g.min_gap_s))} · ${esc(_acDate(g.starts_on))} – ${esc(_acDate(g.ends_on))}${n?' · '+esc(t('acLapTot').replace('{0}',_tn('cntRiders',n.riders)).replace('{1}',_tn('cntLaps',n.laps)).replace('{2}',n.done)):''}</span>
       <div class="cmy-am-tacts"><button type="button" class="btn-sm ${open?'btn-primary':'btn-secondary'}" aria-expanded="${open}" data-on-click="${_on('_acLapOpen',g.id)}">${t('acLapPoster')}</button>${can?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_acLapForm',g.id)}">${t('editBtn')}</button>${_acSureBtn('aclap-'.concat(g.id),t('deleteBtn'),'_acLapDel',g.id)}`:''}</div></div>
       ${open?`<div class="bk-page"><div class="bk-page-qr">${window.qrcode?QR.svg(u,{size:112,margin:4,logo:false,pad:6,label:t('acLapPoster')}):''}</div><div class="bk-page-info"><div class="bk-page-sub">${t('acLapPosterSub')}</div>
         <a class="bk-page-url" href="${esc(u)}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(u.replace(/^https?:\/\//,''))}</a>
@@ -228,7 +228,7 @@ async function _acLapSave(){
   if(d.id)r=await sb.from('circuit_challenges').update(row).eq('id',d.id);
   else{row.created_by=(_opName()||'Staff').slice(0,60);r=await sb.from('circuit_challenges').insert(row);}
   if(_writeErr(r,'save circuit challenge'))return;
-  S._acLapEdit=null;logAction(`${t('acLaps')}: ${row.name}`);renderCommunity();
+  S._acLapEdit=null;logAction(_lgw(()=>`${t('acLaps')}: ${row.name}`));renderCommunity();
   _acLapLoad(true);
 }
 async function _acLapDel(id){
@@ -257,11 +257,11 @@ function _acRepCount(sid){
 }
 // Each report says whether the server wrote it (automatic, R13) and is hidden; its numbers as stored (staff see the small ones too).
 function _acRepNums(p){
-  const out=[t('acRepCounts').replace('{0}',p.riders==null?'-':p.riders).replace('{1}',p.rides==null?'-':p.rides)];
+  const out=[_tn('cntRiders',p.riders==null?'-':p.riders),_tn('cntRides',p.rides==null?'-':p.rides)];
   if(p.first_rides!=null)out.push(t('acRxFirst').replace('{0}',p.first_rides));
   if(p.leads!=null)out.push(t('acRxLeads').replace('{0}',p.leads));
-  if(p.volunteers!=null)out.push(t('acRxVols').replace('{0}',p.volunteers));
-  if(p.prev_riders!=null)out.push(t('acRxPrev').replace('{0}',p.prev_riders));
+  if(p.volunteers!=null)out.push(_tnk('acRxVols',p.volunteers).replace('{0}',p.volunteers));
+  if(p.prev_riders!=null)out.push(_tnk('acRxPrev',p.prev_riders).replace('{0}',p.prev_riders));
   return out.join(' · ');
 }
 function _acRepHtml(){
@@ -306,19 +306,19 @@ async function _acRepEdSave(id){
   else if(f.drop)row.img=null;
   const r=await sb.from('hub_posts').update(row).eq('id',id);if(_writeErr(r,'save report'))return;
   delete row.img;Object.assign(p,row);S._acRepEd=null;S._acRepImg=null;S._acRepCur=null;S._acRepF={};
-  logAction(`${t('acReport')}: ${_acDate(p.shows_from)}`);renderCommunity();
+  logAction(_lgw(()=>`${t('acReport')}: ${_acDate(p.shows_from)}`));renderCommunity();
 }
 async function _acRepHide(id,on){
   const p=(S._ac.posts||[]).find(x=>x.id===id);if(!p)return;
   const r=await sb.from('hub_posts').update({hidden:!!on}).eq('id',id);if(_writeErr(r,'hide report'))return;
-  p.hidden=!!on;logAction(`${t('acReport')}: ${_acDate(p.shows_from)} · ${t(on?'acRxHidden':'acRxShow')}`);renderCommunity();
+  p.hidden=!!on;logAction(_lgw(()=>`${t('acReport')}: ${_acDate(p.shows_from)} · ${t(on?'acRxHidden':'acRxShow')}`));renderCommunity();
 }
 function _acRepFormHtml(rows){
   if(!_editOk('community'))return rows; // app72-6
   if(!S._acRepNew)return rows+`<button type="button" class="btn-secondary cmy-mt12" data-on-click="${_on('_acRepForm',true)}">+ ${t('acRepNew')}</button>`;
   const sats=_acRepSats(),sid=S._acRepSess&&sats.some(s=>s.id===S._acRepSess)?S._acRepSess:(sats[0]&&sats[0].id)||'',n=_acRepCount(sid),img=S._acRepImg,f=S._acRepF||{};
   return rows+`<div class="inline-form bdg-form"><div class="form-row"><div class="form-group"><label for="ac-r-sess">${t('acRepRide')}</label><select id="ac-r-sess" data-on-change="${_on('_acRepPick',_P('value'))}">${sats.map(s=>`<option value="${esc(s.id)}"${s.id===sid?' selected':''}>${esc(_acDate(s.session_date||s.id))}</option>`).join('')}</select></div>
-      <div class="form-group"><span class="am-meta">${esc(t('acRepCounts').replace('{0}',n.riders).replace('{1}',n.rides))}</span></div></div>
+      <div class="form-group"><span class="am-meta">${esc(_tn('cntRiders',n.riders)+' · '+_tn('cntRides',n.rides))}</span></div></div>
     <div class="form-row">${_acField('ac-r-en','acRepLineEn',`type="text" maxlength="200" data-on-input="${_on('_acRepSet','en',_P('value'))}"`,f.en)}${_acField('ac-r-ar','acRepLineAr',`type="text" maxlength="200" dir="rtl" data-on-input="${_on('_acRepSet','ar',_P('value'))}"`,f.ar)}</div>
     <div class="form-row"><div class="form-group"><label for="ac-r-photo">${t('acRepPhoto')}</label><input id="ac-r-photo" type="file" accept="image/*" data-on-change="${_on('_acRepPhoto',_EL)}">${img?`<img class="ac-img" src="${esc(img)}" alt="">`:''}</div>
       ${_acField('ac-r-to','acRepUntil',`type="date" data-on-input="${_on('_acRepSet','to',_P('value'))}" data-on-change="${_on('_acRepSet','to',_P('value'))}"`,f.to||_acDays(todayStr(),6))}</div>
@@ -350,7 +350,7 @@ async function _acRepSave(){
   const n=_acRepCount(sid);
   const row={id:'post_'+uid(),session_id:sid,line:_acVal('ac-r-en')||null,line_ar:_acVal('ac-r-ar')||null,riders:n.riders,rides:n.rides,img:S._acRepImg||null,shows_from:todayStr(),shows_until:to,created_by:_opName()||null};
   const r=await sb.from('hub_posts').insert(row);if(_writeErr(r,'save report'))return;
-  delete row.img;S._ac.posts=[row,...(S._ac.posts||[])];S._acRepNew=false;S._acRepImg=null;S._acRepF={};logAction(t('acRepNew'));renderCommunity();
+  delete row.img;S._ac.posts=[row,...(S._ac.posts||[])];S._acRepNew=false;S._acRepImg=null;S._acRepF={};logAction(_lgw(()=>t('acRepNew')));renderCommunity();
 }
 async function _acRepDel(id){
   if(!_acArm('po'+id))return;
@@ -397,13 +397,13 @@ function _acMonthName(m){try{return _fmtD(new Date(String(m).slice(0,7)+'-15T12:
 function _acMonth0(){return todayStr().slice(0,7)+'-01';}
 function _acClubHtml(){return _acCgHtml()+_acRamHtml();}
 function _acCgHtml(){
-  const L=S._ac.club,head=`<h2 class="form-title">${t('acRxGoalT')}</h2><div class="cmy-am-sub">${t('acRxGoalHelp')}</div>`;
+  const L=S._ac.club,head=`<h2 class="form-title">${t('acRxGoalT')}</h2>`;
   if(!L)return head+_emptyState(t('acMissing'));
   const can=_editOk('community'); // app72-6
   const m0=_acMonth0(),y=+m0.slice(0,4),mo=+m0.slice(5,7),months=[...Array(15)].map((_,i)=>new Date(Date.UTC(y,mo-1+i,1)).toISOString().slice(0,10));
   const rows=L.slice().sort((a,b)=>String(b.month).localeCompare(String(a.month))).map(r=>{const m=String(r.month).slice(0,10),live=m>=m0;
     return`<div class="am-tag-row" data-cgoal="${esc(m)}"><strong>${esc(_acMonthName(m))}</strong><span class="am-meta">${esc(t('acRxStored').replace('{0}',r.target))} · ${t(r.manual?'acRxManual':'acRxSized')}</span>
-      ${live&&can?`<div class="cmy-am-tacts"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_acCgPick',m)}">${t('acRxChange')}</button>${r.manual?_acSureBtn('cg'+m,t('acRxClear'),'_acCgClear',m):''}</div>`:''}</div>`;}).join('')||_emptyState(t('acNone'));
+      ${live&&can?`<div class="cmy-am-tacts"><button type="button" class="btn-sm btn-secondary" title="${esc(t('acRxGoalHelp'))}" data-on-click="${_on('_acCgPick',m)}">${t('acRxChange')}</button>${r.manual?_acSureBtn('cg'+m,t('acRxClear'),'_acCgClear',m):''}</div>`:''}</div>`;}).join('')||_emptyState(t('acNone'));
   const pick=S._acCgM&&months.includes(S._acCgM)?S._acCgM:m0;
   if(!can)return head+rows;
   return head+rows+`<h3 class="tg-sub">${t('acRxSetT')}</h3><div class="inline-form bdg-form" id="ac-cg-form"><div class="form-row">
@@ -422,19 +422,19 @@ async function _acCgSave(){
   const r=await sb.from('hub_club_goals').upsert(row,{onConflict:'month'});if(_writeErr(r,'save club goal'))return;
   const was=(S._ac.club||[]).find(x=>String(x.month).slice(0,10)===m);
   S._ac.club=[...(S._ac.club||[]).filter(x=>x!==was),{...(was||{}),...row}];S._acCgM=null;S._acCgT=null;
-  const msg=`${t('acNumClub')}: ${_acMonthName(m)} · ${n}`;toast(msg);logAction(msg);renderCommunity();
+  const msg=_lgw(()=>`${t('acNumClub')}: ${_acMonthName(m)} · ${n}`);toast(msg);logAction(msg);renderCommunity();
 }
 async function _acCgClear(m){
   if(!_acArm('cg'+m))return;
   const r=await sb.from('hub_club_goals').delete().eq('month',m).eq('manual',true);if(_writeErr(r,'clear club goal'))return;
-  S._ac.club=(S._ac.club||[]).filter(x=>String(x.month).slice(0,10)!==m);logAction(`${t('acNumClub')}: ${_acMonthName(m)} · ${t('acRxClear')}`);renderCommunity();
+  S._ac.club=(S._ac.club||[]).filter(x=>String(x.month).slice(0,10)!==m);logAction(_lgw(()=>`${t('acNumClub')}: ${_acMonthName(m)} · ${t('acRxClear')}`));renderCommunity();
 }
 function _acRamLen(a,b){const x=Date.parse(a+'T00:00:00Z'),y=Date.parse(b+'T00:00:00Z');return isFinite(x)&&isFinite(y)?Math.round((y-x)/864e5)+1:0;}
 function _acRamHtml(){
   const L=S._ac.ramadan,can=_editOk('community'),ed=can?S._acRamEd:null,head=`<h2 class="form-title cmy-mt12">${t('acRxRamT')}</h2>`; // app72-6
   if(!L)return head+_emptyState(t('acMissing'));
   const rows=L.slice().sort((a,b)=>Number(a.year)-Number(b.year)).map(r=>{const y=Number(r.year),a=String(r.starts_on||'').slice(0,10),b=String(r.ends_on||'').slice(0,10);
-    return`<div class="am-tag-row" data-ram="${y}"><strong><bdi>${y}</bdi></strong><span class="am-meta">${esc(_acDate(a))} – ${esc(_acDate(b))} · ${esc(t('acRxRamDays').replace('{0}',_acRamLen(a,b)))}</span>
+    return`<div class="am-tag-row" data-ram="${y}"><strong><bdi>${y}</bdi></strong><span class="am-meta">${esc(_acDate(a))} – ${esc(_acDate(b))} · ${esc(_tn('cntDays',_acRamLen(a,b)))}</span>
       ${r.confirmed?`<span class="ac-ram-ok">${t('acRxRamConf')}</span>`:`<span class="badge-closed">${t('acRxRamProj')}</span>`}
       ${can?`<div class="cmy-am-tacts"><button type="button" class="btn-sm ${ed===y?'btn-primary':'btn-secondary'}" aria-expanded="${ed===y}" data-on-click="${_on('_acRamEdit',y)}">${t('editBtn2')}</button></div>`:''}</div>${ed===y?_acRamForm(r):''}`;}).join('')||_emptyState(t('acNone'));
   return head+rows+(ed===0?_acRamForm(null):can?`<button type="button" class="btn-secondary cmy-mt12" data-on-click="${_on('_acRamEdit',0)}">+ ${t('acRxRamAdd')}</button>`:'');
@@ -454,7 +454,7 @@ async function _acRamSave(y0){
   const row={year:y,starts_on:a,ends_on:b,confirmed:ok};
   const r=await sb.from('hub_ramadan').upsert(row,{onConflict:'year'});if(_writeErr(r,'save ramadan'))return;
   S._ac.ramadan=[...(S._ac.ramadan||[]).filter(x=>Number(x.year)!==y),row];S._acRamEd=null;
-  const msg=`${t('acRxRamT')} ${y}: ${_acDate(a)} – ${_acDate(b)} · ${t(ok?'acRxRamConf':'acRxRamProj')}`;toast(msg);logAction(msg);renderCommunity();
+  const msg=_lgw(()=>`${t('acRxRamT')} ${y}: ${_acDate(a)} – ${_acDate(b)} · ${t(ok?'acRxRamConf':'acRxRamProj')}`);toast(msg);logAction(msg);renderCommunity();
 }
 function _acNumPick(k){S._acNumM=k;renderCommunity();}
 async function _acNumLoad(m){
@@ -467,7 +467,7 @@ async function _acNumLoad(m){
 function _acSquadsHtml(){
   const can=_editOk('community'); // app72-6
   return S._ac.squads.map(q=>{const n=S._ac.sqm.filter(m=>m.squad_id===q.id).length;
-    return`<div class="am-tag-row" data-squad="${esc(q.id)}"><strong>${esc(q.name)}</strong><span class="am-meta">${esc(t('acMembersN').replace('{0}',n).replace('{1}',q.code))}</span>${can?`<div class="cmy-am-tacts">${_acSureBtn('sq'+q.id,t('deleteBtn'),'_acSquadDel',q.id)}</div>`:''}</div>`;}).join('')||_emptyState(t('acNone'));
+    return`<div class="am-tag-row" data-squad="${esc(q.id)}"><strong>${esc(q.name)}</strong><span class="am-meta">${esc(_tnk('acMembersN',n).replace('{0}',n).replace('{1}',q.code))}</span>${can?`<div class="cmy-am-tacts">${_acSureBtn('sq'+q.id,t('deleteBtn'),'_acSquadDel',q.id)}</div>`:''}</div>`;}).join('')||_emptyState(t('acNone'));
 }
 async function _acSquadDel(id){
   if(!_acArm('sq'+id))return;

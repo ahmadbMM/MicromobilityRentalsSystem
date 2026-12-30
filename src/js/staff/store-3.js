@@ -87,8 +87,8 @@ async function _spsImpRun(dry){
   if(!dry&&res.ok!==false&&!(res.errors||[]).length){
     D.done=true;_spsDlgDraw();
     const pc=res.products||{};
-    toast(t('spsImpDone').replace('{0}',(Number(pc.created)||0)+(Number(pc.updated)||0)));
-    logAction(`${t('spsImpQ')}: ${D.file} (${D.rows.length})`,{k:'store',e:'store_product',id:'import'});
+    toast(_tnk('spsImpDone',(Number(pc.created)||0)+(Number(pc.updated)||0)).replace('{0}',(Number(pc.created)||0)+(Number(pc.updated)||0)));
+    logAction(_lgw(()=>`${t('spsImpQ')}: ${D.file} (${D.rows.length})`),{k:'store',e:'store_product',id:'import'});
     await Promise.all([_stoProdLoad(true),_spsLoad(true)]);
     return;
   }
@@ -107,22 +107,22 @@ function _spsIeTxt(e){
 }
 function _spsImpBody(D){
   const res=D.res,errs=res&&Array.isArray(res.errors)?res.errors:[],ok=res&&res.ok!==false&&!errs.length;
-  const prev=D.rows?`<div class="sto-muted">${esc(t('spsImpFile').replace('{0}',D.file).replace('{1}',D.rows.length).replace('{2}',new Set(D.rows.map(r=>r.slug).filter(Boolean)).size))}</div>
+  const prev=D.rows?`<div class="sto-muted">${esc(`${D.file}: ${_tn('cntLines',D.rows.length)} · ${_tn('cntProducts',new Set(D.rows.map(r=>r.slug).filter(Boolean)).size)}`)}</div>
     ${D.unknown.length?`<div class="sto-muted">${esc(t('spsImpSkip').replace('{0}',D.unknown.join(', ')))}</div>`:''}
     <div class="sps-tbl-w"><table class="sps-tbl"><thead><tr><th scope="col">${esc(t('spsLine'))}</th>${['slug','name_en','category','price','sku','size','color_en','stock'].map(c=>`<th scope="col">${esc(c)}</th>`).join('')}</tr></thead>
     <tbody>${D.rows.slice(0,8).map((r,i)=>`<tr><td>${D.lines[i]||i+2}</td>${['slug','name_en','category','price','sku','size','color_en','stock'].map(c=>`<td><bdi>${esc(r[c]||'')}</bdi></td>`).join('')}</tr>`).join('')}</tbody></table></div>
     ${D.rows.length>8?`<div class="sto-muted">${esc(t('spsImpMore').replace('{0}',D.rows.length-8))}</div>`:''}`:'';
   const sum=res?(()=>{const pc=res.products||{},vc=res.variants||{},sc=res.suppliers||{},nn=x=>Number(x)||0;
-    return`<div class="sps-imp-sum${ok?' sps-ok':''}" role="status"><b>${esc(t(D.done?'spsImpDoneH':ok?'spsImpReady':'spsImpErrs').replace('{0}',errs.length))}</b>
+    return`<div class="sps-imp-sum${ok?' sps-ok':''}" role="status"><b>${esc(_tnk(D.done?'spsImpDoneH':ok?'spsImpReady':'spsImpErrs',errs.length).replace('{0}',errs.length))}</b>
       <span>${esc(t('spsImpCounts').replace('{0}',nn(pc.created)).replace('{1}',nn(pc.updated)).replace('{2}',nn(vc.created)).replace('{3}',nn(vc.updated)))}${nn(sc.created)?' · '+esc(t('spsImpSups').replace('{0}',nn(sc.created))):''}</span>
-      ${nn(res.stock_kept)?`<span id="sps-imp-kept">${esc(t('spsImpKept').replace('{0}',nn(res.stock_kept)))}</span>`:''}</div>`;})():'';
+      ${nn(res.stock_kept)?`<span id="sps-imp-kept">${esc(_tnk('spsImpKept',nn(res.stock_kept)).replace('{0}',nn(res.stock_kept)))}</span>`:''}</div>`;})():'';
   const el=errs.slice(0,60).map(e=>{const i=Number(e.row)-1,ln=D.lines[i]||(i+2);return`<li><b>${esc(t('spsLineN').replace('{0}',ln))}</b>${e.col?` · <bdi dir="ltr">${esc(e.col)}</bdi>`:''}: ${esc(_spsIeTxt(e))}</li>`;}).join('');
   return{t:t('spsImpQ'),wide:1,
     body:`<div class="sto-bulk-row"><button type="button" class="btn-secondary btn-sm" data-on-click="${_on("_spsImpPick")}"${_spsBusyAttr(D)}>${esc(t(D.rows?'spsImpOther':'spsImpPick'))}</button>
         <button type="button" class="btn-muted btn-sm" data-on-click="${_on("_spsExport",'tpl')}"${_spsBusyAttr(D)}>${esc(t('spsExpTpl'))}</button></div>
       ${D.busy?`<div class="sto-muted" role="status">${esc(t('spsImpChecking'))}</div>`:''}${prev}${sum}
       ${el?`<ul class="sps-ie">${el}</ul>${errs.length>60?`<div class="sto-muted">${esc(t('spsImpMore').replace('{0}',errs.length-60))}</div>`:''}`:''}`,
-    acts:D.done?'':`<button type="button" class="btn-primary" data-on-click="${_on("_spsImpRun",false)}"${ok&&!D.busy&&!D.done?'':' disabled'}${D.busy?' aria-busy="true"':''}>${esc(t('spsImpGo').replace('{0}',D.rows?D.rows.length:0))}</button>`};
+    acts:D.done?'':`<button type="button" class="btn-primary" data-on-click="${_on("_spsImpRun",false)}"${ok&&!D.busy&&!D.done?'':' disabled'}${D.busy?' aria-busy="true"':''}>${esc(_tnk('spsImpGo',D.rows?D.rows.length:0).replace('{0}',D.rows?D.rows.length:0))}</button>`};
 }
 // ── Bulk edit: the price change by % or SAR (as before, with its Undo) and the database's staff_store_bulk actions ──
 const SPS_BULK=[['publish','spsBkPublish'],['unpublish','spsBkUnpublish'],['preview_on','spsBkPrevOn'],['preview_off','spsBkPrevOff'],['schedule','spsBkSchedule'],['category','spsBkCategory'],
@@ -196,14 +196,14 @@ async function _spsBulkGo(){
       renderStore();return;}
     const imgs=imgs0;
     if(O.bulk===B)O.bulk=null;
-    toast(t('spsBulkDone').replace('{0}',t(lbl)).replace('{1}',n));
-    logAction(`${t('stoProducts')}: ${t(lbl)} · ${n}`,{k:'store',e:'store_product',id:ids[0]});
+    toast(_tnk('spsBulkDone',n,1).replace('{0}',t(lbl)).replace('{1}',n));
+    logAction(_lgw(()=>`${t('stoProducts')}: ${t(lbl)} · ${n}`),{k:'store',e:'store_product',id:ids[0]});
     await Promise.all([_stoProdLoad(true),_spsLoad(true)]);
     if(imgs.length)_stoImgFree(imgs).then(_catStorageRemove);
   };
-  if(mode==='delete')confirmDialog({title:t('spsBkDelQ').replace('{0}',ids.length),body:esc(t('stoDeleteBody')),confirmLabel:t('spsBkDelete'),confirmClass:'btn-red',cancelLabel:t('stoKeepProduct'),onConfirm:go});
+  if(mode==='delete')confirmDialog({title:_tnk('spsBkDelQ',ids.length).replace('{0}',ids.length),body:esc(t('stoDeleteBody')),confirmLabel:t('spsBkDelete'),confirmClass:'btn-red',cancelLabel:t('stoKeepProduct'),onConfirm:go});
   // Schedule with both dates empty takes the schedule off every ticked product: asked first, it was done at once
-  else if(mode==='schedule'&&val.v&&!val.v.publish_at&&!val.v.unpublish_at)confirmDialog({title:t('spsBkSchedClrQ').replace('{0}',ids.length),confirmLabel:esc(t('removeBtn')),confirmClass:'btn-red',onConfirm:go});
+  else if(mode==='schedule'&&val.v&&!val.v.publish_at&&!val.v.unpublish_at)confirmDialog({title:_tnk('spsBkSchedClrQ',ids.length).replace('{0}',ids.length),confirmLabel:esc(t('removeBtn')),confirmClass:'btn-red',onConfirm:go});
   else await go();
 }
 // ── Barcodes by the camera, where the browser has BarcodeDetector (the button is not drawn elsewhere; scanner guns type) ──
@@ -404,7 +404,7 @@ async function _spcSortGo(){
       for(const kind of Object.keys(P)){
         let r;try{r=await sb.rpc('staff_store_sort',{p_kind:kind,p_keys:P[kind]});}catch(e){r={error:e};}
         if(r.error){delete Q.sortQ[kind];toast(_spcSay(r.error),'error');if(kind==='categories')await _stoCategoriesLoad(true);else await _stoCollsLoad(true);continue;}
-        logAction(`${t(kind==='categories'?'spcVCats':'spcVColls')}: ${t('spcOrderLog')}`,{k:'store',e:kind==='categories'?'store_category':'store_collection',id:kind});
+        logAction(_lgw(()=>`${t(kind==='categories'?'spcVCats':'spcVColls')}: ${t('spcOrderLog')}`),{k:'store',e:kind==='categories'?'store_category':'store_collection',id:kind});
       }
     }
   }finally{Q.sortRun=false;}
@@ -516,7 +516,7 @@ function _spcCatBody(D){
   if(D.mode==='del'){
     const n=_spcProdN(D.slug0),opts=_spcCatTree().filter(c=>c.slug!==D.slug0&&c.slug!=='gift');
     return{t:t('spcCatDelQ').replace('{0}',nm),
-      body:kids.length?`<div class="sto-err" role="alert">${esc(t('spcErrChildren'))}</div>`:(n?`<div>${esc(t('spcCatDelN').replace('{0}',n))}</div>`:'')+(n===0?`<div>${esc(t('spcCatDelNone'))}</div>`
+      body:kids.length?`<div class="sto-err" role="alert">${esc(t('spcErrChildren'))}</div>`:(n?`<div>${esc(_tnk('spcCatDelN',n).replace('{0}',n))}</div>`:'')+(n===0?`<div>${esc(t('spcCatDelNone'))}</div>`
         :`<div class="form-group"><label for="spc-move">${esc(t('spcCatMoveTo'))}</label><select id="spc-move" data-on-change="${_on('_spcDlgIn','moveTo',_P('value'))}"><option value="">${esc(t('spcCatMovePick'))}</option>${opts.map(c=>`<option value="${esc(c.slug)}"${D.moveTo===c.slug?' selected':''}>${esc(_stoCatLabel(c.slug))}</option>`).join('')}</select></div>`),
       acts:`<button type="button" class="btn-secondary" data-on-click="${_on('_spcCatDelAsk')}"${D.busy?' disabled':''}>${esc(t('stoBack'))}</button>${kids.length?'':`<button type="button" class="btn-red" id="spc-del-go" data-on-click="${_on('_spcCatDel')}"${D.busy?' disabled aria-busy="true"':''}>${esc(t('spcCatDel'))}</button>`}`};
   }
@@ -568,7 +568,7 @@ async function _spcCatSave(){
   if(_spcRefused(r)||_writeErr(r,'store category')){if(S._spcD===D)_spcDlgDraw();return;}
   if(D.img0&&D.img0!==D.image)_catStorageRemove([D.img0]); // the photo it let go
   D.added=[];
-  logAction(`${t('spcVCats')}: ${row.name_en}${!D.isNew&&slug!==D.slug0?' ('+D.slug0+' → '+slug+')':''}`,{k:'store',e:'store_category',id:slug});
+  logAction(_lgw(()=>`${t('spcVCats')}: ${row.name_en}${!D.isNew&&slug!==D.slug0?' ('+D.slug0+' → '+slug+')':''}`),{k:'store',e:'store_category',id:slug});
   toast(t('spcSaved'));
   if(S._spcD===D){S._spcD=null;_spcDlgDraw();}
   await _stoCategoriesLoad(true);
@@ -586,8 +586,8 @@ async function _spcCatDel(){
   if(r.error){if(S._spcD===D){D.err=_spcSay(r.error);_spcDlgDraw();}return;}
   const n=Number(r.data)||0;
   if(D.img0)_catStorageRemove([D.img0]);
-  logAction(`${t('spcCatDel')}: ${D.f.name_en||D.slug0}${n?' → '+D.moveTo+' ('+n+')':''}`,{k:'store',e:'store_category',id:D.slug0});
-  toast(t('spcCatDeleted').replace('{0}',n));
+  logAction(_lgw(()=>`${t('spcCatDel')}: ${D.f.name_en||D.slug0}${n?' → '+D.moveTo+' ('+n+')':''}`),{k:'store',e:'store_category',id:D.slug0});
+  toast(_tnk('spcCatDeleted',n).replace('{0}',n));
   if(S._spcD===D){S._spcD=null;_spcDlgDraw();}
   await _stoCategoriesLoad(true);if(n)_stoProdLoad(true);
 }
@@ -614,7 +614,7 @@ function _spcCollsHtml(){
   if(!Q.colls.length)return _emptyState(esc(t('spcCollNone')),_spcRo()?{}:_stoEmptyAct('_spcCollOpen','spcCollNew',1));
   const ed=!_spcRo(),L=Q.colls,td=todayStr();
   return`<div class="spc-list">${L.map((c,i)=>{
-    const what=c.kind==='manual'?_tn('spcProdN',(c.items||[]).length):c.kind==='sale'?t('spcUpToN').replace('{0}',c.max_items):t('spcLastDays').replace('{0}',c.days);
+    const what=c.kind==='manual'?_tn('spcProdN',(c.items||[]).length):c.kind==='sale'?t('spcUpToN').replace('{0}',c.max_items):_tn('cntLastDays',c.days);
     const when=c.starts_on||c.ends_on?[c.starts_on,c.ends_on].map(d=>d?shortDate(d):'…').join(' – '):'',off=(c.ends_on&&c.ends_on<td)||(c.starts_on&&c.starts_on>td);
     return`<div class="spc-row">${ed?_spcOrdBtns('_spcCollMove',c.slug,i,L.length,c.name_en):''}${_spcThumb(c.image)}
       <span class="spc-n"><b dir="auto">${esc(c.name_en||c.slug)}</b>${c.name_ar?`<span class="sto-muted" dir="rtl">${esc(c.name_ar)}</span>`:''}<span class="sto-muted"><bdi dir="ltr">${esc(c.slug)}</bdi></span></span>
@@ -701,7 +701,7 @@ async function _spcCollSave(){
     else{D.busy=false;if(S._spcD===D)_spcDlgDraw();await _stoCollsLoad(true);return;}
   }
   D.busy=false;
-  logAction(`${t('spcVColls')}: ${row.name_en}`,{k:'store',e:'store_collection',id:slug});
+  logAction(_lgw(()=>`${t('spcVColls')}: ${row.name_en}`),{k:'store',e:'store_collection',id:slug});
   toast(t('spcSaved'));
   if(S._spcD===D){S._spcD=null;_spcDlgDraw();}
   await _stoCollsLoad(true);
@@ -714,7 +714,7 @@ function _spcCollDel(){
     const r=await sb.from('store_collections').delete().eq('slug',slug);
     if(_writeErr(r,'store collection delete'))return;
     if(D.img0)_catStorageRemove([D.img0]);
-    logAction(`${t('spcCollDel')}: ${nm}`,{k:'store',e:'store_collection',id:slug});
+    logAction(_lgw(()=>`${t('spcCollDel')}: ${nm}`),{k:'store',e:'store_collection',id:slug});
     toast(t('spcCollDeleted'));
     if(S._spcD===D){D.added=[];S._spcD=null;_spcDlgDraw();}
     await _stoCollsLoad(true);
@@ -924,8 +924,8 @@ async function _spcSetSave(){
   const ok=await _webRestore(ch.map(k=>({key:k,value:next[k]})));
   if(!ok){if(b)b.disabled=false;return;}
   _spc().set=null;_sto().kAt=0;_stoKeysLoad(true); // the Store reads its keys again
-  pushUndo(t('spcSetLog').replace('{0}',ch.join(', ')),async()=>{const r=await _webRestore(prev);_spc().set=null;_sto().kAt=0;_stoRepaint();return r;});
-  logAction(`${t('spcSetLogT')}: ${ch.join(', ')}`,{k:'settings',e:'site_content',id:'store'});
+  pushUndo(_lgw(()=>t('spcSetLog').replace('{0}',ch.join(', '))),async()=>{const r=await _webRestore(prev);_spc().set=null;_sto().kAt=0;_stoRepaint();return r;});
+  logAction(_lgw(()=>`${t('spcSetLogT')}: ${ch.join(', ')}`),{k:'settings',e:'site_content',id:'store'});
   toast(t('paySetSaved'));
   _stoRepaint();
 }

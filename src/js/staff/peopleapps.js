@@ -177,7 +177,7 @@ function _apHistHtml(k,a){
   const L=[],add=(iso,txt,by,at)=>{const ms=at!=null?at:_apTm(iso);if(ms==null)return;L.push({ms,when:iso?fmtStamp(iso):'',txt,by:by||''});};
   const nm=String(a.invited_by_name||'').trim()||(a.invited_by&&(_custById(a.invited_by)||{}).name)||'';
   add(a.created_at,esc(t('apHSent'))+(k==='ca'&&nm?' · '+esc(t('caInvitedBy'))+' <bdi>'+esc(nm)+'</bdi>':''));
-  if((+a.submissions||1)>1)add(a.updated_at,esc(t('apHSentN').replace('{0}',a.submissions)));
+  if((+a.submissions||1)>1)add(a.updated_at,esc(_tnk('apHSentN',a.submissions).replace('{0}',a.submissions)));
   if(a.fix_asked_at){const ff=(Array.isArray(a.fix_fields)?a.fix_fields:[]).filter(Boolean).map(f=>{const x=FIX_FIELDS.find(y=>y.k===f);return t(CA_FIX_LBL[f]||(x&&x.key)||f);});
     add(a.fix_asked_at,esc(t('apHFixAsked').replace('{0}',ff.join(', '))),a.fix_asked_by);}
   if(a.fix_done_at)add(a.fix_done_at,esc(t('apHFixDone')));
@@ -278,7 +278,7 @@ async function _apMgGo(){
   drops.forEach(x=>{Object.assign(x,{merged_into:keep.id,hidden_at:now,hidden_by:by});if(S._caAppSel)S._caAppSel.delete(x.id);});
   if(st.k==='la')_laIdxKey=null;else _caIdxKey=null;
   _apMgClose();
-  const msg=_tn('apHMergedN',drops.length)+' · '+(keep.name||'');
+  const msg=_lgw(()=>_tn('apHMergedN',drops.length)+' · '+(keep.name||''));
   logAction(msg);toast(msg,'success');
   renderCommunity();
 }

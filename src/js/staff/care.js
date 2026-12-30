@@ -161,7 +161,7 @@ function _crPopPaint(first){
   const arm=k=>S._crArm===x.id+'|'+k;
   const rb=(k,cls)=>`<button type="button" class="btn-sm ${arm(k)?'btn-red':cls}" data-on-click="${_on('_crRemedy',x.id,k)}"${x.remedy===k?' aria-pressed="true"':''}>${esc(t(arm(k)?'crSure':CR_REMEDY[k]))}</button>`;
   const msg=ph?_crSorryText(x):'',wa=ph?'https://wa.me/'+ph+'?text='+encodeURIComponent(msg):'';
-  const st=(k,cls)=>x.status===k?'':`<button type="button" class="btn-sm ${cls}" data-on-click="${_on('_crStatus',x.id,k)}">${esc(t({new:'crBackNew',contacted:'crMarkContacted',resolved:'crResolve'}[k]))}</button>`;
+  const st=(k,cls)=>x.status===k?'':`<button type="button" class="btn-sm ${cls}"${k==='contacted'?` title="${esc(t('crSub'))}"`:''} data-on-click="${_on('_crStatus',x.id,k)}">${esc(t({new:'crBackNew',contacted:'crMarkContacted',resolved:'crResolve'}[k]))}</button>`;
   // what staff typed and have not saved stays through a repaint (a remedy's arm, the language, Mark contacted, the owners):
   // a field whose value differs from the one it was drawn with is put back (bug hunt 2026-12-09)
   const CRF=['cause','owner','note','promise','reply'],keep={};
@@ -227,7 +227,7 @@ async function _crWrite(id,patch,ctx){
 async function _crStatus(id,st){
   const x=_crGet(id);if(!x||!CR_ST[st]||x.status===st)return;
   if(!(await _crWrite(id,{status:st},'care '+st)))return;
-  const msg=t('crDone_'+st).replace('{0}',_crName(x));logAction(msg,{k:'care',e:'care_cases',id:String(id)});toast(msg,'success');
+  const msg=_lgw(()=>t('crDone_'+st).replace('{0}',_crName(x)));logAction(msg,{k:'care',e:'care_cases',id:String(id)});toast(msg,'success');
   _crPaint();_crPopPaint();
 }
 async function _crSave(id){
@@ -237,7 +237,7 @@ async function _crSave(id){
   Object.keys(cmp).forEach(k=>{const nv=v(k);if(nv!=null&&nv!==String(x[cmp[k]]||''))p[cmp[k]]=nv;});
   if(!Object.keys(p).length){toast(t('sfsNoChange'),'info');return;}
   if(!(await _crWrite(id,p,'care save')))return;
-  const msg=t(p.reply?'crReplied':'crSaved').replace('{0}',_crName(x));logAction(msg,{k:'care',e:'care_cases',id:String(id)});toast(msg,'success');
+  const msg=_lgw(()=>t(p.reply?'crReplied':'crSaved').replace('{0}',_crName(x)));logAction(msg,{k:'care',e:'care_cases',id:String(id)});toast(msg,'success');
   _crPaint();_crPopPaint();
 }
 // The recovery message was opened in WhatsApp (the link itself is logged as a WhatsApp, care_sorry): the case is Contacted.
@@ -252,7 +252,7 @@ async function _crRemedy(id,k){
   if(r&&r.error){_writeErr(r,'care remedy');_crPopPaint();return;}
   const d=r&&r.data||{};
   if(!d.ok){toast(t({manager:'crErrMgr',account:'crErrAcct',used:'crErrUsed'}[d.error]||'errConnection'),'error');_crPopPaint();return;}
-  const msg=t('crRemDone').replace('{0}',t(CR_REMEDY[k])).replace('{1}',_crName(x))+(d.code?' · '+d.code:'');
+  const msg=_lgw(()=>t('crRemDone').replace('{0}',t(CR_REMEDY[k])).replace('{1}',_crName(x))+(d.code?' · '+d.code:''));
   logAction(msg,{k:'care',e:'care_cases',id:String(id)});toast(msg,'success');
   await _crLoad(true);
 }
@@ -303,7 +303,7 @@ function renderCare(){
   else if(tab==='set'){_crOwnersLoad();body=_crSetHtml();}
   else if(tab==='ft'||tab==='review')body=`<div id="cr-host" class="cr-host">${skeletonList()}</div>`;
   else body=_crCasesHtml();
-  el.innerHTML=`${_secHead(esc(t('crTitle')),esc(t('crSub')))}${_secFoldRow('care')}${nav}<div class="form-section ws-mt0" id="cr-panel" role="tabpanel" aria-labelledby="cr-tab-${esc(tab)}">${body}</div>`;
+  el.innerHTML=`${_secHead(esc(t('crTitle')))}${_secFoldRow('care')}${nav}<div class="form-section ws-mt0" id="cr-panel" role="tabpanel" aria-labelledby="cr-tab-${esc(tab)}">${body}</div>`;
   // the Care lists build's two tabs draw into the host (named by text: they live in that build's code)
   if(tab==='ft'||tab==='review'){const f=globalThis[tab==='ft'?'_sft'+'Render':'_cxReview'+'Render'],h=document.getElementById('cr-host');if(h){if(typeof f==='function')f(h);else h.innerHTML=_emptyState(esc(t('crSoon')));}}
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos[0],pos[1]);}catch(_){}}

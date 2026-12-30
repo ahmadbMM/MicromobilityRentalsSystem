@@ -61,7 +61,7 @@ test.describe('@staff:bookings s10 section header', () => {
     const more = head.locator('.sh-more');
     await expect(more).toHaveText(/More actions/);
     await more.click();
-    await expect(sheet(page).locator('.rmt-grp-h')).toHaveText(['Session', 'Add', 'People', 'Reports', 'Your shift']); // no View: the density is Settings > Display's one switch (2026-12-08). Session: Open the night (D10)
+    await expect(sheet(page).locator('.rmt-grp-h')).toHaveText(['Right now', 'Session', 'Add', 'People', 'Reports', 'Your shift']); // no View: the density is Settings > Display's one switch (2026-12-08). Session: Open the night (D10)
     const names = await tileNames(page);
     for (const n of ['Open the night', 'Add group', 'Reminders', 'Print report', 'Bike prep', 'First-timers', 'My shift', 'Share my location · Ride leader', 'Share my location · Sweeper']) expect(names.join('|')).toContain(n);
     expect(names.join('|')).not.toMatch(/Comfortable|Compact|Reset customer password/); // Settings > Display's switch; Team > Access (2026-12-08)
@@ -80,7 +80,7 @@ test.describe('@staff:bookings s10 section header', () => {
     for (const sel of ['.co-head', '.n6t-sess', '.walkin-head']) await expect(page.locator(`#tab-queue .rq-hacts ${sel}`)).toBeHidden();
     await expect(page.locator('.fab-row .walkin-fab')).toBeVisible(); // the floating pair stays
     await tools.click();
-    expect((await sheet(page).locator('.rmt-grp-h').allInnerTexts())[0]).toBe('Session');
+    expect((await sheet(page).locator('.rmt-grp-h').allInnerTexts()).slice(0, 2)).toEqual(['Right now', 'Session']);
     const names = (await tileNames(page)).join('|');
     for (const n of ['Session settings', 'Close out (7)', 'Add group', 'Reminders', 'My shift', 'Bike prep']) expect(names).toContain(n);
     expect(names).not.toContain('Comfortable'); // the desk's table density is no phone's
@@ -88,10 +88,10 @@ test.describe('@staff:bookings s10 section header', () => {
     await page.locator('#desk-sheet .ck-go').click(); // the close-night checklist comes first (D10, 2026-11-11)
     await expect(page.locator('#confirm-modal')).toContainText(/close/i);
     await page.evaluate('closeConfirm()');
-    // search is a field across the row
+    // search is the field of the one tools line, Filters and More beside it (sp170, 131)
     const search = page.locator('#sf-search-input');
     await expect(search).toBeVisible();
-    expect((await search.boundingBox())!.width).toBeGreaterThan(300);
+    expect((await search.boundingBox())!.width).toBeGreaterThan(240);
     // the figures bar: Owing beside Not arrived, inside the screen
     const owe = page.locator('#q-live-count .q-lc-owing');
     await expect(owe).toBeVisible();

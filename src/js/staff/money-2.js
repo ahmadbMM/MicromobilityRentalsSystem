@@ -239,7 +239,7 @@ function _auSearchDraw(noLoad){
   if(!noLoad&&!A.loaded&&!A.busy){_staffPeopleLoad().then(()=>_auSearchDraw(true));_auSearchRun(true);return;}
   const ppl=Object.values(S._people||{});
   h.innerHTML=`<div class="mny-wrap">
-    <div class="mny-h"><h3 class="mny-h3">${t('auTitle')}</h3><span class="mny-note">${t('auSub')}</span></div>
+    <div class="mny-h"><h3 class="mny-h3">${t('auTitle')}</h3></div>
     <div class="mny-filters">
       <label class="mny-fld mny-fld-q"><span>${t('auSearch')}</span><input type="search" id="aus-q" class="filter-select" maxlength="100" value="${esc(A.q||'')}" placeholder="${esc(t('auSearchPh'))}" aria-label="${esc(t('auSearch'))}" data-on-change="${_on("_on_aus_set",_EV,_EL,"q")}"></label>
       ${_fPanel('mnyau',`<label class="mny-fld"><span>${t('auTable')}</span><select class="filter-select" aria-label="${esc(t('auTable'))}" data-on-change="${_on("_on_aus_set",_EV,_EL,"tbl")}"><option value="">${t('filterAll')}</option><option value="settings"${A.tbl==='settings'?' selected':''}>${esc(t('auSetPrices'))}</option>${AU_TABLES.map(tb=>`<option value="${tb}"${A.tbl===tb?' selected':''}>${esc(_auTblName(tb))}</option>`).join('')}</select></label>
@@ -306,7 +306,7 @@ async function _paRun(reset,more){
 function _paCust(r){
   if(r.customer_id){const c=_custById(r.customer_id);return c?c.name||r.customer_id:r.customer_id;}
   if(r.booking_id){const e=_qGet(r.booking_id);return e?`#${e.queueNum} ${e.name||''}`:r.booking_id;}
-  return r.what?`${r.what}${r.n_rows!=null?' · '+t('piiRowsN').replace('{0}',r.n_rows):''}`:'—';
+  return r.what?`${r.what}${r.n_rows!=null?' · '+_tn('cntRows',r.n_rows):''}`:'—';
 }
 function _paFields(r){return(r.fields||[]).map(f=>t('piiFld_'+f)).join(', ')||'—';}
 function _paRowHtml(r){
@@ -341,9 +341,9 @@ function _paReviewHtml(){
   const list=Array.isArray(A.team)?A.team:[];
   const stamp=at?t('piiReviewLast').replace('{0}',fmtStamp(rv.at)).replace('{1}',rv.by||'—'):t('piiReviewNever');
   return`<section class="mny-wrap pa-review" aria-labelledby="pa-rv-h">
-    <div class="mny-h"><h3 class="mny-h3" id="pa-rv-h">${t('piiReviewTitle')}</h3><span class="mny-note">${t('piiReviewSub')}</span></div>
+    <div class="mny-h"><h3 class="mny-h3" id="pa-rv-h">${t('piiReviewTitle')}</h3></div>
     <div class="pa-stamp${due?' pa-due':''}" role="status"><span>${esc(stamp)}</span>${due?` <b>${t('piiReviewDue')}</b>`:''}
-      ${isAdmin()?`<button type="button" class="btn-secondary btn-sm" id="pa-rv-btn" data-on-click="${_on('_paReviewed')}">${t('piiReviewBtn')}</button>`:''}</div>
+      ${isAdmin()?`<button type="button" class="btn-secondary btn-sm" id="pa-rv-btn" title="${esc(t('piiReviewSub'))}" data-on-click="${_on('_paReviewed')}">${t('piiReviewBtn')}</button>`:''}</div>
     ${A.teamErr?_loadErr(esc(A.teamErr),_on('_paTeamRetry')):A.team==='busy'?_ldg():`<div class="mny-tw" tabindex="0" role="group" aria-label="${esc(t('piiReviewTitle'))}"><table class="t-cards mny-t pa-tbl"><thead><tr><th>${t('piiColWho')}</th><th>${t('piiColRole')}</th><th>${t('piiColSections')}</th><th>${t('tmCaps')}</th><th>${t('tmLastSignIn')}</th></tr></thead><tbody>
       ${list.map(x=>`<tr${x.more.disabled_at?' class="pa-off"':''}><td><bdi>${esc(x.more.display_name||x.email||x.user_id)}</bdi>${x.more.display_name&&x.email?`<div class="am-meta"><bdi dir="ltr">${esc(x.email)}</bdi></div>`:''}${x.more.disabled_at?` <span class="tm-pin tm-off">${t('tmDisabled')}</span>`:''}</td><td>${esc(_roleLabel(x.role,x.pm))}</td><td>${esc(_paSecsTxt(x))}</td><td>${esc(_paCapsTxt(x))}</td><td>${x.more.last_sign_in_at?esc(fmtStamp(x.more.last_sign_in_at)):t('tmNever')}</td></tr>`).join('')}
     </tbody></table></div>`}
@@ -365,7 +365,7 @@ function _paDraw(noLoad){
   if(!noLoad&&!A.loaded&&!A.busy){_staffPeopleLoad().then(()=>_paDraw(true));_paRun(true);return;}
   const ppl=Object.values(S._people||{});
   h.innerHTML=`<div class="mny-wrap">
-    <div class="mny-h"><h3 class="mny-h3">${t('piiTitle')}</h3><span class="mny-note">${t('piiSub')}</span></div>
+    <div class="mny-h"><h3 class="mny-h3">${t('piiTitle')}</h3></div>
     <div class="mny-filters">
       ${_fPanel('mnypa',`<label class="mny-fld"><span>${t('piiColWho')}</span><select class="filter-select" aria-label="${esc(t('piiColWho'))}" data-on-change="${_on("_on_pa_set",_EV,_EL,"who")}"><option value="">${t('filterAll')}</option>${ppl.map(p=>`<option value="${esc(p.user_id)}"${A.who===p.user_id?' selected':''}>${esc(p.name||p.email||p.user_id)}</option>`).join('')}</select></label>
       <label class="mny-fld"><span>${t('piiColRider')}</span><input type="text" class="filter-select" maxlength="80" value="${esc(A.cust)}" aria-label="${esc(t('piiColRider'))}" data-on-change="${_on("_on_pa_set",_EV,_EL,"cust")}"></label>
@@ -487,7 +487,7 @@ function _exDraw(noLoad){
   const byOp={};list.forEach(i=>{const o=i.op||'—';const x=byOp[o]||(byOp[o]={n:0,amt:0,types:{}});x.n++;x.amt+=i.amt;x.types[i.type]=(x.types[i.type]||0)+1;});
   const r2=n=>Math.round(n*100)/100;
   h.innerHTML=`<div class="mny-wrap">
-    <div class="mny-h"><h3 class="mny-h3">${t('exTitle')}</h3><span class="mny-note">${t('exSub')}</span></div>
+    <div class="mny-h"><h3 class="mny-h3">${t('exTitle')}</h3></div>
     <div class="mny-filters">
       ${_fPanel('mnyex',`${_rngFields('_exS','_exLoad')}
       <label class="mny-fld"><span>${t('exOperator')}</span><select class="filter-select" aria-label="${esc(t('exOperator'))}" data-on-change="${_on("_on_ex_op",_EV,_EL)}"><option value="">${t('filterAll')}</option>${ops.map(o=>`<option value="${esc(o)}"${E.op===o?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`,'',[..._fS(()=>_exS(),'op'),_mnyRngSpec('_exS',6)],()=>_exDraw())}
@@ -521,7 +521,7 @@ function _exPrint(){
     <table><thead><tr><th>${t('colDate')}</th><th>${t('exType')}</th><th>${t('exWhat')}</th><th>${t('logColAmount')}</th><th>${t('exOperator')}</th><th>${t('exReason')}</th></tr></thead>
     <tbody>${list.map(i=>`<tr><td>${esc(_auWhen(i.at))}</td><td>${esc(_exTypeName(i.type))}</td><td>${esc(i.what.join(', '))}${i.cust?' · <bdi>'+esc(i.cust)+'</bdi>':''}</td><td>${_rpAmt(i.amt)}</td><td><bdi>${esc(i.op||'—')}</bdi></td><td>${esc(i.reason||'')}</td></tr>`).join('')||`<tr><td colspan="6" class="rp-empty">—</td></tr>`}</tbody></table>`;
   _openReport(_reportShell({rid:'exc',kind:t('exTitle'),title:t('exTitle'),subtitle:`${R.from} → ${R.to}${E.op?' · '+esc(E.op):''}`,body}));
-  logAction(`${t('exTitle')}: ${R.from} → ${R.to}`);
+  logAction(_lgw(()=>`${t('exTitle')}: ${R.from} → ${R.to}`));
 }
 
 // ── M4: the till ──────────────────────────────────────────────────────────────────────────────────

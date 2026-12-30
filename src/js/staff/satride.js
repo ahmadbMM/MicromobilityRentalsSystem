@@ -112,7 +112,7 @@ function _sr2Chev(back){return`<svg aria-hidden="true" class="sr2-chev${back?' s
 function _sr2Facts(s,rows){
   const n=rows.filter(_sr2Appr).length,mu=_safeUrl(s.meet_url),mn=String((S.lang==='ar'&&s.meet_name_ar)||s.meet_name||'').trim(),bf=_bfName(s),cap=Number(s.spots)||0;
   return[`<span><span class="sr2-dow">${dayLabel(s.day)} </span>${esc(shortDate(_sr2Day(s)))}</span>`,`<span>${esc(sessionTime(s))}</span>`,
-    `<span class="sr2-places">${cap?esc(t('sr2Places')).replace('{0}',_sr2Num(n)).replace('{1}',_sr2Num(cap)):esc(t('sr2PlacesN')).replace('{0}',_sr2Num(n))}</span>`,
+    `<span class="sr2-places">${cap?esc(_tnk('sr2Places',_sr2Num(cap),1)).replace('{0}',_sr2Num(n)).replace('{1}',_sr2Num(cap)):esc(_tnk('sr2PlacesN',_sr2Num(n))).replace('{0}',_sr2Num(n))}</span>`,
     mu?`<a class="sr2-meet" href="${esc(mu)}" target="_blank" rel="noopener">${_artIcon('pin',12)} ${esc(mn||t('meetPointLbl'))}</a>`:mn?`<span>${esc(mn)}</span>`:'',
     bf?`<span>${_artIcon('cup',12)} ${esc(t('infoBreakfastAt').replace('{0}',bf))}</span>`:'',_sr3wRouteFacts(s),_sr3wWxChip(s)].filter(Boolean).join('<span class="sr2-dot" aria-hidden="true">·</span>');
 }
@@ -240,12 +240,12 @@ function _sr2MeterHtml(s,rows,cls){
 // ── A rider's row: one design, tuned per stage ──
 function _sr2RecHtml(e){
   const r=_sr2Rec(e);if(!r)return'';
-  return`<span class="sr2-rec">${r.rides?`<span class="sr2-rc">${esc(t('sr2Rides').replace('{0}',String(r.rides)))}</span>`:''}${r.given5?`<span class="sr2-rc${r.missed5?' sr2-rc-miss':''}">${esc(t('sr2Missed').replace('{0}',String(r.missed5)).replace('{1}',String(r.given5)))}</span>`:''}${r.last?`<span class="sr2-rc sr2-rc-last">${esc(t('sr2Last').replace('{0}',shortDate(r.last)))}</span>`:''}</span>`;
+  return`<span class="sr2-rec">${r.rides?`<span class="sr2-rc">${esc(_tn('cntRides',r.rides))}</span>`:''}${r.given5?`<span class="sr2-rc${r.missed5?' sr2-rc-miss':''}">${esc(t('sr2Missed').replace('{0}',String(r.missed5)).replace('{1}',String(r.given5)))}</span>`:''}${r.last?`<span class="sr2-rc sr2-rc-last">${esc(t('sr2Last').replace('{0}',shortDate(r.last)))}</span>`:''}</span>`;
 }
 function _sr2Marks(e,stage,tm){
   const r=_sr2Rec(e),mk=(c,txt,tip)=>`<span class="sr2-mk ${c}"${tip?` title="${esc(tip)}"`:''}>${txt}</span>`;
   return(_sr2First(e)?mk('sr2-mk-first',esc(t('n6cFirstChip'))):'')
-    +(r&&r.rides?mk('sr2-mk-n',_sr2Num(r.rides),t('sr2Rides').replace('{0}',String(r.rides))):'')
+    +(r&&r.rides?mk('sr2-mk-n',_sr2Num(r.rides),_tn('cntRides',r.rides)):'')
     +(r&&r.missed5?mk('sr2-mk-miss',_sr2Num(r.missed5+'/'+r.given5),t('sr2Missed').replace('{0}',String(r.missed5)).replace('{1}',String(r.given5))):'')
     +(e.status==='waiting'&&_sr2Coming(e,tm)?`<span class="sr2-mk sr2-mk-coming" role="img" aria-label="${esc(t('stillMark'))}" title="${esc(t('stillMark'))}">${_artIcon('check',11)}</span>`:'')
     +(e.bfPassAt?`<span class="sr2-mk sr2-mk-bf" role="img" aria-label="${esc(t('bfPassLbl'))}" title="${esc(t('bfPassLbl'))}">${_artIcon('cup',11)}</span>`:'')
@@ -472,7 +472,7 @@ function _sr2PrepHtml(s,rows,card){
 function _sr2PrepPrint(){
   const s=_sr2Sess();if(!s)return;
   const html=_reportShell({rid:'satprep',kind:t('sr2Prep'),title:esc(_evName(s)),subtitle:`${dayLabel(s.day)} &middot; ${shortDate(_sr2Day(s))}`,refNo:'MM-PRP-'+_sr2Day(s).slice(2).replace(/-/g,''),body:_sr3wRouteLine(s)+_sr2PrepTable(_sr2PrepData(_sr2Rows(s.id)))+_sr3pPrint(s)});
-  logAction(t('logPrintedReport'));_openReport(html,900,700);
+  logAction(_lgw(()=>t('logPrintedReport')));_openReport(html,900,700);
 }
 // The briefing's names: riders on their first Saturday, and riders reaching a badge step on this ride (the ride marks,
 // staff_sat_marks; an account tagged "No call-out at the briefing" is never named).
@@ -547,7 +547,7 @@ async function _sr2CheckIn(id){
 function _sr2NoShowAll(){
   const s=_sr2Sess();if(!s||!_sr2Ed())return;
   const ids=_sr2Rows(s.id).filter(e=>_sr2Appr(e)&&e.status==='waiting'&&!e.checkedInAt).map(e=>e.id);if(!ids.length)return;
-  confirmDialog({title:t('sr2NoShowAll'),body:esc(t('sr2NoShowAsk').replace('{0}',String(ids.length))),confirmLabel:esc(t('statusNoshow')),confirmClass:'btn-red',onConfirm:()=>_noShowMany(ids)});
+  confirmDialog({title:t('sr2NoShowAll'),body:esc(_tnk('sr2NoShowAsk',ids.length).replace('{0}',String(ids.length))),confirmLabel:esc(t('statusNoshow')),confirmClass:'btn-red',onConfirm:()=>_noShowMany(ids)});
 }
 // ── The Saturday ride's walk-in (2026-12-13, sr3k; the owner: "return the walk in button in the saturday social ride bookings
 // page and tailor it to the saturday social ride add it in both saturday social ride page and bookings page") ──
@@ -690,7 +690,7 @@ async function _sr3kGo(){
   }catch(_){return say('sr2WalkErr');}
   finally{document.body.classList.remove('sr2-quiet');}
   const e=_qGet(id);
-  logAction(`${t('sr3kWalk')}: ${e&&e.queueNum!=null?'#'+e.queueNum+' ':''}${name}`);
+  logAction(_lgw(()=>`${t('sr3kWalk')}: ${e&&e.queueNum!=null?'#'+e.queueNum+' ':''}${name}`));
   const ci=w.ci;_sr3kClose();
   S._flashId=id;S._flashColor='green';setTimeout(()=>{S._flashId=null;},800);
   renderStaffQueue();
@@ -706,7 +706,7 @@ function _sr2FinNeed(s){return _sr2Day(s)<=todayStr()&&(_coCount(s.id)>0||s.stat
 function _sr2FinishHtml(s,rows,card){
   if(!_sr2Ed()||!_editOk('queue')||!_sr2FinNeed(s))return'';
   const ap=rows.filter(_sr2Appr),ns=ap.filter(e=>e.status==='waiting'&&!e.checkedInAt).length,inn=ap.filter(e=>e.status==='active'||(e.status==='waiting'&&e.checkedInAt)).length;
-  return card('sr2-card-fin','',`<button type="button" class="btn-sm btn-green sr2-finish" aria-haspopup="dialog" data-on-click="${_on('_sr2Finish')}">${_artIcon('flag',13)} ${esc(t('sr2Finish'))}</button><div class="sr2-dim sr2-fin-n">${esc(t('sr2FinishN').replace('{0}',String(ns)).replace('{1}',String(inn)))}</div>`);
+  return card('sr2-card-fin','',`<button type="button" class="btn-sm btn-green sr2-finish" aria-haspopup="dialog" data-on-click="${_on('_sr2Finish')}">${_artIcon('flag',13)} ${esc(t('sr2Finish'))}</button><div class="sr2-dim sr2-fin-n">${esc(t('sr2FinishN').replace('{0}',_tn('cntNoShows',ns)).replace('{1}',_tn('cntBkClosed',inn)))}</div>`);
 }
 function _sr2Finish(){
   const s=_sr2Sess();if(!s||!_sr2Ed()||!_editOk('queue'))return;
@@ -838,7 +838,7 @@ async function _sr3aBack(){
   if(!await askConfirm({title:t('sr3aBackQ'),confirmLabel:t('sr3aBack'),confirmClass:'btn-primary'}))return;
   S._sr3aBB=true;const at=new Date().toISOString(),by=_opName()||'staff',sid=String(s.id);
   const ok=await _optMerge('sr3a_back',l=>[...l.filter(x=>x&&String(x.sid)!==sid).slice(-59),{sid,at,by}]);
-  S._sr3aBB=false;if(ok)logAction(`${t('sr3aBack')}: ${_sessLabel(s)}`);
+  S._sr3aBB=false;if(ok)logAction(_lgw(()=>`${t('sr3aBack')}: ${_sessLabel(s)}`));
   _sr2Paint();
 }
 // Record incident from the ride: the rider first (the checked-in riders, in a centred list), then the desk's own sheet.
@@ -965,7 +965,7 @@ function _sr3aJoinMsg(c){
 function _sr3aInvOf(cid){return _optList('natnew_inv').some(x=>x&&String(x.id)===String(cid));}
 function _sr3aInvLi(e,n){
   const c=_custById(e.customerId)||{name:e.name,phone:e.phone},wa=_waNum(c)||e.phone,dg=wa?_waDigits(wa):'',iv=_sr3aInvOf(e.customerId);
-  return`<li class="sr2-li"><span class="sr2-li-m"><b>${esc(e.name||'—')}</b><span class="sr2-dim">${esc(n>1?t('sr2Rides').replace('{0}',String(n)):t('n6cFirstChip'))}${iv?` · <span class="sr3a-inv">${esc(t('sr3aInvited'))}</span>`:''}</span></span>
+  return`<li class="sr2-li"><span class="sr2-li-m"><b>${esc(e.name||'—')}</b><span class="sr2-dim">${esc(n>1?_tn('cntRides',n):t('n6cFirstChip'))}${iv?` · <span class="sr3a-inv">${esc(t('sr3aInvited'))}</span>`:''}</span></span>
     ${dg&&_sr2Ed()?`<a class="btn-sm ${iv?'btn-muted':'btn-green'} sr3a-wa" href="https://wa.me/${esc(dg)}?text=${esc(encodeURIComponent(_sr3aJoinMsg(c)))}" target="_blank" rel="noopener" aria-label="${esc(t('sr3aInvite')+' · '+(e.name||''))}" data-on-click="${_on('_sr3aInvited',String(e.customerId))}">${_artIcon('whatsapp',14)} ${esc(t(iv?'sr3aInviteAgain':'sr3aInvite'))}</a>`:''}</li>`;
 }
 function _sr3aInvHtml(s,rows,card){
@@ -979,7 +979,7 @@ async function _sr3aInvited(cid){
   const by=_opName()||'staff',at=new Date().toISOString(),c=_custById(cid);
   try{_piiLog(cid,'',['whatsapp'],'whatsapp');}catch(_){}
   const ok=await _optMerge('natnew_inv',l=>[...l.filter(x=>x&&String(x.id)!==String(cid)).slice(-4999),{id:String(cid),by,at}]);
-  if(ok)logAction(`${t('sr3aInvited')}: ${(c&&c.name)||cid}`,{k:'natinv',id:String(cid)});
+  if(ok)logAction(_lgw(()=>`${t('sr3aInvited')}: ${(c&&c.name)||cid}`),{k:'natinv',id:String(cid)});
   _sr2Paint();
 }
 // A low score on After's ratings to Care in one tap (staff_care_open, 'manual', what the rider said as the note).
@@ -998,7 +998,7 @@ async function _sr3aCare(id){
   if(r&&r.error&&_rpcAbsent(r.error)){S._sr3aCareOff=true;_sr2Paint();return;}
   if(_writeErr(r,'care open'))return;
   (S._sr3aCare||(S._sr3aCare=new Set())).add(String(e.id));
-  logAction(`${t('sr3aCareSent')}: ${e.name||''}`);
+  logAction(_lgw(()=>`${t('sr3aCareSent')}: ${e.name||''}`));
   try{_crCount(true);}catch(_){}
   _sr2Paint();
 }
@@ -1238,7 +1238,7 @@ function _sr3pCardHtml(s,stage,rows,card){
     const b=_sr3pBal(s,rows,g),L=_sr3pLeads(s.id,g);
     return`<li class="sr2-li sr3p-g${b.over?' sr3p-over':''}"><span class="sr2-li-m"><b>${esc(_rgName(g))}</b>
       <span class="sr3p-ld">${L.length?L.map(x=>`<span class="sr3p-chip">${_sr3pLeadIc(x)} <bdi>${esc(x.n)}</bdi></span>`).join(''):`<span class="sr2-dim">${esc(t('sr3pNoLead'))}</span>`}</span>
-      <span class="sr3p-bal">${esc(t('sr3pBalTxt')).replace('{0}',_sr2Num(b.n)).replace('{1}',_sr2Num(b.l))}${b.over?` <span class="sr3p-warn" role="status">${_artIcon('warn',12)} ${esc(t(b.l?'sr3pOver':'sr3pNoLeadW').replace('{0}',String(per)))}</span>`:''}</span></span>
+      <span class="sr3p-bal">${esc(_tnk('cntRiders',b.n)).replace('{0}',_sr2Num(b.n))} · ${esc(_tnk('cntLeads',b.l)).replace('{0}',_sr2Num(b.l))}${b.over?` <span class="sr3p-warn" role="status">${_artIcon('warn',12)} ${esc(_tnk(b.l?'sr3pOver':'sr3pNoLeadW',per).replace('{0}',String(per)))}</span>`:''}</span></span>
       ${ed?`<button type="button" class="btn-sm btn-muted sr3p-edit" aria-haspopup="dialog" aria-label="${esc(t('sr3pEdit')+' · '+_rgName(g))}" data-on-click="${_on('_sr3pPickOpen',g)}">${esc(t('sr3pEdit'))}</button>`:''}</li>`;
   }).join('');
   return card('sr3p-card-leads',t('sr3pLeads'),`<ul class="sr2-ul">${li}</ul>`);
@@ -1304,7 +1304,7 @@ async function _sr3pSave(){
   if(r&&r.error){p.err=_rpcMessage(r.error);p.list=_sr3pLeads(s.id,p.g).map(x=>({...x}));p.base=p.list.slice();_sr3pPickPaint();return;}
   p.base=p.list.slice();
   const d=_sr3pD(s.id);if(d)d.leads=d.leads.filter(x=>x.g!==p.g).concat(p.list.map(x=>({...x,g:p.g})));
-  logAction(`${t('sr3pLeads')} · ${_rgName(p.g)}: ${p.list.map(x=>x.n).join(', ')||'—'}`);
+  logAction(_lgw(()=>`${t('sr3pLeads')} · ${_rgName(p.g)}: ${p.list.map(x=>x.n).join(', ')||'—'}`));
   _sr3pPickPaint();_sr2Paint();
 }
 // ── Bikes set aside the evening before (List) ──
@@ -1345,7 +1345,7 @@ async function _sr3pSend(s,pairs){
   const set=new Set((r&&r.data&&Array.isArray(r.data.set)?r.data.set:[]).map(String));
   pairs.forEach(p=>{if(!set.has(String(p.b)))return;getQueue().forEach(x=>{if(p.k&&x.id!==p.b&&x.sessionId===s.id&&(x.status==='waiting'||x.status==='waitlist')&&String(x.assignedBikeId||'')===String(p.k))x.assignedBikeId=null;});
     const e=_qGet(p.b);if(e){e.assignedBikeId=p.k||null;e.reserved=false;e.reservedBikeNo=null;if(p.k)e.toReserve=false;}});
-  if(set.size)logAction(`${t('sr3pAside')}: ${set.size}`);
+  if(set.size)logAction(_lgw(()=>`${t('sr3pAside')}: ${set.size}`));
   if(set.size)Promise.resolve(_reloadRows([...set])).catch(()=>{}).then(_sr2Paint);
   // A pair the server set nothing for (the booking no longer waiting, the bike gone) is said, and the copy read again
   // (full review 2026-12-22: the pop-up closed as if saved and the log said "0").
@@ -1358,7 +1358,7 @@ function _sr3pAside(){
   const s=_sr2Sess();if(!s||!_sr2Ed()||!_sr3pD(s.id))return;
   const P=_sr3pPlan(s);
   if(!P.pairs.length){toast(t(P.none.length?'sr3pNoFit':'sr3pAllSet'),P.none.length?'warning':'');return;}
-  confirmDialog({title:t('sr3pAside'),body:esc(t('sr3pAsk').replace('{0}',String(P.pairs.length)))+(P.none.length?`<div class="sr3p-warn">${_artIcon('warn',12)} ${esc(t('sr3pNoneN').replace('{0}',String(P.none.length)))}</div>`:''),
+  confirmDialog({title:t('sr3pAside'),body:esc(_tnk('sr3pAsk',P.pairs.length).replace('{0}',String(P.pairs.length)))+(P.none.length?`<div class="sr3p-warn">${_artIcon('warn',12)} ${esc(t('sr3pNoneN').replace('{0}',String(P.none.length)))}</div>`:''),
     confirmLabel:esc(t('sr3pAside')),confirmClass:'btn-primary',onConfirm:()=>_sr3pSend(s,P.pairs).then(_sr2Paint)});
 }
 // One rider's bike by hand: the free bikes that fit first, then the other free bikes of their type, and No bike.
@@ -1557,7 +1557,7 @@ async function _sr3mPoster(){
   const ride=_sr2Sess(),own=_ciwOf(ride),w=own||[c.v.f,c.v.t]; // the open ride's own window with its date, else the setting's (2026-12-25)
   const html=_reportShell({rid:'satposter',kind:t('sr3mSelfCfg'),title:esc(t('sr3mPosterT')),subtitle:esc((own?shortDate(_sr2Day(ride))+' · ':'')+fmt12h(w[0])+' – '+fmt12h(w[1])),no:c.v.code,
     body:`<div class="rx-poster">${ticketQR(_sr3mPosterUrl(c.v.code),420)}</div>`});
-  logAction(t('logPrintedReport'));_openReport(html,900,1000);
+  logAction(_lgw(()=>t('logPrintedReport')));_openReport(html,900,1000);
 }
 // ── The Saturday ride section, round two (sr3, the owner's picks of 2026-12-13; migration 20261213230000) ──────────────
 // n7 the weather for the ride hours, n8 cancel or move the ride in one step, n9 the route, n24 next Saturday made by itself

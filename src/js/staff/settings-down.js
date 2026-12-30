@@ -22,7 +22,7 @@ function _downTbl(s,paper){
 }
 function _downHtml(){
   const c=_downCalls(),adm=isAdmin(),ss=_downSess(),card=(id,k,h,x)=>`<section class="form-section set-card${x||''}" data-down="${id}" aria-labelledby="dwn-${id}"><h2 class="form-title" id="dwn-${id}">${esc(t(k))}</h2>${h}</section>`;
-  return`<div class="dwn-acts"><button type="button" class="btn-primary" id="dwn-print" data-on-click="${_on('_downPrint')}">${ICON_PRINT} ${esc(t('eonPrint'))}</button></div><div class="set-grid">
+  return`<div class="dwn-acts"><button type="button" class="btn-primary" id="dwn-print" title="${esc(t('dwnSub'))}" data-on-click="${_on('_downPrint')}">${ICON_PRINT} ${esc(t('eonPrint'))}</button></div><div class="set-grid">
     ${card('call','dwnCall',(c.length?`<ul class="ops-list dwn-calls">${c.map(x=>`<li><span><strong>${esc(x.n||x.p)}</strong>${x.r?`<small>${esc(x.r)}</small>`:''}</span>${x.p?`<a class="btn-sm btn-secondary" href="tel:${esc(x.p.replace(/[^\d+]/g,''))}"><bdi dir="ltr">${esc(x.p)}</bdi></a>`:''}</li>`).join('')}</ul>`:_emptyState(t('dwnCallNone')))+(adm?`<button type="button" class="btn-secondary" id="dwn-edit" data-on-click="${_on('_downEdit')}">${esc(t('tplEdit'))}</button>`:''))}
     ${card('paper','dwnPaper',_downOl(DOWN_PAPER))}
     ${card('list','dwnList',`${ss.length?`<div class="set-k">${esc(S._cacheOnly||_isOffline()?t('savedCopyLabel'):t('liveLabel'))}</div>`:''}${ss.map(s=>`<h3 class="dwn-h">${esc(_sessLabel(s))}</h3><div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="table-wrap">${_downTbl(s)}</div>`).join('')||_emptyState(t('daySheetNone'))}`,' set-wide')}

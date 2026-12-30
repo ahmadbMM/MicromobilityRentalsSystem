@@ -49,7 +49,7 @@ async function _ackFitPick(z){
   if(ok){
     const m={...(_own(_RIDER_FITS,e.id)?_RIDER_FITS[e.id]:{})},k=_fitBase(F.ty);if(v)m[k]={z:v,h:e.height||null};else delete m[k];
     _RIDER_FITS={..._RIDER_FITS,[e.id]:m};
-    logAction(`${t('ackFitT')}: #${e.queueNum??''} ${e.name||''} · ${typeLabel(F.ty)} ${v||'—'}`,{k:'fit',e:'booking',id:e.id});
+    logAction(_lgw(()=>`${t('ackFitT')}: #${e.queueNum??''} ${e.name||''} · ${typeLabel(F.ty)} ${v||'—'}`),{k:'fit',e:'booking',id:e.id});
     _qPaintSoon();_ackFitSync(true);
   }else F.msg=r.error?(_rpcAbsent(r.error)?t('dbPending'):_errMessage(r.error)):t('errSomethingWrong');
   if(S._ackFit!==F||!document.getElementById('ack-fit'))return; // closed meanwhile
@@ -117,7 +117,7 @@ async function _ackHCommit(e){
   const r=q.r||{};
   if(r.error||!r.data||r.data.ok!==true){Object.assign(e,prev);toast(`${_dqLabel(e)} · ${t('heightLabel')}: ${r.error?_errMessage(r.error):t('errSomethingWrong')}`,'error');return;}
   if(own)c.height=h;
-  logAction(`${t('ackHEdit')}: #${e.queueNum??''} ${e.name||''} · ${prev.height||'—'} → ${h}`,{k:'height',e:'booking',id:e.id});
+  logAction(_lgw(()=>`${t('ackHEdit')}: #${e.queueNum??''} ${e.name||''} · ${prev.height||'—'} → ${h}`),{k:'height',e:'booking',id:e.id});
 }
 // A locker key still out when the bike comes back (option 24): "Locker 12: key still out" with Key back beside it, on the
 // return sheet and the payment question; a return that asks nothing says it in a small window of its own (_ackKeyAsk).
@@ -230,7 +230,7 @@ async function _ackWiAfter(o,es,thenCi,one){
       const r=await _priceWrite(e.id,to[i],t('pinWhatPrice'),{kind:'price',amount:Math.max(0,_ackR2(was[i]-to[i]))});
       if(r===null||_writeErr(r,'walk-in price'))break;
       const x=_qGet(e.id)||e;x.price=to[i];es[i].price=to[i];
-      logAction(`${t('editPriceBtn')}: #${e.queueNum} ${e.name} · ${_money(was[i],_NOISO)} → ${_money(to[i],_NOISO)}`,{k:'price',e:'booking',id:e.id,amt:to[i]});
+      logAction(_lgw(()=>`${t('editPriceBtn')}: #${e.queueNum} ${e.name} · ${_money(was[i],_NOISO)} → ${_money(to[i],_NOISO)}`),{k:'price',e:'booking',id:e.id,amt:to[i]});
     }
   }
   if(one||!o.picked)return;
@@ -245,7 +245,7 @@ async function _ackWiAfter(o,es,thenCi,one){
     const q=await _dqTry(e.id,()=>sb.from('queue_entries').update(a).eq('id',e.id),{kind:'pay',args:a,label:_dqLabel(e),sid:e.sessionId,local:{...a}}); // fire-and-forget: the answer is read below
     if(!q.queued&&_writeErr(q.r,'payment'))return;
     Object.assign(e,a);const x=_qGet(e.id);if(x)Object.assign(x,a);
-    if(!q.queued)logAction(`${t('colPayment')}: ${_dqLabel(e)}`,{k:'pay',e:'booking',id:e.id,amt:a.price});
+    if(!q.queued)logAction(_lgw(()=>`${t('colPayment')}: ${_dqLabel(e)}`),{k:'pay',e:'booking',id:e.id,amt:a.price});
   });
 }
 // ── Scan to return (option 2): the scanner's fifth mode ──
@@ -310,6 +310,6 @@ async function _ackRetBad(id){
   let w;try{w=await sb.from('bike_reports').insert(of.map(b=>({...b,booking_id:id,customer_id:e.customerId||null,session_id:e.sessionId||null,fault:'other',note:('Return: '+note).slice(0,300)})));}catch(err){w={error:err};}
   if(_writeErr(w,'bike report',()=>_ackRetBad(id)))return;
   r.bad=true;_ackRetPaint();
-  logAction(`${t('brpBtn')}: #${e.queueNum??''} ${e.name||''} · ${note}`,{k:'report',e:'booking',id});
+  logAction(_lgw(()=>`${t('brpBtn')}: #${e.queueNum??''} ${e.name||''} · ${note}`),{k:'report',e:'booking',id});
   if(r.ids.length)await _fleetAfterReturn(id,r.ids,'needs_check',null,null,{}).catch(()=>{});
 }
