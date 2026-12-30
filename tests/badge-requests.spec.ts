@@ -24,7 +24,7 @@ const catalog = [
   sys('marshal', 10), sys('senior_marshal', 11), sys('chief_marshal', 12),
   sys('first_lap', 90, true), sys('streak', 91, true), sys('safety_car', 92, true),
   sys('national_day_96', 95, true), // hidden until held: never offered
-  sys('t25', 200), sys('t50', 201), sys('t100', 202),
+  sys('t100_sprint', 200), sys('t100', 201), sys('t100_run', 202),
   { slug: 'bd_cnight', icon: 'moon', color: 'purple', name: 'Night Owl', description: 'Rode a late ride', system: false, auto: false, sort: 500 },
 ];
 // A 1x1 picture and a small PDF.
@@ -60,7 +60,7 @@ test.describe('@customer:account badge requests', () => {
     // none hidden until held, and nothing picked until the rider picks.
     await expect(dlg(page).locator('#bdr-badge option')).toHaveText(['Choose a badge', 'Hot Streak · Level 1 of 3', 'Safety Car · Level 2 of 3',
       'Marshal · Level 1 of 5', 'Senior Marshal · Level 2 of 5',
-      'Chief Marshal · Level 3 of 5', 'T25 Finisher · Level 1 of 3', 'T50 Finisher · Level 2 of 3', 'T100 Finisher · Level 3 of 3', 'Night Owl']);
+      'Chief Marshal · Level 3 of 5', 'T100 Sprint Finisher · Level 1 of 2', 'T100 Finisher · Level 2 of 2', 'T100 Run Finisher', 'Night Owl']);
     await expect(dlg(page).getByRole('button', { name: 'Send request' })).toBeDisabled();
     await dlg(page).getByLabel('Badge', { exact: true }).selectOption('senior_marshal');
     await expect(dlg(page).locator('.bdr-pick')).toContainText('Senior Marshal');
@@ -151,7 +151,7 @@ test.describe('@customer:account badge requests', () => {
       'rpc:customer_badge_request': { ok: false, error: 'limit' },
     });
     await page.locator('#mr-badges-more').click();
-    await page.locator('#mr-badges-host .mr-badge', { hasText: 'T25 Finisher' }).click();
+    await page.locator('#mr-badges-host .mr-badge', { hasText: 'T100 Sprint Finisher' }).click();
     const pop = page.locator('#badge-pop');
     await expect(pop.locator('.badge-pop-reqst')).toContainText('T100 Finisher');
     await expect(pop.locator('.badge-pop-reqst')).toContainText('Our team did not give it this time.');

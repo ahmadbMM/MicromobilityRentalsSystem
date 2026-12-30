@@ -218,36 +218,37 @@ test.describe('@staff:community badges', () => {
     expect(EMOJI.test(await ed.innerText())).toBe(false);
   });
 
-  test('a ladder level held brings the levels under it: T100 gives T50 and T25 (the owner, 2026-10-09)', async ({ page }) => {
-    const race = ['t100', 't50', 't25'].map((k, i) => ({ id: 'bd_' + k, slug: k, icon: k, color: 'gold', name: k.toUpperCase() + ' Finisher', system: true, auto: false, retired: false, sort: 75 + i }));
+  test('a ladder level held brings the levels under it: T100 gives the T100 Sprint, never the run (the owner, 2026-10-09; the races of 2026-12-30)', async ({ page }) => {
+    const race = ['t100', 't100_sprint', 't100_run'].map((k, i) => ({ id: 'bd_' + k, slug: k, icon: k, color: 'gold', name: k + ' Finisher', system: true, auto: false, retired: false, sort: 75 + i }));
     await staff(page, { badges: [...badges, ...race], customer_badges: [...customer_badges, { customer_id: 'c1', badge_id: 'bd_t100', note: null, session_id: null, awarded_by: 'Malik', awarded_at: '2026-10-08T18:00:00Z' }] });
     await community(page, 'accounts');
     await page.evaluate(`openAccountHistory('c1')`);
     // The window builds only the part on show (People round 2026-12-17): the badges are drawn when their tab is picked.
     await page.locator('#cust-modal .ah-tabs button', { hasText: 'Badges' }).click();
     // The strip shows the ladder once, at its top level; First Lap is a ladder of four.
-    await expect(page.locator('#cust-modal .bdg-strip .bdg-chip')).toHaveText([/T100 Finisher · Level 3 of 3$/, 'First Lap · Level 1 of 4']); // the medal's own T100 text comes first
+    await expect(page.locator('#cust-modal .bdg-strip .bdg-chip')).toHaveText([/T100 Finisher · Level 2 of 2$/, 'First Lap · Level 1 of 4']);
     await page.locator('#cust-modal .bdg-strip .bdg-chip').first().click();
     const list = modal(page).locator('.bdg-list');
-    await expect(list.locator('.bdg-item', { hasText: 'T50 Finisher' })).toContainText('Comes with a higher level');
-    await expect(list.locator('.bdg-item', { hasText: 'T25 Finisher' })).toContainText('Comes with a higher level');
-    await expect(list.locator('.bdg-item', { hasText: 'T50 Finisher' }).getByRole('button', { name: 'Take back' })).toHaveCount(0); // nothing stored to take back
-    await expect(modal(page).locator('.bdg-pick', { hasText: /T(25|50|100) Finisher/ })).toHaveCount(0); // held already, none offered
+    await expect(list.locator('.bdg-item', { hasText: 'T100 Sprint Finisher' })).toContainText('Comes with a higher level');
+    await expect(list.locator('.bdg-item', { hasText: 'T100 Run Finisher' })).toHaveCount(0);
+    await expect(list.locator('.bdg-item', { hasText: 'T100 Sprint Finisher' }).getByRole('button', { name: 'Take back' })).toHaveCount(0); // nothing stored to take back
+    await expect(modal(page).locator('.bdg-pick', { hasText: /T100 (Sprint )?Finisher/ })).toHaveCount(0); // held already, neither offered
+    await expect(modal(page).locator('.bdg-pick', { hasText: 'T100 Run Finisher' })).toHaveCount(1); // the run is a race of its own
     await modal(page).locator('.bdg-foot').getByRole('button', { name: 'Close' }).click();
     await page.evaluate(`closeCustomerProfile()`);
     // Community > Badges counts her as a holder of every level, and says which level each row is.
     await community(page, 'badges');
-    const t25 = page.locator('.bdg-row[data-badge="bd_t25"]');
-    await expect(t25).toContainText('Level 1 of 3');
-    await expect(t25).toContainText('1 holder');
-    await t25.getByRole('button', { name: 'Holders' }).click();
-    await expect(t25.locator('.bdg-hold')).toContainText('Comes with a higher level');
-    expect(await page.evaluate(`[..._bdgAllHolders(_bdgById('bd_t50'))]`)).toEqual(['c1']);
+    const spr = page.locator('.bdg-row[data-badge="bd_t100_sprint"]');
+    await expect(spr).toContainText('Level 1 of 2');
+    await expect(spr).toContainText('1 holder');
+    await spr.getByRole('button', { name: 'Holders' }).click();
+    await expect(spr.locator('.bdg-hold')).toContainText('Comes with a higher level');
+    expect(await page.evaluate(`[..._bdgAllHolders(_bdgById('bd_t100_sprint'))]`)).toEqual(['c1']);
   });
 
   test('giving a ladder level gives the levels under it too, and its Undo takes them all back (the owner, 2026-11-06)', async ({ page }) => {
-    const race = ['t100', 't50', 't25'].map((k, i) => ({ id: 'bd_' + k, slug: k, icon: k, color: 'gold', name: k.toUpperCase() + ' Finisher', system: true, auto: false, retired: false, sort: 75 + i }));
-    await staff(page, { badges: [...badges, ...race], customer_badges: [...customer_badges, { customer_id: 'c1', badge_id: 'bd_t25', note: null, session_id: null, awarded_by: 'Malik', awarded_at: '2026-10-08T18:00:00Z' }] });
+    const race = ['t100', 't100_sprint', 't100_run'].map((k, i) => ({ id: 'bd_' + k, slug: k, icon: k, color: 'gold', name: k + ' Finisher', system: true, auto: false, retired: false, sort: 75 + i }));
+    await staff(page, { badges: [...badges, ...race], customer_badges });
     await community(page, 'accounts');
     const sent = writes(page, 'customer_badges');
     await page.locator('#am-cust-rows .am-row[data-cust="c1"] .rq-more').click();
@@ -256,17 +257,17 @@ test.describe('@staff:community badges', () => {
     await modal(page).locator('#bdg-note').fill('Jeddah');
     await modal(page).getByRole('button', { name: 'Give badge' }).click();
     await expect.poll(() => sent.length).toBe(1);
-    // T50 goes in with it, as a row of its own; T25 she was given already.
+    // The Sprint goes in with it, as a row of its own.
     const rows = sent[0].postDataJSON() as Record<string, unknown>[];
-    expect(rows.map((r) => r.badge_id)).toEqual(['bd_t100', 'bd_t50']);
+    expect(rows.map((r) => r.badge_id)).toEqual(['bd_t100', 'bd_t100_sprint']);
     expect(rows[1]).toMatchObject({ customer_id: 'c1', note: 'Jeddah', awarded_by: 'Spec Staff' });
-    const t50 = modal(page).locator('.bdg-list .bdg-item', { hasText: 'T50 Finisher' });
-    await expect(t50).not.toContainText('Comes with a higher level');
-    await expect(t50.getByRole('button', { name: 'Take back' })).toHaveCount(1); // stored now: it stays if T100 is taken back
+    const spr = modal(page).locator('.bdg-list .bdg-item', { hasText: 'T100 Sprint Finisher' });
+    await expect(spr).not.toContainText('Comes with a higher level');
+    await expect(spr.getByRole('button', { name: 'Take back' })).toHaveCount(1); // stored now: it stays if T100 is taken back
     await page.evaluate('S.undoStack.at(-1).fn()');
     await expect.poll(() => sent.length).toBe(3);
-    expect(sent.slice(1).map((r) => [r.method(), new URL(r.url()).searchParams.get('badge_id')])).toEqual([['DELETE', 'eq.bd_t100'], ['DELETE', 'eq.bd_t50']]);
-    await expect.poll(() => page.evaluate(`S.custBadges.filter(x=>x.customer_id==='c1').map(x=>x.badge_id)`)).toEqual(['bd_t25']);
+    expect(sent.slice(1).map((r) => [r.method(), new URL(r.url()).searchParams.get('badge_id')])).toEqual([['DELETE', 'eq.bd_t100'], ['DELETE', 'eq.bd_t100_sprint']]);
+    await expect.poll(() => page.evaluate(`S.custBadges.filter(x=>x.customer_id==='c1').filter(x=>/t100/.test(x.badge_id)).length`)).toBe(0);
   });
 
   test('an unpaid returned ride earns nothing in the dialog', async ({ page }) => {
@@ -388,10 +389,10 @@ test.describe('@customer:account badges', () => {
     const more = page.locator('#tab-account #mr-badges-more');
     // Only the earned take room (2026-09-30): the two given and First Lap. The eleven to earn by
     // riding (National Day 96 and Back on Track wait until earned; each ladder is one badge since
-    // 2026-10-09) and the eight other ones staff give (the T25 / T50 / T100 and Bike Owner ladders among them)
+    // 2026-10-09) and the nine other ones staff give (the T100's triathlons, its run and Bike Owner ladders among them)
     // fold under Badges to earn, which says how many and shows four of them greyed.
     await expect(chips).toHaveCount(3);
-    await expect(page.locator('#tab-account .mr-badges-n')).toHaveText('3/24');
+    await expect(page.locator('#tab-account .mr-badges-n')).toHaveText('3/25');
     await expect(chips.nth(0)).toContainText('Night Owl');
     await expect(chips.nth(1)).toContainText('Marshal');
     await expect(chips.nth(2)).toContainText('First Lap');
@@ -399,11 +400,11 @@ test.describe('@customer:account badges', () => {
     await expect(more).toHaveAttribute('aria-expanded', 'false');
     await expect(more).toContainText('Badges to earn');
     await expect(more).toContainText('Show');
-    await expect(more.locator('.mr-bm-n')).toHaveText('21');
+    await expect(more.locator('.mr-bm-n')).toHaveText('22');
     await expect(more.locator('.mr-bm-peek svg.bdg-m')).toHaveCount(4);
     // Open: every badge, in the same order as before, the button kept in focus and reading Hide.
     await more.click();
-    await expect(chips).toHaveCount(24);
+    await expect(chips).toHaveCount(25);
     await expect(more).toHaveAttribute('aria-expanded', 'true');
     await expect(more).toContainText('Hide');
     await expect(more).toBeFocused();
@@ -413,8 +414,9 @@ test.describe('@customer:account badges', () => {
     await expect(chips.nth(3)).toContainText('33%');
     await expect(chips.nth(20)).toContainText('Race Spirit');
     await expect(chips.nth(20)).toHaveClass(/locked/);
-    await expect(chips.nth(21)).toContainText('T25 Finisher'); // the race ladder, at its first level
-    await expect(page.locator('#tab-account .mr-badges svg.bdg-m')).toHaveCount(24);
+    await expect(chips.nth(21)).toContainText('T100 Sprint Finisher'); // the race ladder, at its first level
+    await expect(chips.nth(22)).toContainText('T100 Run Finisher');
+    await expect(page.locator('#tab-account .mr-badges svg.bdg-m')).toHaveCount(25);
     expect(EMOJI.test(await page.locator('#mr-badges-host').innerText())).toBe(false);
 
     // Seen on this device: asked again, it does not pop up a second time.
@@ -423,7 +425,7 @@ test.describe('@customer:account badges', () => {
     await page.waitForTimeout(200);
     await expect(pop).toHaveCount(0);
     // It stays open through that repaint, and closes again.
-    await expect(chips).toHaveCount(24);
+    await expect(chips).toHaveCount(25);
     await more.click();
     await expect(chips).toHaveCount(3);
     await expect(more).toHaveAttribute('aria-expanded', 'false');
@@ -461,7 +463,7 @@ test.describe('@customer:account badges', () => {
     await expect(pop).toHaveCount(0);
   });
 
-  test('the T100 race badges: given by staff, drawn as finisher medals in gold, silver and bronze (2026-10-08, redrawn 2026-10-09)', async ({ page }) => {
+  test('the T100 race badges: given by staff, one medal per race it has, the 100km, the Sprint and the runs (2026-10-08, 2026-12-30)', async ({ page }) => {
     const t100 = [{ slug: 't100', icon: 't100', color: 'gold', name: 'T100 Finisher', system: true, note: 'Jeddah', at: new Date(Date.now() - 36e5).toISOString() }];
     await rider(page, { 'rpc:customer_my_badges': t100 });
     const pop = page.locator('#badge-pop');
@@ -473,18 +475,20 @@ test.describe('@customer:account badges', () => {
     await expect(pop).toContainText('Finished the 100km Triathlon at the Saudi Arabia T100 in Jeddah'); // its words name the race and the event since 2026-12-09
     await expect(pop.locator('svg.badge-pop-ic.bdg-race')).toHaveCount(1);
     await expect(pop.locator('svg.badge-pop-ic image.bdg-t1l')).toHaveCount(1); // the T100 medal carries T100's own logo (2026-12-09)
-    // One badge in three levels (2026-10-09): T100 brings T25 and T50 with it, each its own medal.
-    await expect(pop.locator('.badge-pop-lvn')).toHaveText('Level 3 of 3');
-    await expect(pop.locator('.badge-lvl.on')).toHaveCount(3);
-    await expect(pop.locator('.badge-lvl svg.bdg-race text:first-of-type')).toHaveText(['T25', 'T50']);
-    await expect(pop.locator('.badge-lvl svg.bdg-race image.bdg-t1l')).toHaveCount(1);
+    // One badge in two levels: T100 brings the Sprint with it, each its own medal. The run is not one of them.
+    await expect(pop.locator('.badge-pop-lvn')).toHaveText('Level 2 of 2');
+    await expect(pop.locator('.badge-lvl.on')).toHaveCount(2);
+    await expect(pop.locator('.badge-lvl svg.bdg-race text:first-of-type')).toHaveText(['SPRINT']);
+    await expect(pop.locator('.badge-lvl svg.bdg-race image.bdg-t1l')).toHaveCount(2);
     await pop.getByRole('button', { name: 'Close' }).click();
     await expect(tile).not.toHaveClass(/locked/);
-    await expect(tile.locator('.mr-badge-lv i.on')).toHaveCount(3);
-    await expect(page.locator('#tab-account .mr-badge', { hasText: /T50 Finisher|T25 Finisher/ })).toHaveCount(0);
-    expect(await page.evaluate(`['t100','t50','t25'].map(k=>BD_SYS[k][0]===k&&!!BDG_RACE[k]&&!BDG_GLYPH[k]&&BDG_GIVEN_SYS.includes(k))`)).toEqual([true, true, true]);
+    await expect(tile.locator('.mr-badge-lv i.on')).toHaveCount(2);
+    await expect(page.locator('#tab-account .mr-badge', { hasText: 'T100 Sprint Finisher' })).toHaveCount(0);
+    expect(await page.evaluate(`['t100','t100_sprint','t100_run'].map(k=>BD_SYS[k][0]===k&&!!BDG_T1[k]&&!BDG_GLYPH[k]&&BDG_GIVEN_SYS.includes(k)&&_rslMedal(k))`)).toEqual([true, true, true]);
+    expect(await page.evaluate(`[BD_SYS.t50,BD_SYS.t25,BDG_LADDER_OF.get('t100_run')].map(x=>x===undefined)`)).toEqual([true, true, true]); // no such race; the run is no level of a triathlon
+    expect(await page.evaluate(`[_bdgMedal('t100_run','silver').includes('>RUN</text>'),_bdgMedal('t100_sprint','blue').includes('>SPRINT</text>')]`)).toEqual([true, true]);
     const ar = JSON.parse(readFileSync('lang/ar.json', 'utf8'));
-    expect([ar.bdgT100, ar.bdgT25D]).toEqual(['إنجاز T100', 'أنهيت سباق T25 في جدة']);
+    expect([ar.bdgT100, ar.bdgT100Run]).toEqual(['إنجاز T100', 'إنجاز جري T100']);
   });
 
   // Ironman 70.3 and 140.6 (the user, 2026-11-13: "add a new half iron man and full iron man badges", then "ironman 70.3
@@ -569,7 +573,7 @@ test.describe('@customer:account badges', () => {
     await rider(page, { 'rpc:customer_my_badges': { __rpcError: { status: 404, code: 'PGRST202', message: 'Could not find the function public.customer_my_badges' } } });
     await page.waitForFunction('S._bdgMine&&!S._bdgMine.busy');
     await expect(page.locator('#tab-account .mr-badges .mr-badge')).toHaveCount(1); // First Lap
-    await expect(page.locator('#mr-badges-more .mr-bm-n')).toHaveText('22'); // the other twelve ride badges (the distance ladder since 2026-10-16) and the ten staff give (Bike Owner since 2026-10-12, Volunteer since 2026-11-05), a ladder one each
+    await expect(page.locator('#mr-badges-more .mr-bm-n')).toHaveText('23'); // the other twelve ride badges (the distance ladder since 2026-10-16) and the eleven staff give (the T100 Run since 2026-12-30, Bike Owner since 2026-10-12, Volunteer since 2026-11-05), a ladder one each
     await expect(page.locator('#badge-pop')).toHaveCount(0);
     await page.locator('#tab-account .mr-badge', { hasText: 'First Lap' }).click();
     await expect(page.locator('#badge-pop')).toContainText('First Lap');

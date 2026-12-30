@@ -139,7 +139,7 @@ function _shrImg(src) {
 // the one for its light paper, and a session's own colour on some pages: on the picture's dark ground a green badge is
 // the brand green, whatever page it is shared from.
 const _SHR_PAINT = ['fill', 'fill-opacity', 'stroke', 'stroke-opacity', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-weight', 'fill'];
-function _shrMedalSrc(icon, color) {
+function _shrMedalSrc(icon, color, mark) {
   const box = document.createElement('div'); box.className = 'shr-probe'; box.setAttribute('aria-hidden', 'true');
   box.style.setProperty('--green', SHR_INK.go);
   box.innerHTML = _bdgMedal(icon, color);
@@ -152,9 +152,16 @@ function _shrMedalSrc(icon, color) {
       _SHR_PAINT.forEach((p) => { const v = cs.getPropertyValue(p); if (v && v.indexOf('url(') < 0) el.setAttribute(p, v); }); // a gradient keeps its own attribute
       el.removeAttribute('class');
     });
+    if (mark) svg.querySelectorAll('image').forEach((el) => el.setAttribute('href', mark));
     svg.removeAttribute('class'); svg.setAttribute('width', '520'); svg.setAttribute('height', '520');
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
   } catch (_) { return ''; } finally { box.remove(); }
+}
+// A T100 medal carries T100's logo as an <image>, and a picture made from an svg loads no other file: the logo goes in as data.
+async function _shrMedalPic(icon, color) {
+  const f = '/assets/t100-mark.svg'; let mark = '';
+  if (_bdgMedal(icon, color).includes(f)) { try { const r = await fetch(f); if (r.ok) mark = 'data:image/svg+xml;base64,' + btoa(await r.text()); } catch (_) { /* the medal goes without its logo */ } }
+  return _shrImg(_shrMedalSrc(icon, color, mark));
 }
 // One of the eight badge colours as the stylesheet holds it (a title's chip is drawn in it).
 function _shrColor(color) {
@@ -193,7 +200,7 @@ function _shrWrap(x, text, max) { // two lines at most, broken at a space
 async function _shrAssets(sub) {
   const fam = getComputedStyle(document.body).fontFamily || 'sans-serif';
   try { await Promise.all(['700 84px', '600 48px', '400 44px'].map((w) => document.fonts.load(`${w} ${fam}`, sub.label + sub.name))); } catch (_) {}
-  const [mark, medal] = await Promise.all([_shrMark(), sub.medal ? _shrImg(_shrMedalSrc(sub.medal.icon, sub.medal.color)) : null]);
+  const [mark, medal] = await Promise.all([_shrMark(), sub.medal ? _shrMedalPic(sub.medal.icon, sub.medal.color) : null]);
   return { fam, mark, medal, tint: _shrColor(sub.medal ? sub.medal.color : sub.chip.color) };
 }
 // first: the rider's first name, or '' to leave it out; time: their race time, or '' likewise. Answers { file, url, alt }.

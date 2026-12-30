@@ -39,6 +39,10 @@ The T100 race badges (migration 20261008120000, the owner 2026-10-08): `t100` / 
 staff-given only (the races are not ours, so nothing in the bookings says who finished); since 2026-10-09 drawn as finisher
 medals on a ribbon with the race's name struck on them (`BDG_RACE` / `_bdgRace`, gold / silver / bronze whatever the row's colour,
 not in the icon picker), listed in `BDG_GIVEN_SYS` after Race Spirit; the website mirrors them (ride-record.ts GIVEN_SYS, Medal.tsx).
+Since 2026-12-30 (migration 20261231100000; the user: "get how many races will there be and change their badges ... i don't think
+there will be 3 types of triathlons and add a badge for the t100 run race") they are the races t100triathlon.com lists for the
+Saudi Arabia T100: `t100` (100km Triathlon), `t100_sprint` (Sprint Triathlon) and `t100_run` (the 5 km and 1 km runs, one badge).
+`t50` and `t25` are retired rows (nobody held them) and gone from the code. Drawn by `BDG_T1` / `_bdgT1`; T100 brings the Sprint, the run stands alone.
 The Ironman badges (migration 20261114070000; the user, 2026-11-13: "add a new half iron man and full iron man badges", then
 "ironman 70.3 ironman 140.6"): `ironman_703` / `ironman_1406`, staff-given only like the T100 ones, the same `BDG_RACE` medal
 on a red ribbon (its fifth item) with 70.3 in silver and 140.6 in gold, one ladder of two levels (140.6 brings 70.3), catalogue sort
@@ -52,9 +56,9 @@ half ironman") migration 20261114100000 adds trigger `customer_badges_ironman_ha
 written to customer_badges puts the rider's 70.3 in beside it, on top of `_bdgWithLower` in the app.
 Badge ladders (the owner, 2026-10-09, "the same way it's done in clash of clans achievements"): `BDG_LADDERS` makes
 First Lap > Grid Regular > Podium Pace > Corniche 25, Hot Streak > Safety Car > Endurance, Rolling Start > ... > Hall of Fame,
-Perfect Week > Perfect Month and T25 > T50 > T100 the levels of one badge each. The rider's page folds each into one tile
+Perfect Week > Perfect Month and T100 Sprint > T100 the levels of one badge each. The rider's page folds each into one tile
 (`_bdgFold`: the top level reached, level dots, the next level's progress; the popup lists every level, `_bdgLevelsHtml`).
-A level held - earned or given - brings every level under it (`_bdgClimb`): T100 given shows T50 and T25 as held, in the
+A level held - earned or given - brings every level under it (`_bdgClimb`): T100 given shows T100 Sprint as held, in the
 staff dialog as "Comes with a higher level", and `_bdgAllHolders` counts them. Display only: the catalogue and
 `customer_badges` keep one row per level, so staff give, take back and count each level as before; nothing is stored
 for a level that comes with a higher one.
