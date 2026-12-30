@@ -330,7 +330,7 @@ test.describe('Community > Birthdays', () => {
     expect(both.text.match(/WhatsApp/g)).toHaveLength(2); // a link each; the number only where it is another one
     expect(both.text).toMatch(/WhatsApp \+966 55 777 8888/); // Badr's is his mobile, typed another way
     // the links, on the sheet and in the PDF made of it; the bare link stays out of the Excel and CSV cell
-    const urls = ['https://wa.me/966557778888', 'https://www.instagram.com/amal.today', 'https://wa.me/966553334444'];
+    const urls = ['https://wa.me/966557778888', 'mailto:amal@example.com', 'https://www.instagram.com/amal.today', 'https://wa.me/966553334444'];
     const sheet = await viewerFrame(page);
     expect(await sheet.locator('table a.rx-lk').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href.replace(/\/$/, '')))).toEqual(urls);
     expect(await page.evaluate(`_rxMainRows(_rxDoc()).slice(1).map(r=>r[2])`)).toEqual(['0551112222 WhatsApp +966 55 777 8888', '0553334444']);

@@ -212,6 +212,7 @@ function _bdWkPhones(c){
   const wa=w?`${esc(t('ibgWa'))} ${n(w)}`:lk?esc(t('ibgWa')):'';
   return[c.phone?n(c.phone):'',wa&&lk?`<a ${lk}${w?'':' data-lk'}>${wa}</a>`:wa].filter(Boolean).join('<br>')||'—';
 }
+function _bdWkEm(c){const e=String(c.email||'').trim();return e?`<a class="rx-lk" href="mailto:${esc(encodeURIComponent(e).replace(/%40/g,'@'))}"><bdi dir="ltr">${esc(e)}</bdi></a>`:'—';}
 function _bdWkIg(c){const h=_igClean((c.socials||{}).instagram);return h?`<a class="rx-lk" href="${esc(_socUrl('instagram',h))}" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">@${esc(h)}</bdi></a>`:'—';}
 function _bdWkPrint(){
   const W=_bdWkRows(S._bdWk||_bdWkSat());
@@ -220,7 +221,7 @@ function _bdWkPrint(){
   const range=_bdWkRange(W.sun,W.sat),inc=_bdWkInc();
   const body=`<div class="totals"><div class="total-item"><span class="total-num">${W.rows.length}</span><span class="total-lbl">${esc(t('commTabBirthdays'))}</span></div></div>
     <table><thead><tr><th>${t('colDay')}</th><th>${t('nameLabel')}</th>${inc.ph?`<th>${t('vlShPhone')}</th>`:''}${inc.em?`<th>${t('smLblEmail')}</th>`:''}${inc.ig?`<th>${t('socInstagram')}</th>`:''}<th>${t('ckTitle')}</th></tr></thead>
-    <tbody>${W.rows.map(r=>{const ck=_bdCkOf(r.c.id);return`<tr><td>${esc(_bdDate(r.date,{weekday:'short',day:'numeric',month:'short'}))}</td><td class="rp-name">${esc(r.c.name||'')}</td>${inc.ph?`<td>${_bdWkPhones(r.c)}</td>`:''}${inc.em?`<td><bdi dir="ltr">${esc(r.c.email||'—')}</bdi></td>`:''}${inc.ig?`<td>${_bdWkIg(r.c)}</td>`:''}<td>${!ck?`<span class="bd-ck-none">${esc(t('bdCkNone'))}</span>`:ck.cake_choice==='pic'?`<img class="bd-ck-img" src="${esc(ck.cake_pic)}" alt="${esc(t('ckPicAlt'))}">`:`<span class="bd-ck-name">${esc(r.c.name||'')}</span>`}</td></tr>`;}).join('')}</tbody></table>`;
+    <tbody>${W.rows.map(r=>{const ck=_bdCkOf(r.c.id);return`<tr><td>${esc(_bdDate(r.date,{weekday:'short',day:'numeric',month:'short'}))}</td><td class="rp-name">${esc(r.c.name||'')}</td>${inc.ph?`<td>${_bdWkPhones(r.c)}</td>`:''}${inc.em?`<td>${_bdWkEm(r.c)}</td>`:''}${inc.ig?`<td>${_bdWkIg(r.c)}</td>`:''}<td>${!ck?`<span class="bd-ck-none">${esc(t('bdCkNone'))}</span>`:ck.cake_choice==='pic'?`<img class="bd-ck-img" src="${esc(ck.cake_pic)}" alt="${esc(t('ckPicAlt'))}">`:`<span class="bd-ck-name">${esc(r.c.name||'')}</span>`}</td></tr>`;}).join('')}</tbody></table>`;
   const win=_openReport(_reportShell({rid:'bday',kind:esc(t('bdWkKind')),title:esc(range),docTitle:t('bdWkKind')+' '+W.sun+' – '+W.sat,body,maxWidth:'720px'}));
   if(!win){toast(t('repPopupBlocked'),'warning');return;}
   closeConfirm();

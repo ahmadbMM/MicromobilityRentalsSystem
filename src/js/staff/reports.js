@@ -210,7 +210,7 @@ function _rxPdfMake(d,lib){
   const parts=td=>{
     if(!td.querySelector('a.rx-lk[href]'))return null;
     const out=[{s:'',u:''}];
-    for(const c of td.childNodes){const o=out[out.length-1];if(c.nodeName==='BR'){out.push({s:'',u:''});continue;}o.s+=c.textContent;if(c.nodeName!=='A'||!/^https:\/\//.test(c.href))continue;o.u=c.href;
+    for(const c of td.childNodes){const o=out[out.length-1];if(c.nodeName==='BR'){out.push({s:'',u:''});continue;}o.s+=c.textContent;if(c.nodeName!=='A'||!/^(https:\/\/|mailto:)/.test(c.href))continue;o.u=c.href;
       // beside Arabic words the PDF turned a number's groups round (8888 777 55 966+): there the number has a line of its own
       const b=rtl&&c.querySelector('bdi'),n=b?b.textContent:'';if(n&&n!==c.textContent){o.s=o.s.slice(0,-n.length);out.push({s:n,u:c.href});}}
     return out.map(o=>({s:o.s.replace(/\s+/g,' ').trim(),u:o.u})).filter(o=>o.s);
