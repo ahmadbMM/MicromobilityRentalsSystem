@@ -151,7 +151,7 @@ async function _brpSend() {
   const ask = (bike) => sb.rpc('bike_report', { p_id: c.id, p_token: c.session_token, p_booking: o.id, p_fault: B.fault, p_note: note || null, p_bike: bike, ...(swap ? { p_swap: true } : {}) });
   try {
     r = await ask(o.bike);
-    // a database that takes only the bike a booking keeps (before 20261231105000) answers 'none' to the tag's: sent as before, without it
+    // a database that takes only the bike a booking keeps (before 20261231124000) answers 'none' to the tag's: sent as before, without it
     if (o.tag && r && !r.error && r.data && r.data.error === 'none') r = await ask(null);
   } catch (e) { r = { error: e }; }
   B.busy = false;
