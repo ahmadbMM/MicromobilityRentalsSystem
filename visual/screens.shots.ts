@@ -79,7 +79,7 @@ async function photo(page: Page, name: string) {
     window.scrollTo(0, 0);
   });
   mkdirSync(OUT, { recursive: true });
-  await page.screenshot({ path: join(OUT, name + '.png'), animations: 'disabled', caret: 'hide' });
+  await page.screenshot({ path: join(OUT, name + '.png'), animations: 'disabled', caret: 'hide', fullPage: true });
 }
 
 for (const [v, use] of Object.entries(VIEWS)) test.describe(`@shots ${v}`, () => {
