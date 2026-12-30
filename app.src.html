@@ -45224,7 +45224,7 @@ function _reportShell(o){
   ${head}
   <main class="rx-main">${body}</main>
   ${chip}${note}
-  <footer class="rx-foot"><span>MicroMobility &middot; ${kind}</span><span>${t('rxNo')} ${no}</span>${rid==='satposter'?'':`<span class="rx-by">${esc(_takenBy(_takenRows(body),!!pk||rid==='bill'||rid==='ptn'))}</span>`}</footer>
+  <footer class="rx-foot"><span>MicroMobility &middot; ${kind}</span><span>${t('rxNo')} ${no}</span>${rid==='satposter'?'':`<span class="rx-by">${esc(_takenBy(_takenRows(body),!!pk||rid==='bill'||rid==='pay'))}</span>`}</footer>
   </body></html>`;
 }
 // A sum of money on a printed report: SAR, thousands grouped, always two decimals, so a column of
@@ -56284,7 +56284,7 @@ function _csvCell(v){if(typeof v==='number'&&isFinite(v))return String(v);let s=
 // (out) names MicroMobility without "internal"; the poster on the wall carries no line.
 function _takenBy(n,out){
   let at='';try{at=_fmtD(new Date(),{timeZone:KSA_TZ,day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});}catch(_){at=_rxWhen(new Date());}
-  return _commaJoin([t('tknBy').replace('{0}',_opName()||S._meName||t('tabStaff')),at,n!=null?t('tknRows').replace('{0}',String(n)):'',out?'MicroMobility':t('tknIn')].filter(Boolean));
+  return _commaJoin([t('tknBy').replace('{0}',_opName()||S._meName||'—'),at,n!=null?t('tknRows').replace('{0}',String(n)):'',out?'MicroMobility':t('tknIn')].filter(Boolean));
 }
 // A drawn report's rows: its longest table's.
 function _takenRows(html){try{return Math.max(0,...[...new DOMParser().parseFromString(html,'text/html').querySelectorAll('table')].map(x=>[...x.tBodies].reduce((n,b)=>n+b.rows.length,0)))||null;}catch(_){return null;}}
