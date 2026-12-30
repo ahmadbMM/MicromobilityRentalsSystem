@@ -22358,7 +22358,7 @@ function _a11yGo(was,a0){
   };
   requestAnimationFrame(step);S._a11yT=setInterval(step,200);
 }
-function _regFocus(){requestAnimationFrame(()=>{const h=document.querySelector('#tab-register .page-title');if(h&&S.custTab==='register')try{h.focus({preventScroll:true});}catch(e){}});}
+function _regFocus(){requestAnimationFrame(()=>{const h=document.querySelector('#tab-register .page-title');if(h&&S.custTab==='register'){try{h.focus({preventScroll:true});}catch(e){}if(S.view!=='staff'&&document.body.classList.contains('arl-in'))_lkPart(()=>_a11yGo('',h));}});} // and given back when the page is drawn again a moment later
 function _regAddonQty(id){const a=(S.regAddons||[]).find(x=>(x&&typeof x==='object'?x.id:x)===id);return a?(typeof a==='object'?(Number(a.qty)||1):1):0;}
 function _setRegAddonQty(id,delta){
   S.regAddons=(S.regAddons||[]).map(x=>(x&&typeof x==='object')?x:{id:x,qty:1});
@@ -59154,7 +59154,7 @@ function _syncModalFocus(){
     if(back)try{back.focus({preventScroll:true});}catch(e){}
     // The control that opened it is gone, or cannot take the keyboard (a cancelled booking's More, a pop-up that opened by
     // itself): a rider lands on the screen's heading, not on the start of the page (2026-12-31).
-    if(shut&&S.view!=='staff'&&document.body.classList.contains('arl-in')){const lost=()=>{const a=document.activeElement;return!a||a===document.body||!a.getClientRects().length;};if(lost())_lkPart(()=>{if(lost()&&!_visibleModals().length)_a11yHeadFocus();});}
+    if(shut&&S.view!=='staff'&&document.body.classList.contains('arl-in')){const lost=()=>{const a=document.activeElement;return!a||a===document.body||!a.getClientRects().length;};if(lost())_lkPart(()=>{if(lost()&&!_visibleModals().length)_a11yGo('',null);});} // given back when the screen is drawn again a moment later, as after signing in
     return;
   }
   const top=_mfKey(modal),asPage=!!(modal.parentElement&&modal.parentElement.classList.contains('as-page'));
