@@ -1561,10 +1561,29 @@ async function _stoAqLoad(force){
   if(key!==A.key){A.key=key;_stoAqPaint();}
 }
 function _stoAqPaint(){if(S.view==='staff'&&S.staffTab==='store'&&!document.querySelector(':is(#tab-store,#sto-modal,#sto-pe) :is(input,textarea,select):focus'))renderStore();}
+// The bell's one line for products low or sold out (2026-12-30): counted every five minutes by the rule of the Store's own Low
+// stock list (_stoLow), which a tap opens. A closed store says nothing: its counts are nobody's work yet.
+async function _slbTick(){
+  if(!sb||S._slbB||S._storeReady!==true||!isAdmin()||!_deskTabOk('store')||Date.now()-(S._slbAt||0)<3e5)return;
+  S._slbB=1;S._slbAt=Date.now();let n;
+  try{
+    const k=await sb.from('site_content').select('key,value').in('key',['store.open','store.lowStock']);if(k.error)return;
+    const v=Object.fromEntries((k.data||[]).map(x=>[x.key,x.value]));
+    if(v['store.open']===true){
+      const[p,q]=await Promise.all([_pagedAll(()=>sb.from('store_products').select('id,low_stock_at').eq('published',true).neq('kind','gift_card').order('id')),
+        _pagedAll(()=>sb.from('store_variants').select('id,product_id,stock').eq('active',true).order('id'))]);
+      if(p.error||q.error)return;
+      const l=v['store.lowStock'],d=Number.isInteger(l)&&l>=1&&l<=50?l:3,at=new Map((p.data||[]).map(x=>[x.id,Number.isInteger(x.low_stock_at)&&x.low_stock_at>=0?x.low_stock_at:d]));
+      n=new Set((q.data||[]).filter(x=>at.has(x.product_id)&&(Number(x.stock)||0)<=at.get(x.product_id)).map(x=>x.product_id)).size;
+    }
+  }catch(_){return;}finally{S._slbB=0;}
+  if(S._stoLowN!==n){S._stoLowN=n;try{_ntSync();}catch(_){}}
+}
 // Called by the core's rail counts (by name) and by the Store: the timer starts with the first call
 function _stoAqTick(){
   if(!S._stoAqT)S._stoAqT=setInterval(_stoAqTick,2e4);
   if(document.hidden||S.view!=='staff')return;
+  _slbTick();
   const ago=Date.now()-_stoA().at;if(ago>=(S.staffTab==='store'?15e3:6e4))_stoAqLoad(true); // a repaint of the Store asks no more often
 }
 function _stoArrHtml(){

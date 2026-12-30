@@ -31,11 +31,33 @@ function _mrlUsed(R,iid,but){return _mrlLive(R).reduce((n,k)=>n+(String(k.item_i
 function _mrlLeft(R,i,but){return i.qty==null?null:Math.max(0,(+i.qty||0)-_mrlUsed(R,i.id,but));}
 function _mrlWho(k){const c=k.customer_id?_custById(k.customer_id):null;return k.name||(c&&c.name)||t('mrlNoAcct');}
 function _mrlSum(k){return Math.round((+k.qty||0)*(+k.price||0)*100)/100;}
+// Paid or to pay (2026-12-30, migration 20261231171100): each take is 'due', 'card', 'cash' or 'transfer'; one made before has
+// no mark and reads Not marked, never unpaid. A take that costs nothing has none. Shown only once the database has the marks
+// (R.pay_marks). The money stays the release's own: nothing goes to the till, no session's takings count it.
+const MRL_PAY={due:'mrlDue',card:'mrlPaidCard',cash:'mrlPaidCash',transfer:'mrlPaidTransfer'};
+function _mrlPaySt(R,k){return!R.pay_marks||k.void_at||!(_mrlSum(k)>0)?'':_own(MRL_PAY,k.pay)?k.pay:'none';}
+function _mrlPayTxt(st){return st?t(st==='none'?'mrlNoMark':MRL_PAY[st]):'';}
+function _mrlPayPill(st){return st?_pill(st==='due'?'warning':st==='none'?'muted':'success',esc(_mrlPayTxt(st)),'mrl-pill mrl-pay-'+(st==='due'||st==='none'?st:'paid')):'';}
+function _mrlDueOf(R){return Math.round(_mrlLive(R).reduce((n,k)=>n+(_mrlPaySt(R,k)==='due'?_mrlSum(k):0),0)*100)/100;}
+function _mrlPayAsk(kid){const W=_mrlV();W.payAsk=W.payAsk===kid?null:kid;W.ask=null;renderMerch();}
+async function _mrlPaySet(rid,kid,pay){
+  const R=_mrlGet(rid),k=R&&(R.takes||[]).find(x=>String(x.id)===String(kid));if(!k||S._mrlWr)return;
+  if(!_editOk('merch')){_roRefusal();return;}
+  S._mrlWr=true;renderMerch();
+  let r;try{r=await sb.rpc('staff_merch_release_pay',{p_id:k.id,p_pay:pay});}catch(e){r={error:e};}
+  S._mrlWr=false;
+  if(r&&r.error){_writeErr(r,'merch release payment');renderMerch();return;}
+  _mrlV().payAsk=null;
+  if(!r.data||!r.data.ok){toast(t('mrlErrGone'),'error');await _mrlLoad(true);return;}
+  const msg=t('mrlPaySaved').replace('{0}',_mrlWho(k)).replace('{1}',t(MRL_PAY[pay])).replace('{2}',R.name);
+  logAction(msg,{k:'merch',e:'merch_release_takes',id:String(k.id)});toast(msg,'success');
+  await _mrlLoad(true);
+}
 function _mrlStats(R){
   const L=_mrlLive(R),counted=(R.items||[]).filter(i=>i.qty!=null),units=L.reduce((n,k)=>n+(+k.qty||0),0);
   const stock=counted.length?counted.reduce((n,i)=>n+(+i.qty||0),0):null;
   const all=counted.length===(R.items||[]).length; // every item counted: given reads as given / count
-  return{n:L.length,units,money:Math.round(L.reduce((n,k)=>n+_mrlSum(k),0)*100)/100,people:new Set(L.map(k=>String(k.customer_id||'t'+k.id))).size,
+  return{n:L.length,units,due:_mrlDueOf(R),money:Math.round(L.reduce((n,k)=>n+_mrlSum(k),0)*100)/100,people:new Set(L.map(k=>String(k.customer_id||'t'+k.id))).size,
     all,stock,left:stock==null?null:counted.reduce((n,i)=>n+_mrlLeft(R,i),0)};
 }
 function _mrlSessTxt(R){
@@ -45,10 +67,10 @@ function _mrlSessTxt(R){
 }
 function _mrlSizeIx(z){const i=MRL_SIZES.indexOf(String(z||'').toUpperCase());return i<0?99:i;}
 function _mrlNum(v){const s=_asciiDigits(String(v==null?'':v)).trim().replace(',','.');return s===''||!/^\d+(\.\d+)?$/.test(s)?NaN:Number(s);}
-function _mrlOpen(id){const W=_mrlV();W.open=id;W.tab='people';W.q='';W.it='';W.ask=null;renderMerch();}
+function _mrlOpen(id){const W=_mrlV();W.open=id;W.tab='people';W.q='';W.it='';W.pay='';W.payAsk=null;W.ask=null;renderMerch();}
 function _mrlBack(){const W=_mrlV();W.open=null;W.ask=null;renderMerch();}
 function _mrlTab(k){_mrlV().tab=k;renderMerch();}
-function _mrlSet(k,v){const W=_mrlV();W[k]=String(v||'');W.ask=null;const h=document.getElementById('mrl-body');if(h&&k!=='it')h.innerHTML=_mrlBodyHtml();else renderMerch();}
+function _mrlSet(k,v){const W=_mrlV();W[k]=String(v||'');W.ask=null;const h=document.getElementById('mrl-body');if(h&&k!=='it'&&k!=='pay')h.innerHTML=_mrlBodyHtml();else renderMerch();}
 function _mrlVoids(){const W=_mrlV();W.voids=W.voids?0:1;renderMerch();}
 // From a Reports card: Merch, on Releases.
 function _mrlGo(){if(S.staffTab!=='merch')setStaffTab('merch');_mrcV().tab='releases';renderMerch();}
@@ -189,8 +211,8 @@ function _mrlTakeOpen(rid,kid){
   const k=kid==null?null:(R.takes||[]).find(x=>String(x.id)===String(kid));
   if(!k&&R.closed){toast(t('mrlErrClosed'),'error');return;}
   if(!k&&!(R.items||[]).length){toast(t('mrlItemsNone'),'info');return;}
-  S._mrlT=k?{rid:R.id,id:k.id,cust:{id:k.customer_id,name:_mrlWho(k),phone:k.phone||''},q:'',item:String(k.item_id),qty:String(k.qty),price:String(+k.price||0),note:k.note||'',typed:1}
-    :{rid:R.id,id:null,cust:null,q:'',item:'',qty:'1',price:'',note:'',typed:0};
+  S._mrlT=k?{rid:R.id,id:k.id,cust:{id:k.customer_id,name:_mrlWho(k),phone:k.phone||''},q:'',item:String(k.item_id),qty:String(k.qty),price:String(+k.price||0),note:k.note||'',typed:1,pay:_own(MRL_PAY,k.pay)?k.pay:'',was:_mrlPaySt(R,k)}
+    :{rid:R.id,id:null,cust:null,q:'',item:'',qty:'1',price:'',note:'',typed:0,pay:''};
   _mrlV().ask=null;_mrlTakePaint();
 }
 function _mrlTakeClose(){S._mrlT=null;_closePrintOpts();}
@@ -205,8 +227,9 @@ function _mrlTItem(v){
   _mrlTakePaint();
 }
 function _mrlTIn(k,el){const T=S._mrlT;if(!T)return;T[k]=el.value;if(k==='price')T.typed=1;_mrlTSum();}
+function _mrlTPay(v){const T=S._mrlT;if(!T)return;T.pay=v;document.querySelectorAll('#mrl-t-pay [data-mrl-pay]').forEach(b=>{const on=b.dataset.mrlPay===v;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);});}
 function _mrlTStep(d){const T=S._mrlT;if(!T)return;const n=_mrlNum(T.qty);T.qty=String(Math.min(1000,Math.max(1,(Number.isInteger(n)?n:1)+d)));const el=document.getElementById('mrl-t-qty');if(el)el.value=T.qty;_mrlTSum();}
-function _mrlTSum(){const T=S._mrlT,el=document.getElementById('mrl-t-sum');if(!T||!el)return;const q=_mrlNum(T.qty),p=_mrlNum(T.price);el.innerHTML=q>0&&p>=0?_money(Math.round(q*p*100)/100):'—';}
+function _mrlTSum(){const T=S._mrlT,el=document.getElementById('mrl-t-sum');if(!T||!el)return;const q=_mrlNum(T.qty),p=_mrlNum(T.price),pw=document.getElementById('mrl-t-pay');if(pw)pw.hidden=!(p>0);el.innerHTML=q>0&&p>=0?_money(Math.round(q*p*100)/100):'—';}
 // Who is offered: what was typed against every account; nothing typed and a session on the release, its riders (those who
 // took nothing yet first).
 function _mrlTHits(){
@@ -230,8 +253,12 @@ async function _mrlTakeSave(more){
   if(!T.cust||!T.cust.id){toast(t('mrlPersonNeed'),'error');return;}
   if(!i){toast(t('mrlItemPick'),'error');return;}
   if(!Number.isInteger(q)||q<1||q>1000||!(p>=0)||p>100000){toast(t('mrlNumBad'),'error');return;}
+  // How it was paid is asked for every new take that costs something; an old one with no mark may stay without.
+  const pays=!!R.pay_marks&&p>0;
+  if(pays&&!T.pay&&T.was!=='none'){toast(t('mrlPayNeed'),'error');return;}
   S._mrlWr=true;_mrlTakePaint();
-  let r;try{r=await sb.rpc('staff_merch_release_take',{p_release:R.id,p_item:i.id,p_customer:T.cust.id,p_qty:q,p_price:p,p_note:String(T.note||'').trim()||null,p_id:T.id});}catch(e){r={error:e};}
+  const args={p_release:R.id,p_item:i.id,p_customer:T.cust.id,p_qty:q,p_price:p,p_note:String(T.note||'').trim()||null,p_id:T.id};
+  let r;try{r=await(pays&&T.pay?sb.rpc('staff_merch_release_give',{...args,p_pay:T.pay}):sb.rpc('staff_merch_release_take',args));}catch(e){r={error:e};}
   S._mrlWr=false;
   if(r&&r.error){_writeErr(r,'merch release take');_mrlTakePaint();return;}
   const d=r&&r.data;
@@ -242,7 +269,7 @@ async function _mrlTakeSave(more){
   }
   const msg=t(T.id?'mrlTakeSaved':'mrlTook').replace('{0}',T.cust.name||'—').replace('{1}',q+' × '+_mrlItemTxt(i)).replace('{2}',R.name);
   logAction(msg,{k:'merch',e:'merch_release_takes',id:String(d.id||'')});toast(msg,'success');
-  if(more&&!T.id)S._mrlT={rid:R.id,id:null,cust:null,q:'',item:T.item,qty:'1',price:String(+i.price||0),note:'',typed:0};
+  if(more&&!T.id)S._mrlT={rid:R.id,id:null,cust:null,q:'',item:T.item,qty:'1',price:String(+i.price||0),note:'',typed:0,pay:''};
   else{S._mrlT=null;_closePrintOpts();}
   await _mrlLoad(true);
 }
@@ -266,6 +293,7 @@ function _mrlTakePaint(){
         ${fld(t('mrlPriceOne'),`<input type="text" data-num id="mrl-t-price" class="filter-select rpt-w100" inputmode="decimal" maxlength="9" aria-label="${esc(t('mrlPriceOne'))}" value="${esc(T.price)}" data-on-input="${_on('_mrlTIn','price',_EL)}">`)}
         <div class="rpt-fld"><span>${esc(t('mrcTotal'))}</span><b class="mrl-t-sum" id="mrl-t-sum">—</b></div>
       </div>
+      ${R.pay_marks?`<div class="rpt-fld mrl-t-pay" id="mrl-t-pay" role="group" aria-label="${esc(t('mrlPay'))}"><span>${esc(t('mrlPay'))}</span><div class="mrl-t-pays">${[['card','cashCard'],['cash','cashCash'],['transfer','mrlTransfer'],['due','mrlDue']].map(([v,l])=>`<button type="button" class="filter-pill${T.pay===v?' active':''}" aria-pressed="${T.pay===v}" data-mrl-pay="${v}" data-on-click="${_on('_mrlTPay',v)}">${esc(t(l))}</button>`).join('')}</div></div>`:''}
       ${fld(t('mrlNote'),`<input type="text" id="mrl-t-note" class="filter-select rpt-w100" maxlength="200" dir="auto" aria-label="${esc(t('mrlNote'))}" value="${esc(T.note)}" data-on-input="${_on('_mrlTIn','note',_EL)}">`)}`:''}
       <div class="rpt-acts">
         ${T.cust?`<button type="button" class="btn-primary rpt-w100 mrl-t-save"${S._mrlWr?' disabled':''} data-on-click="${_on('_mrlTakeSave',0)}">${esc(t('mrcSave'))}</button>
@@ -296,25 +324,27 @@ function _mrlAskOff(){_mrlV().ask=null;renderMerch();}
 // ── What is drawn ──
 function _mrlTiles(R){
   const s=_mrlStats(R),tile=(v,l)=>`<div class="mrl-tile"><strong>${v}</strong><span>${esc(l)}</span></div>`;
-  return`<div class="mrl-tiles">${tile(s.units+(s.stock!=null&&s.all?` <small>/ ${s.stock}</small>`:''),t('mrlGiven'))}${tile(String(s.people),t('mrlPeople'))}${tile(_money(s.money),t('mrcTotal'))}${s.left==null?'':tile(String(s.left),t('mrlLeft'))}</div>`;
+  return`<div class="mrl-tiles">${tile(s.units+(s.stock!=null&&s.all?` <small>/ ${s.stock}</small>`:''),t('mrlGiven'))}${tile(String(s.people),t('mrlPeople'))}${tile(_money(s.money),t('mrcTotal'))}${R.pay_marks?tile(_money(s.due),t('mrlToCollect')):''}${s.left==null?'':tile(String(s.left),t('mrlLeft'))}</div>`;
 }
 function _mrlTakeRow(R,k){
-  const W=_mrlV(),ro=!_editOk('merch'),i=_mrlItem(R,k.item_id),wa=_waDigits(k.phone),ask=W.ask===k.id;
+  const W=_mrlV(),ro=!_editOk('merch'),i=_mrlItem(R,k.item_id),wa=_waDigits(k.phone),ask=W.ask===k.id,st=_mrlPaySt(R,k),pa=!ro&&st&&W.payAsk===k.id,dis=S._mrlWr?' disabled':'';
+  const payBtn=ro||!st?'':`<button type="button" class="btn-sm ${st==='due'||st==='none'?'btn-primary':'btn-muted'} mrl-paybtn" aria-expanded="${pa}"${dis} data-on-click="${_on('_mrlPayAsk',k.id)}">${esc(t(st==='due'||st==='none'?'mrlPaidNow':'mrlPayFix'))}</button>`;
+  const payRow=pa?`<div class="mrl-payrow" role="group" aria-label="${esc(t('mrlPay')+' · '+_mrlWho(k))}">${[['card','cashCard'],['cash','cashCash'],['transfer','mrlTransfer'],['due','mrlDue']].filter(x=>x[0]!==st).map(([v,l])=>`<button type="button" class="btn-sm btn-secondary" data-mrl-pay="${v}"${dis} data-on-click="${_on('_mrlPaySet',R.id,k.id,v)}">${esc(t(l))}</button>`).join('')}</div>`:'';
   const acts=ro?'':k.void_at?`<button type="button" class="btn-sm btn-secondary mrl-back"${S._mrlWr?' disabled':''} data-on-click="${_on('_mrlVoid',R.id,k.id,1)}">${esc(t('mrlPutBackBtn'))}</button>`
-    :`${R.closed?'':`<button type="button" class="btn-sm btn-secondary mrl-edit"${S._mrlWr?' disabled':''} data-on-click="${_on('_mrlTakeOpen',R.id,k.id)}">${esc(t('editBtn'))}</button>`}<button type="button" class="btn-sm btn-red mrl-void"${S._mrlWr?' disabled':''} data-on-click="${_on('_mrlVoid',R.id,k.id,0)}">${esc(t(ask?'mrlTakeBackSure':'mrlTakeBack'))}</button>${ask?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_mrlAskOff')}">${esc(t('cancelBtn'))}</button>`:''}`;
+    :`${payBtn}${R.closed?'':`<button type="button" class="btn-sm btn-secondary mrl-edit"${S._mrlWr?' disabled':''} data-on-click="${_on('_mrlTakeOpen',R.id,k.id)}">${esc(t('editBtn'))}</button>`}<button type="button" class="btn-sm btn-red mrl-void"${S._mrlWr?' disabled':''} data-on-click="${_on('_mrlVoid',R.id,k.id,0)}">${esc(t(ask?'mrlTakeBackSure':'mrlTakeBack'))}</button>${ask?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_mrlAskOff')}">${esc(t('cancelBtn'))}</button>`:''}`;
   return`<div class="ca-row mrl-row${k.void_at?' mrl-voided':''}" data-mrl-take="${esc(String(k.id))}">
-    <div class="ca-head"><div class="mrc-grow"><div class="ca-name"><bdi>${esc(_mrlWho(k))}</bdi>${k.void_at?` ${_pill('muted',esc(t('mrlVoidPill')),'mrl-pill')}`:''}</div>
+    <div class="ca-head"><div class="mrc-grow"><div class="ca-name"><bdi>${esc(_mrlWho(k))}</bdi>${k.void_at?` ${_pill('muted',esc(t('mrlVoidPill')),'mrl-pill')}`:''}${st?' '+_mrlPayPill(st):''}</div>
       <div class="ca-when">${esc(fmtStamp(k.taken_at))}${k.taken_by?' · '+esc(k.taken_by):''}</div></div>
       <div class="mrl-amt"><b>${_money(_mrlSum(k))}</b><span class="am-meta">${(+k.qty||0)} × ${_money(k.price)}</span></div></div>
     <div class="mrl-what"><b>${(+k.qty||0)} ×</b> <bdi>${esc(_mrlItemTxt(i)||'—')}</bdi>${wa?` <a class="mrc-wa" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener noreferrer">${_artIcon('whatsapp',13)}<bdi dir="ltr">${esc(fmtPhone(String(k.phone)))}</bdi></a>`:''}</div>
     ${k.note?`<div class="am-meta"><bdi>${esc(k.note)}</bdi></div>`:''}
     ${k.void_at?`<div class="am-meta">${esc(t('mrlVoidBy').replace('{0}',k.void_by||'—').replace('{1}',fmtStamp(k.void_at)))}</div>`:''}
-    ${acts?`<div class="ca-actions">${acts}</div>`:''}
+    ${acts?`<div class="ca-actions">${acts}</div>`:''}${payRow}
   </div>`;
 }
 function _mrlPeopleHtml(R){
   const W=_mrlV(),q=W.q.trim().toLowerCase(),all=R.takes||[],nV=all.filter(k=>k.void_at).length;
-  const L=all.filter(k=>(W.voids||!k.void_at)&&(!W.it||String(k.item_id)===W.it)&&(!q||_sxHit([_mrlWho(k),k.note,_mrlItemTxt(_mrlItem(R,k.item_id)),k.taken_by],q)||_phoneHit(k.phone,W.q)));
+  const L=all.filter(k=>(W.voids||!k.void_at)&&(!W.it||String(k.item_id)===W.it)&&(!W.pay||(s=>W.pay==='paid'?!!s&&s!=='due'&&s!=='none':s===W.pay)(_mrlPaySt(R,k)))&&(!q||_sxHit([_mrlWho(k),k.note,_mrlItemTxt(_mrlItem(R,k.item_id)),k.taken_by],q)||_phoneHit(k.phone,W.q)));
   if(!all.length)return _emptyState(esc(t('mrlNoTakes')));
   return(L.length?L.map(k=>_mrlTakeRow(R,k)).join(''):_emptyState(esc(t('mrcNoMatch'))))
     +(nV?`<div class="mrl-voids"><button type="button" class="btn-sm btn-muted mrl-voids-btn" aria-pressed="${!!W.voids}" data-on-click="${_on('_mrlVoids')}">${esc(t(W.voids?'mrlVoidsHide':'mrlVoidsShow').replace('{0}',String(nV)))}</button></div>`:'');
@@ -422,7 +452,8 @@ function _mrlOneHtml(R){
     </div>
     <div class="mrl-seg" role="group" aria-label="${esc(R.name)}">${pill('people',t('mrlPeople')+' · '+_mrlLive(R).length)}${pill('stock',t('mrcStock'))}${pill('charts',t('mrlCharts'))}</div>
     ${W.tab==='people'&&(R.takes||[]).length?`<div class="mrl-filter"><input type="search" id="mrl-q" class="filter-select" dir="auto" aria-label="${esc(t('mrcSearch'))}" placeholder="${esc(t('mrcSearch'))}" value="${esc(W.q)}" data-on-input="${_on('_mrlSet','q',_P('value'))}">
-      ${its.length>1?`<select class="filter-select" aria-label="${esc(t('mrcItem'))}" data-on-change="${_on('_mrlSet','it',_P('value'))}"><option value="">${esc(t('filterAll'))}</option>${its.map(i=>`<option value="${esc(String(i.id))}"${W.it===String(i.id)?' selected':''}>${esc(_mrlItemTxt(i))}</option>`).join('')}</select>`:''}</div>`:''}
+      ${its.length>1?`<select class="filter-select" aria-label="${esc(t('mrcItem'))}" data-on-change="${_on('_mrlSet','it',_P('value'))}"><option value="">${esc(t('filterAll'))}</option>${its.map(i=>`<option value="${esc(String(i.id))}"${W.it===String(i.id)?' selected':''}>${esc(_mrlItemTxt(i))}</option>`).join('')}</select>`:''}
+      ${R.pay_marks?`<select id="mrl-pay-f" class="filter-select" aria-label="${esc(t('mrlPay'))}" data-on-change="${_on('_mrlSet','pay',_P('value'))}">${[['','mrlPay'],['due','mrlDue'],['paid','paidLabel'],['none','mrlNoMark']].map(([v,l])=>`<option value="${v}"${(W.pay||'')===v?' selected':''}>${v?esc(t(l)):esc(t('mrlPay')+': '+t('filterAll'))}</option>`).join('')}</select>`:''}</div>`:''}
     <div class="ca-list" id="mrl-body">${_mrlBodyHtml()}</div>
   </div>`;
 }
@@ -436,7 +467,7 @@ function _mrlWhoHtml(){
   return[...m.values()].map(p=>{const live=p.L.filter(x=>!x[1].void_at);
     return`<div class="ca-row mrl-person"><div class="ca-head"><div class="mrc-grow"><div class="ca-name"><bdi>${esc(p.name)}</bdi></div>${p.phone?`<div class="ca-when"><bdi dir="ltr">${esc(fmtPhone(String(p.phone)))}</bdi></div>`:''}</div>
       <div class="mrl-amt"><b>${_money(live.reduce((n,x)=>n+_mrlSum(x[1]),0))}</b><span class="am-meta">${live.reduce((n,x)=>n+(+x[1].qty||0),0)} ${esc(t('mrbUnits'))}</span></div></div>
-      <ul class="mrc-lines">${p.L.map(([R,k])=>`<li${k.void_at?' class="mrl-voided"':''}><button type="button" class="mrl-link" data-on-click="${_on('_mrlOpen',R.id)}"><bdi>${esc(R.name)}</bdi></button> · ${(+k.qty||0)} × <bdi>${esc(_mrlItemTxt(_mrlItem(R,k.item_id))||'—')}</bdi> · ${_money(_mrlSum(k))} · <span class="am-meta">${esc(fmtStamp(k.taken_at))}${k.void_at?' · '+esc(t('mrlVoidPill')):''}</span></li>`).join('')}</ul></div>`;}).join('');
+      <ul class="mrc-lines">${p.L.map(([R,k])=>`<li${k.void_at?' class="mrl-voided"':''}><button type="button" class="mrl-link" data-on-click="${_on('_mrlOpen',R.id)}"><bdi>${esc(R.name)}</bdi></button> · ${(+k.qty||0)} × <bdi>${esc(_mrlItemTxt(_mrlItem(R,k.item_id))||'—')}</bdi> · ${_money(_mrlSum(k))} · <span class="am-meta">${esc(fmtStamp(k.taken_at))}${k.void_at?' · '+esc(t('mrlVoidPill')):''}</span>${(st=>st?' '+_mrlPayPill(st):'')(_mrlPaySt(R,k))}</li>`).join('')}</ul></div>`;}).join('');
 }
 function _mrlWhoIn(v){_mrlV().who=String(v||'');const h=document.getElementById('mrl-list');if(h)h.innerHTML=_mrlListHtml();}
 function _mrlListHtml(){
@@ -446,7 +477,7 @@ function _mrlListHtml(){
   return L.map(R=>{const s=_mrlStats(R),sess=_mrlSessTxt(R),pct=s.stock?Math.round((s.stock-s.left)/s.stock*100):null;
     return`<div class="ca-row mrl-card" data-mrl="${esc(String(R.id))}">
       <div class="ca-head"><div class="mrc-grow"><div class="ca-name"><bdi>${esc(R.name)}</bdi></div><div class="ca-when">${sess?`<bdi>${esc(sess)}</bdi>`:esc(t('mrlNoSess'))}</div></div>${_pill(R.closed?'muted':'success',esc(t(R.closed?'mrlClosed':'mrlOpenSt')),'mrl-pill')}</div>
-      <div class="ca-grid"><div class="ca-kv"><span>${esc(t('mrlGiven'))}</span><b>${s.units}${s.stock!=null&&s.all?' / '+s.stock:''}</b></div><div class="ca-kv"><span>${esc(t('mrlPeople'))}</span><b>${s.people}</b></div><div class="ca-kv"><span>${esc(t('mrcTotal'))}</span><b>${_money(s.money)}</b></div></div>
+      <div class="ca-grid"><div class="ca-kv"><span>${esc(t('mrlGiven'))}</span><b>${s.units}${s.stock!=null&&s.all?' / '+s.stock:''}</b></div><div class="ca-kv"><span>${esc(t('mrlPeople'))}</span><b>${s.people}</b></div><div class="ca-kv"><span>${esc(t('mrcTotal'))}</span><b>${_money(s.money)}</b></div>${R.pay_marks?`<div class="ca-kv"><span>${esc(t('mrlToCollect'))}</span><b>${_money(s.due)}</b></div>`:''}</div>
       ${pct==null?'':`<span class="mrl-bar mrl-bar-wide" role="img" aria-label="${esc(t('mrlChStock')+': '+pct+'%')}"><span data-cssv="${_cssv({'--w':pct+'%'})}"></span></span>`}
       <div class="ca-actions"><button type="button" class="btn-sm btn-primary mrl-open" data-on-click="${_on('_mrlOpen',R.id)}">${esc(t('mrlOpenBtn'))}</button></div>
     </div>`;}).join('');
@@ -467,9 +498,9 @@ function _mrlHtml(){
 // ── The report: PDF, Excel, CSV ──
 function _mrlRepRows(R){
   return _mrlLive(R).slice().reverse().map((k,n)=>{const i=_mrlItem(R,k.item_id)||{};
-    return[n+1,_mrlWho(k),k.phone||'',i.item||'',i.color||'',i.size||'',+k.qty||0,+k.price||0,_mrlSum(k),fmtStamp(k.taken_at),k.taken_by||'',k.note||''];});
+    return[n+1,_mrlWho(k),k.phone||'',i.item||'',i.color||'',i.size||'',+k.qty||0,+k.price||0,_mrlSum(k),fmtStamp(k.taken_at),k.taken_by||'',k.note||'',...(R.pay_marks?[_mrlPayTxt(_mrlPaySt(R,k))]:[])];});
 }
-function _mrlRepHead(){return[t('repColSeq'),t('nameLabel'),t('repColPhone'),t('mrcItem'),t('mrbColor'),t('mrbSize'),t('mrbQty'),t('mrlPriceOne'),t('mrcTotal'),t('mrlWhen'),t('mrlBy'),t('mrlNote')];}
+function _mrlRepHead(R){return[t('repColSeq'),t('nameLabel'),t('repColPhone'),t('mrcItem'),t('mrbColor'),t('mrbSize'),t('mrbQty'),t('mrlPriceOne'),t('mrcTotal'),t('mrlWhen'),t('mrlBy'),t('mrlNote'),...(R.pay_marks?[t('mrlPay')]:[])];}
 function _mrlRepStock(R){
   const M=_mrlMatrix(R);
   return{head:['',...M.zs.map(z=>z||'—'),t('mrcTotal')],rows:M.rows.map(r=>{let u=0,q=0,cnt=false;
@@ -484,11 +515,11 @@ function _mrlPrint(id){
   const s=_mrlStats(R),C=_mrlCuts(R),St=_mrlRepStock(R),L=_mrlRepRows(R),amt=v=>`<span class="rp-amt">${esc(_money(v,{fixed:true,isolate:false}))}</span>`;
   const tbl=(head,rows,money)=>`<table><thead><tr>${head.map(h=>`<th>${esc(String(h))}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<td${i===0?' class="rp-name"':''}>${(money||[]).includes(i)?amt(v):`<bdi>${esc(String(v))||'—'}</bdi>`}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const by=(h,rows,f)=>rows.length?`<h2>${esc(h)}</h2>${tbl([h,t('mrbUnits'),t('mrcTotal')],rows.map(r=>[f?f(r[0]):r[0],r[1],r[2]]),[2])}`:'';
-  const tiles=[[s.units+(s.stock!=null&&s.all?' / '+s.stock:''),t('mrlGiven'),0],[s.people,t('mrlPeople'),0],[s.money,t('mrcTotal'),1],...(s.left==null?[]:[[s.left,t('mrlLeft'),0]])];
+  const tiles=[[s.units+(s.stock!=null&&s.all?' / '+s.stock:''),t('mrlGiven'),0],[s.people,t('mrlPeople'),0],[s.money,t('mrcTotal'),1],...(R.pay_marks?[[s.due,t('mrlToCollect'),1]]:[]),...(s.left==null?[]:[[s.left,t('mrlLeft'),0]])];
   const body=`<div class="totals">${tiles.map(([v,l,m])=>`<div class="total-item"><span class="total-num">${m?amt(v):esc(String(v))}</span><span class="total-lbl">${esc(l)}</span></div>`).join('')}</div>
     ${St.rows.length?`<h2>${esc(t('mrcStock'))}</h2>${tbl(St.head,St.rows)}`:''}
     ${by(t('mrlChSize'),C.size.filter(r=>r[0]))}${C.color.length>1?by(t('mrlChColor'),C.color):''}${C.item.length>1?by(t('mrlChItem'),C.item):''}${by(t('mrlChDay'),C.day,shortDate)}${by(t('mrlChBy'),C.by)}
-    <h2>${esc(t('mrlPeople'))} · ${L.length}</h2>${L.length?tbl(_mrlRepHead(),L,[7,8]):`<div class="rp-none">${esc(t('mrlNoTakes'))}</div>`}`;
+    <h2>${esc(t('mrlPeople'))} · ${L.length}</h2>${L.length?tbl(_mrlRepHead(R),L,[7,8]):`<div class="rp-none">${esc(t('mrlNoTakes'))}</div>`}`;
   const html=_reportShell({rid:'merch',kind:esc(t('mrlRepT')),title:esc(R.name),subtitle:esc(_mrlSessTxt(R)),maxWidth:'1300px',body});
   _mrlRepDone(R,L.length,'print');
   if(_openReport(html,1300,760,null)===null)toast(t('repPopupBlocked'),'info');
@@ -498,9 +529,9 @@ function _mrlXlsx(id){
   if(!_can('export')){toast(t('adminOnlyMsg'),'error');return;}
   const s=_mrlStats(R),C=_mrlCuts(R),St=_mrlRepStock(R),L=_mrlRepRows(R),sh=[];
   const plain=(name,head,rows,w)=>sh.push({name,head,widths:head.map((_,i)=>i?w||12:28),rows,st:rows.map(()=>0)});
-  sh.push({name:t('mrlPeople'),head:_mrlRepHead(),widths:[6,26,17,18,12,8,7,10,11,18,16,28],rows:L,st:L.map(()=>0),filter:1});
+  sh.push({name:t('mrlPeople'),head:_mrlRepHead(R),widths:[6,26,17,18,12,8,7,10,11,18,16,28,18].slice(0,R.pay_marks?13:12),rows:L,st:L.map(()=>0),filter:1});
   const cut=(h,rows,f)=>rows.length?[[''],[h,t('mrbUnits'),t('mrcTotal')],...rows.map(r=>[f?f(r[0]):r[0],r[1],r[2]])]:[];
-  plain(t('repOptSummary'),[R.name,_mrlSessTxt(R),''],[[t('mrlGiven'),s.units,''],...(s.stock==null?[]:[[t('mrlCount'),s.stock,''],[t('mrlLeft'),s.left,'']]),[t('mrlPeople'),s.people,''],[t('mrcTotal'),s.money,''],
+  plain(t('repOptSummary'),[R.name,_mrlSessTxt(R),''],[[t('mrlGiven'),s.units,''],...(s.stock==null?[]:[[t('mrlCount'),s.stock,''],[t('mrlLeft'),s.left,'']]),[t('mrlPeople'),s.people,''],[t('mrcTotal'),s.money,''],...(R.pay_marks?[[t('mrlToCollect'),s.due,'']]:[]),
     ...cut(t('mrlChSize'),C.size.filter(r=>r[0])),...cut(t('mrlChColor'),C.color),...cut(t('mrlChItem'),C.item),...cut(t('mrlChDay'),C.day,shortDate),...cut(t('mrlChHour'),C.hour),...cut(t('mrlChBy'),C.by)],14);
   if(St.rows.length)plain(t('mrcStock'),St.head,St.rows,10);
   _vrbXlsx(sh,_mrlFile(R,'xlsx'));_mrlRepDone(R,L.length,'export');
@@ -509,7 +540,7 @@ function _mrlCsv(id){
   const R=_mrlGet(id);if(!R)return;
   if(!_can('export')){toast(t('adminOnlyMsg'),'error');return;}
   const L=_mrlRepRows(R);if(!L.length){toast(t('mrlNoTakes'),'warning');return;}
-  const csv=[_mrlRepHead(),...L,[_takenBy(L.length)]].map(r=>r.map(_csvCell).join(',')).join('\n'),url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
+  const csv=[_mrlRepHead(R),...L,[_takenBy(L.length)]].map(r=>r.map(_csvCell).join(',')).join('\n'),url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download=_mrlFile(R,'csv');a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},4000);
   _mrlRepDone(R,L.length,'export');
 }
