@@ -1958,7 +1958,7 @@ function _bookingPass(b, cfg, lang) {
   const triRace = ride === "ktri" ? KTRI_RACES[b.tri_race] || null : null;
   const triStart = triRace ? hm(_pmMin(triRace[1])) : "";
   const vl = ride === "vlap" && b.vl && typeof b.vl === "object" ? b.vl : null;
-  const vlRace = vl && VL_RACES[vl.race] ? [VL_RACES[vl.race], VL_DIVS[vl.div]].filter(Boolean).map((x2) => T(x2)).join(" \xB7 ") : "";
+  const vlRace = vl && VL_RACES[vl.race] ? [VL_RACES[vl.race], _vlDivName(vl.div, sess)].filter(Boolean).map((x2) => T(x2)).join(" \xB7 ") : "";
   const vlTeam = vl && ["wd", "md", "xd"].includes(vl.race) && vl.team ? String(vl.team).slice(0, 20) : "";
   const numLabel = isBlood ? bloodVis ? "VISITOR NO." : "DONOR NO." : hideNum ? _whatLabel(ride) : satNum ? single ? "BOOKING NO." : "BOOKING NUMBERS" : isRun ? "RUNNER NO." : isRace ? "ATHLETE NO." : bikeRide ? single ? "QUEUE" : "QUEUE NUMBERS" : single ? "BOOKING NO." : "BOOKING NUMBERS";
   const primary = [{ key: "queue", label: T(numLabel), value: numsDisplay }];
@@ -2658,7 +2658,10 @@ function _sessTimes(sess) {
   let startMin = toMin(approval ? parts[1] || parts[0] : parts[0]);
   if (startMin == null) return null;
   const set = toMin(_sessSlot(sess, "_collect"));
-  const collectMin = approval ? toMin(parts[0]) : !_needsBike(_rideOf(sess)) ? null : set != null ? set : Math.max(0, startMin - COLLECT_BEFORE_MIN);
+  const collectMin = approval ? parts[1] ? toMin(parts[0]) : null : (
+    // one time alone is not a gathering and a start: it stood on the pass as both
+    !_needsBike(_rideOf(sess)) ? null : set != null ? set : Math.max(0, startMin - COLLECT_BEFORE_MIN)
+  );
   if (approval && collectMin != null && startMin < collectMin) startMin += 1440;
   let endMin = approval ? null : toMin(parts[1] || "");
   if (endMin != null && endMin <= startMin) endMin += 1440;
@@ -2683,6 +2686,7 @@ function _sessClock(sess) {
 var KTRI_RACES = { oly: ["Olympic", "06:30"], spr: ["Sprint", "07:30"], oly_team: ["Olympic relay team", "06:30"], spr_team: ["Sprint relay team", "07:30"], champs: ["Future Champs run", "09:00"] };
 var VL_RACES = { ws: "Women\u2019s Singles", ms: "Men\u2019s Singles", wd: "Women\u2019s Doubles", md: "Men\u2019s Doubles", xd: "Mixed Doubles" };
 var VL_DIVS = { so: "Sprint Open", se: "Sprint Elite", op: "Open", el: "Elite" };
+var _vlDivName = (d, s) => d === "so" && (Number(s && s.vl && s.vl.ed) === 2 || String(s && s.id || "") === "2027-01-02-vl") ? "Sprint" : VL_DIVS[d];
 var KTRI_REG_URL = "https://rec.coastline-fm.com/events/kaust-triathlon-2026/register";
 var GATHERS = { saturday: true, snd96: true, runher: true, vlap: true, petromin: false, swim: false, workshop: false, jcc: false, defe5k: false, yoga: false, farm: true, ktri: false, testride: false, paint: false, wed: true, fri: true };
 var NO_BIKE = { swim: true, workshop: true, event: true, runher: true, vlap: true, defe5k: true, blood: true, yoga: true, farm: true, ktri: true, paint: true, fri: true };
