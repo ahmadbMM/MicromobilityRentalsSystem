@@ -1,5 +1,5 @@
 // A People-part entry: the account window's pieces below ride in the People part, fetched through this function's stand-in.
-function _n6pAhLoad(){return[_n6pAhBar,_n6pAhStage,_pplStageChip,_n6pDetails,_n6pNotesHtml,_n6pAhSig,_n6qAhExtra,_n6qAhFacts,_n6qTlHost,_tlPane,_tlFill,_sgAhSec,_menBell,_arCount,_refAhSec,_fupAhSec,_walAhSec,_pkAhSec,_fupBell,_fupDue,_prdAhSec,_prdWith,_prdBell].length;}
+function _n6pAhLoad(){return[_n6pAhBar,_n6pAhStage,_pplStageChip,_n6pDetails,_n6pNotesHtml,_n6pAhSig,_n6qAhExtra,_n6qAhFacts,_n6qTlHost,_tlPane,_tlFill,_sgAhSec,_menBell,_arCount,_refAhSec,_fupAhSec,_walAhSec,_pkAhSec,_fupBell,_fupDue,_prdAhSec,_prdWith,_prdBell,_mraAhSec].length;}
 // ── Follow-ups on a person (staff round s10, second batch "extras", migration 20261111180700) ──
 // A due date and a note set from the account window's More actions (Follow up), for staff with People. Shown in the
 // window's Account part (its open ones), in People > Activity > Follow-ups (Open / Done, Mark done), as a bell line for

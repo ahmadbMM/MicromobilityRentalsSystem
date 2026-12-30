@@ -583,6 +583,7 @@
     #tab-account .cu-purch-end{display:flex;flex-direction:column;align-items:flex-end;gap:2px;}
     #tab-account .cu-purch-pay{font-size:var(--fs-12,11px);color:var(--muted);white-space:nowrap;}
     #tab-account .cu-purch-row.off :is(.cu-purch-name,.cu-purch-amt){text-decoration:line-through;color:var(--muted);}
+    #tab-account .cu-purch-due{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-weight:700;font-size:var(--fs-13,13px);}
     #tab-account .cu-purch-empty{font-size:var(--fs-13,13px);color:var(--muted);}
     #tab-account .cu-purch-main .cu-purch-date{overflow:hidden;text-overflow:ellipsis;}
     #tab-account .cu-push-blocked{font-size:var(--fs-13,12.5px);color:var(--red);font-weight:700;}
@@ -6041,6 +6042,10 @@ body.view-staff .am-hist.on,body.view-staff .am-cw-btn.on{color:var(--sf-green-i
 .ah-price.paid{color:var(--green);}
 .ah-edit{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;}
 .ah-bk-foot{font-size:var(--staff-fs-sm,12px);color:var(--muted);margin-top:4px;}
+.mra-owe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;padding:6px 10px;border-radius:var(--sf-r-ctl);background:rgba(var(--warn-rgb),.12);color:var(--text);font-size:var(--sf-fs-sm);overflow-wrap:anywhere;}
+.mra-owe .art-ic{color:var(--orange);}
+.mra-owe .btn-sm{min-height:44px;}
+.mra-how{display:flex;flex-wrap:wrap;gap:6px;}
 .ah-purch-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);}
 .ah-purch-name{flex:1;min-width:0;font-weight:600;font-size:var(--sf-fs-sm);}
 .ah-muted{color:var(--muted);font-size:var(--staff-fs-sm,12px);}
@@ -19557,6 +19562,10 @@ body.mch-open{overflow:hidden;}
 #tab-merch .mrl-acts{margin:0 0 12px;}
 #tab-merch .mrl-seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
 #tab-merch .mrl-amt{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+#tab-merch .mrl-payrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+#tab-merch .mrl-payrow .btn-sm{min-height:44px;}
+.mrl-t-pays{display:flex;flex-wrap:wrap;gap:8px;}
+.mrl-t-pay[hidden]{display:none;}
 #tab-merch .mrl-what{margin-top:6px;font-size:var(--sf-fs-sm);}
 #tab-merch .mrl-what .mrc-wa{margin-inline-start:10px;}
 #tab-merch .mrl-voided{opacity:.6;}
