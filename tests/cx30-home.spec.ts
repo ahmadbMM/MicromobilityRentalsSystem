@@ -105,8 +105,10 @@ test.describe('@customer:home the race card folds to a row once opened (24)', ()
     await expect(whole(page)).toHaveCount(0);
     await expect(row(page).locator('.t1-hero-h')).toHaveText('Saudi Arabia T100');
     await expect(row(page).locator('.t1-row-d')).toHaveText('23-24 April 2027');
-    await expect(row(page).locator('.t1-row-n')).toHaveText('132Days');
-    expect((await row(page).boundingBox())!.height).toBeLessThanOrEqual(80);
+    await expect(row(page).locator('.t1-row-n')).toHaveText(['132Days', '05Hours', '30Minutes', '00Seconds']); // the whole countdown (the user, 2026-12-31)
+    expect((await row(page).boundingBox())!.height).toBeLessThanOrEqual(page.viewportSize()!.width > 640 ? 80 : 116); // the numbers on a line of their own on a phone
+    await page.clock.setFixedTime(NOW + 1e3);
+    await expect(row(page).locator('.t1-row-n')).toHaveText(['132Days', '05Hours', '29Minutes', '59Seconds']);
     expect((await row(page).boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await row(page).click();
     await expect(page.locator('#confirm-modal .t1-info')).toBeVisible();
@@ -141,11 +143,19 @@ test.describe('@customer:home the race card folds to a row once opened (24)', ()
     await expect(row(page)).toHaveCount(0);
   });
 
-  test('Arabic and 320 px: the row keeps its three things inside the card', async ({ page }) => {
+  for (const lang of ['en', 'fr', 'de', 'ru', 'es', 'pt', 'tl', 'bn', 'ur']) test(`320 px: the row's four numbers and words stay apart and inside the card (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await rider(page, { lang, store: { mm_t1op_c1: '1' } });
+    await expect(row(page)).toBeVisible();
+    await page.evaluate(`document.fonts.ready`);
+    expect(await page.evaluate(`(()=>{const c=document.querySelector('.t1-row').getBoundingClientRect(),w=[...document.querySelectorAll('.t1-row-n')].map(e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect();}).sort((a,b)=>a.left-b.left);return w.length===4&&w[0].left>=c.left+8&&w[3].right<=c.right-8&&w.every((x,i)=>!i||x.left-w[i-1].right>=3);})()`)).toBe(true);
+  });
+
+  test('Arabic and 320 px: the row keeps its things inside the card', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await rider(page, { lang: 'ar', store: { mm_t1op_c1: '1' } });
     await expect(row(page).locator('.t1-row-d')).toHaveText('23-24 أبريل 2027');
-    await expect(row(page).locator('.t1-row-n')).toHaveText('132يوم');
+    await expect(row(page).locator('.t1-row-n')).toHaveText(['132يوم', '05ساعة', '30دقيقة', '00ثانية']);
     expect(await page.evaluate(`(()=>{const r=document.querySelector('.t1-row'),b=r.getBoundingClientRect();return [...r.querySelectorAll('.t1-hero-h,.t1-row-d,.t1-row-n,.cu-ic')].every(e=>{const x=e.getBoundingClientRect();return x.left>=b.left&&x.right<=b.right+.5;})&&document.documentElement.scrollWidth<=window.innerWidth;})()`)).toBe(true);
   });
 });

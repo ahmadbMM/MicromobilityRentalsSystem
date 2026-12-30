@@ -14996,8 +14996,8 @@ function _t1Tick(){
   els.forEach(el=>{const v=String(p[Number(el.getAttribute('data-t1cd'))]).padStart(2,'0');if(el.textContent!==v)el.textContent=v;});
 }
 function _t1Watch(){if(!S._t1Iv&&document.querySelector('[data-t1cd]'))S._t1Iv=setInterval(_t1Tick,1000);}
-// Opened once and not registered, the card is one slim row in the same place: the race's name, its dates, the days left (the
-// owner's pick 24, 2026-12-30). From the next time Home is opened (goLanding, or a new visit), never under the rider's eyes;
+// Opened once and not registered, the card is one slim row in the same place: the race's name, its dates and the same four numbers (the
+// owner's pick 24, 2026-12-30; the whole countdown since 2026-12-31, the user: "show the full countdown on the slim row too"). From the next time Home is opened (goLanding, or a new visit), never under the rider's eyes;
 // the whole card again in the last two weeks before the race. The mark is the account's own on this device (mm_t1op_): '1'
 // read with registration open, '0' read while it said "opens soon" - that one folds only until registration opens, so the
 // card's new button is seen once.
@@ -15007,9 +15007,10 @@ function _t1Fold(){
   return m==='1'||(m==='0'&&!_t1On());
 }
 function _t1RowHtml(){
+  const p=_t1CdParts();
   return`<section class="t1-land" aria-labelledby="t1-land-h"><button type="button" class="t1-hero t1-row" id="t1-hero" aria-haspopup="dialog" data-t1m="f" data-on-click="${_on("_t1Info")}">
     <span class="t1-row-c"><span class="t1-hero-h" id="t1-land-h">${esc(t('t1LandTitle'))}</span><bdi class="t1-row-d">${esc(t('t1LandDates'))}</bdi></span>
-    <span class="t1-row-n"><b data-t1cd="0" dir="ltr">${_t1CdParts()[0]}</b><span>${esc(t('t1CdD'))}</span></span>${_cuIc('go',16,true)}
+    <span class="t1-row-cd" role="timer" aria-label="${esc(t('t1CdAria'))}">${['t1CdD','t1CdH','t1CdM','t1CdS'].map((w,i)=>`<span class="t1-row-n"><b data-t1cd="${i}" dir="ltr">${String(p[i]).padStart(2,'0')}</b><span>${esc(t(w))}</span></span>`).join('')}</span>${_cuIc('go',16,true)}
   </button></section>`;
 }
 // ── The Riyadh Marathon Build Up Race on the home: its own large card under the survey, above the T100 countdown (the user,

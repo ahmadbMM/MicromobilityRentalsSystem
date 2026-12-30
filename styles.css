@@ -18985,16 +18985,19 @@ html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-hero .t1-t
    the t100 logo for the countdown"). Archivo ships upright only, so the browser slants it; the real face is Transducer. */
 html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-cd .t1-cd-c b{font-style:oblique 14deg;font-synthesis:style;}
 .t1-cd .t1-cd-c span{font-size:var(--fs-12,12px);white-space:nowrap;padding-right:8px;}
-/* opened once and not registered (_t1Fold): the card as one slim row - the name, the dates, the days left */
+/* opened once and not registered (_t1Fold): the card as one slim row - the name, the dates, the countdown (under them on a phone) */
 .t1-hero.t1-row{grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;min-height:64px;padding:10px 16px;border-block-width:2px;}
 .t1-row-c{display:grid;gap:2px;min-width:0;}
 .t1-row .t1-hero-h{font-size:var(--fs-15,15px);line-height:1.2;}
 .t1-row-d{font-size:var(--fs-12,12px);font-weight:600;color:rgba(255,255,255,.82);}
-.t1-row-n{display:grid;justify-items:center;min-width:0;}
+.t1-row-cd{display:flex;gap:18px;}
+.t1-row-n{display:grid;justify-items:center;min-width:0;white-space:nowrap;}
+@media(max-width:640px){.t1-row-cd{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:4px;}.t1-hero.t1-row{row-gap:8px;}}
 .t1-row-n b{font-size:var(--fs-20,20px);font-weight:900;line-height:1.1;color:var(--t1-aqua);font-variant-numeric:tabular-nums;}
 .t1-row-n span{font-size:var(--fs-12,12px);font-weight:700;color:rgba(255,255,255,.82);}
 .t1-row>.cu-ic{flex:none;color:var(--t1-aqua);}
-html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-row :is(.t1-row-d,.t1-row-n span){font-family:var(--t1-ff);font-stretch:125%;letter-spacing:0;text-transform:uppercase;}
+html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-row :is(.t1-row-d,.t1-row-n span){font-family:var(--t1-ff);font-stretch:125%;letter-spacing:0;}
+html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-row .t1-row-d{text-transform:uppercase;}
 html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-row .t1-row-n b{font-family:var(--t1-ff);font-stretch:125%;font-style:oblique 14deg;font-synthesis:style;letter-spacing:-.03em;}
 .t1-hero .t1-hero-cta{text-align:start;line-height:1.2;min-width:0;overflow-wrap:anywhere;}
 /* ════════════════════════════════════════════════════════════════════════
