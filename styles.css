@@ -11901,6 +11901,14 @@ body.view-staff .pl-ed .pl-del{margin-inline-start:auto;}
 #tab-team .tm-invite .tm-add input{flex:1 1 200px;min-width:0;}
 #tab-team .tm-invite .tm-add select{flex:0 1 180px;min-height:var(--sf-ctl-size);}
 .tm-pwd-box{max-width:420px;width:calc(100% - 32px);}
+.tm-pwd-box .tm-pwd-cp{width:100%;margin-top:8px;}
+.tm-wel:not(:empty){margin-top:16px;padding-top:12px;border-top:1px solid var(--border);}
+.tm-wel-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;}
+.tm-wel-h h3{margin:0;font-size:var(--sf-fs-md);font-weight:600;}
+.tm-wel-h button{min-height:44px;}
+.tm-wel-m{margin:10px 0;padding:12px;border-radius:var(--sf-r-ctl);background:var(--s3);font-size:var(--sf-fs-sm);line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;max-height:260px;overflow-y:auto;}
+.tm-wel-a{display:flex;flex-wrap:wrap;gap:8px;}
+.tm-wel-a>*{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;}
 .tm-pwd-box .tm-pwd{font-family:var(--font-mono);font-size:var(--sf-fs-xl);font-weight:600;letter-spacing:0;text-align:center;padding:14px;border:1px dashed var(--border);border-radius:var(--sf-r-ctl);margin:12px 0;user-select:all;}
 #tab-messages .sm-assign{display:inline-flex;align-items:center;gap:6px;margin:0;margin-inline-start:auto;}
 #tab-messages .sm-assign select{min-height:var(--sf-ctl-size);max-width:200px;}
