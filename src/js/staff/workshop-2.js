@@ -139,7 +139,7 @@ async function _wsMechSave(id){
 function _wsPartOpen(id){
   const j=_wsFind(id);if(!j)return;
   _wsDlg(t('wsPartTitle').replace('{0}',_wsRef(j)),esc(t('wsPartSub')),`
-    <div class="form-group"><label for="ws-pf">${t('svcFindPart')}</label><input id="ws-pf" type="search" autocomplete="off" maxlength="60" data-on-input="${_on('_wsPartFind',_P('value'))}"></div>
+    <div class="form-group"><label for="ws-pf">${t('svcFindPart')}</label><input id="ws-pf" type="text" inputmode="search" autocomplete="off" maxlength="60" data-on-input="${_on('_wsPartFind',_P('value'))}"></div>
     <div class="form-row ws-dlg-row">
       <div class="form-group"><label for="ws-pi">${t('svcPart')}</label><select id="ws-pi">${_wsPartOpts('','')}</select></div>
       <div class="form-group"><label for="ws-pq">${t('svcQty')}</label><input id="ws-pq" type="text" data-num min="1" max="999" step="1" inputmode="numeric" value="1"></div>

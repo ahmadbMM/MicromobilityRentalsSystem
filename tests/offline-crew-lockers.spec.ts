@@ -70,7 +70,7 @@ test.describe('@staff:bikecrew the crew’s phone without signal', () => {
     await expect(page.locator('.zk-row[data-bike="bk-3"]')).toContainText('Waiting to sync');
     await expect(page.locator('.zk-row[data-bike="bk-3"] .zk-st')).toHaveText('Maintenance');
     await expect(chip(page)).toContainText('3 unsynced');
-    await expect(page.locator('#conn-banner')).toContainText('saved on this phone only');
+    await expect(page.locator('#zk-err')).toContainText('saved on this phone only');
     await expect(page.locator('#zk-undo .zk-undo')).toHaveCount(0); // the server's Undo would take back something else
     // the second rider is not offered a bike given here already
     await page.locator('#zk-t-hand').click();
@@ -148,7 +148,7 @@ test.describe('@staff:bikecrew the crew’s phone without signal', () => {
     await line(page, 3).locator('.btn-primary').click();
     await page.locator('#zk-ok').click();
     await expect(line(page, 3)).toContainText('أُعيدت الدراجة');
-    await expect(page.locator('#conn-banner')).toContainText('محفوظ على هذا الهاتف فقط');
+    await expect(page.locator('#zk-err')).toContainText('محفوظ على هذا الهاتف فقط');
   });
 });
 

@@ -168,7 +168,7 @@ function _svcPartsHtml(){
   return v.parts.map((p,i)=>{const it=(S.inventory||[]).find(x=>x.id===p.id);return`<div class="flx-prow" data-part="${esc(p.id)}"><bdi class="svc-pn">${esc(it?_wsPartL(it):p.id)}</bdi>
       <input id="svc-pq-${i}" type="text" data-num min="1" max="999" step="1" inputmode="numeric" value="${esc(p.qty)}" aria-label="${esc(t('svcQty')+' · '+(it?it.name:''))}">
       <button type="button" class="btn-sm btn-muted" aria-label="${esc(t('removeBtn')+' · '+(it?it.name:''))}" data-on-click="${_on("_svcPartDel",i)}">${_artIcon('close',11)}</button></div>`;}).join('')+
-    ((S.inventory||[]).length?`<input id="svc-pf" type="search" autocomplete="off" maxlength="60" placeholder="${esc(t('svcFindPart'))}" aria-label="${esc(t('svcFindPart'))}" value="${esc(v.q)}" data-on-input="${_on('_svcFind',_P('value'))}"><div class="svc-taps" id="svc-pl">${_svcTapsHtml()}</div>`:'');
+    ((S.inventory||[]).length?`<input id="svc-pf" type="text" inputmode="search" autocomplete="off" maxlength="60" placeholder="${esc(t('svcFindPart'))}" aria-label="${esc(t('svcFindPart'))}" value="${esc(v.q)}" data-on-input="${_on('_svcFind',_P('value'))}"><div class="svc-taps" id="svc-pl">${_svcTapsHtml()}</div>`:'');
 }
 function _svcFind(q){if(!S._svc)return;S._svc.q=q;const l=document.getElementById('svc-pl');if(l)l.innerHTML=_svcTapsHtml();}
 function _svcPartsDraw(){const h=document.getElementById('svc-parts');if(h)h.innerHTML=_svcPartsHtml();}

@@ -44,7 +44,7 @@ async function _bcwLoad(){
   }catch(e){
     if(n!==B.seq)return;
     const net=_errKind(e)==='net';if(net&&!S._netDown){S._netDown=true;_updateConnUI();}
-    B.err=net&&B.mem[B.sid]?'':t('zkLoadErr');B.loaded=true; // without signal the board stays as it was read, and the line at the top says so
+    B.err=net&&B.mem[B.sid]?'':t('zkLoadErr');B.loaded=true; // without signal the board stays as it was read, and _bcwLine says so
     if(net){_bcwPaint();if(window.mmLoading)window.mmLoading.hide();return;}
 try{_logError('bikecrew load: '+((e&&e.message)||e),'bikecrew',true);}catch(_){}}
   _bcwPaint();
@@ -84,6 +84,11 @@ function _bcwLayOne(o,rows,bikes){
   else if(o.fn==='status'){if(b)b.status=a.p_to;}
   else if(o.fn==='report'){if(b)b.reports=(Number(b.reports)||0)+1;}
 }
+// Said while there is no signal, kept in sight as the list scrolls (_updateConnBanner calls it by a built name as that changes).
+function _bcwLine(){
+  const B=_bcw(),e=document.getElementById('zk-err');if(!e)return;
+  const x=(_isOffline()?`<p class="zk-off">${esc(t('zkOffline'))}${_isUnreachable()?' '+_syncBtnHtml():''}</p>`:'')+(B.err?`<p class="zk-msg zk-bad">${esc(B.err)}</p>`:'');if(e._was!==x){e._was=x;e.innerHTML=x;} // an alert is not said again for nothing
+}
 // One has landed (or was discarded: no o): it is part of the board now, which is read again once for them all.
 function _bcwSynced(o){
   const B=_bcw();if(o){_bcwLayOne(o,B.rows0,B.bikes0);B.seq++;} // a read sent before it landed is not shown
@@ -118,16 +123,16 @@ function _bcwPaint(){
   if(h.dataset.lang!==S.lang){h.dataset.lang=S.lang;const me=_opName();
     h.innerHTML=`<div class="zk-wrap"><header class="zk-top"><div><h1 id="zk-title" class="zk-title">${T('zkTitle')}</h1>${me?`<div class="zk-me"><bdi>${esc(me)}</bdi></div>`:''}</div>
       <div class="zk-tools"><span id="zk-undo"></span><span id="zk-inc"></span><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_bcwOut')}">${_artIcon('lock',14)}${T('zgOut')}</button></div></header>
-      <div id="zk-sess"></div>
+      <div id="zk-err" role="alert"></div><div id="zk-sess"></div>
       <div class="zk-tabs" role="tablist" aria-label="${T('zkTitle')}">${[['hand','zkTabHand'],['prep','zkTabPrep'],['fleet','zkTabFleet']].map(([k,l])=>`<button type="button" role="tab" id="zk-t-${k}" class="toggle-btn" data-on-click="${_on('_bcwTab',k)}">${T(l)}</button>`).join('')}</div>
       <button type="button" id="zk-scan" class="btn-primary zk-scan" data-on-click="${_on('openScanModal')}">${_artIcon('camera',20)}${T('zkScanBike')}</button>
-      <div id="zk-err" role="alert"></div><div id="zk-body"></div></div>`;}
+      <div id="zk-body"></div></div>`;}
   const put=(id,x)=>{const el=document.getElementById(id);if(el)el.innerHTML=x;};
   ['hand','prep','fleet'].forEach(k=>{const b=document.getElementById('zk-t-'+k);if(b){b.classList.toggle('active',B.tab===k);b.setAttribute('aria-selected',B.tab===k);}});
   const fresh=B.last&&Date.now()-B.lastAt<5*60*1000;
   put('zk-undo',_dqChipHtml()+_pckBtn(1)+(fresh?`<button type="button" class="btn-sm btn-secondary zk-undo" data-on-click="${_on('_bcwUndo')}">${esc(t('zkUndo').replace('{0}',B.last))}</button>`:'')); // a part-timer's work check-in first: the topbar holding it is hidden here
   put('zk-inc',B.inc&&B.sid?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_bcwIncOpen')}">${_artIcon('warn',14)}${T('incdMenu')}</button>`:'');
-  put('zk-err',B.err?`<p class="zk-msg zk-bad">${esc(B.err)}</p>`:'');
+  _bcwLine();
   put('zk-sess',!B.loaded?'':!B.sess.length?(B.tab==='fleet'?'':_emptyState(T('zkNoSess'),{icon:'ticket'})):B.sess.length<2?`<p class="zk-none">${esc(_bcwSessLbl(B.sess[0]))}</p>`
     :`<div class="zk-pick" role="group" aria-label="${T('colSession')}">${B.sess.map(s=>`<button type="button" class="toggle-btn${s.id===B.sid?' active':''}" aria-pressed="${s.id===B.sid}" data-on-click="${_on('_bcwSess',s.id)}"><bdi>${esc(_bcwSessLbl(s))}</bdi></button>`).join('')}</div>`);
   put('zk-body',!B.loaded?'':B.tab==='prep'?_bcwPrepHtml():B.tab==='fleet'?_bcwFleetHtml():_bcwHandHtml());

@@ -56651,6 +56651,7 @@ function _bookSyncState(){
 }
 function _updateConnBanner(){
   let b=document.getElementById('conn-banner');
+  if(S.view==='staff'&&S.staffRole==='bikecrew'){if(b)b.remove();const f=globalThis['_bcw'+'Line'];if(typeof f==='function')f();return;} // the crew's screen says it in its own page (2026-12-31)
   if(!_isOffline()){
     const st=_bookSyncState();
     if(!st){if(b)b.remove();return;}
@@ -56668,7 +56669,7 @@ function _updateConnBanner(){
   // Unreachable is the server, not the device: Sync now may get through. Offline cannot.
   // Staff are told what does not wait for the connection (2026-10-09, B6): check-ins, returns and
   // payments are written at once and fail offline; only till sales (and riders' bookings) are kept.
-  b.innerHTML=esc(S.view==='staff'&&S.staffRole==='bikecrew'?t('zkOffline'):_isUnreachable()?t('unreachableBanner'):t(S.view==='staff'?'offlineBannerStaff':'offlineBanner'))+(_isUnreachable()&&S.view==='staff'?` ${_syncBtnHtml()}`:'');
+  b.innerHTML=esc(_isUnreachable()?t('unreachableBanner'):t(S.view==='staff'?'offlineBannerStaff':'offlineBanner'))+(_isUnreachable()&&S.view==='staff'?` ${_syncBtnHtml()}`:'');
 }
 function _updateConnUI(){try{_tickRefreshLabel();}catch(_){}try{_updateConnBanner();}catch(_){}}
 // Slim refresh for the 30s poll: only the volatile, photo-free tables (queue + sessions + sales).

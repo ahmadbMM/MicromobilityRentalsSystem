@@ -158,7 +158,7 @@ function _brShown(){
 // The next ride with riders on it, and the types and sizes it is short of: the bike prep sheet's own count (_n6cPrepData).
 function _brNext(){
   const L=(S.sessions||[]).filter(s=>_sessLive(s)&&_needsBike(s)&&!_sessEnded(s)).sort(_sessOrder).slice(0,6);
-  for(const s of L){const D=_n6cPrepData(s.id);if(!D.n)continue;
+  for(const s of L){const D={..._n6cPrepData(s.id),fleet:(S.bikes||[]).length>0};if(!D.n)continue; // every bike off the road is short too
     const short=new Set(Object.keys(D.need).filter(k=>{const i=k.lastIndexOf('|');return _n6cShort(D,k.slice(0,i),k.slice(i+1));}));
     return{s,short};}
   return null;
