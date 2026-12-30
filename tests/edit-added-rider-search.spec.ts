@@ -107,4 +107,43 @@ test.describe('@staff:bookings Edit booking added rider search (2026-12-31)', ()
     expect(rows.map((r) => [r.name, r.customer_id])).toEqual([['Lina Haddad', 'k1'], ['Plain Name', 'p1']]);
     expect(rows[1].group_id).toBe(rows[0].group_id);
   });
+
+  test('a rider already on the booking: the Name box searches, and picking an account moves their booking onto it', async ({ page }) => {
+    const { m, rows, patches } = await open(page);
+    await expect(m.locator('#be-sug')).toHaveCount(0); // the one who booked keeps a plain Name box
+    await page.evaluate(`closeBookingEditModal();showBookingEditModal('e2')`);
+    const name = m.locator('#be-name'), list = m.locator('#be-sug');
+    await expect(list).toBeHidden();
+    await name.focus();
+    await expect(list).toBeHidden(); // the name it holds is not searched until it is changed
+    await name.fill('Lina');
+    await expect(list.getByRole('option', { name: /Lina Haddad/ })).toBeInViewport();
+    if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/me-${test.info().project.name}.png` });
+    await list.getByRole('option', { name: /Lina Haddad/ }).click();
+    await expect(m.locator('#be-phone')).toHaveValue('+966551119999');
+    await m.getByRole('button', { name: 'Road', exact: true }).click(); // a repaint keeps the pick
+    await expect(name).toHaveValue('Lina Haddad');
+    await page.evaluate('saveBookingEdit()');
+    await expect.poll(() => patches.length).toBe(2);
+    const mine = patches.find((p) => p.url.includes('id=eq.e2'))!.body, g = mine.group_id;
+    expect(mine).toMatchObject({ name: 'Lina Haddad', customer_id: 'k1', email: 'lina@example.com', phone: '+966551119999' });
+    expect(g).toBeTruthy();
+    expect('price' in mine || 'paid' in mine).toBe(false);
+    expect(patches.find((p) => p.url.includes('id=in.(e1)'))!.body).toEqual({ group_id: g }); // the party stays together
+    expect(rows.length).toBe(0);
+  });
+
+  test('a rider already on the booking renamed without a pick: the name as typed, the account untouched', async ({ page }) => {
+    const { m, patches } = await open(page);
+    await page.evaluate(`closeBookingEditModal();showBookingEditModal('e2')`);
+    const name = m.locator('#be-name');
+    await name.fill('Lina');
+    await m.locator('#be-sug').getByRole('option', { name: /Lina Haddad/ }).click();
+    await name.fill('Lina Cousin'); // changed after the pick: the account and its phone go
+    await expect(m.locator('#be-phone')).toHaveValue('0550000002');
+    await page.evaluate('saveBookingEdit()');
+    await expect.poll(() => patches.length).toBe(1);
+    expect(patches[0].body.name).toBe('Lina Cousin');
+    expect('customer_id' in patches[0].body || 'group_id' in patches[0].body).toBe(false);
+  });
 });

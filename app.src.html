@@ -37508,6 +37508,7 @@ function showBookingEditModal(entryId){
   S._beRg=S._beRender===entryId?S._beRg:(e.rideGroup||null);
   S._beKm=S._beRender===entryId?S._beKm:(e.runKm||null);
   if(S._beRender===entryId)_beSyncNewRiders();else S._beNewRiders=[];
+  if(!_beAgain)S._beMe=_beAdded(e)?{custId:null,name:'',auto:null,was:e.name||'',phoneWas:e.phone||''}:null;
   S._beRender=entryId;
   // A repaint keeps what the boxes hold, an emptied phone or height too (it came back as the booking's
   // own when a type was tapped after); a fresh opening starts from the booking.
@@ -37549,7 +37550,8 @@ function showBookingEditModal(entryId){
       <div class="modal-title" id="dlgt-editBookingTitle">${t('editBookingTitle')} · <bdi dir="ltr">#${e.queueNum}</bdi>${_ptnChip(e)}${_snChip(e)}${_infChip(e)}${_foodChip(e)}${_fwkChip(e)}${_proChips(e)}${_imcChip(e)}${_blkChip(e)}</div>
       <div class="modal-sub">${t('editBookingSub')}</div>
       <div class="mny-aurow">${_auditBtn('queue_entries',e.id,'#'+e.queueNum+' '+(e.name||''))}</div>
-      <div class="form-group dk-fg-top"><label for="be-name">${t('nameLabel')} *</label><input id="be-name" type="text" value="${esc(_n)}" maxlength="60" data-on-input="${_on("_nameInput",_EL)}"></div>
+      <div class="form-group dk-fg-top"><label for="be-name">${t('nameLabel')} *</label><input id="be-name" type="text" value="${esc(_n)}" maxlength="60" ${S._beMe?`autocomplete="off" role="combobox" aria-expanded="false" aria-controls="be-sug" data-on-input="${_on("_beNrInput",'me')}" data-on-keydown="${_on("_beNrKey",_EV,'me')}" data-on-focus="${_on("_beNrSuggest",'me')}" data-on-blur="${_on("_beNrBlur",'me')}"`:`data-on-input="${_on("_nameInput",_EL)}"`}>
+        ${S._beMe?`<div id="be-sug" class="mw-suggest" role="listbox" aria-label="${esc(t('wiAccountsHead'))}"></div>`:''}</div>
       <div class="dk-flex10">
         <div class="form-group dk-fg-f1"><label for="be-phone">${t('authPhone')}</label><input id="be-phone" type="tel" value="${esc(_p)}" placeholder="05…"></div>
         ${_beBike?`<div class="form-group dk-fg-w110"><label for="be-height">${t('colHeight')} (${t('cmUnit')})</label><input id="be-height" type="text" data-num inputmode="numeric" min="80" max="230" value="${esc(_h)}"></div>`:''}
@@ -37577,7 +37579,7 @@ function showBookingEditModal(entryId){
       </div>
     </div></div>`;
 }
-function closeBookingEditModal(){const m=document.getElementById('booking-edit-modal');if(m){m.style.display='none';m.innerHTML='';}S._beId=null;S._beFrom=null;_n6bPresSet();S._beRender=null;S._beType=null;S._beNewRiders=null;S._beRg=null;S._beKm=null;}
+function closeBookingEditModal(){const m=document.getElementById('booking-edit-modal');if(m){m.style.display='none';m.innerHTML='';}S._beId=null;S._beFrom=null;S._beMe=null;_n6bPresSet();S._beRender=null;S._beType=null;S._beNewRiders=null;S._beRg=null;S._beKm=null;}
 function _beRgSet(g){_beSyncNewRiders();S._beRg=g;showBookingEditModal(S._beId);}
 function _beKmSet(k){_beSyncNewRiders();S._beKm=_runKmOk(k)?Number(k):null;showBookingEditModal(S._beId);}
 // Reschedule (2026-09-28): the booking editor opened on its Session field - for a waiting,
@@ -37592,22 +37594,33 @@ function _beSyncNewRiders(){(S._beNewRiders||[]).forEach((r,i)=>{
 // from the current customers and if there were none chosen or by the name typed just put the name as is") ── The walk-in's own
 // list (_custPool: name, phone, email) under the row's box, from two characters. An account picked books that rider on it and
 // fills an empty height and type; a name nobody is picked for is saved as typed, on the booking's own account as before.
-function _beNrEl(k,i){return document.getElementById('be-nr-'+k+'-'+i);}
+// i: the row's place, or 'me' for the booking's own Name box, which searches too when the booking is an added rider's
+// (_beAdded; the user, 2026-12-31: "do the same search for riders already on the booking").
+function _beNrEl(k,i){return document.getElementById(i==='me'?'be-'+k:'be-nr-'+k+'-'+i);}
+function _beNrRow(i){return i==='me'?S._beMe:(S._beNewRiders||[])[i];}
+// A rider somebody else's booking brought: one of a party (_partyKey) who is not the account's own person on it, or who
+// came after the party's first booking. The one who booked keeps a plain Name box: their booking stays on their account.
+function _beAdded(e){
+  const mates=S._piiMin?[]:_partyOf(e).filter(x=>x.id!==e.id);if(!mates.length)return false; // masked names and phones (first names only) are never written over a booking
+  const c=e.customerId&&_custById(e.customerId),nm=v=>String(v||'').trim().toLowerCase();
+  return !c||nm(c.name)!==nm(e.name)||mates.some(x=>(x.queueNum||0)<(e.queueNum||0));
+}
 function _beNrHide(i){_debCancel('benr'+i);const h=_beNrEl('sug',i),n=_beNrEl('name',i);if(h){h.style.display='none';h.innerHTML='';h.inert=false;}if(n)n.setAttribute('aria-expanded','false');}
 function _beNrBlur(i){const n=_beNrEl('name',i);setTimeout(()=>{if(n&&n.isConnected&&n!==document.activeElement)_beNrHide(i);},150);}
 // Lets go of the account and of what its pick filled in; what staff typed over it stays.
 function _beNrUnpick(i){
-  const r=(S._beNewRiders||[])[i];if(!r)return;
-  const A=r.auto||{},h=_beNrEl('height',i),ty=_beNrEl('type',i);
+  const r=_beNrRow(i);if(!r)return;
+  const A=r.auto||{},h=_beNrEl('height',i),ty=_beNrEl('type',i),ph=_beNrEl('phone',i);
+  if(A.phone&&ph&&ph.value===A.phone)ph.value=A.phoneWas;
   if(A.height&&h&&h.value===A.height)h.value='';
   if(A.type&&ty&&ty.value===A.type)ty.value=_xCarried('be-nr-type-'+i);
   r.custId=null;r.auto=null;
 }
-function _beNrInput(i){_beNrUnpick(i);_sugHold('be-nr-sug-'+i);_debRender('benr'+i,()=>_beNrSuggest(i));}
+function _beNrInput(i){_beNrUnpick(i);{const h=_beNrEl('sug',i);if(h)h.inert=true;}_debRender('benr'+i,()=>_beNrSuggest(i));}
 function _beNrSuggest(i){
   const host=_beNrEl('sug',i),n=_beNrEl('name',i);if(!host||!n)return;
-  const q=n.value.trim(),r=(S._beNewRiders||[])[i];
-  if(q.length<2||(r&&r.custId)){_beNrHide(i);return;}
+  const q=n.value.trim(),r=_beNrRow(i);
+  if(q.length<2||(r&&(r.custId||n.value===r.was))){_beNrHide(i);return;}
   host.inert=false;
   const cs=_custPool(q,6),own=_nameClean(q);
   host.innerHTML=`${own?`<button type="button" class="mw-sug wi-sug-new" role="option" data-on-mousedown="${_on("_on__wiRenderSuggest_1",_EV,_EL)}" data-on-click="${_on("_beNrTyped",i)}"><span class="mw-sug-tag">＋</span><span class="mw-sug-name">${t('wiUseTyped').replace('{0}',esc(own))}</span></button>`:''}${cs.length?`<div class="mw-sug-head">${t('wiAccountsHead')}</div>${cs.map(c=>`<button type="button" class="mw-sug" role="option" data-on-mousedown="${_on("_on__wiRenderSuggest_2",_EV,_EL)}" data-on-click="${_on("_beNrPick",i,c.id)}"><span class="mw-sug-tag cust">${t('mwCustTag')}</span><span class="mw-sug-name">${esc(c.name||'')}</span><span class="mw-sug-meta">${_wiSugMeta(c)}</span></button>`).join('')}`:''}`;
@@ -37615,12 +37628,16 @@ function _beNrSuggest(i){
   if(on)host.scrollIntoView({block:'nearest'}); // the row is the form's last: the list opened under the dialog's fold
 }
 function _beNrPick(i,id){
-  const c=(S.customers||[]).find(x=>x.id===id),r=(S._beNewRiders||[])[i],n=_beNrEl('name',i);if(!c||!r||!n)return;
+  const c=(S.customers||[]).find(x=>x.id===id),r=_beNrRow(i),n=_beNrEl('name',i);if(!c||!r||!n)return;
   _beNrUnpick(i);
   const h=_beNrEl('height',i),ty=_beNrEl('type',i),got={};
   if(h&&!h.value&&c.height)h.value=got.height=String(c.height);
   if(ty&&(!ty.value||ty.value===_xCarried('be-nr-type-'+i))&&c.type_preference!=='Any'&&[...ty.options].some(o=>o.value&&o.value===c.type_preference))ty.value=got.type=c.type_preference;
+  // On a booking already made the phone was whoever booked's: the account's own takes its place, unless staff typed one. The
+  // bike type stays the booking's (its price goes with it).
+  const ph=_beNrEl('phone',i);if(ph&&c.phone&&(!ph.value||ph.value===r.phoneWas)){got.phoneWas=ph.value;ph.value=got.phone=c.phone;}
   n.value=c.name||'';_beSyncNewRiders();
+  if(i==='me')r.name=n.value;
   r.custId=id;r.auto=got;_beNrHide(i);(h||n).focus();
 }
 function _beNrTyped(i){const n=_beNrEl('name',i);if(n)n.value=_nameClean(n.value);_beNrHide(i);(_beNrEl('height',i)||n)?.focus();}
@@ -37710,11 +37727,15 @@ async function _saveBookingEdit(){
   const _nr=(S._beNewRiders||[]).map((r,i)=>({i,name:_titleCaseName(_nameClean(r.name||'')),height:parseInt(r.height)||null,type:_nrBike?_xType(r,_nrOk):(CUST_TYPES.includes(r.type)?r.type:'Any'),wl:!!r.wl,acct:(r.custId&&_custById(r.custId))||null})).filter(r=>r.name||r.height).map(r=>r.name?r:{...r,name:_guestOf(name)});
   {const x=_nr.find(r=>r.height&&!(r.height>=80&&r.height<=230));if(x){const el=document.getElementById('be-nr-height-'+x.i);if(el){_fieldErr(el,t('sr3kHeightErr'));el.focus();}else toast(t('sr3kHeightErr'),'error');return;}}
   if(!_isApprovalRide(_nrS)&&!_isApprovalRide(_sessDisp(e.sessionId))&&!_beNoGroup(_nrS)){const x=_nr.find(r=>!r.type);if(x){const el=document.getElementById('be-nr-type-'+x.i);_fieldErr(el,t('ridersWalkinErrType'));if(el)el.focus();return;}}
-  if(_sgRefuse(_nrS,_nr.map(r=>r.acct).filter(Boolean)))return; // a picked account a men-only or women-only session is closed to
+  // An added rider's own booking put on the account picked for their name; the name changed after the pick lets it go.
+  const _me=S._beMe,_pk=(_me&&_me.custId&&_me.name===document.getElementById('be-name')?.value&&_me.custId!==e.customerId&&_custById(_me.custId))||null;
+  const eTo=_pk?{...e,customerId:_pk.id}:e; // what the ride asks of its rider (gender, 18 and over) is asked of the picked account
+  if(_sgRefuse(_nrS,[_pk,..._nr.map(r=>r.acct)].filter(Boolean)))return; // a picked account a men-only or women-only session is closed to
   const prev={name:e.name,phone:e.phone||'',height:e.height||null,size:e.size||'',type_preference:e.typePreference,price:e.price??DEFAULT_PRICE,
     session_id:e.sessionId,session_day:e.sessionDay,session_date:e.sessionDate,queue_num:e.queueNum,status:e.status};
   const prevCiAt=e.checkedInAt||undefined; // the Undo puts a rider back on the bike at the time they first checked in
   const patch={name,phone,height,size:_beToBike&&height?heightToSize(height,ty):(e.size||'')};
+  if(_pk){Object.assign(patch,{customer_id:_pk.id,email:_pk.email||'',walk_in:false});Object.assign(prev,{customer_id:e.customerId||null,email:e.email||'',walk_in:!!e.walkIn});} // price and payment stay as they are
   if(ty!==e.typePreference){
     patch.type_preference=ty;
     // Reprice on type change like the customer flow, but never stomp a manual/promo price:
@@ -37723,7 +37744,7 @@ async function _saveBookingEdit(){
   }
   // The Saturday ride's group (asked while the booking stays on a grouped ride, dropped when it moves off one), Run for Her's
   // distance (kept on the run, dropped off it) and 18 and over for a move onto the run: _bkRideCols, which the bulk Move shares.
-  const _rc=_bkRideCols(e,toSessionId,S._beRg,S._beKm);
+  const _rc=_bkRideCols(eTo,toSessionId,S._beRg,S._beKm);
   if(_rc.err==='rg'){toast(t('errPickGroup'),'error');const f=document.querySelector('#booking-edit-modal .rg-field');if(f)_groupErr(f,t('errPickGroup'));return;}
   if(_rc.err==='km'){toast(t('errRunKm'),'error');const f=document.querySelector('#booking-edit-modal .run-km-field');if(f)_groupErr(f,t('errRunKm'));return;}
   if(_rc.err){toast(t('runAgeTitle')+': '+(_rc.c.name||''),'error');return;}
@@ -37749,7 +37770,7 @@ async function _saveBookingEdit(){
     // The move's columns (_bkMoveCols, shared with the bulk Move): never onto a men-only or women-only session for the other
     // gender (2026-10-27; the server leaves staff's moves to staff), the session's columns and a fresh number there, the new
     // ride's type and fare (2026-10-05), a bike held for the old night let go.
-    const _mc=await _bkMoveCols(e,toSessionId,ty,height);
+    const _mc=await _bkMoveCols(eTo,toSessionId,ty,height);
     if(_mc.err){toast(_mc.err,'error');return;}
     // spotsLeft, not a hand-rolled count: a place is held right through the ride and is still
     // held once the rider is done, so counting only waiting+active let finished riders free
@@ -37788,7 +37809,8 @@ async function _saveBookingEdit(){
   // A rider on another account than the booking's shares no account with the party (_partyKey), so it takes a group too: the
   // booking and the riders it already has on that night are stamped with it, or the party would come apart on the roster.
   const _other=newRiders.some(r=>r.acct&&r.acct.id!==e.customerId);let _sibs=[];
-  if(newRiders.length&&!groupId&&(!e.customerId||_other)){
+  // So does an added rider put on their own account: they leave the one that tied them to the party (not when they move off its night).
+  if(!groupId&&((newRiders.length&&(!e.customerId||_other||_pk))||(_pk&&!moving&&e.customerId))){
     groupId=uid();patch.group_id=groupId;prev.group_id=null;
     if(e.customerId)_sibs=getQueue().filter(x=>x.id!==e.id&&x.customerId===e.customerId&&x.sessionId===toSessionId&&!x.groupId).map(x=>x.id);
   }
