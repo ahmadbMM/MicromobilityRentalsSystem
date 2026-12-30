@@ -2037,6 +2037,8 @@
   "mfStatus": "Mitglieder buchen zuerst",
   "mfEveryone": "Alle ab {0}",
   "mfRefused": "Für diesen Termin buchen Mitglieder zuerst. Alle anderen können ab {0} buchen.",
+  "bstUntil": "Neue Buchungen sind bis {0} pausiert.",
+  "bstShut": "Neue Buchungen sind derzeit pausiert.",
   "hostWith": "mit {0}",
   "errSomethingWrong": "Das hat nicht geklappt, und wir haben die Details erhalten. Versuche es noch einmal.",
   "errLoginFirst": "Melde dich zuerst an.",

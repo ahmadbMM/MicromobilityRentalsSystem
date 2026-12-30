@@ -2037,6 +2037,8 @@
   "mfStatus": "Anggota memesan lebih dulu",
   "mfEveryone": "Semua orang mulai {0}",
   "mfRefused": "Pada tanggal ini anggota memesan lebih dulu. Semua orang bisa memesan mulai {0}.",
+  "bstUntil": "Pemesanan baru dihentikan sementara sampai {0}.",
+  "bstShut": "Pemesanan baru dihentikan untuk sementara.",
   "hostWith": "bersama {0}",
   "errSomethingWrong": "Itu tidak berhasil, dan detailnya sudah dikirim kepada kami. Coba lagi.",
   "errLoginFirst": "Masuk dulu.",

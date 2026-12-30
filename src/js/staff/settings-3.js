@@ -125,11 +125,11 @@ function renderDashboard(){
   if(!heroGo&&!okSs&&own.length){const[l,v,sub,go]=own.shift();top=`<button type="button" class="dash-hero" data-on-click="${_on(...go)}"><span class="dash-hero-k">${esc(l)}</span><span class="dash-hero-n"><strong>${v}</strong></span>${sub?`<span class="dash-leg">${sub}</span>`:''}</button>`;}
   while(kps.length<3&&own.length)kps.push(own.shift());
   el.innerHTML=`<h1 class="page-title">${t('dashTitle')}</h1><div class="page-sub">${t('dashSub')}</div>
-    ${_dnaCard(q)}
+    ${_bstDash()}${_dnaCard(q)}
     <div class="dash-top">${top}<div class="dash-kpis">${kps.map(x=>kpi(...x)).join('')}</div></div>
     ${_dashWeek()}${_dashGiven()?'':_kpiCard()}
     <div class="dash-grid">
-      ${_s10W('_ck'+'Dash',ids)}
+      ${_s10W('_ck'+'Dash',ids)}${_evxDash()}
       <div class="form-section dash-card" data-dash="sessions"><h2 class="form-title">${t('dashSessionsToday')}</h2>${sessHtml}</div>
       ${_s10W('_snt'+'Dash',ids)}
       <div class="form-section dash-card" data-dash="alerts"><h2 class="form-title">${t('dashAlerts')}</h2>${alertHtml}</div>
@@ -138,7 +138,7 @@ function renderDashboard(){
         ${okQ&&_editOk('queue')?`<button type="button" class="btn-primary" data-on-click="${_on("_kbCheckInNext")}">${t('dashCheckinNext')}</button>`:''}
         ${_deskTabOk('cashier')&&_editOk('cashier')?`<button type="button" class="btn-secondary" data-on-click="${_on("setStaffTab","cashier")}">${t('cashNewSale')}</button>`:''}
         ${newSs?`<button type="button" class="btn-secondary" data-on-click="${_on("_on_renderDashboard_2",_EV,_EL)}">${t('newSession')}</button>`:''}
-        <button type="button" class="btn-secondary" data-on-click="${_on("printDaySheet")}">${ICON_PRINT} ${t('daySheetBtn')}</button>
+        <button type="button" class="btn-secondary" data-on-click="${_on("printDaySheet")}">${ICON_PRINT} ${t('daySheetBtn')}</button>${_bstQuick()}
       </div></div>
       ${_dashGiven()?'':`<div class="form-section dash-card" data-dash="activity"><h2 class="form-title">${t('dashActivity')}</h2>${feedHtml}</div>`}
     </div>`;

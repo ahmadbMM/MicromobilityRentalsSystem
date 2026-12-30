@@ -203,6 +203,14 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
     '<div class="tv-h">HEIGHT <span lang="ar">الطول</span></div><div class="tv-type">BIKE <span lang="ar">الدراجة</span></div>' +
     '<div class="tv-c">SIZE <span lang="ar">المقاس</span></div><div class="tv-r">WAITING <span lang="ar">الانتظار</span></div></div>';
 
+  // The line staff put on the TVs (TV screens, Message on the TVs; the feed's 'msg', 20261231170800): across the top, in
+  // English and Arabic, until its hour by the database's clock or until it is taken off. The board holds fewer rows a
+  // column meanwhile, so it never pushes a rider off the screen.
+  function msgOf(d) {
+    var m = d && d.msg; if (!m || !(m.en || m.ar)) return null;
+    var u = m.until ? Date.parse(m.until) : NaN;
+    return u > 0 && u <= Date.now() + clockSkew ? null : m;
+  }
   function paint(d) {
     var area = d.area === 'road' ? 'road' : 'hm', A = AREA[area];
     var rows = (d.rows || []).slice();
@@ -217,10 +225,10 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
     seen = ids;
     if (fresh) chime();
 
-    var list = order(rows);
-    var many = list.length > MAX_ROWS ? list.length - MAX_ROWS : 0;
-    var shown = many ? list.slice(0, MAX_ROWS) : list;
-    var cols = shown.length <= 10 ? 1 : shown.length <= 26 ? 2 : 3;
+    var list = order(rows), msg = msgOf(d), lim = msg ? [8, 22, 36] : [10, 26, MAX_ROWS];
+    var many = list.length > lim[2] ? list.length - lim[2] : 0;
+    var shown = many ? list.slice(0, lim[2]) : list;
+    var cols = shown.length <= lim[0] ? 1 : shown.length <= lim[1] ? 2 : 3;
     var multi = (d.sessions || []).length > 1;
     document.body.className = 'tv-' + area + (cols > 1 ? ' tv-d' + cols : '');
     paintedAt = now;
@@ -248,7 +256,9 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
       body = '<section class="tv-board">' + parts.join('') + '</section>' +
         (many ? '<div class="tv-more">+' + many + ' more · <span lang="ar" dir="rtl">+' + many + ' آخرون</span></div>' : '');
     }
-    $('tv').innerHTML = head + body;
+    var say = msg ? '<section class="tv-msg">' + (msg.en ? '<div class="tv-msg-en">' + esc(msg.en) + '</div>' : '') +
+      (msg.ar ? '<div class="tv-msg-ar" lang="ar" dir="rtl">' + esc(msg.ar) + '</div>' : '') + '</section>' : '';
+    $('tv').innerHTML = head + say + body;
   }
 
   // the Riyadh time by the database's clock (a TV's own clock is often wrong)

@@ -552,7 +552,7 @@ function _bizCardsHtml(){
     <div id="biz-err-${id}" class="set-err" role="alert"></div>
     ${ro?'':`<button type="button" class="btn-primary" id="biz-save-${id}" data-on-click="${_on('_bizCardSave',id)}">${t('saveBtn')}</button>`}
   </section>`).join('');
-  return`${ro?`<div class="tm-note">${t('bizReadOnly')}</div>`:''}${S._bizNoRpc?`<div class="tm-note">${t('dbPending')}</div>`:''}<div class="set-grid">${cards}${_retHtml(ro)}${_s10W('_ck'+'SetHtml',ro)}</div>`;
+  return`${ro?`<div class="tm-note">${t('bizReadOnly')}</div>`:''}${S._bizNoRpc?`<div class="tm-note">${t('dbPending')}</div>`:''}<div class="set-grid">${cards}${_retHtml(ro)}${_s10W('_ck'+'SetHtml',ro)}${_evsHtml(ro)}</div>`;
 }
 // One card's fields read back: {patch} or {err:[field id, message]}.
 function _bizRead(id){

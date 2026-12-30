@@ -40,7 +40,10 @@ test('the Dashboard shows today: numbers, sessions, what needs attention and qui
   await expect(leg.locator('span', { hasText: 'Rides done today' }).locator('b')).toHaveText('1');
   await expect(kpi('Collected today')).toHaveText('SAR 150');
   await expect(kpi('Available bikes')).toHaveText('1');
-  await expect(tab.locator('.dash-card', { hasText: 'Quick actions' }).getByRole('button')).toHaveCount(4);
+  // the four everyday ones, and the admin's switch that stops new bookings
+  const quick = tab.locator('.dash-card', { hasText: 'Quick actions' });
+  await expect(quick.getByRole('button')).toHaveCount(5);
+  await expect(quick.getByRole('button', { name: 'Stop new bookings' })).toHaveCount(1);
   // today's session opens the roster on it
   await tab.locator('.dash-card', { hasText: "Today's sessions" }).locator('.dash-row').first().click();
   expect(await page.evaluate(`({tab:S.staffTab,sess:S.sfSession})`)).toEqual({ tab: 'queue', sess: TODAY });
