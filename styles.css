@@ -2530,7 +2530,8 @@
     :is(#tab-queue,#tab-waitlist) .rq-flash-blue{animation:rowFlash_blue .75s ease forwards;}
     :is(#tab-queue,#tab-waitlist) .rq-flash-orange{animation:rowFlash_orange .75s ease forwards;}
     :is(#tab-queue,#tab-waitlist) .rq-w52{min-width:52px;}
-    :is(#tab-queue,#tab-waitlist) .rq-wnum{display:inline-flex;align-items:center;flex:none;min-width:24px;min-height:24px;margin-inline-start:6px;padding:0 7px;border:1px solid rgba(var(--warn-rgb),.45);border-radius:var(--sf-r-xs);background:transparent none;font:inherit;font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--orange);white-space:nowrap;cursor:pointer;} /* the W number, a button that edits it (2026-12-29) */
+    :is(#tab-queue,#tab-waitlist) .rq-wnum{position:relative;display:inline-flex;align-items:center;flex:none;min-width:24px;min-height:24px;margin-inline-start:6px;padding:0 7px;border:1px solid rgba(var(--warn-rgb),.45);border-radius:var(--sf-r-xs);background:transparent none;font:inherit;font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--orange);white-space:nowrap;cursor:pointer;} /* the W number, a button that edits it (2026-12-29) */
+    @media (pointer:coarse){#tab-queue .rq-wnum::after{content:'';position:absolute;top:50%;left:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%);}} /* the chip keeps its size, 44px to the finger */
     :is(#tab-queue,#tab-waitlist) .rq-fs22{font-size:var(--sf-fs-xl);}
     :is(#tab-queue,#tab-waitlist) .rq-qn15{font-size:var(--sf-fs-md);line-height:1.25;}
     :is(#tab-queue,#tab-waitlist) .rq-rn{display:flex;align-items:baseline;gap:6px;min-width:0;}
