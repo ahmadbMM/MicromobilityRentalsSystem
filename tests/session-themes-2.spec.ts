@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 
@@ -65,5 +66,26 @@ test.describe('@staff:bookings session themes, the second round', () => {
     await expect(pic).toHaveAttribute('alt', 'جولة السبت الاجتماعية');
     await dlg.locator('[data-ann-lang="en"]').click();
     await expect(pic).toHaveAttribute('alt', 'Saturday Social Ride');
+  });
+  // "create me a fast way to get them from the website" (the user, 2026-12-30)
+  test('Headline pictures: every kind in English and Arabic, one saved with a tap, all of them in one file', async ({ page }) => {
+    await page.locator('#sess-strip .wk-ann').first().click();
+    const dlg = page.locator('#confirm-modal .ann-box');
+    await dlg.locator('.rm-opt[data-ann="pics"]').click();
+    const all = dlg.locator('.ann-pics-all');
+    await expect(all).toBeEnabled({ timeout: 45000 });
+    const n = await page.evaluate(`2*(1+Object.keys(ANN_NAME.en).length)`) as number;
+    await expect(dlg.locator('.ann-pic-one:enabled img:not([hidden])')).toHaveCount(n);
+    expect(await page.evaluate(`KIND_ART.filter(k=>!ANN_NAME.en[k]||!ANN_NAME.ar[k])`)).toEqual([]);
+    await expect(dlg.locator('[data-pic="saturday-en"] img')).toHaveAttribute('alt', 'Saturday Social Ride');
+    const [one] = await Promise.all([page.waitForEvent('download'), dlg.locator('[data-pic="saturday-ar"]').click()]);
+    expect(one.suggestedFilename()).toBe('MicroMobility-Arabic-Saturday-Social-Ride.png');
+    const [zip] = await Promise.all([page.waitForEvent('download'), all.click()]);
+    expect(zip.suggestedFilename()).toBe('MicroMobility-headline-pictures.zip');
+    const b = fs.readFileSync((await zip.path())!);
+    expect(b.readUInt16LE(b.length - 12)).toBe(n); // the end record's count
+    expect(b.includes('English/Saturday Social Ride.png')).toBe(true);
+    await dlg.locator('.ann-back').click();
+    await expect(dlg.locator('.rm-opt[data-ann="week"]')).toBeVisible();
   });
 });

@@ -242,7 +242,9 @@ a switch; admins write the texts; the circuit's running hours are fixed text in 
 - **The picture above the text (2026-12-30)**, the user: "for the announcement images i want them to be headline only and
   make it thin and rectangular as the details will be written as text under them". Every announcement opens with one, 1500 x
   500: MicroMobility's mark and the session's name over its drawing, in the message's language; the week's says "This week"
-  on the brand's green. **Save picture** downloads it, or opens the share sheet on a phone. `_annPicDraw` (announce.js) draws
+  on the brand's green. **Save picture** downloads it, or opens the share sheet on a phone. **Headline pictures**, the last row of the
+  Announcements list, shows every kind's picture in English and Arabic (`_annPicList`): a tap saves one, Download all is
+  one .zip. `_annPicDraw` (announce.js) draws
   it on a canvas from the riders' `--art2-*`, `--kb` and `--ko`, so a new theme needs nothing here; `ANN_NAME` holds the names.
 
 ## When a Saturday ride code closes (2026-12-24, migration 20261224190000)

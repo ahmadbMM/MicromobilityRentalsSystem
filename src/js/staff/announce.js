@@ -1220,7 +1220,11 @@ function _annRender(){
   let body;
   if(!m.k){
     body=`<div class="ca-msg-sub">${esc(shortDate(m.sun))} – ${esc(shortDate(_ssPlus(m.sun,6)))}</div>
-      <div class="rm-list ann-list"><button type="button" class="rm-opt" data-ann="week" data-on-click="${_on("_annPick",'week')}"><b>${esc(t('annWeek'))}</b><span>${esc(t('annWeekSub'))}</span></button>${_annWeekSess(m.sun).map(s=>`<button type="button" class="rm-opt" data-ann="${esc(s.id)}" data-on-click="${_on("_annPick",s.id)}"><b>${esc(_annRowLbl(s))}</b></button>`).join('')}</div>`;
+      <div class="rm-list ann-list"><button type="button" class="rm-opt" data-ann="week" data-on-click="${_on("_annPick",'week')}"><b>${esc(t('annWeek'))}</b><span>${esc(t('annWeekSub'))}</span></button>${_annWeekSess(m.sun).map(s=>`<button type="button" class="rm-opt" data-ann="${esc(s.id)}" data-on-click="${_on("_annPick",s.id)}"><b>${esc(_annRowLbl(s))}</b></button>`).join('')}<button type="button" class="rm-opt" data-ann="pics" data-on-click="${_on("_annPick",'pics')}"><b>${esc(t('annPics'))}</b><span>${esc(t('annPicsSub'))}</span></button></div>`;
+  }else if(m.k==='pics'){
+    body=`<div class="ca-msg-sub"><b>${esc(t('annPics'))}</b></div>
+      <div class="ann-pics">${_annPicList().map(o=>`<button type="button" class="ann-pic-one" disabled data-pic="${esc(o.id)}" aria-label="${esc(t('vtRcptSave')+': '+o.head)}" data-on-click="${_on('_annPicsSave',o.id)}"><img class="ann-pic" width="${ANN_PIC_W}" height="${ANN_PIC_H}" alt="" hidden></button>`).join('')}</div>
+      <div class="ca-actions"><button type="button" class="btn-primary ann-pics-all" disabled data-on-click="${_on('_annPicsAll')}">${esc(t('annPicsAll'))}</button><button type="button" class="btn-secondary ann-back" data-on-click="${_on("_annPick",'')}">${t('regBackBtn')}</button></div>`;
   }else{
     const L=_msgLangOk(m.lang)?m.lang:'en',r=_annRes(m),ss=m.k==='week'?null:_sessGet(m.k),lbl=ss?_annRowLbl(ss):t('annWeek');
     const back=`<button type="button" class="btn-secondary ann-back" data-on-click="${_on("_annPick",'')}">${t('regBackBtn')}</button>`;
@@ -1253,7 +1257,7 @@ function _annRender(){
         <button type="button" class="ca-x x-close" data-on-click="${_on("_annClose")}" aria-label="${t('closeBtn')}">&times;</button></div>
       ${body}
     </div></div>`;
-  _annPicShow();
+  if(m.k==='pics')_annPicsShow();else _annPicShow();
 }
 // ── The picture above the text (the owner, 2026-12-30: "for the announcement images i want them to be headline only and
 // make it thin and rectangular as the details will be written as text under them"): the session's name over its drawing, in
@@ -1261,6 +1265,7 @@ function _annRender(){
 // app wears (--art2-*, --kb and --ko by kind in styles.css; they are scoped to the rider's screens, so they are read off the
 // sheet's rules), on a canvas; Save picture downloads it, or opens the phone's share sheet.
 const ANN_PIC_W=1500,ANN_PIC_H=500;
+const ANN_PIC_SAT='Saturday Social Ride';
 let _annSkins=null;
 function _annSkinMap(){
   if(_annSkins)return _annSkins;
@@ -1284,7 +1289,7 @@ function _annPicHead(m,L){
   if(m.k==='week'){const W=(LANG[L]||{}).wkThis||(typeof LANG_STAFF!=='undefined'&&LANG_STAFF[L]&&LANG_STAFF[L].wkThis);return typeof W==='string'?W:LANG.en.wkThis;}
   const s=_sessGet(m.k);if(!s)return'';
   // The picture says Saturday Social Ride (the user, 2026-12-30); the message under it keeps its own opening words.
-  if(L!=='ar'&&!s.title&&_annType(s)==='saturday')return'Saturday Social Ride';
+  if(L!=='ar'&&!s.title&&_annType(s)==='saturday')return ANN_PIC_SAT;
   return String(_annVars(s,L).title||_evName(s)).trim();
 }
 function _annImgOf(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('picture'));i.src=src;});}
@@ -1298,8 +1303,8 @@ function _annPicFit(x,txt,font,w,h){
     if(lines.length<=3&&lines.length*z*1.14<=h&&lines.every(l=>x.measureText(l).width<=w)||z===30)return{z,lines:lines.slice(0,4)};
   }
 }
-async function _annPicDraw(m,L){
-  const W=ANN_PIC_W,H=ANN_PIC_H,rtl=_isRtl(L),head=_annPicHead(m,L),s=m.k==='week'?null:_sessGet(m.k),K=_annSkin(s?_rideKind(s):'');
+async function _annPicDraw(head,kind,L){
+  const W=ANN_PIC_W,H=ANN_PIC_H,rtl=_isRtl(L),K=_annSkin(kind);
   const face=/^(ar|ur)$/.test(L)?"'IBM Plex Sans Arabic'":"'Space Grotesk','Noto Sans Devanagari','Noto Sans Bengali','IBM Plex Sans Arabic'",font=z=>`700 ${z}px ${face},sans-serif`;
   try{await document.fonts.load(font(80),head);}catch(_){}
   const light=/^#f{3,6}$/i.test(K.ko),[pic,logo]=await Promise.all([K.url?_annImgOf(K.url.replace(/^(data:image\/svg\+xml,)%3Csvg /,K.tall?`$1%3Csvg width='${Math.round(1208*H*.74/108)}' height='${Math.round(H*.74)}' `:`$1%3Csvg width='${W}' height='${H}' `)):null,_annImgOf(light?'/logo.webp':'/logo-dark.webp')]);
@@ -1323,17 +1328,66 @@ async function _annPicShow(){
   const m=S._ann,el=document.getElementById('ann-pic');if(!m||!m.k||!el)return;
   const L=_msgLangOk(m.lang)?m.lang:'en',key=m.k+'|'+L+'|'+_annPicHead(m,L);
   try{
-    if(!m.pic||m.pic.key!==key){const c=await _annPicDraw(m,L),u=c.toDataURL('image/png');c.width=c.height=0;if(S._ann!==m)return;m.pic={key,url:u,name:_annPicHead(m,L)};}
+    if(!m.pic||m.pic.key!==key){const ps=m.k==='week'?null:_sessGet(m.k),c=await _annPicDraw(_annPicHead(m,L),ps?_rideKind(ps):'',L),u=c.toDataURL('image/png');c.width=c.height=0;if(S._ann!==m)return;m.pic={key,url:u,name:_annPicHead(m,L)};}
     const now=document.getElementById('ann-pic');if(!now||S._ann!==m||m.k+'|'+(_msgLangOk(m.lang)?m.lang:'en')+'|'+_annPicHead(m,_msgLangOk(m.lang)?m.lang:'en')!==key)return;
     now.src=m.pic.url;now.alt=m.pic.name;now.hidden=false;const b=document.querySelector('.ann-pic-save');if(b)b.disabled=false;
   }catch(e){try{_logError('announcement picture: '+((e&&e.message)||e),'announce',true);}catch(_){}}
 }
 async function _annPicSave(){
   const m=S._ann;if(!m||!m.pic)return;
-  const b=new Blob([Uint8Array.from(atob(m.pic.url.split(',')[1]),q=>q.charCodeAt(0))],{type:'image/png'}); // not fetch(): the page's CSP takes no data: address there
-  const file='MicroMobility-'+(m.k==='week'?'week-'+m.sun:String(m.k)).replace(/[^A-Za-z0-9-]+/g,'-')+'.png';
-  try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare){const f=new File([b],file,{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return;}}}catch(e){if(e&&e.name==='AbortError')return;}
+  // not fetch(): the page's CSP takes no data: address there
+  await _annFile(new Blob([Uint8Array.from(atob(m.pic.url.split(',')[1]),q=>q.charCodeAt(0))],{type:'image/png'}),'MicroMobility-'+(m.k==='week'?'week-'+m.sun:String(m.k)).replace(/[^A-Za-z0-9-]+/g,'-')+'.png');
+}
+// A picture opens the phone's share sheet; anything else, and every file on a computer, downloads.
+async function _annFile(b,file){
+  try{if(b.type==='image/png'&&matchMedia('(pointer:coarse)').matches&&navigator.canShare){const f=new File([b],file,{type:b.type});if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return;}}}catch(e){if(e&&e.name==='AbortError')return;}
   const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=file;a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove();},1500);
+}
+// ── Headline pictures (the user, 2026-12-30: "create me a fast way to get them from the website"): every kind's picture in
+// English and Arabic on one screen of Announcements, with no session needed. A tap saves one; Download all is one .zip.
+let _annPics=null; // id -> {b: the PNG, u: its small preview}, kept until the page is left
+function _annPicList(){
+  const out=[];
+  for(const k of ['week',...Object.keys(ANN_NAME.en)])for(const L of ['en','ar']){
+    const en=k==='week'?'This week':k==='saturday'?ANN_PIC_SAT:ANN_NAME.en[k],head=k==='week'?_annPicHead({k},L):L==='en'?en:ANN_NAME.ar[k];
+    out.push({id:k+'-'+L,L,head,kind:k==='week'?'':/^swim_/.test(k)?'swim':k,file:(L==='ar'?'Arabic/':'English/')+en.replace(/[^A-Za-z0-9 ]+/g,'')+'.png'});
+  }
+  return out;
+}
+async function _annPicsShow(){
+  const m=S._ann,P=_annPics||(_annPics={}),on=()=>S._ann===m&&m.k==='pics';let bad=0;
+  if(!_langLoaded('ar'))try{await loadLangPack('ar');}catch(_){} // "This week" in Arabic
+  for(const o of _annPicList()){
+    if(!on())return;
+    try{
+      if(!P[o.id]){
+        const c=await _annPicDraw(o.head,o.kind,o.L),b=await new Promise(ok=>c.toBlob(ok,'image/png')),z=document.createElement('canvas');z.width=600;z.height=200;
+        z.getContext('2d').drawImage(c,0,0,600,200);if(b)P[o.id]={b,u:z.toDataURL('image/png')};c.width=c.height=z.width=z.height=0;
+      }
+      const el=on()&&document.querySelector(`.ann-pic-one[data-pic="${o.id}"]`),img=el&&el.firstElementChild;if(!el)continue;
+      if(!P[o.id]){bad++;continue;}
+      img.src=P[o.id].u;img.alt=o.head;img.hidden=false;el.disabled=false;
+    }catch(e){if(!bad++)try{_logError('headline picture '+o.id+': '+((e&&e.message)||e),'announce',true);}catch(_){}}
+  }
+  const all=on()&&document.querySelector('.ann-pics-all');if(all)all.disabled=!!bad; // never a file with a picture missing
+}
+function _annPicsSave(id){const o=_annPicList().find(x=>x.id===id),p=_annPics&&_annPics[id];if(o&&p)_annFile(p.b,'MicroMobility-'+o.file.replace('/','-').replace(/ /g,'-'));}
+async function _annPicsAll(){
+  const fs=[];for(const o of _annPicList()){const p=_annPics&&_annPics[o.id];if(!p)return;fs.push([o.file,new Uint8Array(await p.b.arrayBuffer())]);}
+  _annFile(_annZip(fs),'MicroMobility-headline-pictures.zip');
+}
+// A stored (uncompressed) zip, as the ID badges' one: each staff section loads alone, so it cannot borrow Team's.
+function _annZip(files){
+  const enc=new TextEncoder(),tb=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;tb[n]=c>>>0;}
+  const le=f=>{const u=new Uint8Array(f.reduce((a,x)=>a+x[1],0)),v=new DataView(u.buffer);let o=0;for(const[x,z]of f){if(z===4)v.setUint32(o,x,true);else v.setUint16(o,x,true);o+=z;}return u;};
+  const out=[],cd=[];let off=0,cds=0;
+  for(const[nm,b]of files){
+    const n=enc.encode(nm);let c=-1;for(const x of b)c=tb[(c^x)&255]^(c>>>8);c=(c^-1)>>>0;
+    const lh=le([[0x04034b50,4],[20,2],[0,2],[0,2],[0,2],[33,2],[c,4],[b.length,4],[b.length,4],[n.length,2],[0,2]]);
+    const ch=le([[0x02014b50,4],[20,2],[20,2],[0,2],[0,2],[0,2],[33,2],[c,4],[b.length,4],[b.length,4],[n.length,2],[0,2],[0,2],[0,2],[0,2],[0,4],[off,4]]);
+    out.push(lh,n,b);cd.push(ch,n);off+=lh.length+n.length+b.length;cds+=ch.length+n.length;
+  }
+  return new Blob([...out,...cd,le([[0x06054b50,4],[0,2],[0,2],[files.length,2],[files.length,2],[cds,4],[off,4],[0,2]])],{type:'application/zip'});
 }
 async function _annCopy(){
   const m=S._ann,r=m&&m.k?_annRes(m):null;if(!r||!r.txt)return;
