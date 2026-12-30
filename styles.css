@@ -15744,6 +15744,7 @@ body.bikecrew-mode #scan-modal :is(.bkm-srow,.bkm-srow6,#scan-rc,#scan-batch,#sc
 #bcw-page .zk-none{margin:0;}
 #bcw-page .zk-tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;}
 #bcw-page .zk-tools .btn-sm{display:inline-flex;align-items:center;gap:6px;min-height:44px;}
+@media(max-width:560px){#bcw-page .zk-top{flex-direction:column;}#bcw-page .zk-tools{justify-content:flex-start;}} /* three buttons: under the title on a phone, which keeps its line */
 #bcw-page :is(.zk-pick,.zk-spec,.zk-acts){display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
 #bcw-page :is(.zk-pick,.zk-acts) :is(.toggle-btn,.btn-sm){min-height:44px;}
 #bcw-page .zk-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
