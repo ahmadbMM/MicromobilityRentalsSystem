@@ -1307,7 +1307,7 @@ async function _annPicDraw(head,kind,L){
   const W=ANN_PIC_W,H=ANN_PIC_H,rtl=_isRtl(L),K=_annSkin(kind);
   const face=/^(ar|ur)$/.test(L)?"'IBM Plex Sans Arabic'":"'Space Grotesk','Noto Sans Devanagari','Noto Sans Bengali','IBM Plex Sans Arabic'",font=z=>`700 ${z}px ${face},sans-serif`;
   try{await document.fonts.load(font(80),head);}catch(_){}
-  const light=/^#f{3,6}$/i.test(K.ko),[pic,logo]=await Promise.all([K.url?_annImgOf(K.url.replace(/^(data:image\/svg\+xml,)%3Csvg /,K.tall?`$1%3Csvg width='${Math.round(1208*H*.74/108)}' height='${Math.round(H*.74)}' `:`$1%3Csvg width='${W}' height='${H}' `)):null,_annImgOf(light?'/logo.webp':'/logo-dark.webp')]);
+  const light=/^#f{3,6}$/i.test(K.ko),[pic,logo]=await Promise.all([K.url?_annImgOf(K.url.replace(/^(data:image\/svg\+xml,)%3Csvg /,K.tall?`$1%3Csvg width='${Math.round(1208*H*.74/108)}' height='${Math.round(H*.74)}' `:`$1%3Csvg width='${W}' height='${H}' `)):null,_annImgOf(light?'/assets/logo-stack-white.svg':'/assets/logo-stack.svg')]);
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,K.kb);bg.addColorStop(1,K.to||K.kb);x.fillStyle=bg;x.fillRect(0,0,W,H);
   if(pic){
@@ -1316,11 +1316,11 @@ async function _annPicDraw(head,kind,L){
     else{x.drawImage(pic,0,0,W,H);const v=x.createLinearGradient(0,0,W*.8,0);v.addColorStop(0,K.kb);v.addColorStop(.6,K.kb+'E0');v.addColorStop(1,K.kb+'00');x.fillStyle=v;x.fillRect(0,0,W,H);}
     x.restore();
   }
-  const P=64,lh=64,lw=logo.width*lh/logo.height,tw=pic?W*.52:W-2*P;
-  x.drawImage(logo,rtl?W-P-lw:P,P-8,lw,lh);
-  const top=P+lh+16,f=_annPicFit(x,head,font,tw,H-top-P*.7),bh=f.lines.length*f.z*1.14;
+  const P=64,lh=140,lw=323*lh/464,tw=pic?W*.52:W-2*P;
+  x.drawImage(logo,rtl?W-P-lw:P,36,lw,lh); // the user's own logo: the name in two lines, its green, the TM (2026-12-30)
+  const top=36+lh+30,f=_annPicFit(x,head,font,tw,H-top-36),bh=f.lines.length*f.z*1.14;
   x.font=font(f.z);x.fillStyle=K.ko;x.textBaseline='middle';x.textAlign=rtl?'right':'left';try{x.direction=rtl?'rtl':'ltr';}catch(_){}
-  let y=top+(H-top-P*.7-bh)/2+f.z*.57;for(const l of f.lines){x.fillText(l,rtl?W-P:P,y);y+=f.z*1.14;}
+  let y=top+(H-top-36-bh)/2+f.z*.57;for(const l of f.lines){x.fillText(l,rtl?W-P:P,y);y+=f.z*1.14;}
   return c;
 }
 // The preview fills in after the pop-up is drawn; one made for a session or a language since left is dropped.

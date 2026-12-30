@@ -39,10 +39,10 @@ test.describe('@staff:bookings session themes, the second round', () => {
       const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
       const x = c.getContext('2d')!; x.drawImage(i, 0, 0);
       const d = x.getImageData(0, 0, c.width, c.height).data; let l = 1e9, r = -1, t = 1e9, b = -1;
-      for (let p = 0; p < d.length; p += 4) if (d[p + 3] > 127 && d[p + 1] > d[p] + 60) { const X = (p / 4) % c.width, Y = (p / 4 / c.width) | 0; l = Math.min(l, X); r = Math.max(r, X); t = Math.min(t, Y); b = Math.max(b, Y); }
+      for (let p = 0; p < d.length; p += 4) if (d[p + 3] > 127 && d[p + 1] > d[p] + 50) { const X = (p / 4) % c.width, Y = (p / 4 / c.width) | 0; l = Math.min(l, X); r = Math.max(r, X); t = Math.min(t, Y); b = Math.max(b, Y); }
       return (r - l + 1) / (b - t + 1);
     }, src);
-    for (const f of ['/logo.png', '/logo.webp', '/logo-dark.png', '/logo-dark.webp', '/logo-mark-dark.png', '/logo-mark-dark.webp', '/favicon.png']) expect(Math.abs(await ratio(f) - 1.13), f).toBeLessThan(0.025);
+    for (const f of ['/logo.png', '/logo.webp', '/logo-dark.png', '/logo-dark.webp', '/logo-mark-dark.png', '/logo-mark-dark.webp', '/favicon.png', '/assets/logo-stack.svg', '/assets/logo-stack-white.svg']) expect(Math.abs(await ratio(f) - 1.13), f).toBeLessThan(0.025);
   });
   test('an announcement opens with its picture, in the message’s language, and saves it', async ({ page }) => {
     await page.locator('#sess-strip .wk-ann').first().click();
