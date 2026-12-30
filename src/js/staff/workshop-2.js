@@ -212,7 +212,8 @@ async function _wsReport(){
     <div class="flt-phhist">${t('wsRepOpen')}</div>
     <div class="flx-list">${open.map(([s,n])=>`<div class="flx-kv"><span>${esc(_wsStage(s))}</span><b>${n}</b></div>`).join('')}</div>
     <div class="flt-phhist">${t('wsRepParts')}</div>
-    <div class="flx-list">${waiting.length?waiting.map(x=>`<div class="flx-kv"><span><bdi dir="ltr">${esc(_wsRef(x.j))}</bdi> <bdi>${esc(x.j.name)}</bdi></span><b>${esc(t('svcDays').replace('{0}',Math.max(0,x.d)))}</b></div>`).join(''):`<div class="flx-none">${t('wsRepNoParts')}</div>`}</div>`,
+    <div class="flx-list">${waiting.length?waiting.map(x=>`<div class="flx-kv"><span><bdi dir="ltr">${esc(_wsRef(x.j))}</bdi> <bdi>${esc(x.j.name)}</bdi></span><b>${esc(t('svcDays').replace('{0}',Math.max(0,x.d)))}</b></div>`).join(''):`<div class="flx-none">${t('wsRepNoParts')}</div>`}</div>
+    ${_wsmHtml(done)}`,
     `<span class="ws-flex1"></span><button type="button" class="btn-primary" data-on-click="${_on("closeConfirm")}">${t('closeBtn')}</button>`);
 }
 async function _wsHist(id){

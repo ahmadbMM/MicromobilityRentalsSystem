@@ -67,12 +67,14 @@ function _invOptCancel(id){
 function _shareReorderList(sec){
   const sold=(typeof _itemSoldUnits==='function')?_itemSoldUnits():{};
   const ro=(S.inventory||[]).filter(i=>!sec||_isSuppCat(i.category)===(sec==='supplements')).filter(i=>{const q=Number(i.qty)||0,lo=Number(i.low_threshold)||0;return q<=0||(lo>0&&q<=lo);})
+    .filter(i=>!_inoOf(i.id).length) // ordered already, and on its way (2026-12-30)
     .map(i=>{const q=Number(i.qty)||0,lo=Number(i.low_threshold)||0,s=sold[i.id]||0;const need=_reorderNeed(q,lo,s);return{i,q,s,need};})
     .sort((a,b)=>sec?(b.s-a.s||a.q-b.q):(b.need-a.need));
   if(!ro.length){toast(t('reorderNone'),'info');return;}
   const lines=ro.map(({i,q,need})=>`- ${i.name}${i.brand?' ('+i.brand+')':''}: ${t('invQty')} ${q} → +${need}`);
   const txt=t('reorderShareTitle')+'\n\n'+lines.join('\n');
   try{window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');}catch(e){}
+  _inoAsk(ro);
 }
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
 function _on_renderInventory_1(event,el){S._invName=el.value}
@@ -97,6 +99,7 @@ function _invSupIn(v){S._invSup=v;}
 function renderInventory(){
   _stLoad('inventory');
   _pushNav(); // the address follows the view (Bikes / Supplements / Equipment)
+  _inoLoad(); // what was ordered and is on its way, at most once a minute
   _invXLoad(); // cost, supplier and expiry (staff_inventory_extras), at most once a minute
   _keepScroll(); // keep scroll position across the in-place rebuild
   const el=document.getElementById('tab-inventory');if(!el)return;
@@ -196,7 +199,7 @@ function renderInventory(){
         <span class="iv-qty">${qty}</span>
         <button class="btn-sm btn-muted" data-on-click="${_on("adjInv",it.id,1)}" aria-label="${esc(t('invQtyInc').replace('{0}',it.name||''))}">+</button>`}
       </div></td>
-      <td><span class="iv-stat iv-${state}">${stTxt}</span></td>
+      <td><span class="iv-stat iv-${state}">${stTxt}</span>${_inoTag(it.id)}</td>
       <td><div class="actions-cell">
         ${_hasNutri(it)?`<button class="btn-sm btn-muted" data-on-click="${_on("showNutrition",it.id)}">${t('nuButton')}</button>`:''}
         ${invMore(it)}
@@ -223,7 +226,7 @@ function renderInventory(){
         <span class="iv-cqn">${qty}</span>
         <button class="btn-sm btn-muted" data-on-click="${_on("adjInv",it.id,1)}" aria-label="${esc(t('invQtyInc').replace('{0}',it.name||''))}">+</button>`}
       </div>
-      ${_invWhyHtml(it)}
+      ${_inoTag(it.id)}${_invWhyHtml(it)}
       ${_hasNutri(it)?`<button class="btn-sm btn-muted iv-w100" data-on-click="${_on("showNutrition",it.id)}">${t('nuButton')}</button>`:''}
       <div class="iv-row4 flx-more">${invMore(it)}</div>
       <div class="iv-row4">
@@ -309,15 +312,15 @@ function renderInventory(){
         ${_itemThumb(i.id,32)||`<span class="sl-thi" aria-hidden="true" data-cssv="${_cssv({'--sl-th':'32px'})}"></span>`}
         <div class="iv-ro-main"><div class="iv-ro-name">${esc(i.name)}</div>
           <div class="iv-ro-sub"><span class="iv-ro-st iv-${q<=0?'out':'low'}">${q<=0?t('invOutStock'):t('invLowStock')}</span> · ${t('invQty')}: ${q}${s>0?` · ${s} ${t('reorderSold')}`:''}</div></div>
-        <div class="iv-ro-end"><div class="iv-ro-sug">${t('reorderSuggest')}</div><div class="iv-ro-need"><bdi dir="ltr">+${need}</bdi></div></div>
+        ${_inoTag(i.id)||`<div class="iv-ro-end"><div class="iv-ro-sug">${t('reorderSuggest')}</div><div class="iv-ro-need"><bdi dir="ltr">+${need}</bdi></div></div>`}
       </div>`).join('')}
     </div>`;
   };
   // Stock value, the list as CSV, the import (2026-10-09).
-  const invTools=`<div class="flx-tools">${_invValueOk()?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_invValueOpen")}">${t('valBtn')}</button>`:''}<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_invCsvExport")}">${_artIcon('download',12)} ${t('invCsvBtn')}</button>${isAdmin()?`<label class="btn-sm btn-secondary flx-imp">${t('invImportBtn')}<input type="file" accept=".csv,text/csv" class="flx-file-in" aria-label="${esc(t('invImportBtn'))}" data-on-change="${_on("_invCsvPicked",_EL)}"></label><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_invCsvTemplate")}">${t('bkTemplateBtn')}</button>`:''}</div>`;
+  const invTools=`<div class="flx-tools">${_invValueOk()?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_invValueOpen")}">${t('valBtn')}</button><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_invLossOpen")}">${t('invLossBtn')}</button>`:''}<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_invCsvExport")}">${_artIcon('download',12)} ${t('invCsvBtn')}</button>${isAdmin()?`<label class="btn-sm btn-secondary flx-imp">${t('invImportBtn')}<input type="file" accept=".csv,text/csv" class="flx-file-in" aria-label="${esc(t('invImportBtn'))}" data-on-change="${_on("_invCsvPicked",_EL)}"></label><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_invCsvTemplate")}">${t('bkTemplateBtn')}</button>`:''}</div>`;
   let content;
-  if(sec==='supplements')content=secHead(' '+t('invSecSupplements'),true,true)+addForm+ctlBar+invTools+_invExpiryCard(suppItems)+reorderCard(suppItems)+invBody(suppItems);
-  else if(sec==='equipment')content=secHead(' '+t('invSecEquipment'),true,true)+addForm+ctlBar+invTools+_invExpiryCard(equipItems)+reorderCard(equipItems)+invBody(equipItems);
+  if(sec==='supplements')content=secHead(' '+t('invSecSupplements'),true,true)+addForm+ctlBar+invTools+_invExpiryCard(suppItems)+_inoCard(suppItems)+reorderCard(suppItems)+invBody(suppItems);
+  else if(sec==='equipment')content=secHead(' '+t('invSecEquipment'),true,true)+addForm+ctlBar+invTools+_invExpiryCard(equipItems)+_inoCard(equipItems)+reorderCard(equipItems)+invBody(equipItems);
   else content=`<div id="tab-bikes"></div>`; // full Bikes management UI renders here
   el.innerHTML=`
     <h1 class="page-title">${t('invTitle')}</h1>
@@ -470,6 +473,7 @@ async function _invWhySet(id,reason){
 // count and the averaged cost from here).
 function _invRecvOpen(id){
   const it=(S.inventory||[]).find(x=>x.id===id);if(!it)return;const X=_invX(),x=_invXOf(it);
+  {const o=_inoOf(id)[0];if(o){_inoRecvOpen(o.batch);return;}} // on its way: the delivery starts from its order
   const sups=[...new Set([...X.map.values()].map(v=>v.supplier).filter(Boolean))].sort();
   _wsDlg(t('rcvTitle').replace('{0}',it.name),esc(t('rcvSub').replace('{0}',Number(it.qty)||0)),`
     <div class="form-row ws-dlg-row">

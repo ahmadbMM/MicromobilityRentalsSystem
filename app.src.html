@@ -20038,7 +20038,7 @@ const NT_KINDS=[['refheld','ntkRefHeld','community'],['long','ntkLong','queue'],
 const NT_KINDS_OFF=[['bdr','ntkBdr','badgereq'],['stoord','ntkStoOrd','store'],['refowed','ntkRefOwed','payments'],['flags','ntkFlags','community'],['fup','ntkFup','community'],['sfy','ntkSfy','safety'],['incopen','ntkInc','history'],['acsidle','ntkAcs','team'],['acsrev','piiReviewTitle','history'], // a sign-in suspended because nobody used it (2026-12-26), admins only
   // ui30 (2026-11-30, item 19): the queues that were only rail numbers, and the desk's two blockers (item 27)
   ['owed','ntkOwed','queue'],['nowv','ntkNoWv','queue'],['chsrep','ntkChsRep','chat'],['mkheld','ntkMkHeld','market'],['mkrep','ntkMkRep','market'],['tsmwait','ntkTsm','testimonials'],
-  ['dbdclaim','ntkDbd','analytics'],['care_remedy','ntkCrRemedy','care'],['stocl','ntkStoCl','store'],['stoarr','ntkStoArr','store'],['stoqt','ntkStoQt','store']]; // sfy: a new safety feedback telling of a crash or an injury (2026-11-21) // fup: follow-ups due today or overdue (s10b, migration 20261111180700)
+  ['dbdclaim','ntkDbd','analytics'],['care_remedy','ntkCrRemedy','care'],['stocl','ntkStoCl','store'],['stoarr','ntkStoArr','store'],['stoqt','ntkStoQt','store'],['stolow','ntkStoLow','store']]; // sfy: a new safety feedback telling of a crash or an injury (2026-11-21) // fup: follow-ups due today or overdue (s10b, migration 20261111180700)
 // Settings groups the switches by the section their lines open (s10, item 33): Desk, People, Fleet, Volunteers, and the
 // Office for every other section.
 const NT_GROUPS=[['presetDesk','queue sessions waitlist lockers safety'],['snavPeople','community badgereq chat testimonials market'],['snavFleet','inventory workshop'],['tabVolunteers','volunteers'],['ntgOffice','']];
@@ -20065,6 +20065,7 @@ function _ntOffice(add){
   if(ok('testimonials'))add('tsmwait',(S._tsmWait||[]).map(x=>({id:x.id,txt:t('ntiTsm').replace('{0}',x.customer_name||x.display_name||'—'),at:x.created_at})),'ntTsm','green',['setStaffTab','testimonials'],Array.isArray(S._tsmWait));
   if(ok('analytics'))add('dbdclaim',(S._dbdWait||[]).map(x=>({id:x.id,txt:t('ntiDbd').replace('{0}',nm(x.customer_id)).replace('{1}',String(x.km)),at:x.created_at})),'ntDbd','green',['_on_goDbd'],Array.isArray(S._dbdWait));
   if(ok('store')){
+    add('stolow',n('ntStoLow',S._stoLowN),'ntStoLow','warn',['_on_goSto','stock'],S._stoLowN!=null); // products low or sold out, while the store is open (_slbTick)
     add('stocl',((A&&A.cl)||[]).filter(c=>c.state==='open').map(c=>({id:c.id,txt:t('ntiStoCl').replace('{0}','MM-'+c.no+' · '+(c.name||'')),at:c.created_at})),'ntStoCl','warn',['_on_goSto','claims'],!!(A&&A.cl));
     add('stoarr',((A&&A.arr)||[]).filter(a=>!a.seen_at).map(a=>({id:a.order_id,txt:t('ntiStoArr').replace('{0}','MM-'+a.no+' · '+(a.car||a.name||'')),at:a.at})),'ntStoArr','red',['_on_goSto','orders'],!!(A&&A.arr));
     add('stoqt',((Q&&Q.rows)||[]).filter(q=>q.state==='used').map(q=>({id:q.id,txt:t('ntiStoQt').replace('{0}','Q-'+q.no).replace('{1}',q.order_no?'MM-'+q.order_no:''),at:q.updated_at||q.created_at})),'ntStoQt','green',['_on_goSto','quotes'],!!(Q&&Q.rows));
@@ -52511,6 +52512,7 @@ async function _wsDelete(id){
   _wsTabLabelSync();renderWorkshop();
 }
 <!--include:src/js/staff/workshop-2.js-->
+<!--include:src/js/staff/workshop-month.js-->
 // A job's history read for its open panel. Only the latest read lands: one sent before a save is not laid over the
 // read the save started.
 async function _wsHistLoad(id){
@@ -54541,6 +54543,7 @@ async function _eonCount(){S._ctSession=S._eonSid;await recordDrawerCount(S._eon
 <!--include:src/js/staff/money-3.js-->
 <!--include:src/js/staff/cashier-3.js-->
 <!--include:src/js/staff/inventory.js-->
+<!--include:src/js/staff/inventory-orders.js-->
 
 /* ══════════════════════════════════════════════
    COMMUNITY (leaderboard + upcoming rides)
