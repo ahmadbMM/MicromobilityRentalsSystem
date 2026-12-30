@@ -83,7 +83,8 @@ test.describe('@staff:bookings s1009 desk: close out', () => {
     await expect.poll(() => q[3].status).toBe('noshow');
     expect(q[1].status).toBe('active');   // bike 002 was not marked: still out with its rider
     expect(bikes[1].status).toBe('in-use');
-    // the summary, centred, in its own host
+    // the night's page is back, and its Summary step opens the summary, centred, in its own host
+    await page.locator('#desk-sheet').getByRole('button', { name: 'Night summary' }).click();
     const sum = page.locator('#eon-modal [role="dialog"]');
     await expect(sum).toBeVisible();
     await expect(sum).toContainText('Night summary');
@@ -98,8 +99,9 @@ test.describe('@staff:bookings s1009 desk: close out', () => {
       return [...act.children].filter(b=>{const r=document.createRange();r.selectNodeContents(b);const w=r.getBoundingClientRect(),o=b.getBoundingClientRect();return w.left<o.left||w.right>o.right||w.top<o.top||w.bottom>o.bottom;}).map(b=>b.textContent);})()`);
     expect(spill).toEqual([]);
     if (process.env.EON_SHOT) await page.screenshot({ path: process.env.EON_SHOT + test.info().project.name + '.png' });
-    // Count the drawer opens the till's count over it
-    await sum.locator('#eon-count').click();
+    // Closing steps goes back to the page, whose Drawer step opens the till's count over it
+    await sum.locator('#eon-steps').click();
+    await page.locator('#desk-sheet').getByRole('button', { name: 'Count the drawer' }).click();
     await expect(page.locator('#confirm-modal')).toContainText(/drawer/i);
   });
 
@@ -121,6 +123,7 @@ test.describe('@staff:bookings s1009 desk: close out', () => {
     expect(returns.find((r) => r.p_booking_id === 'b')).toMatchObject({ p_return_condition: 'needs_check' });
     await expect.poll(() => writes.some((w) => w.table === 'bikes' && w.body.status === 'missing' && w.url.includes('id=eq.b2'))).toBe(true);
     expect(bikes[1].status).toBe('missing');
+    await page.locator('#desk-sheet').getByRole('button', { name: 'Night summary' }).click();
     const sum = page.locator('#eon-modal [role="dialog"]');
     await expect(sum).toContainText('Damaged bikes');
     await expect(sum).toContainText('Missing bikes');

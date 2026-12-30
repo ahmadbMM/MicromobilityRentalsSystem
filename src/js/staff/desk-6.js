@@ -21,19 +21,15 @@ function _ckWho(e){return`#${e.queueNum??''} ${e.name||''}`;}
 // What the app checks by itself before Close out, each with its reason (k names its words: ckAuto<k>).
 function _ckAuto(sid){
   const s=_sessGet(sid)||{},rows=_qBySession().get(sid)||[],day=String(s.session_date||sid).slice(0,10),out=[],a=(k,ok,why,x)=>out.push({k,ok:!!ok,l:t('ckAuto'+k),why,...x});
-  if(_needsBike(s)){const on=rows.filter(e=>e.status==='active');a('Bikes',!on.length,on.length?t('ckOnBike').replace('{0}',on.length).replace('{1}',on.slice(0,6).map(_ckWho).join(', ')):t('ckNobodyOn'));}
+  if(_needsBike(s)){const on=rows.filter(e=>e.status==='active');a('Bikes',!on.length,_ckBackTxt(rows,on),{on});}
   // owed as the close-out reads it (_brOwes): on a bike, done, or checked in and not back
   const owe=rows.filter(e=>(e.status==='active'||e.status==='done'||(e.status==='waiting'&&e.checkedInAt))&&_brOwes(e)),still=owe.filter(e=>!_ckRow(sid,'close','owe:'+e.id));
   a('Owed',!still.length,!owe.length?t('ckAllPaid'):still.length?t('ckOweN').replace('{0}',still.length).replace('{1}',_money(Math.round(still.reduce((n,e)=>n+_brAmt(e),0)*100)/100,_NOISO)):t('ckAllLeft'),{owe});
   const L=_lkState(),lo=s.lockers&&!L.gone,c=lo&&L.days[day]&&_lkSweepCounts(day); // the lockers' end of the night (_lkCoHtml's)
   if(lo&&!c&&S._ckLk!==day){S._ckLk=day;Promise.resolve(_lkLoad(false,day)).catch(()=>{}).then(_ckPaint);}
-  a('Lockers',!lo||(c&&!c.out.length),!lo?t('ckNoLockers'):!c?t('loadingLabel'):c.out.length?t('lkStillOut').replace('{0}',_commaJoin(c.out)):t('ckKeysBack'),{wait:lo&&!c});
-  const p=_n6bCoPending(sid).length; // Close out is refused over these before the list opens (BK04); said here too
-  a('Outbox',!p,p?t('n6bCoUnsent').replace('{0}',p):t('ckAllSent'));
-  // 2: the day has no till; with no cash taken either there is nothing to count (bug hunt 2026-11-18, app37-2: a free night
-  // could never be closed out with the checklist required)
-  const D=(S._ckDrw||{})[day],nc=D===2&&_ckNoCash(day);
-  a('Drawer',D===1||nc,D==null?t('loadingLabel'):t(D===1?'ckDrawerDone':nc?'ckNoCash':'ckDrawerNot'),{wait:D==null});
+  a('Lockers',!lo||(c&&!c.out.length),!lo?t('ckNoLockers'):!c?t('loadingLabel'):c.out.length?t('lkStillOut').replace('{0}',_commaJoin(c.out)):t('ckKeysBack'),{wait:lo&&!c,lk:c?_lkRows(day).filter(r=>r.status==='in_use'):[],day});
+  const p=_n6bCoPending(sid).length; // Close out itself waits for these (BK04); a line only while there are some
+  if(p)a('Outbox',0,t('n6bCoUnsent').replace('{0}',p));
   // First-timers asked about next week (2026-11-18): tonight's first riders each hold a later booking, or staff ticked it
   const fs=_bnwFts([sid],['active','done']);
   if(fs.length&&_bnwNextOf(sid)){const no=fs.filter(e=>!_bnwLater(e)),tk=_ckRow(sid,'close','rebook');a('Rebook',!no.length||tk,no.length?t('bnwCkN').replace('{0}',no.length)+(tk?' · '+(tk.done_by_name||''):''):t('bnwCkAll'),{no,tk});}
@@ -44,10 +40,10 @@ function _ckAuto(sid){
 // in the evening and never counted.
 async function _ckDrawer(day){
   let v=null;
-  try{const a=await sb.from('till_sessions').select('id,closed_at').eq('day',day).not('session_id','is',null).limit(10);if(!a||a.error)throw 0;
+  try{const a=await sb.from('till_sessions').select('id,closed_at,closed_by_name').eq('day',day).not('session_id','is',null).limit(10);if(!a||a.error)throw 0;
     const l=a.data||[],open=l.filter(x=>!x.closed_at);
     if(!l.length)v=2;
-    else if(!open.length)v=1;
+    else if(!open.length){v=1;const z=l.slice().sort((p,q)=>String(q.closed_at).localeCompare(String(p.closed_at)))[0];(S._ckDrwBy||(S._ckDrwBy={}))[day]=z;}
     else{const c=await sb.from('till_counts').select('till_id').in('till_id',open.map(x=>x.id)).limit(1000);if(!c||c.error)throw 0;
       const k=new Set((c.data||[]).map(x=>String(x.till_id)));v=open.every(x=>k.has(String(x.id)))?1:0;}}catch(_){v=null;}
   // A read that failed is not "not counted" (full review 2026-12-22, app57-5): the line stays on Loading and the read is
@@ -69,53 +65,57 @@ function _ckNoCash(day){
 // once the night has a note (au).
 function _ckState(L,sid){
   const s=_sessGet(sid),nb=s&&!_needsBike(s),man=_ckItems(L).filter(x=>!(nb&&CK_BIKE.includes(x.k))).map(x=>{const r=_ckRow(sid,L,x.k),au=!r&&(L==='close'&&x.k==='note'&&_sntOf(sid).length>0||x.k==='crew'&&_crwOf(sid).length>0);return{k:x.k,l:_ckLbl(x),ok:!!r||au,r,au,m:1};}); // crew: ticks itself once the night has a crew (2026-11-18)
-  return L==='close'?_ckAuto(sid).concat(man):man;
+  return L==='close'?_ckAuto(sid).concat(man,_ckPost(sid)):man;
 }
 // gate: opened by Close out (its buttons go on to the close-out); otherwise a list to look at and tick.
 function _ckOpen(L,sid,gate){
   const s=_sessGet(sid);if(!s)return;
   sid=String(sid);L=L==='open'?L:'close';const day=String(s.session_date||sid).slice(0,10);
-  S._dkFrom=document.activeElement;S._ckP={L,sid,gate:!!gate};
+  S._dkFrom=document.activeElement;S._ckRet=null;
+  // sync: the bookings were drawn again (a return, a payment, a rider from another desk); drawer: a money dialog over this one closed
+  S._ckP={L,sid,gate:!!gate,sync:_ckDraw,drawer:()=>{if(document.getElementById('ck-body')&&L==='close')_ckDrawer(day);}};
   if(L==='close'){if(S._ckDrw)delete S._ckDrw[day];S._ckLk=null;_ckDrawer(day);_sntNeed([sid]);_incNeed('session_id',sid);}
   _crwNeed([sid]); // the crew item ticks itself (2026-11-18)
   _dkSheet(t(L==='open'?'ckOpenTitle':'ckCloseTitle')+' · '+_evName(s)+' '+shortDate(day),'<div id="ck-body" class="ck-body"></div>','<span id="ck-foot"></span>');
+  document.getElementById('desk-sheet').firstElementChild.classList.add('ck-under'); // a return, the check-in or the form a line opens stands over it
   _ckDraw();_ckLoad([sid],true);
 }
 // Drawn again in place (a tick here or on another desk, a read that landed); the focus stays on the control it was on.
 function _ckDraw(){
   const P=S._ckP,b=document.getElementById('ck-body'),f=document.getElementById('ck-foot');if(!P||!b)return;
-  const st=_ckState(P.L,P.sid),op=st.filter(x=>!x.ok),w=_editOk('queue'),fid=(document.activeElement||{}).id,must=_ckMust();
+  const st=_ckState(P.L,P.sid),op=st.filter(x=>!x.ok),pre=op.filter(x=>!x.post),w=_editOk('queue'),fid=(document.activeElement||{}).id,must=_ckMust(),go=P.L==='close'&&w&&_coCount(P.sid)>0;
   const sec=(h,l)=>l.length?`<h3 class="ck-h">${esc(t(h))}</h3><ul class="ck-list">${l.map(x=>_ckLi(x,P,w)).join('')}</ul>`:'';
   b.innerHTML=`<div class="ck-prog${op.length?'':' ck-all'}" role="status">${esc(op.length?t('ckProgress').replace('{0}',st.length-op.length).replace('{1}',st.length):t('ckAllDone'))}</div>`
-    +(_ck().miss?`<div class="ck-note">${esc(t('dbPending'))}</div>`:'')+sec('ckAutoH',st.filter(x=>!x.m))+sec('ckStaffH',st.filter(x=>x.m))
-    +(P.gate&&op.length?`<div class="ck-open" role="note"><b>${esc(t('ckNotDone').replace('{0}',op.map(x=>x.l).join(', ')))}</b>${must?esc(t('ckMust')):''}</div>`:'');
-  if(f)f.innerHTML=P.gate?`<button type="button" class="btn-secondary" id="ck-back" data-on-click="${_on('_dkClose')}">${esc(t('ckGoBack'))}</button>${op.length&&must?'':`<button type="button" class="${op.length?'btn-red':'btn-primary'} ck-go" id="ck-go" data-on-click="${_on('_ckGo',P.sid)}">${esc(t(op.length?'ckAnyway':'closeOutBtn'))}</button>`}`
+    +(_ck().miss?`<div class="ck-note">${esc(t('dbPending'))}</div>`:'')+sec('ckAutoH',st.filter(x=>!x.m&&!x.post))+sec('ckStaffH',st.filter(x=>x.m))+sec('ckDoneH',st.filter(x=>x.post))
+    +(go&&pre.length?`<div class="ck-open" role="note"><b>${esc(t('ckNotDone').replace('{0}',pre.map(x=>x.l).join(', ')))}</b>${must?esc(t('ckMust')):''}</div>`:'');
+  if(f)f.innerHTML=go?`<button type="button" class="btn-secondary" id="ck-back" data-on-click="${_on('_dkClose')}">${esc(t('ckGoBack'))}</button>${pre.length&&must?'':`<button type="button" class="${pre.length?'btn-red':'btn-primary'} ck-go" id="ck-go" data-on-click="${_on('_ckGo',P.sid)}">${esc(t(pre.length?'ckAnyway':'closeOutBtn'))}</button>`}`
     :`<button type="button" class="btn-secondary" id="ck-close" data-on-click="${_on('_dkClose')}">${t('closeBtn')}</button>`;
   const n=fid&&document.getElementById(fid);if(n)try{n.focus();}catch(_){}
 }
 // One item: a mark and its reason (automatic) or a tick (staff), who ticked it and when, and where it is done.
 function _ckLi(x,P,w){
-  const k=x.k,r=x.r,sid=P.sid,s=_sessGet(sid),cash=_deskTabOk('cashier'),go=(fn,a,l,ic)=>`<button type="button" class="btn-sm btn-muted" data-on-click="${_on(['_dkClose'],a==null?[fn]:[fn,a])}">${_artIcon(ic,13)} ${esc(l)}</button>`;
+  const k=x.k,r=x.r,sid=P.sid,s=_sessGet(sid),cash=_deskTabOk('cashier'),go=(fn,a,l,ic)=>`<button type="button" class="btn-sm btn-muted" data-on-click="${_on(['_ckAway'],a==null?[fn]:[fn,a])}">${_artIcon(ic,13)} ${esc(l)}</button>`;
   let why=x.why||(r?[r.done_by_name,fmtStamp(r.done_at)].filter(Boolean).join(' · '):x.au?(k==='crew'?t('crwCkN').replace('{0}',_crwOf(sid).length):t('ckNoteAuto')):''),act='';
   if(k==='incident'&&P.L==='close'){const n=_incRows('session_id',sid).length;if(n)why=[why,t('ckIncN').replace('{0}',n)].filter(Boolean).join(' · ');if(w&&_incV2())act=go('_incOpenS',sid,t('incdMenu'),'warn');if(isAdmin())act+=go('_ckIncGo',null,t('incdTitle'),'warn');}
   else if(k==='note'&&P.L==='close')act=go('_sntOpen',sid,t('sntBtn'),'note');
   else if(k==='crew')act=go('_crwOpen',sid,t('crwTitle'),'people'); // Tonight's crew (2026-11-18)
   else if(k==='prep'&&s&&_needsBike(s))act=go('_n6cPrepOpen',sid,t('n6cPrepBtn'),'bike');
-  else if((k==='float'&&cash)||(k==='Drawer'&&!x.ok&&!x.wait&&cash))act=go('recordDrawerCount',sid,t(k==='float'?'tillTitle':'eonCount'),'wallet');
+  else if(k==='float'&&cash)act=_ckBtn('recordDrawerCount',sid,t('tillTitle'),'wallet');
+  else if(x.post||k==='Bikes'||k==='Lockers'||k==='Outbox')act=_ckStepActs(x,P,w);
   else if(k==='scanner')act=go('_scmChkOpen',null,t('scmChkBtn'),'camera'); // the phone's own check (sc L02)
   else if(k==='lockers'&&s&&s.lockers&&_deskTabOk('lockers'))act=go('setStaffTab','lockers',t('tabLockers'),'key');
   else if(k==='Rebook')act=_bnwCkActs(x,w);
   else if(k==='Owed')act=x.owe.map(e=>{const o=_ckRow(sid,'close','owe:'+e.id);
-    return`<div class="ck-owe-r"><span><bdi>${esc(_ckWho(e))}</bdi> <b class="num">${_money(_brAmt(e))}</b>${o?` <small class="ck-why">${esc(o.done_by_name||'')}</small>`:''}</span><button type="button" class="btn-sm btn-muted ck-left" id="ck-o-${esc(e.id)}" aria-pressed="${!!o}"${w?` data-on-click="${_on('_ckTick','owe:'+e.id)}"`:' disabled'}>${_artIcon(o?'boxOn':'boxOff',14)} ${esc(t('ckLeaveOwing'))}</button></div>`;}).join('');
+    return`<div class="ck-owe-r"><span><bdi>${esc(_ckWho(e))}</bdi> <b class="num">${_money(_brAmt(e))}</b>${o?` <small class="ck-why">${esc(o.done_by_name||'')}</small>`:''}</span>${w?`<span class="ck-row-b"><button type="button" class="btn-sm btn-secondary" id="ck-p-${esc(e.id)}" aria-haspopup="dialog" data-on-click="${_on('showPayMenu',e.id,_EV)}">${_artIcon('wallet',13)} ${esc(t('scnTakePay'))}</button>${_ckWa(e.phone,e)}</span>`:''}<button type="button" class="btn-sm btn-muted ck-left" id="ck-o-${esc(e.id)}" aria-pressed="${!!o}"${w?` data-on-click="${_on('_ckTick','owe:'+e.id)}"`:' disabled'}>${_artIcon(o?'boxOn':'boxOff',14)} ${esc(t('ckLeaveOwing'))}</button></div>`;}).join('');
   const mk=x.m?`<button type="button" class="ck-tick" role="checkbox" aria-checked="${x.ok}" id="ck-t-${k}"${w&&!x.au?` data-on-click="${_on('_ckTick',k)}"`:' disabled'}>${_artIcon(x.ok?'boxOn':'boxOff',22)}<span class="ck-l">${esc(x.l)}</span></button>`
     :`<span class="ck-mk ck-${x.wait?'wait':x.ok?'ok':'no'}">${_artIcon(x.wait?'clock':x.ok?'boxOn':'warn',18)}<span class="sr-only">${esc(t(x.ok?'ckDoneSr':'ckOpenSr'))}</span></span><span class="ck-l">${esc(x.l)}</span>`;
-  return`<li class="ck-li${x.ok?' ck-done':''}">${mk}${why?`<div class="ck-why">${esc(why)}</div>`:''}${act?`<div class="ck-acts">${act}</div>`:''}</li>`;
+  return`<li class="ck-li${x.ok?' ck-done':''}">${mk}${why?`<div class="ck-why">${esc(why)}</div>`:''}${act?`<div class="ck-acts">${act}</div>`:''}${P.L==='close'&&!x.m&&!x.ok&&!x.wait?_ckOnHtml(x,sid,w):''}</li>`;
 }
 function _ckIncGo(){S.histView='incidents';setStaffTab('history');}
 // On to the close-out (closeOutSession reads S._ckPass once), with what was left open for its log line. With the switch on,
 // an open item keeps Close out refused (no button; the pop-up says which).
 function _ckGo(sid){
-  const op=_ckState('close',sid).filter(x=>!x.ok);if(op.length&&_ckMust())return;
+  const op=_ckState('close',sid).filter(x=>!x.ok&&!x.post);if(op.length&&_ckMust())return;
   S._ckPass={sid:String(sid),open:op.map(x=>x.l)};S._ckP=null;_dkClose();closeOutSession(sid);
 }
 async function _ckTick(k){

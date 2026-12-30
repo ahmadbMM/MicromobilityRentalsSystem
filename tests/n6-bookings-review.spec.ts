@@ -105,6 +105,10 @@ test.describe('@staff:bookings n6 bookings review', () => {
     await page.evaluate(`_checkinMany(['e1aaaa11'])`);
     await page.waitForFunction('_DQ.length===1');
     await page.evaluate(`closeOutSession('s0')`);
+    // the night's page says it with its own Send now (2026-12-30); going on regardless is stopped by the question
+    const line = page.locator('#desk-sheet .ck-li').filter({ hasText: 'Changes on this phone' });
+    await expect(line.getByRole('button', { name: 'Send now' })).toBeVisible();
+    await page.locator('#desk-sheet .ck-go').click();
     const dlg = page.locator('#confirm-modal');
     await expect(dlg).toContainText('not sent from this device');
     await expect(dlg.getByRole('button', { name: 'Send now' })).toBeVisible();

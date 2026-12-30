@@ -79,8 +79,10 @@ async function closeOutSession(sid,fin){ // fin: from the Saturday ride's Finish
   // A Close out of its own is not the Finish that was cancelled earlier: it settles the riders and leaves the session open
   // (full review 2026-12-25). Finish comes back here from the checklist (ck), or after the changes kept here were sent (fin).
   if(fin!==true&&!ck&&S._sr2FinSid===sid)S._sr2FinSid='';
-  {const _p=_n6bCoPending(sid);if(_p.length){_n6bCoBlock(sid,_p,fin,ck);return;}} // nothing settled over changes still on this device (BK04)
   const rows=_coRows(sid); // the same day check and the same riders as the button's count
+  // The page that closes the night comes first (its line for changes not sent yet has Send now); on the way through from it,
+  // nothing is settled over changes still on this device (BK04).
+  {const _p=_n6bCoPending(sid);if(_p.length&&(ck||!rows.length)){_n6bCoBlock(sid,_p,fin,ck);return;}}
   // Riders on a bike are RETURNED (staff_return: bike back, check-out stamp, assignment closed),
   // exactly as the Return button does; checked in without a bike they are simply done.
   const toReturn=rows.filter(e=>e.status==='active');
@@ -186,8 +188,11 @@ async function closeOutSession(sid,fin){ // fin: from the Saturday ride's Finish
       logAction(ck.open.length?t('ckLogOpen').replace('{0}',ck.open.length).replace('{1}',ck.open.join(', ')):t('ckLogDone'),{k:'checklist',e:'session',id:sid}); // what the checklist left open, for whoever reads the night back
       await loadDataLight();renderStaffQueue();
       if(!nsErr)toast(t('closeOutDoneToast').replace('{0}',String(doneIds.length)).replace('{1}',String(nsIds.length))+(kept.length?' · '+t('coStillOut').replace('{0}',String(kept.length)):'')); // a rider kept on a bike is said, not only logged
-      // A JCC or Petromin night then asks for its part-timers' hours, over the summary once that is up (2026-11-08).
-      Promise.resolve(_eonOpen(sid,{damaged:damaged.filter(id=>okBikes.has(String(id))),missing:lost})).catch(()=>{}).then(async()=>{if(!_ptcFor(sess))return;if(!_crw().got.has(String(sid)))await _crwLoad([sid],true);_ptcOpen(sid,_crwOf(sid).map(x=>x.staff_user_id));}); // tonight's crew pre-fills the part-timers' hours (2026-11-18)
+      // Back to the page that closes the night (the owner, 2026-12-30): the drawer, the part-timers' hours and the summary are
+      // its last steps, one after the other, where three dialogs used to open over each other.
+      (S._eonXs||(S._eonXs={}))[sid]={damaged:damaged.filter(id=>okBikes.has(String(id))),missing:lost};
+      if((doneIds.length||nsIds.length)&&!_coCount(sid))await _ckStep(sid,'closeout');
+      _ckOpen('close',sid);
       if(!doneIds.length&&!nsIds.length)return;
       pushUndo(`${t('closeOutTitle')} ${shortDate(sess.session_date||sid)}`,async()=>{
         // Only the rows this close-out changed, each guarded on what it made them. A returned rider
@@ -204,6 +209,7 @@ async function closeOutSession(sid,fin){ // fin: from the Saturday ride's Finish
         for(const x of retOk)if(!(await _unreturnWrite(x.id,x.w.bikeIds,false,undefined,x.w.bs)))retFail=true;
         await _addonStockRows(nsBack.map(id=>was.get(id).entry),-1);
         await loadDataLight();renderStaffQueue();
+        _ckStepOff(sid,'closeout');
         if(_writeErr(res,'undo close out')||retFail)return false;
       });
     }});

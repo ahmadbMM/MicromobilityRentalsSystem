@@ -153,6 +153,6 @@ function _bnwFtHtml(ft){
 // The close-night list's item (_ckAuto 'Rebook'): the first-timers still without a later booking, each with Book next week, and
 // one staff tick (session_checks item 'rebook') that passes the item as Leave owing does a rider.
 function _bnwCkActs(x,w){
-  return x.no.map(e=>{const n=w&&_bnwFor(e);return`<div class="ck-owe-r"><span><bdi>${esc(_ckWho(e))}</bdi></span>${n?`<button type="button" class="btn-sm btn-muted bnw-go" data-on-click="${_on(['_dkClose'],['_bnwOpen',e.id])}">${_artIcon('ticket',13)} ${esc(t('bnwMenu'))}</button>`:''}</div>`;}).join('')
+  return x.no.map(e=>{const n=w&&_bnwFor(e);return`<div class="ck-owe-r"><span><bdi>${esc(_ckWho(e))}</bdi></span>${n?`<button type="button" class="btn-sm btn-muted bnw-go" data-on-click="${_on('_bnwOpen',e.id)}">${_artIcon('ticket',13)} ${esc(t('bnwMenu'))}</button>`:''}</div>`;}).join('')
     +(x.no.length?`<div class="ck-owe-r"><span></span><button type="button" class="btn-sm btn-muted ck-left" id="ck-rebook" aria-pressed="${!!x.tk}"${w?` data-on-click="${_on('_ckTick','rebook')}"`:' disabled'}>${_artIcon(x.tk?'boxOn':'boxOff',14)} ${esc(t('bnwCkTick'))}</button></div>`:'');
 }

@@ -19,6 +19,7 @@ function _mnyClose(){
   // The till and the Changes panel closed are closed (bug hunt 2026-11-10, app40-8): a read still out when they were closed
   // drew them again, over whatever the host showed by then (a void's reason, whose answer was lost).
   S._till=null;S._auP=null;
+  if(S._ckP&&S._ckP.drawer)S._ckP.drawer(); // the page that closes the night, under the drawer count
   S._cw=null; // a wallet closed stays closed when its read or its write comes back (_cwRead, _cwGo)
   const b=S._mnyBack;S._mnyBack=null;if(S._mnyRes){const r=S._mnyRes;S._mnyRes=null;r(null);}
   if(b&&document.contains(b))try{b.focus();}catch(_){}

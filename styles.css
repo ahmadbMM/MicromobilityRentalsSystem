@@ -14501,6 +14501,19 @@ body.view-staff #desk-sheet .ck-acts{display:flex;flex-direction:column;align-it
 body.view-staff #desk-sheet .ck-owe-r{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;align-self:stretch;overflow-wrap:anywhere;}
 body.view-staff #desk-sheet .ck-left{display:inline-flex;align-items:center;gap:4px;}
 body.view-staff #desk-sheet .ck-left[aria-pressed="true"]{background:var(--sf-select);border-color:var(--text);color:var(--text);}
+body.view-staff #desk-sheet .ck-under{z-index:calc(var(--z-side-dialog) - 2);}
+body.view-staff #desk-sheet .ck-row-b{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}
+body.view-staff #desk-sheet .ck-ic{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0;}
+body.view-staff #desk-sheet .ck-on{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;color:var(--muted);font-size:var(--fs-sm);font-weight:600;}
+body.view-staff #desk-sheet .ck-on>button{margin-inline-start:auto;}
+body.view-staff #desk-sheet .ong-body{display:flex;flex-direction:column;gap:10px;}
+body.view-staff #desk-sheet .ong-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+body.view-staff #desk-sheet .ong-li{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--sf-r-ctl);background:var(--s1);overflow-wrap:anywhere;}
+body.view-staff #desk-sheet .ong-li[aria-busy="true"]{opacity:.6;}
+body.view-staff #desk-sheet .ong-n{color:var(--muted);font-size:var(--fs-sm);}
+body.view-staff #desk-sheet .ong-err{color:var(--red);font-size:var(--fs-sm);font-weight:600;}
+body.view-staff #desk-sheet .ong-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+body.view-staff #desk-sheet .ong-b button{min-height:44px;}
 body.view-staff #desk-sheet .ck-open{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border:1px solid rgba(var(--warn-rgb),.45);border-radius:var(--sf-r-ctl);background:rgba(var(--warn-rgb),.07);color:var(--orange);font-size:var(--fs-sm);overflow-wrap:anywhere;}
 body.view-staff #ck-set .ck-set-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:8px;}
 @media (min-width:768px){body.view-staff #ck-set .ck-set-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
