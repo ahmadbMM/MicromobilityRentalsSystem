@@ -120,7 +120,7 @@ test.describe('@staff:sessions the Sessions section', () => {
     const d = await dl;
     expect(d.suggestedFilename()).toMatch(/^sessions-\d{4}-\d{2}-\d{2}\.csv$/);
     const body = String(await (await d.createReadStream()).toArray().then((c) => Buffer.concat(c)));
-    expect(body.split('\n')).toHaveLength(2);
+    expect(body.split('\n')).toHaveLength(3); // the last line says who took the file and when (2026-12-31)
     expect(body).toContain('2020-01-07');
   });
 });

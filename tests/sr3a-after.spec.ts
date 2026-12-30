@@ -133,7 +133,7 @@ test.describe('@staff:satride the Saturday ride, round two (sr3a)', () => {
     const pop = page.locator('#confirm-modal .sr2-pop');
     await expect(pop.locator('.sr2-pop-row')).toHaveCount(6);
     await pop.locator('.sr2-pop-row', { hasText: 'Omar Aziz' }).click();
-    await expect(page.locator('#desk-sheet .inc-kinds')).toBeVisible();
+    await expect(page.locator('#desk-sheet .incq-ks')).toBeVisible();
     await expect(page.locator('#desk-sheet')).toContainText('Omar Aziz');
     await page.evaluate(`_dkClose()`);
     // Everyone back: asked once, then the time for the whole team

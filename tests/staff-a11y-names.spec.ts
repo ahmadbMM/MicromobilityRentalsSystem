@@ -87,11 +87,10 @@ test.describe('@staff:a11y names, focus and keyboard', () => {
     await page.locator('#staff-tab-nav .tab-btn[data-stab="inventory"]').focus();
     await page.evaluate(`setStaffTab('inventory')`);
     await expect(page.locator('#tab-inventory .page-title').first()).toBeFocused();
-    // Sales opens with its title too since the staff panel tidy (2026-10-27; its heading was not a .page-title,
-    // so it was this test's section without one): from the rail, the focus goes to it as well
-    await page.locator('#staff-tab-nav .tab-btn[data-stab="cashier"]').focus();
-    await page.evaluate(`setStaffTab('cashier')`);
-    await expect(page.locator('#tab-cashier .page-title').first()).toBeFocused();
+    // Sales is the one that starts in its own search box (2026-12-31)
+    await page.locator('#staff-tab-nav .tab-btn[data-stab="history"]').focus();
+    await page.evaluate(`setStaffTab('history')`);
+    await expect(page.locator('#tab-history .page-title').first()).toBeFocused();
     // a section with no title drawn yet (every section has one now; a part still on its way has drawn nothing):
     // the focus stays on the rail and the section's name is said
     await page.locator('#staff-tab-nav .tab-btn[data-stab="cashier"]').focus();

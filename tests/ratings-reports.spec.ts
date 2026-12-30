@@ -136,7 +136,7 @@ test.describe('@staff:analytics ratings reports', () => {
     expect(csv.split('\n')[0]).toContain('Date,Restaurant,Breakfast,Restaurant,Atmosphere,Food,Service');
     expect(csv).toContain('Food came late');
     for (const s of ['Lina', 'Omar', 'Brakes squeaked', 'Lovely morning', '0551230']) expect(csv).not.toContain(s);
-    expect(csv.trim().split('\n')).toHaveLength(4); // the header and three ratings
+    expect(csv.trim().split('\n')).toHaveLength(5); // the header, three ratings and who took the file
   });
 
   test('the builder: names as picked, the filters, the questions and a quick start', async ({ page }) => {
@@ -200,7 +200,7 @@ test.describe('@staff:analytics ratings reports', () => {
     const [head, ...rows] = csv.replace(new RegExp('^' + String.fromCharCode(0xfeff)), '').trim().split('\n');
     expect(head).toContain('Date,Ride,Name');
     expect(head).toContain('Breakfast · Food');
-    expect(rows).toHaveLength(2);
+    expect(rows).toHaveLength(3); // the last line says who took the file and when (2026-12-31)
     expect(csv).toContain('Sami Nabil Haddad');
     expect(csv).toContain('Circuit Rider');
     expect(csv).not.toContain('Lina Haddad');

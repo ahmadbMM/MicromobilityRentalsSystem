@@ -56,8 +56,8 @@ test.describe('@staff:bookings bkx the ⋯ menu by state', () => {
     for (const no of ['staffToWaitlist', '_toggleToReserve', '_qclCall', 'doUndoCheckin']) expect(l).not.toContain(no);
 
     const a = await fns(page, 'a');
-    expect(a.slice(0, 3)).toEqual(['showRescheduleEdit', 'openModal', 'doUndoCheckin']);
-    for (const yes of ['showCashierModal', 'showBookingEditModal', '_deskNoteEdit', '_runEmShow', '_incOpen', '_lnfOpen', '_ivtOpen', 'staffCancelEntry']) expect(a).toContain(yes);
+    expect(a.slice(0, 3)).toEqual(['showRescheduleEdit', 'openModal', '_ackFitOpen']);
+    for (const yes of ['doUndoCheckin', 'showCashierModal', 'showBookingEditModal', '_deskNoteEdit', '_runEmShow', '_incOpen', '_lnfOpen', '_ivtOpen', 'staffCancelEntry']) expect(a).toContain(yes);
     for (const no of ['confirmNoShow', '_reserveFromMenu', '_releaseReserved', '_toggleToReserve', 'staffToWaitlist', 'staffFromWaitlist', '_qclCall', 'showEditQNumModal', 'confirmRemove']) expect(a).not.toContain(no);
 
     const d = await built(page, 'd');

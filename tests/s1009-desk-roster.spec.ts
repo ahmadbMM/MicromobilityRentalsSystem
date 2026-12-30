@@ -133,7 +133,7 @@ test.describe('@staff:bookings s1009 desk: the night at a glance', () => {
     await boot(page);
     await page.evaluate(`Object.defineProperty(navigator,'onLine',{value:false,configurable:true});_updateConnUI()`);
     const b = page.locator('#conn-banner');
-    await expect(b).toContainText('Check-ins, returns, payments, no-shows and bike hand-overs are saved on this device');
+    await expect(b).toContainText('Check-ins, returns, payments, no-shows, bike hand-overs and locker keys are saved on this device');
     await page.evaluate(`showView('customer');_updateConnUI()`);
     await expect(b).toContainText('Changes are saved and will sync');
   });

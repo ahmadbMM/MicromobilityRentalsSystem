@@ -182,8 +182,9 @@ test('the list never shows a price; the billing report CSV carries per-ride pric
   const lines = text.replace(/^\uFEFF/, '').trim().split('\n');
   expect(lines[0]).toContain('price_sar');
   expect(lines.some((l) => l.includes('P-003') && l.includes('57.50'))).toBe(true);
-  expect(lines[lines.length - 1]).toContain('TOTAL');
-  expect(lines[lines.length - 1]).toContain('57.50');
+  expect(lines[lines.length - 2]).toContain('TOTAL');
+  expect(lines[lines.length - 2]).toContain('57.50');
+  expect(lines[lines.length - 1]).toContain('Taken by'); // who took the file and when (2026-12-31)
   expect(errs).toEqual([]);
 });
 

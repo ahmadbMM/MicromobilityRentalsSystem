@@ -616,7 +616,7 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     const csv = await (await file.createReadStream()).toArray().then((c) => Buffer.concat(c as Buffer[]).toString('utf8'));
     const lines = csv.replace(/^\ufeff/, '').split('\n');
     expect(lines[0]).toBe('Name,Mobile,Question,Answer,Status,Time');
-    expect(lines).toHaveLength(15);
+    expect(lines).toHaveLength(16); // the last line says who took the file and when (2026-12-31)
     expect(lines[1]).toMatch(/^Lina Haddad,\+966551112222,Your ideas,kite flying,Waiting,/);
     expect(csv).toContain('Sara Ali,+966555556666,Rate the last ride,"Route: 5, Pace: 3, Organisation: 4",Approved,');
     // Reset results asks first, and says the older answers are kept
@@ -1710,7 +1710,7 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     const [file] = await Promise.all([page.waitForEvent('download'), sec(page).locator('.ask-csv').click()]);
     const csv = await (await file.createReadStream()).toArray().then((c) => Buffer.concat(c as Buffer[]).toString('utf8'));
     const lines = csv.trimEnd().split('\n');
-    expect(lines).toHaveLength(3201);
+    expect(lines).toHaveLength(3202);
     expect(lines[1]).toContain('Rider 4200,+966510004200,Your ideas,idea 4200,Approved,');
     expect(lines[3200]).toContain('Rider 1001,+966510001001,Your ideas,idea 1001,Waiting,');
     expect(asked.filter((a) => a.p_limit === 3000 && a.p_status === null)).toEqual([{ p_page: 1, p_status: null, p_round: null, p_before: null, p_limit: 3000 },
@@ -2127,7 +2127,7 @@ test.describe('@staff:ask Ask: questions put to an audience', () => {
     const csv = await (await file.createReadStream()).toArray().then((c) => Buffer.concat(c as Buffer[]).toString('utf8'));
     const lines = csv.trimEnd().split('\n');
     expect(lines[0].replace(/^[^N]*/, '')).toBe('Name,Mobile,Question,Answer,Status,Time,Points,Seconds,T-shirt size,Children,Notes');
-    expect(lines).toHaveLength(10);
+    expect(lines).toHaveLength(11);
     expect(lines[1]).toMatch(/^Lina Haddad,\+966551112222,Which wheel is a road bike's\?,700c,Approved,("[^"]*"|[^,]*),870,5\.2,,,$/);
     expect(lines[2]).toMatch(/^Omar Saleh,\+966553334444,Which wheel is a road bike's\?,26 inch,Approved,("[^"]*"|[^,]*),0,9\.1,,,$/);
     expect(lines[3]).toMatch(/^Sara Ali,\+966555556666,Name the city of the Saturday ride,Riyadh,Approved,("[^"]*"|[^,]*),1000,,,,$/);

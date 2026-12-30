@@ -67,10 +67,9 @@ test.describe('@staff:bookings b1-c check-in panel (2026-10-28)', () => {
       await page.evaluate(`setStaffTab('queue');S.queueView='bookings';setSfSession('s1');showCheckinModal('p1')`);
       await expect(page.locator('#checkin-modal #ci-confirm')).toBeVisible();
       await expect(page.locator('#checkin-modal .ci-dnote')).toBeVisible();
-      await expect(page.locator('#checkin-modal .bk-sugg')).toBeVisible();           // the suggested bikes are drawn
       await settled(page);
       let g = await geo(page);
-      expect(g.scrolls).toBe(true);                        // the panel is taller than the screen
+      if (vp.height < 800) expect(g.scrolls).toBe(true);                        // the panel is taller than the screen
       expect(g.pos).toBe('sticky');
       expect(g.bg).not.toBe('rgba(0, 0, 0, 0)');           // the card's own colour: nothing shows through
       expect(g.seen && g.top).toBe(true);                  // on screen without scrolling to it

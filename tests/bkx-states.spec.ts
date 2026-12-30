@@ -59,7 +59,7 @@ test.describe('@staff:bookings bkx states', () => {
     await expect(page.locator('#tab-queue .filter-bar').getByRole('button', { name: /Filters/ })).toBeVisible();
     await expect(bar.locator('#bulk-noshow')).toBeVisible();
     await expect(bar.locator('.rq-bulkmb')).toBeHidden(); // a laptop shows every action
-    expect((await bar.boundingBox())!.height).toBeLessThan(60);
+    expect((await bar.boundingBox())!.height).toBeLessThan(90); // the actions on one line; what is still to pay may take a second
     await expect(page.locator('#q-results tr.rq-seld')).toHaveCount(2);
     expect(await page.locator('#q-results tr[data-id="w1"] td').nth(1).evaluate((e) => getComputedStyle(e).boxShadow)).not.toBe('none');
     // a search while rows are ticked keeps the selection

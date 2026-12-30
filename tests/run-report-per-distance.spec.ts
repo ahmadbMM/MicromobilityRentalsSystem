@@ -116,7 +116,7 @@ test.describe('@staff:bookings Run for Her report per distance', () => {
     const lines = csv.text.replace(String.fromCharCode(0xfeff), '').split('\n');
     expect(lines[0]).not.toContain('Distance');
     expect(lines[0]).not.toContain('Bike');
-    expect(lines.slice(1).map((l) => l.split(',')[2])).toEqual(['Runner r2', 'Runner r5']);
+    expect(lines.slice(1).filter((l) => !l.includes('Taken by')).map((l) => l.split(',')[2])).toEqual(['Runner r2', 'Runner r5']);
     expect(lines[1]).toContain('Free');
     expect(lines[1]).not.toContain('Pending');
   });

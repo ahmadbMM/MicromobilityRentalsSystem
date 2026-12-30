@@ -55,7 +55,7 @@ test.describe('cashier tab', () => {
   test('a recorded receipt does not carry its customer or linked account into the next sale', async ({ page }) => {
     await boot(page, { customers: [{ id: 'c1', name: 'First Rider', phone: '+966551111111', created_at: '2026-01-01T00:00:00Z' }] });
     await page.evaluate(`(() => {
-      setStaffTab('cashier'); S._ctSession = 's1'; S._ctCust = 'First Rider'; S._ctCustId = 'c1';
+      setStaffTab('cashier'); S._ctSession = 's1'; S._ctHow = 'cash'; S._ctCust = 'First Rider'; S._ctCustId = 'c1';
       S._ctCart = [{ item_id: 'i1', name: 'Gel', cat: 'EnergyGels', qty: 1, price: 12, pay: 'paid', team: '' }];
     })()`);
     await page.evaluate('_ctRecord()');

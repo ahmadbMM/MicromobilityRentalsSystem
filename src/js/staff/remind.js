@@ -250,7 +250,7 @@ function openRemindSheet(sid,kind,only){ // only: the bookings to list (the Satu
     let now=0;try{now=_hhmmToMin(_dtf('en-GB',{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()))||0;}catch(_){}
     kind=String(sess.session_date||sid).slice(0,10)===todayStr()&&st!=null&&st-now<=6*60?'2h':'24h';
     if(kind==='2h'&&_n6cRemRows(sid,'late',1).length)kind='late';
-    {const en=_ksaAt(String(sess.session_date||sid).slice(0,10),(String((parseSlots(sess.bike_slots)||{})._time||'').split('-')[1]||'').trim());if(!only&&kind!=='24h'&&Number.isFinite(en)&&Date.now()>=en-27e5&&_remRows({sid,kind:'out'}).length)kind='out';}} // the last three quarters of an hour with bikes out: Still out // the ride has begun with riders not here: Running late? (BK13), even when every one of them already said so (the list then has nobody to send to)
+    {const en=_ksaAt(String(sess.session_date||sid).slice(0,10),(String((parseSlots(sess.bike_slots)||{})._time||'').split('-')[1]||'').trim());if(!only&&kind!=='24h'&&Number.isFinite(en)&&Date.now()>=en-Math.min(27e5,st!=null?(en-_ksaAt(String(sess.session_date||sid).slice(0,10),String((parseSlots(sess.bike_slots)||{})._time||'').split('-')[0].trim()))/2:27e5)&&_remRows({sid,kind:'out'}).length)kind='out';}} // the last three quarters of an hour with bikes out (half of a ride shorter than that): Still out // the ride has begun with riders not here: Running late? (BK13), even when every one of them already said so (the list then has nobody to send to)
   {const ae=document.activeElement;S._remRet=ae&&ae!==document.body?ae:null;}
   S._rem={sid,kind,run:null,lang:{},only:Array.isArray(only)?new Set(only):null};
   _tplLoad().then(()=>{if(S._rem&&S._rem.sid===sid)_remPaint();});

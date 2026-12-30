@@ -61,7 +61,7 @@ test('the staff bar searches bookings, accounts, bikes and items, phones in any 
   await page.locator('#gs-input').fill('9001');
   await expect(hits).toHaveText([/Bike\s*Road 9001/]);
   await page.locator('#gs-input').fill('helmet');
-  await expect(hits).toHaveText([/Item\s*Medium helmet/]);
+  await expect(hits).toHaveText([/Settings/, /Item\s*Medium helmet/]);
   await page.locator('#gs-input').fill('zzzz');
   await expect(hits).toHaveCount(0); // nothing found here; the sections not read yet are offered to look in (s10)
   await expect(box).toContainText(/Look in|Nothing found\./);
@@ -248,7 +248,7 @@ test('the desk shortcuts work with the hidden sign-in markup in the page', async
   test.skip(info.project.name === 'mobile', 'keyboard shortcuts are for the desk computer');
   await staff(page);
   expect(await page.evaluate(`!!document.querySelector('.auth-backdrop')`)).toBe(true);
-  await page.evaluate(`setStaffTab('cashier')`);
+  await page.evaluate(`setStaffTab('history')`);
   await page.locator('body').press('/');
   await expect(page.locator('#sf-search-input')).toBeFocused();
   expect(await page.evaluate('S.staffTab')).toBe('queue');

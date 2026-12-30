@@ -160,10 +160,10 @@ test.describe('@staff round s10b extras: follow-ups, the WhatsApp log, search op
     await page.evaluate(`setStaffTab('queue');setSfSession('s0')`);
     const link = page.locator(`[data-id="${A}"] a[aria-label="WhatsApp"]`).first();
     await link.click();
-    await expect.poll(() => page.evaluate(`(S.fullLog.filter(l=>l.m&&l.m.kind==='whatsapp').pop()||{}).label`)).toBe('WhatsApp: Your turn is coming · Amal Road');
+    await expect.poll(() => page.evaluate(`(S.fullLog.filter(l=>l.m&&l.m.kind==='whatsapp').pop()||{}).label`)).toBe('WhatsApp: Running late? · Amal Road');
     expect(await page.evaluate(`S.fullLog.filter(l=>l.m&&l.m.kind==='whatsapp').pop().m`)).toEqual({ kind: 'whatsapp', entity: 'booking', entity_id: A });
     await expect.poll(() => posted.filter((p) => p.kind === 'whatsapp').length).toBe(1);
-    expect(posted.find((p) => p.kind === 'whatsapp')).toMatchObject({ action: 'WhatsApp: Your turn is coming · Amal Road', entity: 'booking', entity_id: A });
+    expect(posted.find((p) => p.kind === 'whatsapp')).toMatchObject({ action: 'WhatsApp: Running late? · Amal Road', entity: 'booking', entity_id: A });
     expect(typeof posted.find((p) => p.kind === 'whatsapp')?.client_id).toBe('string');
     // the account window's own WhatsApp: on the account
     await page.evaluate(`openAccountHistory('cust-amal')`);
@@ -175,7 +175,7 @@ test.describe('@staff round s10b extras: follow-ups, the WhatsApp log, search op
     await expect(sec.locator('.wal-li')).toHaveCount(3);
     await expect(sec).toContainText('Messages sent');
     await expect(sec).toContainText('message · Amal Road'); // (the clock is frozen: all three share a minute, so no order to check)
-    await expect(sec).toContainText('Your turn is coming · Amal Road');
+    await expect(sec).toContainText('Running late? · Amal Road');
     await expect(sec).toContainText('Reminder the day before · Amal Road');
     await expect(sec).toContainText('Sara');
     await expect(sec).toContainText('Spec Staff');

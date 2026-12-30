@@ -832,7 +832,7 @@ test.describe('@staff:market Sellers', () => {
     await page.evaluate(`S._myCaps={can_export:true};renderMarket()`);
     const [dl] = await Promise.all([page.waitForEvent('download'), sec(page).locator('.lt-csv').click()]);
     const csv = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
-    expect(csv.trim().split('\n')).toHaveLength(761);
+    expect(csv.trim().split('\n')).toHaveLength(762); // the last line says who took the file and when (2026-12-31)
     // a Show more that could not be read says so, and the rows stay
     db.fail = { staff_market_reports: { code: 'XX000', message: 'spec: no answer' } };
     await sec(page).locator('.mk-more button').click();
@@ -857,7 +857,7 @@ test.describe('@staff:market Sellers', () => {
     await page.evaluate(`S._myCaps={can_export:true};renderMarket()`);
     const [dl] = await Promise.all([page.waitForEvent('download'), sec(page).locator('.lt-csv').click()]);
     const csv = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
-    expect(csv.trim().split('\n')).toHaveLength(501);
+    expect(csv.trim().split('\n')).toHaveLength(502);
     await sec(page).locator('.mk-more button').click();
     await expect(page.locator('#toast-container')).toContainText(await page.evaluate(`t('dbPending')`) as string);
     await expect(sec(page).locator('.mk-more')).toHaveCount(0);

@@ -579,7 +579,7 @@ test.describe('@staff:surveys the Surveys section', () => {
     // CSV: a row per sheet, a column per question, several picks as "a; b", names and mobiles while not anonymous
     await tab(page).locator('.svs-x-csv').click();
     const csv = String(await page.evaluate(`S._svsCsvLast`)).split('\n');
-    expect(csv).toHaveLength(9);
+    expect(csv).toHaveLength(10); // the last line says who took the file and when (2026-12-31)
     expect(csv[0]).toContain('Name,Mobile,Gender,Nationality,Age,Member since (year),1. What do you ride most?,2. Which rides do you join?');
     expect(csv[1]).toContain('Rider 1');
     expect(csv[1]).toContain('Option A; Option B');
@@ -667,7 +667,7 @@ test.describe('@staff:surveys the Surveys section', () => {
     // the written answers as a file, a row each with its owner
     await tx.locator('.svs-tx-csv').click();
     const csv = String(await page.evaluate(`S._svsCsvLast`)).split('\n');
-    expect(csv).toHaveLength(8);
+    expect(csv).toHaveLength(9); // the last line says who took the file and when (2026-12-31)
     expect(csv[0]).toMatch(/^Question,Answer,Name,Mobile,Version,Status,Sent,Response$/);
     expect(csv.some((l) => /^5\. Why\?,Love the routes,Rider 6,/.test(l))).toBe(true);
     expect(csv.some((l) => /^1\. What do you ride most\? \(Other\),Night rides,Rider 4,/.test(l))).toBe(true);

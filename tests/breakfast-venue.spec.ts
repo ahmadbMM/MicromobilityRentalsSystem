@@ -143,7 +143,7 @@ test.describe('@staff:bookings the breakfast venue on the staff side', () => {
     await page.waitForFunction(`S.dataLoaded&&getQueue().length===1`);
     await page.evaluate(`(() => { window.__drawn = []; const f = CanvasRenderingContext2D.prototype.fillText;
       CanvasRenderingContext2D.prototype.fillText = function (s, ...a) { window.__drawn.push(String(s)); return f.call(this, s, ...a); }; })()`);
-    await page.evaluate(`setStaffTab('analytics');setAnView('ratings')`);
+    await page.evaluate(`S.analyticsRange='all';setStaffTab('analytics');setAnView('ratings')`);
     const card = page.locator('#tab-analytics .an-rate-card');
     await expect(card).toHaveCount(1);
     await expect(card.locator('.an-rate-meta')).toContainText('Breakfast at Harbour Cafe');

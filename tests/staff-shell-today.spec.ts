@@ -86,6 +86,7 @@ test.describe('@staff:shell the staff shell (2026-11-06)', () => {
     await expect(page.locator('#confirm-modal .kb-list')).toContainText('G, then a letter: go to a section');
     await page.keyboard.press('Escape');
     await page.evaluate(`setStaffRole('cashier')`);
+    await page.evaluate(`document.activeElement&&document.activeElement.blur()`); // Sales starts in its search box
     await page.keyboard.press('g');
     await page.keyboard.press('s');
     await expect(page.locator('#toast-container')).toContainText('Sessions is not open to your account; an admin can change this in Team.');

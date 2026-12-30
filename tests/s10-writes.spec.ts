@@ -265,9 +265,9 @@ test('a walk-in for one rider is one dialog: payment and Check in in the form; a
   expect(ci[0].body).toMatchObject({ p_paid: true, p_pay_method: 'card' });
   await expect(page.locator('#checkin-modal .modal-box')).toHaveCount(0);   // no second dialog
   await expect.poll(() => page.evaluate(`(getQueue().find(e=>e.name==='Walk Up')||{}).status`)).toBe('active');
-  // two riders: the payment is each rider's, in the check-in that follows
+  // two riders: how the party pays is said here for all of them (2026-12-31)
   await page.evaluate(`showWalkinModal();_wiAddRider()`);
-  await expect(form.locator('[data-wi-pay]')).toHaveCount(0);
+  await expect(form.locator('[data-wi-pay]')).toHaveCount(3);
   await expect(form.locator('.modal-footer .btn-primary')).toHaveText('Add & check in');
 });
 

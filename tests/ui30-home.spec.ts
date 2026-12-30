@@ -47,7 +47,7 @@ test('@staff:dashboard Needs action counts what waits and opens the filtered lis
   await expect(unpaid).toContainText('1');
   await expect(unpaid).toContainText('Unpaid bookings tonight');
   await expect(card.locator('[data-dna="dnaRisk"]')).toContainText('1'); // Sara
-  await expect(page.locator('#tab-dashboard .dash-needs + .dash-top')).toHaveCount(1); // the figures stay below it
+  await expect(page.locator('#tab-dashboard .dash-kpis')).toBeVisible(); // the figures stay; who sees which card first goes by the job (2026-12-31)
   await unpaid.click();
   await expect.poll(() => page.evaluate('[S.staffTab,S.sfStatus,S.sfPay].join()')).toBe('queue,waiting,pending');
   await page.evaluate(`setStaffTab('dashboard')`);

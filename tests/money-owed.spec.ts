@@ -184,7 +184,7 @@ test.describe('@staff:money owed, handed back and matched', () => {
 
   test('Analytics: rides, shop sales and lockers add up to what was collected', async ({ page }) => {
     await boot(page);
-    await page.evaluate(`S.anRange='all';setStaffTab('analytics');setAnView('revenue')`);
+    await page.evaluate(`S.analyticsRange='all';setStaffTab('analytics');setAnView('revenue')`);
     const v = (k: string) => page.locator(`.dmo-money [data-mn="${k}"] b`);
     await expect(v('tabLockers')).toHaveText(/SAR\s?40$/);          // 20 inside a booking, 20 at the till
     await expect(v('amAcShop')).toHaveText(/SAR\s?5$/);

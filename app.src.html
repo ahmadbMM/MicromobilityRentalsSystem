@@ -3913,7 +3913,7 @@ let _sbWritesOut=0;
 // wait in the request lane like any read (2026-10-27: the rider's page reads checked against their
 // migrations - customer_my_badges to petromin_member at the end - and the consents, the deletion request
 // and the last-seen stamp left out, which write).
-const _READ_RPC=new Set(['staff_company_bills','staff_receipt_twins','staff_night_costs','staff_source_links','bikecrew_conf','staff_companies','staff_company_bill','staff_deal_totals','staff_vendor_more','staff_vendor_arrival','customer_breakfast_arrival','my_badge_times','staff_devices','staff_security_news','staff_customer_devices','staff_reauth_state','staff_photos_open','staff_data_register','staff_event_brief','staff_event_plan','staff_screen_message','staff_ops_state','staff_ops_bell','staff_error_groups','staff_renewals','staff_renewal_paper','staff_merch_releases','staff_merch_person','staff_stock_orders','staff_sday_book','customer_work_points','customer_vl_code','customer_given_places','staff_waiver_accepts','sessions_public','my_gated_sessions','customer_ride_albums','customer_member_card','staff_member_card','customer_riders_list','customer_race_news','customer_help','staff_help_marks','staff_team_pii_min','session_places','staff_access_state','sat_ride_dates','_till_expected','staff_clock_me','bikecrew_board','bikecrew_fleet','staff_sat_records','merch_public','customer_merch','staff_merch_orders','staff_merch_proof','staff_custom_bike_list','results_list','results_popup','result_rows','staff_result_suggest','staff_results','staff_result_get','my_results','staff_result_links','staff_results_search','staff_result_inbox','staff_result_account','staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_team_profiles','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission','staff_market_checks','staff_vendor_checkins','staff_volunteer_minors','staff_market_serials',
+const _READ_RPC=new Set(['staff_rider_fits','staff_company_bills','staff_receipt_twins','staff_night_costs','staff_source_links','bikecrew_conf','staff_companies','staff_company_bill','staff_deal_totals','staff_vendor_more','staff_vendor_arrival','customer_breakfast_arrival','my_badge_times','staff_devices','staff_security_news','staff_customer_devices','staff_reauth_state','staff_photos_open','staff_data_register','staff_event_brief','staff_event_plan','staff_screen_message','staff_ops_state','staff_ops_bell','staff_error_groups','staff_renewals','staff_renewal_paper','staff_merch_releases','staff_merch_person','staff_stock_orders','staff_sday_book','customer_work_points','customer_vl_code','customer_given_places','staff_waiver_accepts','sessions_public','my_gated_sessions','customer_ride_albums','customer_member_card','staff_member_card','customer_riders_list','customer_race_news','customer_help','staff_help_marks','staff_team_pii_min','session_places','staff_access_state','sat_ride_dates','_till_expected','staff_clock_me','bikecrew_board','bikecrew_fleet','staff_sat_records','merch_public','customer_merch','staff_merch_orders','staff_merch_proof','staff_custom_bike_list','results_list','results_popup','result_rows','staff_result_suggest','staff_results','staff_result_get','my_results','staff_result_links','staff_results_search','staff_result_inbox','staff_result_account','staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_team_profiles','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission','staff_market_checks','staff_vendor_checkins','staff_volunteer_minors','staff_market_serials',
   // 2026-12-11, each STABLE in the database (it cannot save): the rider's page reads that went out as saves, past the lane
   'customer_wallet','customer_updates_unread','customer_lockers','customer_locker_offer','customer_care_mine','volunteer_me','learn_ladder','circuit_mine','customer_my_badge_requests','saturday_link_only','survey_public','xp_kind_ratings','public_rider_score','distance_board','rider_read_batch',
   'customer_booking_state', // what an open ticket asks every 20 seconds (20261227140000), STABLE
@@ -20328,7 +20328,7 @@ function _ntItems(kinds,seen,pri){
   const ts=v=>{const n=v?Date.parse(v):NaN;return isNaN(n)?0:n;};
   return out.sort((a,b)=>(ts(b.at)-ts(a.at))||(a._o-b._o));
 }
-function _ntBadge(n){return n?`<span class="nt-badge">${n>99?'99+':n}</span>`:'';}
+function _ntBadge(n){return n?`<span class="nt-badge" aria-hidden="true">${n>99?'99+':n}</span>`:'';}
 function _ntBtnHtml(){
   const n=_ntItems().length;
   return `<button type="button" id="nt-btn" class="topbar-btn icon nt-btn" data-on-click="${_on("_ntToggle")}" title="${esc(t('ntOpen'))}" aria-label="${esc(t('ntOpen'))}${n?` (${n})`:''}" aria-expanded="false">${_artIcon('bell',16)}${_ntBadge(n)}</button>`;
@@ -20339,13 +20339,13 @@ function _ntSync(){
   if(S._prefSrv){const p=S._prefSrv;S._prefSrv=null;_prefMerge(p);} // the account's preferences, as its row brought them (_accessSet)
   if(S.view!=='staff')return;
   if(_deskTabOk('analytics')&&Date.now()-(S._rpiSnapAt||0)>18e5)_rpiSnapPoll(); // the close-outs the database wrote (at most every 30 minutes)
-  const kinds=_ntKinds(),seen=_ntSeen();let ch=false;
+  const kinds=_ntKinds(),seen=_ntSeen(),used=Object.keys(seen).length;let ch=false;
   const nr=_pref('ntread',null);
   kinds.forEach(x=>{
     if(!x.ready)return;
     if(!Array.isArray(seen[x.k])){ // first sight: the backlog is known, not news
       // what is new (2026-12-30): a recent update is shown where the bell was already in use; a device or an account new to it has nothing to catch up on
-      const say=x.k==='news'&&Object.keys(seen).length?x.items.filter(i=>i.fresh).map(i=>i.id):[];
+      const say=x.k==='news'&&used?x.items.filter(i=>i.fresh).map(i=>i.id):[];
       seen[x.k]=x.ids.filter(i=>!say.includes(i));ch=true;if(!say.length)return;}
     const now=new Set(x.ids),kept=seen[x.k].filter(id=>now.has(String(id)));
     if(kept.length!==seen[x.k].length){seen[x.k]=kept;ch=true;if(nr&&nr.ids&&Array.isArray(nr.ids[x.k])&&nr.ids[x.k].some(id=>!now.has(String(id))))S._ntShareWant=S._ntShareWant||1;} // gone from its list: forgotten on the account too
@@ -20355,7 +20355,7 @@ function _ntSync(){
   if(S._ntShareWant){const all=S._ntShareWant===2;S._ntShareWant=0;_ntShare(seen,all);} // a line read (or all of them) goes to the account
   const items=_ntItems(kinds,seen);
   const b=document.getElementById('nt-btn');
-  if(b){const n=items.length;const old=b.querySelector('.nt-badge');if(old)old.remove();if(n)b.insertAdjacentHTML('beforeend',_ntBadge(n));b.setAttribute('aria-label',t('ntOpen')+(n?` (${n})`:''));}
+  if(b){const n=items.length,h=_ntBadge(n),l=t('ntOpen')+(n?` (${n})`:''),old=b.querySelector('.nt-badge');if((old?old.outerHTML:'')!==h){if(old)old.remove();if(h)b.insertAdjacentHTML('beforeend',h);}if(b.getAttribute('aria-label')!==l)b.setAttribute('aria-label',l);} // touched only as the number moves: on a phone the whole page is styled again for it
   _ntPaint(items);_appBadge(items.length); // and the installed app's icon
   {const f=globalThis['_n6u'+'Rail'];if(typeof f==='function')f();} // the Sessions and Volunteers counts on the rail (2026-11-06, ST13)
 }
@@ -51617,12 +51617,6 @@ function _bestBikes(r,e,n,ty0){
   const sd=_bsvDayOf(e);
   return getBikes().filter(b=>b.status==='available'&&!held.has(b.id)&&!_bkSvcOn(b.id,sd)&&(ty==='Any'||_bkIs(b,ty)))
     .sort((a,b)=>{const x=rank(a),y=rank(b);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]||String(a.name).localeCompare(String(b.name),undefined,{numeric:true});}).slice(0,n||1);
-}
-// Up to four suggested bikes as chips; one tap gives that bike (fn gets the bike's id).
-function _bikeSuggHtml(e,ty,fn,skip){
-  const bs=_bestBikes({height:e.height,type_preference:ty},e,4,ty).filter(b=>!(skip&&skip.has(b.id)));
-  if(!bs.length)return'';
-  return`<div class="bk-sugg" role="group" aria-label="${esc(t('bkSuggLabel'))}"><span class="bk-sugg-l">${esc(t('bkSuggLabel'))}</span>${bs.map(b=>`<button type="button" class="bk-sugg-b" data-on-click="${_on(fn,e.id,b.id)}"><b class="num">#${esc(_ciBikeNum(b))}</b> ${esc([typeLabel(b.type),b.size].filter(Boolean).join(' · '))}</button>`).join('')}</div>`;
 }
 // The bike a check-in will hand over, shown before it happens (2026-10-09, B4): the one staff typed in
 // the pop-up (_riderPick, this device, until the check-in), the bike held for the booking, else the best

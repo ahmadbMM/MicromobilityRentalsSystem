@@ -296,7 +296,7 @@ test.describe('@staff:sales money given away asks the PIN', () => {
 test.describe('@staff:sales house value and team lines', () => {
   test('a recorded house line reports what was given away; a team line is not on the customer', async ({ page }) => {
     await boot(page, { customers: [{ id: 'c1', name: 'Linked Rider', created_at: '2026-01-01T00:00:00Z' }] });
-    await page.evaluate(`(()=>{setStaffTab('cashier');S._ctSession='${S1}';S._ctCust='Linked Rider';S._ctCustId='c1';
+    await page.evaluate(`(()=>{setStaffTab('cashier');S._ctSession='${S1}';S._ctHow='cash';S._ctCust='Linked Rider';S._ctCustId='c1';
       S._ctCart=[{item_id:'gel',name:'Gel',cat:'EnergyGels',qty:1,price:12,pay:'house',team:''},{item_id:null,name:'Jersey',cat:'Apparel',qty:1,price:40,pay:'team',team:'Staff Member'},{item_id:'bar',name:'Bar',cat:'ProteinBars',qty:1,price:9,pay:'paid',team:''}];
       _ctRecord();})()`);
     const r = await page.evaluate(`(()=>{const rows=S.cashSales;const t=_salesTotals(_cashSessionLines('${S1}').filter(l=>l.src==='sale'));

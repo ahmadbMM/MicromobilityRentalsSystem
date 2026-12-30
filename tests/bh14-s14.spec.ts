@@ -44,6 +44,7 @@ test.describe('@bh14 s14 workshop and riders', () => {
     await d.getByRole('button', { name: 'Add part' }).click();
     await expect.poll(() => calls.find((c) => c.name === 'workshop_jobs')?.body).toMatchObject({ parts_used: [{ id: 'pads', qty: 2, price: 60 }] });
     expect(calls.find((c) => c.name === 'workshop_jobs')?.body).not.toHaveProperty('price_final');
+    await expect(d).toHaveCount(0); // saved: the part is on the job
     await page.evaluate('_wsReady(42)');
     await expect(d.locator('#ws-p')).toHaveValue('');
   });

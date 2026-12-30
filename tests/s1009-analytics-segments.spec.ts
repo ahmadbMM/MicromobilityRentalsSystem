@@ -86,7 +86,7 @@ test.describe('@staff:customers acting on a selection', () => {
     const text = await (await import('node:fs/promises')).readFile(await (await dl).path() as string, 'utf8');
     expect(text).toContain('Lina Haddad');
     expect(text).toContain('Sara Nour');
-    expect(text.split('\n').length).toBe(4);
+    expect(text.split('\n').length).toBe(5); // the last line says who took the file and when (2026-12-31)
   });
 
   test('the account report acts on the accounts it lists', async ({ page }) => {

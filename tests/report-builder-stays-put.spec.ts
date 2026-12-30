@@ -47,6 +47,7 @@ test('account report builder: a filter pick updates the count in place, a chart 
   await page.evaluate(`showAccountReportOptions()`);
   const box = page.locator('#print-opts-modal .modal-box');
   await expect(box).toBeVisible();
+  await page.waitForFunction('!!S._acrSpA&&!S._acrSpA.p&&!S._acrSpA.redraw'); // drawn once more as the sport answers come in
   await probe(page);
   await expect(page.locator('#acr-count')).toContainText('2 / 2');
   await page.selectOption('#print-opts-modal select[aria-label="Gender"]', 'male');
