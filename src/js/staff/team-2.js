@@ -9,6 +9,9 @@ function _ptKindName(id){const k=_ptKind(id);return k?k.name:'—';}
 function _ptPayout(id){return id==null?null:(_pt().payouts||[]).find(p=>p.id===id)||null;}
 function _ptAmt(x){return x.amount!=null?Number(x.amount):Math.round((Number(x.hours)||0)*(Number(x.rate)||0)*100)/100;}
 function _ptH(n){return t('ptHoursN').replace('{0}',String(Math.round((Number(n)||0)*100)/100));}
+// The rate a new entry for this person starts from: their own when they have one, else the kind's (20261230150000).
+function _ptOwn(p){return p&&p.own_rate!=null&&!_jvVol(p)?Number(p.own_rate):null;}
+function _ptRateOf(p,k){const o=_ptOwn(p);return o!=null?o:k?Number(k.rate):0;}
 function _ptNum(v){const s=_asciiDigits(String(v==null?'':v)).replace('٫','.').trim();return s===''?NaN:Number(s);}
 function _ptMethod(m){return m==='transfer'?t('ptTransfer'):m==='other'?t('acrOther'):t('cashCash');}
 // The entries the totals add: one part-timer or all, unpaid / paid / both, over the date range or the rides picked.
@@ -30,12 +33,12 @@ function _ptPeopleHtml(){
   const rows=ppl.map(p=>{
     if(P.editPerson===p.user_id)return`<div class="tm-op pt-person" data-pt="${esc(p.user_id)}">
       <input id="pt-ed-name" type="text" maxlength="80" value="${esc(_ptDr('ed-name',p.name))}" aria-label="${esc(t('nameLabel'))}" data-on-input="${_on('_ptSetDr','ed-name',_P('value'))}">
-      ${_jvCatSel('pt-ed-cat',_ptDr('ed-cat',p.category||'part_timer'),'ed-cat')}${_jvPlaceSel('pt-ed-place',_ptDr('ed-place',p.place_id==null?'':String(p.place_id)),'ed-place')}${_pckKindSel('pt-ed-kind',_ptDr('ed-kind',p.kind_id==null?'':String(p.kind_id)),'ed-kind')}
+      ${_jvCatSel('pt-ed-cat',_ptDr('ed-cat',p.category||'part_timer'),'ed-cat')}${_jvPlaceSel('pt-ed-place',_ptDr('ed-place',p.place_id==null?'':String(p.place_id)),'ed-place')}${_pckKindSel('pt-ed-kind',_ptDr('ed-kind',p.kind_id==null?'':String(p.kind_id)),'ed-kind')}${S._pckDb?`<input id="pt-ed-rate" type="text" data-num inputmode="decimal" min="0" max="10000" step="0.5" value="${esc(_ptDr('ed-rate',p.own_rate==null?'':String(Number(p.own_rate))))}" placeholder="${esc(t('ptOwnRate'))}" aria-label="${esc(t('ptOwnRate'))}" data-on-input="${_on('_ptSetDr','ed-rate',_P('value'))}">`:''}
       ${_jvLink(p.user_id)?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_jvAdminUnlink',p.user_id)}">${t('jvUnlinkFor')}</button>`:S._jvDb!==false&&isAdmin()&&(P.accts||[]).some(x=>x.user_id===p.user_id)?`<button type="button" class="btn-sm btn-muted" id="jv-alink" data-on-click="${_on('_jvAdminLinkOpen',p.user_id)}">${t('jvLinkFor')}</button>`:''}
       <span class="tm-op-acts"><button type="button" class="btn-sm btn-muted" data-on-click="${_on('_ptEditPerson',null)}">${t('cancelBtn')}</button><button type="button" class="btn-sm btn-green" data-on-click="${_on('_ptSavePerson',p.user_id)}">${t('saveBtn')}</button></span></div>`;
     const a=(P.accts||[]).find(x=>x.user_id===p.user_id);
     return`<div class="tm-op pt-person${p.active?'':' pt-off'}" data-pt="${esc(p.user_id)}">
-      <strong>${esc(p.name)}</strong><span class="tm-pin on jv-lbl">${esc(_jvLabel(p))}</span>${S._pckDb&&!_jvVol(p)?(_ptKind(p.kind_id)?`<span class="tm-pin pck-kind">${esc(_ptKindName(p.kind_id))}</span>`:`<span class="tm-pin pck-warn pck-nokind">${esc(t('pckUsualNone'))}</span>`):''}
+      <strong>${esc(p.name)}</strong><span class="tm-pin on jv-lbl">${esc(_jvLabel(p))}</span>${S._pckDb&&!_jvVol(p)?(_ptKind(p.kind_id)?`<span class="tm-pin pck-kind">${esc(_ptKindName(p.kind_id))}</span>`:`<span class="tm-pin pck-warn pck-nokind">${esc(t('pckUsualNone'))}</span>`):''}${_ptOwn(p)!=null?`<span class="tm-pin on pt-own">${_money(_ptOwn(p))} ${esc(t('ptPerHour'))}</span>`:''}
       ${a&&a.email?`<span class="pt-mail">${esc(a.email)}</span>`:`<span class="tm-pin">${t('ptNoAccount')}</span>`}
       ${(()=>{const l=_jvLink(p.user_id);return l?`<span class="pt-mail jv-rider">${esc(t('jvRiderOf').replace('{0}',l.rider_name||''))} · ${esc(_ptH(l.total_hours))}</span>`:_jvVol(p)?`<span class="tm-pin jv-norider">${t('jvNoRider')}</span>`:'';})()}
       ${p.active?'':`<span class="tm-pin">${t('promoInactiveLabel')}</span>`}
@@ -57,7 +60,7 @@ function _ptSetAdd(k,v){_pt()[k]=String(v==null?'':v);}
 // What is typed in the name and kind boxes, kept across a redraw (the page redraws on any load or save).
 function _ptDr(k,dflt){const d=_pt().dr;return Object.prototype.hasOwnProperty.call(d,k)?d[k]:dflt;}
 function _ptSetDr(k,v){_pt().dr[k]=String(v==null?'':v);}
-function _ptEditPerson(id){const P=_pt();P.editPerson=id;delete P.dr['ed-name'];delete P.dr['ed-cat'];delete P.dr['ed-place'];delete P.dr['ed-kind'];renderTeam();}
+function _ptEditPerson(id){const P=_pt();P.editPerson=id;delete P.dr['ed-name'];delete P.dr['ed-cat'];delete P.dr['ed-place'];delete P.dr['ed-kind'];delete P.dr['ed-rate'];renderTeam();}
 async function _ptAddPerson(){
   const P=_pt(),a=(P.accts||[]).find(x=>x.user_id===P.addAcct);
   if(!a){const s=document.getElementById('pt-add-acct');if(s){_fieldErr(s,t('errFieldRequired'));s.focus();}return;}
@@ -76,10 +79,14 @@ async function _ptSavePerson(id){
   if(name.length<2){if(ni){_fieldErr(ni,t('errFieldRequired'));ni.focus();}return;}
   const pl=_jvPlaceIn(_ptDr('ed-place',p.place_id==null?'':String(p.place_id))),cat=_ptDr('ed-cat',p.category||'part_timer')==='volunteer'?'volunteer':'part_timer';
   if(pl===false){const s=document.getElementById('pt-ed-place');if(s){_fieldErr(s,t('jvPickPlace'));s.focus();}return;}
-  const r=await sb.from('part_timers').update(S._jvDb===false?{name}:{name,category:cat,place_id:pl,...(S._pckDb?{kind_id:_pckKindIn(_ptDr('ed-kind',p.kind_id==null?'':String(p.kind_id)),cat)}:{})}).eq('user_id',id).select(_jvSel()).single();
+  // their own rate per hour: empty = the kind's rate; a volunteer has none
+  const ri=document.getElementById('pt-ed-rate'),rv=String(_ptDr('ed-rate',p.own_rate==null?'':String(Number(p.own_rate)))).trim(),rn=_ptNum(rv),was=p.own_rate==null?null:Number(p.own_rate);
+  if(S._pckDb&&cat!=='volunteer'&&rv!==''&&!(rn>=0&&rn<=10000)){if(ri){_fieldErr(ri,t('ptErrRate'));ri.focus();}return;}
+  const own=cat==='volunteer'||rv===''?null:Math.round(rn*100)/100;
+  const r=await sb.from('part_timers').update(S._jvDb===false?{name}:{name,category:cat,place_id:pl,...(S._pckDb?{kind_id:_pckKindIn(_ptDr('ed-kind',p.kind_id==null?'':String(p.kind_id)),cat),own_rate:own}:{})}).eq('user_id',id).select(_jvSel()).single();
   if(_writeErr(r,'part-timer save'))return;
   Object.assign(p,r.data);P.editPerson=null;
-  const msg=t('ptSaved').replace('{0}',p.name);logAction(msg);toast(`${msg}`);renderTeam();
+  const msg=t('ptSaved').replace('{0}',p.name),now=_ptOwn(p);logAction(S._pckDb&&now!==was?`${msg} · ${t('ptOwnRate')}: ${now==null?'—':_money(now,_NOISO)}`:msg);toast(`${msg}`);renderTeam();
 }
 async function _ptToggleActive(id){
   const p=_ptPerson(id);if(!p)return;
@@ -279,8 +286,8 @@ function _ptF(k,v){
   if(k==='date')P.f.dateAuto=false;
   if((k==='hours'||k==='rate')&&!_jvVol(_ptPerson(P.f.who))){const el=document.getElementById('pt-amt');if(el)el.textContent=new DOMParser().parseFromString(_ptAmtText(P.f)||'<p></p>','text/html').body.textContent;}
 }
-function _ptPickWho(v){_pt().f.who=v||'';renderTeam();}
-function _ptPickKind(v){const P=_pt(),k=_ptKind(Number(v));P.f.kind=k?String(k.id):'';if(k)P.f.rate=String(Number(k.rate));renderTeam();} // the kind's rate, changeable for this entry
+function _ptPickWho(v){const P=_pt(),k=_ptKind(Number(P.f.kind));P.f.who=v||'';if(k&&!P.editId)P.f.rate=String(_ptRateOf(_ptPerson(P.f.who),k));renderTeam();} // the rate follows the person: their own, else the kind's
+function _ptPickKind(v){const P=_pt(),k=_ptKind(Number(v));P.f.kind=k?String(k.id):'';if(k)P.f.rate=String(_ptRateOf(_ptPerson(P.f.who),k));renderTeam();} // the person's own rate or the kind's, changeable for this entry
 function _ptPickRide(v){const P=_pt(),s=v?_sessGet(v):null;P.f.sid=s?s.id:'';if(s)P.f.date=_ptDay(s);renderTeam();}
 function _ptCancelEdit(){const P=_pt();P.editId=null;P.f={...P.f,sid:'',hours:'',note:'',date:todayStr(),dateAuto:true};renderTeam();}
 function _ptEditShift(id){
@@ -398,7 +405,7 @@ function _ptcPerson(C,uid){return C.people.find(p=>p.user_id===uid)||null;}
 function _ptcLabel(C,p){const pl=C.places.get(p.place_id),v=_jvVol(p);return pl?t(v?'jvLblVol':'jvLblPt').replace('{0}',pl):t(v?'jvCatVol':'ptOne');}
 function _ptcTotalText(){
   const C=S._ptc;let h=0,m=0,vh=0;
-  (C?C.rows:[]).forEach(r=>{if(!r.on)return;const n=_ptNum(r.hours);if(!(n>0))return;if(r.vol){vh+=n;return;}const k=_ptcKind(C,r.kind);if(k){h+=n;m+=n*Number(k.rate);}});
+  (C?C.rows:[]).forEach(r=>{if(!r.on)return;const n=_ptNum(r.hours);if(!(n>0))return;if(r.vol){vh+=n;return;}const k=_ptcKind(C,r.kind);if(k){h+=n;m+=n*_ptRateOf(_ptcPerson(C,r.who),k);}});
   return[h>0?`${t('ptTotal')}: ${_ptH(h)} · ${_money(m,_NOISO)}`:'',vh>0?`${t('jvVolTotal')}: ${_ptH(vh)}`:''].filter(Boolean).join(' · ');
 }
 function _ptcDraw(){
@@ -462,7 +469,7 @@ async function _ptcSave(){
     const twice=lines.map(({r})=>r).filter(r=>r.vol?volDup(r.who):C.had.some(x=>x.part_timer_id===r.who)).map(r=>C.names.get(r.who)||'');
     if(twice.length){C.dup=[...new Set(twice)].join(', ');_ptcDraw();return;}
   }
-  const day=_ptDay(s),pts=lines.filter(({r})=>!r.vol).map(({r})=>{const k=_ptcKind(C,r.kind);return{part_timer_id:r.who,kind_id:k.id,work_date:day,session_id:s.id,hours:Math.round(_ptNum(r.hours)*100)/100,rate:Math.round(Number(k.rate)*100)/100,note:''};});
+  const day=_ptDay(s),pts=lines.filter(({r})=>!r.vol).map(({r})=>{const k=_ptcKind(C,r.kind);return{part_timer_id:r.who,kind_id:k.id,work_date:day,session_id:s.id,hours:Math.round(_ptNum(r.hours)*100)/100,rate:Math.round(_ptRateOf(_ptcPerson(C,r.who),k)*100)/100,note:''};});
   const vols=lines.filter(({r})=>r.vol).map(({r})=>({user_id:r.who,hours:Math.round(_ptNum(r.hours)*100)/100}));
   C.busy=true;
   let r=null,v=null;

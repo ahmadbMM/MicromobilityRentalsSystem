@@ -5758,6 +5758,7 @@
   "jvLinkedLog": "Compte cycliste lié : {0}",
   "ptRate": "Tarif horaire (SAR)",
   "ptPerHour": "par heure",
+  "ptOwnRate": "Tarif horaire propre",
   "ptNoAccount": "Aucun compte du personnel",
   "ptDeactivate": "Désactiver",
   "ptActivate": "Activer",

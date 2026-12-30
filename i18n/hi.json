@@ -5758,6 +5758,7 @@
   "jvLinkedLog": "राइडर खाता जोड़ा गया: {0}",
   "ptRate": "प्रति घंटा दर (SAR)",
   "ptPerHour": "प्रति घंटा",
+  "ptOwnRate": "अपनी प्रति घंटा दर",
   "ptNoAccount": "कोई स्टाफ खाता नहीं",
   "ptDeactivate": "निष्क्रिय करें",
   "ptActivate": "सक्रिय करें",

@@ -252,6 +252,8 @@ whatsapp ... add it as a button on the bottom bar of the phone screen".
   `staff_clock_close(id, out)` (BAD_TIME outside check-in .. now, 24 h), `staff_clock_void(id)` (an open stretch),
   `staff_clock_settle(id)` (a volunteer's counted hours once a rider account is linked).
 - **Where the hours land** (`_pt_clock_close`): a part-timer -> `part_timer_shifts` on the check-in's Riyadh day at the
+  person's own rate when they have one (`part_timers.own_rate`, 20261230150000: set on their row in People, null = the
+  kind's rate; Log hours and the close-out's hours sheet start from it too, `_ptRateOf`), else at the
   usual kind's rate (the only active kind when none is set; no kind and rate 0 when there are several, flagged), note =
   the two times; a volunteer -> `volunteer_hours` as the close-out writes (session_id null, crew_session_id, "<place>
   Volunteer, check-in HH:MM - HH:MM", `_vol_badges`). The ride is `_pt_clock_session`: the one whose time (3 h before

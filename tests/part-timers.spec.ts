@@ -139,6 +139,43 @@ test.describe('@staff:team part-timers', () => {
     await expect(page.locator('#tab-team .pt-ride input:checked')).toHaveCount(0);
   });
 
+  test("a part-timer's own rate per hour (2026-12-30): set on their row, a new entry starts from it whatever the kind", async ({ page }) => {
+    await boot(page, { part_timers: [{ user_id: DESK, name: 'Sara Desk', active: true, place_id: null, category: 'part_timer', kind_id: 1, own_rate: null }] });
+    const me = page.locator(`#tab-team .pt-person[data-pt="${DESK}"]`);
+    await expect(me.locator('.pt-own')).toHaveCount(0);
+    // none yet: the kind's rate
+    await page.locator('#pt-who').selectOption(DESK);
+    await page.locator('#pt-kind').selectOption('1');
+    await expect(page.locator('#pt-rate')).toHaveValue('25');
+    const sent = await answerWrites(page, 'part_timers', () => ({ user_id: DESK, active: true }));
+    await me.getByRole('button', { name: 'Edit' }).click();
+    await expect(page.locator('#pt-ed-rate')).toHaveValue('');
+    await page.locator('#pt-ed-rate').fill('-3');
+    await me.getByRole('button', { name: 'Save' }).click();
+    await expect(page.locator('#tab-team')).toContainText('Enter a rate of 0 or more.');
+    expect(sent.length).toBe(0);
+    await page.locator('#pt-ed-rate').fill('42.5');
+    await me.getByRole('button', { name: 'Save' }).click();
+    await expect.poll(() => sent.length).toBe(1);
+    expect(sent[0]).toMatchObject({ name: 'Sara Desk', category: 'part_timer', kind_id: 1, own_rate: 42.5 });
+    await expect(me.locator('.pt-own')).toHaveText('SAR 42.50 per hour');
+    // a new entry now starts from it, under either kind, and can still be changed for the entry
+    await page.locator('#pt-kind').selectOption('2');
+    await expect(page.locator('#pt-rate')).toHaveValue('42.5');
+    await page.locator('#pt-hours').fill('2');
+    await expect(page.locator('#pt-amt')).toHaveText('2 h × SAR 42.50 = SAR 85');
+    // emptied: back to the kind's rate
+    await me.getByRole('button', { name: 'Edit' }).click();
+    await expect(page.locator('#pt-ed-rate')).toHaveValue('42.5');
+    await page.locator('#pt-ed-rate').fill('');
+    await me.getByRole('button', { name: 'Save' }).click();
+    await expect.poll(() => sent.length).toBe(2);
+    expect(sent[1]).toMatchObject({ own_rate: null });
+    await expect(me.locator('.pt-own')).toHaveCount(0);
+    await page.locator('#pt-kind').selectOption('1');
+    await expect(page.locator('#pt-rate')).toHaveValue('25');
+  });
+
   test('logging hours takes the kind of work and its rate, the ride and its day', async ({ page }) => {
     await boot(page);
     const sent = await answerWrites(page, 'part_timer_shifts', () => ({ id: 9, amount: 62.5, payout_id: null }));
@@ -247,7 +284,7 @@ test.describe('@staff:team part-timers', () => {
     await page.locator('#pt-ed-place').selectOption('2');
     await page.locator('#tab-team .pt-person[data-pt="' + DESK + '"]').getByRole('button', { name: 'Save' }).click();
     await expect.poll(() => sent.length).toBe(1);
-    expect(sent[0]).toEqual({ name: 'Sara Desk', category: 'volunteer', place_id: 2, kind_id: null }); // a volunteer has no usual work
+    expect(sent[0]).toEqual({ name: 'Sara Desk', category: 'volunteer', place_id: 2, kind_id: null, own_rate: null }); // a volunteer has no usual work and no rate of their own
   });
 
   test('an admin links a staff account to a rider account (2026-12-13): searched, picked, a taken one refused', async ({ page }) => {

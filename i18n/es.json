@@ -5758,6 +5758,7 @@
   "jvLinkedLog": "Cuenta de ciclista vinculada: {0}",
   "ptRate": "Tarifa por hora (SAR)",
   "ptPerHour": "por hora",
+  "ptOwnRate": "Tarifa propia por hora",
   "ptNoAccount": "Sin cuenta de personal",
   "ptDeactivate": "Desactivar",
   "ptActivate": "Activar",

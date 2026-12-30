@@ -8578,7 +8578,7 @@ body.view-staff .tmx-my-adm{margin:0;font-size:var(--sf-fs-sm);}
 #tab-team .pt-add input{flex:0 1 160px;}
 #tab-team .pt-person input{min-width:0;height:36px;}
 #tab-team .pt-person #pt-ed-name{flex:1 1 180px;}
-#tab-team .pt-person #pt-ed-rate{flex:0 1 120px;}
+#tab-team .pt-person #pt-ed-rate{flex:0 1 170px;}
 #tab-team .pt-off strong{color:var(--muted);text-decoration:line-through;}
 #tab-team .pt-mail{font-size:var(--staff-fs-sm);color:var(--muted);overflow-wrap:anywhere;}
 #tab-team .pt-allin{margin-top:10px;}
