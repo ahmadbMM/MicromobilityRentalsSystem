@@ -210,7 +210,7 @@ test.describe('@customer:t100r T100: fewer questions, then the next session', ()
     await expect(box.locator('[role="alert"]')).toContainText('full on this ride');
     a = null;
     await box.locator('#t1b-save').click();
-    await expect(box.locator('[role="alert"]')).toHaveText(await page.evaluate(`t('errConnection')`) as string);
+    await expect(box.locator('[role="alert"]')).toHaveText('No connection. Check your internet and try again.');
     a = { ok: false, error: 'late' };
     await box.locator('#t1b-save').click();
     await expect(box.locator('[role="alert"]')).toHaveText('Your bike can no longer be changed here.');
