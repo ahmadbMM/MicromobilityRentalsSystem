@@ -60,6 +60,11 @@ Stage, Monument at 1, 2, 3, 5, 10, 25, 50, 100 Friday Rides (`fri` in `_mrBadges
 colours), each day once, no-shows out; a session not in the device's list counts by its id's `-fr`. Not held only: every rider
 sees the ladder to earn. The share picture's day comes from `SHR_FRIS`. Website: ride-record.ts, share-days.ts.
 The Saturday roster's marks (staff) stay Saturday's.
+Rode the ALVAS TT Bike (`alvas_tt`, migration 20261231110000; the user, 2026-12-30: "add a new rode the ALVAS TT bike badge on top of
+the rode the carbon club one"): the level over Carbon Club (`BDG_LADDERS` `['carbon','alvas_tt']`), so it brings Carbon Club. Staff-given and
+seen by every rider: no booking says which bike model was ridden. Own drawing `_bdgTt` (icon `alvas_tt`, Medal.tsx the same).
+The same day: Super Licence (Learn to ride's badge) became held only, and a dated badge (`_bdgSeason`'s `near`) is out of sight until a
+week before its window opens and again once it closes, except for a rider who earned it. Staff always see every badge.
 Badge ladders (the owner, 2026-10-09, "the same way it's done in clash of clans achievements"): `BDG_LADDERS` makes
 First Lap > Grid Regular > Podium Pace > Corniche 25, Hot Streak > Safety Car > Endurance, Rolling Start > ... > Hall of Fame,
 Perfect Week > Perfect Month and T100 Sprint > T100 the levels of one badge each. The rider's page folds each into one tile

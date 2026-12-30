@@ -389,10 +389,10 @@ test.describe('@customer:account badges', () => {
     const more = page.locator('#tab-account #mr-badges-more');
     // Only the earned take room (2026-09-30): the two given and First Lap. The twelve to earn by
     // riding (National Day 96 and Back on Track wait until earned; each ladder is one badge since
-    // 2026-10-09) and the nine other ones staff give (the T100's triathlons, its run and Bike Owner ladders among them)
+    // 2026-10-09) and the eight other ones staff give (the T100's triathlons, its run and Bike Owner ladders among them)
     // fold under Badges to earn, which says how many and shows four of them greyed.
     await expect(chips).toHaveCount(3);
-    await expect(page.locator('#tab-account .mr-badges-n')).toHaveText('3/26');
+    await expect(page.locator('#tab-account .mr-badges-n')).toHaveText('3/25');
     await expect(chips.nth(0)).toContainText('Night Owl');
     await expect(chips.nth(1)).toContainText('Marshal');
     await expect(chips.nth(2)).toContainText('First Lap');
@@ -400,11 +400,11 @@ test.describe('@customer:account badges', () => {
     await expect(more).toHaveAttribute('aria-expanded', 'false');
     await expect(more).toContainText('Badges to earn');
     await expect(more).toContainText('Show');
-    await expect(more.locator('.mr-bm-n')).toHaveText('23');
+    await expect(more.locator('.mr-bm-n')).toHaveText('22');
     await expect(more.locator('.mr-bm-peek svg.bdg-m')).toHaveCount(4);
     // Open: every badge, in the same order as before, the button kept in focus and reading Hide.
     await more.click();
-    await expect(chips).toHaveCount(26);
+    await expect(chips).toHaveCount(25);
     await expect(more).toHaveAttribute('aria-expanded', 'true');
     await expect(more).toContainText('Hide');
     await expect(more).toBeFocused();
@@ -412,11 +412,11 @@ test.describe('@customer:account badges', () => {
     await expect(chips.nth(3)).toContainText('Race Ready');
     await expect(chips.nth(3)).toHaveClass(/locked/); // name, email and phone only: a third of the profile
     await expect(chips.nth(3)).toContainText('33%');
-    await expect(chips.nth(21)).toContainText('Race Spirit');
-    await expect(chips.nth(21)).toHaveClass(/locked/);
-    await expect(chips.nth(22)).toContainText('T100 Sprint Finisher'); // the race ladder, at its first level
-    await expect(chips.nth(23)).toContainText('T100 Run Finisher');
-    await expect(page.locator('#tab-account .mr-badges svg.bdg-m')).toHaveCount(26);
+    await expect(chips.nth(20)).toContainText('Race Spirit');
+    await expect(chips.nth(20)).toHaveClass(/locked/);
+    await expect(chips.nth(21)).toContainText('T100 Sprint Finisher'); // the race ladder, at its first level
+    await expect(chips.nth(22)).toContainText('T100 Run Finisher');
+    await expect(page.locator('#tab-account .mr-badges svg.bdg-m')).toHaveCount(25);
     expect(EMOJI.test(await page.locator('#mr-badges-host').innerText())).toBe(false);
 
     // Seen on this device: asked again, it does not pop up a second time.
@@ -425,7 +425,7 @@ test.describe('@customer:account badges', () => {
     await page.waitForTimeout(200);
     await expect(pop).toHaveCount(0);
     // It stays open through that repaint, and closes again.
-    await expect(chips).toHaveCount(26);
+    await expect(chips).toHaveCount(25);
     await more.click();
     await expect(chips).toHaveCount(3);
     await expect(more).toHaveAttribute('aria-expanded', 'false');
@@ -573,7 +573,7 @@ test.describe('@customer:account badges', () => {
     await rider(page, { 'rpc:customer_my_badges': { __rpcError: { status: 404, code: 'PGRST202', message: 'Could not find the function public.customer_my_badges' } } });
     await page.waitForFunction('S._bdgMine&&!S._bdgMine.busy');
     await expect(page.locator('#tab-account .mr-badges .mr-badge')).toHaveCount(1); // First Lap
-    await expect(page.locator('#mr-badges-more .mr-bm-n')).toHaveText('24'); // the other thirteen ride badges (the Friday Ride ladder since 2026-12-30, the distance ladder since 2026-10-16) and the eleven staff give (the T100 Run since 2026-12-30, Bike Owner since 2026-10-12, Volunteer since 2026-11-05), a ladder one each
+    await expect(page.locator('#mr-badges-more .mr-bm-n')).toHaveText('23'); // the other thirteen ride badges (the Friday Ride ladder since 2026-12-30, the distance ladder since 2026-10-16) and the ten staff give (no Super Licence since 2026-12-30: holders only; the T100 Run since 2026-12-30, Bike Owner since 2026-10-12, Volunteer since 2026-11-05), a ladder one each
     await expect(page.locator('#badge-pop')).toHaveCount(0);
     await page.locator('#tab-account .mr-badge', { hasText: 'First Lap' }).click();
     await expect(page.locator('#badge-pop')).toContainText('First Lap');
@@ -588,16 +588,22 @@ test.describe('@customer:account badges', () => {
     const catalog = [
       ...['marshal', 'pit_crew', 'green_flag', 'super_licence', 'scrutineer', 'champion', 'spirit'].map((x, i) => sys(x, 10 + i * 10, false)),
       ...['national_day_96', 'complete_profile', 'first_lap', 'regular', 'podium', 'front_row', 'carbon', 'streak', 'squad', 'corniche25', 'back_on_track', 'safety_car',
-        'endurance', 'triple_crown', 'rolling_start', 'slipstream', 'paceline', 'peloton', 'grand_tour', 'hall_of_fame', 'clean_sheet', 'works_team', 'winter_series'].map((x, i) => sys(x, 90 + i * 10)),
+        'endurance', 'triple_crown', 'rolling_start', 'slipstream', 'paceline', 'peloton', 'grand_tour', 'hall_of_fame', 'clean_sheet', 'works_team', 'winter_series', 'ramadan_nights', 'founding_day'].map((x, i) => sys(x, 90 + i * 10)),
       // 'fuel' is not here: retired. Night Owl is an admin's own, not given to this rider.
       { slug: 'bd_cnight', icon: 'moon', color: 'purple', name: 'Night Owl', description: 'Rode a late ride', system: false, auto: false, sort: 500 },
     ];
     // A season that is never open today (a fixed 1 Dec - 28 Feb window failed on 1 Dec 2026): the month six months from now.
     const om = String(((new Date().getMonth() + 6) % 12) + 1).padStart(2, '0'), OFF_SEASON = { from: `${om}-01`, to: `${om}-28` };
+    // Out of sight until a week before its season starts (the user, 2026-12-30): one six months off, one 9 days off, one 6 days off.
+    const d = (n: number) => new Date(Date.now() + n * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' });
     await rider(page, {
       'rpc:customer_my_badges': [mine[1]],
       'rpc:badge_catalog': catalog,
-      'rpc:badge_seasons': [{ slug: 'winter_series', icon: 'snow', color: 'blue', name: 'Winter Series', system: true, rule: { rides: 6, windows: [OFF_SEASON] } }],
+      'rpc:badge_seasons': [
+        { slug: 'winter_series', icon: 'snow', color: 'blue', name: 'Winter Series', system: true, rule: { rides: 6, windows: [OFF_SEASON] } },
+        { slug: 'ramadan_nights', icon: 'lantern', color: 'purple', name: 'Ramadan Nights', system: true, rule: { rides: 3, windows: [{ from: d(-60), to: d(-30) }, { from: d(9), to: d(30) }] } },
+        { slug: 'founding_day', icon: 'fort', color: 'orange', name: 'Founding Day', system: true, rule: { rides: 1, windows: [{ from: d(6), to: d(16) }] } },
+      ],
     });
     await page.waitForFunction('S._bdgCat&&S._bdgCat.length>0');
     // The new Marshal pops up first; closed, Badges to earn opens the rest.
@@ -608,15 +614,16 @@ test.describe('@customer:account badges', () => {
     await expect.poll(names).toEqual([
       'Marshal', 'First Lap', // earned: the given one, then by riding (First Lap the ladder to Corniche 25)
       'Race Ready', 'Front Row', 'Carbon Club', 'Hot Streak', 'Squad Captain', 'Triple Crown', 'Clean Sheet', 'Rolling Start', 'Works Team', // to earn by riding (no Fuel Stop: retired); Hot Streak and Rolling Start are ladders
-      'Winter Series', // dated, shown out of season
-      'Pit Crew', 'Green Flag', 'Super Licence', 'Scrutineer', 'Champion', 'Race Spirit', 'Night Owl', // staff give them
+      'Founding Day', // dated, a week or less from its start; Winter Series and Ramadan Nights wait for theirs
+      'Pit Crew', 'Green Flag', 'Scrutineer', // staff give them (no Super Licence: only its holders see it, 2026-12-30)
+      'Champion', 'Race Spirit', 'Night Owl',
     ]);
-    await expect(page.locator('#tab-account .mr-badges-n')).toHaveText('2/19');
+    await expect(page.locator('#tab-account .mr-badges-n')).toHaveText('2/18');
     // Every tile the same size, the earned and the ones to earn alike.
     const sizes = await chips.evaluateAll((els) => [...new Set(els.map((e) => { const r = e.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); }))]);
     expect(sizes).toHaveLength(1);
-    // Out of season, its popup says when it opens.
-    await chips.filter({ hasText: 'Winter Series' }).click();
+    // Not open yet, its popup says when it opens.
+    await chips.filter({ hasText: 'Founding Day' }).click();
     await expect(page.locator('#badge-pop')).toContainText('Opens');
   });
 
@@ -652,6 +659,47 @@ test.describe('@customer:account badges', () => {
     await chip.click();
     await expect(page.locator('#badge-pop .badge-pop-about')).toContainText('someone from the MicroMobility community get hired or find a job');
     expect(await page.evaluate(`_bdrChoices(_mrBadgeList(S.loggedIn)).map(x=>x.b.slug)`)).toEqual(['marshal']);
+  });
+
+  // Super Licence, Learn to ride's badge (the user, 2026-12-30: "hide the learn to ride badge too only for its earners show it"),
+  // and Rode the ALVAS TT Bike, the level over Carbon Club (the same day; migration 20261231110000).
+  const ttCat = [
+    { slug: 'super_licence', icon: 'card', color: 'purple', name: 'Super Licence', system: true, auto: false, sort: 40, held_only: true },
+    { slug: 'first_lap', icon: 'flag', color: 'green', name: 'First Lap', system: true, auto: true, sort: 100 },
+    { slug: 'carbon', icon: 'bike', color: 'silver', name: 'Carbon Club', system: true, auto: true, sort: 140 },
+    { slug: 'alvas_tt', icon: 'alvas_tt', color: 'purple', name: 'Rode the ALVAS TT Bike', system: true, auto: false, sort: 141, held_only: false },
+  ];
+
+  test('Super Licence is out of sight until held; the ALVAS TT is the level to reach over Carbon Club, and can be asked for', async ({ page }) => {
+    await rider(page, { 'rpc:customer_my_badges': [], 'rpc:badge_catalog': ttCat });
+    await page.waitForFunction('S._bdgCat&&S._bdgCat.length>0&&S._bdgMine&&!S._bdgMine.busy');
+    await page.locator('#mr-badges-more').click();
+    await expect.poll(() => scoutNames(page)).toContain('Carbon Club');
+    expect(await scoutNames(page)).not.toContain('Super Licence');
+    expect(await scoutNames(page)).not.toContain('Rode the ALVAS TT Bike'); // a level, not a tile of its own
+    expect(await page.evaluate(`_bdrChoices(_mrBadgeList(S.loggedIn)).map(x=>x.b.slug)`)).toEqual(['carbon', 'alvas_tt']);
+    await page.locator('#tab-account .mr-badge', { hasText: 'Carbon Club' }).click();
+    await expect(page.locator('#badge-pop .badge-lvl')).toHaveText([/Carbon Club/, /Rode the ALVAS TT Bike/]);
+  });
+
+  test('held, Super Licence shows and the ALVAS TT brings Carbon Club, the bike drawn on its medal, named in every language', async ({ page }) => {
+    const held = [ttCat[0], ttCat[3]].map((b) => ({ ...b, note: null, at: '2026-09-01T10:00:00Z' }));
+    await rider(page, { 'rpc:customer_my_badges': held, 'rpc:badge_catalog': ttCat });
+    await page.waitForFunction('S._bdgCat&&S._bdgCat.length>0&&S._bdgMine&&!S._bdgMine.busy');
+    await expect.poll(async () => (await scoutNames(page)).sort()).toEqual(['First Lap', 'Rode the ALVAS TT Bike', 'Super Licence']);
+    const chip = page.locator('#tab-account .mr-badge', { hasText: 'ALVAS TT' });
+    await expect(chip.locator('svg.bdg-m.bdg-tt')).toHaveCount(1);
+    const svg = await page.evaluate(`_bdgMedal('alvas_tt','purple')`) as string;
+    expect(svg).toContain('>ALVAS TT</text>');
+    expect(svg).not.toContain('<g'); // .bdg-m g would paint it one colour
+    await chip.click();
+    await expect(page.locator('#badge-pop .badge-pop-lvn')).toHaveText('Level 2 of 2');
+    await expect(page.locator('#badge-pop .badge-lvl.on')).toHaveCount(2);
+    await expect(page.locator('#badge-pop .badge-pop-about')).toContainText('time-trial bike');
+    for (const l of ['fr', 'es', 'pt', 'de', 'id', 'ms', 'tl', 'ru', 'zh', 'ja', 'hi', 'ne', 'bn', 'ur']) {
+      const j = JSON.parse(readFileSync(`i18n/${l}.json`, 'utf8'));
+      for (const k of ['bdgAlvasTt', 'bdgAlvasTtD', 'bdgAlvasTtA']) expect(j[k], `${l} ${k}`).toContain('ALVAS TT');
+    }
   });
 
   // Drove the MicroVan (the user, 2026-12-30: "add a new badge called Drove the MicroVan for driving the micromobility van ...
@@ -1083,7 +1131,7 @@ test.describe('@customer:account Race Ready and the about lines', () => {
   test('every app badge explains itself, and Grid Regular says what the grid is', async ({ page }) => {
     await rider(page, {});
     await page.locator('#mr-badges-more').click();
-    await page.locator('#tab-account .mr-badge', { hasText: 'Carbon Club' }).click();
+    await page.locator('#tab-account .mr-badge', { hasText: 'Squad Captain' }).click();
     await expect(page.locator('#badge-pop .badge-pop-about')).not.toBeEmpty();
     await expect(page.locator('#badge-pop .badge-pop-d')).not.toBeEmpty();
     // Grid Regular, now a level of First Lap's ladder, keeps its own about and how-to lines
