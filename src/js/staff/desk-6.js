@@ -453,6 +453,36 @@ function _partyJoin(id){
     return`<button type="button" class="dk-pj" data-on-click="${_on("_partyJoinTo",e.id,x.id)}"><bdi>#${esc(String(x.queueNum??''))} ${esc(x.name||'')}</bdi>${_ptnChip(x)}${n>1?` <span class="dk-sheet-muted">${esc(t('partyRidersLine').replace('{0}',n))}</span>`:''}</button>`;}).join('')}</div>`
     :_emptyState(esc(t('partyJoinNone'))));
 }
+// Two bookings on one number, from the roster's sign (the owner's pick 12, 30 December 2026): both side by side, and Same party (joined as
+// Join a party joins), Same person twice (each then has its Cancel, which asks as the row's own does) or Leave as it is.
+function _dupOpen(id,two){
+  const e=_qGet(id),rows=_dupRows(e);if(!e||!_editOk('queue'))return;
+  if(rows.length<2){_dkClose();renderStaffQueue();return;}
+  if(!two)S._dkFrom=document.activeElement;
+  const s=_sessGet(e.sessionId),line=x=>[_needsBike(s)?typeLabel(resolvedType(x)||x.typePreference)+(x.size?' '+x.size:''):'',x.height&&_needsBike(s)?x.height+' '+t('cmUnit'):'',x.paid?t('paidLabel'):_isFreeRide(s)?'':t('pendingLabel')].filter(Boolean).map(esc).join(' · ');
+  _dkSheet(t('dupTitle'),`<div class="dk-dup"><div class="dk-sheet-muted"><bdi dir="ltr">${_pii('phone',fmtPhone(e.phone),e.customerId,e.id)}</bdi></div>${two?`<div class="dk-dup-q">${esc(t('dupWhich'))}</div>`:''}
+    ${rows.map(x=>`<div class="dk-dup-c"><div class="dk-dup-t"><b><bdi>#${esc(String(x.queueNum??''))} ${esc(x.name||'')}</bdi></b> ${statusBadgeFor(x)}<span>${line(x)}</span><span>${esc(t('reservedAtLabel'))} ${esc(shortDate(_ksaDayOf(x.registeredAt)))} · <bdi>${esc(_riderClock(x.registeredAt))}</bdi></span></div>${two?x.status==='active'?`<span class="dk-sheet-muted">${esc(t(_needsBike(s)?'dupOnBike':'dupIn'))}</span>`:`<button type="button" class="btn-sm btn-red" aria-label="${esc(t('dupCancel')+' #'+(x.queueNum??''))}" data-on-click="${_on('_dupCancel',x.id)}">${t('dupCancel')}</button>`:''}</div>`).join('')}</div>`,
+    two?`<button type="button" class="btn-secondary" data-on-click="${_on('_dupOpen',id)}">${t('coBack')}</button>`
+      :`<div class="dk-dup-a"><button type="button" class="btn-primary" data-on-click="${_on('_dupPartyGo',id)}">${t('dupParty')}</button><button type="button" class="btn-secondary" data-on-click="${_on('_dupOpen',id,1)}">${t('dupTwice')}</button><button type="button" class="btn-secondary" data-on-click="${_on('_dupLeave',id)}">${t('dupLeave')}</button></div>`);
+}
+function _dupCancel(id){_dkClose();staffCancelEntry(id);}
+function _dupLeave(id){
+  const ids=_dupRows(_qGet(id)).map(x=>x.id);
+  try{localStorage.setItem('cq_dup_ok',JSON.stringify([..._dupKeep().filter(x=>!ids.includes(x)),...ids].slice(-300)));}catch(_){}
+  _dkClose();renderStaffQueue();
+}
+// Every booking on the number joins the first one's party, in one write and one undo.
+function _dupPartyGo(id){return _busyRun('dupPartyGo',async()=>{
+  const rows=_dupRows(_qGet(id)),x=rows[0];if(rows.length<2){_dkClose();return;}
+  const gid=x.groupId||uid(),ids=[...new Set(rows.flatMap(r=>_partyOf(r).map(m=>m.id)).concat(rows.map(r=>r.id)))].filter(i=>(_qGet(i)||{}).groupId!==gid);
+  _dkClose();
+  const prev=await _partySetGroup(ids,gid,'join party');if(!prev)return;
+  const nm=r=>'#'+(r.queueNum??'')+' '+(r.name||''),label=t('partyJoined').replace('{0}',rows.slice(1).map(nm).join(', ')).replace('{1}',nm(x));
+  logAction(label,{k:'party',e:'booking',id:x.id});toast(label);
+  (S._partyOpen=S._partyOpen||new Set()).add(_partyKey(_qGet(x.id)));
+  renderStaffQueue();pushUndo(label,_partyUndo(prev,'undo join party'));
+  _reloadRows(ids).catch(()=>{});
+});}
 async function _partySetGroup(ids,gid,ctx){
   const prev=new Map(ids.map(i=>[i,(_qGet(i)||{}).groupId||null]));
   const r=await sb.from('queue_entries').update({group_id:gid}).in('id',ids).select('id');
