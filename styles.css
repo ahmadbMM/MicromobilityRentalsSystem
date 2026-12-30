@@ -18974,6 +18974,29 @@ body.view-staff .sec-tabs>:not(.filter-pill){margin-inline-start:8px;}
   body.view-staff #tab-analytics .an-navgrp-lbl{display:none;}
   body.view-staff #tab-analytics .an-navgrp+.an-navgrp{margin-top:4px;}
 }
+/* Analytics opens on six figures, a chart, what changed and the questions; the views stand behind one button */
+body.view-staff .ck-st-was{--ck-c:var(--ck-cmp);}
+body.view-staff .an6-figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px;}
+body.view-staff .an6-fig{min-width:0;min-height:44px;margin:0;font:inherit;color:var(--text);text-align:start;align-items:flex-start;cursor:pointer;}
+body.view-staff .an6-fig:hover{border-color:var(--muted-l);}
+body.view-staff .an6-fig strong{white-space:normal;overflow-wrap:anywhere;}
+body.view-staff em.an6-d{font-style:normal;font-weight:500;font-size:var(--sf-fs-xs);color:var(--muted);}
+body.view-staff em.an6-d.up{color:var(--sf-green-ink);}
+body.view-staff em.an6-d.dn{color:var(--red);}
+body.view-staff #tab-analytics :is(.an6-chart,.an6-find,.an6-qs){margin-bottom:12px;}
+body.view-staff #tab-analytics .an6-qs .an-subnav{padding-top:8px;}
+body.view-staff #tab-analytics :is(.an6-qs,.an6-find) .dash-row-main{font-size:var(--sf-fs-md);}
+body.view-staff .dash-row .dash-go{color:var(--muted);}
+:is(html[lang="ar"],html[lang="ur"]) body.view-staff :is(#tab-analytics,.an-ls) .dash-go{transform:scaleX(-1);}
+body.view-staff .an-views-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
+body.view-staff .an-views-row .btn-sm{min-height:44px;}
+body.view-staff #tab-analytics .an-views-btn[aria-expanded="true"] .dash-go{transform:rotate(90deg);}
+body.view-staff .confirm-box.an-ls{width:min(94vw,520px);}
+.an-ls .an-ls-list{margin-top:8px;}
+.an-ls .an-ls-row{min-height:44px;}
+body.view-staff .an-ls .an-ls-off{cursor:default;}
+.an-ls .an-ls-more{width:100%;min-height:44px;margin-top:10px;}
+@media(min-width:768px){body.view-staff .an6-figs{grid-template-columns:repeat(3,minmax(0,1fr));}}
 /* A two- or three-way switch (Everyone / Members / Not members) is one segmented control, not tabs and not chips. */
 body.view-staff .seg-switch{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--sf-line2);border-radius:var(--sf-r-ctl);background:var(--sf-chip);}
 body.view-staff #view-staff .seg-switch>.toggle-btn{border:0;background:transparent;box-shadow:none;color:var(--muted);font-weight:500;border-radius:var(--sf-r-xs);min-height:calc(var(--sf-ctl-size) - 6px);}

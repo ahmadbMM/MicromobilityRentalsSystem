@@ -219,7 +219,7 @@ function setAnRange(v){S.analyticsRange=v;renderAnalytics();}
 // Analytics sub-tab switching: sections are tagged with <div class="an-anchor" data-anview="..."> markers; show only those belonging to the active view (no re-render needed).
 function setAnView(v){
   if(v==='reports'){S._rp2Want='auto';setStaffTab('reports');return;} // the automatic reports moved to the Reports section (2026-11-13)
-  S.anView=v;
+  S.anView=v;S._anNav=false; // the list of views closes on a choice
   renderAnalytics(); // with nothing moved since the last build this only shows the view (drawn from the kept markup the first time)
   _pushNav(); // the address follows the view (/analytics/ratings...)
   try{const c=document.getElementById('tab-analytics');if(c)c.scrollIntoView({block:'start',behavior:_sb()});}catch(_){}}
@@ -239,6 +239,7 @@ function _applyAnView(v){
     ch.style.display=(cur===v)?'':'none';
   });
   cont.querySelectorAll('.an-nav-btn').forEach(b=>{const on=b.dataset.anview===v;b.classList.toggle('active',on);b.setAttribute('aria-current',on?'page':'false');});
+  _anNavSync();
   if(v==='leaderboard'||v==='community')_anBoardPaint();
   if(v==='distances')_dbdStaffMount(); // the distance leaderboards' own view (2026-11-28)
   else if(v==='months')_anXPaint(v);

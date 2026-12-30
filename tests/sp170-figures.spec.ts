@@ -71,3 +71,91 @@ test.describe('@staff:analytics This week and Last week', () => {
     await expect(tab(page).locator('.an-range-bar .filter-pill', { hasText: 'الأسبوع الماضي' })).toBeVisible();
   });
 });
+
+test.describe('@staff:analytics the opening on six figures', () => {
+  const fig = (page: Page, k: string) => tab(page).locator(`.an6-fig[data-fig="${k}"]`);
+  test('last week, each figure as its own view counts it, with the change since the week before', async ({ page }) => {
+    await boot(page, { setup: `setStaffTab('analytics')` });
+    await expect(tab(page).locator('.an-range-bar .filter-pill.active')).toHaveText('Last week');
+    await expect(fig(page, 'rides')).toContainText('7');
+    await expect(fig(page, 'rides').locator('em')).toHaveText('+4 on the week before');
+    await expect(fig(page, 'money').locator('strong')).toHaveText('SAR 210'); // four paid rides and two waters
+    await expect(fig(page, 'nsr').locator('strong')).toHaveText('22%'); // 2 of 9
+    await expect(fig(page, 'nsr').locator('em')).toHaveText('+22 points');
+    await expect(fig(page, 'nsr').locator('em')).toHaveClass(/dn/); // more people away is not the better way
+    await expect(fig(page, 'rating').locator('strong')).toHaveText('6.5');
+    // the same figures as the Dashboard's money in, and the tiles of the other views
+    const same = await page.evaluate(`(()=>{const f=_anFigOf(_anRangeSessions()).v,ids=_anRangeSessions().map(s=>s.id);return[f.money===_moneyIn(ids),f.rides===getQueue().filter(e=>ids.includes(e.sessionId)&&_isRide(e)).length,f.occ===_anYOcc(_anRangeSessions()).pct];})()`);
+    expect(same).toEqual([true, true, true]);
+    const tile = (l: string) => tab(page).locator('.analytics-kpi-card:visible', { has: page.locator('.analytics-kpi-label', { hasText: l }) }).locator('.analytics-kpi-value').first();
+    await page.evaluate(`setAnView('operations')`);
+    await expect(tile('No-show rate')).toHaveText('22%');
+    await expect(tile('occupancy')).toHaveText(await page.evaluate(`_anFigOf(_anRangeSessions()).v.occ+'%'`) as string);
+    await page.evaluate(`setAnView('ratings')`);
+    await expect(tile('Avg rating')).toContainText('6.5');
+  });
+
+  test('a figure opens the list it counted', async ({ page }) => {
+    await boot(page, { setup: `setStaffTab('analytics')` });
+    await fig(page, 'nsr').click();
+    const dlg = page.getByRole('dialog');
+    await expect(dlg).toContainText('Did not come: 22%');
+    await expect(dlg.locator('.an-ls-row')).toHaveCount(2);
+    await dlg.locator('.x-close').click();
+    await fig(page, 'first').click();
+    // b, c, d, e and j rode for the first time last week; a had ridden before
+    await expect(page.getByRole('dialog').locator('.an-ls-row')).toHaveCount(5);
+  });
+
+  test('all views stand behind one button, and nothing the overview held is lost', async ({ page }) => {
+    await boot(page, { setup: `setStaffTab('analytics')` });
+    const nav = tab(page).locator('.an-subnav');
+    await expect(nav).toBeHidden();
+    await tab(page).locator('.an-views-btn:visible').click();
+    await expect(nav).toBeVisible();
+    await expect(nav.locator('.an-nav-btn')).not.toHaveCount(0);
+    await nav.locator('[data-anview="highlights"]').click();
+    await expect(nav).toBeHidden();
+    await expect(tab(page).locator('.insights-grid')).toBeVisible();
+    await expect(tab(page).locator('.an-prod-card')).toBeVisible();
+    await expect(tab(page).locator('.analytics-highlight-row')).toBeVisible();
+    await expect(page).toHaveURL(/\/analytics\/highlights$/);
+    await tab(page).locator('.an-views-row').getByRole('button', { name: 'Overview' }).click();
+    await expect(tab(page).locator('.an6-figs')).toBeVisible();
+  });
+
+  test('a question opens the view that answers it', async ({ page }) => {
+    await boot(page, { setup: `setStaffTab('analytics')` });
+    await tab(page).getByRole('button', { name: 'Which nights were half empty?' }).click();
+    expect(await page.evaluate(`[S.anView,S.analyticsTrendSort,S.analyticsTrendDir]`)).toEqual(['operations', 'occupancy', 1]);
+    await expect(tab(page).locator('#an-perf')).toBeInViewport();
+  });
+
+  test('a view saved while All was the opening still reads All', async ({ page }) => {
+    await boot(page, { setup: `setStaffTab('analytics')` });
+    expect(await page.evaluate(`[_svSlim('analytics',{analyticsRange:'lastweek'}),_svSlim('analytics',{analyticsRange:'all'}),_svDef('analytics','analyticsRange','x')]`)).toEqual([{ analyticsRange: 'lastweek' }, {}, 'all']);
+  });
+});
+
+test.describe('@staff:analytics what changed', () => {
+  const many = (o: string) => `(()=>{const mk=(sid,n,no)=>Array.from({length:n},(_,i)=>entryFromDB({id:sid+i,session_id:sid,session_date:_sessGet(sid).session_date,customer_id:sid+'c'+i,name:'Rider',status:i<no?'noshow':'done',paid:i>=no,price:0,type_preference:'Hybrid',queue_num:i,registered_at:'2026-12-01T10:00:00Z'}));S.queue=[${o}];setStaffTab('analytics');})()`;
+  test('only what moved, the largest first, each line with its list', async ({ page }) => {
+    await boot(page, { setup: many(`...mk('w1s',20,6),...mk('w2s',20,2),...mk('w1',20,2),...mk('w2',20,2)`) });
+    const lines = tab(page).locator('.an6-find .dash-row');
+    await expect(lines.first()).toHaveText(/^Saturday ride: Did not come went from 10% to 30%/);
+    await expect(tab(page).locator('.an6-find')).not.toContainText('Circuit nights'); // it did not move
+    await lines.first().click();
+    await expect(page.getByRole('dialog').locator('.an-ls-row')).toHaveCount(6);
+  });
+
+  test('nothing moved, or too few riders to say: no list at all', async ({ page }) => {
+    await boot(page, { setup: many(`...mk('w1',6,3),...mk('w2',6,0)`) });
+    await expect(tab(page).locator('.an6-figs')).toBeVisible();
+    await expect(tab(page).locator('.an6-find')).toHaveCount(0);
+  });
+
+  test('in Arabic', async ({ page }) => {
+    await boot(page, { lang: 'ar', setup: many(`...mk('w1s',20,6),...mk('w2s',20,2)`) });
+    await expect(tab(page).locator('.an6-find .dash-row').first()).toContainText('من 10% إلى 30%');
+  });
+});

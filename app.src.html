@@ -1023,7 +1023,7 @@ en:{bdxBtn:'Booking details',bdxMore:'More for this booking',bdxCome:'Coming at'
   anMarginTitle:'Gross margin',anMarginSub:'Product revenue minus cost of goods, for items that have a cost set',anMargin:'Margin',anGrossProfit:'Gross profit',anCogs:'Cost of goods',
   anWeatherTitle:'Weather & demand',anWeatherSub:'Rides vs daily-high temperature (Jeddah, Open-Meteo)',anWeatherWarmMore:'Warmer days bring more rides.',anWeatherWarmLess:'Cooler days bring more rides.',anWeatherFlat:'Weather has little effect on rides.',
   anPageSub:'Business performance · live data from all completed sessions.',
-  anShowing:'Showing:',anAllTime:'Last 12 months',anLastWeek:'Last week',anThisMonth:'This month',anThisYear:'This year',
+  anShowing:'Showing:',anAllTime:'Last 12 months',anLastWeek:'Last week',a6Places:"Places filled",a6NoShow:"Did not come",a6OnWeek:"{0} on the week before",a6OnPrev:"{0} on the period before",a6Same:"as before",a6Chart:"Rides per week",a6FindT:"What changed",a6Find:"{0}: {1} went from {2} to {3}",a6QEmpty:"Which nights were half empty?",a6QBack:"Who came for the first time, and who came back?",a6QMoney:"Where did money stay open?",a6Views:"All views",a6Pts_one:"{0} point",a6Pts_two:"{0} points",a6Pts_few:"{0} points",a6Pts_many:"{0} points",a6Pts_other:"{0} points",a6Pts_zero:"{0} points",anThisMonth:'This month',anThisYear:'This year',
   anCollected:'Collected',anTotal:'Total',anRiders:'Riders',anCapacity:'Capacity',
   anCancellationRate:'Cancellation rate',
   anCollRateLabel:'collection rate',anUnpaidRides:'unpaid rides',
@@ -1795,7 +1795,7 @@ ar:{bdxBtn:'تفاصيل الحجز',bdxMore:'المزيد لهذا الحجز',
   anMarginTitle:'هامش الربح',anMarginSub:'إيراد المنتجات ناقص تكلفة البضاعة، للعناصر التي لها تكلفة محددة',anMargin:'الهامش',anGrossProfit:'إجمالي الربح',anCogs:'تكلفة البضاعة',
   anWeatherTitle:'الطقس والطلب',anWeatherSub:'الجولات مقابل درجة الحرارة العظمى (جدة، Open-Meteo)',anWeatherWarmMore:'الأيام الأدفأ تجلب جولات أكثر.',anWeatherWarmLess:'الأيام الأبرد تجلب جولات أكثر.',anWeatherFlat:'للطقس تأثير ضئيل على الجولات.',
   anPageSub:'لوحة أداء الأعمال · بيانات مباشرة من جميع الجلسات المكتملة.',
-  anShowing:'عرض:',anAllTime:'آخر 12 شهراً',anLastWeek:'الأسبوع الماضي',anThisMonth:'هذا الشهر',anThisYear:'هذه السنة',
+  anShowing:'عرض:',anAllTime:'آخر 12 شهراً',anLastWeek:'الأسبوع الماضي',a6Places:"الأماكن المشغولة",a6NoShow:"الغياب",a6OnWeek:"{0} عن الأسبوع السابق",a6OnPrev:"{0} عن الفترة السابقة",a6Same:"كما كان",a6Chart:"الجولات في كل أسبوع",a6FindT:"ما الذي تغيّر",a6Find:"{0}: {1} من {2} إلى {3}",a6QEmpty:"أي الليالي كانت نصف فارغة؟",a6QBack:"من حضر لأول مرة، ومن عاد؟",a6QMoney:"أين بقيت مبالغ لم تُدفع؟",a6Views:"كل الصفحات",a6Pts_one:"{0} نقطة",a6Pts_two:"{0} نقطتان",a6Pts_few:"{0} نقاط",a6Pts_many:"{0} نقطة",a6Pts_other:"{0} نقطة",a6Pts_zero:"{0} نقطة",anThisMonth:'هذا الشهر',anThisYear:'هذه السنة',
   anCollected:'المحصّل',anTotal:'الإجمالي',anRiders:'الراكبون',anCapacity:'الطاقة',
   anCancellationRate:'معدل الإلغاء',
   anCollRateLabel:'معدل التحصيل',anUnpaidRides:'جولة غير مدفوعة',
@@ -3777,7 +3777,7 @@ const S={
   histLog:[],showHistLog:false,
   
   sessSort:'date',sessSortDir:-1,sessStatusFilter:'all',showDeletedSess:false,sessView:'list',sessLocFilter:'all',sessRange:'all',sessKind:'all',sessFill:'all',sessDow:'all',sessGen:'all',sessFlag:'all',sessGroup:'none',sessDense:false,sessCols:'date,time,kind,status,booked,left,fill,wl',sessCard:'',sessHide:'',sessQ:'',sessSel:[], // the Sessions section's (2026-11-06; SS_COLS_DEF is the columns' default)
-  analyticsRange:'all', anSession:'all', anKind:'all', analyticsTrendSort:'date', analyticsTrendDir:-1, analyticsCustomN:20, anView:'overview',
+  analyticsRange:'lastweek', anSession:'all', anKind:'all', analyticsTrendSort:'date', analyticsTrendDir:-1, analyticsCustomN:20, anView:'overview',
   analyticsDateFrom:'', analyticsDateTo:'',
   modalRider:null,modalBikes:[],modalShowAll:false,modalShowAddBike:false,modalAddBikeName:'',modalAddBikeNameMode:'auto',modalAddBikeType:null,modalAddBikeSize:'M',modalAddBikeFrame:'',modalAddBikeLocation:'',modalAddBikeNumber:'',modalSearch:'',modalSort:'default',modalSortDir:1,modalFilterSize:'all',modalFilterBrand:'all',modalFilterModel:'all',modalPriceEdit:false,
   authMode:'login',   
@@ -10351,7 +10351,7 @@ const SUB_PATHS={
   vendors:{calendar:'',requests:'requests',venues:'venues',tiers:'tiers',feedback:'feedback'},
   // Analytics' views (the owner, 2026-10-05: "add a url path for ratings and all other clickable buttons"):
   // /analytics is the overview, /analytics/ratings the ratings, and so on.
-  analytics:{overview:'',revenue:'revenue',ridership:'ridership',operations:'operations',fleet:'fleet',ratings:'ratings',customers:'customers',growth:'growth',leaderboard:'leaderboard',distances:'distances',community:'community',months:'months',reports:'reports',team:'team',volunteers:'volunteers',cx:'cx'},
+  analytics:{overview:'',highlights:'highlights',revenue:'revenue',ridership:'ridership',operations:'operations',fleet:'fleet',ratings:'ratings',customers:'customers',growth:'growth',leaderboard:'leaderboard',distances:'distances',community:'community',months:'months',reports:'reports',team:'team',volunteers:'volunteers',cx:'cx'},
   // Team's two pages (2026-10-07): the accounts and operators at /team, part-timers' hours at /team/part-timers.
   team:{access:'',rota:'rota',parttimers:'part-timers',idbadges:'id-badges',sportsdays:'sports-days'}, // /team/rota: the rota (2026-12-18) // /team/id-badges: the ID badges (2026-12-01)
   volunteers:{shift:'',applications:'applications',roster:'people',sessions:'opportunities',hours:'hours',activity:'activity',settings:'settings'}, // /volunteers/interested (the page that joined Shifts, 2026-11-09) opens Shifts
@@ -41167,6 +41167,7 @@ function _svMove(){
 // A key's default for a view (what _n6pSvZero puts back); undefined: none, the key keeps its value.
 function _svDef(sec,k,c){
   if(sec==='queue'&&k==='sfSession')return;
+  if(k==='analyticsRange')return'all'; // Analytics opens on last week since 31 December 2026; a view saved before that left All out
   const N=(S._stDef&&S._stDef[sec])||{},B=_N6P_SVDEF[sec]||{};
   return sec==='accounts'&&AM_FKEYS.includes(k)?'':N[k]!=null?N[k]:B[k]!==undefined?B[k]:Array.isArray(c)?[]:typeof c==='boolean'?false:typeof c==='number'?undefined:'';
 }
@@ -56235,6 +56236,7 @@ const _anCsvCell=_csvCell; // back-compat alias
 <!--include:src/js/staff/analytics-4.js-->
 const _anIds=new WeakMap();let _anIdN=0;
 <!--include:src/js/staff/analytics-5.js-->
+<!--include:src/js/staff/analytics-6.js-->
 
 
 
