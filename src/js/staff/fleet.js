@@ -44,6 +44,14 @@ async function _bkCheckClear(id,to){
 }
 function _bpFleetCan(){return isAdmin()||_editOk('inventory')||_editOk('workshop');}
 function _flxWho(e){return e?`#${esc(e.queueNum)} <bdi>${esc(e.name||'')}</bdi>`:'';}
+// Who had the bike last (option 8, 2026-12-30): a bike found broken, or not found at all, leads to its last rider.
+async function _bpLastRider(id){
+  let r;try{r=await sb.from('bike_assignments').select('booking_id,assigned_at,returned_at').eq('bike_id',id).order('assigned_at',{ascending:false}).limit(1);}catch(_){return'';}
+  const a=!r.error&&Array.isArray(r.data)&&r.data[0];if(!a)return'';
+  let e=_qGet(a.booking_id);
+  if(!e){let q;try{q=await sb.from('queue_entries').select('*').eq('id',a.booking_id).limit(1);}catch(_){q=null;}const x=q&&!q.error&&Array.isArray(q.data)&&q.data[0];if(x)e={queueNum:x.queue_num,name:x.name};}
+  return e?`<div class="flx-sum" id="bp-last"><span>${t('bkLastRider')}: <b>${_flxWho(e)}</b></span><span>${esc(fmtStamp(a.assigned_at))}${a.returned_at?' – '+esc(fmtStamp(a.returned_at)):''}</span></div>`:'';
+}
 // The profile's lower half: the check, the incidents, the maintenance log.
 async function _bpFleetFill(id){
   const host=document.getElementById('bp-fleet');if(!host||host.dataset.bike!==id)return;
@@ -51,9 +59,9 @@ async function _bpFleetFill(id){
   const canEdit=_bpFleetCan(); // the Inventory or Workshop edit right, whichever tab the profile opened from (bug hunt 2026-12-09)
   let inc=null,incPh=true,log=null,logMissing=false;
   const incQ=cols=>sb.from('bike_assignments').select(cols).eq('bike_id',id).or('return_condition.in.(needs_check,damaged),return_notes.not.is.null').order('returned_at',{ascending:false}).limit(50);
-  const[ir,lr,cr]=await Promise.all([incQ(INC_COLS+',return_photo,return_by_name'+(S._outV===false?'':',out_photo')).then(x=>x,e=>({error:e})).then(r=>{if(!(r.error&&S._outV!==false&&_flxAbsent(r.error)))return r;S._outV=false;return incQ(INC_COLS+',return_photo,return_by_name').then(x=>x,e=>({error:e}));}),
+  const[ir,lr,cr,lastR]=await Promise.all([incQ(INC_COLS+',return_photo,return_by_name'+(S._outV===false?'':',out_photo')).then(x=>x,e=>({error:e})).then(r=>{if(!(r.error&&S._outV!==false&&_flxAbsent(r.error)))return r;S._outV=false;return incQ(INC_COLS+',return_photo,return_by_name').then(x=>x,e=>({error:e}));}),
     sb.from('bike_service_log').select(SVC_COLS).eq('bike_id',id).order('at',{ascending:false}).limit(100).then(x=>x,e=>({error:e})),
-    isAdmin()&&!S._bkCostNo?sb.from('bike_costs').select('price,bought_on').eq('bike_id',id).limit(1).then(x=>x,()=>null):null]);
+    isAdmin()&&!S._bkCostNo?sb.from('bike_costs').select('price,bought_on').eq('bike_id',id).limit(1).then(x=>x,()=>null):null,_bpLastRider(id)]);
   if(ir.error&&_flxAbsent(ir.error)){incPh=false;const r2=await incQ(INC_COLS).then(x=>x,e=>({error:e}));if(!r2.error)inc=r2.data||[];}else if(!ir.error)inc=ir.data||[];
   if(lr.error)logMissing=_flxAbsent(lr.error);else log=lr.data||[];
   if(document.getElementById('bp-fleet')!==host)return; // closed or redrawn meanwhile
@@ -86,7 +94,7 @@ async function _bpFleetFill(id){
         <div class="flx-inc-who">${[x.mechanic?esc(t('svcMechanic'))+': <bdi>'+esc(x.mechanic)+'</bdi>':'',dh?esc(t('svcDownN').replace('{0}',_svcHours(dh))):''].filter(Boolean).join(' · ')}</div>
       </div>`;}).join(''):`<div class="flx-none">${t('svcNone')}</div>`;
   const cst=cr&&!cr.error&&cr.data&&cr.data[0],sell=cst&&b.status!=='retired'&&_bkSell(cst.price,(log||[]).reduce((n,x)=>n+(x.kind==='repair'?(Number(x.parts_cost)||0)+(Number(x.labour_cost)||0):0),0));
-  host.innerHTML=`${checkHtml}
+  host.innerHTML=`${checkHtml}${lastR}
     ${cst&&(cst.price!=null||cst.bought_on)?`<div class="flx-sum" id="bp-cost">${cst.price!=null?`<span>${t('bikePaid')}: <b>${_money(Number(cst.price))}</b></span>`:''}${cst.bought_on?`<span>${t('bikeBought')}: <b>${esc(shortDate(cst.bought_on))}</b></span>`:''}${sell?`<span class="bk-attn-flag red">${esc(t('sellFlag'))}</span>`:''}</div>`:''}
     <div class="flt-phhist">${t('incTitle')}</div><div class="flx-list">${incHtml}</div>
     <div class="flx-head"><div class="flt-phhist">${t('svcTitle')}</div>${canEdit&&!logMissing&&log!==null?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_svcOpen",id)}">+ ${t('svcAdd')}</button>`:''}</div>

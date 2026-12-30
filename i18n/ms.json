@@ -11551,6 +11551,8 @@
   "stoSzWaistH": "Pinggang (cm)",
   "stoWarranty": "Waranti (bulan)",
   "lfbTitle": "Kayuhan terakhir",
+  "zkLast": "terakhir dengan #{0} {1}",
+  "bkLastRider": "Penunggang terakhir",
   "ackRetMode": "Pulang",
   "ackRetDone": "Sudah pulang: {0}",
   "ackCollect": "Perlu dikutip",

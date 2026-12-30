@@ -11551,6 +11551,8 @@
   "stoSzWaistH": "کمر (cm)",
   "stoWarranty": "وارنٹی (مہینے)",
   "lfbTitle": "پچھلی سواری",
+  "zkLast": "آخری بار #{0} {1} کے پاس",
+  "bkLastRider": "آخری رائیڈر",
   "ackRetMode": "واپسی",
   "ackRetDone": "واپس: {0}",
   "ackCollect": "وصول کرنا ہے",

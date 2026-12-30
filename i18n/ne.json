@@ -11551,6 +11551,8 @@
   "stoSzWaistH": "कम्मर (cm)",
   "stoWarranty": "वारेन्टी (महिना)",
   "lfbTitle": "पछिल्लो राइड",
+  "zkLast": "पछिल्लो पटक #{0} {1} सँग",
+  "bkLastRider": "अन्तिम राइडर",
   "ackRetMode": "फिर्ता",
   "ackRetDone": "फिर्ता भयो: {0}",
   "ackCollect": "उठाउनुपर्ने रकम",

@@ -11551,6 +11551,8 @@
   "stoSzWaistH": "Tour de taille (cm)",
   "stoWarranty": "Garantie (mois)",
   "lfbTitle": "Dernière sortie",
+  "zkLast": "dernier : #{0} {1}",
+  "bkLastRider": "Dernier cycliste",
   "ackRetMode": "Retour",
   "ackRetDone": "Rendu : {0}",
   "ackCollect": "À encaisser",

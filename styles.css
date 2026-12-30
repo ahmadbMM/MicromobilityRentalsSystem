@@ -7845,6 +7845,8 @@ html[data-staff-theme="dark"] #checkin-modal .ci-out.active{background:color-mix
 /* Plex sets each line about 1px taller than Barlow did (Soft Solid, 2026-11-06): on a phone the Bike field gives that back, so the
    To staff list / Add a booking row still shows above the sticky footer (axe target-size) */
 @media(max-width:767px){body.view-staff #checkin-modal .bkm-cbf{margin:6px 0 4px;}}
+#checkin-modal .ci-bk-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+#checkin-modal .ci-bk-hd .btn-sm{min-height:44px;}
 #checkin-modal .bkm-cbrow{display:flex;gap:6px;margin-top:4px;}
 #checkin-modal .bkm-cbin{flex:1;font-size:var(--sf-fs-lg);letter-spacing:0;}
 #checkin-modal .bkm-nowrap{white-space:nowrap;}
@@ -15361,6 +15363,8 @@ body.bikecrew-mode #scan-modal :is(.bkm-srow,.bkm-srow6,#scan-rc,#scan-batch,#sc
 #bcw-page .zk-rn{font-weight:600;font-size:var(--fs-md);overflow-wrap:anywhere;}
 #bcw-page .zk-spec b{font-weight:600;}
 #bcw-page .zk-act{width:100%;min-height:48px;}
+:is(#bcw-page,#bcw-modal) .zk-sc{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;}
+#bcw-modal .zk-sc{margin-block:4px 8px;}
 #bcw-page .zk-ask{border-color:var(--orange);}
 #bcw-page :is(.zk-note,.zk-held){font-size:var(--fs-sm);}
 #bcw-page .zk-held{color:var(--blue);font-weight:600;}

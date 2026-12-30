@@ -11551,6 +11551,8 @@
   "stoSzWaistH": "Baywang (cm)",
   "stoWarranty": "Warranty (buwan)",
   "lfbTitle": "Huling ride",
+  "zkLast": "huling gumamit: #{0} {1}",
+  "bkLastRider": "Huling rider",
   "ackRetMode": "Pagbalik",
   "ackRetDone": "Naibalik: {0}",
   "ackCollect": "Sisingilin",

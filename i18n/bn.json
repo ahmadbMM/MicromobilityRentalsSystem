@@ -11551,6 +11551,8 @@
   "stoSzWaistH": "কোমর (cm)",
   "stoWarranty": "ওয়ারেন্টি (মাস)",
   "lfbTitle": "শেষ রাইড",
+  "zkLast": "শেষবার #{0} {1}-এর কাছে",
+  "bkLastRider": "শেষ রাইডার",
   "ackRetMode": "ফেরত",
   "ackRetDone": "ফেরত এসেছে: {0}",
   "ackCollect": "নিতে হবে",

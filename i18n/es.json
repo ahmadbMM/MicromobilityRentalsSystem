@@ -11551,6 +11551,8 @@
   "stoSzWaistH": "Cintura (cm)",
   "stoWarranty": "Garantía (meses)",
   "lfbTitle": "Último paseo",
+  "zkLast": "último: #{0} {1}",
+  "bkLastRider": "Último ciclista",
   "ackRetMode": "Devolución",
   "ackRetDone": "Devuelta: {0}",
   "ackCollect": "A cobrar",
