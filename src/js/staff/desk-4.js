@@ -82,6 +82,7 @@ async function _coSwapHand(id,on){
   else{_coErrSet(id,'');Object.assign(x,{bikeProblem:r.data.bike_problem||null,handedAt:r.data.handed_at||null,handedBy:r.data.handed_by||null});}
   S.queue=getQueue().slice();renderStaffQueue();_reloadRows([id]).catch(()=>{});
   if(!bad)logAction(`${t(on?'coHanded':'coUndoLog')}: #${e.queueNum??''} ${e.name||''} · ${t('zkSwap')}`,{k:'collect',e:'booking',id});
+  if(!bad&&on&&_ackFitAsks(e.bikeProblem))_ackFitOpen(id,e.bikeProblem.type);
 }
 async function _coMove(id,a){
   const e=_qGet(id);if(!e)return;

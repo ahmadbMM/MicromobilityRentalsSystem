@@ -7845,6 +7845,11 @@ html[data-staff-theme="dark"] #checkin-modal .ci-out.active{background:color-mix
 /* Plex sets each line about 1px taller than Barlow did (Soft Solid, 2026-11-06): on a phone the Bike field gives that back, so the
    To staff list / Add a booking row still shows above the sticky footer (axe target-size) */
 @media(max-width:767px){body.view-staff #checkin-modal .bkm-cbf{margin:6px 0 4px;}}
+.ack-fit{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px;}
+.ack-fit .toggle-btn{min-width:52px;min-height:44px;}
+.ack-fit .ack-sug{border-color:var(--text);font-weight:700;}
+.ack-fit-who{margin:0;}
+.ack-fit-msg{margin:0;color:var(--red);font-weight:600;}
 #checkin-modal .ci-bk-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;}
 #checkin-modal .ci-bk-hd .btn-sm{min-height:44px;}
 #checkin-modal .bkm-cbrow{display:flex;gap:6px;margin-top:4px;}

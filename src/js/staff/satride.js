@@ -254,7 +254,7 @@ function _sr2Marks(e,stage,tm){
     +(stage==='requests'?_sr3rDupMk(e):'')+(stage==='morning'?_sr3mMark(e):'');
 }
 function _sr2BikeTxt(e){return _sr3pRowBike(e)||(_isOwnBike(e)?t('sr2Own'):e.typePreference&&e.typePreference!=='Any'?typeLabel(e.typePreference):t('sr2Ours'));}
-function _sr2Size(e){return !_isOwnBike(e)&&e.height?heightToSize(e.height,e.typePreference&&e.typePreference!=='Any'?e.typePreference:'Road'):'';}
+function _sr2Size(e){const z=!_isOwnBike(e)&&e.height?_fitOf(e,e.typePreference&&e.typePreference!=='Any'?e.typePreference:'Road'):'';return z==='Kids'?'':z;}
 // The Morning row's two choices: the bike (Own, or the adult types the check-in offers) and the group, as this device
 // has them picked (st.ch), else the booking's own.
 function _sr2Choice(e){
@@ -457,7 +457,7 @@ function _sr2LateHtml(s,rows,card){
 // The bike prep sheet's numbers: own bike vs ours, our-bike riders by fitted size (the height chart's own helper) and by group.
 function _sr2PrepData(rows){
   const ap=rows.filter(e=>_sr2Appr(e)&&e.status!=='noshow'),ours=ap.filter(e=>!_isOwnBike(e)),sz={},order=['XS','S','M','L','XL','Kids',''];
-  ours.forEach(e=>{const z=e.height?bikeFit(e.height,e.typePreference&&e.typePreference!=='Any'?e.typePreference:'Road'):'';sz[z]=(sz[z]||0)+1;});
+  ours.forEach(e=>{const z=e.height?_fitOf(e,e.typePreference&&e.typePreference!=='Any'?e.typePreference:'Road'):'';sz[z]=(sz[z]||0)+1;});
   const g=l=>({beg:l.filter(e=>e.rideGroup==='beg').length,int:l.filter(e=>e.rideGroup==='int').length,none:l.filter(e=>!_rgOk(e.rideGroup)).length});
   return{n:ap.length,own:ap.length-ours.length,ours:ours.length,sizes:order.filter(z=>sz[z]).map(z=>[z,sz[z]]),grp:g(ap),grpOurs:g(ours)};
 }

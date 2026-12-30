@@ -1,4 +1,60 @@
 // ── Check-in and return, the round of 2026-12-30 (the desk part: every name here is called through _s10W) ──
+// The size that fit (option 16): kept for the rider's next bookings, Bike prep and the bike crew's list. Asked in a small
+// centred window when a bike was changed for its size: Handed on a Too small / Too big request, a change to a bike of
+// another size, or Size that fit in the rider's menu. One tap keeps it; a tap on the size already kept forgets it.
+const ACK_SIZES=['XS','S','M','L','XL'];
+async function _ackFitSync(force){
+  const F=S._ackFits||(S._ackFits={at:0,n:0,busy:false,no:false}),n=getQueue().length,age=Date.now()-F.at;
+  if(F.no||F.busy||!sb||S.view!=='staff'||_isOffline()||!(force===true||!F.at||age>18e4||n!==F.n&&age>15e3))return;
+  F.busy=true;F.at=Date.now();F.n=n;
+  let r;try{r=await sb.rpc('staff_rider_fits');}catch(err){r={error:err};}
+  F.busy=false;
+  if(r.error){if(_rpcAbsent(r.error))F.no=true;return;} // before the migration: the chart alone
+  const m=r.data&&typeof r.data==='object'&&!Array.isArray(r.data)?r.data:{};
+  if(JSON.stringify(m)===JSON.stringify(_RIDER_FITS))return;
+  _RIDER_FITS=m;_qPaintSoon();
+}
+// Only a rider with an account can be known next time, and a child's bike has no size.
+function _ackFitCan(e){return!!e&&!!e.customerId&&e.status==='active'&&_editOk('queue')&&!(S._ackFits&&S._ackFits.no)&&_needsBike(_rowSess(e))&&!_isOwnBike(e)&&!['None','Kids'].includes(resolvedType(e))&&!(Number(e.height)>0&&Number(e.height)<=KIDS_MAX_CM);}
+function _ackFitAsks(p){return!!p&&(p.fault==='small'||p.fault==='big');}
+function _ackFitItem(e){return _ackFitCan(e)?{label:t('ackFitT'),run:`_ackFitOpen('${e.id}')`,act:()=>_ackFitOpen(e.id)}:null;}
+// The bike was changed: to another size than the rider had, and not the one already expected.
+function _ackFitSwap(id,oldId,newId){
+  const e=_qGet(id),a=bikeById(oldId),b=bikeById(newId);
+  if(!a||!b||!b.size||b.type==='Kids'||a.size===b.size||!_ackFitCan(e)||_fitOf(e,b.type)===b.size)return;
+  _ackFitOpen(id,b.type,b.size);
+}
+function _ackFitOpen(id,ty,sug){
+  const e=_qGet(id);if(!_ackFitCan(e))return;
+  const rt=resolvedType(e);ty=ty&&ty!=='Any'?ty:rt;
+  S._ackFit={id,any:ty==='Any',ty:ty==='Any'?'':ty,sug:sug||'',busy:'',msg:''};S._dkFrom=document.activeElement;_ackFitPaint();
+}
+function _ackFitPaint(){
+  const F=S._ackFit,e=F&&_qGet(F.id);if(!e)return;
+  const cur=F.ty?_fitKept(e,F.ty):'',ch=(v,l,on,fn,x)=>`<button type="button" class="toggle-btn${on?' active':''}${x||''}" aria-pressed="${!!on}"${F.busy||fn==='_ackFitPick'&&!F.ty?' disabled':''} data-on-click="${_on(fn,v)}">${esc(l)}</button>`;
+  _dkSheet(t('ackFitT'),`<p class="ack-fit-who"><b><bdi dir="ltr">#${esc(String(e.queueNum??''))}</bdi> <bdi>${esc(e.name||'')}</bdi></b>${F.ty?' · '+esc(typeLabel(F.ty)):''}${e.height?` · <bdi>${esc(e.height+' '+t('cmUnit'))}</bdi>`:''}</p>
+    ${F.any?`<div class="ack-fit" role="group" aria-label="${esc(t('bikeTypeLabel'))}">${['Road','Hybrid','Mountain'].map(v=>ch(v,typeLabel(v),F.ty===v,'_ackFitType')).join('')}</div>`:''}
+    <div class="ack-fit" id="ack-fit" role="group" aria-label="${esc(t('ackFitT'))}">${ACK_SIZES.map(z=>ch(z,z,cur===z,'_ackFitPick',z===F.sug?' ack-sug':'')).join('')}</div>
+    <p id="ack-fit-msg" class="ack-fit-msg" role="alert">${esc(F.msg)}</p>`);
+  const f=document.querySelector('#ack-fit .ack-sug')||document.querySelector('#ack-fit .active')||document.querySelector('#ack-fit button:not([disabled])');if(f)f.focus();
+}
+function _ackFitType(v){const F=S._ackFit;if(F&&!F.busy){F.ty=v;F.msg='';_ackFitPaint();}}
+async function _ackFitPick(z){
+  const F=S._ackFit,e=F&&_qGet(F.id);if(!e||F.busy||!F.ty)return;
+  const v=_fitKept(e,F.ty)===z&&z!==F.sug?'':z;
+  F.busy=z;F.msg='';_ackFitPaint();
+  let r;try{r=await sb.rpc('staff_rider_fit',{p_booking:e.id,p_size:v,p_type:F.ty});}catch(err){r={error:err};}
+  F.busy='';
+  const ok=!r.error&&r.data&&r.data.ok===true;
+  if(ok){
+    const m={...(_own(_RIDER_FITS,e.id)?_RIDER_FITS[e.id]:{})},k=_fitBase(F.ty);if(v)m[k]={z:v,h:e.height||null};else delete m[k];
+    _RIDER_FITS={..._RIDER_FITS,[e.id]:m};
+    logAction(`${t('ackFitT')}: #${e.queueNum??''} ${e.name||''} · ${typeLabel(F.ty)} ${v||'—'}`,{k:'fit',e:'booking',id:e.id});
+    _qPaintSoon();_ackFitSync(true);
+  }else F.msg=r.error?(_rpcAbsent(r.error)?t('dbPending'):_errMessage(r.error)):t('errSomethingWrong');
+  if(S._ackFit!==F||!document.getElementById('ack-fit'))return; // closed meanwhile
+  if(ok){S._ackFit=null;_dkClose();}else _ackFitPaint();
+}
 // Money still owed from an earlier night (option 28): one line for each unpaid ride of the account before this night, with
 // Paid now beside it (the booking's own pay menu). The check-in goes on whatever is owed. The account window has the same lines.
 function _ackDay(e){return String((e&&(e.sessionDate||e.sessionId))||'').slice(0,10);}

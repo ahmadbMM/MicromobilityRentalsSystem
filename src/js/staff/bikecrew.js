@@ -44,7 +44,8 @@ function _bcwSess(id){_bcw().sid=id;_bcw().rows=[];_bcwLoad();}
 function _bcwTab(k){_bcw().tab=k;_bcwPaint();}
 // What a booking rides, and the size its height fits (the owner's chart, staff-only)
 function _bcwType(r){const ty=r.type_preference||'Any';return ty;}
-function _bcwFit(r){const ty=_bcwType(r);return r.height?(heightToSize(r.height,ty==='Any'?'Hybrid':ty)||t('typeKids')):(r.size||'');}
+function _bcwKept(r,ty){const f=r.fit&&ty!=='Kids'?r.fit[_fitBase(ty)]:null;return f&&f.z&&Number(f.h||0)===Number(r.height||0)?f.z:'';} // the size that fit last time (option 16)
+function _bcwFit(r){const ty=_bcwType(r),k=_bcwKept(r,ty==='Any'?'Hybrid':ty);if(k)return k;return r.height?(heightToSize(r.height,ty==='Any'?'Hybrid':ty)||t('typeKids')):(r.size||'');}
 function _bcwBike(id){return _bcw().bikes.find(b=>b.id===id)||null;}
 function _bcwBikeLbl(b){return b?(b.bike_number!=null?'#'+b.bike_number+' ':'')+(b.name||''):'';}
 function _bcwFits(b,r){const ty=_bcwType(r);if(ty!=='Any'&&b.type!==ty&&b.counts_as!==ty)return false;const z=_bcwFit(r);return !z||!b.size||b.size===z;}
@@ -137,6 +138,13 @@ function _bcwScanFor(id){
   const h=document.querySelector('#scan-modal .pin-title'),n='#'+(r.queue_num??'')+' '+(r.name||'');if(h)h.textContent=t((r.bikes||[]).length?'zkSwapT':'zkGiveT').replace('{0}',n);
 }
 function _bcwRetOpen(id){_bcw().dlg={k:'ret',id,cond:'ok',note:'',photo:'',up:false,msg:''};_bcwPaint();}
+// The size that fit, asked once a bike was changed for its size: one tap keeps it for the rider's next bookings.
+function _bcwFitAsk(r,ty,sug){
+  if(!r||!r.acct||r.height&&r.height<=KIDS_MAX_CM||ty==='Kids')return;
+  _bcw().dlg={k:'fit',id:r.id,any:!ty||ty==='Any',ty:ty&&ty!=='Any'?ty:'',sug:sug||'',msg:''};_bcwPaint();
+}
+function _bcwFitType(v){const D=_bcw().dlg;if(D&&D.k==='fit'){D.ty=v;_bcwDlgPaint();}}
+async function _bcwFitPick(z){const D=_bcw().dlg;if(D&&D.k==='fit'&&D.ty)await _bcwCall('bikecrew_fit',{p_booking:D.id,p_size:z,p_type:D.ty});}
 function _bcwRepOpen(bike){_bcw().dlg={k:'rep',bike,fault:'',note:'',photo:'',up:false,msg:''};_bcwPaint();}
 // An incident on the session picked: a near miss, a hazard, a fall. It names nobody unless the crew type who.
 function _bcwIncOpen(){_bcw().dlg={k:'inc',kind:'',sev:'',who:'',note:'',msg:''};_bcwPaint();}
@@ -176,6 +184,12 @@ function _bcwDlgPaint(){
       <div class="form-group"><span id="zk-c-l">${T('retCondLabel')}</span><div role="group" aria-labelledby="zk-c-l" class="dk-rt-grp">${c('ok','retCondOk')}${c('needs_check','retCondCheck')}${c('damaged','retCondDamaged')}</div></div>
       ${D.cond==='damaged'?photo():''}
       <div class="form-group"><label for="zk-note">${T('retNotesLabel')}</label><textarea id="zk-note" rows="2" maxlength="240" placeholder="${T('retNotesPh')}">${esc(D.note)}</textarea></div>${msg}${btns('_bcwReturn',t('retConfirmBtn'),D.up)}`;
+  }else if(D.k==='fit'&&r){
+    const c=(fn,v,l,on,off)=>`<button type="button" class="toggle-btn${on?' active':''}" aria-pressed="${!!on}"${busy||off?' disabled':''} data-on-click="${_on(fn,v)}">${esc(l)}</button>`;
+    body=`<div class="modal-title" id="zk-d-t">${T('ackFitT')}</div><div class="modal-sub">${_bcwNum(r)}${D.ty?' · '+esc(typeLabel(D.ty)):''}${r.height?' · '+esc(r.height+' '+t('cmUnit')):''}</div>
+      ${D.any?`<div class="zk-pick" role="group" aria-label="${T('zkType')}">${['Road','Hybrid','Mountain'].map(v=>c('_bcwFitType',v,typeLabel(v),D.ty===v)).join('')}</div>`:''}
+      <div class="zk-pick" id="zk-fit" role="group" aria-label="${T('ackFitT')}">${['XS','S','M','L','XL'].map(z=>c('_bcwFitPick',z,z,z===(D.sug||D.ty&&_bcwKept(r,D.ty)),!D.ty)).join('')}</div>${msg}
+      <div class="modal-footer"><button type="button" class="btn-secondary" data-on-click="${_on('_bcwClose')}">${T('closeBtn')}</button></div>`;
   }else if(D.k==='rep'){
     const b=_bcwBike(D.bike);
     body=`<div class="modal-title" id="zk-d-t">${esc(t('zkReportT').replace('{0}',_bcwBikeLbl(b)))}</div>
@@ -222,14 +236,18 @@ async function _bcwCall(fn,args,done){
 }
 async function _bcwGive(bike){
   const B=_bcw(),D=B.dlg,r=D&&B.rows.find(x=>x.id===D.id),b=_bcwBike(bike);if(!r)return;
-  const lbl=_bcwBikeLbl(b),swap=(r.bikes||[]).length>0,pic=D.photo;
+  const lbl=_bcwBikeLbl(b),swap=(r.bikes||[]).length>0,pic=D.photo,was=swap?_bcwBike(r.bikes[0]):null,sized=!!b&&!!b.size&&(was?!!was.size&&was.size!==b.size:!!r.problem&&['small','big'].includes(r.problem.fault))&&_bcwFit({...r,type_preference:b.type})!==b.size;
   if(D.up)return;
   if(B.out&&!pic&&_outTy(B.out.types,b)){D.typed=String(b.bike_number??b.id);D.need=true;D.msg=t('outPhotoNeed');_bcwDlgPaint();return;} // this type goes out with a picture (Settings)
   if(await _bcwCall('bikecrew_give',{p_booking:r.id,p_bike:bike},(swap?t('zkSwap'):t('zkGive'))+' #'+(r.queue_num??'')+' '+lbl)){toast(t('zkGiven').replace('{0}',lbl).replace('{1}',r.queue_num??'').replace('{2}',r.name||''));try{navigator.vibrate(60);}catch(_){}
-    if(pic){let w;try{w=await sb.rpc('bikecrew_hand_photo',{p_booking:r.id,p_photo:pic});}catch(e){w={error:e};}if(w&&w.error)toast(t('zkFailed'),'error');}}
+    if(pic){let w;try{w=await sb.rpc('bikecrew_hand_photo',{p_booking:r.id,p_photo:pic});}catch(e){w={error:e};}if(w&&w.error)toast(t('zkFailed'),'error');}
+    if(sized&&!_bcw().dlg)_bcwFitAsk(_bcw().rows.find(x=>x.id===r.id),b.type,b.size);}
 }
 // Another bike handed to a rider who asked for one: the row goes here, on the desk's Collection list and on the TV; Undo is in the header.
-async function _bcwHanded(id){const r=_bcw().rows.find(x=>x.id===id);if(r)await _bcwCall('bikecrew_swap_done',{p_booking:id},t('coHanded')+' #'+(r.queue_num??''));}
+async function _bcwHanded(id){
+  const r=_bcw().rows.find(x=>x.id===id),p=r&&r.problem;if(!r)return;
+  if(await _bcwCall('bikecrew_swap_done',{p_booking:id},t('coHanded')+' #'+(r.queue_num??''))&&p&&(p.fault==='small'||p.fault==='big')&&!_bcw().dlg)_bcwFitAsk(_bcw().rows.find(x=>x.id===id),p.type||_bcwType(r));
+}
 async function _bcwReturn(){
   const B=_bcw(),D=B.dlg,r=D&&B.rows.find(x=>x.id===D.id);if(!r)return;
   const nt=document.getElementById('zk-note');if(nt)D.note=nt.value;
