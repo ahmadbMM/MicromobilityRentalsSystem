@@ -61,7 +61,7 @@ function _atsListHtml(){
   const li=l.map(x=>{const s=x.sess||{},url=_safeUrl(s.meet_url),pl=_venueName(s),wi=(x.with||[]).map(w=>`${w.n} (${t(CRW_K[w.role]||'crwRoleDesk')})`);
     return`<li class="ats-li"><div class="ats-top"><strong>${esc(_coXDay(s.session_date))}</strong><span>${x.timed?`${esc(_atsHm(x.starts_at))} – ${esc(_atsHm(x.ends_at))}`:esc(t('atsDay'))}</span></div>
       <div class="ats-row"><span>${esc(_evName(s))}</span><span class="rta-mk ok">${esc(t(CRW_K[x.role]||'crwRoleDesk'))}</span></div>
-      <div class="pt-dim">${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(pl)}</a>`:esc(pl)}</div>${wi.length?`<div class="pt-dim">${esc(t('atsWith').replace('{0}',()=>_commaJoin(wi)))}</div>`:''}</li>`;}).join('');
+      ${url?`<div class="pt-dim"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(pl)}</a></div>`:pl!==_evName(s)?`<div class="pt-dim">${esc(pl)}</div>`:''}${wi.length?`<div class="pt-dim">${esc(t('atsWith').replace('{0}',()=>_commaJoin(wi)))}</div>`:''}</li>`;}).join('');
   return`${D.month_h!=null?`<div class="ats-month"><span>${esc(t('atsMonth'))}</span><strong>${esc(_pckH(D.month_h))}</strong></div>`:''}${li?`<ul class="ats-l">${li}</ul><button type="button" class="btn-secondary" data-on-click="${_on('_atsCal')}">${_artIcon('calendar',14)} ${esc(t('addToCalendarBtn'))}</button>`:`<p class="snt-none">${esc(t('atsNone'))}</p>`}`;
 }
 // One calendar file of them all. The same shift keeps its id, so a file added again changes the entry instead of doubling it.
