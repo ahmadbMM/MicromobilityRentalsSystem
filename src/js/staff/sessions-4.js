@@ -163,8 +163,8 @@ async function _fcDo(id,date,st){
   const made=await _n6sInsertAll(rows,'fast clone session');if(!made.length)return;
   await _sessReload(made);
   const msg=`${shortDate(date)} - ${t('toastSessionReady')}`;
-  toast(msg,'success');logAction(`${t('fcBtn')}: ${_evName(s)} ${shortDate(_ssDay(s))} → ${shortDate(date)}`);
-  pushUndo(`${t('fcBtn')} ${shortDate(date)}`,async()=>{
+  toast(msg,'success');logAction(_lgw(()=>`${t('fcBtn')}: ${_evName(s)} ${shortDate(_ssDay(s))} → ${shortDate(date)}`));
+  pushUndo(_lgw(()=>`${t('fcBtn')} ${shortDate(date)}`),async()=>{
     // Only while nobody has booked it since; a booked clone stays (its riders are real), as Copy a week's undo.
     const empty=made.filter(x=>!(_qBySession().get(x)||[]).some(e=>e.status!=='removed'&&e.status!=='cancelled'));
     if(empty.length&&_writeErr(await sb.from('sessions').delete().in('id',empty),'undo fast clone'))return false;

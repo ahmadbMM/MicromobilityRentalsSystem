@@ -44,7 +44,7 @@ function _srrBody(d,mode){
     ...(s.best_date?[[t('srrBest').replace('{0}',day(s.best_date)),N(s.best_count)]]:[]),
     [t('srrRep'),`${N(s.repeat_riders)} (${P(s.repeat_pct)})`],[t('srrFive'),`${N(s.five_plus)} (${P(s.five_plus_pct)})`],
     [t('srrBack'),P(s.came_back_pct)],[t('srrMost'),N(s.most_rides)],[t('srrPer'),N(s.rides_per_rider)],
-    ...(Number(s.noshow_rides)>0?[[t('srrShow').replace('{0}',s.noshow_rides),P(s.show_rate)]]:[]),
+    ...(Number(s.noshow_rides)>0?[[_tnk('srrShow',s.noshow_rides).replace('{0}',s.noshow_rides),P(s.show_rate)]]:[]),
     ...(s.checked_in==null||ci?[[t('srrNs'),N(s.no_shows)]]:[]),[t('srrCx'),N(s.cancellations)]];
   out.push(`<h2>${esc(t('srrMore'))}</h2>${tbl([t('rxItem'),t('ckValue')],more)}`);
   // Riders month by month: the months counted by hand, then the booking system's. Since 2026-11-20 each month and each
@@ -224,7 +224,7 @@ async function _rpiBillMark(month,company,what,on){
   if(!_writeErr(r,'company bill')){
     if(!r.data||r.data.ok!==true)toast(t('errSomethingWrong'),'error');
     else{const b=r.data.bill||{};D.s_bl='';D.bl=(D.bl||[]).map(x=>x.month===month&&x.company===company?{...x,sent_at:b.sent_at,sent_by_name:b.sent_by_name,paid_at:b.paid_at,paid_by_name:b.paid_by_name}:x);
-      logAction(`${on?'':t('undoBtn')+': '}${t(what==='sent'?'amBlSent':'amBlPaid')} · ${company} · ${_rpiMonth(month)}`);}
+      logAction(_lgw(()=>`${on?'':t('undoBtn')+': '}${t(what==='sent'?'amBlSent':'amBlPaid')} · ${company} · ${_rpiMonth(month)}`));}
   }
   _rp2Paint();
 }

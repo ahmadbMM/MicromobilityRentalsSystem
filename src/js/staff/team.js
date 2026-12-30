@@ -224,7 +224,7 @@ async function _tmxPSave(){
   }finally{X.pBusy=false;}
   if(r&&r.error){toast(_rpcAbsent(r.error)?t('dbPending'):_rpcSay(r.error),'error');return;}
   const T=_tm();T.prof=T.prof||{};if(Object.keys(out).length)T.prof[a.user_id]=out;else delete T.prof[a.user_id];
-  P.dirty=false;logAction(t('tmxProfLog').replace('{0}',_tmxWho(a)));toast(t('setSaved'),'success');_tmxPaint();
+  P.dirty=false;logAction(_lgw(()=>t('tmxProfLog').replace('{0}',_tmxWho(a))));toast(t('setSaved'),'success');_tmxPaint();
 }
 function _tmxDl(k,v,ltr){return`<div><dt>${esc(k)}</dt><dd${ltr?' dir="ltr"':''}>${esc(v)}</dd></div>`;}
 function _tmxProfHtml(a){
@@ -245,7 +245,7 @@ async function _tmxActLoad(more){
   // More goes on from the last row shown (its time, then its id), as the Log's pages do: counted from the top, every line
   // the person logged since the first page pushed rows already on screen into the next one (full review 2026-12-22, app49-8)
   const last=more&&A.rows&&A.rows.length?A.rows[A.rows.length-1]:null;
-  let r;try{let q=sb.from('staff_actions').select('id,at,action').eq('user_id',A.uid);if(last)q=q.or(`at.lt."${last.at}",and(at.eq."${last.at}",id.lt.${Number(last.id)})`);r=await q.order('at',{ascending:false}).order('id',{ascending:false}).limit(50);}catch(e){r={error:e};}
+  let r;try{let q=sb.from('staff_actions').select('id,at,action,view').eq('user_id',A.uid);if(last)q=q.or(`at.lt."${last.at}",and(at.eq."${last.at}",id.lt.${Number(last.id)})`);r=await q.order('at',{ascending:false}).order('id',{ascending:false}).limit(50);}catch(e){r={error:e};}
   A.busy=false;if(X.act!==A)return;
   if(!r||r.error){A.err=true;A.rows=A.rows||[];}
   else{const got=Array.isArray(r.data)?r.data:[],had=new Set(more?(A.rows||[]).map(x=>x.id):[]);A.err=false;A.rows=(more?A.rows||[]:[]).concat(got.filter(x=>!had.has(x.id)));A.end=got.length<50;}
@@ -256,7 +256,7 @@ function _tmxActHtml(){
   if(A.rows===null)return`<div class="tmx-muted">${t('loadingLabel')}</div>`;
   const err=A.err?`<div class="tm-note" role="alert">${t('errConnection')} <button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_tmxActLoad',false)}">${t('retryBtn')}</button></div>`:'';
   if(!A.rows.length)return err||_emptyState(t('tmxNoActivity'),{icon:'clock'});
-  return`<ol class="tmx-act">${A.rows.map(r=>`<li><time datetime="${esc(r.at||'')}">${esc(fmtStamp(r.at))}</time><span>${esc(r.action||'')}</span></li>`).join('')}</ol>${err}
+  return`<ol class="tmx-act">${A.rows.map(r=>`<li><time datetime="${esc(r.at||'')}">${esc(fmtStamp(r.at))}</time><span>${esc(_lgwSay(_lgwRead(r.view),r.action||''))}</span></li>`).join('')}</ol>${err}
     ${A.end?'':`<button type="button" class="btn-sm btn-secondary tmx-more" data-on-click="${_on('_tmxActLoad',true)}">${t('tmxMore')}</button>`}`;
 }
 function _tmxSecHtml(id,title,body){return`<section class="tmx-sec" aria-labelledby="tmx-h-${id}"><h3 id="tmx-h-${id}">${esc(title)}</h3>${body}</section>`;}
@@ -297,7 +297,7 @@ async function _tmxPm(uid,on){
   if(!await askConfirm({title:t('pmSw'),body:esc(t(on?'pmOnQ':'pmOffQ').replace('{0}',_tmxWho(a))),confirmLabel:t('saveBtn'),confirmClass:'btn-primary'})||!await _pinApprove(t('pmSw'))){_tmxPaint();return;}
   let r;try{r=await sb.rpc('staff_set_pii_min',{p_user:uid,p_on:on});}catch(e){r={error:e};}
   if(r&&r.error)toast(_rpcAbsent(r.error)?t('dbPending'):_rpcSay(r.error),'error');
-  else{(T.pm=T.pm||new Set())[on?'add':'delete'](String(uid));logAction(t('pmSw')+': '+_tmxWho(a)+' · '+t(on?'acsOn':'acsOff'));if(S._dvL)delete S._dvL[uid];}
+  else{(T.pm=T.pm||new Set())[on?'add':'delete'](String(uid));logAction(_lgw(()=>t('pmSw')+': '+_tmxWho(a)+' · '+t(on?'acsOn':'acsOff')));if(S._dvL)delete S._dvL[uid];}
   _tmxPaint();
 }
 // ── Leave the team: one confirmed run of the steps that apply; never deletes the account ──
@@ -329,7 +329,7 @@ async function _tmxLeave(uid){
       else if(k==='crew')note=t('tmxCrewN').replace('{0}',String(((r&&r.data)||[]).length));}catch(e){note=String((e&&e.message)||e);}
     res.push({l,ok,note});
   }
-  logAction(t('tmxLeaveLog').replace('{0}',who).replace('{1}',res.map(x=>`${t(x.l)}: ${t(x.ok?'tmxOk':'tmxFailed')}`).join(', ')));
+  logAction(_lgw(()=>t('tmxLeaveLog').replace('{0}',who).replace('{1}',res.map(x=>`${t(x.l)}: ${t(x.ok?'tmxOk':'tmxFailed')}`).join(', '))));
   confirmDialog({title:t('tmxLeaveDone').replace('{0}',who),body:`<ul class="tmx-res">${res.map(x=>`<li class="${x.ok?'is-ok':'is-bad'}">${_artIcon(x.ok?'check':'warn',14)}<span>${esc(t(x.l))}: ${esc(t(x.ok?'tmxOk':'tmxFailed'))}${x.note?` <small>${esc(x.note)}</small>`:''}</span></li>`).join('')}</ul>`,confirmLabel:t('closeBtn'),confirmClass:'btn-primary',onConfirm:()=>{}});
   _tmLoad();_tmxPaint();
 }
@@ -444,7 +444,7 @@ async function _tmInvite(){
   }finally{T.invBusy=false;const g2=document.getElementById('tm-inv-go');if(g2)g2.disabled=false;}
   if(r&&r.error){toast(_rpcAbsent(r.error)?t('dbPending'):/NO_VOLUNTEER_SESSION/.test(String(r.error.message||''))?t('volNoWindow'):_rpcSay(r.error),'error');return;}
   T.inv={email:'',name:'',role:'frontdesk'};
-  logAction(t('tmInvitedLog').replace('{0}',email).replace('{1}',_roleLabel(role)));
+  logAction(_lgw(()=>t('tmInvitedLog').replace('{0}',email).replace('{1}',_roleLabel(role))));
   // staff_invite writes Auth's own tables (AGENTS.md): read back that the account can sign in before its
   // password is handed over, and say plainly what is missing when it cannot
   const chk=await _tmInviteCheck(r&&r.data&&r.data.user_id,email);
@@ -473,7 +473,7 @@ async function _tmInviteCheck(uid,email){
 }
 function _tmInviteBroken(email,missing){
   const lbl={staff:'tmInvMissStaff',auth:'tmInvMissAuth',identity:'tmInvMissIdentity',confirmed:'tmInvMissConfirmed',password:'tmInvMissPassword'};
-  logAction(t('tmInvBrokenLog').replace('{0}',email));
+  logAction(_lgw(()=>t('tmInvBrokenLog').replace('{0}',email)));
   confirmDialog({title:t('tmInvBrokenTitle'),body:`<p>${esc(t('tmInvBrokenBody').replace('{0}',email))}</p><ul class="tm-inv-miss">${(missing||[]).map(k=>`<li>${esc(t(lbl[k]||'errSomethingWrong'))}</li>`).join('')}</ul><p class="am-meta">${esc(t('tmInvBrokenNext'))}</p>`,confirmLabel:t('closeBtn'),confirmClass:'btn-primary',onConfirm:()=>{}});
 }
 async function _tmResetPwd(uid){
@@ -483,7 +483,7 @@ async function _tmResetPwd(uid){
     const pwd=_genTempPwd();
     let r;try{r=await sb.rpc('staff_reset_password',{p_user:uid,p_password:pwd});}catch(e){r={error:e};}
     if(r&&r.error){toast(_rpcAbsent(r.error)?t('dbPending'):_rpcSay(r.error),'error');return;}
-    logAction(t('tmResetLog').replace('{0}',a.email||''));
+    logAction(_lgw(()=>t('tmResetLog').replace('{0}',a.email||'')));
     _tmPwdShow(a.email||'',pwd);
   }});
 }
@@ -493,7 +493,7 @@ async function _tmSetDisabled(uid,on){
     if(!await _pinApprove(t(on?'tmDisable':'tmEnable')))return;
     let r;try{r=await sb.rpc('staff_set_disabled',{p_user:uid,p_disabled:!!on});}catch(e){r={error:e};}
     if(r&&r.error){toast(_rpcAbsent(r.error)?t('dbPending'):_rpcSay(r.error),'error');return;}
-    logAction(t(on?'tmDisabledLog':'tmEnabledLog').replace('{0}',a.email||''));toast(t('setSaved'),'success');_tmLoad();_acsRead(true);
+    logAction(_lgw(()=>t(on?'tmDisabledLog':'tmEnabledLog').replace('{0}',a.email||'')));toast(t('setSaved'),'success');_tmLoad();_acsRead(true);
   }});
 }
 // The bell's suspended sign-in (2026-12-26): Team, with that person's window open; Enable is there.
@@ -713,7 +713,7 @@ function _ibgRevoke(code,on){
     let x;try{x=await sb.rpc('staff_id_badge_set',{p_code:code,p_title:r.title||'',p_revoked:!!on});}catch(e){x={error:e};}
     if(x&&x.error){_ibgSay(x.error);return;}
     r.revoked_at=on?((x&&x.data&&x.data.revoked_at)||new Date().toISOString()):null;
-    logAction(t(on?'ibgLogCancel':'ibgLogRestore').replace('{0}',nm));toast(t('setSaved'),'success');renderTeam();
+    logAction(_lgw(()=>t(on?'ibgLogCancel':'ibgLogRestore').replace('{0}',nm)));toast(t('setSaved'),'success');renderTeam();
   };
   if(!on){go();return;}
   confirmDialog({title:t('ibgCancel'),body:esc(t('ibgCancelBody').replace('{0}',nm)),confirmLabel:t('ibgCancel'),confirmClass:'btn-red',onConfirm:go});
@@ -725,7 +725,7 @@ function _ibgReplace(code){
     if(x&&x.error){_ibgSay(x.error);return;}
     const nc=x&&x.data&&x.data.code;if(!nc){_ibgLoad();return;}
     r.code=nc;r.scans=0;r.last_scan_at=null;r.revoked_at=null;
-    logAction(t('ibgLogReplace').replace('{0}',nm));toast(t('ibgReplaced'),'success');renderTeam();
+    logAction(_lgw(()=>t('ibgLogReplace').replace('{0}',nm)));toast(t('ibgReplaced'),'success');renderTeam();
   }});
 }
 // ── The small forms, in the centred dialog: a team member with no login, more volunteer cards, a card to a volunteer ──
@@ -793,7 +793,7 @@ async function _ibgEditSave(){
   let x;try{x=await sb.rpc('staff_id_badge_edit',{p_code:E.code||null,p_patch:patch});}catch(e){x={error:e};}
   finally{E.busy=false;const s2=document.getElementById('ibg-e-save');if(s2){s2.disabled=false;s2.removeAttribute('aria-busy');}}
   if(x&&x.error){_ibgSay(x.error);return;}
-  S._ibgE=null;closeConfirm();logAction(t('ibgLogEdit').replace('{0}',nm));toast(t('setSaved'),'success');_ibgLoad();
+  S._ibgE=null;closeConfirm();logAction(_lgw(()=>t('ibgLogEdit').replace('{0}',nm)));toast(t('setSaved'),'success');_ibgLoad();
 }
 // A card made for a team member with no login is tied to a staff account later, and untied again (the user,
 // 2026-12-01: "add a way to link an unlinked id badge to a staff or partimer account"; migration 20261201234000). A
@@ -832,14 +832,14 @@ async function _ibgLinkSave(){
   let x;try{x=await sb.rpc('staff_id_badge_link',{p_code:L.code,p_user:uid,p_keep:keep});}catch(e){x={error:e};}
   if(x&&x.error){_ibgSay(x.error);return;}
   const nm=keep==='account'&&a.name?a.name:L.card;
-  S._ibgL=null;closeConfirm();logAction(t('ibgLogLink').replace('{0}',nm));toast(t('ibgLinked').replace('{0}',nm),'success');_ibgLoad();
+  S._ibgL=null;closeConfirm();logAction(_lgw(()=>t('ibgLogLink').replace('{0}',nm)));toast(t('ibgLinked').replace('{0}',nm),'success');_ibgLoad();
 }
 function _ibgUnlink(code){
   const r=_ibgRow(code);if(!r||!isAdmin()||r.no_account||_ibgVol(r))return;const nm=_ibgName(r);
   confirmDialog({title:t('ibgUnlink'),body:esc(t('ibgUnlinkBody').replace('{0}',nm)),confirmLabel:t('ibgUnlink'),confirmClass:'btn-red',onConfirm:async()=>{
     let x;try{x=await sb.rpc('staff_id_badge_link',{p_code:code,p_user:null,p_keep:null});}catch(e){x={error:e};}
     if(x&&x.error){_ibgSay(x.error);return;}
-    logAction(t('ibgLogUnlink').replace('{0}',nm));toast(t('ibgUnlinked'),'success');_ibgLoad();
+    logAction(_lgw(()=>t('ibgLogUnlink').replace('{0}',nm)));toast(t('ibgUnlinked'),'success');_ibgLoad();
   }});
 }
 // Once the new card is printed, an admin clears the mark.
@@ -856,7 +856,7 @@ function _ibgDelete(code){
     let x;try{x=await sb.rpc('staff_id_badge_delete',{p_code:code});}catch(e){x={error:e};}
     if(x&&x.error){_ibgSay(x.error);return;}
     const B=_ibg();B.rows=(B.rows||[]).filter(q=>q.code!==code);
-    logAction(t('ibgLogDelete').replace('{0}',nm));toast(t('ibgDeleted'),'success');renderTeam();
+    logAction(_lgw(()=>t('ibgLogDelete').replace('{0}',nm)));toast(t('ibgDeleted'),'success');renderTeam();
   }});
 }
 function _ibgAddOpen(){
@@ -894,7 +894,7 @@ async function _ibgGiveSave(code,no){
   let x;try{x=await sb.rpc('staff_id_badge_assign',{p_code:code,p_customer:cid,p_day:day});}catch(e){x={error:e};}
   if(x&&x.error){_ibgSay(x.error);return;}
   const p=(_ibg().people||[]).find(q=>q.id===cid),nm=(p&&p.name)||'';
-  closeConfirm();logAction(t('ibgLogGive').replace('{0}',no).replace('{1}',nm));toast(t('ibgGiven').replace('{0}',no).replace('{1}',nm),'success');
+  closeConfirm();logAction(_lgw(()=>t('ibgLogGive').replace('{0}',no).replace('{1}',nm)));toast(t('ibgGiven').replace('{0}',no).replace('{1}',nm),'success');
   if(_ibg().rows)_ibgLoad();
 }
 async function _ibgBack(code,no){
@@ -902,7 +902,7 @@ async function _ibgBack(code,no){
   let x;try{x=await sb.rpc('staff_id_badge_return',{p_code:code});}catch(e){x={error:e};}
   if(x&&x.error){_ibgSay(x.error);return;}
   const m=document.querySelector('#confirm-modal .ibg-box');if(m)closeConfirm();
-  logAction(t('ibgLogBack').replace('{0}',no));toast(t('ibgBackDone'),'success');
+  logAction(_lgw(()=>t('ibgLogBack').replace('{0}',no)));toast(t('ibgBackDone'),'success');
   if(_ibg().rows)_ibgLoad();
 }
 // ── The card a scan opens: who this is, whether the badge still stands, and everything the account holds ──
@@ -922,7 +922,7 @@ async function _ibgOpen(code,peek){
   _ibgCard(d);
   if(!d.found||peek)return;
   try{if(navigator.vibrate)navigator.vibrate(60);}catch(_){}
-  logAction(t('ibgLogScan').replace('{0}',(d.who&&d.who.name)||_ibgName(d)));
+  logAction(_lgw(()=>t('ibgLogScan').replace('{0}',(d.who&&d.who.name)||_ibgName(d))));
   const row=_ibgRow(d.code);if(row){row.scans=(row.scans||0)+1;row.last_scan_at=new Date().toISOString();if(S.staffTab==='team'&&S.teamView==='idbadges')renderTeam();}
 }
 function _ibgAcct(cid){closeConfirm();openAccountHistory(cid);}

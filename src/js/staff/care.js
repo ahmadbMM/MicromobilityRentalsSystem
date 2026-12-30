@@ -227,7 +227,7 @@ async function _crWrite(id,patch,ctx){
 async function _crStatus(id,st){
   const x=_crGet(id);if(!x||!CR_ST[st]||x.status===st)return;
   if(!(await _crWrite(id,{status:st},'care '+st)))return;
-  const msg=t('crDone_'+st).replace('{0}',_crName(x));logAction(msg,{k:'care',e:'care_cases',id:String(id)});toast(msg,'success');
+  const msg=_lgw(()=>t('crDone_'+st).replace('{0}',_crName(x)));logAction(msg,{k:'care',e:'care_cases',id:String(id)});toast(msg,'success');
   _crPaint();_crPopPaint();
 }
 async function _crSave(id){
@@ -237,7 +237,7 @@ async function _crSave(id){
   Object.keys(cmp).forEach(k=>{const nv=v(k);if(nv!=null&&nv!==String(x[cmp[k]]||''))p[cmp[k]]=nv;});
   if(!Object.keys(p).length){toast(t('sfsNoChange'),'info');return;}
   if(!(await _crWrite(id,p,'care save')))return;
-  const msg=t(p.reply?'crReplied':'crSaved').replace('{0}',_crName(x));logAction(msg,{k:'care',e:'care_cases',id:String(id)});toast(msg,'success');
+  const msg=_lgw(()=>t(p.reply?'crReplied':'crSaved').replace('{0}',_crName(x)));logAction(msg,{k:'care',e:'care_cases',id:String(id)});toast(msg,'success');
   _crPaint();_crPopPaint();
 }
 // The recovery message was opened in WhatsApp (the link itself is logged as a WhatsApp, care_sorry): the case is Contacted.
@@ -252,7 +252,7 @@ async function _crRemedy(id,k){
   if(r&&r.error){_writeErr(r,'care remedy');_crPopPaint();return;}
   const d=r&&r.data||{};
   if(!d.ok){toast(t({manager:'crErrMgr',account:'crErrAcct',used:'crErrUsed'}[d.error]||'errConnection'),'error');_crPopPaint();return;}
-  const msg=t('crRemDone').replace('{0}',t(CR_REMEDY[k])).replace('{1}',_crName(x))+(d.code?' · '+d.code:'');
+  const msg=_lgw(()=>t('crRemDone').replace('{0}',t(CR_REMEDY[k])).replace('{1}',_crName(x))+(d.code?' · '+d.code:''));
   logAction(msg,{k:'care',e:'care_cases',id:String(id)});toast(msg,'success');
   await _crLoad(true);
 }

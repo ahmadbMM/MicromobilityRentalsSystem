@@ -306,7 +306,7 @@ async function _paRun(reset,more){
 function _paCust(r){
   if(r.customer_id){const c=_custById(r.customer_id);return c?c.name||r.customer_id:r.customer_id;}
   if(r.booking_id){const e=_qGet(r.booking_id);return e?`#${e.queueNum} ${e.name||''}`:r.booking_id;}
-  return r.what?`${r.what}${r.n_rows!=null?' · '+t('piiRowsN').replace('{0}',r.n_rows):''}`:'—';
+  return r.what?`${r.what}${r.n_rows!=null?' · '+_tn('cntRows',r.n_rows):''}`:'—';
 }
 function _paFields(r){return(r.fields||[]).map(f=>t('piiFld_'+f)).join(', ')||'—';}
 function _paRowHtml(r){
@@ -521,7 +521,7 @@ function _exPrint(){
     <table><thead><tr><th>${t('colDate')}</th><th>${t('exType')}</th><th>${t('exWhat')}</th><th>${t('logColAmount')}</th><th>${t('exOperator')}</th><th>${t('exReason')}</th></tr></thead>
     <tbody>${list.map(i=>`<tr><td>${esc(_auWhen(i.at))}</td><td>${esc(_exTypeName(i.type))}</td><td>${esc(i.what.join(', '))}${i.cust?' · <bdi>'+esc(i.cust)+'</bdi>':''}</td><td>${_rpAmt(i.amt)}</td><td><bdi>${esc(i.op||'—')}</bdi></td><td>${esc(i.reason||'')}</td></tr>`).join('')||`<tr><td colspan="6" class="rp-empty">—</td></tr>`}</tbody></table>`;
   _openReport(_reportShell({rid:'exc',kind:t('exTitle'),title:t('exTitle'),subtitle:`${R.from} → ${R.to}${E.op?' · '+esc(E.op):''}`,body}));
-  logAction(`${t('exTitle')}: ${R.from} → ${R.to}`);
+  logAction(_lgw(()=>`${t('exTitle')}: ${R.from} → ${R.to}`));
 }
 
 // ── M4: the till ──────────────────────────────────────────────────────────────────────────────────

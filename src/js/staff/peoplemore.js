@@ -1,4 +1,4 @@
-function _bdAgo(days){return days===1?t('bdYesterday'):t('bdDaysAgo').replace('{0}',days);}
+function _bdAgo(days){return days===1?t('bdYesterday'):_tn('cntDaysAgo',days);}
 // The earliest ride each member has booked from today on, one pass over the queue.
 function _bdNextRides(today){
   const m=new Map();
@@ -157,7 +157,7 @@ async function _bdIcs(){
   document.body.appendChild(a);a.click();document.body.removeChild(a);
   setTimeout(()=>URL.revokeObjectURL(url),1500);
   _piiExport(t('commTabBirthdays')+' (.ics)',B.rows.length,['birth_date'],'export');
-  toast(t('bdCalendarDone').replace('{0}',B.rows.length),'success');
+  toast(_tnk('bdCalendarDone',B.rows.length).replace('{0}',B.rows.length),'success');
 }
 // ── A week of birthdays on paper (the user, 2026-11-11: "add a print button in birthdays section that makes me choose a
 // saturday then it prints all the names that have their birthdays from the sunday before that saturday until the
@@ -182,7 +182,7 @@ function _bdWkRows(sat){
   return{sun,sat,rows};
 }
 function _bdWkRange(sun,sat){const f={weekday:'short',day:'numeric',month:'short'};return _bdDate(sun,f)+' – '+_bdDate(sat,f)+' '+_bdDate(sat,{year:'numeric'});}
-function _bdWkInfo(sat){const W=_bdWkRows(sat),n=W.rows.length;return`<div>${esc(_bdWkRange(_isoAddDays(sat,-6),sat))} · ${esc(n?(n===1?t('bdWkOne'):t('bdWkN').replace('{0}',n)):t('bdWkNone'))}</div>${_bdCkWkList(W)}`;}
+function _bdWkInfo(sat){const W=_bdWkRows(sat),n=W.rows.length;return`<div>${esc(_bdWkRange(_isoAddDays(sat,-6),sat))} · ${esc(n?(n===1?t('bdWkOne'):_tnk('bdWkN',n).replace('{0}',n)):t('bdWkNone'))}</div>${_bdCkWkList(W)}`;}
 // Eight weeks back to twelve ahead.
 function _bdWkOpen(){
   const cur=_bdWkSat(),sats=Array.from({length:21},(_,i)=>_isoAddDays(cur,(i-8)*7));

@@ -75,7 +75,7 @@ async function _tagHide(id,on){
   if(!_tagHideOk()){toast(t('auNoDb'),'warning');return;}
   if(on&&S.amTagFilter===id)S.amTagFilter='';
   if(!(await _tagHidePut(id,on)))return;
-  const msg=t(on?'tgArchivedToast':'tgRestoredToast').replace('{0}',()=>tg.name||'');
+  const msg=_lgw(()=>t(on?'tgArchivedToast':'tgRestoredToast').replace('{0}',()=>tg.name||''));
   pushUndo(msg,async()=>{if(!(await _tagHidePut(id,!on)))return false;});
   toast(msg,'success');
 }

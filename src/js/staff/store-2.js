@@ -239,7 +239,7 @@ async function _stoPeStock(i){
   x.stock=n;x.delta='';
   const O=_sto();if(O.vars)O.vars=O.vars.map(v=>v.id===x.id?{...v,stock:n}:v);
   toast(t('stoStockSet').replace('{0}',n));
-  logAction(`${t('stoStockApply')} ${x.sku||x.size||''}: ${d>0?'+':''}${d} = ${n}`,{k:'store',e:'store_variant',id:x.id});
+  logAction(_lgw(()=>`${t('stoStockApply')} ${x.sku||x.size||''}: ${d>0?'+':''}${d} = ${n}`),{k:'store',e:'store_variant',id:x.id});
   if(S._stoPe===P)_stoPeDraw();
 }
 // The file picker, opened in the tap itself (a picker opened after a part had to load would be refused without the tap).
@@ -399,7 +399,7 @@ async function _stoPeSave(){
   if(!bad&&await _spsPeSaveMore(P))bad=true; // SPM-S2: its private row, variant costs and collections
   P.busy=false;
   if(bad){if(S._stoPe===P)_stoPeDraw();await _stoProdLoad(true);return;}
-  logAction(`${t('stoProducts')}: ${name}`,{k:'store',e:'store_product',id:P.id});
+  logAction(_lgw(()=>`${t('stoProducts')}: ${name}`),{k:'store',e:'store_product',id:P.id});
   toast(t('stoProductSaved'));
   S._stoPe=null;_stoPeDraw();
   await _stoProdLoad(true);
@@ -428,7 +428,7 @@ function _stoPeDelete(){
     const r=await sb.from('store_products').delete().eq('id',P.id);
     if(_writeErr(r,'store product delete'))return;
     _stoImgFree(P.images.concat(P.removed,P.added),P.id).then(_catStorageRemove);
-    logAction(`${t('stoDeleteProduct')}: ${P.f.name_en||''}`,{k:'store',e:'store_product',id:P.id});
+    logAction(_lgw(()=>`${t('stoDeleteProduct')}: ${P.f.name_en||''}`),{k:'store',e:'store_product',id:P.id});
     toast(t('stoProductDeleted'));
     if(S._stoPe===P){S._stoPe=null;_stoPeDraw();}
     await _stoProdLoad(true);
@@ -518,7 +518,7 @@ async function _payRfGo(){
   if(r.error){if(here){P.err=_payRfSay(r.error);_payRfDraw();}else toast(_payRfSay(r.error),'error');_payAfter(P);return;}
   const d=r.data||{},toWal=d.dest==='wallet'||P.dest==='wallet';
   haptic();toast(t(toWal?'payRefundedWal':d.status==='done'?'payRefundedCard':'payRefundSent').replace('{0}',_money(d.amount||amt,_NOISO)));
-  logAction(`${t('payRefundBtn')} ${P.title}: ${_money(amt,_NOISO)} · ${t(toWal?'payToWallet':'payToCard')} · ${why}`,{k:'refund',e:P.order?'store_order':P.booking?'booking':'payment',id:P.order||P.booking||P.payment||P.refund,amt});
+  logAction(_lgw(()=>`${t('payRefundBtn')} ${P.title}: ${_money(amt,_NOISO)} · ${t(toWal?'payToWallet':'payToCard')} · ${why}`),{k:'refund',e:P.order?'store_order':P.booking?'booking':'payment',id:P.order||P.booking||P.payment||P.refund,amt});
   if(here){S._payRf=null;_payRfDraw();}
   if(P.order)_stoPush(P.order,'refund'); // N04
   _payAfter(P);
@@ -534,7 +534,7 @@ async function _payDecGo(){
   P.busy=false;
   if(r.error){if(here){P.err=_payRfSay(r.error);_payRfDraw();}else toast(_payRfSay(r.error),'error');return;}
   toast(t('payDeclined'));
-  logAction(`${t('payDecline')} ${P.title}: ${why}`,{k:'refund',e:'payment_refund',id:P.refund});
+  logAction(_lgw(()=>`${t('payDecline')} ${P.title}: ${why}`),{k:'refund',e:'payment_refund',id:P.refund});
   if(here){S._payRf=null;_payRfDraw();}
   _payAfter(P);
 }
@@ -887,8 +887,8 @@ async function _paySetSave(){
   const ok=await _webRestore(ch.map(k=>({key:k,value:next[k]})));
   if(!ok){if(b)b.disabled=false;return;}
   _pay().set=null;_pay().hAt=0; // the History is read again with the change in it
-  pushUndo(t('paySetSavedLog').replace('{0}',ch.join(', ')),async()=>{const r=await _webRestore(prev);_pay().set=null;_pay().hAt=0;_payRepaint();return r;});
-  logAction(`${t('paySettings')}: ${ch.join(', ')}`,{k:'settings',e:'site_content',id:'pay'});
+  pushUndo(_lgw(()=>t('paySetSavedLog').replace('{0}',ch.join(', '))),async()=>{const r=await _webRestore(prev);_pay().set=null;_pay().hAt=0;_payRepaint();return r;});
+  logAction(_lgw(()=>`${t('paySettings')}: ${ch.join(', ')}`),{k:'settings',e:'site_content',id:'pay'});
   toast(t('paySetSaved'));
   _payRepaint();
 }
@@ -918,7 +918,7 @@ function _xpHtml(){
   if(!X.packs)return X.err?_loadErr(esc(t('errConnection')),_on("_xpLoad",true)):skeletonList();
   const ty=x=>x?typeLabel(x):'',pill=(c,l)=>`${_pill(_stTone(c),esc(l),'sto-pill '+c)}`;
   const pk=X.packs.map(p=>`<div class="pay-row xp-row">
-    <div class="pay-r-what"><b dir="auto">${esc(_xpTitle(p))}</b><span class="sto-muted">${esc([_evKindName(p.kind),t('payXpN').replace('{0}',p.lessons),ty(p.bike_type),t('payXpMonths').replace('{0}',p.months)].filter(Boolean).join(' · '))}</span></div>
+    <div class="pay-r-what"><b dir="auto">${esc(_xpTitle(p))}</b><span class="sto-muted">${esc([_evKindName(p.kind),_tn('cntSess',p.lessons),ty(p.bike_type),_tnk('payXpMonths',p.months).replace('{0}',p.months)].filter(Boolean).join(' · '))}</span></div>
     <div class="pay-r-amt">${_money(p.price)}<span class="sto-muted">${esc(t('payXpSold').replace('{0}',p.sold||0))}</span></div>
     <div class="pay-r-st">${p.active?pill('pay-p-paid',t('stoActive')):pill('pay-p-expired',t('payXpOff'))}</div>
     <div class="pay-r-acts">${adm?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_xpPkOpen',p.id)}">${esc(t('editBtn'))}</button>`:''}</div></div>`).join('');
@@ -978,7 +978,7 @@ async function _xpPkSave(){
   if(r.error){P.err=_rpcSay(r.error);_xpPkDraw();return;}
   const X=_pay().xp||{},row=r.data&&r.data.id?r.data:{...o},i=(X.packs||[]).findIndex(x=>x.id===row.id);
   if(X.packs){if(i>=0)X.packs[i]={...X.packs[i],...row};else X.packs.unshift({sold:0,...row});}
-  logAction(`${t('payXpPacks')}: ${o.title_en}`,{k:'settings',e:'xp_packs',id:String(row.id||'')});
+  logAction(_lgw(()=>`${t('payXpPacks')}: ${o.title_en}`),{k:'settings',e:'xp_packs',id:String(row.id||'')});
   toast(t('payXpSaved'));S._xpPk=null;_xpPkDraw();_payRepaint();
 }
 // The xp.* keys, as the website and the database read them (B5's xp.general.*, B6's xp.gifts, xp.guardianTick, xp.earlyBird,
@@ -1041,8 +1041,8 @@ async function _xpSetSave(){
   const prev=ch.map(k=>({key:k,value:cur(k)})),b=document.getElementById('xs-save');if(b)b.disabled=true;
   if(!(await _webRestore(ch.map(k=>({key:k,value:next[k]}))))){if(b)b.disabled=false;return;}
   _pay().xset=null;
-  pushUndo(t('paySetSavedLog').replace('{0}',ch.join(', ')),async()=>{const r=await _webRestore(prev);_pay().xset=null;_payRepaint();return r;});
-  logAction(`${t('payKXp')}: ${ch.join(', ')}`,{k:'settings',e:'site_content',id:'xp'});
+  pushUndo(_lgw(()=>t('paySetSavedLog').replace('{0}',ch.join(', '))),async()=>{const r=await _webRestore(prev);_pay().xset=null;_payRepaint();return r;});
+  logAction(_lgw(()=>`${t('payKXp')}: ${ch.join(', ')}`),{k:'settings',e:'site_content',id:'xp'});
   toast(t('paySetSaved'));_payRepaint();
 }
 
@@ -1210,7 +1210,7 @@ async function _stoRtGo(ok){
   if(res===null){_stoDlgDraw();return;}
   if(res.error){D.err=_stoSay(res.error);_stoDlgDraw();return;}
   haptic();toast(t(ok?'stoRtApprovedT':'stoRtRefusedT').replace('{0}','MM-'+r.order_no));
-  logAction(`${t(ok?'stoRtApprove':'stoRtRefuse')} MM-${r.order_no}${amt>0?' · '+_money(amt,_NOISO):''}${note?': '+note:''}`,{k:'store',e:'store_order',id:r.order_id,amt:amt||undefined});
+  logAction(_lgw(()=>`${t(ok?'stoRtApprove':'stoRtRefuse')} MM-${r.order_no}${amt>0?' · '+_money(amt,_NOISO):''}${note?': '+note:''}`),{k:'store',e:'store_order',id:r.order_id,amt:amt||undefined});
   if(res.data&&res.data.id)_stoPut(res.data);
   _stoLPut('returns',{id:r.id,status:ok?'approved':'refused',amount:ok&&!ex?amt:null,decided_at:new Date().toISOString()});
   _stoDlgClose();renderStore();_stoCounts(true);if(S._pay)S._pay.oat=0;
@@ -1245,7 +1245,7 @@ async function _stoReqSet(id,st){
   if(r.error){toast(_stoSay(r.error),'error');return;}
   const row=(L.rows||[]).find(x=>x.id===id);
   _stoLPut('requests',r.data&&r.data.id?r.data:{id,status:st});
-  logAction(`${t('stoRequests')}: ${row?row.product_name+' · '+row.name:''} · ${t(STO_ST2.requests[st]||'stoRqOpen')}`,{k:'store',e:'store_stock_request',id});
+  logAction(_lgw(()=>`${t('stoRequests')}: ${row?row.product_name+' · '+row.name:''} · ${t(STO_ST2.requests[st]||'stoRqOpen')}`),{k:'store',e:'store_stock_request',id});
   renderStore();
 }
 
@@ -1268,7 +1268,7 @@ async function _stoRevSet(id,st){
   let r;try{r=await sb.rpc('staff_store_review_set',{p_id:id,p_status:st});}catch(e){r={error:e};}
   if(r.error){toast(_stoSay(r.error),'error');return;}
   _stoLPut('reviews',r.data&&r.data.id?r.data:{id,status:st});
-  logAction(`${t('stoReviews')}: ${t(STO_ST2.reviews[st]||'stoRvPending')}`,{k:'store',e:'store_review',id});
+  logAction(_lgw(()=>`${t('stoReviews')}: ${t(STO_ST2.reviews[st]||'stoRvPending')}`),{k:'store',e:'store_review',id});
   renderStore();
 }
 
@@ -1317,7 +1317,7 @@ async function _stoCodeSave(){
   const r=D.isNew?await sb.from('store_promo_codes').insert({code,...row,created_by:_opName()||null}):await sb.from('store_promo_codes').update({...row,updated_at:new Date().toISOString()}).eq('code',code);
   D.busy=false;
   if(_stoDlgRefused(r)||_writeErr(r,'store promo code')){_stoDlgDraw();return;}
-  logAction(`${t('stoCodes')}: ${code} · ${_stoCodeOff(row)}${row.active?'':' · '+t('stoCodeOff')}`,{k:'store',e:'store_promo_code',id:code});
+  logAction(_lgw(()=>`${t('stoCodes')}: ${code} · ${_stoCodeOff(row)}${row.active?'':' · '+t('stoCodeOff')}`),{k:'store',e:'store_promo_code',id:code});
   toast(t('stoCodeSaved').replace('{0}',code));
   _stoLPut('codes',D.isNew?{code,...row,uses:0,created_at:new Date().toISOString()}:{code,...row},'code');
   _stoDlgClose();renderStore();
@@ -1329,7 +1329,7 @@ function _stoCodeDel(){
   confirmDialog({title:t('stoCodeDelQ').replace('{0}',code),body:esc(t('stoCodeDelBody')),confirmLabel:t('stoCodeDel'),confirmClass:'btn-red',cancelLabel:t('stoBack'),onConfirm:async()=>{
     const r=await sb.from('store_promo_codes').delete().eq('code',code);
     if(_writeErr(r,'store promo code delete'))return;
-    logAction(`${t('stoCodeDel')}: ${code}`,{k:'store',e:'store_promo_code',id:code});
+    logAction(_lgw(()=>`${t('stoCodeDel')}: ${code}`),{k:'store',e:'store_promo_code',id:code});
     const L=_stoL('codes');if(L.rows)L.rows=L.rows.filter(x=>x.code!==code);
     if(S._stoDlg===D)_stoDlgClose();renderStore();
   }});
@@ -1392,7 +1392,7 @@ async function _stoGcIssueGo(){
   if(r.error){D.err=_stoSay(r.error);_stoDlgDraw();return;}
   const c=r.data||{};
   D.done={id:c.id,code:c.code,amount:Number(c.amount)||a,expires_at:c.expires_at||null};
-  haptic();logAction(`${t('stoGcIssue')}: ${_money(a,_NOISO)}${D.note.trim()?' · '+D.note.trim():''}`,{k:'store',e:'store_gift_card',id:c.id,amt:a});
+  haptic();logAction(_lgw(()=>`${t('stoGcIssue')}: ${_money(a,_NOISO)}${D.note.trim()?' · '+D.note.trim():''}`),{k:'store',e:'store_gift_card',id:c.id,amt:a});
   if(c.id)_stoLPut('cards',{status:'active',balance:a,amount:a,note:D.note.trim()||null,issued_by:_opName()||null,created_at:new Date().toISOString(),...c});
   _stoDlgDraw();renderStore();
 }
@@ -1405,7 +1405,7 @@ async function _stoGcVoidGo(){
   D.busy=false;
   if(r===null){_stoDlgDraw();return;}
   if(r.error){D.err=_stoSay(r.error);_stoDlgDraw();return;}
-  logAction(`${t('stoGcVoidBtn')} ${D.c.code}: ${why}`,{k:'store',e:'store_gift_card',id:D.c.id});
+  logAction(_lgw(()=>`${t('stoGcVoidBtn')} ${D.c.code}: ${why}`),{k:'store',e:'store_gift_card',id:D.c.id});
   toast(t('stoGcVoided').replace('{0}',D.c.code));
   _stoLPut('cards',{void_reason:why.slice(0,120),...(r.data&&r.data.id?r.data:{}),id:D.c.id,status:'void',balance:0}); // the reason as the database kept it (120 characters)
   _stoDlgClose();renderStore();
@@ -1421,7 +1421,7 @@ async function _stoGcExtGo(){
   if(r===null){_stoDlgDraw();return;}
   if(r.error){D.err=_stoSay(r.error);_stoDlgDraw();return;}
   const c=r.data&&r.data.id?r.data:{id:D.c.id,expires_at:new Date(Date.parse(_stoDayAdd(d,0,1)+'T00:00:00+03:00')).toISOString()};
-  logAction(`${t('stoGcExtBtn')} ${D.c.code}: ${d}`,{k:'store',e:'store_gift_card',id:D.c.id});
+  logAction(_lgw(()=>`${t('stoGcExtBtn')} ${D.c.code}: ${d}`),{k:'store',e:'store_gift_card',id:D.c.id});
   toast(t('stoGcExtended').replace('{0}',D.c.code).replace('{1}',shortDate(d)));
   _stoLPut('cards',{...c,id:D.c.id});
   _stoDlgClose();renderStore();
@@ -1482,7 +1482,7 @@ function _stoSlip(){
   const P=S._stoSheet,o=P&&_stoOrder(P.id);if(!o)return;
   const rows=(o.items||[]).filter(i=>!i.gift_card).map(i=>`<tr><td>${esc(i.name||'')}${i.variant?`<br>${esc(i.variant)}`:''}</td><td class="rp-tc">${Number(i.qty)||0}</td></tr>`).join('');
   _stoPrintWin(t('stoSlipT'),`<div class="rc-meta"><span>${esc(t('stoOrderNo').replace('{0}',''))}</span><bdi>${esc(_stoNo(o))}</bdi></div>${o.gift_note?`<div class="sub">${esc(o.gift_note)}</div>`:''}<table role="presentation"><tbody>${rows}</tbody></table>`);
-  logAction(`${t('stoSlipBtn')} ${_stoNo(o)}`,{k:'store',e:'store_order',id:o.id});
+  logAction(_lgw(()=>`${t('stoSlipBtn')} ${_stoNo(o)}`),{k:'store',e:'store_order',id:o.id});
 }
 function _stoGcPrint(id){
   const c=(_stoL('cards').rows||[]).find(x=>x.id===id)||(S._stoDlg&&S._stoDlg.done&&S._stoDlg.done.id===id?S._stoDlg.done:null);if(!c)return;
@@ -1515,7 +1515,7 @@ async function _stoSmsa(){
     if(m==='state'||m==='not_found'){P.err=t(m==='state'?'stoErrStatus':'stoErrGone');if(S._stoSheet===P)_stoSheetDraw();_stoLoad(true);return;}
     P.err=m==='smsa_off'?t('stoSmsaOff'):m==='SIGNED_OUT'||m==='signin'?t('paySignedOut'):m==='NETWORK'?t('errNoInternet'):t('stoSmsaErr').replace('{0}',m.slice(0,120));if(S._stoSheet===P)_stoSheetDraw();return;}
   if(d.label)_stoPdf(d.label,'SMSA-'+String(d.awb||_stoNo(o)).replace(/[^A-Za-z0-9-]/g,'')+'.pdf');
-  logAction(`${t('stoSmsaBtn')} ${_stoNo(o)}: ${d.awb||''}`,{k:'store',e:'store_order',id:o.id});
+  logAction(_lgw(()=>`${t('stoSmsaBtn')} ${_stoNo(o)}: ${d.awb||''}`),{k:'store',e:'store_order',id:o.id});
   // the waybill exists at SMSA but the route could not mark the order shipped (saved false): the ship form opens with
   // SMSA and the waybill filled in, for staff to save
   if(d.saved===false){P.mode='ship';P.courier='SMSA';P.track=String(d.awb||'');P.err=t('stoSmsaUnsaved').replace('{0}',String(d.awb||''));if(S._stoSheet===P)_stoSheetDraw();return;}
@@ -1604,7 +1604,7 @@ async function _stoSeen(id){
   const a=(A.arr||[]).find(x=>x.order_id===id),ar=(r.data&&r.data.arrival)||{};
   if(a){a.seen_at=a.seen_at||ar.seen_at||new Date().toISOString();a.seen_by=a.seen_by||ar.seen_by||'';}
   S._stoArrN=(A.arr||[]).filter(x=>!x.seen_at).length;_stoTabLabelSync();
-  haptic();logAction(`${t('stoArrSeen')} MM-${a?a.no:''}`,{k:'store',e:'store_order',id});
+  haptic();logAction(_lgw(()=>`${t('stoArrSeen')} MM-${a?a.no:''}`),{k:'store',e:'store_order',id});
   _stoRepaint();
 }
 
@@ -1720,7 +1720,7 @@ async function _stoBGo(ready){
   _stoAfPut(o.id,r.data);P.b=null;P.mode='';
   // the photos taken off the build (saved before, or added and removed in this form) leave the storage too: /media is served by address
   {const keep=new Set(B.ph),dead=[...new Set([...(B.orig||[]),...B.added])].filter(u=>!keep.has(u));if(dead.length)_catStorageRemove(dead);}
-  haptic();logAction(`${t('stoBuildH')} ${_stoNo(o)}`,{k:'store',e:'store_order',id:o.id});
+  haptic();logAction(_lgw(()=>`${t('stoBuildH')} ${_stoNo(o)}`),{k:'store',e:'store_order',id:o.id});
   if(ready)return _stoSet('ready');
   toast(t('stoBuildSaved'));_stoSheetDraw();
 }
@@ -1733,7 +1733,7 @@ async function _stoBClear(){
   P.busy=false;
   if(r.error){P.err=_stoSay(r.error);_stoSheetDraw();return;}
   _stoAfPut(o.id,r.data);_stoBDrop(P);P.mode='';if(old.length)_catStorageRemove(old);
-  logAction(`${t('stoBuildClear')} ${_stoNo(o)}`,{k:'store',e:'store_order',id:o.id});
+  logAction(_lgw(()=>`${t('stoBuildClear')} ${_stoNo(o)}`),{k:'store',e:'store_order',id:o.id});
   _stoSheetDraw();
 }
 
@@ -1776,7 +1776,7 @@ async function _stoClGo(st){
   if(c.order_id)_stoAfPut(c.order_id,r.data);
   const A=_stoA();if(A.cl)A.cl=st==='in_progress'?A.cl.map(x=>x.id===c.id?{...x,state:st}:x):A.cl.filter(x=>x.id!==c.id);
   haptic();toast(t('stoClDone').replace('{0}','MM-'+(c.no||'')).replace('{1}',t(STO_CL[st])));
-  logAction(`${t('stoClaims')} MM-${c.no||''}: ${t(STO_CL[st])}${reply?' · '+reply:''}`,{k:'store',e:'store_order',id:c.order_id});
+  logAction(_lgw(()=>`${t('stoClaims')} MM-${c.no||''}: ${t(STO_CL[st])}${reply?' · '+reply:''}`),{k:'store',e:'store_order',id:c.order_id});
   _stoDlgClose();_stoRepaint();
 }
 
@@ -1815,7 +1815,7 @@ function _stoQtBody(D){
 async function _stoQtCopy(id){
   const q=_stoQtGet(id)||(S._stoDlg&&S._stoDlg.q);if(!q)return;const u=_stoQtLink(q);
   try{await navigator.clipboard.writeText(u);toast(t('stoQtCopied'));}catch(_){toast(u,'info');}
-  logAction(`${t('stoQtCopy')} Q-${q.no}`,{k:'store',e:'store_quote',id:q.id});
+  logAction(_lgw(()=>`${t('stoQtCopy')} Q-${q.no}`),{k:'store',e:'store_quote',id:q.id});
 }
 function _stoQtWaLog(id){const q=_stoQtGet(id);if(q)logAction(`WhatsApp Q-${q.no}`,{k:'store',e:'store_quote',id});}
 function _stoQtVoid(){
@@ -1826,7 +1826,7 @@ function _stoQtVoid(){
     let r;try{r=await sb.rpc('staff_store_quote_void',{p_id:q.id});}catch(e){r={error:e};}
     if(r.error){toast(_stoSay(r.error),'error');_stoLLoad('quotes',true);return;}
     _stoLPut('quotes',r.data&&r.data.id?r.data:{id:q.id,status:'void',state:'void'});
-    logAction(`${t('stoQtWithdraw')} Q-${q.no}`,{k:'store',e:'store_quote',id:q.id});
+    logAction(_lgw(()=>`${t('stoQtWithdraw')} Q-${q.no}`),{k:'store',e:'store_quote',id:q.id});
     if(S._stoDlg===D)_stoDlgClose();renderStore();
   }});
 }
@@ -1906,7 +1906,7 @@ async function _stoQeSave(){
   const n=!r.error&&r.data&&r.data.id?r.data:null;
   if(!n){D.err=r.error?_stoSay(r.error):t('errConnection');_stoDlgDraw();if(r.error&&/^STORE_QUOTE_ITEMS/.test(String(r.error.message||'')))_stoProdLoad(true);return;}
   _stoLPut('quotes',n);
-  haptic();logAction(`${t(D.id?'stoQeEditLog':'stoQeNewLog')} Q-${n.no}`,{k:'store',e:'store_quote',id:n.id,amt:Number(n.subtotal)||undefined});
+  haptic();logAction(_lgw(()=>`${t(D.id?'stoQeEditLog':'stoQeNewLog')} Q-${n.no}`),{k:'store',e:'store_quote',id:n.id,amt:Number(n.subtotal)||undefined});
   S._stoDlg=null;_stoDlgOpen({k:'quote',q:n,done:1});renderStore();
 }
 
@@ -1921,7 +1921,7 @@ async function _stoPush(id,kind){
   let tok='';try{const s=await sb.auth.getSession();tok=(s&&s.data&&s.data.session&&s.data.session.access_token)||'';}catch(_){}
   if(!tok)return;
   let d=null;try{const res=await fetch('/api/push-send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({store:true,staffToken:tok,customerId:to.customer_id,title:w[ar?2:0],message:w[ar?3:1].replace('{0}',no),url:to.url,tag:'order-'+no,lang:ar?'ar':'en'})});d=await res.json().catch(()=>null);}catch(_){}
-  if(d&&d.ok&&d.sent>0)logAction(`${t('stoPushLog')} MM-${no}: ${w[0]}`,{k:'store',e:'store_order',id});
+  if(d&&d.ok&&d.sent>0)logAction(_lgw(()=>`${t('stoPushLog')} MM-${no}: ${w[0]}`),{k:'store',e:'store_order',id});
   else if(!d||(d.ok===false&&!d.skipped))toast(t('stoPushFail').replace('{0}','MM-'+no),'info');
 }
 
@@ -1953,7 +1953,7 @@ async function _stoImgFill(){
   }
   O.fill=0;renderStore();
   toast(t(bad?'stoFillSome':'stoFillDone').replace('{0}',n).replace('{1}',bad),bad?'error':'info');
-  logAction(`${t('stoFillBtn')}: ${n}`,{k:'store',e:'store_product',id:'images'});
+  logAction(_lgw(()=>`${t('stoFillBtn')}: ${n}`),{k:'store',e:'store_product',id:'images'});
 }
 // N25: the fleet bike a certified pre-owned product was (store_products.fleet_bike_id, once the column exists)
 function _stoFleetCol(){return(_sto().prods||[]).some(p=>p&&'fleet_bike_id' in p);}
@@ -2238,7 +2238,7 @@ async function _spsDupGo(){
   const id=typeof r.data==='string'?r.data:'';
   S._spsD=null;_spsDlgDraw();
   toast(t('spsDupDone').replace('{0}',name));
-  logAction(`${t('stoDuplicate')}: ${name}`,{k:'store',e:'store_product',id:id||D.pid});
+  logAction(_lgw(()=>`${t('stoDuplicate')}: ${name}`),{k:'store',e:'store_product',id:id||D.pid});
   await Promise.all([_stoProdLoad(true),_spsLoad(true)]);
   if(id&&_stoProdById(id))_stoPeOpen(id);
 }
@@ -2305,7 +2305,7 @@ async function _stoRateLoad(force){
 // Units a day a variant (or, given a product, all its active variants) sold over the last 30 days; null before the read.
 function _stoPerDay(vids){const R=_sto().rate;if(!R||!R.by)return null;return Math.max(0,vids.reduce((n,id)=>n+(R.by.get(id)||0),0))/30;}
 function _stoDaysLeft(stock,perDay){return perDay==null||perDay<=0?null:Math.floor((Number(stock)||0)/perDay);}
-function _stoDaysTxt(d){return d==null?'':d<1?t('stoDaysLt1'):t(d===1?'stoDays1':'stoDaysN').replace('{0}',d);}
+function _stoDaysTxt(d){return d==null?'':d<1?t('stoDaysLt1'):_tnk('stoDaysN',d).replace('{0}',d);}
 function _stoRoAt(p){const X=_spsX(),pr=X.roOk&&X.priv&&X.priv.get(p.id),v=pr&&pr.reorder_at;return Number.isInteger(v)&&v>=0?v:null;}
 function _stoRoSuggest(pid){const d=_stoPerDay(_stoVarsOf(pid).filter(v=>v.active).map(v=>v.id));return d?Math.ceil(d*STO_RO_DAYS):null;}
 function _spsPeFill(P){
@@ -2581,7 +2581,7 @@ async function _spsStkGo(){
   if(n!=null)_spsStockSet(D.vid,n);
   S._spsD=null;_spsDlgDraw();
   toast(t('stoStockSet').replace('{0}',n));
-  logAction(`${t(adj?'spsAdjust':'spsCount')} ${_spsVarLbl(v)}: ${adj?(args.p_delta>0?'+':'')+args.p_delta+' ('+t(SPS_RSN[D.rsn])+')':args.p_count} = ${n}`,{k:'store',e:'store_variant',id:D.vid});
+  logAction(_lgw(()=>`${t(adj?'spsAdjust':'spsCount')} ${_spsVarLbl(v)}: ${adj?(args.p_delta>0?'+':'')+args.p_delta+' ('+t(SPS_RSN[D.rsn])+')':args.p_count} = ${n}`),{k:'store',e:'store_variant',id:D.vid});
   const X=_spsX();X.mv.at=0;
 }
 function _spsStockSet(vid,n){
@@ -2662,8 +2662,8 @@ async function _spsRcvGo(){
   if(r.error){D.err=_spsSay(r.error);_spsDlgDraw();return;}
   const units=r.data&&r.data.units!=null?Number(r.data.units):items.reduce((n,i)=>n+i.qty,0);
   S._spsD=null;_spsDlgDraw();
-  toast(t('spsRcvDone').replace('{0}',units));
-  logAction(`${t('spsReceive')}: ${units}${D.ref?' · '+String(D.ref).trim():''}`,{k:'store',e:'store_variant',id:items[0].variant});
+  toast(_tnk('spsRcvDone',units).replace('{0}',units));
+  logAction(_lgw(()=>`${t('spsReceive')}: ${units}${D.ref?' · '+String(D.ref).trim():''}`),{k:'store',e:'store_variant',id:items[0].variant});
   _spsX().mv.at=0;
   await Promise.all([_stoProdLoad(true),set?_spsLoad(true):null]);
   if(S._stoPe){const P=S._stoPe;P.vars.forEach(v=>{const o=_spsVarById(v.id);if(o&&!v.isNew)v.stock=Number(o.stock)||0;});_stoPeDraw();}
@@ -2793,7 +2793,7 @@ async function _spsSupSave(){
   }else if(X.sup)X.sup=X.sup.map(x=>x.id===F.id?{...x,...row}:x);
   S._spsSup=null;_spsSupDraw();
   toast(t('spsSupSaved').replace('{0}',row.name));
-  logAction(`${t('spsSupplier')}: ${row.name}`,{k:'store',e:'store_supplier',id:String(id==null?'':id)});
+  logAction(_lgw(()=>`${t('spsSupplier')}: ${row.name}`),{k:'store',e:'store_supplier',id:String(id==null?'':id)});
   if(F.cb&&id!=null)F.cb(id);
   _stoRepaint();if(S._spsD)_spsDlgDraw();if(S._stoPe)_stoPeDraw();
 }

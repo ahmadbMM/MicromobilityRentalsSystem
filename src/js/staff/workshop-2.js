@@ -71,7 +71,7 @@ function _wsPaysBook(saved){
     if(on!==p.rid)return;
     if(_errBarRetry&&_errBarRetry.rid===p.rid)closeErrorBar();
     if(!ok){_wsUnpay(p.rid);return;} // said already (the device could not store it): the job is given back
-    const msg=t('wsPaidToast').replace('{0}',_wsRef(p)).replace('{1}',_money(p.rows[0].price,_NOISO));
+    const msg=_lgw(()=>t('wsPaidToast').replace('{0}',_wsRef(p)).replace('{1}',_money(p.rows[0].price,_NOISO)));
     logAction(msg);toast(msg);
     if(S.view==='staff'&&S.staffTab==='workshop')renderWorkshop();
   });
@@ -94,7 +94,7 @@ async function _wsPaySave(id){
   // A payment of what was still due is a receipt of its own: the job keeps its first payment and its price (the amount
   // paid becomes the price only on the first payment), and the till's lines say what was paid in all.
   const patch=p0?{}:{...(_ws().noX?{}:{paid_at:at,paid_receipt:rid}),...(j.price_final==null||Number(j.price_final)!==amt?{price_final:amt}:{})};
-  const msg=t('wsPaidToast').replace('{0}',_wsRef(j)).replace('{1}',_money(amt,_NOISO));
+  const msg=_lgw(()=>t('wsPaidToast').replace('{0}',_wsRef(j)).replace('{1}',_money(amt,_NOISO)));
   const done=()=>{logAction(msg);toast(msg);renderWorkshop();};
   // A first payment names its receipt on the job before the till takes the money (full review 2026-12-22, app63-5): the
   // till's lines went first, and when another desk's payment landed between the check above and the job's save, the
@@ -134,7 +134,7 @@ function _wsMechOpen(id){
 async function _wsMechSave(id){
   const j=_wsFind(id);if(!j)return;const v=_nameClean(_wsVal('ws-me')).slice(0,120); // names are letters and spaces
   const b=S._wsDlgBase;closeConfirm();if((b&&b.k==='mech'&&String(b.id)===String(j.id)?b.mechanic:(j.mechanic||''))===v)return;
-  await _wsSave(j,{mechanic:v||null},t('wsMechSaved').replace('{0}',_wsRef(j)).replace('{1}',v||'—'));
+  await _wsSave(j,{mechanic:v||null},_lgw(()=>t('wsMechSaved').replace('{0}',_wsRef(j)).replace('{1}',v||'—')));
 }
 function _wsPartOpen(id){
   const j=_wsFind(id);if(!j)return;
@@ -166,7 +166,7 @@ async function _wsPartSave(id){
     // Worked out from the job as this device holds it, and written only onto that version (2026-11-10): the list is read
     // every 30 s, and a part another device added meanwhile was overwritten, its line and its price gone while its stock
     // stayed taken. Changed since: the job is read again and the line goes on what is there now (three tries).
-    const msg=t('wsPartAdded').replace('{0}',`${it.name} ×${q}`).replace('{1}',_wsRef(j));
+    const msg=_lgw(()=>t('wsPartAdded').replace('{0}',`${it.name} ×${q}`).replace('{1}',_wsRef(j)));
     let ok=false;
     for(let k=0;k<3;k++){
       if(k&&!await _wsFresh(j))break;
@@ -214,11 +214,11 @@ async function _wsReport(){
   (S.cashSales||[]).forEach(r=>{if(r.category==='workshop'&&r.pay!=='refunded'&&!r.voided_at&&!r.refunded_at&&_ksaDayOf(r.created_at)>=from){rev.total+=(Number(r.qty)||0)*(Number(r.price)||0);rev.count++;}});
   rev.total=Math.round(rev.total*100)/100;
   _wsDlg(t('wsRepTitle'),'',`
-    <div class="flx-sum"><span>${t('wsRepTurn')}: <b>${avg==null?'—':esc(t('svcDays').replace('{0}',avg))}</b></span><span>${t('wsRepRev30')}: <b>${_money(rev.total)}</b> (${rev.count})</span></div>
+    <div class="flx-sum"><span>${t('wsRepTurn')}: <b>${avg==null?'—':esc(_tn('cntDays',avg))}</b></span><span>${t('wsRepRev30')}: <b>${_money(rev.total)}</b> (${rev.count})</span></div>
     <div class="flt-phhist">${t('wsRepOpen')}</div>
     <div class="flx-list">${open.map(([s,n])=>`<div class="flx-kv"><span>${esc(_wsStage(s))}</span><b>${n}</b></div>`).join('')}</div>
     <div class="flt-phhist">${t('wsRepParts')}</div>
-    <div class="flx-list">${waiting.length?waiting.map(x=>`<div class="flx-kv"><span><bdi dir="ltr">${esc(_wsRef(x.j))}</bdi> <bdi>${esc(x.j.name)}</bdi></span><b>${esc(t('svcDays').replace('{0}',Math.max(0,x.d)))}</b></div>`).join(''):`<div class="flx-none">${t('wsRepNoParts')}</div>`}</div>
+    <div class="flx-list">${waiting.length?waiting.map(x=>`<div class="flx-kv"><span><bdi dir="ltr">${esc(_wsRef(x.j))}</bdi> <bdi>${esc(x.j.name)}</bdi></span><b>${esc(_tn('cntDays',Math.max(0,x.d)))}</b></div>`).join(''):`<div class="flx-none">${t('wsRepNoParts')}</div>`}</div>
     ${_wsmHtml(done)}`,
     `<span class="ws-flex1"></span><button type="button" class="btn-primary" data-on-click="${_on("closeConfirm")}">${t('closeBtn')}</button>`);
 }

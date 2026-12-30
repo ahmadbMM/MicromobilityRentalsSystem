@@ -150,7 +150,7 @@ async function _webEdSave(secKey){
   if(_writeErr(r,'website editor save')){_webEdSyncSave(secKey);return;}
   // Only what was sent is done with: an edit made while it saved (typed, or a photo that landed) stays unsaved.
   keys.forEach(k=>{if(E.edits[k]===sent[k])delete E.edits[k];});
-  pushUndo(t('webSavedLog').replace('{0}',_webLbl(pg.label)+' · '+_webLbl(sec.label)),()=>_webRestore(prev));
+  pushUndo(_lgw(()=>t('webSavedLog').replace('{0}',_webLbl(pg.label)+' · '+_webLbl(sec.label))),()=>_webRestore(prev));
   toast(t('webSaved'));
   _web().busy=false;await _webLoad(keys);
 }
@@ -397,7 +397,7 @@ function _pkWebCard(){
 }
 async function _pkWebSet(on){
   if(_roNow()){_roRefusal();renderWebsite();return;}
-  const k='account.passkeys',prev=(_web().rows[k]||{}).value,msg=t(on?'pkWebOnLog':'pkWebOffLog');
+  const k='account.passkeys',prev=(_web().rows[k]||{}).value,msg=_lgw(()=>t(on?'pkWebOnLog':'pkWebOffLog'));
   if(!(await _webRestore([{key:k,value:{on:!!on}}]))){renderWebsite();return;}
   pushUndo(msg,()=>_webRestore([{key:k,value:prev===undefined?null:prev}]));
   logAction(msg,{k:'settings',e:'site_content',id:k});

@@ -79,6 +79,6 @@ async function _fpwDo(id){
   try{r=await sb.rpc('staff_set_customer_temp_password',{p_customer_id:c.id,p_new_pwd:pwd});}catch(e){r={error:e};}
   S._fpwBusy=false;_fpwPaint();
   if(!r||r.error||r.data!==true){toast(r&&r.error?_scYSay(r.error):t(r&&r.data===false?'errAccountNotFound':'errConnection'),'error');return;}
-  logAction(t('logStaffResetPwd')+(c.name||''),{k:'pwd',e:'customer',id:c.id}); // never the password itself; the server writes its own line too
+  logAction(_lgw(()=>t('logStaffResetPwd')+(c.name||'')),{k:'pwd',e:'customer',id:c.id}); // never the password itself; the server writes its own line too
   const open=globalThis['_tp'+'MsgOpen'];if(typeof open==='function')open(c.name||'',c.email||'',_waNum(c)||c.phone||'',pwd); // the message, to the WhatsApp number the account holds
 }

@@ -52,7 +52,7 @@ function printBreakfastReport(){
     refNo:'MM-BFR-'+ds.slice(2).replace(/-/g,''),
     note:t('bfRepNote'),
     body});
-  logAction(t('bfRepLog').replace('{0}',shortDate(ds)));
+  logAction(_lgw(()=>t('bfRepLog').replace('{0}',shortDate(ds))));
   _openReport(html,1000,760);
 }
 
@@ -99,6 +99,6 @@ async function printShirtReport(){
     ${given.length?list(given,false):`<div class="rp-none">${t('tszRepNoneGiven')}</div>`}`;
   const html=_reportShell({rid:'tsz',kind:t('tszRepKind'),title:esc(_evName(sess)),
     subtitle:`${dayLabel(sess.day)} &middot; ${shortDate(ds)}`,refNo:'MM-TSZ-'+ds.slice(2).replace(/-/g,''),note:t('tszRepNote'),body});
-  logAction(t('tszRepLog').replace('{0}',shortDate(ds)));
+  logAction(_lgw(()=>t('tszRepLog').replace('{0}',shortDate(ds))));
   _openReport(html,1000,760);
 }

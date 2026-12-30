@@ -1,6 +1,6 @@
 function _nsFillText(){
   const l=_nsFillDates(S.newSessDate,S.newSessRepeat,S.newSessDays,S.n6sEvery,S.n6sUntil);
-  return l.length>1?t('fillPreview').replace('{0}',l.length).replace('{1}',shortDate(l[0])).replace('{2}',shortDate(l[l.length-1])):'';
+  return l.length>1?_tnk('fillPreview',l.length).replace('{0}',l.length).replace('{1}',shortDate(l[0])).replace('{2}',shortDate(l[l.length-1])):'';
 }
 function _nsFillSync(){_ssIftar();const el=document.getElementById('ns-fill');if(el)el.textContent=_nsFillText();}
 function _nsToggleDay(i){const d=new Set(S.newSessDays||[]);if(d.has(i))d.delete(i);else d.add(i);S.newSessDays=[...d].sort((a,b)=>a-b);renderSessions();}
@@ -25,7 +25,7 @@ async function _nsTplSave(){
   const next=[{id,label,form},...before.filter(x=>x.label!==label)].slice(0,12);
   if(!await _optWrite('session_templates',next)){S.staffOptions.session_templates=before;renderSessions();return;}
   S._nsTplId=id; // the rides made next carry it
-  const msg=t('nsTplSaved').replace('{0}',label);
+  const msg=_lgw(()=>t('nsTplSaved').replace('{0}',label));
   logAction(msg);toast(`${msg}`);renderSessions();
   // The future rides made from it follow the edit, if the staffer says so.
   const fut=prev?_nsTplFuture(id):[];
@@ -64,9 +64,9 @@ async function _nsTplPush(tp,list){
   }
   await _sessReload(list.map(x=>x.id));renderSessions();
   if(!n)return;
-  const msg=t('tplPushed').replace('{0}',n);
+  const msg=_lgw(()=>t('tplPushed').replace('{0}',n));
   toast(msg);
-  pushUndo(`${msg} · ${tp.label}`,async()=>{
+  pushUndo(_lgw(()=>`${_lgwV(msg)} · ${tp.label}`),async()=>{
     let ok=true;for(const p of prev){if(await _wr(sb.from('sessions').update(p.back).eq('id',p.id),'undo'))ok=false;}
     await _sessReload(prev.map(p=>p.id));renderSessions();if(!ok)return false;
   });
@@ -90,7 +90,7 @@ async function _nsTplDel(id){
   const before=_nsTpls(),tp=before.find(x=>x.id===id);if(!tp)return;
   if(!await _optWrite('session_templates',before.filter(x=>x.id!==id))){S.staffOptions.session_templates=before;renderSessions();return;}
   renderSessions();
-  pushUndo(`${t('tplDeleted')}: ${tp.label}`,async()=>{
+  pushUndo(_lgw(()=>`${t('tplDeleted')}: ${tp.label}`),async()=>{
     const cur=_nsTpls();
     if(!await _optWrite('session_templates',[tp,...cur.filter(x=>x.id!==tp.id)].slice(0,12)))return false;
     renderSessions();

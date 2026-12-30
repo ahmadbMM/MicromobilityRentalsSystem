@@ -282,8 +282,8 @@ async function _dcApply(field,from,to,rem){
   from.forEach(v=>{d.sel.delete(v);d.off.delete(field+'|'+v);});
   if(rem)d.names=null;
   _dcGen++;
-  logAction(`${t('ansTab')} (${_dcLabel(field)}): ${from.join(', ')} → ${nm}`);
-  toast(t('ansDone').replace('{0}',String(Number(r&&r.data)||0)).replace('{1}',nm));
+  logAction(_lgw(()=>`${t('ansTab')} (${_dcLabel(field)}): ${from.join(', ')} → ${nm}`));
+  toast(_tnk('ansDone',Number(r&&r.data)||0).replace('{0}',String(Number(r&&r.data)||0)).replace('{1}',nm));
   renderCommunity();
 }
 // Ask to correct: the usual flag dialog with this field ticked, for the one account or every account on the row.
@@ -302,14 +302,14 @@ async function _dcForget(akey){
   if(_writeErr(r,'tidy answers forget'))return;
   const x=(d.names||[]).find(n=>n.field===d.field&&n.akey===akey);
   d.names=(d.names||[]).filter(n=>!(n.field===d.field&&n.akey===akey));
-  logAction(`${t('ansTab')} (${_dcLabel(d.field)}): ${t('ansForget')} ${(x&&x.variant)||akey} → ${(x&&x.name)||''}`);
+  logAction(_lgw(()=>`${t('ansTab')} (${_dcLabel(d.field)}): ${t('ansForget')} ${(x&&x.variant)||akey} → ${(x&&x.name)||''}`));
   toast(t('ansForgotToast').replace('{0}',(x&&x.variant)||akey));
   renderCommunity();
 }
 // Not the same (a group) and Looks right (an answer), for the whole team: staff_options answers_tidy_ok, written as Looks
 // fine is (_sxLooksFine): read fresh, written against the row as read, once more when another desk moved it on.
 function _dcOkGo(kind,v){
-  const d=_dcSt();_dcOkAdd(kind+'|'+d.field+'|'+v).then(ok=>{if(!ok)return;logAction(`${t('ansTab')} (${_dcLabel(d.field)}): ${t(kind==='g'?'ansNotSame':'ansRight')}: ${String(v).split('\u001f').join(', ')}`);toast(t(kind==='g'?'ansNotSameToast':'ansOkToast'));renderCommunity();});
+  const d=_dcSt();_dcOkAdd(kind+'|'+d.field+'|'+v).then(ok=>{if(!ok)return;logAction(_lgw(()=>`${t('ansTab')} (${_dcLabel(d.field)}): ${t(kind==='g'?'ansNotSame':'ansRight')}: ${String(v).split('\u001f').join(', ')}`));toast(t(kind==='g'?'ansNotSameToast':'ansOkToast'));renderCommunity();});
 }
 async function _dcOkAdd(entry){
   const db=sb.schema('public');let items=null;
@@ -463,7 +463,7 @@ function _sgtNoRows(){
   return _sgtNoList().map(e=>{const i=String(e).lastIndexOf('|');return{cid:String(e).slice(0,i),tid:String(e).slice(i+1)};})
     .filter(x=>{const c=_custById(x.cid);return c&&!c.merged_into&&!_hasTagNow(x.cid,x.tid)&&(S.tags||[]).some(g=>g.id===x.tid);});
 }
-function _sgtWhy(x){return x.f==='ig'?t('sgtWhyIg').replace('{0}',_igFmt(x.v,1)):t(x.f==='p'?'accProfession':'accWorkplace')+': '+x.v;}
+function _sgtWhy(x){return x.f==='ig'?_tnk('sgtWhyIg',_igFmt(x.v,1)).replace('{0}',_igFmt(x.v,1)):t(x.f==='p'?'accProfession':'accWorkplace')+': '+x.v;}
 function _sgtName(cid){const c=_custById(cid);return(c&&c.name)||'—';}
 function _sgtHit(cid,q){if(!q)return true;const c=_custById(cid);return !!c&&(_dkXAcctM(q)(c)||_sxHit([c.name_ar,c.profession,c.workplace],q));} // People's one account matcher, and the work answers
 function _commSugTags(){
@@ -533,7 +533,7 @@ async function _sgtGiveAll(tid){
     _ctMerge(rows);done+=rows.length;
   }
   d.busy=false;
-  if(done){const msg=t('segTagAdded').replace('{0}',tg.name).replace('{1}',done);logAction(t('sgtTab')+': '+msg);toast(msg,'success');}
+  if(done){const msg=_lgw(()=>_tnk('segTagAdded',done,1).replace('{0}',tg.name).replace('{1}',done));logAction(_lgw(()=>t('sgtTab')+': '+_lgwV(msg)));toast(msg,'success');}
   renderCommunity();
 }
 // Not a fit and Suggest again, for the whole team: staff_options tag_suggest_no, read fresh and written against the row
@@ -557,6 +557,6 @@ async function _sgtNoWrite(entry,add){
   S.staffOptions={...(S.staffOptions||{}),[SGT_NO_KEY]:items};
   return true;
 }
-function _sgtLog(key,cid,tid){const tg=(S.tags||[]).find(x=>x.id===tid);logAction(`${t('sgtTab')}: ${t(key)}: ${_sgtName(cid)} (${(tg&&tg.name)||tid})`);}
+function _sgtLog(key,cid,tid){const tg=(S.tags||[]).find(x=>x.id===tid);logAction(_lgw(()=>`${t('sgtTab')}: ${t(key)}: ${_sgtName(cid)} (${(tg&&tg.name)||tid})`));}
 async function _sgtNo(cid,tid){if(await _sgtNoWrite(cid+'|'+tid,true)){_sgtLog('sgtNoFit',cid,tid);toast(t('sgtNoFitToast'));renderCommunity();}}
 async function _sgtAgain(cid,tid){if(await _sgtNoWrite(cid+'|'+tid,false)){_sgtLog('sgtAgain',cid,tid);toast(t('sgtAgainToast'));renderCommunity();}}

@@ -59,7 +59,7 @@ async function _acUpdSend(){
   const en=String(S._acUpdEn||'').trim(),ar=String(S._acUpdAr||'').trim(),to=S._acUpdTo||'';
   if(!en||!ar){toast(t('acUpdNeed'),'error');const f=document.getElementById(en?'ac-upd-ar':'ac-upd-en');if(f)f.focus();return;}
   const n=Number(to?(U.n.keys||{})[to]:U.n.members)||0;
-  if(!await askConfirm({title:t('acUpdates'),body:esc(t('acUpdConfirm').replace('{0}',n)),confirmLabel:esc(t('acUpdSend')),confirmClass:'btn-primary'}))return;
+  if(!await askConfirm({title:t('acUpdates'),body:esc(_tnk('acUpdConfirm',n).replace('{0}',n)),confirmLabel:esc(t('acUpdSend')),confirmClass:'btn-primary'}))return;
   S._acUpdSending=true;const go=document.getElementById('ac-upd-go');if(go)go.disabled=true;
   let r;try{r=await sb.rpc('staff_updates_interest',{p_interest:to||null,p_en:en,p_ar:ar});}catch(e){r={error:e};}
   S._acUpdSending=false;if(go)go.disabled=false;
@@ -115,7 +115,7 @@ async function _acSgWrite(id,args,what){
   S._acSgSaving=false;
   if(_writeErr(r,'suggestion'))return false;
   if(r.data&&r.data.id!=null)Object.assign(x,r.data);
-  const c=_custById(x.customer_id);logAction(`${t('acSg')}: ${(c&&c.name)||x.customer_id} · ${what}`);
+  const c=_custById(x.customer_id);logAction(_lgw(()=>`${t('acSg')}: ${(c&&c.name)||x.customer_id} · ${what}`));
   renderCommunity();return true;
 }
 function _acSgSet(id,st){_acSgWrite(id,{p_status:st},t(AC_SG_ST[st]||'acSgNew'));}

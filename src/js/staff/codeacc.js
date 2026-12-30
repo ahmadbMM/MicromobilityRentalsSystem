@@ -242,7 +242,7 @@ async function _scbPrint(){
     const d=st.d,o=_scbOpts(),b=_scbBuild(d,o),what=t('scbTitle');
     const body=b.bks.length?_scbHtml(d,o,b):`<div class="rp-none">${esc(t('scbNone'))}</div>`;
     const html=_reportShell({rid:'codeacc',kind:esc(what),title:esc(what),subtitle:esc(_scbSub(d,o)),maxWidth:b.cols.length>10?'1500px':'1180px',body});
-    logAction(t('logPrintedReport'));_piiExport(what,b.rows.length,_piiCols(b.cols.map(_scbLbl)),'print');
+    logAction(_lgw(()=>t('logPrintedReport')));_piiExport(what,b.rows.length,_piiCols(b.cols.map(_scbLbl)),'print');
     if(_openReport(html,1300,760,null)===null)toast(t('repPopupBlocked'),'info');
   });
 }
@@ -262,7 +262,7 @@ async function _scbXlsx(){
     sh.push({name:t('scbSecCodes'),head:T.head,widths:[30,12,12,14,14,14],rows,st:rows.map((_,i)=>i===T.rows.length?5:0)});}
   _piiExport(t('scbTitle'),b.rows.length,_piiCols(b.cols.map(_scbLbl)),'export');
   _vrbXlsx(sh,_scbFile('xlsx'));
-  try{logAction(t('logCsvExport').replace('{0}',t('scbTitle')).replace('{1}',String(b.rows.length)));}catch(_){}
+  try{logAction(_lgw(()=>_tnk('logCsvExport',b.rows.length,1).replace('{0}',t('scbTitle')).replace('{1}',String(b.rows.length))));}catch(_){}
 }
 async function _scbCsv(){
   if(!_can('export')){toast(t('capNoExport'),'error');return;}

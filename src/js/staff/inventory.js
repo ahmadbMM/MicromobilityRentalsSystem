@@ -407,7 +407,7 @@ async function saveInvEdit(){
   {const q1=parseInt(S._invQty),q0=parseInt(S._invQty0);const d=(isNaN(q1)||isNaN(q0))?0:q1-q0; // no baseline, no guess
     // A change that did not land keeps the form open, and Save sends the same change again (2026-11-10: the form
     // closed with Saved beside the error and the typed change was dropped).
-    if(d){const it=(S.inventory||[]).find(x=>x.id===id);if(!await _invMove(id,d,'correction'))return;S._invQty0=String(q1);logAction(t('logStockAdj').replace('{0}',it?it.name:name).replace('{1}',(d>0?'+':'')+d));}}
+    if(d){const it=(S.inventory||[]).find(x=>x.id===id);if(!await _invMove(id,d,'correction'))return;S._invQty0=String(q1);logAction(_lgw(()=>t('logStockAdj').replace('{0}',it?it.name:name).replace('{1}',(d>0?'+':'')+d)));}}
   // The rest of the item in one checked write (see addInvItem).
   if(await _wr(sb.from('inventory').update(_invExtraCols(id,cat,false)).eq('id',id),'save item'))return;
   await loadData();S.editInvId=null;toast(t('invSaved'));renderInventory();
@@ -504,7 +504,7 @@ async function _invRecvSave(id){
       if(c!==null){const nc=c0==null||!was?c:Math.round((was*c0+q*c)/(was+q)*100)/100;if(!await _wr(sb.from('inventory').update({cost:nc}).eq('id',id),'receive stock'))it.cost=nc;}
     }
     closeConfirm();
-    const msg=t('rcvDone').replace('{0}',q).replace('{1}',it.name);logAction(msg+(c!=null&&_can('costs')?` · ${_money(c,_NOISO)}`:'')+(sup?` · ${sup}`:''));toast(msg);
+    const msg=_lgw(()=>t('rcvDone').replace('{0}',q).replace('{1}',it.name));logAction(_lgw(()=>_lgwV(msg)+(c!=null&&_can('costs')?` · ${_money(c,_NOISO)}`:'')+(sup?` · ${sup}`:'')));toast(msg);
     _invXLoad(true);renderInventory();
   }finally{S._invRecvBusy=false;}
 }
@@ -570,7 +570,7 @@ async function _invExpGo(id,asked){
       if(!await _wr(sb.from('inventory').update({expires_on:exp}).eq('id',id),'stock expiry')){const x=_invX().map.get(id);if(x)x.expires_on=exp;}
     }
     closeConfirm();
-    logAction(t('logStockAdj').replace('{0}',it.name).replace('{1}',String(-q))+' · '+t('mv_expired'));toast(t('mvSaved').replace('{0}',t('mv_expired')).replace('{1}',it.name));
+    logAction(_lgw(()=>t('logStockAdj').replace('{0}',it.name).replace('{1}',String(-q))+' · '+t('mv_expired')));toast(t('mvSaved').replace('{0}',t('mv_expired')).replace('{1}',it.name));
     renderInventory();
   }finally{S._invExpBusy=false;}
 }
@@ -643,7 +643,7 @@ async function _invCsvPicked(el){
   const cell=v=>v===null||v===undefined?'':esc(v);
   const tr=p=>`<tr${p.errs.length?' class="flt-rd"':''}><td>${p.line}</td><td>${esc(p.name)}${p.brand?' · '+esc(p.brand):''}</td><td>${p.item?t('invImportUpd'):t('invImportNew')}</td><td>${p.item&&p.qty!==null&&held(p.item)!==p.qty?`<bdi>${held(p.item)} &rarr; ${cell(p.qty)}</bdi>`:cell(p.qty)}</td><td>${cell(p.price)}</td><td>${cell(p.cost)}</td><td>${p.errs.map(e=>esc(t(e))).join(', ')}</td></tr>`;
   confirmDialog({title:t('invImportTitle'),body:`<div>${esc(t('bkImportReady').replace('{0}',ok.length).replace('{1}',bad.length))}</div><div class="table-wrapper flt-csvwrap"><table class="queue-table flt-fs12"><thead><tr><th>#</th><th>${t('invItemName')}</th><th></th><th>${t('invQty')}</th><th>${t('invPrice')}</th><th>${t('invCost')}</th><th></th></tr></thead><tbody>${plan.map(tr).join('')}</tbody></table></div>`,
-    confirmLabel:t('bkImportGo').replace('{0}',ok.length),confirmClass:'btn-green',onConfirm:()=>_invCsvImport()});
+    confirmLabel:_tnk('bkImportGo',ok.length).replace('{0}',ok.length),confirmClass:'btn-green',onConfirm:()=>_invCsvImport()});
   if(!ok.length){const b=document.querySelector('#confirm-modal .btn-green');if(b)b.disabled=true;}
 }
 async function _invCsvImport(){
@@ -661,14 +661,14 @@ async function _invCsvImport(){
     n++;stop=null;
   }
   // A refusal part-way says how far it got and where it stopped (full review 2026-12-22, app68-9), not a plain "Imported n".
-  if(stop){const m=t('invImportStopped').replace('{0}',n).replace('{1}',plan.length).replace('{2}',stop.line).replace('{3}',()=>stop.name||'');logAction(m);toast(m,'error');}
-  else{logAction(t('invImported').replace('{0}',n));toast(t('invImported').replace('{0}',n));}
+  if(stop){const m=_lgw(()=>t('invImportStopped').replace('{0}',n).replace('{1}',plan.length).replace('{2}',stop.line).replace('{3}',()=>stop.name||''));logAction(m);toast(m,'error');}
+  else{logAction(_lgw(()=>t('invImported').replace('{0}',n)));toast(t('invImported').replace('{0}',n));}
   await loadData();_invXLoad(true);renderInventory();
 }
 let _invAdjPend={},_invAdjTimer=null;
 // Debounced audit log: rapid +/- taps collapse into one net entry per item. Only movements the
 // row actually took are logged.
-function _invAdjLog(id,d){if(!d)return;_invAdjPend[id]=(_invAdjPend[id]||0)+d;clearTimeout(_invAdjTimer);_invAdjTimer=setTimeout(()=>{const pend=_invAdjPend;_invAdjPend={};Object.keys(pend).forEach(iid=>{const n=pend[iid];if(!n)return;const item=(S.inventory||[]).find(x=>x.id===iid);logAction(t('logStockAdj').replace('{0}',item?item.name:iid).replace('{1}',(n>0?'+':'')+n));});},2500);}
+function _invAdjLog(id,d){if(!d)return;_invAdjPend[id]=(_invAdjPend[id]||0)+d;clearTimeout(_invAdjTimer);_invAdjTimer=setTimeout(()=>{const pend=_invAdjPend;_invAdjPend={};Object.keys(pend).forEach(iid=>{const n=pend[iid];if(!n)return;const item=(S.inventory||[]).find(x=>x.id===iid);logAction(_lgw(()=>t('logStockAdj').replace('{0}',item?item.name:iid).replace('{1}',(n>0?'+':'')+n)));});},2500);}
 // The +/- buttons. Each tap moves the count on screen at once; the row is then moved by the taps as
 // a DELTA, read-and-compare like every other stock movement. The old write sent "the count this
 // screen last loaded, plus one", which overwrote whatever a till had sold since (inventory has no
@@ -741,7 +741,7 @@ async function applyStockTake(){
         if(!await _invSetCount(d.it.id,d.to)){_failed=true;break;} // stop on the first failure; already-applied corrections stay logged
         d.it.qty=d.to;
         delete S.invCounts[d.it.id]; // applied: drop it so a retry only carries what is left
-        logAction(t('logStockTake').replace('{0}',d.it.name).replace('{1}',d.from).replace('{2}',d.to));
+        logAction(_lgw(()=>t('logStockTake').replace('{0}',d.it.name).replace('{1}',d.from).replace('{2}',d.to)));
       }
       // Only a clean run ends stock-take mode. Wiping the counts on the first refusal threw
       // away every figure the staffer had typed for the rest of the shelf.

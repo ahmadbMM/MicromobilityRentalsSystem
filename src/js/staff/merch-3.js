@@ -49,7 +49,7 @@ async function _mrlPaySet(rid,kid,pay){
   if(r&&r.error){_writeErr(r,'merch release payment');renderMerch();return;}
   _mrlV().payAsk=null;
   if(!r.data||!r.data.ok){toast(t('mrlErrGone'),'error');await _mrlLoad(true);return;}
-  const msg=t('mrlPaySaved').replace('{0}',_mrlWho(k)).replace('{1}',t(MRL_PAY[pay])).replace('{2}',R.name);
+  const msg=_lgw(()=>t('mrlPaySaved').replace('{0}',_mrlWho(k)).replace('{1}',t(MRL_PAY[pay])).replace('{2}',R.name));
   logAction(msg,{k:'merch',e:'merch_release_takes',id:String(k.id)});toast(msg,'success');
   await _mrlLoad(true);
 }
@@ -131,7 +131,7 @@ async function _mrlEditSave(){
     if(k)toast(t(k),'error');else _writeErr(r,'merch release');
     _mrlEditPaint();return;
   }
-  const id=r&&r.data&&r.data.id,msg=t(E.id?'mrlSaved':'mrlMade').replace('{0}',name);
+  const id=r&&r.data&&r.data.id,msg=_lgw(()=>t(E.id?'mrlSaved':'mrlMade').replace('{0}',name));
   logAction(msg,{k:'merch',e:'merch_releases',id:String(id||'')});toast(msg,'success');
   S._mrlE=null;_closePrintOpts();
   if(id!=null)_mrlV().open=id;
@@ -186,7 +186,7 @@ async function _mrlShut(id,shut){
   let r;try{r=await sb.rpc('staff_merch_release_save',{p_id:R.id,p_name:R.name,p_session:R.session_id||null,p_note:R.note||null,p_closed:!!shut,p_items:null});}catch(e){r={error:e};}
   S._mrlWr=false;
   if(r&&r.error){_writeErr(r,'merch release');renderMerch();return;}
-  const msg=t(shut?'mrlShutDone':'mrlReopenDone').replace('{0}',R.name);
+  const msg=_lgw(()=>t(shut?'mrlShutDone':'mrlReopenDone').replace('{0}',R.name));
   logAction(msg,{k:'merch',e:'merch_releases',id:String(R.id)});toast(msg,'success');
   await _mrlLoad(true);
 }
@@ -199,7 +199,7 @@ async function _mrlDelete(id){
   S._mrlWr=false;
   if(r&&r.error){_writeErr(r,'merch release delete');renderMerch();return;}
   if(!r.data||!r.data.ok){toast(t('mrlErrUsed'),'error');await _mrlLoad(true);return;}
-  const msg=t('mrlDeleted').replace('{0}',R.name);
+  const msg=_lgw(()=>t('mrlDeleted').replace('{0}',R.name));
   logAction(msg,{k:'merch',e:'merch_releases',id:String(R.id)});toast(msg,'success');
   W.open=null;await _mrlLoad(true);
 }
@@ -267,7 +267,7 @@ async function _mrlTakeSave(more){
     toast(e==='stock'?t('mrlErrStock').replace('{0}',String(d.left||0)):t(e==='closed'?'mrlErrClosed':e==='customer'?'mrlErrCust':e==='bad'?'mrlNumBad':'mrlErrGone'),'error');
     await _mrlLoad(true);_mrlTakePaint();return;
   }
-  const msg=t(T.id?'mrlTakeSaved':'mrlTook').replace('{0}',T.cust.name||'—').replace('{1}',q+' × '+_mrlItemTxt(i)).replace('{2}',R.name);
+  const msg=_lgw(()=>t(T.id?'mrlTakeSaved':'mrlTook').replace('{0}',T.cust.name||'—').replace('{1}',q+' × '+_mrlItemTxt(i)).replace('{2}',R.name));
   logAction(msg,{k:'merch',e:'merch_release_takes',id:String(d.id||'')});toast(msg,'success');
   if(more&&!T.id)S._mrlT={rid:R.id,id:null,cust:null,q:'',item:T.item,qty:'1',price:String(+i.price||0),note:'',typed:0,pay:''};
   else{S._mrlT=null;_closePrintOpts();}
@@ -315,7 +315,7 @@ async function _mrlVoid(rid,kid,back){
   if(r&&r.error){_writeErr(r,'merch release void');renderMerch();return;}
   const d=r&&r.data;
   if(!d||!d.ok){toast(d&&d.error==='stock'?t('mrlErrStock').replace('{0}',String(d.left||0)):t('mrlErrGone'),'error');await _mrlLoad(true);return;}
-  const msg=t(back?'mrlPutBack':'mrlTakenBack').replace('{0}',_mrlWho(k)).replace('{1}',(+k.qty||0)+' × '+_mrlItemTxt(_mrlItem(R,k.item_id))).replace('{2}',R.name);
+  const msg=_lgw(()=>t(back?'mrlPutBack':'mrlTakenBack').replace('{0}',_mrlWho(k)).replace('{1}',(+k.qty||0)+' × '+_mrlItemTxt(_mrlItem(R,k.item_id))).replace('{2}',R.name));
   logAction(msg,{k:'merch',e:'merch_release_takes',id:String(k.id)});toast(msg,'success');
   await _mrlLoad(true);
 }
@@ -382,7 +382,7 @@ async function _mrlStockSave(rid){
     if(k==='mrlErrGone'){S._mrlSD=null;await _mrlLoad(true);}else renderMerch();
     return;
   }
-  const msg=t('mrlStockSaved').replace('{0}',R.name);
+  const msg=_lgw(()=>t('mrlStockSaved').replace('{0}',R.name));
   logAction(msg,{k:'merch',e:'merch_release_items',id:String(R.id)});toast(msg,'success');
   S._mrlSD=null;await _mrlLoad(true);
 }
@@ -507,7 +507,7 @@ function _mrlRepStock(R){
     const cells=M.zs.map(z=>{const i=r.by[z];if(!i)return'';const c=M.cell(i);u+=c.u;if(c.q!=null){q+=+c.q||0;cnt=true;}return c.q==null?String(c.u):c.u+' / '+c.q;});
     return[r.lbl,...cells,cnt?u+' / '+q:String(u)];})};
 }
-function _mrlRepDone(R,n,via){const what=t('mrlRepT')+' · '+R.name;_piiExport(what,n,['phone'],via);try{logAction(via==='print'?t('logPrintedReport'):t('logCsvExport').replace('{0}',what).replace('{1}',String(n)));}catch(_){}}
+function _mrlRepDone(R,n,via){const what=_lgw(()=>t('mrlRepT')+' · '+R.name);_piiExport(what,n,['phone'],via);try{logAction(_lgw(()=>via==='print'?t('logPrintedReport'):_tnk('logCsvExport',n,1).replace('{0}',_lgwV(what)).replace('{1}',String(n))));}catch(_){}}
 function _mrlFile(R,ext){return`merch-release-${String(R.name||'').trim().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,40)||R.id}_${_ksaDayOf(Date.now())}.${ext}`;}
 function _mrlPrint(id){
   const R=_mrlGet(id);if(!R)return;

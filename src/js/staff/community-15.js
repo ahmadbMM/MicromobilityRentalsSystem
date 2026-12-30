@@ -75,7 +75,7 @@ async function _n6qAskComplete(){
   }
   J.end=true;_n6qAskPaint();
   if(bad)_writeErr(bad,'ask to complete');
-  if(J.done){const msg=t('n6qAskDone').replace('{0}',String(J.done));logAction(msg);toast(msg,'success');}
+  if(J.done){const msg=_lgw(()=>_tnk('n6qAskDone',J.done).replace('{0}',String(J.done)));logAction(msg);toast(msg,'success');}
   S._flags=null;renderCommunity();
 }
 function _n6qAskStop(){const J=S._n6qAsk;if(J&&!J.end){J.stop=true;_n6qAskPaint();}}
@@ -83,7 +83,7 @@ function _n6qAskClose(){const J=S._n6qAsk;if(J&&!J.end)J.stop=true;S._n6qAsk=nul
 function _n6qAskPaint(){
   const J=S._n6qAsk,m=document.getElementById('confirm-modal');if(!J||!m)return;
   const pct=J.n?Math.round(J.i/J.n*100):100;
-  const line=J.end?t(J.stop&&J.i<J.n?'n6qAskStopped':'n6qAskDone').replace('{0}',String(J.done)):t('n6qAskProg').replace('{0}',String(J.i)).replace('{1}',String(J.n));
+  const line=J.end?_tnk(J.stop&&J.i<J.n?'n6qAskStopped':'n6qAskDone',J.done).replace('{0}',String(J.done)):t('n6qAskProg').replace('{0}',String(J.i)).replace('{1}',String(J.n));
   m.style.display='block';
   m.innerHTML=`<div class="modal-backdrop">
     <div class="confirm-box n6q-ask-box" role="dialog" aria-modal="true" aria-labelledby="n6q-ask-t">
@@ -136,8 +136,8 @@ function _n6qSegBody(g){
   if(g.tab==='n6qWal')return`<div class="form-group"><label for="n6q-seg-amt">${t('cwAmount')}</label><input id="n6q-seg-amt" type="text" data-num inputmode="decimal" min="1" max="10000" step="0.5" dir="ltr" value="${esc(g.n6qAmt||'')}" data-on-input="${_on("_n6qSegType",'n6qAmt',_P("value"))}"></div>
     <div class="form-group"><label for="n6q-seg-why">${t('cwNoteReq')}</label><input id="n6q-seg-why" type="text" maxlength="280" value="${esc(g.n6qWhy||'')}" data-on-input="${_on("_n6qSegType",'n6qWhy',_P("value"))}"></div>
     <div class="am-meta">${t('n6qSegWalHint')}</div>
-    ${g.n6qLeft?`<div class="fup-err" role="alert">${esc(t('n6qSegWalFail').replace('{0}',n))} <bdi>${esc(g.ids.map(id=>(_custById(id)||{}).name||String(id)).join(', '))}</bdi></div>`:''}
-    <div class="seg-acts"><button type="button" class="btn-primary" data-on-click="${_on("_n6qSegWallet")}"${g.busy?' disabled':''}>${esc(t('n6qSegWalGo').replace('{0}',n))}</button></div>`;
+    ${g.n6qLeft?`<div class="fup-err" role="alert">${esc(_tnk('n6qSegWalFail',n).replace('{0}',n))} <bdi>${esc(g.ids.map(id=>(_custById(id)||{}).name||String(id)).join(', '))}</bdi></div>`:''}
+    <div class="seg-acts"><button type="button" class="btn-primary" data-on-click="${_on("_n6qSegWallet")}"${g.busy?' disabled':''}>${esc(_tnk('n6qSegWalGo',n).replace('{0}',n))}</button></div>`;
   const ss=_n6qInvSessions();
   return ss.length?`<label class="rpt-fld">${t('n6qSegInvL')}${_spk(`<select id="n6q-sess-sel" class="filter-select rpt-w100" aria-label="${esc(t('n6qSegInvL'))}" data-on-change="${_on("_n6qSegType",'n6qSess',_P("value"))}">${ss.map(s=>`<option value="${esc(s.id)}"${g.n6qSess===s.id?' selected':''}>${esc(_sessLabel(s))}</option>`).join('')}</select>`)}</label>
     <div class="am-meta">${t('n6qSegInvHint')}</div>
@@ -148,7 +148,7 @@ function _n6qSegType(k,v){const g=S._seg;if(g)g[k]=String(v==null?'':v);}
 async function _n6qSegNote(){
   const g=S._seg;if(!g||g.busy)return;
   const body=String(g.n6qNoteTxt||'').trim().slice(0,2000);if(!body){const el=document.getElementById('n6q-seg-note');if(el)el.focus();return;}
-  const k='n:'+g.ids.length;if(g.sure!==k){g.sure=k;g.sureTxt=t('n6qSegNoteQ').replace('{0}',g.ids.length);_segPaint();return;}
+  const k='n:'+g.ids.length;if(g.sure!==k){g.sure=k;g.sureTxt=_tnk('n6qSegNoteQ',g.ids.length).replace('{0}',g.ids.length);_segPaint();return;}
   g.sure=null;g.busy=true;_segPaint();
   let done=0;
   for(let i=0;i<g.ids.length;i+=200){
@@ -160,7 +160,7 @@ async function _n6qSegNote(){
     done+=rows.length;
   }
   g.busy=false;
-  if(done){g.n6qNoteTxt='';const msg=t('n6qSegNoteDone').replace('{0}',done);logAction(msg);toast(msg,'success');S._scAt=0;_scEnsure();}
+  if(done){g.n6qNoteTxt='';const msg=_lgw(()=>_tnk('n6qSegNoteDone',done).replace('{0}',done));logAction(msg);toast(msg,'success');S._scAt=0;_scEnsure();}
   _segPaint();
 }
 async function _n6qSegWallet(){
@@ -171,7 +171,7 @@ async function _n6qSegWallet(){
   if(!(amt>0)||amt>10000){toast(t('cwErrAmount'),'error');return;}
   if(!why){toast(t('cwErrNote'),'error');return;}
   if(_isOffline()){toast(t('cwErrOffline'),'error');return;}
-  const k='w:'+amt+':'+g.ids.length;if(g.sure!==k){g.sure=k;g.sureTxt=t('n6qSegWalQ').replace('{0}',_money(amt,{isolate:false})).replace('{1}',g.ids.length);_segPaint();return;}
+  const k='w:'+amt+':'+g.ids.length;if(g.sure!==k){g.sure=k;g.sureTxt=_tnk('n6qSegWalQ',g.ids.length,1).replace('{0}',_money(amt,{isolate:false})).replace('{1}',g.ids.length);_segPaint();return;}
   g.sure=null;g.busy=true;_segPaint();
   let done=0,failed=0,stop=false;
   // Each account's call keeps its own id for this amount and reason, so one sent again is answered as the first was;
@@ -195,8 +195,8 @@ async function _n6qSegWallet(){
   g.busy=false;
   const left=g.ids.filter(id=>!ok.has(id));
   if(done&&left.length){g.ids=left;g.n6qLeft=true;}else if(!left.length){g.n6qOps=null;g.n6qLeft=false;}
-  if(done){const msg=t('n6qSegWalDone').replace('{0}',_money(amt,{isolate:false})).replace('{1}',done);logAction(`${msg} · ${why}`,{k:'wallet',e:'customer',amt:amt*done});toast(msg,'success');if(!left.length){g.n6qAmt='';g.n6qWhy='';}}
-  if(failed)toast(t('n6qSegWalFail').replace('{0}',failed),'error');
+  if(done){const msg=_lgw(()=>_tnk('n6qSegWalDone',done,1).replace('{0}',_money(amt,{isolate:false})).replace('{1}',done));logAction(_lgw(()=>`${_lgwV(msg)} · ${why}`),{k:'wallet',e:'customer',amt:amt*done});toast(msg,'success');if(!left.length){g.n6qAmt='';g.n6qWhy='';}}
+  if(failed)toast(_tnk('n6qSegWalFail',failed).replace('{0}',failed),'error');
   _cwLoad(true).catch(()=>{});_segPaint();
 }
 // The invitation is written into the selection's message tab, in each rider's language, and sent from there one chat at a time.
@@ -305,7 +305,7 @@ async function _n6qFeeGo(id,waive){
   if(r===null)return;
   if(r.error){const m=String(r.error.message||'');toast(_n6qMissing(r.error)?t('dbPending'):/FEE_/.test(m)?t('n6qFeeRefused'):_cwSay(r.error),'error');return;}
   const took=Number(r.data&&r.data.amount)||0;
-  logAction(`${t(waive?'n6qFeeWaive':'n6qFees')}: #${e.queueNum} ${e.name} · ${_money(took,{isolate:false})}`,{k:'wallet',e:'booking',id,amt:waive?took:-took});
+  logAction(_lgw(()=>`${t(waive?'n6qFeeWaive':'n6qFees')}: #${e.queueNum} ${e.name} · ${_money(took,{isolate:false})}`),{k:'wallet',e:'booking',id,amt:waive?took:-took});
   haptic();toast(t(waive?'n6qFeeWaived':'n6qFeeDone').replace('{0}',_money(took,{isolate:false})),'success');
   if(S._n6qFee)S._n6qFee.at=0;
   _cwLoad(true).catch(()=>{});
@@ -316,7 +316,7 @@ function _n6qAhExtra(c){
   if(!c)return'';
   _n6qCtLoad();
   const ct=_n6qCtText(c.id),p=_n6qPct(c),miss=_n6qMissKeys(c);
-  const str=_n6qStrikeOn()?(()=>{const n=_n6qStrikes(c.id),lim=_n6qStrikeN();return`<div class="cw-sec-row n6q-strk${n>=lim?' n6q-hot':''}"><span>${esc(t('n6qStrikesLine').replace('{0}',String(n)).replace('{1}',String(lim)).replace('{2}',String(_n6qStrikeDays())))}</span>${n>=lim?`<span class="n6q-chip">${esc(t('n6qStrikesHit'))}</span>`:''}</div>`;})():'';
+  const str=_n6qStrikeOn()?(()=>{const n=_n6qStrikes(c.id),lim=_n6qStrikeN();return`<div class="cw-sec-row n6q-strk${n>=lim?' n6q-hot':''}"><span>${esc(_tnk('n6qStrikesLine',_n6qStrikeDays(),2).replace('{0}',String(n)).replace('{1}',String(lim)).replace('{2}',String(_n6qStrikeDays())))}</span>${n>=lim?`<span class="n6q-chip">${esc(t('n6qStrikesHit'))}</span>`:''}</div>`;})():'';
   return`<div class="bdg-strip-sec n6q-ahx">
     ${ct?`<div class="cw-sec-row n6q-ct">${_artIcon('whatsapp',13)} <span>${esc(ct)}</span></div>`:''}
     <div class="cw-sec-row n6q-pct"><span>${esc(t('n6qPctLine').replace('{0}',String(p)))}</span>${miss.length?`<span class="am-meta">${esc(miss.map(k=>{const x=FIX_FIELDS.find(y=>y.k===k);return x?t(x.key):k;}).join(', '))}</span>`:''}</div>

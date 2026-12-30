@@ -13,9 +13,9 @@ async function _cwDeskPay(id){return _busyRun('cw'+id,async()=>{
   const _row=((r.data&&r.data.rows)||[]).find(x=>x&&String(x.id)===String(id));
   haptic();if(!_row||_row.paid)toast(t('paidLabel'));
   const _took=Number(r.data&&r.data.amount)||0;
-  logAction(`${t('cwFromWallet')}: #${e.queueNum} ${e.name} · ${_money(_took,{isolate:false})}`,{k:'pay',e:'booking',id,amt:_took});
+  logAction(_lgw(()=>`${t('cwFromWallet')}: #${e.queueNum} ${e.name} · ${_money(_took,{isolate:false})}`),{k:'pay',e:'booking',id,amt:_took});
   await _reloadRows([id]);renderStaffQueue();_cwLoad(true).catch(()=>{});
-  pushUndo(`${t('undoPayment')} #${e.queueNum} ${e.name}`,async()=>{
+  pushUndo(_lgw(()=>`${t('undoPayment')} #${e.queueNum} ${e.name}`),async()=>{
     const u=await sb.rpc('staff_wallet_undo_pay',{p_booking_id:id}); // back into the wallet, a part as well as a whole
     if(_writeErr(u,'undo payment'))return false;
     await _reloadRows([id]);renderStaffQueue();_cwLoad(true).catch(()=>{});
@@ -33,7 +33,7 @@ async function _cwDeskRefund(id){return _busyRun('cw'+id,async()=>{
   if(r===null)return;
   if(r.error){toast(_cwSay(r.error),'error');return;}
   haptic();toast(t('cwRefundTo'));
-  logAction(`${t('cwRefundTo')}: #${e.queueNum} ${e.name} · ${why.txt}`,{k:'refund',e:'booking',id,amt});
+  logAction(_lgw(()=>`${t('cwRefundTo')}: #${e.queueNum} ${e.name} · ${why.txt}`),{k:'refund',e:'booking',id,amt});
   await _reloadRows([id]);renderStaffQueue();renderHistory();_cwLoad(true).catch(()=>{});
 });}
 // One account's wallet: the balance, add or take out, and every movement.
@@ -85,7 +85,7 @@ async function _cwGo(){
   const okS=s=>!!s&&String(s.session_date||s.id).slice(0,10)===todayStr()&&s.status!=='cancelled'&&s.status!=='deleted';
   const sign=d.mode==='out'?-1:1,today=S._ctSession===SHOP_CTX?null:[S._ctSession,_currentSessId()].map(x=>x&&x!=='all'?_sessGet(x):null).find(okS)||allSessions().find(okS)||null;
   d.busy=true;_cwDraw();
-  let what=t(sign>0?'cwAdd':'cwOut');
+  let what=_lgw(()=>t(sign>0?'cwAdd':'cwOut'));
   // What first went out under this op id (kept only while its reply is unknown: a refusal the server sent rolled it
   // back): a retry the server answers from its receipt (replayed) moved the wallet by THAT, whatever is typed now
   // (full review 2026-12-22, app71-9).
@@ -100,7 +100,7 @@ async function _cwGo(){
   // A replayed answer: the first request is what was saved, so that is what is logged and said; a changed retry is told so.
   const rep=!!(first&&r.data&&r.data.replayed),was=rep?first:{amt,sign,note,what},diff=rep&&(first.amt!==amt||first.sign!==sign||first.note!==note);
   what=was.what;
-  logAction(`${what}: ${c.name||d.cid} · ${_money(was.amt,{isolate:false})}${was.note?' · '+was.note:''}`,{k:'wallet',e:'customer',id:d.cid,amt:was.sign*was.amt});
+  logAction(_lgw(()=>`${_lgwV(what)}: ${c.name||d.cid} · ${_money(was.amt,{isolate:false})}${was.note?' · '+was.note:''}`),{k:'wallet',e:'customer',id:d.cid,amt:was.sign*was.amt});
   haptic();if(!diff)toast(what);
   Object.assign(d,{amt:'',how:'',note:'',err:diff?t('cwReplayed').replace('{0}',`${what} · ${_money(was.amt,{isolate:false})}`):'',opId:_opId(),sent:null});
   if(diff&&!_cwShown(d))toast(d.err,'error');

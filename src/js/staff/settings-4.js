@@ -62,13 +62,13 @@ async function _jvMyLink(){
   if(r&&r.error){say(/LOCKED/.test(r.error.message||'')?t('jvLocked'):t('errConnection'));return;}
   const d=r&&r.data||{};
   if(!d.ok){say(t(d.error==='RIDER_TAKEN'?'jvTaken':'jvBadLogin'));if(w)w.value='';w?.focus();return;}
-  logAction(t('jvLinkedLog').replace('{0}',d.name||''));toast(t('jvLinkedLog').replace('{0}',d.name||''));
+  logAction(_lgw(()=>t('jvLinkedLog').replace('{0}',d.name||'')));toast(t('jvLinkedLog').replace('{0}',d.name||''));
   M.st='new';_jvMyPaint();
 }
 async function _jvMyUnlink(){
   if(!await askConfirm({title:t('jvUnlink'),body:esc((_jvMy().acct||{}).name||''),confirmLabel:t('jvUnlink'),confirmClass:'btn-red'}))return;
   const r=await sb.rpc('staff_unlink_rider');if(_writeErr(r,'rider unlink'))return;
-  logAction(t('jvUnlinked'));toast(t('jvUnlinked'));const M=_jvMy();M.st='ok';M.acct=null;_jvMyPaint();
+  logAction(_lgw(()=>t('jvUnlinked')));toast(t('jvUnlinked'));const M=_jvMy();M.st='ok';M.acct=null;_jvMyPaint();
 }
 
 // Settings > My access (Team round A, 2026-12-18): what this account may open and change, its limits, its access hours
@@ -147,8 +147,8 @@ async function _pckGo(out){
   if(!d.ok){W.err=d.error==='none'?'':_pckErr(d);W.hint=!!out&&(d.error==='far'||d.error==='location');await _pckBoot(null,true);_pckPaint();return;}
   if(out){
     W.msg=Number(d.h)>0?t(d.pending?'pckOutPend':'pckOutDone').replace('{0}',_pckH(d.h)):t('pckOutZero');
-    logAction(`${t('pckBtnOut')} · ${_ksaHm(d.in)}–${_ksaHm(d.out)} · ${_pckH(d.h)}`);
-  }else if(!d.noop)logAction(`${t('pckBtnIn')} · ${d.place||''} · ${_ksaHm(d.in)}`);
+    logAction(_lgw(()=>`${t('pckBtnOut')} · ${_ksaHm(d.in)}–${_ksaHm(d.out)} · ${_pckH(d.h)}`));
+  }else if(!d.noop)logAction(_lgw(()=>`${t('pckBtnIn')} · ${d.place||''} · ${_ksaHm(d.in)}`));
   toast(out?W.msg:t('pckSince').replace('{0}',_ksaHm(d.in)));
   await _pckBoot(null,true);_pckPaint();
 }
@@ -158,7 +158,7 @@ async function _pckUndo(){
   W.busy='';
   if(_writeErr(r,'work check-in undo')){_pckPaint();return;}
   const d=(r&&r.data)||{};
-  if(!d.ok&&d.error!=='none')W.err=_pckErr(d);else logAction(t('pckUndo'));
+  if(!d.ok&&d.error!=='none')W.err=_pckErr(d);else logAction(_lgw(()=>t('pckUndo')));
   await _pckBoot(null,true);_pckPaint();
 }
 // To Settings > My rider account, where a part-timer links the account the points are redeemed on.
@@ -337,7 +337,7 @@ async function _cpyEdSave(){
   let r;try{r=await sb.rpc('staff_company_save',{p:{id:E.id||null,name:nm,name_ar:E.name_ar,logo:E.logo||null,price:pr,all_nights:E.all,nights:E.nights,open:E.open}});}catch(e){r={error:e};}
   if(_writeErr(r,'company')){show();return;}
   if(!r.data||!r.data.ok){const k=(r.data||{}).error;if(k==='price')E.err=['price','cpyErrPrice'];else if(k==='taken'||k==='name')E.err=['name',k==='taken'?'cpyTaken':'errFieldRequired'];else toast(t('errWriteValue'),'error');show();return;}
-  logAction(`${t('cpyTab')}: ${nm}`);S._cpyEd=null;closeConfirm();_cpyLoad();
+  logAction(_lgw(()=>`${t('cpyTab')}: ${nm}`));S._cpyEd=null;closeConfirm();_cpyLoad();
 }
 async function _cpyCopy(h,key){const u=CA_SITE+'/#'+h+'='+key;try{await navigator.clipboard.writeText(u);toast(t('ssLinkCopied'),'success');}catch(_){toast(u,'info');}}
 // The month's bill, as the Petromin one prints (Reports): the rides its employees took, at the price each was booked at.
@@ -494,9 +494,9 @@ async function _plEdSave(){
     }
   }
   if(ids.size)await _sessReload([...ids]);
-  logAction(`${t('setTabPlaces')}: ${row.name}`);
+  logAction(_lgw(()=>`${t('setTabPlaces')}: ${row.name}`));
   if(bad){stop();return;}
-  if(kept)toast(t('plKept').replace('{0}',kept),'info');
+  if(kept)toast(_tnk('plKept',kept).replace('{0}',kept),'info');
   S._plEd=null;closeConfirm();if(S.staffTab==='settings')renderSettings();
 }
 async function _plEdDel(){
@@ -505,7 +505,7 @@ async function _plEdDel(){
   if(await askConfirm({title:t('plDelAsk').replace('{0}',_plName(E.was)),body:n?t('plSessN').replace('{0}',n):'',confirmLabel:t('pmInvRemove'),confirmClass:'btn-red'})!==true){S._plEd=E;_plEdRender();return;}
   let r;try{r=await sb.from('places').delete().eq('id',E.id).select('id');}catch(e){r={error:e};}
   if(_writeErr(r,'place')||!(r.data||[]).length){if(!r.error)toast(t('errWritePerm'),'error');_plEdRender();return;}
-  S.places=(S.places||[]).filter(x=>x.id!==E.id);S._plEd=null;logAction(`${t('setTabPlaces')}: ${E.was.name} · ${t('pmInvRemove')}`);renderSettings();
+  S.places=(S.places||[]).filter(x=>x.id!==E.id);S._plEd=null;logAction(_lgw(()=>`${t('setTabPlaces')}: ${E.was.name} · ${t('pmInvRemove')}`));renderSettings();
 }
 // An answer that comes after Settings is on screen draws it again, with what was typed meanwhile (2026-12-25: a line typed in the first second was gone).
 function _setAgain(){
@@ -750,12 +750,12 @@ async function _retPurge(){
   const P=await _retPreview();if(!P)return;
   const n=RET_KEYS.reduce((a,[k])=>a+(Number(P[k])||0),0)+(Number(P.anon)||0);
   if(!n){toast(t('retNothing'),'info');return;}
-  confirmDialog({title:t('retPurgeBtn'),body:esc(t('retPurgeBody').replace('{0}',n)),confirmLabel:t('retPurgeBtn'),confirmClass:'btn-red',onConfirm:async()=>{
+  confirmDialog({title:t('retPurgeBtn'),body:esc(_tnk('retPurgeBody',n).replace('{0}',n)),confirmLabel:t('retPurgeBtn'),confirmClass:'btn-red',onConfirm:async()=>{
     if(!await _pinApprove(t('retPurgeBtn')))return;
     let r;try{r=await sb.rpc('staff_purge_old');}catch(e){r={error:e};}
     if(r&&r.error){toast(_rpcAbsent(r.error)?t('dbPending'):_rpcSay(r.error),'error');return;}
     const d=r&&r.data||{},m=RET_KEYS.reduce((a,[k])=>a+(Number(d[k])||0),0)+(Number(d.anon)||0);
-    logAction(t('retPurgedLog').replace('{0}',m));toast(t('retPurgedLog').replace('{0}',m),'success');S._retPrev=null;renderSettings();
+    logAction(_lgw(()=>t('retPurgedLog').replace('{0}',m)));toast(t('retPurgedLog').replace('{0}',m),'success');S._retPrev=null;renderSettings();
   }});
 }
 // Settings > Pricing: each type's fare, its highest fare (what a booking that may become that type is

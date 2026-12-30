@@ -22764,6 +22764,7 @@ body.view-staff #tab-queue .q-lc-appr .stat-strip{border-inline-start:0;padding-
 @media (max-width:767px){
   body.view-staff #tab-queue.q-stuck .q-lc-nums>:is(.q-lc-all,.q-lc-sep){display:none;}
   body.view-staff #tab-queue.q-stuck .q-lc-nums .q-lc-t{font-size:var(--sf-fs-xs);line-height:1.15;white-space:normal;max-height:40px;text-align:start;}
+  body.view-staff #tab-queue.q-stuck .q-lc-nums .q-lc-btn{padding-inline:6px;min-width:min-content;overflow-wrap:normal;word-break:normal;}
   body.view-staff #tab-queue .q-lc-appr .stat-strip{overflow-x:auto;scrollbar-width:none;}
 }
 @media (max-width:767px){
@@ -22786,4 +22787,15 @@ body.view-staff :is(#checkin-modal,#walkin-modal) .ci-opts .toggle-btn{gap:6px;}
   body.view-staff table.t-cards.t-cards:is(#_x,*) td:first-child{position:static;box-shadow:none;}
   body.view-staff #scan-modal .scan-tg>span{white-space:normal;overflow-wrap:anywhere;line-height:1.15;}
   body.view-staff #scan-modal .scan-tg{min-height:44px;flex:1 1 0;min-width:0;justify-content:center;}
+}
+@media (max-width:480px){
+  /* long languages on a small phone: the green button takes two lines, a list's title gives way to its Add, a view's name to the search */
+  body.view-staff .ca-actions.job-acts>button:first-child:not(.ca-ic,.job-more){white-space:normal;line-height:1.2;padding-inline:8px;}
+  body.view-staff .iv-sechead{flex-wrap:wrap;gap:8px;}
+  body.view-staff .iv-sechead>*{min-width:0;}
+}
+@media (max-width:380px){
+  body.view-staff .ltp-view{max-width:80px;padding-inline:8px;}
+  body.view-staff .staff-tabbar .tb-btn{padding-inline:0;letter-spacing:-.3px;}
+  body.view-staff .row-sheet.rmt-tiles :is(button,a){padding-inline:4px;letter-spacing:-.2px;}
 }

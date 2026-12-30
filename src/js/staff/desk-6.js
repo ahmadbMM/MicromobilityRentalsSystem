@@ -29,7 +29,7 @@ function _ckAuto(sid){
   if(lo&&!c&&S._ckLk!==day){S._ckLk=day;Promise.resolve(_lkLoad(false,day)).catch(()=>{}).then(_ckPaint);}
   a('Lockers',!lo||(c&&!c.out.length),!lo?t('ckNoLockers'):!c?t('loadingLabel'):c.out.length?t('lkStillOut').replace('{0}',_commaJoin(c.out)):t('ckKeysBack'),{wait:lo&&!c,lk:c?_lkRows(day).filter(r=>r.status==='in_use'):[],day});
   const p=_n6bCoPending(sid).length; // Close out itself waits for these (BK04); a line only while there are some
-  if(p)a('Outbox',0,t('n6bCoUnsent').replace('{0}',p));
+  if(p)a('Outbox',0,_tnk('n6bCoUnsent',p).replace('{0}',p));
   // First-timers asked about next week (2026-11-18): tonight's first riders each hold a later booking, or staff ticked it
   const fs=_bnwFts([sid],['active','done']);
   if(fs.length&&_bnwNextOf(sid)){const no=fs.filter(e=>!_bnwLater(e)),tk=_ckRow(sid,'close','rebook');a('Rebook',!no.length||tk,no.length?t('bnwCkN').replace('{0}',no.length)+(tk?' · '+(tk.done_by_name||''):''):t('bnwCkAll'),{no,tk});}
@@ -178,7 +178,7 @@ async function _ckSetSave(){
   let r;try{r=await sb.from('staff_options').upsert({key:CK_KEY,items,updated_at:new Date().toISOString()}).select('key');}catch(e){r={error:e};}
   if(_writeErr(r,'night checklists'))return;
   (S.staffOptions||(S.staffOptions={}))[CK_KEY]=items;
-  logAction(t('ckSavedLog'),{k:'settings',e:'staff_options',id:CK_KEY});
+  logAction(_lgw(()=>t('ckSavedLog')),{k:'settings',e:'staff_options',id:CK_KEY});
   const s=document.getElementById('ck-set');if(s)s.outerHTML=_ckSetHtml(false);
   const ok=document.getElementById('ck-set-ok');if(ok)ok.textContent=t('setSaved'); // said in the card, no toast
 }
@@ -269,7 +269,7 @@ async function _crwAdd(){
   if(r&&r.error&&r.error.code==='23505'){S._crwPick={who:'',role,err:t('crwAlready').replace('{0}',nm)};await _crwLoad([sid],true);_crwDraw();return;} // another desk added them first
   if(_writeErr(r,'crew add'))return;
   const row=r&&Array.isArray(r.data)&&r.data[0];
-  logAction(`${t('crwTitle')}: ${(row&&row.name)||nm} · ${t(CRW_K[role])}`);
+  logAction(_lgw(()=>`${t('crwTitle')}: ${(row&&row.name)||nm} · ${t(CRW_K[role])}`));
   S._crwPick={who:'',role:'',err:''};
   if(row)_crwRt({op:'INSERT',row});else _crwLoad([sid],true);
   const f=document.getElementById('crw-who');if(f)try{f.focus();}catch(_){}
@@ -284,7 +284,7 @@ async function _crwRole(id,v){
   if(_writeErr(r,'crew role')){_crwDraw();return;}
   const row=r&&Array.isArray(r.data)&&r.data[0];
   if(!row){await _crwLoad([sid],true);const y=_crwOf(sid).find(z=>String(z.id)===String(id));if(y&&y.role===from)_writeErr({error:{code:'42501',message:'refused'}},'crew role');else toast(t('crwChanged'),'warning');return;}
-  logAction(`${t('crwTitle')}: ${x.name||''} · ${t(CRW_K[from])} → ${t(CRW_K[v])}`);
+  logAction(_lgw(()=>`${t('crwTitle')}: ${x.name||''} · ${t(CRW_K[from])} → ${t(CRW_K[v])}`));
   _crwRt({op:'UPDATE',row});
 }
 async function _crwDel(id){
@@ -294,7 +294,7 @@ async function _crwDel(id){
   S._crwBusy=0;
   if(_writeErr(r,'crew remove'))return;
   if(!(r&&r.data||[]).length){await _crwLoad([sid],true);if(_crwOf(sid).some(z=>String(z.id)===String(id)))_writeErr({error:{code:'42501',message:'refused'}},'crew remove');return;} // none deleted: gone already, or refused
-  logAction(`${t('crwTitle')}: ${t('removeBtn')} · ${x.name||''}`);
+  logAction(_lgw(()=>`${t('crwTitle')}: ${t('removeBtn')} · ${x.name||''}`));
   _crwRt({op:'DELETE',old:x});
   const f=document.getElementById('crw-who')||document.getElementById('crw-close');if(f)try{f.focus();}catch(_){}
 }
@@ -348,7 +348,7 @@ function _hlpSend(){
   S._hlpMe={...(S._hlpMe||{}),help:c};S._hlpF={w:'',note:'',err:''};
   clearTimeout(S._hlpT);S._hlpT=setTimeout(()=>_hlpEnd(1),HLP_MS);
   _n6bPresSet();
-  logAction(t('hlpLogCall').replace('{0}',_hlpWhere(c.where)));
+  logAction(_lgw(()=>t('hlpLogCall').replace('{0}',_hlpWhere(c.where))));
   _hlpDraw();
 }
 // End call (quiet: it ended by itself after ten minutes; an open pop-up goes back to the form).
@@ -409,7 +409,7 @@ function _hlpPop(want){
 function _hlpClose(id){(S._hlpDone||(S._hlpDone=new Set())).add(String(id));const m=document.getElementById('hlp-pop');if(m)m.removeAttribute('data-id');_hlpPop();}
 function _hlpOmw(id){
   const c=(S._hlpCalls||new Map()).get(String(id));
-  if(c){S._hlpMe={...(S._hlpMe||{}),coming:c.id};_n6bPresSet();logAction(`${t('hlpOmw')}: ${c.name}`);}
+  if(c){S._hlpMe={...(S._hlpMe||{}),coming:c.id};_n6bPresSet();logAction(_lgw(()=>`${t('hlpOmw')}: ${c.name}`));}
   _hlpClose(id);
 }
 // A bell line: the call again while it is open.
@@ -434,9 +434,9 @@ async function _myShiftOpen(){
   // n: every action of the day (the list shows the newest 200): the count stopped at 200 on a busy night (bug hunt 2026-11-18)
   const draw=(acts,n)=>_dkSheet(`${t('shiftTitle')}${op?' · '+op:''}`,`${open}<div class="eon-sec"><div class="eon-h">${esc(t('shiftMine'))}${Array.isArray(acts)?' · '+(n!=null&&n>acts.length?n:acts.length):''}</div>${
     acts===null?`<div class="dk-sheet-muted">${esc(t('ciBikeLooking'))}</div>`:!Array.isArray(acts)?`<div class="dk-sheet-muted">${esc(acts)}</div>`
-    :acts.length?`<ul class="eon-list dk-shift-acts">${acts.map(a=>`<li><span class="num">${esc(_riderClock(a.at))}</span> ${esc(a.action||'')}</li>`).join('')}</ul>`:`<div class="dk-sheet-muted">${esc(t('shiftNone'))}</div>`}</div>`);
+    :acts.length?`<ul class="eon-list dk-shift-acts">${acts.map(a=>`<li><span class="num">${esc(_riderClock(a.at))}</span> ${esc(_lgwSay(_lgwRead(a.view),a.action||''))}</li>`).join('')}</ul>`:`<div class="dk-sheet-muted">${esc(t('shiftNone'))}</div>`}</div>`);
   draw(null);
-  let r;try{r=await sb.from('staff_actions').select('at,action,who',{count:'exact'}).eq('who',op||'-').gte('at',since).order('at',{ascending:false}).limit(200);}catch(e){r={error:e};}
+  let r;try{r=await sb.from('staff_actions').select('at,action,who,view',{count:'exact'}).eq('who',op||'-').gte('at',since).order('at',{ascending:false}).limit(200);}catch(e){r={error:e};}
   if(!document.getElementById('dk-sheet-t'))return; // closed meanwhile
   draw(r&&!r.error?(r.data||[]):_errMessage(r&&r.error),r&&!r.error&&typeof r.count==='number'?r.count:null);
 }
@@ -450,7 +450,7 @@ function _partyJoin(id){
   const cand=(_qBySession().get(e.sessionId)||[]).filter(x=>x.id!==e.id&&['waiting','waitlist','active'].includes(x.status)&&(!mine||_partyKey(x)!==mine))
     .sort((a,b)=>(a.queueNum||0)-(b.queueNum||0)).filter(x=>{const k=_partyKey(x)||x.id;if(seen.has(k))return false;seen.add(k);return true;});
   _dkSheet(`${t('partyJoinBtn')} · #${e.queueNum??''} ${e.name||''}`,cand.length?`<div class="dk-sheet-muted">${esc(t('partyJoinHint'))}</div><div class="dk-pj-list">${cand.map(x=>{const n=_partyOf(x).length;
-    return`<button type="button" class="dk-pj" data-on-click="${_on("_partyJoinTo",e.id,x.id)}"><bdi>#${esc(String(x.queueNum??''))} ${esc(x.name||'')}</bdi>${_ptnChip(x)}${n>1?` <span class="dk-sheet-muted">${esc(t('partyRidersLine').replace('{0}',n))}</span>`:''}</button>`;}).join('')}</div>`
+    return`<button type="button" class="dk-pj" data-on-click="${_on("_partyJoinTo",e.id,x.id)}"><bdi>#${esc(String(x.queueNum??''))} ${esc(x.name||'')}</bdi>${_ptnChip(x)}${n>1?` <span class="dk-sheet-muted">${esc(_tn('cntRiders',n))}</span>`:''}</button>`;}).join('')}</div>`
     :_emptyState(esc(t('partyJoinNone'))));
 }
 // Two bookings on one number, from the roster's sign (the owner's pick 12, 30 December 2026): both side by side, and Same party (joined as
@@ -477,7 +477,7 @@ function _dupPartyGo(id){return _busyRun('dupPartyGo',async()=>{
   const gid=x.groupId||uid(),ids=[...new Set(rows.flatMap(r=>_partyOf(r).map(m=>m.id)).concat(rows.map(r=>r.id)))].filter(i=>(_qGet(i)||{}).groupId!==gid);
   _dkClose();
   const prev=await _partySetGroup(ids,gid,'join party');if(!prev)return;
-  const nm=r=>'#'+(r.queueNum??'')+' '+(r.name||''),label=t('partyJoined').replace('{0}',rows.slice(1).map(nm).join(', ')).replace('{1}',nm(x));
+  const nm=r=>'#'+(r.queueNum??'')+' '+(r.name||''),label=_lgw(()=>t('partyJoined').replace('{0}',rows.slice(1).map(nm).join(', ')).replace('{1}',nm(x)));
   logAction(label,{k:'party',e:'booking',id:x.id});toast(label);
   (S._partyOpen=S._partyOpen||new Set()).add(_partyKey(_qGet(x.id)));
   renderStaffQueue();pushUndo(label,_partyUndo(prev,'undo join party'));
@@ -503,7 +503,7 @@ async function _partyJoinTo(id,tid){
   const gid=x.groupId||uid(),ids=[...new Set([...(x.groupId?[]:_partyOf(x).map(m=>m.id)),e.id])];
   _dkClose();
   const prev=await _partySetGroup(ids,gid,'join party');if(!prev)return;
-  const label=t('partyJoined').replace('{0}','#'+(e.queueNum??'')+' '+(e.name||'')).replace('{1}','#'+(x.queueNum??'')+' '+(x.name||''));
+  const label=_lgw(()=>t('partyJoined').replace('{0}','#'+(e.queueNum??'')+' '+(e.name||'')).replace('{1}','#'+(x.queueNum??'')+' '+(x.name||'')));
   logAction(label,{k:'party',e:'booking',id:e.id});toast(label);
   (S._partyOpen=S._partyOpen||new Set()).add(_partyKey(x));
   renderStaffQueue();pushUndo(label,_partyUndo(prev,'undo join party'));
@@ -512,7 +512,7 @@ async function _partyJoinTo(id,tid){
 async function _partyLeave(id){
   const e=_qGet(id);if(!e)return;
   const prev=await _partySetGroup([e.id],uid(),'leave party');if(!prev)return;
-  const label=t('partyLeft').replace('{0}','#'+(e.queueNum??'')+' '+(e.name||''));
+  const label=_lgw(()=>t('partyLeft').replace('{0}','#'+(e.queueNum??'')+' '+(e.name||'')));
   logAction(label,{k:'party',e:'booking',id:e.id});toast(label);
   renderStaffQueue();pushUndo(label,_partyUndo(prev,'undo leave party'));
   _reloadRows([e.id]).catch(()=>{});

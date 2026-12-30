@@ -82,7 +82,7 @@ async function _sxhDone(id,sid){
   let r;try{r=await sb.rpc('staff_store_order_set',{p_order:id,p_status:'delivered',p_note:null,p_courier:null,p_tracking:null});}catch(err){r={error:err};}
   o.busy=0;
   if(r.error)toast(_rpcSay(r.error),'error');
-  else{o.gone=1;haptic();toast(t('sxhDoneT').replace('{0}','MM-'+o.no));logAction(`${t('sxhTitle')}: MM-${o.no}`,{k:'store',e:'store_order',id});}
+  else{o.gone=1;haptic();toast(t('sxhDoneT').replace('{0}','MM-'+o.no));logAction(_lgw(()=>`${t('sxhTitle')}: MM-${o.no}`),{k:'store',e:'store_order',id});}
   renderCheckinModal();
 }
 // ── Book next week (the user, 2026-11-18, item 4) ─────────────────────────────────────────────────────────────────────────

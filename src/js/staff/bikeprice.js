@@ -126,7 +126,7 @@ function _bprFleetRows(o){
 function _bprFleetHead(){return[t('bprCType'),...BIKE_SIZES,t('bprFleetTot')];}
 function _bprSub(o,b){
   const w=o.from||o.to?[o.from&&shortDate(o.from),o.to&&shortDate(o.to)].filter(Boolean).join(' – '):t((BPR_WHEN.find(x=>x[0]===o.when)||[])[1]||'filterAll');
-  return[w,o.kinds.map(_bprKindName).join(', '),t('bprNSess').replace('{0}',b.SS.length)].filter(Boolean).join(' · ');
+  return[w,o.kinds.map(_bprKindName).join(', '),_tn('cntSess',b.SS.length)].filter(Boolean).join(' · ');
 }
 function _bprHtml(b,o){
   const on=k=>o.secs.includes(k),out=[],cell=v=>`<bdi>${esc(String(v))||'—'}</bdi>`;
@@ -143,7 +143,7 @@ function _bprHtml(b,o){
 function _bprPrint(){
   const o=_bprOpts(),b=_bprBuild(o),what=t('bprTitle');
   const html=_reportShell({rid:'bikeprice',kind:esc(what),title:esc(what),subtitle:esc(_bprSub(o,b)),maxWidth:b.cols.length>9?'1500px':'1180px',body:_bprHtml(b,o)});
-  logAction(t('logPrintedReport'));
+  logAction(_lgw(()=>t('logPrintedReport')));
   if(_openReport(html,1300,760,null)===null)toast(t('repPopupBlocked'),'info');
 }
 function _bprListRows(b,o){
@@ -158,7 +158,7 @@ function _bprXlsx(){
   if(on('prices'))add(t('bprSecPrices'),[_bprPriceHead(),..._bprPriceRows(o)],[16,12,14,60]);
   if(on('fleet'))add(t('bprSecFleet'),[_bprFleetHead(),..._bprFleetRows(o)]);
   if(!sh.length){toast(t('vrbNoRows'),'warning');return;}
-  _vrbXlsx(sh,_bprFile('xlsx'));try{logAction(t('logCsvExport').replace('{0}',t('bprTitle')).replace('{1}',String(b.rows.length)));}catch(_){}
+  _vrbXlsx(sh,_bprFile('xlsx'));try{logAction(_lgw(()=>_tnk('logCsvExport',b.rows.length,1).replace('{0}',t('bprTitle')).replace('{1}',String(b.rows.length))));}catch(_){}
 }
 function _bprCsv(){
   const o=_bprOpts(),b=_bprBuild(o);if(!b.rows.length){toast(t('vrbNoRows'),'warning');return;}
@@ -204,7 +204,7 @@ function _bprPaint(){
       <div class="rpt-lbl4">${esc(t('bprCols'))}</div>
       <div class="rpt-gridf2">${BPR_COLS.filter(c=>c[3].includes(o.lay)).map(c=>tog('cols',c[0],t(c[1]))).join('')}</div>
       <div class="rpt-gridf8">${fld(t('vrbGroup'),`<select class="filter-select rpt-w100" aria-label="${esc(t('vrbGroup'))}" data-on-change="${_on('_bprSet','group',_P('value'))}">${BPR_GROUPS.map(([v,l])=>`<option value="${v}"${o.group===v?' selected':''}>${esc(t(l))}</option>`).join('')}</select>`)}</div>
-      <div id="bpr-count" class="rpt-count" role="status">${esc(t('bprNSess').replace('{0}',b.SS.length))} · ${t('vrbCountLbl')}: <span class="rpt-c-text">${b.rows.length}</span></div>
+      <div id="bpr-count" class="rpt-count" role="status">${esc(_tn('cntSess',b.SS.length))} · ${t('vrbCountLbl')}: <span class="rpt-c-text">${b.rows.length}</span></div>
       <div class="rpt-acts">
         <button class="btn-primary rpt-w100 bpr-pdf" data-on-click="${_on('_bprPrint')}">${ICON_PRINT} ${t('expPdf')}</button>
         <div class="rpt-pair"><button class="btn-secondary rpt-flex1 bpr-xlsx" data-on-click="${_on('_bprXlsx')}">${ICON_EXPORT} Excel</button><button class="btn-secondary rpt-flex1 bpr-csv" data-on-click="${_on('_bprCsv')}">${ICON_EXPORT} CSV</button></div>

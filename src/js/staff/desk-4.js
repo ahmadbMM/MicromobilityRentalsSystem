@@ -67,7 +67,7 @@ async function _coHand(id,on){
   const e=_qGet(id);if(!e)return;
   const by=_opName()||null;
   if(await _coWrite(id,{p_handed:!!on,p_by:by},on?{handedAt:new Date().toISOString(),handedBy:by}:{handedAt:null,handedBy:null}))
-    logAction(`${t(on?'coHanded':'coUndoLog')}: #${e.queueNum??''} ${e.name||''}`,{k:'collect',e:'booking',id});
+    logAction(_lgw(()=>`${t(on?'coHanded':'coUndoLog')}: #${e.queueNum??''} ${e.name||''}`),{k:'collect',e:'booking',id});
 }
 // Another bike is in the rider's hands: the request leaves this list, the TV and the crew's screen; Undo opens it again.
 async function _coSwapHand(id,on){
@@ -81,12 +81,12 @@ async function _coSwapHand(id,on){
   if(bad){_coErrSet(id,r.error&&_rpcAbsent(r.error)?t('dbPending'):t('coNotSaved'));Object.assign(x,prev);}
   else{_coErrSet(id,'');Object.assign(x,{bikeProblem:r.data.bike_problem||null,handedAt:r.data.handed_at||null,handedBy:r.data.handed_by||null});}
   S.queue=getQueue().slice();renderStaffQueue();_reloadRows([id]).catch(()=>{});
-  if(!bad)logAction(`${t(on?'coHanded':'coUndoLog')}: #${e.queueNum??''} ${e.name||''} · ${t('zkSwap')}`,{k:'collect',e:'booking',id});
+  if(!bad)logAction(_lgw(()=>`${t(on?'coHanded':'coUndoLog')}: #${e.queueNum??''} ${e.name||''} · ${t('zkSwap')}`),{k:'collect',e:'booking',id});
   if(!bad&&on&&_ackFitAsks(e.bikeProblem))_ackFitOpen(id,e.bikeProblem.type);
 }
 async function _coMove(id,a){
   const e=_qGet(id);if(!e)return;
-  if(await _coWrite(id,{p_area:a},{collectArea:a}))logAction(`${t('coSendTo')}: #${e.queueNum??''} ${e.name||''} · ${_coAreaName(a)}`,{k:'collect',e:'booking',id});
+  if(await _coWrite(id,{p_area:a},{collectArea:a}))logAction(_lgw(()=>`${t('coSendTo')}: #${e.queueNum??''} ${e.name||''} · ${_coAreaName(a)}`),{k:'collect',e:'booking',id});
 }
 // ── The TV screens window ────────────────────────────────────────────────────────────────────────────────────────────
 // staff_screens lists the paired TVs; Pair takes the code a TV shows (staff_screen_pair), Save and Unpair edit one
@@ -141,7 +141,7 @@ async function _tvMsgSave(off){
   if(S._tv!==T)return;
   T.busy=false;
   if(r.error||!r.data||r.data.ok!==true){T.mErr=r.error&&_rpcAbsent(r.error)?t('dbPending'):t('coNotSaved');_tvPaint();return;}
-  T.msg=r.data;T.mClear=true;logAction(off?t('tvMsgOff'):`${t('tvMsgT')}: ${en||ar}`,{k:'collect'});_tvPaint();
+  T.msg=r.data;T.mClear=true;logAction(_lgw(()=>off?t('tvMsgOff'):`${t('tvMsgT')}: ${en||ar}`),{k:'collect'});_tvPaint();
 }
 const _TV_MSG=['tv-m-en','tv-m-ar','tv-m-until'];
 const _TV_FIELDS=['tv-code','tv-area','tv-sess','tv-label','tv-e-area','tv-e-sess','tv-e-label'];
@@ -181,7 +181,7 @@ async function _tvPair(){
   let r;try{r=await sb.rpc('staff_screen_pair',args);}catch(err){r={error:err};}
   T.busy=false;
   if(r.error||!r.data||r.data.ok!==true){T.err=r.error?(_rpcAbsent(r.error)?t('dbPending'):t('coNotSaved')):t('tvNoCode');_tvPaint();return;}
-  T.err='';T.clear=true;toast(t('tvPaired'));logAction(`${t('tvPaired')}: ${_coAreaName(args.p_area)}${args.p_label?' · '+args.p_label:''}`,{k:'collect'});
+  T.err='';T.clear=true;toast(t('tvPaired'));logAction(_lgw(()=>`${t('tvPaired')}: ${_coAreaName(args.p_area)}${args.p_label?' · '+args.p_label:''}`),{k:'collect'});
   await _tvLoad();
 }
 async function _tvSave(id){
@@ -199,7 +199,7 @@ async function _tvUnpair(id){
   if(!ok||S._tv!==T)return;
   let r;try{r=await sb.rpc('staff_screen_unpair',{p_id:id});}catch(err){r={error:err};}
   if(r.error||!r.data||r.data.ok!==true){T.err=r.error&&_rpcAbsent(r.error)?t('dbPending'):t('coNotSaved');_tvPaint();return;}
-  logAction(`${t('tvUnpair')}: ${x.label||_coAreaName(x.area)}`,{k:'collect'});
+  logAction(_lgw(()=>`${t('tvUnpair')}: ${x.label||_coAreaName(x.area)}`),{k:'collect'});
   await _tvLoad();
 }
 // ── The desk part (2026-10-09, round 2; staff-parts/desk.js): the desk note, My shift, joining a party ──
@@ -217,7 +217,7 @@ async function _deskNoteEdit(id){
   // no row back: nothing was written (the booking is gone, or the database turned it away), so nothing is logged or shown as saved, as the visitor switch below
   if(!Array.isArray(_dr.data)||!_dr.data.length){_writeErr({error:{code:'42501',message:'refused'}},'desk note');_reloadRows([id]).catch(()=>{});return;}
   e.deskNote=nv;S.queue=getQueue().slice();
-  logAction(`${t('deskNoteTitle')}: #${e.queueNum??''} ${e.name||''}${nv?' · '+nv:''}`,{k:'note',e:'booking',id});
+  logAction(_lgw(()=>`${t('deskNoteTitle')}: #${e.queueNum??''} ${e.name||''}${nv?' · '+nv:''}`),{k:'note',e:'booking',id});
   toast(t('catSaved'));
   renderStaffQueue();if(S._ciId===id)renderCheckinModal();
   _reloadRows([id]).catch(()=>{});

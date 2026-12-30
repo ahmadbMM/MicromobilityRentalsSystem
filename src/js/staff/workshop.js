@@ -217,7 +217,7 @@ async function _brClaim(id,on){
     let f;try{f=await sb.from('bike_reports').select(_brCols()).eq('id',r.id).limit(1);}catch(e){f={error:e};}
     const now=f&&!f.error&&f.data&&f.data[0];if(now)Object.assign(r,now);else _brLoad();
     toast(now&&now.status==='open'&&now.claimed_by?t('brOnIt').replace('{0}',now.claimed_by).replace('{1}',fmtStamp(now.claimed_at)):t('wsSaveErr'),'warning');
-  }else{Object.assign(r,row);logAction((on?t('brOnIt').replace('{0}',me).replace('{1}',_brBike(r)):t('brLetGo')+' · '+_brBike(r))+' · '+_brFault(r));}
+  }else{Object.assign(r,row);logAction(_lgw(()=>(on?t('brOnIt').replace('{0}',me).replace('{1}',_brBike(r)):t('brLetGo')+' · '+_brBike(r))+' · '+_brFault(r)));}
   _brCount();_wsTabLabelSync();renderWorkshop();
 }
 // Resolved, or open again: signed with the operator's name, dated by the database, read back.
@@ -230,24 +230,24 @@ async function _brSet(id,st){
   const row=Array.isArray(res.data)?res.data[0]:null;
   if(!row){toast(t('wsSaveErr'),'error');_brLoad();return;}
   Object.assign(r,row);_brCount();
-  logAction(t('wsMovedToast').replace('{0}',t('brTitle')+' · '+_brBike(r)).replace('{1}',t(st==='resolved'?'brResolved':'brOpen')));
+  logAction(_lgw(()=>t('wsMovedToast').replace('{0}',t('brTitle')+' · '+_brBike(r)).replace('{1}',t(st==='resolved'?'brResolved':'brOpen'))));
   _wsTabLabelSync();renderWorkshop();
 }
 // Several at once (staff round s10, item 30): Close N jobs (each to Completed, on the version read here: one another device
 // changed meanwhile is left as it is) and Assign N jobs (one mechanic for them all). Each job keeps its own log line.
 async function _wsBulkClose(ids){
-  const js=ids.map(_wsFind).filter(j=>j&&j.status!=='completed'&&j.status!=='cancelled'),l=t('wsBulkClose').replace('{0}',js.length);
+  const js=ids.map(_wsFind).filter(j=>j&&j.status!=='completed'&&j.status!=='cancelled'),l=_tnk('wsBulkClose',js.length).replace('{0}',js.length);
   if(!js.length||!await askConfirm({title:l,body:esc(js.map(_wsRef).join(', ')),confirmLabel:l,confirmClass:'btn-primary'}))return;
-  _wsBulkRun(js,()=>({status:'completed'}),j=>t('wsMovedToast').replace('{0}',_wsRef(j)).replace('{1}',_wsStage('completed')));
+  _wsBulkRun(js,()=>({status:'completed'}),j=>_lgw(()=>t('wsMovedToast').replace('{0}',_wsRef(j)).replace('{1}',_wsStage('completed'))));
 }
 function _wsBulkMech(ids){
-  const l=t('wsBulkAssign').replace('{0}',ids.length);
+  const l=_tnk('wsBulkAssign',ids.length).replace('{0}',ids.length);
   _wsDlg(l,'',`<div class="form-group"><label for="ws-me">${t('svcMechanic')}</label><input id="ws-me" type="text" maxlength="120" list="ws-me-list"><datalist id="ws-me-list">${(S.teamMembers||[]).map(n=>`<option value="${esc(n)}"></option>`).join('')}</datalist></div>`,
     `<button type="button" class="btn-secondary" data-on-click="${_on("closeConfirm")}">${t('cancelBtn')}</button><button type="button" class="btn-primary ws-dlg-save" data-on-click="${_on("_wsBulkMechSave",ids)}">${esc(l)}</button>`);
 }
 function _wsBulkMechSave(ids){
   const v=_nameClean(_wsVal('ws-me')).slice(0,120)||null;closeConfirm();
-  _wsBulkRun(ids.map(_wsFind).filter(j=>j&&(j.mechanic||null)!==v),()=>({mechanic:v}),j=>t('wsMechSaved').replace('{0}',_wsRef(j)).replace('{1}',v||'—'));
+  _wsBulkRun(ids.map(_wsFind).filter(j=>j&&(j.mechanic||null)!==v),()=>({mechanic:v}),j=>_lgw(()=>t('wsMechSaved').replace('{0}',_wsRef(j)).replace('{1}',v||'—')));
 }
 async function _wsBulkRun(js,patch,msg){
   let bad=0;for(const j of js)if(await _wsSave(j,patch(j),msg(j),j.updated_at)!==true)bad++;
@@ -288,7 +288,7 @@ function renderWorkshop(listOnly){
     <div class="filter-bar">${listToolbar({key:'ws',q:{v:W.q,fn:_on("_wsSearch",_P("value")),ph:t('wsSearch'),id:'ws-search-input'},
       pills:pill('new',t('wsFNew'))+pill('booked',t('wsFBooked'))+pill('shop',t('wsFShop'))+pill('ready',t('wsFReady'))+pill('done',t('wsFDone'))+pill('all',t('filterAll'))+_brPill()+_cxkPill(),
       views:'workshop',csv:rep?null:_on("_wsCsv"),extra:`<button type="button" class="btn-secondary btn-sm ws-rep-btn" data-on-click="${_on("_wsReport")}">${t('wsRepBtn')}</button>`,
-      sel:_editOk('workshop')&&!rep?{ids:_wsShown().map(j=>j.id),acts:(n,ids)=>`<button type="button" class="btn-sm btn-primary" data-on-click="${_on("_wsBulkClose",ids)}">${esc(t('wsBulkClose').replace('{0}',n))}</button>${W.noX?'':`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_wsBulkMech",ids)}">${esc(t('wsBulkAssign').replace('{0}',n))}</button>`}`}:null})}</div>
+      sel:_editOk('workshop')&&!rep?{ids:_wsShown().map(j=>j.id),acts:(n,ids)=>`<button type="button" class="btn-sm btn-primary" data-on-click="${_on("_wsBulkClose",ids)}">${esc(_tnk('wsBulkClose',n).replace('{0}',n))}</button>${W.noX?'':`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_wsBulkMech",ids)}">${esc(_tnk('wsBulkAssign',n).replace('{0}',n))}</button>`}`}:null})}</div>
     <div class="ca-list" id="ws-list">${_wsListHtml()}</div>
   </div>`;
 }
@@ -328,18 +328,18 @@ async function _wsSave(j,patch,okMsg,at,retry){
 function _wsStaleSaid(ok){if(ok!=='stale')return ok;toast(t('wsSaveErr'),'error');_wsLoad();return false;}
 async function _wsMove(id,status){
   const j=_wsFind(id);if(!j||j.status===status)return;
-  _wsStaleSaid(await _wsSave(j,{status},t('wsMovedToast').replace('{0}',_wsRef(j)).replace('{1}',_wsStage(status)),j.updated_at||null));
+  _wsStaleSaid(await _wsSave(j,{status},_lgw(()=>t('wsMovedToast').replace('{0}',_wsRef(j)).replace('{1}',_wsStage(status))),j.updated_at||null));
 }
 async function _wsReopen(id){
   const j=_wsFind(id);if(!j)return;
   const to=j.scheduled_for?'confirmed':'new';
-  _wsStaleSaid(await _wsSave(j,{status:to},t('wsMovedToast').replace('{0}',_wsRef(j)).replace('{1}',_wsStage(to)),j.updated_at||null));
+  _wsStaleSaid(await _wsSave(j,{status:to},_lgw(()=>t('wsMovedToast').replace('{0}',_wsRef(j)).replace('{1}',_wsStage(to))),j.updated_at||null));
 }
 async function _wsCancel(id){
   const j=_wsFind(id);if(!j)return;
   const ok=await askConfirm({title:t('wsCancelTitle').replace('{0}',_wsRef(j)),body:esc(t('wsCancelBody')),confirmLabel:t('wsCancelBtn'),confirmClass:'btn-red'});
   if(!ok)return;
-  if(_wsStaleSaid(await _wsSave(j,{status:'cancelled'},t('wsMovedToast').replace('{0}',_wsRef(j)).replace('{1}',_wsStage('cancelled')),j.updated_at||null))===true)_wsMsgOpen(j.id);
+  if(_wsStaleSaid(await _wsSave(j,{status:'cancelled'},_lgw(()=>t('wsMovedToast').replace('{0}',_wsRef(j)).replace('{1}',_wsStage('cancelled'))),j.updated_at||null))===true)_wsMsgOpen(j.id);
 }
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
 function _on__wsDlg_1(event,el){if(event.target===el)closeConfirm()}
@@ -387,7 +387,7 @@ async function _wsScheduleSave(id){
   const iso=`${d}T${tm}:00+03:00`; // Riyadh keeps no summer time
   closeConfirm();
   const patch=j.status==='new'?{scheduled_for:iso,status:'confirmed'}:{scheduled_for:iso};
-  if(_wsStaleSaid(await _wsSave(j,patch,t('wsBookedToast').replace('{0}',_wsRef(j)).replace('{1}',fmtStamp(iso)),j.updated_at||null))===true)_wsMsgOpen(j.id);
+  if(_wsStaleSaid(await _wsSave(j,patch,_lgw(()=>t('wsBookedToast').replace('{0}',_wsRef(j)).replace('{1}',fmtStamp(iso))),j.updated_at||null))===true)_wsMsgOpen(j.id);
 }
 function _wsReady(id){
   const j=_wsFind(id);if(!j)return;
@@ -409,7 +409,7 @@ async function _wsReadySave(id){
   // it was worked out from; changed since, the job is read again (three tries), as a part is added (_wsPartSave).
   const b=S._wsDlgBase,typed=!(b&&b.k==='ready'&&String(b.id)===String(j.id))||_wsPriceIn(b.price)!==price;
   closeConfirm();
-  const msg=t('wsMovedToast').replace('{0}',_wsRef(j)).replace('{1}',_wsStage('ready'));
+  const msg=_lgw(()=>t('wsMovedToast').replace('{0}',_wsRef(j)).replace('{1}',_wsStage('ready')));
   let ok=false;
   for(let k=0;k<3;k++){
     if(k&&!await _wsFresh(j))break;

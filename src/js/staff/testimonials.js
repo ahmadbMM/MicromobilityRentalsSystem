@@ -32,7 +32,7 @@ function _tsmStars(n){
 }
 function _tsmSince(s){
   if(!s||!s.year)return'';const n=Number(s.rides)||0;
-  return t(n===1?'qtSince1':n>1?'qtSinceN':'qtSince0').replace('{0}',String(s.year)).replace('{1}',String(n));
+  return _tnk(n>0?'qtSinceN':'qtSince0',n,1).replace('{0}',String(s.year)).replace('{1}',String(n));
 }
 // The status pill a row sits under: Not published holds the rejected and the hidden.
 function _tsmPill(x){return x.status==='rejected'||x.status==='hidden'?'not':x.status;}
@@ -159,7 +159,7 @@ async function _tsmOnPut(on){
 async function _tsmOnGo(on){
   const prev=!!(S._tsm&&S._tsm.on);if(prev===on)return;
   if(!(await _tsmOnPut(on)))return;
-  const msg=t(on?'qtOnLog':'qtOffLog');
+  const msg=_lgw(()=>t(on?'qtOnLog':'qtOffLog'));
   pushUndo(msg,()=>_tsmOnPut(prev),{k:'settings',e:'site_content',id:TST_KEY});
   toast(msg,'success');
 }
@@ -182,7 +182,7 @@ async function _tsmAct(id,act){
   }
   if(!(Number(r.data)>0)){toast(t('qtNoChange'),'info');_tsmLoad(true);return;}
   if(S._tsmNote)delete S._tsmNote[id];
-  const msg=t(TSM_DONE[act]).replace('{0}',_tsmWho(x));
+  const msg=_lgw(()=>t(TSM_DONE[act]).replace('{0}',_tsmWho(x)));
   if(act==='drop_photo'){logAction(msg,{k:'testimonial',e:'testimonials',id:String(x.id)});if(S._tsmPh)delete S._tsmPh[id];}
   // the database deletes a rejected testimonial's photo, and no Undo brings it back: logged like a photo removed, with no Undo (full review 2026-12-22, app31-6)
   else if(act==='reject'&&x.photo)logAction(msg,{k:'testimonial',e:'testimonials',id:String(x.id)});
@@ -203,7 +203,7 @@ async function _tsmDel(id){
   let r;try{r=await sb.rpc('staff_testimonial_delete',{p_tid:Number(x.id)});}catch(e){r={error:e};}
   S._tsmWr=false;
   if(r&&r.error){_writeErr(r,'testimonial delete');_tsmPaint();return;}
-  const msg=t('qtDoneDel').replace('{0}',_tsmWho(x));
+  const msg=_lgw(()=>t('qtDoneDel').replace('{0}',_tsmWho(x)));
   logAction(msg,{k:'testimonial',e:'testimonials',id:String(x.id)});
   if(S._tsm){const c={...(S._tsm.counts||{})};if(c[x.status]>0)c[x.status]--;S._tsm={...S._tsm,counts:c,items:S._tsm.items.filter(y=>String(y.id)!==String(id))};}
   toast(msg,'success');_tsmPaint();_tsmLoad(true);
@@ -220,7 +220,7 @@ async function _tsmMove(id,dir){
   let r;try{r=await sb.rpc('staff_testimonial_order',{p_ids:ids});}catch(e){r={error:e};}
   S._tsmWr=false;
   if(r&&r.error){was.forEach(([v,o])=>{const y=_tsmGet(v);if(y)y.sort_order=o;});_writeErr(r,'testimonial order');_tsmPaint();return;}
-  logAction(t('qtDoneMove').replace('{0}',_tsmWho(_tsmGet(id))),{k:'testimonial',e:'testimonials',id:String(id)});
+  logAction(_lgw(()=>t('qtDoneMove').replace('{0}',_tsmWho(_tsmGet(id)))),{k:'testimonial',e:'testimonials',id:String(id)});
 }
 // A photo, read when staff open it; Hide forgets it.
 async function _tsmPhoto(id){
@@ -337,7 +337,7 @@ async function _tsmAddSave(){
   d.busy=false;
   if(r&&r.error){const k=TSM_ADD_ERR[String(r.error.message||'').trim()];if(k)return say(k);_writeErr(r,'testimonial add');_tsmAddPaint();return;}
   S._tsmAdd=null;closeConfirm();
-  const msg=t(d.pub?'qtDoneAddPub':'qtDoneAdd').replace('{0}',_tsmAddShows(d));
+  const msg=_lgw(()=>t(d.pub?'qtDoneAddPub':'qtDoneAdd').replace('{0}',_tsmAddShows(d)));
   logAction(msg,{k:'testimonial',e:'testimonials',id:String(r&&r.data!=null?r.data:'')});
   toast(msg,'success');
   if(!d.pub&&_tsmV().f!=='pending'){_tsmV().f='pending';}else if(d.pub&&_tsmV().f==='pending')_tsmV().f='published';

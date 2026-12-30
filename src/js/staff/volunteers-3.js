@@ -737,7 +737,7 @@ function _vbHtml(b,o){
 function _vbWhat(sids){
   if(sids.length===1){const s=_vmSess(sids[0]);return s?`${shortDate(s.session_date||s.id)} &middot; ${esc(_evName(s))}`:esc(sids[0]);}
   const a=_vbDay(sids[0]),z=_vbDay(sids[sids.length-1]);
-  return`${esc(t('zbNOpps').replace('{0}',String(sids.length)))} &middot; ${shortDate(a)}${a!==z?' – '+shortDate(z):''}`;
+  return`${esc(_tnk('zbNOpps',sids.length).replace('{0}',String(sids.length)))} &middot; ${shortDate(a)}${a!==z?' – '+shortDate(z):''}`;
 }
 async function printVolReport(){
   if(!_can('export')){toast(t('capNoExport'),'error');return;}
@@ -749,7 +749,7 @@ async function printVolReport(){
   const b=_vbBuild(d,o),what=t('zbTitle');
   const html=_reportShell({rid:'vol',kind:esc(what),title:_vbWhat(b.sids),refNo:'MM-RPT-'+_vbDay(b.sids[0]).slice(2,10).replace(/-/g,'')+'-VOL',
     maxWidth:b.cols.length>12?'1500px':'1180px',body:_vbHtml(b,o)});
-  logAction(t('logPrintedReport'));_piiExport(what,b.rows.length,_piiCols(b.cols.map(c=>t(c.key))),'print');
+  logAction(_lgw(()=>t('logPrintedReport')));_piiExport(what,b.rows.length,_piiCols(b.cols.map(c=>t(c.key))),'print');
   if(_openReport(html,1300,760,win)===null)toast(t('repPopupBlocked'),'info');
   });
 }
@@ -757,7 +757,7 @@ async function exportVolXlsx(){
   if(!_can('export')){toast(t('capNoExport'),'error');return;}
   const st=S._vb;if(!st||!st.sids.size){toast(t('zbPickOpp'),'warning');return;}
   const o=_vbOpts(),d=_vbHeld(st)||await _vbLoad([...st.sids]);if(!d)return;
-  const b=_vbBuild(d,o),T=_vbTally(b),what=t('zbTitle'),grp=o.group!=='none',sheets=[],z=a=>a.map(()=>0),tot=(a,i)=>a.map((_,j)=>j===i?5:0);
+  const b=_vbBuild(d,o),T=_vbTally(b),what=_lgw(()=>t('zbTitle')),grp=o.group!=='none',sheets=[],z=a=>a.map(()=>0),tot=(a,i)=>a.map((_,j)=>j===i?5:0);
   if(o.secs.list||!(o.secs.sess||o.secs.roles||o.secs.shirts||o.secs.fb)){
     const cols=b.cols.filter(c=>c.k!=='sign'),rows=[];
     b.groups.forEach(g=>g.rows.forEach(r=>rows.push([...(grp?[g.lbl]:[]),...cols.map(c=>_vbCell(c.k,r))])));
@@ -771,7 +771,7 @@ async function exportVolXlsx(){
   _piiExport(what,b.rows.length,_piiCols(b.cols.map(c=>t(c.key))),'export');
   const a=_vbDay(b.sids[0]),e=_vbDay(b.sids[b.sids.length-1]);
   _vrbXlsx(sheets,`volunteers_${a}${e!==a?'_'+e:''}_${o.set||'report'}.xlsx`);
-  try{logAction(t('logCsvExport').replace('{0}',what).replace('{1}',String(b.rows.length)));}catch(_){}
+  try{logAction(_lgw(()=>_tnk('logCsvExport',b.rows.length,1).replace('{0}',_lgwV(what)).replace('{1}',String(b.rows.length))));}catch(_){}
 }
 // The builder's dialog. sid: the opportunity it opens on (Shifts' one when none); many: several (Opportunities' view).
 function _vbOpen(sid,many){
@@ -916,7 +916,7 @@ function _vmHoursHtml(){
   <div class="vx-card vx-list-card">
     ${listToolbar({key:'vmh',cls:'vx-bar',q:{v:f.q,fn:_on('_vmHF','q',_P('value')),chg:1,ph:t('zvSearch')},f:[main,adv,[{key:'per',kind:'radio',isOn:()=>!!(f.per||f.from||f.to),clear:()=>{f.per=f.from=f.to='';}},..._fS(f,'src',1)]],csv:_on('_vmHoursExport')})}
   ${W.hoursAll?'':`<p class="am-meta vx-note">${esc(t('zvHoursWindow'))} <button type="button" class="btn-sm btn-muted" data-on-click="${_on("_n6vOlder")}">${esc(t('zvHoursOlder'))}</button></p>`}
-  ${ppl?`<div class="vm-led vx-tbl vp-tbl" id="vmh-people">${P.length?P.map(r=>`<div class="vm-res-row vx-row" data-cust="${esc(r.id)}"><span class="vm-who"><b>${esc(_vmName(r.id))}</b></span><span class="am-meta">${esc(t('zvPplLine').replace('{0}',_vmH(r.h)).replace('{1}',String(r.ss.size)).replace('{2}',String(r.ns||0)))}${r.last?` · ${esc(shortDate(r.last))}`:''}</span></div>`).join(''):_emptyState(t('zvNoHours'))}</div>`
+  ${ppl?`<div class="vm-led vx-tbl vp-tbl" id="vmh-people">${P.length?P.map(r=>`<div class="vm-res-row vx-row" data-cust="${esc(r.id)}"><span class="vm-who"><b>${esc(_vmName(r.id))}</b></span><span class="am-meta">${esc(t('zvPplLine').replace('{0}',_tnk('cntHours',r.h).replace('{0}',_vmH(r.h))).replace('{1}',_tn('cntSess',r.ss.size)).replace('{2}',String(r.ns||0)))}${r.last?` · ${esc(shortDate(r.last))}`:''}</span></div>`).join(''):_emptyState(t('zvNoHours'))}</div>`
   :`<div class="vm-led">${rows.length?`<div class="vx-tbl vh-tbl">${head}${rows.slice(0,_vmLim('h')).map(_vmHoursRow).join('')}</div>${_vmMore('h',rows.length)}`:_emptyState(t('zvNoHours'))}</div>`}</div>`;
 }
 function _vmHMode(k){_vm().hf.mode=String(k||'list');renderVolunteers();}
@@ -1323,7 +1323,7 @@ function _vxWhyHtml(x){const w=_vxWhy(x);return w?`<span class="am-meta vx-why">
 function _vxWhoHtml(w){return(w&&(w.gender==='female'||w.gender==='male')?`<span class="vx-chip vx-who">${esc(t(w.gender==='female'?'zfWhoF':'zfWhoM'))}</span>`:'')+(w&&w.children?`<span class="vx-chip vx-kids">${esc(t('zfKidsChip'))}</span>`:'');}
 function _vxLeaveHtml(x){return x.plan_leave&&!x.clock_out&&['accepted','done'].includes(x.status)?`<div class="vx-leave">${esc(t('zvLeaves').replace('{0}',String(x.plan_leave).slice(0,5)))}</div>`:'';}
 function _vxWaitMs(at){const ms=Date.parse(at||'');return isFinite(ms)?Math.max(0,Date.now()-ms):0;}
-function _vxWaitTxt(ms){const h=Math.floor(ms/36e5);return h<1?t('zvWaitMin').replace('{0}',String(Math.max(1,Math.floor(ms/6e4)))):h<48?t('zvWaitH').replace('{0}',String(h)):t('zvWaitD').replace('{0}',String(Math.floor(h/24)));}
+function _vxWaitTxt(ms){const h=Math.floor(ms/36e5);return h<1?t('zvWaitMin').replace('{0}',String(Math.max(1,Math.floor(ms/6e4)))):h<48?t('zvWaitH').replace('{0}',String(h)):_tn('cntDays',Math.floor(h/24));}
 function _vxWaitHtml(at){
   const ms=_vxWaitMs(at);if(!ms)return'';
   const txt=esc(t('zvWaiting').replace('{0}',_vxWaitTxt(ms)));
@@ -1845,7 +1845,7 @@ async function _n6wMany(fn,args){
 function _n6wSessNums(sid){
   const W=_vm(),given=(W.hours||[]).filter(h=>h.session_id===sid&&!h.voided_at).reduce((a,h)=>a+(+h.hours||0),0);
   const ns=(W.shifts||[]).filter(x=>x.session_id===sid&&x.status==='no_show').length,wait=_vdToGive(sid).length,out=[];
-  if(given)out.push(t('zwSessGiven').replace('{0}',_vmH(given)));
+  if(given)out.push(_tnk('zwSessGiven',_vmH(given)).replace('{0}',_vmH(given)));
   if(ns)out.push(t('zwSessNoShow').replace('{0}',String(ns)));
   if(wait)out.push(t('zwSessAwait').replace('{0}',String(wait)));
   return out.map(x=>`<div class="am-meta">${esc(x)}</div>`).join('');

@@ -136,7 +136,7 @@ function _anMount(html,lazy){
 function _anYUpHtml(up){
   if(!up||!up.length)return'';
   const cap=up.reduce((a,s)=>a+_placesCap(s),0),took=up.reduce((a,s)=>a+_placesTaken(s),0);
-  return`<div class="an-fc-note an-up-line">${esc(t('anUpLine').replace('{0}',up.length).replace('{1}',took).replace('{2}',cap))}</div>`;
+  return`<div class="an-fc-note an-up-line">${esc(_tnk('anUpLine',cap,2).replace('{0}',up.length).replace('{1}',took).replace('{2}',cap))}</div>`;
 }
 // By product (S08-analytics-05): one row a product for the range's dates (the session focus and the product picked
 // aside, so they compare), over its sessions held: those that ran, the rides, places used of places offered
@@ -509,12 +509,12 @@ function _renderAnalyticsNow(){
   if(sessionsHeld>0&&avgOccupancy>=75) insights.push(insightCard('good','',t('anAvgOccupancy'),t('anInsightHighOcc')));
   else if(sessionsHeld>0&&avgOccupancy<50) insights.push(insightCard('warn','',t('anAvgOccupancy'),t('anInsightLowOcc')));
   if(topDay&&topDay!=='—') insights.push(insightCard('info','',t('anBusiestDayLabel'),t('anInsightTopDay').replace('{0}',esc(dayLabel(topDay)||topDay))));
-  if(topTime&&topTime!=='—') insights.push(insightCard('info','',t('anPeakTimeLabel'),t('anInsightPeakTime').replace('{0}',esc(topTime)).replace('{1}',timeBreak[topTime])));
+  if(topTime&&topTime!=='—') insights.push(insightCard('info','',t('anPeakTimeLabel'),_tnk('anInsightPeakTime',timeBreak[topTime],1).replace('{0}',esc(topTime)).replace('{1}',timeBreak[topTime])));
   if(topType&&topType!=='—') insights.push(insightCard('info','',t('anMostPopType'),t('anInsightTopType').replace('{0}',_tl(topType))));
   const retentionPct=uniqueCustIds.length>0?Math.round(repeatCustomers/uniqueCustIds.length*100):0;
   if(retentionPct>=30) insights.push(insightCard('purple','',t('anCustRetention'),t('anInsightRetention').replace('{0}',retentionPct)));
   // Anomaly/trend alert: compare the latest session's ridership to the median of the prior ones.
-  (function(){const sd=sessionsWithDone.slice().sort((a,b)=>new Date(a.session_date||a.id)-new Date(b.session_date||b.id));if(sd.length<4)return;const cnt=s=>_dn(s.id).length;const last=cnt(sd[sd.length-1]);const prior=sd.slice(0,-1).map(cnt).sort((a,b)=>a-b);const med=prior[Math.floor(prior.length/2)]||0;if(med<=0)return;const dev=Math.round((last-med)/med*100);if(dev<=-40)insights.push(insightCard('alert','',t('anAnomalyTitle'),t('anAnomalyDown').replace('{0}',Math.abs(dev)).replace('{1}',med)));else if(dev>=50)insights.push(insightCard('good','',t('anAnomalyTitle'),t('anAnomalyUp').replace('{0}',dev).replace('{1}',med)));})();
+  (function(){const sd=sessionsWithDone.slice().sort((a,b)=>new Date(a.session_date||a.id)-new Date(b.session_date||b.id));if(sd.length<4)return;const cnt=s=>_dn(s.id).length;const last=cnt(sd[sd.length-1]);const prior=sd.slice(0,-1).map(cnt).sort((a,b)=>a-b);const med=prior[Math.floor(prior.length/2)]||0;if(med<=0)return;const dev=Math.round((last-med)/med*100);if(dev<=-40)insights.push(insightCard('alert','',t('anAnomalyTitle'),_tnk('anAnomalyDown',med,1).replace('{0}',Math.abs(dev)).replace('{1}',med)));else if(dev>=50)insights.push(insightCard('good','',t('anAnomalyTitle'),_tnk('anAnomalyUp',med,1).replace('{0}',dev).replace('{1}',med)));})();
 
 
   function occGauge(pct){
@@ -779,7 +779,7 @@ function _renderAnalyticsNow(){
     ${fc.upSess?`<div class="analytics-kpi-grid">
       <div class="analytics-kpi-card"><div class="analytics-kpi-value">${fc.booked}<span class="an-sub11"> / ${fc.upCap}</span></div><div class="analytics-kpi-label">${t('anFcBooked')}</div><div class="analytics-kpi-sub">${_money(fc.bookedRev)} ${t('anFcBookedRev')}</div></div>
       <div class="analytics-kpi-card"><div class="analytics-kpi-value">${fc.walkins}</div><div class="analytics-kpi-label">${t('anFcWalkins')}</div><div class="analytics-kpi-sub">${_money(fc.walkRev)}</div></div>
-      <div class="analytics-kpi-card"><div class="analytics-kpi-value ${fc.upFillProj>=50?'an-c-green':'an-c-orange'}">${fc.upFill}% → ${fc.upFillProj}%</div><div class="analytics-kpi-label">${t('anFcOcc')}</div><div class="analytics-kpi-sub">${t('anFcOccSub').replace('{0}',fc.upSess)}</div></div>
+      <div class="analytics-kpi-card"><div class="analytics-kpi-value ${fc.upFillProj>=50?'an-c-green':'an-c-orange'}">${fc.upFill}% → ${fc.upFillProj}%</div><div class="analytics-kpi-label">${t('anFcOcc')}</div><div class="analytics-kpi-sub">${_tnk('anFcOccSub',fc.upSess).replace('{0}',fc.upSess)}</div></div>
     </div>`:''}`;
     // Monthly ride fares target & pace: the team's (kpi_targets.revenue) or this device's (S08-analytics-01); the whole
     // business's, so not drawn with a product picked
@@ -806,7 +806,7 @@ function _renderAnalyticsNow(){
     // Retention curve (all-time first-ride cohorts)
     const _allDoneQ=allQ.filter(_isRide),_jny=_anCustJourneys(_allDoneQ); // built once for both cards; rides by the one definition (S08-analytics-18)
     const ret=_anRetentionCurve(_allDoneQ,0,_jny);
-    const retCard=`<div class="chart-card" id="an-back"><div class="chart-card-title">${t('anRetCurveTitle')}</div><div class="chart-card-sub">${t('anRetCurveSub')}</div>${[7,30,90].map(w=>{const r=ret[w];const col=r.pct>=40?'var(--green)':r.pct>=20?'var(--blue)':'var(--orange)';return`<div class="analytics-bar-row"><div class="analytics-bar-label an-minw80">${t('anRetWindow').replace('{0}',w)}</div><div class="analytics-bar-track"><div class="analytics-bar-fill an-fill" data-cssv="${_cssv({'--an-w':(r.pct)+'%','--an-bg':col})}"></div></div><div class="analytics-bar-value">${r.pct}% <span class="an-muted-600">· ${t('anRetElig').replace('{0}',r.returned).replace('{1}',r.eligible)}</span></div></div>`;}).join('')}</div>`;
+    const retCard=`<div class="chart-card" id="an-back"><div class="chart-card-title">${t('anRetCurveTitle')}</div><div class="chart-card-sub">${t('anRetCurveSub')}</div>${[7,30,90].map(w=>{const r=ret[w];const col=r.pct>=40?'var(--green)':r.pct>=20?'var(--blue)':'var(--orange)';return`<div class="analytics-bar-row"><div class="analytics-bar-label an-minw80">${_tn('cntDays',w)}</div><div class="analytics-bar-track"><div class="analytics-bar-fill an-fill" data-cssv="${_cssv({'--an-w':(r.pct)+'%','--an-bg':col})}"></div></div><div class="analytics-bar-value">${r.pct}% <span class="an-muted-600">· ${_tnk('anRetElig',r.eligible,1).replace('{0}',r.returned).replace('{1}',r.eligible)}</span></div></div>`;}).join('')}</div>`;
     // LTV by first-ride cohort
     const ltv=_anLTVByCohort(_allDoneQ,_jny);
     const ltvCard=ltv.length?`<div class="chart-card"><div class="chart-card-title">${t('anLtvTitle')}</div><div class="chart-card-sub">${t('anLtvSub')}</div><div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="an-scroll-x"><table class="t-cards analytics-trend-table an-w100"><thead><tr><th>${t('anLtvCohort')}</th><th>${t('anLtvRiders')}</th><th>${t('anLtvAvg')}</th></tr></thead><tbody>${ltv.map(r=>`<tr><td>${r.month}</td><td>${r.customers}</td><td>${_money(r.avgLtv)}</td></tr>`).join('')}</tbody></table></div></div>`:'';
@@ -979,7 +979,7 @@ function _renderAnalyticsNow(){
       <div class="analytics-kpi-card">
         <div class="analytics-kpi-value ${completionRate>=70?'an-c-green':'an-c-red'}">${completionRate}%</div>
         <div class="analytics-kpi-label">${t('anCompletionRate')} ${deltaBadge('comp')}</div>
-        <div class="analytics-kpi-sub">${t('anOfAttempts').replace('{0}',doneHeld.length).replace('{1}',totalAttempted)}</div>
+        <div class="analytics-kpi-sub">${_tnk('anOfAttempts',totalAttempted,1).replace('{0}',doneHeld.length).replace('{1}',totalAttempted)}</div>
       </div>
       <div class="analytics-kpi-card">
         <div class="analytics-kpi-value an-c-green">${uniqueCustIds.length}</div>
@@ -1024,7 +1024,7 @@ function _renderAnalyticsNow(){
       <div class="analytics-kpi-card">
         <div class="analytics-kpi-value ${noShowRate>15?'an-c-red':'an-c-green'}">${noShowRate}%</div>
         <div class="analytics-kpi-label">${t('anNoShowRate')} ${deltaBadge('nsr',true)}</div>
-        <div class="analytics-kpi-sub">${t('anOfAttempts').replace('{0}',noshow.length).replace('{1}',totalAttempted)} · ~${_money(noShowLost)} ${t('anNoShowLost')}</div>
+        <div class="analytics-kpi-sub">${_tnk('anOfAttempts',totalAttempted,1).replace('{0}',noshow.length).replace('{1}',totalAttempted)} · ~${_money(noShowLost)} ${t('anNoShowLost')}</div>
       </div>
       <div class="analytics-kpi-card">
         <div class="analytics-kpi-value ${cancelRate>10?'an-c-red':'an-c-mutedl'}">${cancelRate}%</div>
@@ -1119,7 +1119,7 @@ function _renderAnalyticsNow(){
           ? Object.entries(modelAvgPerPiece).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="analytics-bar-row">
               <div class="analytics-bar-label an-lbl-flex">
                 ${esc(k)}
-                ${(modelPieces[k]||1)>1?`<span class="an-chip">${t('anPieces').replace('{0}',modelPieces[k])}</span>`:''}
+                ${(modelPieces[k]||1)>1?`<span class="an-chip">${_tnk('anPieces',modelPieces[k]).replace('{0}',modelPieces[k])}</span>`:''}
               </div>
               <div class="analytics-bar-track"><div class="analytics-bar-fill an-fill" data-cssv="${_cssv({'--an-w':(Math.round(v/Math.max(...Object.values(modelAvgPerPiece),1)*100))+'%','--an-bg':modelColorMap[k]||'#0c7a3d'})}"></div></div>
               <div class="analytics-bar-value">${v%1===0?v:v.toFixed(1)}x</div>

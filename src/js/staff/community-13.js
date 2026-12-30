@@ -42,7 +42,7 @@ function _igFmt(n,compact){try{return _fmtN(Number(n),compact?{notation:'compact
 function _igChipHtml(c){
   if(!S.igRows||!_igHandle(c))return'';
   const r=_igRow(c),n=r&&r.followers!=null?r.followers:null;
-  const lbl=n!=null?t('igFollowers').replace('{0}',_igFmt(n,true)):t('igAsk');
+  const lbl=n!=null?_tnk('igFollowers',_igFmt(n,true)).replace('{0}',_igFmt(n,true)):t('igAsk');
   const av=n!=null?_igAvg():null,tone=av?_igTone(n,av.avg):null,vs=tone?_igVsTxt(tone,av.avg):'';
   return`<button type="button" class="soc-link ig-chip${n!=null?'':' ig-none'}${tone?' ig-tone':''}"${tone?` data-cssv="${_cssv({'--igh':String(tone.hue),'--iga':String(tone.alpha)})}" title="${esc(vs)}"`:''} data-on-click="${_on("_igOpen",c.id)}" aria-label="${esc(t('igTitle'))} · ${esc(c.name||'')}${n!=null?' · '+esc(lbl):''}${vs?' · '+esc(vs):''}">${tone?_igArrow(tone):_artIcon('people',12)}<span${n!=null?` data-short="${esc(_igFmt(n,true))}"`:''}>${esc(lbl)}</span></button>`;
 }
@@ -86,7 +86,7 @@ function _igDlgPaint(open){
   let now;
   if(!S.igRows)now=`<div class="am-meta">${t(S._igBusy?'loadingLabel':S._igErr?'errConnection':'igNoDb')}</div>`;
   else{
-    const n=r&&r.followers!=null?`<div class="ig-num">${esc(t('igFollowers').replace('{0}',_igFmt(r.followers)))}</div><div class="am-meta">${esc(r.source==='auto'?t('igByAuto').replace('{0}',day(r.counted_at)):t('igByStaff').replace('{0}',r.updated_by||'—').replace('{1}',day(r.counted_at)))}</div>`:`<div class="am-meta">${t('igNone')}</div>`;
+    const n=r&&r.followers!=null?`<div class="ig-num">${esc(_tnk('igFollowers',_igFmt(r.followers)).replace('{0}',_igFmt(r.followers)))}</div><div class="am-meta">${esc(r.source==='auto'?t('igByAuto').replace('{0}',day(r.counted_at)):t('igByStaff').replace('{0}',r.updated_by||'—').replace('{1}',day(r.counted_at)))}</div>`:`<div class="am-meta">${t('igNone')}</div>`;
     const why=r&&r.status==='unavailable'?t('igUnavail'):r&&r.status==='error'?t('igErr'):'';
     now=n+(why?`<div class="am-meta ig-why">${esc(why)}</div>`:'');
   }
@@ -125,7 +125,7 @@ async function _igSave(){
   d.busy=false;
   if(bad){_igDlgPaint();return;}
   S.igRows.set(d.cid,row);d.typed='';d.msg='';
-  const msg=`${t('igSaved')}: ${c.name||''}`;toast(msg);logAction(msg);
+  const msg=_lgw(()=>`${t('igSaved')}: ${c.name||''}`);toast(msg);logAction(msg);
   _igAfter(d.cid);
 }
 async function _igClear(){
@@ -133,7 +133,7 @@ async function _igClear(){
   const c=_custById(d.cid)||{};
   if(await _wr(sb.from('customer_ig_followers').delete().eq('customer_id',d.cid),'clear instagram followers'))return;
   S.igRows&&S.igRows.delete(d.cid);d.msg='';
-  logAction(`${t('igClear')}: ${c.name||''}`);
+  logAction(_lgw(()=>`${t('igClear')}: ${c.name||''}`));
   _igAfter(d.cid);
 }
 async function _igCheck(){

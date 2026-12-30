@@ -115,7 +115,7 @@ async function _cbkStatus(id,st){
   if(!_editOk('custombikes')){_roRefusal();_cbkPaint();return;}
   if(!CBK_ST[st]||x.status===st)return;
   if(!(await _cbkWrite(x,{p_status:st},'custom bike status'))){_cbkPaint();return;}
-  const msg=t('cbkDoneSt').replace('{0}',x.ref).replace('{1}',t(CBK_ST[st]));
+  const msg=_lgw(()=>t('cbkDoneSt').replace('{0}',x.ref).replace('{1}',t(CBK_ST[st])));
   logAction(msg,{k:'custombikes',e:'custom_bike_requests',id:String(x.id)});toast(msg,'success');
   _cbkPaint();
 }
@@ -127,7 +127,7 @@ async function _cbkSaveNote(id){
   const note=String(D).trim();
   if(note!==(x.staff_note||'')){
     if(!(await _cbkWrite(x,{p_note:note},'custom bike note')))return;
-    const msg=t('cbkDoneNote').replace('{0}',x.ref);
+    const msg=_lgw(()=>t('cbkDoneNote').replace('{0}',x.ref));
     logAction(msg,{k:'custombikes',e:'custom_bike_requests',id:String(x.id)});toast(msg,'success');
   }
   delete S._cbkDraft[id];_cbkPaint();

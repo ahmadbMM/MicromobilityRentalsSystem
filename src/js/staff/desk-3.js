@@ -85,7 +85,7 @@ function _nsrPaint(){
   if(g.done>=0){
     const free=_wlFree(g.sid),wl=_wlLine(g.sid).length,wf=_sr3kWiFn(s);
     body=`<p class="nsr-done" role="status">${esc(t('nsrDone').replace('{0}',String(g.done)))}</p>`
-      +(free?`<p class="nsr-free"><b>${esc((free===1?t('nsrFree1'):t('nsrFree')).replace('{0}',String(free)))}</b></p>`:'');
+      +(free?`<p class="nsr-free"><b>${esc(_tnk('nsrFree',free).replace('{0}',String(free)))}</b></p>`:'');
     acts=`${free&&wf?`<button type="button" class="btn-primary nsr-walk" data-on-click="${_on('_nsrWalk')}">${esc(t('addWalkin'))}</button>`:''}${free&&wl?`<button type="button" class="btn-secondary nsr-wl" data-on-click="${_on('_nsrWl')}">${esc(t('nsrWl').replace('{0}',String(wl)))}</button>`:''}<button type="button" class="btn-secondary" data-on-click="${_on('_nsrClose')}">${esc(t('closeBtn'))}</button>`;
   }else{
     const st=at-min*6e4;

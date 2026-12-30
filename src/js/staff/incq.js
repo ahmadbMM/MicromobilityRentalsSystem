@@ -97,7 +97,7 @@ async function _incqPut(){
       return false;
     }
     Q.id=r.data.id;if(r.data.row)_inc().all.set(String(r.data.id),r.data.row);
-    if(first){const s=_sessGet(Q.sid);logAction(`${t('incdMenu')}: ${Q.bid?(_qGet(Q.bid)||{}).name||'':s?_evName(s):''} · ${t(BKI_K[Q.kind])}`);S._incOpenAt=0;}
+    if(first){const s=_sessGet(Q.sid);logAction(_lgw(()=>`${t('incdMenu')}: ${Q.bid?(_qGet(Q.bid)||{}).name||'':s?_evName(s):''} · ${t(BKI_K[Q.kind])}`));S._incOpenAt=0;}
   }
   Q.busy=false;_incPaint();
   if(S._incQ===Q){_incqKeep();_incqDraw();}

@@ -52,7 +52,7 @@ async function _vendorCntGo(id,n){
   S._vendorW=false;
   if(_writeErr(res,'vendor count')){_vendorReopen();return;}
   if(res.data)W.more.counts[b.id]=res.data;
-  logAction(t('vndFbTurnout')+' '+n+' · '+_vendorVName(_vendorVen(b.venue_id))+' · '+_vendorLong(b.day));
+  logAction(_lgw(()=>t('vndFbTurnout')+' '+n+' · '+_vendorVName(_vendorVen(b.venue_id))+' · '+_vendorLong(b.day)));
   renderVendors();_vendorReopen();_vendorLoad();
 }
 // ── How riders arrive (2026-12-30): the photo, where the bikes go and the ticks a venue sends; riders read them on the
@@ -85,7 +85,7 @@ async function _vendorArrGo(id,ok){
   if(res&&res.error&&/NOT_PENDING/.test(String(res.error.message||''))){toast(t('vndArrChanged'),'error');_vendorReopen();_vendorArrAgain();_vendorLoad();return;}
   if(_writeErr(res,'vendor arrival')){_vendorReopen();_vendorArrShow();return;}
   a.state=ok?'approved':'declined';a.note=note;if(ok)a.live=a.draft;const m=_vendorArr({id});if(m){m.state=a.state;if(ok)m.shown=true;}
-  logAction(t('vndArr')+': '+t(ok?'vndArrLive':'vndBkDeclined')+' · '+_vendorVName(_vendorVen(id)));
+  logAction(_lgw(()=>t('vndArr')+': '+t(ok?'vndArrLive':'vndBkDeclined')+' · '+_vendorVName(_vendorVen(id))));
   renderVendors();_vendorReopen();_vendorArrShow();
 }
 // ── Feedback (2026-10-03, migration 20261003180000) ── a venue rates the breakfast it hosted, from its
@@ -134,7 +134,7 @@ async function _vendorReGo(id){
   let r;try{r=await sb.rpc('staff_vendor_feedback_reply',{p_booking:Number(id),p_reply:x});}catch(e){r={error:e};}
   S._vendorW=false;if(_writeErr(r,'vendor feedback reply'))return;
   f.staff_reply=x;delete W.rep[id];
-  const m=t('sfsReplied')+': '+(_vendorVName(_vendorVen(f.venue_id))||'#'+f.venue_id)+', '+f.day;logAction(m,{k:'vendors',e:'vendor_feedback',id:String(id)});toast(m,'success');renderVendors();
+  const m=_lgw(()=>t('sfsReplied')+': '+(_vendorVName(_vendorVen(f.venue_id))||'#'+f.venue_id)+', '+f.day);logAction(m,{k:'vendors',e:'vendor_feedback',id:String(id)});toast(m,'success');renderVendors();
 }
 // ── Riders' breakfast ratings (2026-10-03, migration 20261003200000) ── the owner's ask: the breakfast
 // part of the riders' post-ride rating goes to the vendor that hosted it, and only by staff choice.
@@ -204,7 +204,7 @@ async function _vendorRgShare(id){
   if(_writeErr(res,'vendor share ratings'))return;
   const r=res.data&&typeof res.data==='object'&&!Array.isArray(res.data)&&res.data.booking_id!=null?res.data:{booking_id:b.id,venue_id:b.venue_id,day:b.day,riders:rows.length,averages:{},comments:[],shared_by:_opName()||'',shared_at:new Date().toISOString()};
   W.sr=(W.sr||[]).filter(x=>String(x.booking_id)!==String(b.id)).concat(r);delete W.rgx[b.id];
-  const msg=t('vndRgSharedToast').replace('{0}',nm).replace('{1}',_vendorLong(b.day));logAction(msg);toast(msg,'success');
+  const msg=_lgw(()=>t('vndRgSharedToast').replace('{0}',nm).replace('{1}',_vendorLong(b.day)));logAction(msg);toast(msg,'success');
   _vendorReopen();renderVendors();
 }
 async function _vendorRgStop(id){
@@ -221,7 +221,7 @@ async function _vendorRgStop(id){
   S._vendorW=false;
   if(_writeErr(res,'vendor unshare ratings')){_vendorReopen();return;}
   W.sr=(W.sr||[]).filter(x=>String(x.booking_id)!==String(b.id));delete W.rgx[b.id];
-  const msg=t('vndRgStoppedToast').replace('{0}',nm).replace('{1}',day);logAction(msg);toast(msg,'success');
+  const msg=_lgw(()=>t('vndRgStoppedToast').replace('{0}',nm).replace('{1}',day));logAction(msg);toast(msg,'success');
   _vendorReopen();renderVendors();
 }
 // ── The calendar ──
@@ -331,7 +331,7 @@ async function _vendorDaySave(){
     W.bk.forEach(b=>{if(b.day===D.day&&(b.status==='pending'||b.status==='confirmed')){b.status='cancelled';b.cancelled_by='mm';b.cancel_reason=reason||'closed';}});
     if(gone.length)_vendorStopSync(D.day,gone);
   }
-  const msg=t('vndDateSaved').replace('{0}',_vendorLong(D.day));
+  const msg=_lgw(()=>t('vndDateSaved').replace('{0}',_vendorLong(D.day)));
   _vendorDlgClose();logAction(msg);toast(msg,'success');_vendorTabLabelSync();renderVendors();_vendorLoad();
 }
 async function _vendorDayRemove(){
@@ -343,7 +343,7 @@ async function _vendorDayRemove(){
   if(res&&res.error&&/HAS_BOOKINGS/.test(String(res.error.message||''))){D.err=t('vndErrHasBk');_vendorDayRender();return;}
   if(_writeErr(res,'vendor date remove'))return;
   const W=_vendor();W.dates=W.dates.filter(d=>d.day!==D.day);
-  const msg=t('vndDateRemoved').replace('{0}',_vendorLong(D.day));
+  const msg=_lgw(()=>t('vndDateRemoved').replace('{0}',_vendorLong(D.day)));
   _vendorDlgClose();logAction(msg);toast(msg,'success');renderVendors();
 }
 function _vendorOpenSats(){
@@ -360,7 +360,7 @@ async function _vendorOpenSatsGo(){
   let res;try{res=await sb.rpc('staff_vendor_dates_open',{p_from:f,p_to:to,p_weekday:6});}catch(e){res={error:e};}
   S._vendorW=false;
   if(_writeErr(res,'vendor dates open'))return;
-  const msg=t('vndOpenedToast').replace('{0}',Number(res.data)||0);
+  const msg=_lgw(()=>_tnk('vndOpenedToast',Number(res.data)||0).replace('{0}',Number(res.data)||0));
   _vendorDlgClose();logAction(msg);toast(msg,'success');_vendorLoad();
 }
 // Confirm (declines the date's other requests once it is full), decline, cancel a confirmed date.
@@ -370,7 +370,7 @@ async function _vendorDecide(id,act){
   let note='';
   if(act==='confirm'){
     const others=_vendorOnDay(b.day).filter(x=>x.status==='pending'&&x.id!==b.id).length;
-    const ok=await askConfirm({title:t('vndConfirmQ').replace('{0}',nm).replace('{1}',day),body:esc(t('vndConfirmBody').replace('{0}',nm))+(mv?'<br><br>'+esc(t('vndMoveBody').replace('{0}',nm).replace('{1}',_vendorLong(mv.day))):'')+(others?'<br><br>'+esc(t('vndConfirmOthers').replace('{0}',others)):''),confirmLabel:t('vndConfirm'),confirmClass:'btn-primary'});
+    const ok=await askConfirm({title:t('vndConfirmQ').replace('{0}',nm).replace('{1}',day),body:esc(t('vndConfirmBody').replace('{0}',nm))+(mv?'<br><br>'+esc(t('vndMoveBody').replace('{0}',nm).replace('{1}',_vendorLong(mv.day))):'')+(others?'<br><br>'+esc(_tnk('vndConfirmOthers',others).replace('{0}',others)):''),confirmLabel:t('vndConfirm'),confirmClass:'btn-primary'});
     if(!ok){_vendorReopen();return;}
   }else{
     const r=await promptDialog({title:t(act==='decline'?'vndDeclineQ':'vndCancelQ').replace('{0}',nm).replace('{1}',day),body:t('vndNoteHint'),value:'',confirmLabel:t(act==='decline'?'vndDecline':'vndCancelBk')});
@@ -399,7 +399,7 @@ async function _vendorDecide(id,act){
   }else if(act==='decline'){b.status='declined';b.staff_note=note;}
   else{const was=b.status;b.status='cancelled';b.cancelled_by='mm';b.cancel_reason=note;if(was==='confirmed')_vendorStopSync(b.day,[v&&v.name]);}
   b.decided_by=_opName()||'';b.decided_at=new Date().toISOString();
-  const msg=t(act==='confirm'?'vndConfirmedToast':act==='decline'?'vndDeclinedToast':'vndCancelledToast').replace('{0}',nm).replace('{1}',day);
+  const msg=_lgw(()=>t(act==='confirm'?'vndConfirmedToast':act==='decline'?'vndDeclinedToast':'vndCancelledToast').replace('{0}',nm).replace('{1}',day));
   logAction(msg);toast(msg,'success');
   _vendorTabLabelSync();renderVendors();_vendorReopen();_vendorLoad();
 }
@@ -423,7 +423,7 @@ function _vendorReqListHtml(){
   if(!days.length)return _emptyState(t(String(W.rq||'').trim()?'vndNoMatch':'vndNoReq'));
   return days.map(ds=>{
     const bs=by[ds].sort(_vendorBkSort),r=_vendorDate(ds),np=bs.filter(b=>b.status==='pending').length;
-    return`<div class="vendor-grp" data-vendor-grp="${ds}"><div class="vendor-grp-h"><button type="button" class="ca-link" data-on-click="${_on('_vendorDayOpen',ds)}">${esc(_vendorLong(ds))}</button>${r&&r.state==='closed'?_vendorChip('closed','vndStClosed'):''}${np>1?`<span class="vendor-cmp-n">${esc(t('vndNCompeting').replace('{0}',np))}</span>`:''}</div>
+    return`<div class="vendor-grp" data-vendor-grp="${ds}"><div class="vendor-grp-h"><button type="button" class="ca-link" data-on-click="${_on('_vendorDayOpen',ds)}">${esc(_vendorLong(ds))}</button>${r&&r.state==='closed'?_vendorChip('closed','vndStClosed'):''}${np>1?`<span class="vendor-cmp-n">${esc(_tnk('vndNCompeting',np).replace('{0}',np))}</span>`:''}</div>
       <div class="vendor-cmp">${bs.map(_vendorBkCard).join('')}</div></div>`;
   }).join('');
 }
@@ -512,7 +512,7 @@ function _vendorVenInside(v){
   const rgs=bs.filter(b=>b.status==='confirmed'&&b.day<=today).sort((a,b)=>a.day<b.day?1:-1).slice(0,8);
   const list=(key,rows)=>`<div class="vendor-lbl">${t(key)}</div>${rows.length?`<ul class="vendor-blines">${rows.map(line).join('')}</ul>`:`<div class="ca-none">${t('vndNone')}</div>`}`;
   const ser=W.series.filter(s=>same(s)&&s.status==='active'&&s.until>=today);
-  const sl=s=>`<li>${esc([t(VENDOR_ORD_KEY[s.ordinal]||'vndOrd1'),Number(s.interval_months)>1?t('vndEveryN').replace('{0}',s.interval_months):t('vndEvery1'),shortDate(s.starts_on)+' - '+shortDate(s.until)].join(', '))}</li>`;
+  const sl=s=>`<li>${esc([t(VENDOR_ORD_KEY[s.ordinal]||'vndOrd1'),Number(s.interval_months)>1?_tnk('vndEveryN',s.interval_months).replace('{0}',s.interval_months):t('vndEvery1'),shortDate(s.starts_on)+' - '+shortDate(s.until)].join(', '))}</li>`;
   return`<div class="ca-actions vendor-tell-row"><button type="button" class="btn-secondary btn-sm vendor-tell-ven" data-on-click="${_on('_vendorTellVen',v.id)}">${t('vndTell')}</button></div>${_vendorArrHtml(v)}
     <div class="vendor-sec-h">${t('vndLogins')}</div>${V.pw?_vendorPwHtml(v):''}${table}${add}
     <div class="vendor-sec-h">${t('vndBookings')}</div>${list('vndUpcoming',up)}${list('vndRecent',rc)}${rgs.length?`<div class="vendor-sec-h">${t('vndRgHead')}</div>${rgs.map(b=>_vendorRgBlock(b,1)).join('')}`:''}
@@ -624,7 +624,7 @@ async function _vendorVenSave(){
   if('seats' in p)row.seats=p.seats?Number(p.seats):null;
   const v=id!=null&&_vendorVen(id);if(v)Object.assign(v,row);else if(id!=null)W.venues.push({...row,created_by:p.by,created_at:new Date().toISOString()});
   V.id=id;V.f=null;V.orig={...a};V.err=''; // what is saved now is what the next Save is measured against
-  const msg=t('vndVenueSaved').replace('{0}',a.name);logAction(msg);toast(msg,'success');
+  const msg=_lgw(()=>t('vndVenueSaved').replace('{0}',a.name));logAction(msg);toast(msg,'success');
   renderVendors();_vendorVenRender();
 }
 async function _vendorUserAdd(){
@@ -641,7 +641,7 @@ async function _vendorUserAdd(){
   if(!d.password){_writeErr({error:{message:'no password returned'}},'vendor login add');return;}
   _vendor().users.push({id:d.id,venue_id:V.id,login:d.login||login,name,role,must_change_pwd:true,temp_expires_at:new Date(Date.now()+VENDOR_TEMP_MS).toISOString(),active:true,last_login_at:null,created_at:new Date().toISOString()});
   V.pw={login:d.login||login,pwd:d.password,name};V.add={login:'',name:'',role:'manager'};V.err='';
-  const msg=t('vndLoginAdded').replace('{0}',V.pw.login);logAction(msg);toast(msg,'success');
+  const msg=_lgw(()=>t('vndLoginAdded').replace('{0}',V.pw.login));logAction(msg);toast(msg,'success');
   _vendorVenRender();renderVendors();
 }
 // Reset password and Deactivate sign the login out of the vendor portal everywhere (both delete its vendor_sessions),
@@ -665,7 +665,7 @@ async function _vendorUserReset(uid){
   if(_writeErr(res,'vendor login reset'))return;
   if(typeof res.data!=='string'||!res.data){_writeErr({error:{message:'no password returned'}},'vendor login reset');return;}
   u.must_change_pwd=true;u.temp_expires_at=new Date(Date.now()+VENDOR_TEMP_MS).toISOString();V.pw={login:u.login,pwd:res.data,name:u.name||''};V.err='';
-  const msg=t('vndPwdReset').replace('{0}',u.login);logAction(msg);toast(msg,'success');
+  const msg=_lgw(()=>t('vndPwdReset').replace('{0}',u.login));logAction(msg);toast(msg,'success');
   _vendorVenRender();
 }
 async function _vendorUserActive(uid,on){
@@ -676,7 +676,7 @@ async function _vendorUserActive(uid,on){
   S._vendorW=false;
   if(_writeErr(res,'vendor login active'))return;
   u.active=!!on;
-  const msg=t(on?'vndLoginOn':'vndLoginOff').replace('{0}',u.login);logAction(msg);toast(msg,'success');
+  const msg=_lgw(()=>t(on?'vndLoginOn':'vndLoginOff').replace('{0}',u.login));logAction(msg);toast(msg,'success');
   _vendorVenRender();renderVendors();
 }
 // ── Tiers (admin) ── each card edits a draft (W.td[id]), so adding or moving a benefit keeps what was typed.
@@ -735,7 +735,7 @@ async function _vendorTierSave(id){
   if(res&&res.error&&/ADMIN_ONLY/.test(String(res.error.message||''))){toast(t('adminOnlyMsg'),'error');return;}
   if(_writeErr(res,'vendor tier save'))return;
   const x=_vendorTier(id);if(x)Object.assign(x,p,{max_per_month:mx===''?null:+mx});delete _vendor().td[id];
-  const msg=t('vndTierSaved').replace('{0}',p.name_en);logAction(msg);toast(msg,'success');
+  const msg=_lgw(()=>t('vndTierSaved').replace('{0}',p.name_en));logAction(msg);toast(msg,'success');
   renderVendors();
 }
 // ── Feedback list ── newest breakfast first; the average and count are over what the filters show.

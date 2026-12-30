@@ -323,7 +323,7 @@ async function _svsDup(id){
   if(_svsRo()){_roRefusal();return;}const x=_svsGet(id),A=_svs();if(!x||A.wr)return;
   const d=_svsClean(_svsDraft(x));d.status='draft';d.featured=false;d.opens_at=d.closes_at=null;const cp=t('svsCopyOf');['en','ar'].forEach(l=>{if(d.def.title[l])d.def.title[l]=cp.replace('{0}',d.def.title[l]);});
   A.wr=true;let w;try{w=await sb.from('surveys').insert(d).select('*');}catch(e){w={error:e};}A.wr=false;if(_writeErr(w,'survey copy'))return;
-  const msg=t('svsDuped').replace('{0}',_svsTitle(x));logAction(msg,{k:'surveys',e:'surveys',id:String(((w.data||[])[0]||{}).id||'')});toast(msg,'success');_svsLoad(true);
+  const msg=_lgw(()=>t('svsDuped').replace('{0}',_svsTitle(x)));logAction(msg,{k:'surveys',e:'surveys',id:String(((w.data||[])[0]||{}).id||'')});toast(msg,'success');_svsLoad(true);
 }
 async function _svsDel(id){
   if(_svsRo()){_roRefusal();return;}const x=_svsGet(id),A=_svs();if(!x||A.wr)return;
@@ -340,7 +340,7 @@ async function _svsDel(id){
   if(w&&(w.has||(w.error&&/SURVEY_HAS_ANSWERS/.test(String(w.error.message||''))))){toast(t('svsDelHas'),'error');_svsLoad(true);_svsPaint();return;}
   if(_writeErr(w,'survey delete'))return;
   if(!w||!w.data||!w.data.length){_roRefusal();_svsLoad(true);_svsPaint();return;} // no row was deleted: never Deleted (full review 2026-12-22)
-  const msg=t('svsDeleted').replace('{0}',_svsTitle(x));logAction(msg,{k:'surveys',e:'surveys',id:String(id)});toast(msg,'success');_svsLoad(true);
+  const msg=_lgw(()=>t('svsDeleted').replace('{0}',_svsTitle(x)));logAction(msg,{k:'surveys',e:'surveys',id:String(id)});toast(msg,'success');_svsLoad(true);
 }
 async function _svsCopyLink(id){const u=_svsUrl(id);try{await navigator.clipboard.writeText(u);toast(t('svsLinkCopied'),'success');}catch(e){toast(u,'info');}}
 function _svsSetF(v){_svs().f=String(v||'');_svsPaint();}
@@ -431,7 +431,7 @@ function _svsAddOpen(){
   _svsPop('types',t('svsAddQ'),`<div class="svs-types">${SVS_TYPES.map(k=>`<button type="button" class="svs-type" data-type="${k}" data-on-click="${_on('_svsAdd',k)}">${_svsMini(k)}<b>${esc(t(SVS_TY[k]))}</b></button>`).join('')}</div>`);
 }
 function _svsAdd(type){const C=_svs().cur;if(!C||!SVS_TYPES.includes(type))return;_svsPopClose();const q=_svsQNew(type);_svsQList2().push(q);C.openQ=_svsVerNow()+'|'+q.id;C.pv.step=_svsQList2().length;_svsPaint();const f=document.getElementById(_svsFid(`q.${_svsVerNow()}.${q.id}.label`)+'-en');if(f)try{f.focus();}catch(_){}}
-function _svsWarn(go){if(_svsAnsN()>0)confirmDialog({title:t('svsWarnT'),body:esc(t('svsWarnB').replace('{0}',_svsAnsN())),confirmLabel:esc(t('svsWarnGo')),confirmClass:'btn-red',onConfirm:go});else go();}
+function _svsWarn(go){if(_svsAnsN()>0)confirmDialog({title:t('svsWarnT'),body:esc(_tnk('svsWarnB',_svsAnsN()).replace('{0}',_svsAnsN())),confirmLabel:esc(t('svsWarnGo')),confirmClass:'btn-red',onConfirm:go});else go();}
 function _svsQAct(act,id){
   const C=_svs().cur;if(!C)return;const ver=_svsVerNow(),L=_svsQList2(),i=L.findIndex(q=>q.id===id);if(i<0)return;
   if(act==='open'){C.openQ=C.openQ===ver+'|'+id?'':ver+'|'+id;C.sure='';C.pv.step=i+1;_svsPaint();return;}
@@ -587,7 +587,7 @@ async function _svsSave(){
   const w=Array.isArray(res.data)?res.data:[];
   if(!w.length){C.peer=true;toast(t('svsPeer'),'error');_svsPaint();return;} // a peer saved meanwhile: nothing was written
   const row=w[0],was=C.row;C.id=row.id;C.row=row;C.cnt={...(C.cnt||{}),...row};C.peer=false;C.miss=false;C.d=_svsDraft(row);C.d0=JSON.stringify(C.d);
-  const msg=t(was?'svsSaved':'svsCreated').replace('{0}',_svsTitle(row));logAction(msg,{k:'surveys',e:'surveys',id:String(row.id)});toast(msg,'success');
+  const msg=_lgw(()=>t(was?'svsSaved':'svsCreated').replace('{0}',_svsTitle(row)));logAction(msg,{k:'surveys',e:'surveys',id:String(row.id)});toast(msg,'success');
   delete A.res[row.id];A.at=0;_svsLoad(true);_svsPaint();
 }
 // A peer's save: read the row again (the draft here is dropped, said first by the banner's button).
@@ -757,7 +757,7 @@ function _svsTxHtml(){
   shown.forEach(x=>{const k=X.grp==='q'?x.qid:X.grp==='p'?x.r.id:0;if(!G.has(k))G.set(k,[]);G.get(k).push(x);});
   const gs=[...G.entries()];if(X.grp==='q')gs.sort((a,b)=>a[1][0].qi-b[1][0].qi);
   const head=(k,xs)=>{const x=xs[0];return X.grp==='q'?`<h4 class="svs-txg-h"><span class="num">${x.qi+1}.</span> <bdi>${esc(_svsTx(x.q.label,l)||t('svsNoLabel'))}</bdi> <span class="am-meta num">${tot.get(k)}</span></h4>`:X.grp==='p'?`<h4 class="svs-txg-h">${_svsWhoB(x.r)} <span class="am-meta num">${tot.get(k)}</span></h4>`:'';};
-  return`<div class="svs-txv">${bar}<div class="am-meta svs-tx-n">${esc(t('svsNAns').replace('{0}',L.length))}</div>${gs.map(([k,xs])=>`<section class="svs-txg" data-g="${esc(String(k))}">${head(k,xs)}<ul class="svs-texts svs-txl">${xs.map(x=>_svsTxRow(x,X.grp)).join('')}</ul></section>`).join('')}
+  return`<div class="svs-txv">${bar}<div class="am-meta svs-tx-n">${esc(_tnk('svsNAns',L.length).replace('{0}',L.length))}</div>${gs.map(([k,xs])=>`<section class="svs-txg" data-g="${esc(String(k))}">${head(k,xs)}<ul class="svs-texts svs-txl">${xs.map(x=>_svsTxRow(x,X.grp)).join('')}</ul></section>`).join('')}
     ${L.length>shown.length?`<button type="button" class="btn-sm btn-secondary svs-more svs-tx-more" data-on-click="${_on('_svsRv2','tx','n',1)}">${esc(t('svsMore').replace('{0}',L.length-shown.length))}</button>`:''}</div>`;
 }
 function _svsAnon(){const R=_svsRes();return!!(R&&R.survey&&(R.survey.settings||{}).anonymous);}
@@ -801,7 +801,7 @@ function _svsGLabel(by,k){
   return k;
 }
 function _svsN(v){return v==null?'—':String(v);}
-function _svsSmall(n){const C=_svs().cur,w=_svsInt(C&&C.d.settings.warn_n,30);return n>0&&n<w?` <span class="svs-small" title="${esc(t('svsSmallTip').replace('{0}',w))}">${esc(t('svsSmall'))}</span>`:'';}
+function _svsSmall(n){const C=_svs().cur,w=_svsInt(C&&C.d.settings.warn_n,30);return n>0&&n<w?` <span class="svs-small" title="${esc(_tnk('svsSmallTip',w).replace('{0}',w))}">${esc(t('svsSmall'))}</span>`:'';}
 function _svsNumT(head,rows){return`<details class="svs-numt"><summary>${esc(t('svsShowNum'))}</summary><div class="svs-tblwrap"><table class="svs-tbl"><thead><tr>${head.map(h=>`<th scope="col">${esc(String(h))}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>i?`<td class="num">${esc(_svsN(v))}</td>`:`<th scope="row"><bdi>${esc(_svsN(v))}</bdi></th>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;}
 // Horizontal bars from zero. items: [{l, w (0..100 of the track), v (the words at the bar's end), cls}].
 function _svsBars(items,cls){return`<div class="svs-bars${cls?' '+cls:''}">${items.map(x=>`<div class="svs-bar${x.cls?' '+x.cls:''}" title="${esc(x.l+': '+x.v)}">${x.on?`<button type="button" class="svs-bar-l svs-pick${x.act?' active':''}" aria-pressed="${!!x.act}" data-on-click="${x.on}"><bdi>${esc(x.l)}</bdi></button>`:`<span class="svs-bar-l"><bdi>${esc(x.l)}</bdi></span>`}<span class="svs-bar-t"><i data-cssv="${_cssv({'--w':Math.max(0,Math.min(100,x.w))+'%'})}"></i></span><span class="svs-bar-v num">${esc(x.v)}</span></div>`).join('')}</div>`;}
@@ -868,13 +868,13 @@ function _svsQCard(it,rows,i){
       if(real.length>1||(real.length===1&&few)){
         const order=st.opts?st.opts.map(o=>o.id):null;
         body+=`<div class="svs-cmp" data-by="${by}"><div class="svs-sub">${esc(t('svsCmpBy').replace('{0}',t(SVS_BY[by])))}</div><div class="svs-sms">${draw.map(g=>{const gst=_svsStat(q,g.rows,it.q2);return`<section class="svs-sm" data-g="${esc(g.k)}"><h4><bdi>${esc(_svsGLabel(by,g.k))}</bdi> <span class="am-meta num">n=${gst.n}</span>${_svsSmall(gst.n)}</h4>${_svsChart(q,gst,l,true,order)}</section>`;}).join('')}</div>
-          ${few&&few.n<minN?`<p class="am-meta svs-fewline">${esc(t('svsFewLine').replace('{0}',few.n).replace('{1}',minN))}</p>`:''}${by==='lang'?`<p class="am-meta svs-langnote">${esc(t('svsLangNote'))}</p>`:''}</div>`;
+          ${few&&few.n<minN?`<p class="am-meta svs-fewline">${esc(_tnk('svsFewLine',few.n).replace('{0}',few.n).replace('{1}',minN))}</p>`:''}${by==='lang'?`<p class="am-meta svs-langnote">${esc(t('svsLangNote'))}</p>`:''}</div>`;
       }
     }
   }
   const dr=(R&&C._drop||{})[q.id];
   return`<section class="svs-qc" data-q="${esc(q.id)}" data-type="${q.type}" aria-labelledby="svs-qc-${esc(q.id)}"><h3 id="svs-qc-${esc(q.id)}" class="svs-qc-h"><span class="num">${i+1}.</span> <bdi>${esc(_svsTx(q.label,l)||t('svsNoLabel'))}</bdi></h3>
-    <div class="am-meta svs-qc-m">${esc(t(SVS_TY[q.type]))} · ${esc(t('svsNAns').replace('{0}',st.n))}${C.row.split&&it.vers.length===1?' · '+esc(t(it.vers[0]==='member'?'svsVerMember':'svsVerOther')):''}${dr&&dr.reached?' · '+esc(t('svsReached').replace('{0}',dr.reached)):''}${_svsSmall(st.n)}</div>${body}</section>`;
+    <div class="am-meta svs-qc-m">${esc(t(SVS_TY[q.type]))} · ${esc(_tnk('svsNAns',st.n).replace('{0}',st.n))}${C.row.split&&it.vers.length===1?' · '+esc(t(it.vers[0]==='member'?'svsVerMember':'svsVerOther')):''}${dr&&dr.reached?' · '+esc(t('svsReached').replace('{0}',dr.reached)):''}${_svsSmall(st.n)}</div>${body}</section>`;
 }
 function _svsCols(items,cls){const mx=Math.max(1,...items.map(x=>x.n));return`<div class="svs-cols${cls?' '+cls:''}">${items.map(x=>`<div class="svs-col${x.mark?' svs-col-mark':''}" title="${esc(x.l+': '+x.n+(x.mark?' · '+x.mark:''))}"><span class="svs-col-v num">${x.n||''}</span><i data-cssv="${_cssv({'--h':_svsR(x.n/mx*100,1)+'%'})}"></i><span class="svs-col-l num">${esc(x.s)}</span>${x.mark?`<span class="svs-col-m">${esc(x.mark)}</span>`:''}</div>`).join('')}</div>`;}
 function _svsResHtml(){
@@ -893,7 +893,7 @@ function _svsResHtml(){
   const bar=`<div class="filter-bar svs-rbar">${listToolbar({key:'svsr',f:[main,'',_fS(_svsRvF,'ver st from to g nat age lang'),_svsPaint],extra:`${V!=='q'?'':`<label class="filter-field svs-by"><span class="filter-field-lbl">${esc(t('svsSplitBy'))}</span><select id="svs-rv-by" data-on-change="${_on('_svsRv','by',_P('value'))}">${Object.keys(SVS_BY).map(k=>`<option value="${k}"${rv.by===k?' selected':''}>${esc(t(SVS_BY[k]))}</option>`).join('')}</select></label>`}
       ${sw('inc',t('svsIncPartial'))}${V==='q'?sw('full',t('svsFull100')):''}<span class="svs-grow"></span>${exp}<button type="button" class="btn-sm btn-muted svs-refresh" data-on-click="${_on('_svsResReload')}">${esc(t('svsRefresh'))}</button>`})}</div>`;
   const tile=(k,v,l,sub)=>`<div class="svs-tile" data-tile="${k}"><b class="num">${esc(_svsN(v))}</b><span>${esc(l)}</span>${sub?`<small class="am-meta">${sub}</small>`:''}</div>`;
-  const tiles=`<div class="svs-tiles">${tile('done',T.done,t('svsTDone'),_svsSmall(T.done).trim())}${tile('rate',T.rate==null?null:T.rate+'%',t('svsTRate'),esc(t('svsTRateSub').replace('{0}',T.pool)))}${tile('completion',T.completion==null?null:T.completion+'%',t('svsTCompletion'),esc(t('svsTCompletionSub').replace('{0}',T.started)))}
+  const tiles=`<div class="svs-tiles">${tile('done',T.done,t('svsTDone'),_svsSmall(T.done).trim())}${tile('rate',T.rate==null?null:T.rate+'%',t('svsTRate'),esc(_tnk('svsTRateSub',T.pool).replace('{0}',T.pool)))}${tile('completion',T.completion==null?null:T.completion+'%',t('svsTCompletion'),esc(t('svsTCompletionSub').replace('{0}',T.started)))}
     ${tile('median',T.median==null?null:_svsSecs(T.median),t('svsTMedian'))}${tile('split',T.member+' / '+T.other,t('svsTSplit'))}${T.goal?tile('goal',T.goalPct+'%',t('svsTGoal'),`<span class="svs-meter" role="img" aria-label="${esc(T.done+' / '+T.goal)}"><i data-cssv="${_cssv({'--w':T.goalPct+'%'})}"></i></span> <span class="num">${T.done} / ${T.goal}</span>`):''}</div><p class="am-meta svs-bench">${esc(t('svsBench'))}</p>`;
   const F=_svsFunnel(R.reach,R.responses),fx=F.seen||1,fb=(l,n)=>({l,w:n/fx*100,v:`${n} · ${Math.round(_svsPct(n,fx))}%`});
   const funnel=`<section class="svs-card svs-funnel" aria-labelledby="svs-h-fun"><h3 id="svs-h-fun" class="svs-h3">${esc(t('svsFunnel'))}</h3>${_svsBars([fb(t('svsFSeen'),F.seen),fb(t('svsFOpened'),F.opened),fb(t('svsFStarted'),F.started),fb(t('svsFDone'),F.done)])}
@@ -947,18 +947,18 @@ async function _svsRespDel(rid){
   if(_svsRo()){_roRefusal();return;}const C=_svs().cur;if(!C||C.busy)return;
   if(C.sure!=='rdel|'+rid){C.sure='rdel|'+rid;_svsPaint();return;}
   C.sure='';C.busy=true;const ok=await _svsRpc('staff_survey_response_delete',{p_id:Number(rid)});C.busy=false;if(!ok){_svsPaint();return;}
-  const msg=t('svsRespDeleted').replace('{0}',rid).replace('{1}',_svsTitle(C.row));logAction(msg,{k:'surveys',e:'survey_responses',id:String(rid)});toast(msg,'success');_svsResLoad(true);
+  const msg=_lgw(()=>t('svsRespDeleted').replace('{0}',rid).replace('{1}',_svsTitle(C.row)));logAction(msg,{k:'surveys',e:'survey_responses',id:String(rid)});toast(msg,'success');_svsResLoad(true);
 }
 function _svsClearOpen(){
   if(_svsRo()){_roRefusal();return;}const R=_svsRes();if(!R)return;
-  _svsPop('clear',t('svsClearAll'),`<p>${esc(t('svsClearBody').replace('{0}',R.responses.length))}</p><div class="form-group"><label for="svs-clear-in">${esc(t('svsClearType').replace('{0}','DELETE'))}</label><input type="text" id="svs-clear-in" dir="ltr" autocomplete="off" autocapitalize="characters" maxlength="10"></div>
+  _svsPop('clear',t('svsClearAll'),`<p>${esc(_tnk('svsClearBody',R.responses.length).replace('{0}',R.responses.length))}</p><div class="form-group"><label for="svs-clear-in">${esc(t('svsClearType').replace('{0}','DELETE'))}</label><input type="text" id="svs-clear-in" dir="ltr" autocomplete="off" autocapitalize="characters" maxlength="10"></div>
     <div class="chrome-dact"><button type="button" class="btn-secondary" data-on-click="${_on('_svsPopClose')}">${esc(t('cancelBtn'))}</button><button type="button" class="btn-red svs-clear-go" data-on-click="${_on('_svsClearGo')}">${esc(t('svsClearAll'))}</button></div>`);
 }
 async function _svsClearGo(){
   const C=_svs().cur,el=document.getElementById('svs-clear-in');if(!C||!el||C.busy)return;
   if(String(el.value||'').trim().toUpperCase()!=='DELETE'){toast(t('svsClearType').replace('{0}','DELETE'),'error');try{el.focus();}catch(_){}return;}
   C.busy=true;const ok=await _svsRpc('staff_survey_clear',{p_survey:C.id});C.busy=false;if(!ok)return;
-  _svsPopClose();const msg=t('svsCleared').replace('{0}',_svsTitle(C.row));logAction(msg,{k:'surveys',e:'survey_responses',id:String(C.id)});toast(msg,'success');_svs().at=0;_svsLoad(true);_svsResLoad(true);
+  _svsPopClose();const msg=_lgw(()=>t('svsCleared').replace('{0}',_svsTitle(C.row)));logAction(msg,{k:'surveys',e:'survey_responses',id:String(C.id)});toast(msg,'success');_svs().at=0;_svsLoad(true);_svsResLoad(true);
 }
 // ── Export: a row per answer sheet, a column per question (several picks as "a; b"); no names when anonymous ──
 function _svsExp(){
@@ -969,7 +969,7 @@ function _svsExp(){
   return{head,body,anon,items,rows};
 }
 function _svsFile(ext){const C=_svs().cur;return`survey-${C.id}_${_ksaDayOf(Date.now())}.${ext}`;}
-function _svsExpDone(X,via){const what=t('svsTitle')+': '+_svsTitle(_svs().cur.row);_piiExport(what,X.body.length,X.anon?[]:['phone'],via);try{logAction(t('logCsvExport').replace('{0}',what).replace('{1}',String(X.body.length)));}catch(_){}}
+function _svsExpDone(X,via){const what=_lgw(()=>t('svsTitle')+': '+_svsTitle(_svs().cur.row));_piiExport(what,X.body.length,X.anon?[]:['phone'],via);try{logAction(_lgw(()=>_tnk('logCsvExport',X.body.length,1).replace('{0}',_lgwV(what)).replace('{1}',String(X.body.length))));}catch(_){}}
 function _svsCsv(){
   if(!_can('export'))return;
   const X=_svsExp();if(!X.body.length){toast(t('svsNoResp'),'warning');return;}
@@ -1003,7 +1003,7 @@ function _svsPrint(){
   const tl=(v,l)=>`<div class="total-item"><span class="total-num">${esc(_svsN(v))}</span><span class="total-lbl">${esc(l)}</span></div>`,by={};sum.forEach(r=>{(by[r[0]]=by[r[0]]||[]).push(r);});
   const body=`<div class="totals">${tl(T.done,t('svsTDone'))}${tl(T.rate==null?null:T.rate+'%',t('svsTRate'))}${tl(T.completion==null?null:T.completion+'%',t('svsTCompletion'))}${tl(T.median==null?null:_svsSecs(T.median),t('svsTMedian'))}${tl(T.member+' / '+T.other,t('svsTSplit'))}</div>
     ${Object.keys(by).map(k=>`<h2>${esc(k)}</h2><table><thead><tr><th>${esc(t('svsAnswer'))}</th><th>${esc(t('svsCount'))}</th><th>%</th></tr></thead><tbody>${by[k].map(r=>`<tr><td class="rp-name"><bdi>${esc(String(r[1]))}</bdi></td><td>${esc(String(r[2]))}</td><td>${esc(String(r[3]))}</td></tr>`).join('')}</tbody></table>`).join('')||`<div class="rp-none">${esc(t('svsNoResp'))}</div>`}`;
-  const html=_reportShell({rid:'surveys',kind:esc(what),title:esc(_svsTitle(C.row)),subtitle:esc(t('svsNAns').replace('{0}',X.body.length)),maxWidth:'900px',body});
-  logAction(t('logPrintedReport'));
+  const html=_reportShell({rid:'surveys',kind:esc(what),title:esc(_svsTitle(C.row)),subtitle:esc(_tnk('svsNAns',X.body.length).replace('{0}',X.body.length)),maxWidth:'900px',body});
+  logAction(_lgw(()=>t('logPrintedReport')));
   if(_openReport(html,1000,760,null)===null)toast(t('repPopupBlocked'),'info');
 }

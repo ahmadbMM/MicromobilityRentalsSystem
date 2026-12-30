@@ -44,7 +44,7 @@ async function _hpSet(cid,step){
   S._hpSetBusy=false;
   if(_writeErr(r,'helper path step')){renderCommunity();_hpFocus(cid);return;}
   S.custTitles=[...(S.custTitles||[]).filter(ct=>!(String(ct.customer_id)===String(cid)&&ids.includes(ct.title_id))),...(row?[row]:[])];
-  const msg=`${t('hpLogStep')}: ${t(HP_STEP_KEYS[n])}`;toast(msg);logAction(msg,{k:'title',e:'customer',id:cid});renderCommunity();_hpFocus(cid);
+  const msg=_lgw(()=>`${t('hpLogStep')}: ${t(HP_STEP_KEYS[n])}`);toast(msg);logAction(msg,{k:'title',e:'customer',id:cid});renderCommunity();_hpFocus(cid);
 }
 function _ttEditForm(){
   const e=S._ttEd,f=(k,lbl,rtl)=>`<div class="form-group"><label for="tt-f-${k}">${t(lbl)}</label><input id="tt-f-${k}" type="text" maxlength="40" value="${esc(e[k]||'')}"${rtl?' dir="rtl"':' dir="ltr"'}></div>`;
@@ -77,7 +77,7 @@ async function _ttSave(){
   e.busy=false;
   if(_writeErr(r,'save title'))return;
   S.titles=[...(S.titles||[]).filter(x=>x.id!==id),{retired:false,...((S.titles||[]).find(x=>x.id===id)||{}),...row,id}];
-  S._ttEd=null;S._ttAuto=null;_ttAutoAgain();const msg=`${t('ttLogSaved')}: ${name}`;toast(msg);logAction(msg);renderCommunity();
+  S._ttEd=null;S._ttAuto=null;_ttAutoAgain();const msg=_lgw(()=>`${t('ttLogSaved')}: ${name}`);toast(msg);logAction(msg);renderCommunity();
 }
 // An automatic title's holders open below it are read again (2026-11-10): emptied by a save, or never read while it
 // was retired, the panel said Loading until it was closed and opened again.
@@ -85,7 +85,7 @@ function _ttAutoAgain(){const o=S._ttOpenId&&(S.titles||[]).find(y=>y.id===S._tt
 async function _ttRetire(id,on){
   const x=(S.titles||[]).find(y=>y.id===id);if(!x)return;
   const r=await sb.from('titles').update({retired:!!on}).eq('id',id);if(_writeErr(r,'retire title'))return;
-  x.retired=!!on;if(!on&&S._ttOpenId===id)_ttAutoAgain();logAction(`${t(on?'ttRetiredMeta':'ttRestore')}: ${x.name}`);renderCommunity();
+  x.retired=!!on;if(!on&&S._ttOpenId===id)_ttAutoAgain();logAction(_lgw(()=>`${t(on?'ttRetiredMeta':'ttRestore')}: ${x.name}`));renderCommunity();
 }
 async function _ttDelete(id){
   const x=(S.titles||[]).find(y=>y.id===id);if(!x)return;
@@ -95,7 +95,7 @@ async function _ttDelete(id){
   if(performance.now()-(S._ttSureAt||0)<400)return;
   S._ttSure=null;clearTimeout(S._ttSureT);
   const r=await sb.from('titles').delete().eq('id',id);if(_writeErr(r,'delete title')){renderCommunity();return;}
-  S.titles=S.titles.filter(y=>y.id!==id);const msg=`${t('ttLogDeleted')}: ${x.name}`;toast(msg);logAction(msg);renderCommunity();
+  S.titles=S.titles.filter(y=>y.id!==id);const msg=_lgw(()=>`${t('ttLogDeleted')}: ${x.name}`);toast(msg);logAction(msg);renderCommunity();
 }
 function _ttOpen(id){
   S._ttOpenId=S._ttOpenId===id?null:id;S._ttQ='';S._ttUntil='';
@@ -151,11 +151,11 @@ async function _ttGive(cid,tid){
   if(_writeErr(r,'give title'))return;
   S.custTitles=[...(S.custTitles||[]).filter(ct=>!(ct.customer_id===cid&&ct.title_id===tid)),row];
   _hpOneLocal(cid,tid); // a Helper path title replaces the member's other one
-  const x=(S.titles||[]).find(y=>y.id===tid);const msg=`${t('ttLogGiven')}: ${x?x.name:tid}`;toast(msg);logAction(msg);renderCommunity();
+  const x=(S.titles||[]).find(y=>y.id===tid);const msg=_lgw(()=>`${t('ttLogGiven')}: ${x?x.name:tid}`);toast(msg);logAction(msg);renderCommunity();
 }
 async function _ttTake(cid,tid){
   const r=await sb.from('customer_titles').delete().eq('customer_id',cid).eq('title_id',tid);
   if(_writeErr(r,'take title'))return;
   S.custTitles=(S.custTitles||[]).filter(ct=>!(ct.customer_id===cid&&ct.title_id===tid));
-  const x=(S.titles||[]).find(y=>y.id===tid);const msg=`${t('ttLogTaken')}: ${x?x.name:tid}`;toast(msg);logAction(msg);renderCommunity();
+  const x=(S.titles||[]).find(y=>y.id===tid);const msg=_lgw(()=>`${t('ttLogTaken')}: ${x?x.name:tid}`);toast(msg);logAction(msg);renderCommunity();
 }

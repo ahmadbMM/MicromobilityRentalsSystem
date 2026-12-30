@@ -260,7 +260,7 @@ async function _satcSave(){
     L.forEach(u=>{if(d.rwas[u.code])Object.assign(d.rwas[u.code],u.p);});
   }
   const sess=_sessGet(d.sid);
-  logAction(`${t('satcDlgTitle')}: ${sess?_evName(sess)+' '+shortDate(sess.session_date||sess.id):d.sid} · ${[...up.map(u=>({code:u.x.code,name:u.name})),...fresh].map(x=>x.code+(x.name?' ('+x.name+')':'')).concat(rUp.map(x=>x.code+' '+t('satcViewRide')),del.map(x=>x+' '+t('ptnCodeRemove'))).join(', ')}`);
+  logAction(_lgw(()=>`${t('satcDlgTitle')}: ${sess?_evName(sess)+' '+shortDate(sess.session_date||sess.id):d.sid} · ${[...up.map(u=>({code:u.x.code,name:u.name})),...fresh].map(x=>x.code+(x.name?' ('+x.name+')':'')).concat(rUp.map(x=>x.code+' '+t('satcViewRide')),del.map(x=>x+' '+t('ptnCodeRemove'))).join(', ')}`));
   toast(t('satcSaved'),'success');
   _satcClose();
   _satcLoad(true);

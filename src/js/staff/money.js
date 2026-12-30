@@ -29,7 +29,7 @@ function _rangeFix(o,backDays){
 // gave 30 Nov - 20 Dec (full review 2026-12-25).
 function _rngOrd(o){return o.from&&o.to&&o.to<o.from?{from:o.to,to:o.from}:{from:o.from,to:o.to};}
 const _ksaEndIso=d=>new Date(new Date(d+'T00:00:00+03:00').getTime()+864e5).toISOString();
-function _dbLogRow(r){return{id:r.id,cid:r.client_id||null,at:r.at,ts:new Date(r.at).getTime()||0,label:r.action||'',by:r.who||'Staff',uid:r.user_id||null,m:(r.entity||r.kind)?{kind:r.kind||null,entity:r.entity||null,entity_id:r.entity_id||null,amount:r.amount==null?null:Number(r.amount)}:null};}
+function _dbLogRow(r){return{id:r.id,cid:r.client_id||null,at:r.at,ts:new Date(r.at).getTime()||0,label:r.action||'',by:r.who||'Staff',uid:r.user_id||null,p:_lgwRead(r.view),m:(r.entity||r.kind)?{kind:r.kind||null,entity:r.entity||null,entity_id:r.entity_id||null,amount:r.amount==null?null:Number(r.amount)}:null};}
 async function _loadDbLogs(older){
   if(_dbLogBusy||!sb)return;
   const rg=_logRange(),rk=rg.from+'~'+rg.to;
@@ -48,7 +48,7 @@ async function _loadDbLogs(older){
       if(last&&last.at)q=last.id!=null?q.or(`at.lt."${last.at}",and(at.eq."${last.at}",id.lt.${Number(last.id)})`):q.lt('at',last.at);
       return q.limit(LOG_PAGE);
     };
-    const C='id,at,action,who,user_id,kind,entity,entity_id,amount';
+    const C='id,at,action,who,view,user_id,kind,entity,entity_id,amount';
     let res=S._saCols===false?null:await run(C+(S._saCid===false?'':',client_id'));
     if(res&&res.error&&S._saCid!==false&&/client_id/.test(res.error.message||'')){S._saCid=false;res=await run(C);} // before 20261111180100
     if(!res||(res.error&&/42703|PGRST204|column/i.test(String(res.error.code||'')+' '+String(res.error.message||'')))){if(res)S._saCols=false;res=await run('id,at,action,who,user_id');}
@@ -149,8 +149,8 @@ function renderLogs(){
     let bi=-1,bd=60000;a.forEach((ts,j)=>{const d=Math.abs(ts-(i.ts||0));if(d<bd){bd=d;bi=j;}});
     if(bi<0)return false;a.splice(bi,1);return true;
   };
-  const all=[...(S._dbLog||[]),...(S.fullLog||[]).filter(i=>!_mirrored(i)).map(i=>({ts:i.ts,cid:i.cid||null,label:i.label,by:i.by||'',m:i.m?{kind:i.m.kind,entity:i.m.entity,entity_id:i.m.entity_id,amount:i.m.amount}:null}))]
-    .sort((a,b)=>(b.ts||0)-(a.ts||0)).map(i=>{const f=/^(Business settings:|Fare )/.test(i.label||'')&&globalThis['_stg'+'Line'];return typeof f==='function'?{...i,raw:i.label,label:f(i.label)}:i;}); // a setting or a fare, in the reader's words (settings-5.js)
+  const all=[...(S._dbLog||[]),...(S.fullLog||[]).filter(i=>!_mirrored(i)).map(i=>({ts:i.ts,cid:i.cid||null,label:i.label,p:i.p||null,by:i.by||'',m:i.m?{kind:i.m.kind,entity:i.m.entity,entity_id:i.m.entity_id,amount:i.m.amount}:null}))]
+    .sort((a,b)=>(b.ts||0)-(a.ts||0)).map(i=>{const f=/^(Business settings:|Fare )/.test(i.label||'')&&globalThis['_stg'+'Line'];if(typeof f==='function')return{...i,raw:i.label,label:f(i.label)};const w=_lgwSay(i.p,i.label);return w===i.label?i:{...i,raw:i.label,label:w};}); // each line in the reader's language from its parts; a setting or a fare, in the reader's words (settings-5.js)
   // Lines undone from the Log on any device: the undo's own line is 'u:<the line's key>' (D1).
   const _undone=new Set([...all.map(i=>i.cid).filter(c=>c&&c.startsWith('u:')).map(c=>c.slice(2)),...Object.keys(S._luDone||{})]);
   const opBar=`<div class="lg-op">
@@ -167,7 +167,7 @@ function renderLogs(){
     const _dayOf=ts=>_ksaYmd(ts);
     list=list.filter(i=>{const d=_dayOf(i.ts||0);return(!rg.from||d>=rg.from)&&(!rg.to||d<=rg.to);});
   }}
-  if(q)list=list.filter(i=>_sxHit([i.label,i.by,_personName(i.uid)],q));
+  if(q)list=list.filter(i=>_sxHit([i.label,i.raw,i.by,_personName(i.uid)],q));
   S._logExport=list; // stash for CSV export (respects current filters)
   const catPill=(v,l)=>`<button type="button" class="filter-pill${(S._logCat||'all')===v?' active':''}" aria-pressed="${((S._logCat||'all')===v)?'true':'false'}" data-on-click="${_on("_on_renderLogs_1",_EV,_EL,v)}">${l}</button>`;
   const filterBar=`
@@ -196,7 +196,7 @@ function renderLogs(){
       <span class="lg-who"><bdi>${esc(_opn)}</bdi>${_acct&&_acct!==_opn?`<span class="lg-acct" title="${esc(t('logAccount'))}"> · <bdi>${esc(_acct)}</bdi></span>`:''}</span>
       ${_u&&_can('undo')?`<button class="btn-sm btn-muted lg-undo" data-on-click="${_on("confirmLogUndo",_u.id)}">${_artIcon('undo',12)} ${t('undoBtn')}</button>`
         :_ci&&_undone.has(_k)?`<span class="lg-chip lg-c-muted lg-undone">${t('luUndone')}</span>`
-        :_ci&&_can('undo')?`<button class="btn-sm btn-muted lg-undo" data-on-click="${_on("_logUndoCi",_k,i.m.entity_id,i.label)}">${_artIcon('undo',12)} ${t('undoBtn')}</button>`:''}
+        :_ci&&_can('undo')?`<button class="btn-sm btn-muted lg-undo" data-on-click="${_on("_logUndoCi",_k,i.m.entity_id,i.raw||i.label)}">${_artIcon('undo',12)} ${t('undoBtn')}</button>`:''}
     </div>`;
   });
   const hadFocus=document.activeElement&&document.activeElement.id==='log-search';
@@ -232,7 +232,7 @@ async function exportLogsCSV(){
   const fmt=ts=>_fmtD(new Date(ts),{timeZone:KSA_TZ,hour12:false},'en-GB');
   const rows=[[t('logsColTime'),t('logsColBy'),t('logAccount'),t('logsColAction'),t('logColRecord'),t('logColRecordId'),t('logColAmount')],...list.map(i=>[fmt(i.ts||0),i.by||'',_personName(i.uid),i.label||'',(i.m&&i.m.entity)||'',(i.m&&i.m.entity_id)||'',i.m&&i.m.amount!=null?i.m.amount:''])];
   _downloadCsv('action_log.csv',rows,t('logsTitle'));
-  if(S._dbLog&&S._dbLog.length&&!S._dbLogEnd)toast(t('csvNewestOnly').replace('{0}',String(S._dbLog.length)),'warning');
+  if(S._dbLog&&S._dbLog.length&&!S._dbLogEnd)toast(_tnk('csvNewestOnly',S._dbLog.length).replace('{0}',String(S._dbLog.length)),'warning');
   // The pages read for the file are let go (full review 2026-12-22, app51-6): kept, the Log drew some 5,000 lines again
   // on every search pause and every action logged. Load more reads on from the last line still held.
   if(n0&&S._dbLog&&S._dbLog.length>n0){S._dbLog=S._dbLog.slice(0,n0);S._dbLogEnd=false;if(S.view==='staff'&&S.staffTab==='history'&&S.histView==='log')renderLogs();}

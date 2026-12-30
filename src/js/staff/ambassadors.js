@@ -37,8 +37,8 @@ function _ambRow(a){
     rejected:B('amb-reopen','amReopenBtn',['_ambSet',id,'pending'])+B('amb-msg','amMessageBtn',['_ambMsgOpen',id,'reject']),
   }[a.status]||'';
   const reds=_ambReds(a.id).filter(r=>r.status==='requested');
-  const redHtml=reds.length?`<div class="amb-reds"><span>${t('amRewardsAsked')}</span>${reds.map(r=>`<div class="amb-red" data-red-id="${esc(r.id)}"><b>${esc(r.item)}</b> <small>${esc(t('amPts').replace('{0}',r.points))} · ${esc(fmtStamp(r.created_at))}</small><span class="amb-red-btns"><button type="button" class="btn-primary btn-sm amb-given" data-on-click="${_on("_ambRed",r.id,"given")}">${t('amGivenBtn')}</button><button type="button" class="btn-secondary btn-sm amb-red-cancel" data-on-click="${_on("_ambRed",r.id,"cancelled")}">${t('amRedCancelBtn')}</button></span></div>`).join('')}</div>`:'';
-  const pts=st?`${esc(t('amPts').replace('{0}',st.balance))}`:'';
+  const redHtml=reds.length?`<div class="amb-reds"><span>${t('amRewardsAsked')}</span>${reds.map(r=>`<div class="amb-red" data-red-id="${esc(r.id)}"><b>${esc(r.item)}</b> <small>${esc(_tnk('amPts',r.points).replace('{0}',r.points))} · ${esc(fmtStamp(r.created_at))}</small><span class="amb-red-btns"><button type="button" class="btn-primary btn-sm amb-given" data-on-click="${_on("_ambRed",r.id,"given")}">${t('amGivenBtn')}</button><button type="button" class="btn-secondary btn-sm amb-red-cancel" data-on-click="${_on("_ambRed",r.id,"cancelled")}">${t('amRedCancelBtn')}</button></span></div>`).join('')}</div>`:'';
+  const pts=st?`${esc(_tnk('amPts',st.balance).replace('{0}',st.balance))}`:'';
   return`<div class="ca-row amb-row" data-amb-id="${esc(a.id)}" data-status="${esc(a.status)}">
     <div class="ca-head">
       <div class="ws-grow"><div class="ca-name">${a.code?`<bdi dir="ltr" class="ws-ref">${esc(a.code)}</bdi> `:''}${esc(a.name)}</div><div class="ca-when">${when.join(' · ')}</div></div>
@@ -51,7 +51,7 @@ function _ambRow(a){
       ${kv(t('smLblLang'),esc(lang))}
       ${acct?kv(t('wsLblAccount'),`<button type="button" class="ca-link" data-on-click="${_on("showEditCustomerModal",acct.id)}">${esc(acct.name||acct.email||acct.id)}</button>`):''}
       ${st&&a.status!=='pending'?kv(t('amLblPoints'),pts):''}
-      ${st&&a.status!=='pending'?kv(t('amLblEarned'),esc(t('amPts').replace('{0}',st.earned))+(st.pending?` <small class="amb-dim">+${esc(st.pending)} ${esc(t('amPendingWord'))}</small>`:'')):''}
+      ${st&&a.status!=='pending'?kv(t('amLblEarned'),esc(_tnk('amPts',st.earned).replace('{0}',st.earned))+(st.pending?` <small class="amb-dim">+${esc(st.pending)} ${esc(t('amPendingWord'))}</small>`:'')):''}
       ${st&&a.status!=='pending'?kv(t('amLblUses'),esc(st.uses)):''}
       ${st&&a.status!=='pending'?kv(t('amLblTier'),esc(t(AMB_TIER_KEY[st.tier]||'amTier0'))):''}
       ${a.code?kv(t('amLblCode'),esc(st&&st.code_active?t('amCodeOn'):t('amCodeOff'))):''}
@@ -119,7 +119,7 @@ async function _ambSet(id,status,code){
     return{error:k};
   }
   a.status=status;if(d.code)a.code=d.code; // shown at once; the reload below confirms it
-  const msg=t('wsMovedToast').replace('{0}',a.name).replace('{1}',t(AMB_STAGE_KEY[status]));
+  const msg=_lgw(()=>t('wsMovedToast').replace('{0}',a.name).replace('{1}',t(AMB_STAGE_KEY[status])));
   logAction(msg);toast(msg,'success');
   if(d.discount!=null){const pcs=S.promoCodes||(S.promoCodes=[]);const pc=pcs.find(c=>c.id==='amb_'+a.id);if(pc){pc.value=d.discount;pc.code=d.code;pc.active=status==='active';}else pcs.push({id:'amb_'+a.id,code:d.code,kind:'percent',value:d.discount,active:status==='active'});}
   await _ambLoad();renderAmbassadors();
@@ -152,7 +152,7 @@ async function _ambRed(rid,status){
   const row=Array.isArray(res.data)?res.data[0]:null;
   if(!row){toast(t('wsSaveErr'),'error');_ambLoad();return;}
   Object.assign(r,row);
-  const a=_ambFind(r.ambassador_id),msg=t(status==='given'?'amGivenToast':'amRedCancelToast').replace('{0}',r.item).replace('{1}',a?a.name:'');
+  const a=_ambFind(r.ambassador_id),msg=_lgw(()=>t(status==='given'?'amGivenToast':'amRedCancelToast').replace('{0}',r.item).replace('{1}',a?a.name:''));
   logAction(msg);toast(msg,'success');
   await _ambLoad();renderAmbassadors();
 }

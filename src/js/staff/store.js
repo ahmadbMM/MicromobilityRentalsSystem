@@ -417,7 +417,7 @@ async function _stoSet(st){
   const n={...o,...(r.data&&r.data.id?r.data:{status:st})};
   if(S._stoSheet===P){P.mode='';P.courier='';P.track='';}
   haptic();toast(t('stoMoved').replace('{0}',_stoNo(o)).replace('{1}',_stoStTxt(n)));
-  logAction(`${t('tabStore')} ${_stoNo(o)}: ${_stoStTxt(n)}`,{k:'store',e:'store_order',id:o.id});
+  logAction(_lgw(()=>`${t('tabStore')} ${_stoNo(o)}: ${_stoStTxt(n)}`),{k:'store',e:'store_order',id:o.id});
   _stoPut(n);
   if(st==='ready'||st==='out')_stoPush(o.id,st); // N04: the customer who asked is told
 }
@@ -436,7 +436,7 @@ async function _stoCancelGo(){
   if(r.error){toast(_stoSay(r.error),'error');if(S._stoSheet===P)_stoSheetDraw();return;}
   if(S._stoSheet===P){P.mode='';P.why='';}
   haptic();toast(t('stoCancelled').replace('{0}',_stoNo(o)));
-  logAction(`${t('stoCancel')} ${_stoNo(o)}: ${why}`,{k:'store',e:'store_order',id:o.id});
+  logAction(_lgw(()=>`${t('stoCancel')} ${_stoNo(o)}: ${why}`),{k:'store',e:'store_order',id:o.id});
   _stoPut(r.data&&r.data.id?r.data:{...o,status:'cancelled'});
   _stoCounts(true);if(S._pay)S._pay.oat=0;
 }
@@ -455,7 +455,7 @@ async function _stoGcRefGo(){
   if(r.error){P.err=_stoSay(r.error);if(S._stoSheet===P)_stoSheetDraw();return;}
   if(S._stoSheet===P)P.mode='';
   haptic();toast(t('stoGcRefDone').replace('{0}',_stoNo(o)));
-  logAction(`${t('stoGcRefBtn')} ${_stoNo(o)}: ${_money(amt,_NOISO)}`,{k:'store',e:'store_order',id:o.id});
+  logAction(_lgw(()=>`${t('stoGcRefBtn')} ${_stoNo(o)}: ${_money(amt,_NOISO)}`),{k:'store',e:'store_order',id:o.id});
   _stoPut(r.data&&r.data.id?r.data:o);
   _stoCounts(true);if(S._pay)S._pay.oat=0;
 }
@@ -579,9 +579,9 @@ async function _stoBulkGo(){
   // landed: the panel stays for another try, as no price moved.
   if(done.length){
     O.bulk=null;
-    const lbl=t('stoBulkDone').replace('{0}',n);
+    const lbl=_lgw(()=>_tnk('stoBulkDone',n).replace('{0}',n));
     pushUndo(lbl,async()=>{const back=await _stoBulkPut(done.map(r=>({...r,price:r.old})),'store bulk price undo');await _stoProdLoad(true);return !back;});
-    logAction(`${t('stoProducts')}: ${lbl} (${pct?x+'%':_money(x,_NOISO)})`,{k:'store',e:'store_product',id:done[0].pid});
+    logAction(_lgw(()=>`${t('stoProducts')}: ${_lgwV(lbl)} (${pct?x+'%':_money(x,_NOISO)})`),{k:'store',e:'store_product',id:done[0].pid});
     if(done.length===list.length)toast(lbl);
   }
   await _stoProdLoad(true);

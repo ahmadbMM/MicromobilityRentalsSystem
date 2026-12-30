@@ -383,8 +383,8 @@ function _rpLive(doc){
       // the stripes follow the rows on show, not the rows in the table
       let odd=true;[...body.rows].forEach(r=>{if(r.classList.contains('rp-hide'))return;r.classList.toggle('rp-odd',odd);odd=!odd;});
       ths.forEach((th,i)=>{if(i===st.col&&st.dir)th.setAttribute('aria-sort',st.dir>0?'ascending':'descending');else th.removeAttribute('aria-sort');});
-      if(cnt)cnt.textContent=q?t('rpShown').replace('{0}',String(shown)).replace('{1}',String(all)):t('rpRows').replace('{0}',String(all));
-      if(pnote){pnote.textContent=q?t('rpFiltered').replace('{0}',st.q.trim()).replace('{1}',String(shown)).replace('{2}',String(all)):'';pnote.hidden=!q;}
+      if(cnt)cnt.textContent=q?_tnk('rpShown',all,1).replace('{0}',String(shown)).replace('{1}',String(all)):_tn('cntRows',all);
+      if(pnote){pnote.textContent=q?_tnk('rpFiltered',all,2).replace('{0}',st.q.trim()).replace('{1}',String(shown)).replace('{2}',String(all)):'';pnote.hidden=!q;}
     };
     ths.forEach((th,i)=>{
       const b=doc.createElement('button'),w=doc.createElement('span');b.type='button';b.className='rp-sbtn';b.title=t('rpSortHint');

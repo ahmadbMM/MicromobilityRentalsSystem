@@ -444,7 +444,7 @@ function _n6vAllIds(){
 function _n6vAllSet(k,v){if(!S._n6vAll)return;S._n6vAll[k]=k==='agreed'?!!v:String(v||'');_n6vAllPaint();}
 function _n6vAllPaint(){
   const{ids,exp}=_n6vAllIds(),n=document.getElementById('vd-all-n'),b=document.getElementById('vd-all-go');
-  if(n)n.textContent=t('zvAllCount').replace('{0}',String(ids.length))+(exp?' '+t('zvAllExp').replace('{0}',String(exp)):'');
+  if(n)n.textContent=_tnk('zvAllCount',ids.length).replace('{0}',String(ids.length))+(exp?' '+t('zvAllExp').replace('{0}',String(exp)):'');
   if(b){b.textContent=t('zvAllGo').replace('{0}',String(ids.length));b.disabled=!ids.length;}
 }
 async function _n6vAllGo(){
@@ -456,7 +456,7 @@ async function _n6vAllGo(){
 function _n6vLiveAward(sid,cid){return(_vm().hours||[]).filter(h=>h.session_id===sid&&h.customer_id===cid&&h.source==='session'&&!h.voided_at);}
 function _n6vUndoAsk(sid,cid,kind){
   const L=_n6vLiveAward(sid,cid);if(!L.length)return false;
-  _vmDlg(t('zdUndoAwardT'),`<p>${esc(t('zdUndoAwardQ').replace('{0}',_vmName(cid)).replace('{1}',_vmH(L.reduce((a,h)=>a+(+h.hours||0),0))))}</p>
+  _vmDlg(t('zdUndoAwardT'),`<p>${esc(_tnk('zdUndoAwardQ',_vmH(L.reduce((a,h)=>a+(+h.hours||0),0)),1).replace('{0}',_vmName(cid)).replace('{1}',_vmH(L.reduce((a,h)=>a+(+h.hours||0),0))))}</p>
     <div class="ss-form-acts"><button type="button" class="btn-primary" data-on-click="${_on("_n6vUndoGo",sid,cid,kind,true)}">${esc(t('zdUndoAndCancel'))}</button><button type="button" class="btn-secondary" data-on-click="${_on("_n6vUndoGo",sid,cid,kind,false)}">${esc(t('zdUndoKeep'))}</button></div>`);
   return true;
 }

@@ -131,7 +131,7 @@ function renderHistory(_resultsOnly){
   // The bulk button and the "X of Y" line are kept apart so the redraw that spares the focused search box
   // brings them up to date as well (bug hunt 2026-10-28).
   const _hBulk=(S.histSelected||[]).length?`<button id="hist-bulk-paid" class="btn-sm btn-green hist-nowrap" data-on-click="${_on("bulkHistMarkPaid")}">${t('histMarkSelPaid').replace('{0}',S.histSelected.length)}</button>`:'';
-  const _hRc=filtered.length!==hist.length?t('resultOfRecords').replace('{0}',filtered.length).replace('{1}',hist.length):'';
+  const _hRc=filtered.length!==hist.length?_tnk('resultOfRecords',hist.length,1).replace('{0}',filtered.length).replace('{1}',hist.length):'';
   if(!_resultsOnly)document.getElementById('tab-history').innerHTML=`
     <div class="section-header hist-mb8">
       <div>
@@ -236,7 +236,7 @@ async function bulkHistMarkPaid(){
   // The rows that did flip paid are logged even when another write was refused part-way (then said after): a retry
   // found them paid and their money was never logged (bug hunt 2026-11-10). The money logged is what was written:
   // a price-0 row reset to its fare was logged as 0 (bug hunt 2026-10-28).
-  if(done.length){const ids=done.map(e=>e.id);logAction(`${t('logBulkPaid').replace('{0}',ids.length)} · ${t(method==='cash'?'cashCash':'cashCard')}`,{k:'pay',e:'booking',id:ids.join(','),amt:_dueOf(done.map(e=>(e.price===0&&!e.promoCode)?{...e,price:_entryFallbackPrice(e)}:e))});} // what the desk took: the wallet's part is not the card's (full review 2026-12-22, app65-1)
+  if(done.length){const ids=done.map(e=>e.id);logAction(_lgw(()=>`${t('logBulkPaid').replace('{0}',ids.length)} · ${t(method==='cash'?'cashCash':'cashCard')}`),{k:'pay',e:'booking',id:ids.join(','),amt:_dueOf(done.map(e=>(e.price===0&&!e.promoCode)?{...e,price:_entryFallbackPrice(e)}:e))});} // what the desk took: the wallet's part is not the card's (full review 2026-12-22, app65-1)
   if(_writeErr(res,'bulk mark paid')){await loadDataLight();renderHistory();return;}
   S.histSelected=[];
   await loadDataLight();renderHistory();

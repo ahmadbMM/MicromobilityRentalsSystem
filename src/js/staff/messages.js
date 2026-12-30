@@ -40,7 +40,7 @@ async function _smMakeSess(id){
     ...(n?{newSessSpots:String(n),newSessTotal:n}:{})});
   setTimeout(()=>document.getElementById('sess-add-form')?.scrollIntoView({behavior:_sb(),block:'start'}),50);
 }
-async function _smSessMade(id,sid){const m=_smFind(id);if(m)await _smSave(m,{session_id:sid},_smRef(m)+': '+t('colSession')+' '+sid,true);}
+async function _smSessMade(id,sid){const m=_smFind(id);if(m)await _smSave(m,{session_id:sid},_lgw(()=>_smRef(m)+': '+t('colSession')+' '+sid),true);}
 // How a business enquiry ends (2026-12-30): Quoted with the amount, Won, or Lost with the reason, and the day of the next call,
 // which the Dashboard counts. The stage stands beside the message's own New / Replied / Closed: a quote leaves New, an end closes.
 const SM_DEAL_KEY={quoted:'cbkStQuoted',won:'smDWon',lost:'smDLost'},SM_DEAL_COL={quoted:'var(--orange)',won:'var(--green)',lost:'var(--muted)'};
@@ -66,7 +66,7 @@ async function _smDealSave(id){
   if(st==='lost')p.lost_reason=why;
   if(st!==(m.deal||''))p.status=st==='won'||st==='lost'?'closed':st==='quoted'?'replied':m.status;
   closeConfirm();
-  if(await _smSave(m,p,_smRef(m)+': '+t(st?SM_DEAL_KEY[st]:'smDNone'))){S._smQt=null;_smQtLoad();}
+  if(await _smSave(m,p,_lgw(()=>_smRef(m)+': '+t(st?SM_DEAL_KEY[st]:'smDNone')))){S._smQt=null;_smQtLoad();}
 }
 // Offered and won, per quarter: admins and the Owner (staff_deal_totals refuses anyone else).
 function _smQtOk(){return(isAdmin()||S.staffRole==='owner')&&!_sm().noDeal;}
@@ -135,10 +135,10 @@ function _smListHtml(){const W=_sm();return _smShown().map(_smRow).join('')||_em
 // Close N messages at once (staff round s10, item 30): the inbox's own archive (there is no read mark to set); each keeps its log line.
 function _smSessLbl(id){const s=_sessGet(id);return s?_sessLabel(s):String(id);}
 async function _smBulkClose(ids){
-  const ms=ids.map(_smFind).filter(m=>m&&m.status!=='closed'),l=t('smBulkClose').replace('{0}',ms.length);
+  const ms=ids.map(_smFind).filter(m=>m&&m.status!=='closed'),l=_tnk('smBulkClose',ms.length).replace('{0}',ms.length);
   if(!ms.length||!await askConfirm({title:l,body:esc(ms.map(_smRef).join(', ')),confirmLabel:l,confirmClass:'btn-primary'}))return;
   // each message keeps its log line; the section is drawn once at the end, not after every message (full review 2026-12-22, app63-10)
-  let bad=0;for(const m of ms)if(!await _smSave(m,{status:'closed'},t('wsMovedToast').replace('{0}',_smRef(m)).replace('{1}',t(SM_STAGE_KEY.closed)),true))bad++;
+  let bad=0;for(const m of ms)if(!await _smSave(m,{status:'closed'},_lgw(()=>t('wsMovedToast').replace('{0}',_smRef(m)).replace('{1}',t(SM_STAGE_KEY.closed))),true))bad++;
   if(bad)toast(t('caBulkFailed').replace('{0}',bad),'error');
   const s=_lsSel('sm');if(s)s.clear();_smTabLabelSync();renderMessages();
 }
@@ -174,7 +174,7 @@ function renderMessages(listOnly){
     <div class="filter-bar">${listToolbar({key:'sm',q:{v:W.q,fn:_on("_smSearch",_P("value")),ph:t('smSearch'),id:'sm-search-input'},
       pills:pill('new',t('smFNew'))+pill('replied',t('smFReplied'))+pill('closed',t('smFClosed'))+pill('all',t('filterAll'))+(W.noDeal?'':pill('call',t('smFCall'))+pill('quoted',t('cbkStQuoted'))+pill('won',t('smDWon'))+pill('lost',t('smDLost'))),
       f:[_fField(t('smLblKind'),kindSel)+_fField(t('smAssignee'),_smWhoSel()),'',_fS(W,'kind=all who')],views:'messages',csv:_on("_smCsv"),
-      sel:{ids:_smShown().map(m=>m.id),acts:(n,ids)=>`<button type="button" class="btn-sm btn-primary" data-on-click="${_on("_smBulkClose",ids)}">${esc(t('smBulkClose').replace('{0}',n))}</button>`}})}</div>
+      sel:{ids:_smShown().map(m=>m.id),acts:(n,ids)=>`<button type="button" class="btn-sm btn-primary" data-on-click="${_on("_smBulkClose",ids)}">${esc(_tnk('smBulkClose',n).replace('{0}',n))}</button>`}})}</div>
     <div id="sm-qt">${_smQtHtml()}</div><div class="ca-list" id="sm-list">${_smListHtml()}</div>
   </div>`;
   if(!S._smQt)_smQtLoad();
@@ -200,7 +200,7 @@ async function _smSave(m,patch,okMsg,quiet){ // quiet: one of several (_smBulkCl
 }
 async function _smMove(id,status){
   const m=_smFind(id);if(!m||m.status===status)return;
-  await _smSave(m,{status,...(status==='new'&&(m.deal==='won'||m.deal==='lost')?{deal:m.quote_amount!=null?'quoted':null}:{})},t('wsMovedToast').replace('{0}',_smRef(m)).replace('{1}',t(SM_STAGE_KEY[status])));
+  await _smSave(m,{status,...(status==='new'&&(m.deal==='won'||m.deal==='lost')?{deal:m.quote_amount!=null?'quoted':null}:{})},_lgw(()=>t('wsMovedToast').replace('{0}',_smRef(m)).replace('{1}',t(SM_STAGE_KEY[status]))));
 }
 function _smFrame(m,lang){
   const f=SM_MSG[lang]||SM_MSG.en,first=String(m.name||'').trim().split(/\s+/)[0]||'';
@@ -269,7 +269,7 @@ async function _smReplyCopy(){
 }
 async function _smReplied(id){
   const m=_smFind(id);if(!m||m.status!=='new')return;
-  await _smSave(m,{status:'replied'},t('wsMovedToast').replace('{0}',_smRef(m)).replace('{1}',t('smStReplied')));
+  await _smSave(m,{status:'replied'},_lgw(()=>t('wsMovedToast').replace('{0}',_smRef(m)).replace('{1}',t('smStReplied'))));
   if(S._smReply)_smReplyRender(); // the dialog stays for a second channel
 }
 function _smNotes(id){
@@ -282,7 +282,7 @@ async function _smNotesSave(id){
   const m=_smFind(id);if(!m)return;
   const v=_wsVal('sm-n');
   closeConfirm();
-  if((m.staff_notes||'')!==v)await _smSave(m,{staff_notes:v||null},t('wsSavedToast').replace('{0}',_smRef(m)));
+  if((m.staff_notes||'')!==v)await _smSave(m,{staff_notes:v||null},_lgw(()=>t('wsSavedToast').replace('{0}',_smRef(m))));
 }
 async function _smDelete(id){
   const m=_smFind(id);if(!m||!isAdmin())return;
@@ -292,6 +292,6 @@ async function _smDelete(id){
   if(_writeErr(res,'messages delete')){_smLoad();return;}
   if(!Array.isArray(res.data)||!res.data.length){toast(t('wsSaveErr'),'error');_smLoad();return;}
   const W=_sm();W.rows=W.rows.filter(x=>x.id!==m.id);
-  logAction(t('smDeletedToast').replace('{0}',_smRef(m)));toast(t('smDeletedToast').replace('{0}',_smRef(m)));
+  logAction(_lgw(()=>t('smDeletedToast').replace('{0}',_smRef(m))));toast(t('smDeletedToast').replace('{0}',_smRef(m)));
   _smTabLabelSync();renderMessages();
 }

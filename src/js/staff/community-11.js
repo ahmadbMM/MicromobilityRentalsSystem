@@ -118,7 +118,7 @@ async function _bdgGive(){
   if(gave.length<mine.length)_bdgLoad(true); // some given meanwhile from another desk: theirs stand, read them
   if(!gave.length){_bdgAfter(d.cid);return;}
   const names=gave.map(x=>_bdgName(_bdgById(x.badge_id))).join(', ');
-  const msg=t(gave.length>1?'bdgGivenMany':'bdgGiven').replace('{0}',names).replace('{1}',c.name||'');
+  const msg=_lgw(()=>t(gave.length>1?'bdgGivenMany':'bdgGiven').replace('{0}',names).replace('{1}',c.name||''));
   toast(msg);
   pushUndo(msg,async()=>{if(!await _bdgUngive(went,'undo badge'))return false;_bdgDrop(went);_bdgAfter(d.cid);});
   _bdgAfter(d.cid);
@@ -131,7 +131,7 @@ async function _bdgTake(cid,bid){
   const r=await sb.from('customer_badges').delete().eq('customer_id',cid).eq('badge_id',bid);
   if(_writeErr(r,'take badge back')){_bdgAfter(cid);return;}
   _bdgDrop([old]);
-  const msg=t('bdgTaken').replace('{0}',_bdgName(b)).replace('{1}',c.name||'');
+  const msg=_lgw(()=>t('bdgTaken').replace('{0}',_bdgName(b)).replace('{1}',c.name||''));
   toast(msg);
   pushUndo(msg,async()=>{const x=await sb.from('customer_badges').upsert(old,{onConflict:'customer_id,badge_id'});if(_writeErr(x,'undo badge'))return false;_bdgMerge([old]);_bdgAfter(cid);});
   _bdgAfter(cid);

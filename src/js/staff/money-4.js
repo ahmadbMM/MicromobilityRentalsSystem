@@ -69,7 +69,7 @@ async function _dmoRfTick(id,on){
   // somebody else gave it back first: who and when, and nothing is written over
   if(d.ok===false&&d.error==='given')toast(t('amRfElse').replace('{0}',()=>d.given_by_name||'').replace('{1}',()=>fmtStamp(d.given_at)),'warning');
   else if(d.ok!==true){toast(t('errSomethingWrong'),'error');_dmoPaint();return;}
-  else{const e=_qGet(x.booking_id);logAction(`${on?t('amRfDone'):t('undoBtn')+': '+t('amRfDone')} · ${e?`#${e.queueNum??''} ${e.name||''}`:x.booking_id} · ${_money(x.amount,_NOISO)}`,{e:'booking',id:x.booking_id});}
+  else{const e=_qGet(x.booking_id);logAction(_lgw(()=>`${on?t('amRfDone'):t('undoBtn')+': '+t('amRfDone')} · ${e?`#${e.queueNum??''} ${e.name||''}`:x.booking_id} · ${_money(x.amount,_NOISO)}`),{e:'booking',id:x.booking_id});}
   D.rf=D.rf.map(y=>y.id===id?{...y,given_at:d.given_at||null,given_by_name:d.given_by_name||null}:y);D.s_rf='';
   _dmoPaint();
 }
@@ -173,7 +173,7 @@ async function _dmoAcGo(){
   try{
     const ym=S._dmoAcM,d=await _dmoAcData(ym),sh=_dmoAcSheets(d);
     await _dmoFar('vlap','_vrb'+'Xlsx',sh,`accountant-${ym}.xlsx`);
-    logAction(t('logCsvExport').replace('{0}',()=>`${t('amAcT')} ${ym}`).replace('{1}',String(d.sess.length)));
+    logAction(_lgw(()=>_tnk('logCsvExport',d.sess.length,1).replace('{0}',()=>`${t('amAcT')} ${ym}`).replace('{1}',String(d.sess.length))));
     _piiExport(t('amAcT'),d.tr.length,['name'],'export');
     if(d.miss.length)toast(t('amAcMiss').replace('{0}',()=>d.miss.join(', ')),'warning');
   }catch(e){console.error('accountant file',e);toast(t('errSomethingWrong'),'error');}

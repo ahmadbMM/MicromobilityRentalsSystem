@@ -216,13 +216,13 @@ function _rsCanShare(){try{return !!(navigator.share&&navigator.canShare&&naviga
 function _rsShare(){
   const r=S._rs;if(!r||!r.files||!r.files.length)return;
   const n=r.files.length;
-  navigator.share({files:r.files}).then(()=>{logAction(t('rsShared').replace('{0}',n));},err=>{if(err&&err.name==='AbortError')return;toast(t('rsShareFail'),'error');});
+  navigator.share({files:r.files}).then(()=>{logAction(_lgw(()=>t('rsShared').replace('{0}',n)));},err=>{if(err&&err.name==='AbortError')return;toast(t('rsShareFail'),'error');});
 }
 function _rsSave(){
   const r=S._rs;if(!r||!r.files||!r.files.length)return;
   const files=r.files,urls=r.urls.slice();
   files.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=urls[i];a.download=f.name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();},i*350));
-  const msg=t('rsSaved').replace('{0}',files.length);toast(msg);logAction(msg);
+  const msg=_lgw(()=>t('rsSaved').replace('{0}',files.length));toast(msg);logAction(msg);
 }
 function _rsClose(){_rsRevoke();S._rs=null;closeConfirm();}
 function _rsBackdrop(event,el){if(event.target===el)_rsClose();}
@@ -322,7 +322,7 @@ function bikeHealthSection(rows){
             <div class="an-attn">
               <span class="an-fs16"></span>
               <div class="an-grow"><div class="an-name13">${esc(x.b.name)}</div>
-                <div class="an-attn-sub">${t('anRidesShortN').replace('{0}',x.rides)}${x.days!=null?` · ${t('anDaysInServiceShort').replace('{0}',x.days)}`:''}</div></div>
+                <div class="an-attn-sub">${_tn('cntRides',x.rides)}${x.days!=null?` · ${t('anDaysInServiceShort').replace('{0}',x.days)}`:''}</div></div>
               <div class="an-tr">
                 <div class="an-b900 ${x.lowRated?'an-c-red':'an-c-green'}">${x.avgR?x.avgR+t('anOutOf10'):'—'}</div>
                 <div class="an-attn-why">${x.lowRated?t('anAttnLowRated'):t('anAttnHeavyUse')}</div>
@@ -482,7 +482,7 @@ function _rrVenues(rows){
   rows.forEach(r=>{if(!r.venue)return;const k=_rrVKey(r.venue),x=m.get(k);if(x)x.n++;else m.set(k,{k,label:r.venue,n:1});});
   return[...m.values()].sort((a,b)=>b.n-a.n||a.label.localeCompare(b.label));
 }
-function _rrRangeName(r){return r==='analytics'?t('rrRangeAn'):r==='all'?t('anAllTime'):r==='month'?t('anThisMonth'):r==='year'?t('anThisYear'):r==='custom'?t('anDateRange'):t('acrLastDays').replace('{0}',r);}
+function _rrRangeName(r){return r==='analytics'?t('rrRangeAn'):r==='all'?t('anAllTime'):r==='month'?t('anThisMonth'):r==='year'?t('anThisYear'):r==='custom'?t('anDateRange'):_tn('cntLastDays',r);}
 // The rides the Analytics range bar covers, with its one-ride focus when it has one.
 function _rrAnIds(){let c=_anRangeSessions(allSessions());if(S.anSession&&S.anSession!=='all')c=c.filter(s=>s.id===S.anSession);return new Set(c.map(s=>s.id));}
 function _rrInRange(r,o,anIds){
@@ -787,8 +787,8 @@ function _rrPrint(){
   // dialog closed first left nothing to tap (2026-10-07).
   if(!_openReport(html,1200,800)){toast(t('repPopupBlocked'),'info');return;}
   _closePrintOpts();
-  logAction(bf?t('rrBfLog').replace('{0}',p.sid!=='all'?((_rrBfRides().find(x=>x.id===p.sid)||{label:p.sid}).label)
-    :(p.o.venue==='all'?t('rrAllVenues'):(_rrVenues(p.rows)[0]||{label:p.o.venue}).label)+', '+t('rrAllRides')):t('rrLog').replace('{0}',p.rows.length));
+  logAction(_lgw(()=>bf?t('rrBfLog').replace('{0}',p.sid!=='all'?((_rrBfRides().find(x=>x.id===p.sid)||{label:p.sid}).label)
+    :(p.o.venue==='all'?t('rrAllVenues'):(_rrVenues(p.rows)[0]||{label:p.o.venue}).label)+', '+t('rrAllRides')):_tnk('rrLog',p.rows.length).replace('{0}',p.rows.length)));
 }
 function _rrCsv(){
   const bf=S._rrMode==='bf',day=r=>r.day;

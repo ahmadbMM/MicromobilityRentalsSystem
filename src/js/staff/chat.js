@@ -289,7 +289,7 @@ async function _chsEdSave(){
   const before=x.body;
   if(r.data&&r.data.id!=null)_chsPut(r.data);
   if(C.ed&&C.ed.id===E.id)C.ed=null;
-  logAction(`${t('chsRail')}: ${_chsWhoName(x)} · ${t('chsEdit')} · ${_chsCut(before)} → ${_chsCut(v)}`);
+  logAction(_lgw(()=>`${t('chsRail')}: ${_chsWhoName(x)} · ${t('chsEdit')} · ${_chsCut(before)} → ${_chsCut(v)}`));
   _chsPaint('m:'+x.id);
 }
 async function _chsHist(id,again){
@@ -314,7 +314,7 @@ async function _chsSend(){
   if(_writeErr(r,'chat message'))return;
   C.selfAt=Date.now();C.draft='';if(el)el.value='';
   if(r.data&&r.data.id!=null)_chsPut(r.data);
-  logAction(`${t('chsRail')}: ${t('chsTeam')} · ${_chsCut(v)}`);
+  logAction(_lgw(()=>`${t('chsRail')}: ${t('chsTeam')} · ${_chsCut(v)}`));
   _chsPaint();_chsDown();
 }
 async function _chsSetRm(id,removed){
@@ -325,7 +325,7 @@ async function _chsSetRm(id,removed){
   if(_writeErr(r,'chat message'))return;
   C.selfAt=Date.now();
   if(r.data&&r.data.id!=null)_chsPut(r.data);
-  logAction(`${t('chsRail')}: ${_chsWhoName(x)} · ${t(what)} · ${_chsCut(x.body)}`);
+  logAction(_lgw(()=>`${t('chsRail')}: ${_chsWhoName(x)} · ${t(what)} · ${_chsCut(x.body)}`));
   _chsPaint('m:'+x.id);
 }
 // days: -1 lifts the mute, 0 = until lifted, 1 or 7 = that many days.
@@ -340,6 +340,6 @@ async function _chsMute(cid,days){
   if(r.data&&r.data.muted_until)C.mutes.push({customer_id:String(cid),muted_until:r.data.muted_until,muted_at:r.data.muted_at});
   C.pick='';
   const c=_custById(cid);
-  logAction(`${t('chsRail')}: ${(c&&c.name)||cid} · ${d===null?t('chsLift'):t('chsMute')+' ('+t(d===0?'chsMuteOpen':d===1?'chsMute1':'chsMute7')+')'}`);
+  logAction(_lgw(()=>`${t('chsRail')}: ${(c&&c.name)||cid} · ${d===null?t('chsLift'):t('chsMute')+' ('+t(d===0?'chsMuteOpen':d===1?'chsMute1':'chsMute7')+')'}`));
   _chsPaint();
 }

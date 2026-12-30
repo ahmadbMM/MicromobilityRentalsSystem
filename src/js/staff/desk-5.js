@@ -32,7 +32,7 @@ async function _sntDone(id,on){
   if(_writeErr(r,'handover note done'))return;
   const row=r&&Array.isArray(r.data)&&r.data[0];
   if(!row){_writeErr({error:{code:'42501',message:'refused'}},'handover note done');return;}
-  logAction(`${t('sntTitle')}: ${t(on?'sntDone':'smReopenBtn')} · ${String(row.body||'').slice(0,60)}`);
+  logAction(_lgw(()=>`${t('sntTitle')}: ${t(on?'sntDone':'smReopenBtn')} · ${String(row.body||'').slice(0,60)}`));
   _sntRt({op:'UPDATE',row});
 }
 // The night's notes, newest first, in a centred pop-up; quiet: only the list again (a note landed, the read came back).
@@ -71,7 +71,7 @@ async function _sntSave(){
   const row=r&&Array.isArray(r.data)&&r.data[0];
   if(!row){_writeErr({error:{code:'42501',message:'not your note'}},'handover note');return;} // an edit RLS turned away answers no row
   el.value='';S._sntEd=null;const b=document.getElementById('snt-save');if(b)b.textContent=t('sntAdd');
-  logAction(`${t('sntTitle')}: ${body.slice(0,80)}`);
+  logAction(_lgw(()=>`${t('sntTitle')}: ${body.slice(0,80)}`));
   _sntRt({op:ed?'UPDATE':'INSERT',row});
 }
 // Asks, then deletes one row; a refusal is said (one RLS turns away answers no row). True when it went.
@@ -85,7 +85,7 @@ async function _s10Del(tb,id,q,body){
 async function _sntDel(id){
   const r=_sntOf(S._sntSid).find(x=>String(x.id)===String(id));
   if(!r||!await _s10Del('session_notes',r.id,'sntDelQ',String(r.body||'').slice(0,200)))return;
-  logAction(`${t('sntTitle')}: ${t('scDeleteBtn')} · ${String(r.body||'').slice(0,60)}`);
+  logAction(_lgw(()=>`${t('sntTitle')}: ${t('scDeleteBtn')} · ${String(r.body||'').slice(0,60)}`));
   _sntRt({op:'DELETE',old:r});
 }
 async function _incLoad(col,v){
@@ -166,7 +166,7 @@ async function _incSave(){
   if(_writeErr(r,'incident'))return;
   const row=r&&Array.isArray(r.data)&&r.data[0];if(row)_inc().all.set(String(row.id),row);
   const s=bid?null:_sessGet(sid);
-  logAction(`${t('incdMenu')}: ${bid?(_qGet(bid)||{}).name||'':[who,s&&_evName(s)].filter(Boolean).join(' · ')} · ${t(BKI_K[k])}`);
+  logAction(_lgw(()=>`${t('incdMenu')}: ${bid?(_qGet(bid)||{}).name||'':[who,s&&_evName(s)].filter(Boolean).join(' · ')} · ${t(BKI_K[k])}`));
   _dkClose();S._incBid=S._incSid=null;S._incOpenAt=0;
   _incPaint();
 }
@@ -228,7 +228,7 @@ async function _incRevGo(id,st){
   if(_writeErr(r,'incident review'))return;
   const row=r.data&&r.data.row,H=_incH();
   if(row){H.rows=(H.rows||[]).map(x=>String(x.id)===String(id)?row:x);_inc().all.set(String(id),row);}
-  logAction(`${t('incdTitle')}: ${t(INC_ST[st])} · ${row?t(_own(BKI_K,row.kind)?BKI_K[row.kind]:'incdOther'):''} · ${act.slice(0,80)}`);
+  logAction(_lgw(()=>`${t('incdTitle')}: ${t(INC_ST[st])} · ${row?t(_own(BKI_K,row.kind)?BKI_K[row.kind]:'incdOther'):''} · ${act.slice(0,80)}`));
   _dkClose();S._incOpenAt=0;_incHDraw();try{_ntSync();}catch(_){}
 }
 // A small centred sheet of the desk part's own (My shift, Join a party).
@@ -270,7 +270,7 @@ function _bmvSet(){
 // A session they may go to: open (or full: asked about), not over, not called off, not a draft, not an approval ride or a
 // Blood Donation (their own forms), and not the one they are on.
 function _bmvTo(s,from){return!!s&&!from.has(s.id)&&_sessLive(s)&&!_sessEnded(s)&&!s.cancelled_at&&!s.draft&&!_isApprovalRide(s)&&!_isBlood(s);}
-function _bmvGoLbl(all){const n=all.length,nc=_noCycle(_sessGet((all[0]||{}).sessionId));return n===1?t(nc?'bmvGoP1':'bmvGoR1'):t(nc?'bmvGoP':'bmvGoR').replace('{0}',n);}
+function _bmvGoLbl(all){const n=all.length,nc=_noCycle(_sessGet((all[0]||{}).sessionId));return n===1?t(nc?'bmvGoP1':'bmvGoR1'):_tnk(nc?'bmvGoP':'bmvGoR',n).replace('{0}',n);}
 // The target's places left, then each moving rider's type where the session counts it (_tylN), on one line.
 function _bmvFigs(all){
   const b=S._bmv,s=b&&b.to&&_sessGet(b.to);if(!s)return'';
@@ -337,7 +337,7 @@ async function _bmvRun(b,s,es){
   if(done.length){
     _logEach(done.map(x=>x.prev),e=>`${t('bmvLog')}: #${e.queueNum} ${e.name} → ${lbl}`,'move');
     const ds=done.map(x=>({id:x.prev.id,back:x.back,st:x.p.status||x.prev.status,paid:x.paid,wl:x.prev.status==='waitlist',ad:entryAddons(x.prev)}));
-    pushUndo(`${t('bmvUndo')} · ${ds.length}`,()=>_bmvUndo(ds,to));
+    pushUndo(_lgw(()=>`${t('bmvUndo')} · ${ds.length}`),()=>_bmvUndo(ds,to));
   }
   if(fail.length){b.ids=fail.map(([e])=>e.id);b.err=t('bmvNotMoved').replace('{0}',fail.length)+' '+fail.map(([e,m])=>`#${e.queueNum??''} ${e.name||''}: ${m}`).join(' · ');_bmvPaint();}
   else{S._bmv=null;_dkClose();}
@@ -547,7 +547,7 @@ async function _lnfSave(){
   if(f.id&&!got){_writeErr({error:{code:'42501',message:'refused'}},'found item');if(S._lnfV===V)_lnfDraw();return;} // an update RLS turned away answers no row
   const x={...row,...(got||{}),id:(got&&got.id)||f.id||`tmp${Date.now()}`};delete x.photo;
   _lnfRt({op:f.id?'UPDATE':'INSERT',row:x});
-  logAction(`${t('lnfTitle')}: ${what}${f.id?' · '+_lnfStTxt(f.state):''}${_lnfOwner(x)?' · '+_lnfOwner(x):''}`,{k:'found',e:'found_item',id:x.id});
+  logAction(_lgw(()=>`${t('lnfTitle')}: ${what}${f.id?' · '+_lnfStTxt(f.state):''}${_lnfOwner(x)?' · '+_lnfOwner(x):''}`),{k:'found',e:'found_item',id:x.id});
   if(S._lnfV!==V)return;
   if(V.solo){_lnfClose();return;}
   V.view='list';V.f=null;_lnfDraw();
@@ -562,7 +562,7 @@ async function _lnfSt(id,k){
   if(_writeErr(res,'found item')){r.state='kept';_lnfDraw();return;}
   if(!(res&&res.data||[]).length){r.state='kept';_lnfDraw();toast(t('lnfGone'),'warning');if(S._lnfV)_lnfLoad(S._lnfV.sid);return;}
   Object.assign(r,res.data[0],{state:k});_lnfDraw();
-  logAction(`${t('lnfTitle')}: ${r.what} · ${_lnfStTxt(k)}${_lnfOwner(r)?' · '+_lnfOwner(r):''}`,{k:'found',e:'found_item',id:r.id});
+  logAction(_lgw(()=>`${t('lnfTitle')}: ${r.what} · ${_lnfStTxt(k)}${_lnfOwner(r)?' · '+_lnfOwner(r):''}`),{k:'found',e:'found_item',id:r.id});
 }
 // ── Night checklists (staff round s10, second batch, owner decision D10, migration 20261111180400) ──
 // Two lists a night: the opening list ("Open the night": Bookings' More / Desk tools, and the Dashboard's prompt while today's

@@ -283,7 +283,7 @@ function _remPaint(){
   }else{
     const lopts=cur=>LANGS_ST.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===cur?' selected':''}>${esc(l.label)}</option>`).join('');
     body=`${msg?_wmHead(g):`<div class="seg-kind rem-kinds" role="group" aria-label="${esc(t('remKindLbl'))}">${[['24h','remKind24'],['2h','remKind2'],['late','n6cLateKind'],..._needsBike(sess)?[['out','remKindOut']]:[]].map(([k,l])=>`<button type="button" class="toggle-btn${g.kind===k?' active':''}" aria-pressed="${g.kind===k}" data-on-click="${_on("_remSet","kind",k)}">${t(l)}</button>`).join('')}</div>`}
-      <div class="am-meta">${esc(t(msg?'wmSummary':out?'remOutSum':'remSummary').replace('{0}',rows.length).replace('{1}',todo.length).replace('{2}',noNum))}</div>
+      <div class="am-meta">${esc(_tnk(msg?'wmSummary':out?'remOutSum':'remSummary',rows.length).replace('{0}',rows.length).replace('{1}',todo.length).replace('{2}',noNum))}</div>
       ${msg||out||(g.kind==='late'?_n6cLateColOk():_remColOk())||!rows.length?'':`<div class="am-meta rem-local">${t('remLocalOnly')}</div>`}
       <div class="seg-acts"><button type="button" id="wm-go" class="btn-primary" data-on-click="${_on("_remRunStart")}"${todo.length?'':' disabled'}>${esc(t(msg||out?'wmSendAll':'remSendAll').replace('{0}',todo.length))}</button></div>
       ${rows.length?`<ul class="rem-list">${rows.map(e=>{const at=msg?g.sent[e.id]:out?_remOutAt(e):null,w=g.kind==='late'?(_n6cLateAt(e)?{at:_n6cLateAt(e),kind:'late'}:null):_remWhen(e),ph=_remPhone(e),lg=_remLangOf(e);
@@ -346,7 +346,7 @@ async function _remRunOpen(){
 function _remRunSkip(){const R=S._rem&&S._rem.run;if(!R)return;R.skipped++;R.i++;if(R.i>=R.list.length)_remRunEnd();_remPaint();}
 function _remRunStop(){const R=S._rem&&S._rem.run;if(!R)return;R.skipped+=R.list.length-R.i;R.i=R.list.length;_remRunEnd();_remPaint();}
 function _remRunBack(){const g=S._rem;if(!g)return;g.run=null;_remPaint();}
-function _remRunEnd(){const g=S._rem,R=g&&g.run;if(!R||R.logged)return;R.logged=true;const s=_sessGet(g.sid);if(g.kind==='msg'){logAction(t('wmLog').replace('{0}',R.sent));return;}logAction(t('remLog').replace('{0}',t(g.kind==='out'?'remKindOut':g.kind==='2h'?'remKind2':g.kind==='late'?'n6cLateKind':'remKind24')).replace('{1}',R.sent).replace('{2}',s?_evName(s)+' '+shortDate(s.session_date||s.id):g.sid));}
+function _remRunEnd(){const g=S._rem,R=g&&g.run;if(!R||R.logged)return;R.logged=true;const s=_sessGet(g.sid);if(g.kind==='msg'){logAction(_lgw(()=>t('wmLog').replace('{0}',R.sent)));return;}logAction(_lgw(()=>t('remLog').replace('{0}',t(g.kind==='out'?'remKindOut':g.kind==='2h'?'remKind2':g.kind==='late'?'n6cLateKind':'remKind24')).replace('{1}',R.sent).replace('{2}',s?_evName(s)+' '+shortDate(s.session_date||s.id):g.sid)));}
 
 // ── A place is free: who gets it ─────────────────────────────────────────────────────────────────
 // 'staff': the next riders in line, each with Give the place (the promotion the desk always made, now by
@@ -414,7 +414,7 @@ function _wloPaint(){
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_wlo_bd",_EV,_EL)}"><div class="confirm-box seg-dlg rem-dlg" role="dialog" aria-modal="true" aria-labelledby="wlo-title">
     <div class="bdg-head"><h2 class="bdg-title" id="wlo-title">${esc(t('wloTitle').replace('{0}',_evName(sess)+' '+shortDate(sess.session_date||sess.id)))}</h2><button type="button" class="bdg-x x-close" data-on-click="${_on("_wloClose")}" aria-label="${esc(t('closeBtn'))}"${dis}>&times;</button></div>
     <div class="seg-body"><div class="am-meta" aria-live="polite">${esc(t('wloSummary').replace('{0}',claim&&g.offers?Math.max(0,free-live.length):free).replace('{1}',line.length))}</div>
-    <div class="am-meta">${t(claim?'wloHintClaim':'wloHintStaff').replace('{0}',String(_wlClaimMin()))}</div>
+    <div class="am-meta">${_tnk(claim?'wloHintClaim':'wloHintStaff',_wlClaimMin()).replace('{0}',String(_wlClaimMin()))}</div>
     ${shut?`<div class="wt-shut" role="status">${_artIcon('lock',14)} ${t('wtNoMoreOn')} <button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_wtReopen')}"${dis}>${t('reopenBtn')}</button></div>`:''}
     ${given?`<ul class="rem-list">${given}</ul>`:''}${offersHtml}${lineHtml}${g.err?`<div class="am-meta" role="alert">${t('errConnection')} <button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_wloLoad",g.sid)}"${dis}>${t('retryBtn')}</button></div>`:''}</div>
     <div class="chrome-dact">${shut||!line.length?'':`<button type="button" class="btn-secondary wt-nomore" data-on-click="${_on('_wtNoMore')}"${dis}>${t('wtNoMore')}</button>`}<button type="button" class="btn-secondary" data-on-click="${_on("_wloClose")}"${dis}>${t('closeBtn')}</button></div>
@@ -456,7 +456,7 @@ async function _wtNoMore(){
   const now=n.data,was={status:now.status,...('draft' in now?{draft:!!now.draft}:{}),...('opens_at' in now?{opens_at:now.opens_at||null}:{})},had=!!(parseSlots(now.bike_slots)||{})._fbk;
   if(_writeErr(await sb.from('sessions').update({wl_closed_at:new Date().toISOString(),status:'closed',bike_slots:JSON.stringify(_fbkSlots(now,true))}).eq('id',sid),'no more places'))return;
   await _sessReload([sid]);renderStaffQueue();toast(t('wtNoMoreOn'));
-  pushUndo(`${t('wtNoMore')} · ${shortDate(s.session_date||sid)}`,async()=>{
+  pushUndo(_lgw(()=>`${t('wtNoMore')} · ${shortDate(s.session_date||sid)}`),async()=>{
     const r=await sb.from('sessions').select('bike_slots').eq('id',sid).maybeSingle();if(r.error||!r.data){toast(t('errConnection'),'error');return false;}
     if(_writeErr(await sb.from('sessions').update({...was,bike_slots:JSON.stringify(_fbkSlots(r.data,had)),wl_closed_at:null}).eq('id',sid),'undo no more places'))return false;
     await _sessReload([sid]);await loadDataLight();renderStaffQueue(); // the waitlist moves again: whoever got a place shows
@@ -496,9 +496,9 @@ async function _wloGive(id,ty){
     if(VAPID_PUBLIC_KEY)pushNotify(e.customerId,t('pushPromotedTitle'),t('pushPromotedBody').replace('{0}',e.queueNum),'/','booking-'+e.id); // a push only once the site sends them
     g.given.push(e);
     g.offers=(g.offers||[]).filter(o=>o.booking_id!==id); // the database closed this rider's offer; its Send would invite a claim of a place they hold (bug hunt 2026-10-28)
-    logAction(`${t('wloGive')}: #${e.queueNum} ${e.name}`);
+    logAction(_lgw(()=>`${t('wloGive')}: #${e.queueNum} ${e.name}`));
     toast(t('toastPromoted'),'success');
-    pushUndo(`${t('wloGive')} · ${e.name}`,async()=>{
+    pushUndo(_lgw(()=>`${t('wloGive')} · ${e.name}`),async()=>{
       const u=await sb.from('queue_entries').update({status:'waitlist',...(was||{})}).eq('id',id).eq('status','waiting').select('id');
       if(_writeErr(u,'undo')||!_landed(u)){await loadDataLight();renderStaffQueue();return false;}
       await _restockAddonsOnExit(e);
@@ -523,7 +523,7 @@ async function _wloOffer(id){
   }
   const o=r.data;
   if(o&&o.id&&g.by!=null&&!(g.offers||[]).some(x=>x.id===o.id)){(S._wlOffOf=S._wlOffOf||{})[g.by]=[o.id];g.by=null;} // that booking's undo takes it back (_wlOffBack)
-  if(o&&o.id){g.offers=(g.offers||[]).filter(x=>x.id!==o.id).concat([{...o,sent_at:null}]);logAction(t('wloOfferLog').replace('{0}',((_qGet(o.booking_id)||{}).name)||''));}
+  if(o&&o.id){g.offers=(g.offers||[]).filter(x=>x.id!==o.id).concat([{...o,sent_at:null}]);logAction(_lgw(()=>t('wloOfferLog').replace('{0}',((_qGet(o.booking_id)||{}).name)||'')));}
   _wloPaint();
 }
 async function _wloSend(oid){
@@ -535,7 +535,7 @@ async function _wloSend(oid){
   const mins=Math.max(1,Math.round((Date.parse(o.expires_at)-Date.now())/6e4));
   try{window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(_remText('wl_offer',e,sess,lang,{minutes:String(mins),claim_link:CA_SITE+'/?claim='+o.token+'&lang='+encodeURIComponent(lang)})),'_blank','noopener');}catch(_){}
   _piiLog(e.customerId,e.id,['phone'],'whatsapp');_waLog('https://wa.me/'+ph,{t:'wl_offer',b:e.id}); // the shared log's WhatsApp line (s10b)
-  if(VAPID_PUBLIC_KEY)pushNotify(e.customerId,t('wloPushTitle'),t('wloPushBody').replace('{0}',String(mins)),'/?claim='+o.token,'offer-'+o.id);
+  if(VAPID_PUBLIC_KEY)pushNotify(e.customerId,t('wloPushTitle'),_tnk('wloPushBody',mins).replace('{0}',String(mins)),'/?claim='+o.token,'offer-'+o.id);
   if(!o.sent_at){const at=new Date().toISOString();if(!await _wr(sb.from('waitlist_offers').update({sent_at:at}).eq('id',o.id),'offer sent'))o.sent_at=at;}
   _wloPaint();
 }

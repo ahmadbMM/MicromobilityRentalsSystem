@@ -62,11 +62,11 @@ function _segPaint(){
       ${langRow}
       <div class="form-group"><label for="seg-text">${t('segMsgText')}${langRow?` <span class="label-hint">(${esc(_langOf(el).label)})</span>`:''}</label><textarea id="seg-text" rows="5" dir="${_isRtl(el)?'rtl':'ltr'}" lang="${esc(el)}" data-qr-lang="${esc(el)}" data-qr-keep="1" data-on-input="${_on(["_on_seg_text",_EV,_EL],["_qrIn",_EL])}" data-on-keydown="${_on('_qrKey',_EV)}">${esc(_segText(el))}</textarea></div>
       <div class="am-meta">${esc(t('segMsgReach').replace('{0}',rc.to.length).replace('{1}',rc.noConsent).replace('{2}',rc.noNum))}</div>
-      <div class="seg-acts"><button type="button" class="btn-primary" data-on-click="${_on("_segMsgStart")}"${rc.to.length?'':' disabled'}>${esc(t('segMsgStart').replace('{0}',rc.to.length))}</button></div>`;
+      <div class="seg-acts"><button type="button" class="btn-primary" data-on-click="${_on("_segMsgStart")}"${rc.to.length?'':' disabled'}>${esc(_tnk('segMsgStart',rc.to.length).replace('{0}',rc.to.length))}</button></div>`;
   }
   m.style.display='block';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_seg_bd",_EV,_EL)}"><div class="confirm-box seg-dlg" role="dialog" aria-modal="true" aria-labelledby="seg-title">
-    <div class="bdg-head"><div class="bdg-title" id="seg-title">${esc(t('segTitle').replace('{0}',n))}</div><button type="button" class="bdg-x x-close" data-on-click="${_on("_segClose")}" aria-label="${esc(t('closeBtn'))}"${g.busy?' disabled':''}>&times;</button></div>
+    <div class="bdg-head"><div class="bdg-title" id="seg-title">${esc(_tnk('segTitle',n).replace('{0}',n))}</div><button type="button" class="bdg-x x-close" data-on-click="${_on("_segClose")}" aria-label="${esc(t('closeBtn'))}"${g.busy?' disabled':''}>&times;</button></div>
     ${g.run?'':`<div class="seg-tabs" role="group">${tab('tags',t('segTabTags'))}${tab('badge',t('segTabBadge'))}${tab('export',t('segTabExport'))}${tab('msg',t('segTabMsg'))}${_n6qSegTabs(tab)}</div>`}
     <div class="seg-body">${body}</div>
     ${g.sure&&!g.run?`<div class="seg-sure" role="status">${esc(g.sureTxt||'')} ${esc(t('segTapAgain'))}</div>`:''}
@@ -90,7 +90,7 @@ async function _segTag(add){
   // Community or Petromin, never both (2026-10-12): an account holding the other one stops the whole grant.
   const rivals=add?todo.filter(cid=>_tagRivalHeld(cid,tid)):[];
   if(rivals.length){const ot=(S.tags||[]).find(x=>x.id===_tagRivalHeld(rivals[0],tid));toast(t(ot&&ot.id===TAG_VLAP||tid===TAG_VLAP?'tagOneOfTwoVlN':'tagOneOfTwoN').replace('{0}',rivals.length).replace('{1}',ot?ot.name:''),'error');return;}
-  const k=(add?'t+'+(win.expires_at?g.td:'')+'|'+(co||'')+'|':'t-')+tid+':'+todo.length;if(g.sure!==k){g.sure=k;g.sureTxt=t(add?'segTagAddQ':'segTagTakeQ').replace('{0}',tg.name).replace('{1}',todo.length);_segPaint();return;} // a second tap, on the line that says what it does
+  const k=(add?'t+'+(win.expires_at?g.td:'')+'|'+(co||'')+'|':'t-')+tid+':'+todo.length;if(g.sure!==k){g.sure=k;g.sureTxt=_tnk(add?'segTagAddQ':'segTagTakeQ',todo.length,1).replace('{0}',tg.name).replace('{1}',todo.length);_segPaint();return;} // a second tap, on the line that says what it does
   g.sure=null;
   g.busy=true;_segPaint();
   const vipWas=_houseTid(tid)?new Map(todo.map(cid=>[cid,_houseTier({id:cid})])):null;
@@ -125,7 +125,7 @@ async function _segTag(add){
   }
   if(vipWas)for(const cid of todo)await _vipChanged(cid,vipWas.get(cid));
   g.busy=false;
-  if(!failed){const msg=t(add?'segTagAdded':'segTagTaken').replace('{0}',tg.name).replace('{1}',todo.length);logAction(msg);toast(msg,'success');}
+  if(!failed){const msg=_lgw(()=>_tnk(add?'segTagAdded':'segTagTaken',todo.length,1).replace('{0}',tg.name).replace('{1}',todo.length));logAction(msg);toast(msg,'success');}
   _segPaint();renderCommunity();
 }
 async function _segBadge(){
@@ -134,7 +134,7 @@ async function _segBadge(){
   const has=new Set(_bdgAllHolders(b));
   const todo=g.ids.filter(cid=>!has.has(cid));
   if(!todo.length){toast(t('segNothing'),'info');return;}
-  const k='b'+b.id+':'+todo.length;if(g.sure!==k){g.sure=k;g.sureTxt=t('segBadgeQ').replace('{0}',_bdgName(b)).replace('{1}',todo.length);_segPaint();return;}
+  const k='b'+b.id+':'+todo.length;if(g.sure!==k){g.sure=k;g.sureTxt=_tnk('segBadgeQ',todo.length,1).replace('{0}',_bdgName(b)).replace('{1}',todo.length);_segPaint();return;}
   g.sure=null;
   g.busy=true;_segPaint();
   const at=new Date().toISOString(),by=(_opName()||'Staff').slice(0,60),note=String(g.note||'').trim().slice(0,140)||null;
@@ -146,7 +146,7 @@ async function _segBadge(){
     const went=_bdgWentIn(rows,r);_bdgMerge(went);done+=went.filter(x=>x.badge_id===b.id).length;
   }
   g.busy=false;g.badge=null;g.note='';
-  if(done){const msg=t('segBadgeGiven').replace('{0}',_bdgName(b)).replace('{1}',done);logAction(msg);toast(msg,'success');}
+  if(done){const msg=_lgw(()=>_tnk('segBadgeGiven',done,1).replace('{0}',_bdgName(b)).replace('{1}',done));logAction(msg);toast(msg,'success');}
   _segPaint();renderCommunity();
 }
 async function _segExport(){
@@ -175,7 +175,7 @@ function _segMsgOpen(){
 }
 function _segMsgSkip(){const R=S._seg&&S._seg.run;if(!R)return;R.skipped++;R.i++;if(R.i>=R.list.length)_segMsgEnd();_segPaint();}
 function _segMsgStop(){const R=S._seg&&S._seg.run;if(!R)return;R.skipped+=R.list.length-R.i;R.i=R.list.length;_segMsgEnd();_segPaint();}
-function _segMsgEnd(){const g=S._seg,R=g&&g.run;if(!R||R.logged)return;R.logged=true;logAction(t('segMsgLog').replace('{0}',t(g.kind==='news'?'segMsgNews':'segMsgOps')).replace('{1}',R.sent));}
+function _segMsgEnd(){const g=S._seg,R=g&&g.run;if(!R||R.logged)return;R.logged=true;logAction(_lgw(()=>_tnk('segMsgLog',R.sent,1).replace('{0}',t(g.kind==='news'?'segMsgNews':'segMsgOps')).replace('{1}',R.sent)));}
 // The list's social accounts cell (2026-10-11, the owner: "why is it cluttered and some info is hidden"): the first
 // handle (Instagram when there is one) as plain text, the other networks as small icons beside it, and the follower
 // count under it as text in the average's colour - every network shows, nothing goes behind +N, no pills.

@@ -54,7 +54,7 @@ async function _ongSettle(sid,how){
     }
     // a no-show and a cancelled booking hand their add-ons back, as a single one does
     await _addonStockRows(got.filter(x=>x.to!=='done').map(x=>was.get(x.id)).filter(Boolean),1);
-    if(got.length)logAction(`${t('ongTitle')} · ${_evName(s)} ${shortDate(s.session_date||sid)} · ${_ongLbl(how,s)} · ${got.length}`,{k:'checklist',e:'session',id:sid});
+    if(got.length)logAction(_lgw(()=>`${t('ongTitle')} · ${_evName(s)} ${shortDate(s.session_date||sid)} · ${_ongLbl(how,s)} · ${got.length}`),{k:'checklist',e:'session',id:sid});
     if(bad.length)o.err[sid]=t('ongLeft').replace('{0}',bad.length);
     await loadDataLight();
   }finally{o.busy='';}
@@ -71,7 +71,7 @@ async function _ongBack(id){
     const d=r.data||{},ok=d.rows||[],bad=(d.failed||[]).length;
     await loadDataLight();
     await _addonStockRows(ok.filter(y=>y.to!=='done').map(y=>_qGet(y.id)).filter(Boolean),-1);
-    const s=_sessGet(x.session_id)||{};logAction(`${t('ongTitle')} · ${_evName(s)} ${shortDate(s.session_date||x.session_id)} · ${t('webPutBack')} · ${ok.length}`,{k:'checklist',e:'session',id:x.session_id});
+    const s=_sessGet(x.session_id)||{};logAction(_lgw(()=>`${t('ongTitle')} · ${_evName(s)} ${shortDate(s.session_date||x.session_id)} · ${t('webPutBack')} · ${ok.length}`),{k:'checklist',e:'session',id:x.session_id});
     if(bad)o.err[x.session_id]=t('ongLeft').replace('{0}',bad);
   }finally{o.busy='';_ongDraw();}
   renderStaffQueue();if(S.staffTab==='dashboard')renderDashboard();

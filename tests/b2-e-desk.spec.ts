@@ -457,7 +457,7 @@ test.describe('@staff:sessions b2-e fewer places than people booked (2026-10-29)
     await page.evaluate('saveSessionEdit();0'); // it waits on its question
     const dlg = page.locator('#confirm-modal [role="dialog"]');
     await expect(dlg).toContainText('Fewer places than people booked');
-    await expect(dlg).toContainText('6 booked, 4 places');
+    await expect(dlg).toContainText('booked 6, places 4');
     await dlg.getByRole('button', { name: 'Cancel' }).click();
     await page.waitForTimeout(300);
     expect(sw.filter((w) => 'capacity' in (w.body || {}))).toHaveLength(0);
@@ -483,7 +483,7 @@ test.describe('@staff:sessions b2-e fewer places than people booked (2026-10-29)
     const push = `_nsTplPush({id:'t1',label:'Circuit',form:{newSessEvent:'jcc',newSessStartTime:'21:00',newSessEndTime:'23:00',newSessMode:'total',newSessTotal:4}},[allSessions().find(x=>x.id==='${SID}')])`;
     await page.evaluate(`setStaffTab('sessions');window.__p=${push};0`);
     const dlg = page.locator('#confirm-modal [role="dialog"]');
-    await expect(dlg).toContainText('6 booked, 4 places');
+    await expect(dlg).toContainText('booked 6, places 4');
     await dlg.getByRole('button', { name: 'Cancel' }).click();
     await page.evaluate('window.__p');
     expect(sw.filter((w) => 'capacity' in (w.body || {}))).toHaveLength(0);

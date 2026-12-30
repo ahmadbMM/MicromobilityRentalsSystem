@@ -214,7 +214,7 @@ async function _rwlSave(){
     if(r&&r.error){if(_rpcAbsent(r.error))E.err=['what','dbPending'];else _writeErr(r,'renewal');}else E.err=[['what','on','who','paper'].includes(k)?k:'what',k==='paper'?'webEdUploadType':'errFieldRequired'];
     if(_opsO().ed===E)_rwlRender();return;
   }
-  logAction(t('setTabRenewals')+': '+what);
+  logAction(_lgw(()=>t('setTabRenewals')+': '+what));
   _opsO().ed=null;closeConfirm();_rwlAgain();
 }
 async function _rwlDel(){
@@ -222,5 +222,5 @@ async function _rwlDel(){
   if(await askConfirm({title:t('rnwDelQ').replace('{0}',()=>E.was.what),body:'',confirmLabel:t('pmInvRemove'),confirmClass:'btn-red'})!==true){_opsO().ed=E;_rwlRender();return;}
   let r;try{r=await sb.rpc('staff_renewal_del',{p_id:E.id});}catch(e){r={error:e};}
   if(_writeErr(r,'renewal')){_opsO().ed=E;_rwlRender();return;}
-  logAction(t('setTabRenewals')+': '+E.was.what+' · '+t('pmInvRemove'));_opsO().ed=null;_rwlAgain();
+  logAction(_lgw(()=>t('setTabRenewals')+': '+E.was.what+' · '+t('pmInvRemove')));_opsO().ed=null;_rwlAgain();
 }

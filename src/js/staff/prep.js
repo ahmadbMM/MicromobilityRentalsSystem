@@ -91,7 +91,7 @@ async function _prpHSave(id){
   P.busy='';
   if(_writeErr(r,'height')){_prpDraw();return;}
   Object.assign(e,patch);S.queue=(S.queue||[]).slice(); // the sheet and the roster read the height from the bookings held
-  logAction(`${t('n6cPrepBtn')}: #${e.queueNum??''} ${e.name||''} · ${h} ${t('cmUnit')}`,{k:'height',e:'booking',id});
+  logAction(_lgw(()=>`${t('n6cPrepBtn')}: #${e.queueNum??''} ${e.name||''} · ${h} ${t('cmUnit')}`),{k:'height',e:'booking',id});
   delete P.h[id];_prpDraw();renderStaffQueue();
 }
 // A number ticked: these bikes stand outside. Tapped again it is taken back (every tick of that type and size).

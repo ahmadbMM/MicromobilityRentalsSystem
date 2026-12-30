@@ -87,7 +87,7 @@ async function _mrcDecide(id,act){
   if(act==='handed')Object.assign(x,{status:'handed',handed_at:now,handed_by:d.by||''});
   else Object.assign(x,{status:d.status||(act==='approve'?'approved':'rejected'),decided_at:now,decided_by:d.by||'',reply:act==='reject'?reply||null:x.reply});
   _mrcCounted();
-  const msg=t(act==='approve'?'mrcDoneApprove':act==='handed'?'mrcDoneHanded':'mrcDoneReject').replace('{0}',x.ref);
+  const msg=_lgw(()=>t(act==='approve'?'mrcDoneApprove':act==='handed'?'mrcDoneHanded':'mrcDoneReject').replace('{0}',x.ref));
   logAction(msg,{k:'merch',e:'merch_orders',id:String(x.id)});toast(msg,'success');
   if(act==='reject')S._mrcCfg=null; // the stock came back
   renderMerch();
@@ -263,7 +263,7 @@ async function _mlkSave(){
   finally{S._mrcWr=false;}
   // refused part way: read again with the draft kept (_mlkKeep), so a retry sends only what is still unsaved
   if(bad){await _mlkLoad(true);if(none){if(S._mlk&&at(L,...none)&&at(S._mlk,...none)!==at(L,...none))toast(t('mlkPeer'),'error');else _roRefusal();}return;}
-  const msg=t('mlkSaved');logAction(msg,{k:'merch',e:'merch_page'});toast(msg,'success');
+  const msg=_lgw(()=>t('mlkSaved'));logAction(msg,{k:'merch',e:'merch_page'});toast(msg,'success');
   await _mlkLoad(true,true);
 }
 // The size the database checks: octet_length(jsonb::text), UTF-8 bytes with a space after every key and every comma
@@ -338,7 +338,7 @@ async function _mrcStockSave(){
   }finally{S._mrcWr=false;}
   // a write that failed part way: the counts already written are read again, so a retry sends only the rest (bug hunt 2026-12-09)
   if(failed){const D0=S._mrcDraft||{};await _mrcCfgLoad(true);if(S._mrcCfg){const N={};Object.keys(D0).forEach(k=>{const[i,c,z]=k.split('|');if(Number(String(D0[k]).trim())!==_mrcQtyOf(i,c,z))N[k]=D0[k];});S._mrcDraft=N;_mrcPaint();}return;}
-  const msg=t('mrcStockSaved').replace('{0}',ch.length-moved);
+  const msg=_lgw(()=>t('mrcStockSaved').replace('{0}',ch.length-moved));
   logAction(msg,{k:'merch',e:'merch_stock'});toast(moved?t('mrcStockMoved'):msg,moved?'error':'success');
   S._mrcDraft={};await _mrcCfgLoad(true);
 }
@@ -384,7 +384,7 @@ async function _mrcSetSave(){
   // the ones it read, else a colleague's page saved in between would be written over unsaid (full review 2026-12-25, app-06#5).
   if(S._mlk&&JSON.stringify(_mlkObj(w.data[0].look))===JSON.stringify(S._mlk.look))S._mlk.at=w.data[0].updated_at||S._mlk.at;
   S._mrcSetD=null;
-  const msg=t('mrcSetSaved');logAction(msg,{k:'merch',e:'merch_settings'});toast(msg,'success');
+  const msg=_lgw(()=>t('mrcSetSaved'));logAction(msg,{k:'merch',e:'merch_settings'});toast(msg,'success');
   renderMerch();
 }
 function renderMerch(){

@@ -53,5 +53,5 @@ async function _evxTick(id){
   x.busy=false;
   if(_writeErr(r,'event task')||!r.data||r.data.ok!==true){x.done_at=done?null:new Date().toISOString();if(!r.error)toast(t('evxGone'),'error');if(!r.error||S.staffTab==='dashboard')renderDashboard();return;}
   const l=B.d.left&&B.d.left[x.sid];if(l){l.n+=done?-1:1;if(x.due<todayStr())l.late+=done?-1:1;}
-  logAction(`${t(done?'evxDoneLog':'evxUndoneLog')}: ${x.title}`);
+  logAction(_lgw(()=>`${t(done?'evxDoneLog':'evxUndoneLog')}: ${x.title}`));
 }

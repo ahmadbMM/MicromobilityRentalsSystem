@@ -93,7 +93,7 @@ async function _n6sUntime(id){
   const s=_sessGet(id);if(!s||!s.opens_at)return;const was=s.opens_at;
   if(_writeErr(await sb.from('sessions').update({opens_at:null,draft:true}).eq('id',id),'session opening'))return;
   await _sessReload([id]);renderSessions();
-  pushUndo(t('n6sUntimed'),async()=>{if(_writeErr(await sb.from('sessions').update({opens_at:was,draft:false}).eq('id',id),'undo session opening'))return false;await _sessReload([id]);renderSessions();});
+  pushUndo(_lgw(()=>t('n6sUntimed')),async()=>{if(_writeErr(await sb.from('sessions').update({opens_at:was,draft:false}).eq('id',id),'undo session opening'))return false;await _sessReload([id]);renderSessions();});
 }
 // Clashes (SS06): before sessions are made, copied or moved, the ones that land on a date with the same kind, on
 // overlapping times at the same place, or with bikes another session of that day already holds are named, and staff
@@ -114,8 +114,8 @@ function _n6sClashOf(row,skipId,same){
     if(!same&&_nsKindOf(x)===k){out.push(t('n6sClashKind').replace('{0}',nm));return;}
     const xw=_n6sWin(x);
     if(loc&&w&&xw&&w[0]<xw[1]&&xw[0]<w[1]&&String(x.location||'').trim().toLowerCase()===loc){out.push(t('n6sClashTime').replace('{0}',nm));return;}
-    if(gap&&loc&&w&&xw&&_needsBike(x)&&w[0]<xw[1]+gap&&xw[0]<w[1]+gap&&String(x.location||'').trim().toLowerCase()===loc){out.push(t('n6sClashGap').replace('{0}',nm).replace('{1}',gap));return;}
-    if(bikes.size){const n=((parseSlots(x.bike_slots)||{})._bikes||[]).filter(id=>bikes.has(id)).length;if(n)out.push(t('n6sClashBikes').replace('{0}',n).replace('{1}',nm));}
+    if(gap&&loc&&w&&xw&&_needsBike(x)&&w[0]<xw[1]+gap&&xw[0]<w[1]+gap&&String(x.location||'').trim().toLowerCase()===loc){out.push(_tnk('n6sClashGap',gap,1).replace('{0}',nm).replace('{1}',gap));return;}
+    if(bikes.size){const n=((parseSlots(x.bike_slots)||{})._bikes||[]).filter(id=>bikes.has(id)).length;if(n)out.push(_tnk('n6sClashBikes',n).replace('{0}',n).replace('{1}',nm));}
   });
   return out;
 }
@@ -196,9 +196,9 @@ function _n6sCopyOpen(){
   const n=(S.sessSel||[]).length;if(!n)return;
   host.style.display='block';
   host.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_on__n6sCopy_bg',_EV,_EL)}"><div class="confirm-box" role="dialog" aria-modal="true" aria-labelledby="n6s-copy-t">
-    <div class="chrome-dh10"><div class="chrome-dt" id="n6s-copy-t">${esc(t('n6sCopyTitle').replace('{0}',n))}</div></div>
+    <div class="chrome-dh10"><div class="chrome-dt" id="n6s-copy-t">${esc(_tnk('n6sCopyTitle',n).replace('{0}',n))}</div></div>
     <div class="chrome-dbody"><div class="ss-hint">${esc(t('n6sCopyHint'))}</div>
-      <div class="n6s-copy-btns">${[1,2,4].map(w=>`<button type="button" class="btn-secondary" data-on-click="${_on('_n6sCopyGo',w*7)}">${esc(t('n6sCopyPlus').replace('{0}',w))}</button>`).join('')}</div>
+      <div class="n6s-copy-btns">${[1,2,4].map(w=>`<button type="button" class="btn-secondary" data-on-click="${_on('_n6sCopyGo',w*7)}">${esc(_tnk('n6sCopyPlus',w).replace('{0}',w))}</button>`).join('')}</div>
       <label class="filter-field n6s-copy-wk" for="n6s-copy-date"><span class="filter-field-lbl">${t('n6sCopyWeek')}</span><input type="date" id="n6s-copy-date" min="${todayStr()}"></label></div>
     <div class="chrome-dact"><button type="button" class="btn-secondary" data-on-click="${_on('closeConfirm')}">${t('cancelBtn')}</button><button type="button" class="btn-primary" data-on-click="${_on('_n6sCopyWeekGo')}">${t('n6sCopyGo')}</button></div>
   </div></div>`;
@@ -223,7 +223,7 @@ async function _n6sCopyDo(days,ids){ // ids: one session made from last week's i
   const made=await _n6sInsertAll(rows,'copy sessions');
   if(!made.length)return;
   await _sessReload(made);
-  const msg=t('n6sCopied').replace('{0}',made.length);
+  const msg=_lgw(()=>_tnk('n6sCopied',made.length).replace('{0}',made.length));
   toast(msg,'success');logAction(msg);
   pushUndo(msg,async()=>{
     // Only the copies nobody has booked since go; a booked one stays (its riders are real).
@@ -247,7 +247,7 @@ function _n6sEditOpen(){
   const fld=(id,lbl,inp)=>`<label class="filter-field" for="${id}"><span class="filter-field-lbl">${esc(lbl)}</span>${inp}</label>`;
   host.style.display='block';
   host.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_on__n6sEdit_bg',_EV,_EL)}"><div class="modal-box n6s-edit" role="dialog" aria-modal="true" aria-labelledby="n6s-edit-t">
-    <div class="modal-title" id="n6s-edit-t">${esc(t('n6sEditTitle').replace('{0}',list.length))}</div>
+    <div class="modal-title" id="n6s-edit-t">${esc(_tnk('n6sEditTitle',list.length).replace('{0}',list.length))}</div>
     <div class="ss-cust-sub">${esc(t('n6sEditSub'))}</div>
     <div class="n6s-edit-grid">
       ${fld('n6e-start',t('sessStartTime'),`<input type="time" id="n6e-start" aria-label="${esc(t('sessStartTime'))}">`)}
@@ -306,9 +306,9 @@ async function _n6sEditApply(){
   if(!done.length)return;
   const ids=done.map(([id])=>id);
   await _sessReload(ids);
-  const msg=t('n6sEdited').replace('{0}',done.length);
+  const msg=_lgw(()=>_tnk('n6sEdited',done.length).replace('{0}',done.length));
   toast(msg,'success');logAction(msg);
-  if(skipped)toast(t('n6sEditSkipped').replace('{0}',skipped),'info');
+  if(skipped)toast(_tnk('n6sEditSkipped',skipped).replace('{0}',skipped),'info');
   if(pr!==''){const n=plan.reduce((a,[s])=>a+(_qBySession().get(s.id)||[]).filter(e=>!e.paid&&['waiting','waitlist'].includes(e.status)).length,0);if(n)toast(t('sessPriceBookedNote').replace('{0}',String(n)),'warning');}
   pushUndo(msg,async()=>{
     for(const[id,back]of done){if(_writeErr(await _sessPatch(id,back),'undo edit sessions'))return false;}
@@ -328,7 +328,7 @@ async function _n6sDelEmpty(){
   const ids=_n6sEmpty((S.sessSel||[]).map(_sessGet).filter(s=>s&&s.status!=='deleted')).map(s=>s.id);
   closeConfirm();
   if(!ids.length){toast(t('ssBNothing'),'info');return;}
-  if(!await askConfirm({title:t('n6sDelAsk').replace('{0}',ids.length),confirmLabel:t(ids.length===1?'delSessionBtn':'delSessionsBtn'),confirmClass:'btn-red'}))return;
+  if(!await askConfirm({title:_tnk('n6sDelAsk',ids.length).replace('{0}',ids.length),confirmLabel:t(ids.length===1?'delSessionBtn':'delSessionsBtn'),confirmClass:'btn-red'}))return;
   const gone=[],was={};
   for(const id of ids){
     was[id]=(_sessGet(id)||{}).status||'closed';
@@ -343,7 +343,7 @@ async function _n6sDelEmpty(){
   }
   if(!gone.length)return;
   await _sessReload(gone);
-  const msg=t('n6sDeleted').replace('{0}',gone.length);
+  const msg=_lgw(()=>_tnk('n6sDeleted',gone.length).replace('{0}',gone.length));
   toast(msg,'success');logAction(msg);
   pushUndo(msg,async()=>{ // each back with the status it had (bug hunt 2026-11-18: an open night came back closed)
     for(const ps of [...new Set(gone.map(id=>was[id]))]){if(_writeErr(await sb.from('sessions').update({status:ps}).in('id',gone.filter(id=>was[id]===ps)),'undo delete sessions'))return false;}
@@ -395,7 +395,7 @@ async function _n6sFollowApply(sess,slots,total,patch){
   }
   if(!done.length)return;
   const ids=done.map(([id])=>id);await _sessReload(ids);
-  const msg=t('n6sFollowed').replace('{0}',done.length);
+  const msg=_lgw(()=>t('n6sFollowed').replace('{0}',done.length));
   toast(msg,'success');logAction(msg);
   pushUndo(msg,async()=>{for(const[id,back]of done){if(_writeErr(await _sessPatch(id,back),'undo following nights'))return false;}await _sessReload(ids);renderSessions();});
 }
@@ -471,7 +471,7 @@ function _ssBulk(st){
   // Open never reopens a night that is over (SS01): the timer would only close it again, and riders saw it in the meantime.
   const n0=ids.length;if(st==='open')ids=ids.filter(id=>{const s=_sessGet(id);return!_sessPastDay(s)&&!_sessEnded(s);});const skipped=n0-ids.length; // over earlier today too (_sessEnded)
   if(!ids.length){toast(skipped?t('n6sPastSkipped').replace('{0}',skipped):t('ssBNothing'),'info');return;}
-  confirmDialog({title:t('ssBAsk').replace('{0}',ids.length).replace('{1}',t(SESS_STATUS_KEY[st])),body:st==='closed'?esc(t('ssBNote')):skipped?esc(t('n6sPastSkipped').replace('{0}',skipped)):'',confirmLabel:t('ssBGo'),confirmClass:st==='closed'?'btn-red':'btn-primary',onConfirm:()=>_busyRun('ssBulk',()=>_ssBulkDo(ids,st))});
+  confirmDialog({title:_tnk('ssBAsk',ids.length).replace('{0}',ids.length).replace('{1}',t(SESS_STATUS_KEY[st])),body:st==='closed'?esc(t('ssBNote')):skipped?esc(t('n6sPastSkipped').replace('{0}',skipped)):'',confirmLabel:t('ssBGo'),confirmClass:st==='closed'?'btn-red':'btn-primary',onConfirm:()=>_busyRun('ssBulk',()=>_ssBulkDo(ids,st))});
 }
 async function _ssBulkDo(ids,st){
   const prev=ids.map(id=>{const s=_sessGet(id)||{};return[id,s.status||'closed',s.cancelled_at||null,(parseSlots(s.bike_slots)||{})._fbk?s.bike_slots:null,
@@ -479,8 +479,8 @@ async function _ssBulkDo(ids,st){
   if(_writeErr(await sb.from('sessions').update(st==='closed'?{status:st}:{status:st,cancelled_at:null}).in('id',ids),'session status'))return; // opened again: no longer called off (Cancel night)
   for(const[id,,,fs]of prev)if(fs)await _wr(sb.from('sessions').update({bike_slots:JSON.stringify(_fbkSlots({bike_slots:fs},false))}).eq('id',id),'session status'); // a full mark (_sessFb) does not outlive a status set in bulk
   await _sessReload(ids);
-  toast(t('ssBDone').replace('{0}',ids.length),'success');
-  pushUndo(t('ssBUndo').replace('{0}',ids.length).replace('{1}',t(SESS_STATUS_KEY[st])),async()=>{
+  toast(_tnk('ssBDone',ids.length).replace('{0}',ids.length),'success');
+  pushUndo(_lgw(()=>_tnk('ssBUndo',ids.length).replace('{0}',ids.length).replace('{1}',t(SESS_STATUS_KEY[st]))),async()=>{
     for(const[id,ps,pc,fs,po]of prev){if(_writeErr(await sb.from('sessions').update({status:ps,...(fs?{bike_slots:fs}:{}),...(pc&&st!=='closed'?{cancelled_at:pc}:{}),...(ps==='closed'?po:{})}).eq('id',id),'undo session status'))return false;} // a night called off is called off again, a full one full again
     await _sessReload(ids);renderSessions();renderStaffQueue();
   });
@@ -765,7 +765,7 @@ function _n6rMove(id,iso){
   // The clashes the editor's date move asks about (SS06) are named here too (bug hunt 2026-11-10): a drag onto a date with a
   // night of the same kind made a second one with -2 on its id unsaid, and bikes another session that day holds went twice.
   const why=_n6sClashOf({...s,session_date:iso},id);
-  const body=[n?esc(t('n6rMoveRiders').replace('{0}',String(n))):'',why.length?`<strong>${esc(t('n6sClashTitle'))}</strong><ul class="n6s-clash">${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''].filter(Boolean).join('<br>');
+  const body=[n?esc(_tnk('n6rMoveRiders',n).replace('{0}',String(n))):'',why.length?`<strong>${esc(t('n6sClashTitle'))}</strong><ul class="n6s-clash">${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''].filter(Boolean).join('<br>');
   confirmDialog({title:t('n6rMoveAsk').replace('{0}',_evName(s)).replace('{1}',shortDate(_ssDay(s))).replace('{2}',shortDate(iso)),
     body,confirmLabel:t(why.length?'n6sAnywayOne':'n6rMoveGo'),confirmClass:'btn-primary',onConfirm:()=>_busyRun('n6rMove',()=>_n6rMoveDo(id,iso))});
 }
@@ -785,7 +785,7 @@ async function _n6rMoveDo(id,iso){
   if(Object.keys(tm).length)_writeErr(await _sessPatch(nid,tm),'move session'); // the move stands; a refusal here is said
   _sessMoveLocal(id,nid);_n6rRotaMove(id,nid);await loadData();renderSessions();
   toast(t('n6rMoved').replace('{0}',shortDate(iso)),'success');
-  pushUndo(t('n6rMoveUndo').replace('{0}',name).replace('{1}',shortDate(iso)),async()=>{
+  pushUndo(_lgw(()=>t('n6rMoveUndo').replace('{0}',name).replace('{1}',shortDate(iso))),async()=>{
     const u=await sb.rpc('staff_move_session',{p_from:nid,p_to_id:id,p_date:from,p_exact:true});
     if(_writeErr(u,'undo move session')){await loadData();renderSessions();return false;}
     if(Object.keys(tm).length){const b={};Object.keys(tm).forEach(k=>{b[k]=s[k];});_writeErr(await _sessPatch(id,b),'undo move session');}

@@ -279,7 +279,7 @@ async function _bfEdSave(selVar,nameVar,urlVar,rerender){
     // allSessions() hands out copies: the rides the page holds are S.sessions' rows.
     if(!_writeErr(u,'breakfast spot on rides')){const done=new Set(_landedIds(u,ids));if(done.size)S.sessions=(S.sessions||[]).map(x=>done.has(x.id)?{...x,breakfast_name:nm,breakfast_url:url}:x);}
   }
-  logAction(t('bfSavedLog').replace('{0}',oldName===nm?nm:oldName+' → '+nm));
+  logAction(_lgw(()=>t('bfSavedLog').replace('{0}',oldName===nm?nm:oldName+' → '+nm)));
   S._bfEd=null;window[rerender]();
 }
 async function _bfEdDel(selVar,nameVar,urlVar,rerender){
@@ -300,6 +300,6 @@ async function _bfEdDel(selVar,nameVar,urlVar,rerender){
     const kept=a===selVar&&ed.orig&&ed.orig.trim().toLowerCase()===String(sp.name||'').trim().toLowerCase();
     if(kept){S[a]='__new';S[b]=sp.name||'';S[c]=sp.url||'';}else{S[a]='';S[b]='';S[c]='';}
   });
-  logAction(t('bfDelLog').replace('{0}',sp.name));
+  logAction(_lgw(()=>t('bfDelLog').replace('{0}',sp.name)));
   S._bfEd=null;window[rerender]();
 }

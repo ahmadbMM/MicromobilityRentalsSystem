@@ -18,7 +18,7 @@ async function _caCfgPut(change){
   }
   if(next===null){toast(t('errConnection'),'error');renderCommunity();return false;} // moved on every time: said, never dropped quietly
   S.staffOptions={...(S.staffOptions||{}),[CA_RULES_KEY]:next};
-  logAction(t('apRulesSaved'));toast(t('apRulesSaved'),'success');
+  logAction(_lgw(()=>t('apRulesSaved')));toast(t('apRulesSaved'),'success');
   renderCommunity();return true;
 }
 // The tap's meaning (on or off, as this screen showed it) goes onto the fresh row: a tag another admin set meanwhile is not flipped back.
@@ -120,7 +120,7 @@ async function _cfSave(k,patch){
       if(Array.isArray(w.data)&&w.data.length)v=nv; // no row answered: it moved on since the read
     }
     if(v===null){toast(t('errConnection'),'error');return;} // overtaken every time: said, never dropped quietly
-    S._cfq=v;logAction(t('cfSaved')+': '+_cfName(k));toast(t('cfSaved'),'success');
+    S._cfq=v;logAction(_lgw(()=>t('cfSaved')+': '+_cfName(k)));toast(t('cfSaved'),'success');
   }finally{S._cfSaving=false;const nx=S._cfNext&&S._cfNext.shift();if(nx)_cfSave(nx[0],nx[1]);else renderCommunity();}
 }
 function _cfOn(k,on){_cfSave(k,{on:!!on});}

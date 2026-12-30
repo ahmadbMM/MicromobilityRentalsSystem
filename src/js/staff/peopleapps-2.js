@@ -25,7 +25,7 @@ function _caRow(a){
   let age=null;try{age=a.birth_date?_sxAgeAt(a.birth_date):null;}catch(e){}
   const kv=(k,v)=>v==null||v===''?'':_caKv(k,v); // a question left unanswered is not drawn on the card (people round 2026-12-17, item 17)
   const when=[t('caAppliedOn').replace('{0}',esc(fmtStamp(a.created_at)))];
-  if(a.submissions>1)when.push(t('caSentTimes').replace('{0}',a.submissions));
+  if(a.submissions>1)when.push(_tnk('caSentTimes',a.submissions).replace('{0}',a.submissions));
   when.push(..._apHideLine(a),..._apMergedLine('ca',a));
   if(_stlGone(a))when.push(t('stlNo').replace('{0}',esc(fmtStamp(a.decided_at))));
   else if(a.decided_at&&a.status!=='pending')when.push((a.status==='approved'?t('caApprovedOn'):t('caRejectedOn')).replace('{0}',esc(fmtStamp(a.decided_at)))+(a.decided_by?' · '+t('flgBy').replace('{0}',esc(a.decided_by)):''));
@@ -64,7 +64,7 @@ function _caRow(a){
       ${_caShow('phone')?kv(t('caLblPhone'),a.phone?`<bdi dir="ltr">${_pii('phone',a.phone,a.customer_id,'app:'+a.id)}</bdi>`:''):''}
       ${_caShow('wa')?kv(t('waLabel'),a.whatsapp_same===true?esc(t('waSame')):a.whatsapp_same===false&&a.whatsapp?`<bdi dir="ltr">${_pii('wa',a.whatsapp,a.customer_id,'app:'+a.id)}</bdi>`:''):''}
       ${_caShow('email')?kv(t('caLblEmail'),a.email?`<bdi dir="ltr">${_pii('email',a.email,a.customer_id,'app:'+a.id)}</bdi>`:''):''}
-      ${_caShow('born')?kv(t('caLblBorn'),a.birth_date?_pii('born',a.birth_date,a.customer_id,'app:'+a.id)+(age!=null?' · '+esc(t('caAgeYears').replace('{0}',age)):''):''):''}
+      ${_caShow('born')?kv(t('caLblBorn'),a.birth_date?_pii('born',a.birth_date,a.customer_id,'app:'+a.id)+(age!=null?' · '+esc(_tnk('caAgeYears',age).replace('{0}',age)):''):''):''}
       ${a.guardian?kv(t('caLblGuardian'),_caGuardianHtml(a)):''}
       ${_caShow('gender')?kv(t('caLblGender'),esc(_caGender(a.gender))):''}
       ${_caShow('nat')?kv(t('caLblNat'),a.nationality?esc(nationalityLabel(a.nationality)):''):''}
@@ -205,7 +205,7 @@ async function _stlAsk(){
         if(_caRpcErr(r)||!r.data.ok){bad=true;break;}
         (r.data.asked||[]).forEach(id=>{const a=_caFind(id);if(a){n++;Object.assign(a,{still_asked_at:new Date().toISOString(),still_asked_by:_opName()||null,still_answer:null,still_at:null});}});
       }
-      if(n)logAction(t('stlHAsk')+': '+n);
+      if(n)logAction(_lgw(()=>t('stlHAsk')+': '+n));
       if(bad){toast(t('caErr'),'error');renderCommunity();return;}
       toast(t('stlAskedN').replace('{0}',String(n)),'success');
     }
@@ -222,13 +222,13 @@ function _caBkHeldHtml(ids){
 }
 async function _caBulkRun(kind,ids){
   const ap=kind==='approve';
-  if(!await askConfirm({title:t(ap?'caBulkApproveQ':'caBulkRejectQ').replace('{0}',String(ids.length)),body:esc(t(ap?'caBulkApproveBody':'caBulkRejectBody'))+_caBkHeldHtml(ids),confirmLabel:t(ap?'caApproveBtn':'caRejectBtn'),confirmClass:ap?'btn-primary':'btn-red'}))return;
+  if(!await askConfirm({title:_tnk(ap?'caBulkApproveQ':'caBulkRejectQ',ids.length).replace('{0}',String(ids.length)),body:esc(t(ap?'caBulkApproveBody':'caBulkRejectBody'))+_caBkHeldHtml(ids),confirmLabel:t(ap?'caApproveBtn':'caRejectBtn'),confirmClass:ap?'btn-primary':'btn-red'}))return;
   let n=0,fail=0,reload=false;const rows=[];
   for(const id of ids){
     const a=_caFind(id);if(!a||a.status!=='pending')continue;
     const r=ap?await _caApproveQuiet(a,_caDefaultTags(a)):await _caDecide(a,'rejected');
     if(r&&r.fail){fail++;if(r.reload)reload=true;rows.push({a,ok:false,why:r.why});continue;} // the reason it was not approved, not a generic error (bug hunt 2026-11-11)
-    if(r){n++;logAction(t(ap?'caApprovedToast':'caRejectedToast').replace('{0}',a.name));rows.push({a,ok:true,d:r===true?null:r,kind:ap?(r.existing?'existing':'new'):'reject'});}
+    if(r){n++;logAction(_lgw(()=>t(ap?'caApprovedToast':'caRejectedToast').replace('{0}',a.name)));rows.push({a,ok:true,d:r===true?null:r,kind:ap?(r.existing?'existing':'new'):'reject'});}
     else{fail++;rows.push({a,ok:false,why:t('caErr')});}
   }
   S._caAppSel=new Set();
@@ -287,7 +287,7 @@ function _caBkRender(){
       return`<button type="button" role="radio" class="ca-ap-ride${pick?' on':''}" aria-checked="${pick?'true':'false'}" data-ca-ride="${esc(s.id)}" data-on-click="${_on("_caBkRide",s.id)}"><b>${esc(dayLabel(s.day))} ${esc(shortDate(s.session_date||s.id))}${s.title?' · '+esc(s.title):''}</b><span class="ca-ap-rt">${_ltrH(esc(sessionTime(s)))}</span><span class="ca-ap-rl${left>0?'':' full'}">${esc(spotsLeftLabel(left))}</span></button>`;};
     const rs=b.ride&&_sessDisp(b.ride),tys=_caApTypes(rs);
     if(b.ty&&b.ty!=='answer'&&!tys.includes(b.ty))b.ty='';
-    const few=rs&&spotsLeft(rs.id)<n?`<div class="tag-ban-warn" role="alert"><span>${esc(t('caBkFew').replace('{0}',String(Math.max(0,spotsLeft(rs.id)))).replace('{1}',String(n)))}</span></div>`:'';
+    const few=rs&&spotsLeft(rs.id)<n?`<div class="tag-ban-warn" role="alert"><span>${esc(_tnk('caBkFew',Math.max(0,spotsLeft(rs.id))).replace('{0}',String(Math.max(0,spotsLeft(rs.id)))).replace('{1}',String(n)))}</span></div>`:'';
     body=`<div class="chrome-dbody">${esc(t('caBkInviteBody'))}</div>
       <div class="form-group ca-ap-sec"><label>${t('amTagsTitle')}</label><div class="ca-ap-tags">${chips||`<span class="am-meta">${t('amNoTags')}</span>`}</div></div>
       <div class="form-group ca-ap-sec"><label id="ca-bk-ride-l">${t('caRideLbl')}</label>${rides.length?`<div class="ca-ap-rides" role="radiogroup" aria-labelledby="ca-bk-ride-l">${rides.map(opt).join('')}</div>`:`<div class="ca-ap-none">${t('caRideNoOpen')}</div>`}</div>
@@ -308,7 +308,7 @@ function _caBkRender(){
   m.style.display='block';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_backdropOnly",_EV,_EL,"_caBkClose")}">
     <div class="confirm-box ca-ap-box ca-bk-box" role="dialog" aria-modal="true" aria-labelledby="ca-bk-title" data-ca-bk="${b.kind}">
-      <div class="chrome-dh10"><div class="chrome-dt" id="ca-bk-title">${esc(t(inv?'caBkInviteTitle':'caBkFixTitle').replace('{0}',String(n)))}</div>
+      <div class="chrome-dh10"><div class="chrome-dt" id="ca-bk-title">${esc(_tnk(inv?'caBkInviteTitle':'caBkFixTitle',n).replace('{0}',String(n)))}</div>
         <button type="button" data-on-click="${_on("_caBkClose")}" aria-label="${t('closeBtn')}" class="chrome-x x-close"${b.busy?' disabled':''}>&times;</button></div>
       ${body}
       ${b.busy?`<div class="ca-bk-prog" role="status">${esc(t('caBkWorking').replace('{0}',String(b.done)).replace('{1}',String(n)))}</div>`:''}
@@ -363,7 +363,7 @@ async function _caBkInviteOne(a,b){
       if(x&&x.error&&!/invited_session/.test(String(x.error.message||'')))_writeErr(x,'application invite');}
     return{ok:false,why:t('caBkNotBooked'),d,kind:d.password?'temp':null};
   }
-  logAction(t('caInvitedToast').replace('{0}',a.name));
+  logAction(_lgw(()=>t('caInvitedToast').replace('{0}',a.name)));
   return{ok:true,d,kind:'invite'};
 }
 async function _caBkFixOne(a,b){
@@ -375,7 +375,7 @@ async function _caBkFixOne(a,b){
   if(_caRpcErr(res))return{ok:false,why:t('caErr')};
   const d=res.data;if(!d.ok)return{ok:false,why:t(d.error==='decided'?'caErrDecided':'caErr')};
   Object.assign(a,{fix_token:d.token,fix_fields:Array.isArray(d.fields)?d.fields:fields,fix_note:note||null,fix_asked_at:new Date().toISOString(),fix_asked_by:_opName()||null,fix_done_at:null,fix_prev:null});
-  logAction(t('caFixBtn')+': '+a.name+' · '+a.fix_fields.map(k=>t(CA_FIX_LBL[k])).join(', '));
+  logAction(_lgw(()=>t('caFixBtn')+': '+a.name+' · '+a.fix_fields.map(k=>t(CA_FIX_LBL[k])).join(', ')));
   return{ok:true,kind:'fix'};
 }
 // The sheet a run ends on: one message, as it reads, in a language staff pick (the first applicant's to begin
@@ -415,7 +415,7 @@ function _caBkMsgsRender(){
   m.style.display='block';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on_backdropOnly",_EV,_EL,"_caBkMsgsClose")}">
     <div class="modal-box ca-msg-box ca-bk-msgs" role="dialog" aria-modal="true" aria-labelledby="ca-bk-m-title">
-      <div class="ca-msg-head"><div class="modal-title cmy-m0" id="ca-bk-m-title">${esc(t('caBkMsgsTitle').replace('{0}',String(ok.length)))}</div>
+      <div class="ca-msg-head"><div class="modal-title cmy-m0" id="ca-bk-m-title">${esc(_tnk('caBkMsgsTitle',ok.length).replace('{0}',String(ok.length)))}</div>
         <button type="button" class="ca-x x-close" data-on-click="${_on("_caBkMsgsClose")}" aria-label="${t('closeBtn')}">&times;</button></div>
       <div class="ca-msg-sub">${esc(t(ok.length?'caBkMsgsSub':'caBkNoneDone'))}</div>
       ${first?`<label class="ca-msg-lang">${t('caMsgLang')}<select data-on-change="${_on("_caBkLangSet",_P("value"))}">${LANGS_ST.map(l=>`<option value="${l.code}" lang="${l.code}"${l.code===plang?' selected':''}>${esc(l.label)}</option>`).join('')}</select></label>
@@ -534,7 +534,7 @@ function _cfnRender(){
         <button type="button" class="ca-x x-close" data-on-click="${_on("_cfnClose")}" aria-label="${esc(t('closeBtn'))}">&times;</button>
       </div>
       <div class="ca-msg-sub">${esc(t('cfnSub'))}</div>
-      <div class="cfn-range" role="group" aria-label="${esc(t('cfnRange'))}">${[7,30,90].map(n=>`<button type="button" class="filter-pill${F.days===n?' active':''}" aria-pressed="${F.days===n?'true':'false'}" data-cfn-days="${n}" data-on-click="${_on("_cfnDays",n)}">${esc(t('cfnDays').replace('{0}',n))}</button>`).join('')}</div>
+      <div class="cfn-range" role="group" aria-label="${esc(t('cfnRange'))}">${[7,30,90].map(n=>`<button type="button" class="filter-pill${F.days===n?' active':''}" aria-pressed="${F.days===n?'true':'false'}" data-cfn-days="${n}" data-on-click="${_on("_cfnDays",n)}">${esc(_tn('cntDays',n))}</button>`).join('')}</div>
       <div class="cfn-body">${_cfnBody(F)}</div>
     </div></div>`;
 }

@@ -138,7 +138,7 @@ async function _vlAeSave(){
   if(!bad&&kam&&mate&&a.regBoth){const mp=_vkRegCols(mate,a.reg==='have');if(Object.keys(mp).length){if(!ids.includes(mate.id))ids.push(mate.id);bad=await _wr(sb.from('queue_entries').update(mp).eq('id',mate.id),'Victory Lap partner registration');}}
   a.busy=false;
   if(bad){_vlAePaint();return;}
-  logAction(`${t('vlRaceDetails')}: #${e.queueNum||''} ${_vlName(e)}`);
+  logAction(_lgw(()=>`${t('vlRaceDetails')}: #${e.queueNum||''} ${_vlName(e)}`));
   try{await _reloadRows(ids);}catch(_){}
   toast(t('vlEdSaved'),'success');renderStaffQueue();_vlAeBack();
 }
@@ -178,7 +178,7 @@ async function _vkRgSave(){
   g.busy=false;
   try{await _reloadRows(todo.map(x=>x[0].id));}catch(_){}
   if(bad){_vkRgPaint();return;}
-  logAction(`${t('vkStTitle')}: ${t(g.reg?'defeRegColYes':'defeRegColNo')} · ${todo.map(x=>'#'+(x[0].queueNum||'')+' '+_vlName(x[0])).join(', ')}`);
+  logAction(_lgw(()=>`${t('vkStTitle')}: ${t(g.reg?'defeRegColYes':'defeRegColNo')} · ${todo.map(x=>'#'+(x[0].queueNum||'')+' '+_vlName(x[0])).join(', ')}`));
   toast(t('vlEdSaved'),'success');renderStaffQueue();_vkRgBack();
 }
 // Pair an athlete with a partner: one team, one code, one division. The partner is an athlete on this date who has none
@@ -265,7 +265,7 @@ async function _vlPrSave(){
   p.busy=false;
   try{await _reloadRows([a.id,b.id]);}catch(_){}
   if(bad){_vlPrPaint();renderStaffQueue();return;}
-  logAction(`${t('vlPairBtn')}: ${_vlName(a)} + ${_vlName(b)} (${team})${acct?' · '+t('vlPrNew'):''}`);
+  logAction(_lgw(()=>`${t('vlPairBtn')}: ${_vlName(a)} + ${_vlName(b)} (${team})${acct?' · '+t('vlPrNew'):''}`));
   toast(t('vlPaired').replace('{0}',team),'success');renderStaffQueue();_vlPrBack();
 }
 // The race's settings: races and divisions taken, partner requests, the price per athlete, the payment
@@ -311,7 +311,7 @@ async function _vlCfSave(){
   c.busy=false;
   if(bad){_vlCfPaint();return;}
   Object.assign(s,{vl,price,paid_ride:price>0});
-  logAction(`${t('vlCfgBtn')}: ${_evName(s)} ${s.session_date||s.id}`);
+  logAction(_lgw(()=>`${t('vlCfgBtn')}: ${_evName(s)} ${s.session_date||s.id}`));
   toast(t('vlEdSaved'),'success');renderStaffQueue();_vlCfBack();
 }
 // ── Victory Lap reports (the owner, 2026-10-23: "in victory lap make a report builder ... make sure to group
@@ -617,7 +617,7 @@ async function printVlReport(sid,opts){
   const b=_vrbBuild(d,o),s=d.sess,what=_vrbLabel(o,s);
   const html=_reportShell({rid:'vl',kind:esc(what),title:`${shortDate(s.session_date||s.id)} &middot; ${esc(_evName(s))}`,
     refNo:'MM-RPT-'+String(s.session_date||s.id).slice(2,10).replace(/-/g,'')+'-VL',maxWidth:b.cols.length>12?'1500px':'1180px',body:_vrbHtml(d,o,b)});
-  logAction(t('logPrintedReport'));_piiExport(what,b.rows.length,_vrbPii(o,b,0),'print');
+  logAction(_lgw(()=>t('logPrintedReport')));_piiExport(what,b.rows.length,_vrbPii(o,b,0),'print');
   if(_openReport(html,1300,760,win)===null)toast(t('repPopupBlocked'),'info');
   });
 }
@@ -665,7 +665,7 @@ async function exportVlXlsx(sid,opts){
   if(!sheets.length){toast(t('vrbNoRows'),'warning');return;}
   _piiExport(what,b.rows.length,_vrbPii(o,b,1),'export');
   _vrbXlsx(sheets,`${_isArena(d.sess)?'arena-heros':'victory-lap'}_${String(d.sess.session_date||d.sess.id).slice(0,10)}_${o.set||'report'}.xlsx`);
-  try{logAction(t('logCsvExport').replace('{0}',what).replace('{1}',String(b.rows.length)));}catch(_){}
+  try{logAction(_lgw(()=>_tnk('logCsvExport',b.rows.length,1).replace('{0}',what).replace('{1}',String(b.rows.length))));}catch(_){}
 }
 // Payments with their receipts (the owner, 2026-10-25: "an option to print ... all payment attachments and names
 // and details for victory lap participants"): the builder's filters, sort, grouping and columns, one card per
@@ -705,7 +705,7 @@ async function printVlReceipts(sid){
       :`<div class="vrc-solo">${card(u.rows[0],u)}</div>`).join('')}`).join('')||`<div class="rp-none">${t('vrbNoRows')}</div>`}`;
   const html=_reportShell({rid:'vlrc',kind:esc(t('vrbRcTitle')),title:`${shortDate(s.session_date||s.id)} &middot; ${esc(_evName(s))}`,
     refNo:'MM-RPT-'+String(s.session_date||s.id).slice(2,10).replace(/-/g,'')+'-VLR',maxWidth:'1100px',body});
-  logAction(t('logPrintedReport'));_piiExport(t('vrbRcTitle'),n,_piiCols(cols.map(c=>t(c.key))),'print');
+  logAction(_lgw(()=>t('logPrintedReport')));_piiExport(t('vrbRcTitle'),n,_piiCols(cols.map(c=>t(c.key))),'print');
   if(_openReport(html,1100,760,win)===null)toast(t('repPopupBlocked'),'info');
 }
 function printKaminReport(sid){return printVlReport(sid,_vrbDefaults(_isArena(_sessGet(sid||S.sfSession))?'org':'kamin'));} // the Arena race: the organisers' set
@@ -1032,7 +1032,7 @@ async function printPtnReport(sid){
   const b=_prbBuild(d,o),s=d.sess,what=_prbTitle(s.id);
   const html=_reportShell({rid:'ptn',kind:esc(what),title:`${shortDate(s.session_date||s.id)} &middot; ${esc(_evName(s))}`,
     refNo:'MM-RPT-'+String(s.session_date||s.id).slice(2,10).replace(/-/g,'')+'-PT',maxWidth:b.cols.length>12?'1500px':'1180px',body:_prbHtml(d,o,b)});
-  logAction(t('logPrintedReport'));_piiExport(what,b.rows.length,_piiCols(b.cols.map(c=>t(c.key))),'print');
+  logAction(_lgw(()=>t('logPrintedReport')));_piiExport(what,b.rows.length,_piiCols(b.cols.map(c=>t(c.key))),'print');
   if(_openReport(html,1300,760,win)===null)toast(t('repPopupBlocked'),'info');
   });
 }
@@ -1053,7 +1053,7 @@ async function exportPtnXlsx(sid){
   if(!b.rows.length||!sheets.length){toast(t('vrbNoRows'),'warning');return;}
   _piiExport(what,b.rows.length,_piiCols(b.cols.map(c=>t(c.key))),'export');
   _vrbXlsx(sheets,`${_prbPtn(d.sess.id)||'partner'}_${String(d.sess.session_date||d.sess.id).slice(0,10)}_${o.set||'report'}.xlsx`);
-  try{logAction(t('logCsvExport').replace('{0}',what).replace('{1}',String(b.rows.length)));}catch(_){}
+  try{logAction(_lgw(()=>_tnk('logCsvExport',b.rows.length,1).replace('{0}',what).replace('{1}',String(b.rows.length))));}catch(_){}
 }
 // The builder's dialog.
 function _prbOpen(sid,set){

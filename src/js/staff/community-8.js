@@ -72,7 +72,7 @@ async function _amClearDelReq(id){
   const c=(S.customers||[]).find(x=>String(x.id)===String(id));if(!c)return;
   if(await _wr(sb.from('customers').update({deletion_requested_at:null}).eq('id',id),'clear deletion request'))return;
   c.deletion_requested_at=null;
-  const msg=t('amDelReqCleared').replace('{0}',c.name||'');logAction(msg);toast(msg);_pplTabLabelSync();
+  const msg=_lgw(()=>t('amDelReqCleared').replace('{0}',c.name||''));logAction(msg);toast(msg);_pplTabLabelSync();
   renderCommunity(); // the row and the pill's count
 }
 // ── Archived accounts (2026-11-11, admins) ────────────────────────────────────────────────────
@@ -158,7 +158,7 @@ async function _arcRestore(id){
     if(r.error){_writeErr(r,'restore account');return;}
     const d=r.data||{};
     if(d.ok!==true){toast(t('arcGone'),'warning');a.one=null;a.oneId=null;a.rows=null;return;}
-    const msg=t('arcRestored').replace('{0}',c.name||'');
+    const msg=_lgw(()=>t('arcRestored').replace('{0}',c.name||''));
     logAction(msg);toast(msg);
     if(d.email_back===false)toast(t('arcNoEmail'),'warning');
     a.one=null;a.oneId=null;a.rows=(a.rows||[]).filter(x=>String(x.id)!==String(id));
