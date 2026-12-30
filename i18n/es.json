@@ -6251,7 +6251,6 @@
   "retPhotoFail": "No se pudo subir la foto. La devolución se guarda sin ella.",
   "retPhotoLabel": "Foto (opcional)",
   "svcAdd": "Añadir registro",
-  "svcAddPart": "Añadir pieza",
   "svcAddTitle": "Mantenimiento · {0}",
   "svcBackIn": "De vuelta en servicio ahora",
   "svcDays": "{0} días",

@@ -6356,8 +6356,8 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .q-live-count{top:var(--staff-stic
 #dq-modal .chrome-dh10{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
 #dq-modal .chrome-dt{font-size:var(--sf-fs-lg);font-weight:600;}
 #dq-modal .chrome-xt{background:transparent none;border:none;color:var(--muted);cursor:pointer;font-size:var(--sf-fs-xl);line-height:1;padding:0 4px;min-width:44px;min-height:44px;}
-#tab-lockers .dq-chip{flex:0 0 auto;width:auto;margin:0;}
-#tab-lockers .lk-tile .dq-mark{margin:0;}
+#tab-lockers .dq-chip{flex:0 0 auto;width:auto;margin:4px 0 0;justify-self:start;align-self:center;}
+#tab-lockers .lk-tile .dq-mark{margin:0;padding:0;background:none;border-radius:0;hyphens:auto;}
 #dq-modal .dq-intro{margin:0 0 10px;color:var(--muted);font-size:var(--sf-fs-sm);line-height:1.5;}
 #dq-modal .dq-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow-y:auto;}
 #dq-modal .dq-row{padding:10px 12px;border:1px solid var(--border);border-radius:var(--sf-r-ctl,var(--sf-r-ctl));background:var(--s1);}
