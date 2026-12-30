@@ -21521,6 +21521,7 @@ html[dir="rtl"] .cpy-box .cpy-logo{object-position:right center;}
 .cpy-box .fx-opt{flex:1 0 auto;max-width:100%;padding:0 10px;}
 .cpy-box label.fx-lbl{color:var(--ink);font-size:var(--fs-15,14px);font-weight:700;}
 .cpy-box .cpy-tk{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:var(--r-tile,12px);background:var(--card);text-align:center;}
+.cpy-box .cpy-qr{display:flex;justify-content:center;}
 .cpy-box .cpy-tk .wg-sess{text-align:start;margin-top:12px;}
 .cpy-box .cpy-nm{margin-top:10px;font-weight:700;font-size:var(--fs-17,16px);color:var(--ink);overflow-wrap:anywhere;}
 .cpy-box .cpy-no{margin-top:2px;font-size:var(--fs-15,14px);color:var(--ink-2);}

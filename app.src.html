@@ -24338,7 +24338,7 @@ function _cpyAsk(g){
     <button type="button" class="afx-link" data-on-click="${_on('showPrivacyNotice')}">${t('privacyNotice')}</button></form>`;
 }
 function _cpyMine(g){
-  return g.mine.map(m=>`<div class="cpy-tk">${ticketQR(m.code,168)}<div class="cpy-nm"><bdi>${esc(m.name)}</bdi></div>
+  return g.mine.map(m=>`<div class="cpy-tk"><div class="cpy-qr">${ticketQR(m.code,168)}</div><div class="cpy-nm"><bdi>${esc(m.name)}</bdi></div>
     <div class="cpy-no">${t('satNumLabel')} <b>${esc(String(m.no))}</b>${m.type?` · ${typeLabel(m.type)}`:''}</div>${_cpyWhen(m)}
     ${m.status==='waiting'&&g.ss.some(x=>x.id===m.session)?`<button type="button" class="afx-link" data-on-click="${_on('_cpyChg',m.ref)}">${t('modifyExistingBtn')}</button>`:''}</div>`).join('')
     +`<p class="pg-sub">${t('cpyShow')}</p>${g.ss.some(x=>!x.full)?`<button type="button" class="pg-btn" data-on-click="${_on('_cpyOther')}">${t('cpyOther')}</button>`:''}`;
