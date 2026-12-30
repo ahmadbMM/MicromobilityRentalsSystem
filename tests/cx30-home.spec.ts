@@ -175,6 +175,20 @@ test.describe('@customer:home the next booking: two times side by side, the numb
     expect(g).toEqual({ oneLine: true, side: true, chipOnLine: true, size: '20px', label: '12px' });
   });
 
+  // The user, 2026-12-31: "why doesn't it say saturday social ride anywhere". The card's first line is the ride's name.
+  test('the card says which ride it is, over the day and the number, inside the card at every width', async ({ page }) => {
+    for (const w of [320, 390, 1280]) {
+      await page.setViewportSize({ width: w, height: 844 });
+      await rider(page);
+      await expect(card(page).locator('.land-today-top .land-today-nm')).toHaveText('Saturday Social Ride');
+      const g = await page.evaluate(`(()=>{const q=s=>document.querySelector('.land-today '+s).getBoundingClientRect(),b=q('.land-today-b'),n=q('.land-today-nm'),k=q('.land-today-k');
+        return{above:n.bottom<=k.top+.5,inside:n.left>=b.left-.5&&n.right<=b.right+.5,fits:document.documentElement.scrollWidth<=window.innerWidth};})()`);
+      expect(g, String(w)).toEqual({ above: true, inside: true, fits: true });
+    }
+    await rider(page, { rows: [bk({ session_id: TUE, session_date: TUE, price: 57.5, queue_num: 7 })] });
+    await expect(card(page).locator('.land-today-nm')).toHaveText(/\S/); // a circuit night is named too
+  });
+
   test('a circuit night keeps its one line; the number is the chip there too', async ({ page }) => {
     await rider(page, { rows: [bk({ session_id: TUE, session_date: TUE, price: 57.5, queue_num: 7 })] });
     await expect(card(page).locator('.land-today-2')).toHaveCount(0);
