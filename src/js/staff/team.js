@@ -4,10 +4,11 @@ function renderTeam(){
   const el=document.getElementById('tab-team');if(!el)return;
   _draftReg('team','team',()=>Object.keys(_tm().edit).length>0||!!(_tmx().prof&&_tmx().prof.dirty),()=>{_tm().edit={};_tmx().prof=null;}); // an account's access changed and not saved (s10, item 40), or the person window's profile
   if(S.view==='staff'&&S.staffTab==='team')_pushNav(); // the address follows the view (/team, /team/part-timers)
-  const pv=S.teamView==='parttimers',iv=S.teamView==='idbadges',rv=S.teamView==='rota'; // iv: the ID badges (2026-12-01); rv: the rota (2026-12-18)
+  const pv=S.teamView==='parttimers',iv=S.teamView==='idbadges',rv=S.teamView==='rota',dv=S.teamView==='sportsdays'&&_sdySee(); // dv: the Open Sports Days (2026-12-30); iv: the ID badges (2026-12-01); rv: the rota (2026-12-18)
   const pills=_rtaPills(); // Access · Rota · Part-timers · ID badges, each with its count once its data is in (T19)
-  const T=_tm(),head=`<h1 class="page-title">${t('tabTeam')}</h1><div class="page-sub">${pv?t('ptPageSub'):iv?t('ibgSub'):rv?t('rtaSub'):t('teamPageSub')}</div>${pills}`;
+  const T=_tm(),head=`<h1 class="page-title">${t('tabTeam')}</h1><div class="page-sub">${dv?t('sdySub'):pv?t('ptPageSub'):iv?t('ibgSub'):rv?t('rtaSub'):t('teamPageSub')}</div>${pills}`;
   if(rv){el.innerHTML=head+_rtaHtml();return;}
+  if(dv){el.innerHTML=head+_sdyHtml();return;}
   if(pv){el.innerHTML=head+_ptHtml();return;}
   if(iv){
     const fi=document.activeElement&&document.activeElement.id==='ibg-q';

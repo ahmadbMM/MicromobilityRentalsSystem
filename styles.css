@@ -21383,3 +21383,31 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .queue-num-cell{unicode-bidi:isola
 #tgx-side-host .tgx-ed{background:none;border:0;border-radius:0;box-shadow:none;margin:0;padding:14px 18px 0;}
 #tgx-side-host .cmy-tag-acts{position:sticky;bottom:0;z-index:var(--z-lift);margin:18px -18px 0;padding:12px 18px 16px;background:var(--s1);border-top:1px solid var(--border);}
 body:has(#tgx-side-host){overflow:hidden;}
+/* ── Team > Open Sports Days (2026-12-30): each person's figures, the days by person, and a day's entry ── */
+#tab-team .sdy-bar .filter-select{flex:0 1 200px;min-width:0;}
+@media(max-width:767px){#tab-team .sdy-bar{flex-wrap:nowrap;}#tab-team .sdy-bar .filter-select{flex:1 1 0;}body.view-staff #tab-team table.t-cards.sdy-table:is(#_x,*) thead{display:none;}}
+#tab-team .sdy-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:12px;}
+#tab-team .sdy-card{margin:0;min-width:0;}
+#tab-team .sdy-card .sdy-nm{margin:0 0 6px;font-size:var(--sf-fs-md);font-weight:600;overflow-wrap:anywhere;}
+#tab-team .sdy-big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+#tab-team .sdy-big strong{font-size:var(--sf-fs-2xl);font-weight:600;line-height:1.1;}
+#tab-team .sdy-big span,#tab-team .sdy-card dt{font-size:var(--sf-fs-sm);color:var(--muted);}
+#tab-team .sdy-meter{height:8px;margin:10px 0;border-radius:var(--sf-r-pill);background:var(--border);overflow:hidden;}
+#tab-team .sdy-meter i{display:block;height:100%;width:var(--sdy-w,0);border-radius:var(--sf-r-pill);background:var(--green);}
+#tab-team .sdy-card dl{margin:0;display:grid;gap:4px;}
+#tab-team .sdy-card dl div{display:flex;justify-content:space-between;gap:10px;}
+#tab-team .sdy-card dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;}
+#tab-team .sdy-c{display:inline-flex;flex-direction:column;gap:2px;padding:6px 10px;border-radius:var(--sf-r-ctl);border-inline-start:3px solid var(--border);font-size:var(--sf-fs-sm);}
+#tab-team .sdy-c b{font-weight:600;white-space:nowrap;}
+#tab-team .sdy-yes{border-inline-start-color:var(--green);background:rgba(var(--green-rgb),.1);}
+#tab-team .sdy-no{border-inline-start-color:var(--red);background:rgba(var(--red-rgb),.08);}
+#tab-team .sdy-wait{color:var(--muted);}
+#confirm-modal .sdy-dlg .sdy-p{min-width:0;display:grid;gap:8px;}
+#confirm-modal .sdy-dlg .sdy-times{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+#confirm-modal .sdy-dlg .sdy-times[hidden]{display:none;}
+#confirm-modal .sdy-dlg .sdy-f{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:var(--sf-fs-sm);color:var(--muted);text-transform:none;letter-spacing:0;margin:0;}
+#confirm-modal .sdy-dlg .sdy-who span{color:var(--text);font-weight:600;}
+#confirm-modal .sdy-dlg .filter-select{width:100%;min-height:44px;}
+#confirm-modal .sdy-dlg #sdy-err{color:var(--red);font-size:var(--sf-fs-sm);font-weight:600;}
+#confirm-modal .sdy-dlg #sdy-err:empty{display:none;}
+#confirm-modal .sdy-dlg #sdy-go{min-height:44px;}

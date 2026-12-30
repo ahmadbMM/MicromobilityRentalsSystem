@@ -274,3 +274,13 @@ whatsapp ... add it as a button on the bottom bar of the phone screen".
   own `_pckAdmDur`. `tests/work-checkin.spec.ts`.
 - A spoofed position is not caught: the check is as strong as the phone's own location. `styles.css` had carried a
   merge marker (`||||||| base`) since 2026-12-13 that cost `#axh-lock` its whole rule; removed with this change.
+
+## Team > Open Sports Days (2026-12-30, migration 20261230100000)
+- `/team/sports-days`: the Open Sports Days (circuit sessions, up to today) of 1, 3 or 12 months: a card of figures per
+  tracked person (`_sdyStat`: rate, days, average arrival, departure and stay; a day not entered counts nowhere) and a
+  grid of days by person: attended with the times, did not attend, not entered. `sports_day_people` lists the accounts that may open it, `tracked` the columns, `can_edit` its one
+  editor; written by SQL alone and never named in this public repository. Neither table is granted to the app.
+- `staff_sday_book` answers `{see:false}` to everyone else, admins included: no pill, and the address falls back to Access.
+  `staff_sday_save(day, rows)` takes a whole day, `st` yes / no / empty (cleared) a person; both times are optional. A time to leave before 06:00
+  is after midnight. Nothing goes to the activity log, which other admins read. `_sdy*` at the end of `team-2.js`;
+  `tests/sports-days.spec.ts`.
