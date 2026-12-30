@@ -109,7 +109,7 @@ begin
 end $nm$;
 
 insert into supabase_migrations.schema_migrations (version, name)
-values ('20261231140000', 'cx30_ticket')
+values ('20261231162000', 'cx30_ticket')
 on conflict (version) do nothing;
 
 commit;

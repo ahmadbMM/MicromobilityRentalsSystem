@@ -219,7 +219,7 @@ export async function stubSupabase(page: Page, fixtures: Fixtures = {}, failWrit
       // the circuit challenge's laps on Stats (20261114082500, F25): none unless a spec gives an answer, and no 404 in the
       // console (every Stats paint asks it); tests/circuit-challenge.spec.ts
       if (body === undefined && rpc[1] === 'circuit_mine') body = null;
-      // My goal on Stats (20261231125000): no card unless a spec gives an answer, and no 404 in the console (Stats asks it
+      // My goal on Stats (20261231161000): no card unless a spec gives an answer, and no 404 in the console (Stats asks it
       // when it opens); tests/my-goal.spec.ts
       if (body === undefined && rpc[1] === 'customer_goal') body = null;
       // the learn-to-ride ladder (20261114082100, F21): no Learn to ride row unless a spec gives an answer, and no 404 in the

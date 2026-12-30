@@ -3,7 +3,7 @@ import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 
 // My goal on Stats (the customer experience round of 30 December 2026, option 65): one card on Stats for every rider - a
 // number of sessions and a last day the rider picks, then "5 of 8". The database counts and gives the badge Goal reached
-// (customer_goal, customer_goal_set, customer_goal_clear; migration 20261231125000). It is on Stats alone, a database
+// (customer_goal, customer_goal_set, customer_goal_clear; migration 20261231161000). It is on Stats alone, a database
 // without the functions draws no card, and a goal whose last day passed unreached is simply not there (the database
 // answers no goal). All Supabase traffic is stubbed; the three calls are answered here by a small stand-in.
 

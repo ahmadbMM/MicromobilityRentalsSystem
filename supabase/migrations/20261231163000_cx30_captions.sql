@@ -453,7 +453,7 @@ begin
    where c.key = n.key and c.value is distinct from n.value;
 end $do$;
 
-insert into supabase_migrations.schema_migrations (version, name) values ('20261231126000', 'cx30_captions') on conflict (version) do nothing;
+insert into supabase_migrations.schema_migrations (version, name) values ('20261231163000', 'cx30_captions') on conflict (version) do nothing;
 
 -- Check (read only): 12 and 12 on production while staff have not changed the photos.
 --   select key, (select count(*) from jsonb_array_elements(value) i where i->'caption'->>'en' <> '') from public.site_content
