@@ -633,7 +633,7 @@
   "webValOff": "Mati",
   "webColVisible": "Kelihatan",
   "webPages": "Halaman",
-  "webPagesSub": "Setiap halaman boleh dihidupkan sebaik sahaja ia siap dibina. Halaman yang dimatikan tidak dimasukkan dalam menu, dan alamatnya menuju ke Utama.",
+  "webPagesSub": "Setiap halaman boleh dihidupkan sebaik sahaja ia siap dibina. Halaman yang dimatikan tidak dimasukkan dalam menu, dan alamatnya menuju ke halaman aktif yang paling hampir.",
   "webColPage": "Halaman",
   "webPageLive": "Aktif",
   "webPageHidden": "Disembunyikan",

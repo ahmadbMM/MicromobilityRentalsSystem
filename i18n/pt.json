@@ -633,7 +633,7 @@
   "webValOff": "Desativado",
   "webColVisible": "Visível",
   "webPages": "Páginas",
-  "webPagesSub": "Cada página pode ser ativada quando estiver criada. Uma página desativada não aparece nos menus, e o seu endereço leva à página inicial.",
+  "webPagesSub": "Cada página pode ser ativada quando estiver criada. Uma página desativada não aparece nos menus, e o seu endereço leva à página ativa mais próxima.",
   "webColPage": "Página",
   "webPageLive": "Publicada",
   "webPageHidden": "Oculta",

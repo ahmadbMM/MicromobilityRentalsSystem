@@ -633,7 +633,7 @@
   "webValOff": "Désactivé",
   "webColVisible": "Visible",
   "webPages": "Pages",
-  "webPagesSub": "Chaque page pourra être activée une fois créée. Une page désactivée n'apparaît pas dans les menus, et son adresse renvoie à l'accueil.",
+  "webPagesSub": "Chaque page pourra être activée une fois créée. Une page désactivée n'apparaît pas dans les menus, et son adresse renvoie à la page active la plus proche.",
   "webColPage": "Page",
   "webPageLive": "En ligne",
   "webPageHidden": "Masquée",
