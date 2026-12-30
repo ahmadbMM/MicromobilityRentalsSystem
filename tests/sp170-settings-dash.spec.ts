@@ -56,10 +56,10 @@ test.describe('@staff:settings business settings in groups', () => {
     await business(page);
     const costs = page.locator('#tab-settings [data-biz-card="costs"]');
     await expect(costs.locator('.bzg-chip')).toHaveCount(1);
-    await expect(page.locator('#tab-settings [data-biz-card="limits"] .bzg-chip')).toHaveCount(0); // it has built-in values
+    await expect(page.locator('#tab-settings [data-biz-card="times"] .bzg-chip')).toHaveCount(0); // it has built-in values
     await page.locator('#bzg-new').click();
     await expect(costs).toBeVisible();
-    await expect(page.locator('#biz-group_ride_max')).toBeHidden();
+    await expect(page.locator('#biz-pin_hold_s')).toBeHidden();
     await page.evaluate(`S.staffOptions={biz:{cost_kinds:['Marshals']}};_listOk.opts=true;_bizFromOpts();renderSettings()`);
     await expect(costs.locator('.bzg-chip')).toHaveCount(0);
   });

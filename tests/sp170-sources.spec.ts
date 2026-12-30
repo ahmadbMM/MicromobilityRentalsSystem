@@ -111,8 +111,10 @@ test.describe('@customer:account the link a new account came by', () => {
     expect(sent[0].p_link).toBe('gymposter');
   });
   test('without a link nothing is sent', async ({ page }) => {
+    let consents = 0;
+    page.on('request', (r) => { if (r.url().includes('/rpc/customer_consents')) consents++; });
     const sent = await signUp(page, '/');
-    await page.waitForTimeout(300);
+    await expect.poll(() => consents).toBeGreaterThan(0); // the link's word would have gone with it
     expect(sent).toHaveLength(0);
   });
 });
