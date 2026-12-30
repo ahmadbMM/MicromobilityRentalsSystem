@@ -829,6 +829,17 @@ test.describe('@customer:account ride badges from the research', () => {
     expect(free.first_lap.on).toBe(true);
   });
 
+  test('a night never closed out still counts for its paid riders once the day is over (the user, 2026-12-30)', async ({ page }) => {
+    await page0(page);
+    const one = (n: number, extra: string, kind = 'jcc') => ev(page, `(()=>{const d=__day(${n});return __run([__e('s0',d,'active',${extra})],[__ses('s0',d,'${kind}')]);})()`);
+    expect((await one(-3, '{}')).first_lap.on).toBe(true);
+    expect((await one(-3, '{paid:false}')).first_lap.on).toBe(false);            // still owes
+    expect((await one(-3, '{paid:false}', 'saturday')).rolling_start.on).toBe(true); // a free ride has nothing to pay
+    expect((await one(0, '{}')).first_lap.on).toBe(false);                      // tonight: still riding
+    const wait = await ev(page, `(()=>{const d=__day(-3);return __run([__e('s0',d,'waiting')],[__ses('s0',d,'jcc')]);})()`);
+    expect(wait.first_lap.on).toBe(false);                                       // never checked in
+  });
+
   test('Back on Track is a surprise: hidden until a ride two months after the last', async ({ page }) => {
     await page0(page);
     const near = await ev(page, `(()=>{const[E,S_]=${nights([[-40, 'jcc'], [-10, 'jcc']])};return __run(E,S_);})()`);

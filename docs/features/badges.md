@@ -54,6 +54,13 @@ it"), `BDG_RACE`'s sixth item draws the IRONMAN M-Dot (`BDG_MDOT`, the mark's bl
 distance instead of the name alone; Medal.tsx `MDOT` is the same path. And ("let earning the full ironman automatically award the
 half ironman") migration 20261114100000 adds trigger `customer_badges_ironman_half` (`_badge_ironman_half`, invoker): any 140.6
 written to customer_badges puts the rider's 70.3 in beside it, on top of `_bdgWithLower` in the app.
+Given by themselves since 2026-12-30 (migration 20261231130000; the user: "make sure all badges that can be given automatically
+are being given automatically"): Volunteer on any volunteer hours, on an event or not (`_vol_badges`); Super Licence when the
+account's own holder has every Learn to ride skill ticked (`_badge_learn`, trigger on learn_progress; another learner on the
+sign-up is staff's to give); the Scrutineer ladder from the rider's own bike reports marked resolved (`_badge_reports`, trigger on
+bike_reports; a return's own report does not count). Rows written there carry awarded_by 'system' and only those are taken back.
+The catalogue keeps them `auto` false: that flag is for the badges `_mrBadges` works out, and staff may still give these. And
+`_bdgRode` counts a night never closed out: checked in, paid or free, the day over (`_bdgOver`); the booking is not touched.
 The Friday Ride ladder (migration 20261231120000; the user, 2026-12-30: "create badges for friday rides for the number of time
 attended the same way other signature rides are"): First Light, Second Wind, Breakaway, Tempo, Echelon, Road Captain, Queen
 Stage, Monument at 1, 2, 3, 5, 10, 25, 50, 100 Friday Rides (`fri` in `_mrBadges`, glyph `sunrise`, the Saturday ladder's

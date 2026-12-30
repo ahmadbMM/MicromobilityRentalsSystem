@@ -26301,7 +26301,11 @@ function _rideCompleted(e){return !!e&&e.status==='done'&&(!!e.paid||_freeSessId
 // alone is enough").
 // Rides led (2026-11-06): nights staff marked the rider as the ride's lead (led_at) and the rider was checked in, bike sessions only.
 function _ledN(L){return new Set(L.filter(e=>e.ledAt&&(e.status==='done'||e.status==='active')&&!_ncRide(e)).map(e=>e.sessionId)).size;}
-function _bdgRode(e){return _rideCompleted(e)||(_isOwnBike(e)&&(e.status==='done'||e.status==='active'));}
+// A night never closed out leaves its riders "on the bike" for good: once the day is over, a rider checked in and paid (or on a
+// free ride) rode it, for the badges alone (the user, 2026-12-30: "make sure all badges that can be given automatically are being
+// given automatically"; 17 November's 108 riders had no First Lap). The booking itself waits for the Close out button, as ever.
+function _bdgOver(e){const d=String(e.sessionDate||e.sessionId||'').slice(0,10);return e.status==='active'&&/^\d{4}-\d\d-\d\d$/.test(d)&&d<todayStr()&&(!!e.paid||_freeSessIds.has(e.sessionId));}
+function _bdgRode(e){return _rideCompleted(e)||(_isOwnBike(e)&&(e.status==='done'||e.status==='active'))||_bdgOver(e);}
 // ── Post-ride rating: an unskippable page, like a correction request (the owner, 2026-10-03) ──
 // Once a ride is checked out or its bike returned (status 'done'), the next time the rider opens the
 // site a page asks them to rate it, and stays up until they do: no close, no backdrop, no Escape,
