@@ -56,24 +56,38 @@ test.describe('@staff:sales a receipt is sent on WhatsApp on request', () => {
     expect((await opened(page))[0]).toMatch(/^https:\/\/wa\.me\/966551112233\?/);
   });
 
-  test('no account, an account with no number, an MM Team line, a refunded or an unpaid receipt: no tile, and nothing opens', async ({ page }) => {
+  test('no account, an account with no number, an MM Team line, a refunded, an unpaid or an on the house receipt: no tile, and nothing opens', async ({ page }) => {
     await boot(page, { cashier_sales: [
       line('l1', 'r3', { customer_name: 'Walk Up', customer_id: null }),
       line('l2', 'r4', { customer_name: 'Lina Omar', customer_id: 'c3' }),
       line('l3', 'r5', { customer_name: 'Team Only', pay: 'team', team_name: 'Crew' }),
       line('l4', 'r6', { customer_name: 'Paid Back', pay: 'refunded' }),
       line('l5', 'r7', { customer_name: 'Owes Still', pay: 'pending' }),
+      line('l6', 'r8', { customer_name: 'House Guest', pay: 'house' }),
     ] });
     await sales(page);
-    for (const who of ['Walk Up', 'Lina Omar', 'Team Only', 'Paid Back', 'Owes Still']) {
+    for (const who of ['Walk Up', 'Lina Omar', 'Team Only', 'Paid Back', 'Owes Still', 'House Guest']) {
       await card(page, who).locator('.sh-more').click();
       await expect(tiles(page).first()).toBeVisible();
       await expect(tiles(page).filter({ hasText: 'Send on WhatsApp' })).toHaveCount(0);
       await page.keyboard.press('Escape');
       await expect(page.locator('.row-sheet')).toHaveCount(0);
     }
-    await page.evaluate(`_rcpWaSend('r3');_rcpWaSend('r4');_rcpWaSend('r5');_rcpWaSend('r6');_rcpWaSend('r7');_rcpWaSend('nope')`);
+    await page.evaluate(`_rcpWaSend('r3');_rcpWaSend('r4');_rcpWaSend('r5');_rcpWaSend('r6');_rcpWaSend('r7');_rcpWaSend('r8');_rcpWaSend('nope')`);
     expect(await opened(page)).toHaveLength(0);
+  });
+
+  test('a spare discount row an edit left at nothing does not take the tile from a paid receipt', async ({ page }) => {
+    await boot(page, { cashier_sales: [
+      line('l1', 'r9', { qty: 1, price: 20 }),
+      line('l2', 'r9', { name: 'Gel', qty: 1, price: 30 }),
+      line('l3', 'r9', { name: 'Discount', category: '__discount__', qty: 1, price: -25 }),
+      line('l4', 'r9', { name: 'Discount', category: '__discount__', qty: 0, price: 0, pay: 'pending' }),
+    ] });
+    await sales(page);
+    await card(page, 'Noor Hadi').locator('.sh-more').click();
+    await tiles(page).filter({ hasText: 'Send on WhatsApp' }).click();
+    expect(text((await opened(page))[0])).toBe('MicroMobility Receipt\nWater: SAR 20\nGel: SAR 30\nDiscount: SAR -25\nTotal: SAR 25');
   });
 
   test('an Arabic desk reads it in Arabic and sends Arabic lines', async ({ page }) => {
@@ -85,7 +99,8 @@ test.describe('@staff:sales a receipt is sent on WhatsApp on request', () => {
     const urls = await opened(page);
     expect(urls[0]).toMatch(/^https:\/\/wa\.me\/966550000021\?text=/);
     const sent = text(urls[0]);
-    expect(sent).toContain(await page.evaluate(`t('cashReceiptWord')`) as string);
+    expect(sent).toMatch(/^MicroMobility إيصال\n/); // a receipt, never an invoice
+    expect(sent).not.toContain('فاتورة');
     expect(sent).toContain(await page.evaluate(`t('repTotal')`) as string);
     expect(sent).not.toContain('Total');
   });
@@ -132,6 +147,16 @@ test.describe('@staff:history a ride receipt is sent on WhatsApp on request', ()
     expect((await opened(page))[0]).toMatch(/^https:\/\/wa\.me\/966551112233\?/);
   });
 
+  test('a booking whose phone is not the account\'s mobile opens the booking\'s phone, the one its row shows', async ({ page }) => {
+    await boot(page, { queue_entries: [ride('h7', { phone: '0550000099', customer_id: 'c1' }), ride('h8', { name: 'No Phone Here', phone: '', customer_id: 'c1', queue_num: 8 })] });
+    await hist(page);
+    await expect(rowOf(page, 'Noor Hadi').locator('a[href*="wa.me/966550000099"]')).toHaveCount(1);
+    await page.evaluate(`_rcpHistWa('h7');_rcpHistWa('h8')`);
+    const urls = await opened(page);
+    expect(urls[0]).toMatch(/^https:\/\/wa\.me\/966550000099\?/);
+    expect(urls[1]).toMatch(/^https:\/\/wa\.me\/966550000021\?/); // a booking with no phone: the account's mobile
+  });
+
   test('no number and no email: no Receipt button; an email alone keeps the pop-up as it was', async ({ page }) => {
     await boot(page, { queue_entries: [ride('h3', { name: 'No Contact', phone: '' }), ride('h4', { name: 'Mail Only', phone: '', email: 'mail@example.com', queue_num: 8 })] });
     await hist(page);
@@ -142,16 +167,19 @@ test.describe('@staff:history a ride receipt is sent on WhatsApp on request', ()
     await expect(box.getByRole('button', { name: 'Send on WhatsApp' })).toHaveCount(0);
   });
 
-  test('a ride nothing was paid for has no Send on WhatsApp: still owed, on the house, or a free session', async ({ page }) => {
+  test('a ride nothing was paid for has no Send on WhatsApp: still owed, on the house, a free session, or paid to the organiser', async ({ page }) => {
     const free = { id: 'sf', day: 'Saturday', session_date: DAY, capacity: 12, status: 'open', created_at: 2, event_kind: 'community', paid_ride: false, title: 'Social ride' };
-    await boot(page, { sessions: [...sessions, free], queue_entries: [
+    const lap = { id: `${DAY}-vl`, day: 'Friday', session_date: DAY, capacity: 12, status: 'open', created_at: 3, event_kind: 'vlap', price: 150, title: 'Race', bike_slots: JSON.stringify({ _time: '19:00 - 21:00' }) };
+    await boot(page, { sessions: [...sessions, free, lap], queue_entries: [
       ride('n1', { name: 'Owing Rider', paid: false, email: 'a@example.com' }),
       ride('n2', { name: 'House Rider', price: 0, email: 'b@example.com', queue_num: 8 }),
       ride('n3', { name: 'Free Rider', session_id: 'sf', price: 0, email: 'c@example.com', queue_num: 9 }),
-      ride('n4', { name: 'Owing Walk In', paid: false, queue_num: 10 }),
+      ride('n4', { name: 'Owing Walk In', paid: false, queue_num: 10, purchases: [{ id: 'w', name: 'Water', qty: 1, price: 5, pay: 'paid', cat: 'drinks' }] }),
+      ride('n5', { name: 'Owing Drinker', paid: false, email: 'd@example.com', queue_num: 11, purchases: [{ id: 'w', name: 'Water', qty: 1, price: 5, pay: 'paid', cat: 'drinks' }] }), // the drink was paid, the ride was not
+      ride('n6', { name: 'Transfer Finisher', session_id: `${DAY}-vl`, type_preference: 'None', price: 150, pay_method: 'transfer', email: 'e@example.com', queue_num: 12 }),
     ] });
     await hist(page);
-    for (const id of ['n1', 'n2', 'n3']) {
+    for (const id of ['n1', 'n2', 'n3', 'n5', 'n6']) {
       await page.evaluate(`showReceipt('${id}')`);
       await expect(page.locator('#receipt-modal a.hist-rc-mail')).toHaveCount(1);
       await expect(page.locator('#receipt-modal').getByRole('button', { name: 'Send on WhatsApp' })).toHaveCount(0);
@@ -180,7 +208,7 @@ test.describe('@staff:history a ride receipt is sent on WhatsApp on request', ()
     await box.getByRole('button', { name: 'إرسال عبر واتساب' }).click();
     const sent = text((await opened(page))[0]);
     expect(sent).toContain(await page.evaluate(`t('receiptTitle')`) as string);
-    expect(sent).toContain('Huda Saleh');
+    expect(sent).toContain('مرحبًا Huda Saleh,'); // to a woman and a man alike
     expect(sent).not.toMatch(/[╔║─]/);
   });
 });
