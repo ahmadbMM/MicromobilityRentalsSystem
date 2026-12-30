@@ -147,7 +147,7 @@ test.describe('@customer:account personal landmarks: the kinds tried', () => {
     await expect(k.locator('.lm-kinds-h bdi')).toHaveText('3/5');
     // the circuit, the Saturday ride, the pool and yoga are on offer; Run for Her is over but was done; the National
     // Day ride is over and was not, so it is not listed
-    await expect(k.locator('li > span:not(.sr-only)')).toHaveText(['Jeddah Corniche Circuit', 'Saturday Social Ride', 'Triathlon Pool Session', 'Hatha Yoga for Cyclists', 'Run for Her']);
+    await expect(k.locator('li > span:not(.sr-only)')).toHaveText(['Open Sports Day', 'Saturday Social Ride', 'Triathlon Pool Session', 'Hatha Yoga for Cyclists', 'Run for Her']); // the circuit night by its name (the owner's pick 44, 2026-12-30)
     await expect(k.locator('li .sr-only')).toHaveText(['Done', 'Not yet', 'Done', 'Not yet', 'Done']); // a cancelled yoga booking is not a class done
     await expect(k.locator('li.on')).toHaveCount(3);
     await expect(k.locator('li.on svg')).toHaveCount(3);

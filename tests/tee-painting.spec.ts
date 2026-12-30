@@ -111,7 +111,7 @@ test.describe('@customer:paint Tee Painting Workshop', () => {
     await expect(page.locator('body')).not.toHaveClass(/\bpaint-skin\b/);
   });
 
-  test('My Bookings: the ticket in its colours says where, when and what, the price, and Pending, never how to pay', async ({ page }) => {
+  test('My Bookings: the ticket in its colours says where, when and what, the price, Pending and the bank transfer, never the booth', async ({ page }) => {
     const mine = { id: 'q1', session_id: TP, session_day: 'Saturday', session_date: '2099-11-28', queue_num: 4, name: 'Sara Haddad',
       phone: '+966500000001', type_preference: 'None', size: '', status: 'waiting', paid: false, price: 130,
       registered_at: '2099-11-23T10:00:00Z', customer_id: 'c1' };
@@ -125,6 +125,8 @@ test.describe('@customer:paint Tee Painting Workshop', () => {
     await expect(tk.locator('.tp-know')).toContainText('Paint and colour your own MicroMobility T-shirt');
     await expect(tk.locator('.cu-tk-total-v')).toContainText('130'); // bk9 #2: the money once, on the Total
     await expect(tk.locator('.cu-tk-total .cu-pay-due')).toHaveText('Pending');
+    await expect(tk.locator('.vt-tk .vt-tk-q')).toHaveText('Transfer the amount and upload the receipt.'); // how Pending is settled (the owner's pick 48, 2026-12-30)
+    await expect(tk.locator('.vt-tk button')).toHaveText('Upload receipt');
     await expect(tk).not.toContainText(/booth/i);
     await expect(tk).not.toContainText(/\bbike\b/i);
     await expect(tk.locator('a.cu-tk-dir')).toHaveAttribute('href', MAP);

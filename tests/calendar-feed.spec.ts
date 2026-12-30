@@ -378,7 +378,7 @@ test.describe('@customer:account /api/ics, the calendar address', () => {
     const ta = await a.text();
     expect(uids(ta)).toEqual(['a1', 'a2']); // one event a session: the second seat on the 10th is the same evening
     expect(ta).toContain('SUMMARY:Saturday Social Ride');
-    expect(ta).toContain('SUMMARY:MicroMobility Ride');
+    expect(ta).toContain('SUMMARY:Open Sports Day'); // the circuit night by its name (the owner's pick 44, 2026-12-30)
     expect(ta).toContain('X-WR-CALNAME:MicroMobility');
     // nobody is named, nothing is priced, nobody else's booking is in it
     expect(ta).not.toMatch(/Lina|Haddad|Guest|Omar|Zaki/);
@@ -540,7 +540,7 @@ test.describe('@customer:account the calendar\'s events', () => {
     ], 'en', 'https://site.test', NOW);
     expect(field(ics, 'DTSTART')).toEqual(['20990110T190000Z', '20990207T140000Z', '20990208T040000Z', '20990209T023000Z']);
     expect(field(ics, 'DTEND')).toEqual(['20990110T220000Z', '20990207T153000Z', '20990208T050000Z', '20990209T050000Z']);
-    expect(field(ics, 'SUMMARY')).toEqual(['MicroMobility Ride', 'Triathlon Pool Session', 'Morning yoga', 'Run for Her']);
+    expect(field(ics, 'SUMMARY')).toEqual(['Open Sports Day', 'Triathlon Pool Session', 'Morning yoga', 'Run for Her']);
     expect(field(ics, 'LOCATION')).toEqual(['Jeddah Corniche Circuit', 'Jeddah Corniche Circuit', 'https://maps.app.goo.gl/studio', 'Jeddah Yacht Club']);
     const blocks = ics.split('BEGIN:VEVENT').slice(1);
     expect(blocks[0]).toContain('DESCRIPTION:Your MicroMobility bike rental. Arrive 10 minutes early and show your ticket at the booth.');
@@ -679,7 +679,7 @@ test.describe('@customer:account the calendar\'s events', () => {
     const m = await freshModule('functions/api/ics.js');
     const langs = m.FEED_LANGS as string[], words = m.FEED_WORDS as Record<string, string[]>;
     expect(langs).toEqual(['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh']);
-    const KEY: Record<string, string> = { ride: 'icsRideTitle', t100r: 'evT1Name', petromin: 'evPetroName', swim: 'evSwimName', workshop: 'evWorkshopName', snd96: 'evSnd96Name', event: 'evEventName', runher: 'evRunHerName', vlap: 'evVlapName', arena: 'evArenaName', defe5k: 'evDefeName', rm10k: 'evBuName', blood: 'evBloodName', yoga: 'evYogaName', farm: 'evFarmName', ktri: 'evKtriName', paint: 'evPaintName', alula: 'evAlName', wed: 'evWedName', fri: 'evFriName', tyouth: 'evTyName', ktbus: 'evKtbusName', testride: 'evTestName', saturday: 'evSatName', jcc: 'evJccName', jyc: 'venueJyc', gym: 'venueGymnation', prom: 'venueProm', jed: 'venueJed', alu: 'venueAlu', kub: 'venueKub', meet: 'meetPointLbl', gather: 'commGatherShort', start: 'commStartShort', doors: 'vlDoorsShort', heat: 'vlHeatShort', arrive: 'fhArrive', dinner: 'fhDinner', dRide: 'icsDescRide', dMeet: 'icsDescMeet', dBike: 'icsDescBike', dVisit: 'icsDescVisit', gMale: 'sgMale', gFemale: 'sgFemale', gMixed: 'sgMixed', alarm: 'icsAlarm', rgBeg: 'rgBeg', rgInt: 'rgInt', km: 'rtKm' };
+    const KEY: Record<string, string> = { ride: 'landJccCardTitle', t100r: 'evT1Name', petromin: 'evPetroName', swim: 'evSwimName', workshop: 'evWorkshopName', snd96: 'evSnd96Name', event: 'evEventName', runher: 'evRunHerName', vlap: 'evVlapName', arena: 'evArenaName', defe5k: 'evDefeName', rm10k: 'evBuName', blood: 'evBloodName', yoga: 'evYogaName', farm: 'evFarmName', ktri: 'evKtriName', paint: 'evPaintName', alula: 'evAlName', wed: 'evWedName', fri: 'evFriName', tyouth: 'evTyName', ktbus: 'evKtbusName', testride: 'evTestName', saturday: 'evSatName', jcc: 'evJccName', jyc: 'venueJyc', gym: 'venueGymnation', prom: 'venueProm', jed: 'venueJed', alu: 'venueAlu', kub: 'venueKub', meet: 'meetPointLbl', gather: 'commGatherShort', start: 'commStartShort', doors: 'vlDoorsShort', heat: 'vlHeatShort', arrive: 'fhArrive', dinner: 'fhDinner', dRide: 'icsDescRide', dMeet: 'icsDescMeet', dBike: 'icsDescBike', dVisit: 'icsDescVisit', gMale: 'sgMale', gFemale: 'sgFemale', gMixed: 'sgMixed', alarm: 'icsAlarm', rgBeg: 'rgBeg', rgInt: 'rgInt', km: 'rtKm' };
     expect(Object.keys(words).sort()).toEqual(Object.keys(KEY).sort());
     for (const [k, row] of Object.entries(words)) {
       expect(row, k).toHaveLength(16);
