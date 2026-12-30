@@ -748,6 +748,9 @@ if (sw !== swBefore) await put(swUrl, sw);
 if (out.split('__MM_BUILD__').length !== 2) throw new Error('build: the page must carry <meta name="mm-build" content="__MM_BUILD__"> once');
 out = out.replace('__MM_BUILD__', shellHash);
 if (!out.includes(`<meta name="mm-build" content="${shellHash}">`)) throw new Error('build: the build mark is not written as service-worker.js reads it (markOf)');
+// The "must take now" level beside it (30 December 2026): raised by one, by hand in app.src.html, by a release an open
+// page has to take at once. The worker reads it from the page (takeOf) and sends it with shell-updated.
+if ((out.match(/<meta name="mm-take" content="\d{1,6}">/g) || []).length !== 1) throw new Error('build: the page must carry <meta name="mm-take" content="N"> once, written as service-worker.js reads it (takeOf)');
 
 // ── Public origin, from one place ────────────────────────────────────────────
 // The pages.dev host used to be typed into the canonical link, the OG/Twitter images, the

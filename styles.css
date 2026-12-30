@@ -2277,6 +2277,7 @@
     #pm-steps-modal .pfs-kv>div{padding:10px 12px;border:1px solid var(--border);border-radius:var(--sf-r-ctl);}
     #pm-steps-modal .pfs-kv dt{font-size:var(--sf-fs-xs);color:var(--muted);}
     #pm-steps-modal .pfs-kv dd{margin:2px 0 0;font-size:var(--sf-fs-lg);font-weight:600;}
+    #upd-bar{box-sizing:border-box;width:max-content;max-width:calc(100vw - 32px);} /* as wide as its words: centred by left:50%, it was given half a phone and five lines */
     #upd-bar .rp-upd-t{font-size:var(--fs-13,13px);font-weight:700;}
     #upd-bar .rp-upd-b{background:var(--green,#03ff89);color:#000;border:none;border-radius:var(--r-mark,4px);padding:7px 14px;font-weight:900;font-size:var(--fs-12,12px);cursor:pointer;font-family:inherit;}
     /* On the staff side the same ink as the party numbers: white on the light and booth greens, black on the dark desk's bright green. */
@@ -8378,9 +8379,9 @@ body.view-staff .nt-badge{position:absolute;top:-5px;inset-inline-end:-5px;min-w
 #nt-panel .nt-snzm{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding-block:0 10px;padding-inline:34px 16px;}
 
 /* ── Sync now (Claude Design #18) ── */
-.sync-now{border:0;background:none;padding:5px 0;margin-block:-5px;font:inherit;font-weight:700;color:var(--green);text-decoration:underline;text-underline-offset:2px;cursor:pointer;}
+.sync-now{border:0;background:none;padding:5px 0;margin-block:-5px;font:inherit;color:var(--green);text-decoration:underline;text-underline-offset:2px;cursor:pointer;}
 .sync-now[disabled]{opacity:.6;cursor:default;text-decoration:none;}
-#conn-banner .sync-now{color:#fff;margin-inline-start:8px;}
+#conn-banner .sync-now{color:inherit;margin-inline-start:8px;} /* the band's own ink */
 
 /* ── Phones and tablets: the bottom bar (Claude Design #19) ── */
 body.view-staff .staff-tabbar{display:none;}
@@ -13150,6 +13151,16 @@ body.view-staff :is(.rq-wx,.rq-wx-warn) .cu-ic{vertical-align:-2px;}
 #conn-banner.cb-refused{background:var(--red-fill,#a33b2e);}
 #conn-banner.cb-pending{background:var(--mm-amber);}
 #conn-banner.cb-offline{background:#b91c1c;box-shadow:var(--sh-md,0 2px 8px rgba(0,0,0,.4));}
+/* a rider's band (cx30 52): quiet and never red, one sentence; the staff side keeps the red one. Under the phone's own
+   bar when the app is drawn behind it */
+#conn-banner.cb-quiet{background:var(--card-3,#ECE8DF);color:var(--ink,#1A1919);box-shadow:inset 0 -1px 0 var(--line-2,rgba(26,25,25,.24));
+  font-size:var(--fs-13,13px);font-weight:600;letter-spacing:0;line-height:1.35;padding-block:calc(7px + env(safe-area-inset-top,0px)) 7px;text-wrap:balance;}
+/* ...and a rider's band takes its own line: the page and its sticky top bar start under it, so it cuts through neither the
+   logo nor the menu (--cb-h is the band's height, set by _updateConnBanner) */
+body.cb-on:not(.view-staff){padding-top:var(--cb-h,0px);}
+body.cb-on:not(.view-staff) #topbar{top:var(--cb-h,0px);}
+body.cb-on:not(.view-staff) .auth-backdrop{top:var(--cb-h,0px);} /* the full pages (the rating, the waiver...) start under it too */
+body.cb-on:not(.view-staff) :is(#auth-modal.as-page,#profile-gate) .auth-backdrop{top:calc(var(--topbar-h,56px) + var(--cb-h,0px));} /* and the two that sit under the top bar */
 /* bkx 21 (2026-12-08): the staff side never draws it over the top bar: it sits under it, and on Bookings the header's
    own Live spot says Offline instead (.cb-hdr, _updateConnBanner) */
 body.view-staff #conn-banner{top:var(--staff-top,var(--topbar-h,56px));z-index:70;padding:4px 10px;font-weight:600;letter-spacing:0;}
