@@ -26,7 +26,7 @@
    _mrBadgeList, _mrBadgeInfo, _bdgHere, _rideKind, _skelHtml, _cuDlg, _bdgMedal, toast, selectEvent, _nightPick, _bookingAhead, _ptnAll,
    _arHold, _isApprovalRide, _commPublished, _needsBike, _typeClosed, _mfMarkHtml, todayStr,
    NATIONALITIES, nationalityLabel, _natFor, _selOnce, askConfirm, closeConfirm, _EL, _EV, _sbCooling, _chtFabPaint, goLanding,
-   _gateSignedOut, _loadErr, _emptyState, _qGet, _wlKey, _tkHm, _commaJoin */
+   _gateSignedOut, _loadErr, _emptyState, _qGet, _wlKey, _tkHm, _commaJoin, _fmtD */
 const HUB_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const HUB_T = {
   err: ['We could not do that. Please try again.', 'تعذّر ذلك. يُرجى المحاولة مرة أخرى.', 'Action impossible. Veuillez réessayer.', 'No se pudo hacer. Inténtalo de nuevo.', 'Não foi possível. Tente novamente.', 'یہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔', 'यह नहीं हो सका। फिर कोशिश करें।', 'Hindi ito nagawa. Pakisubukang muli.', 'यो हुन सकेन। फेरि प्रयास गर्नुहोस्।', 'এটি করা যায়নি। আবার চেষ্টা করুন।', 'Kami tidak dapat melakukannya. Sila cuba lagi.'],
@@ -694,10 +694,9 @@ function _planHtml() {
   if (!p || (!p.off && Date.now() - p.at >= 12e4)) _planFetch();
   if (!p || p.off || !Array.isArray(p.days) || !p.days.length) return '';
   const today = todayStr(), name = _hT('plan');
-  let fmt = null; try { fmt = _dtf(_locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }); } catch (_) {}
   const box = (x) => {
     const past = x.past || x.date < today, at = new Date(x.date + 'T12:00:00Z');
-    let label = x.date; try { if (fmt) label = fmt.format(at); } catch (_) {}
+    let label = x.date; try { label = _fmtD(at, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }); } catch (_) {}
     return `<button type="button" role="checkbox" class="hub-sat${x.on ? ' on' : ''}" aria-checked="${x.on ? 'true' : 'false'}" aria-label="${esc(label)}"${past ? ' disabled' : ''} data-on-click="${_on('_planTick', x.date)}"><span class="hub-sat-box">${x.on ? _cuIc('tick', 14) : ''}</span><bdi>${esc(String(Number(x.date.slice(8, 10))))}</bdi></button>`;
   };
   const part = (ym, days) => {
@@ -1489,7 +1488,7 @@ async function _akListFetch(force) {
 function _akCardHtml() {
   const c = _hCust(), l = S._akList;
   if (!c || !l || l.forId !== c.id || l.off || !l.pages.length) return '';
-  const when = (iso) => { const t = Date.parse(iso || ''); if (Number.isNaN(t)) return ''; try { return _commaJoin([_dtf(_locale(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Riyadh' }).format(t), _tkHm(iso)]); } catch (_) { return ''; } };
+  const when = (iso) => { const t = Date.parse(iso || ''); if (Number.isNaN(t)) return ''; try { return _commaJoin([_fmtD(t, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Riyadh' }), _tkHm(iso)]); } catch (_) { return ''; } };
   // Every open page, the ones still waiting for the member's answers first (bug hunt 2026-12-22 mod5-7: a cap of six hid
   // unanswered pages behind finished ones).
   const fin = (p) => { const all = Number(p.questions) || 0; return all > 0 && Math.min(all, Number(p.answered) || 0) >= all; };

@@ -169,7 +169,7 @@ test.describe('@staff:a11y names, focus and keyboard', () => {
   test('times read in Urdu day parts, Arabic and English unchanged; a pasted PIN goes into the keypad', async ({ page }) => {
     await boot(page);
     const r = await page.evaluate(`(()=>{const o={};for(const l of ['en','ar','ur']){S.lang=l;o[l]=fmt12h('06:30 - 21:00');}S.lang='en';return o;})()`);
-    expect(r).toEqual({ en: '6:30 AM - 9 PM', ar: '6:30 ص - 9 م', ur: '6:30 صبح - 9 رات' });
+    expect(r).toEqual({ en: '6:30 AM - 9 PM', ar: '6:30\u00a0ص - 9\u00a0م', ur: '6:30 صبح - 9 رات' }); // the Arabic mark stays with its hour (2026-12-30)
     const digits = await page.evaluate(() => {
       S._opg = { pick: 'Spec Staff', digits: '', msg: '', list: [{ name: 'Spec Staff', has_pin: true }] };
       const ev = new Event('paste', { bubbles: true, cancelable: true }) as Event & { clipboardData?: unknown };

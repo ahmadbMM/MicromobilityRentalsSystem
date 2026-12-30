@@ -649,13 +649,14 @@ test.describe('@customer:account the calendar\'s events', () => {
     const ar = feedBody(items, 'ar', 'https://site.test', NOW);
     expect(field(ar, 'SUMMARY')).toEqual(['جولة أبحر', 'فيكتوري لاب']);
     expect(field(ar, 'DESCRIPTION')[0]).toContain('التجمع 6:30 ص · الانطلاق 7 م');
+    expect(field(ar, 'DESCRIPTION')[1]).toContain(' · السبت 3 يناير · 6:30 ص'); // the day with no comma after the weekday, as the page writes it
     expect(field(ar, 'DESCRIPTION')[0]).toContain('نقطة التجمع: https://maps.app.goo.gl/meet1');
     expect(field(ar, 'DESCRIPTION')[3]).toContain('فتح الأبواب 6 م · أول دفعة 9:30 م'); // Victory Lap: doors open, the first heat
     expect(field(ar, 'LOCATION')[1]).toBe('حلبة كورنيش جدة');
     const fr = feedBody(items, 'fr', 'https://site.test', NOW);
     expect(field(fr, 'SUMMARY')).toEqual(['Obhur loop', 'Victory Lap']); // every other language keeps the name staff typed
-    expect(field(fr, 'DESCRIPTION')[0]).toContain('Rassemblement 6:30 AM · Départ 7 PM');
-    expect(field(fr, 'DESCRIPTION')[1]).toContain('Rappel : Obhur loop · sam. 3 janv. · 6:30 AM');
+    expect(field(fr, 'DESCRIPTION')[0]).toContain('Rassemblement 6:30 · Départ 19:00'); // French writes the day in 24 hours, as the page does (2026-12-30)
+    expect(field(fr, 'DESCRIPTION')[1]).toContain('Rappel : Obhur loop · sam. 3 janv. · 6:30');
     const ur = feedBody(items, 'ur', 'https://site.test', NOW);
     expect(field(ur, 'DESCRIPTION')[0]).toContain('اجتماع 6:30 صبح · آغاز 7 شام');
     // a language the app does not speak, or none stored, reads as English

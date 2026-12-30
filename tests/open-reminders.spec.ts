@@ -209,7 +209,7 @@ test.describe('@customer:reserve Remind me when booking opens', () => {
     const title = await page.locator('#dlgt-orm').textContent() || '';
     expect(title.startsWith('يفتح الحجز ')).toBe(true);
     expect(title).toContain('13');
-    expect(title).toContain('8 م');
+    expect(title).toContain('8\u00a0م'); // the mark stays with its hour (2026-12-30)
     expect(title).not.toMatch(/[٠-٩]/);
     await expect(pop(page).locator('.orm-acts button')).toHaveText(['إضافة إلى تقويمي', 'إشعار في التحديثات']);
     expect(line(await icsOf(page, FAR), 'SUMMARY')).toEqual(['يفتح الحجز: يوم الرياضة المفتوح']);
