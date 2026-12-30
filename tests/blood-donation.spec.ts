@@ -275,7 +275,7 @@ test.describe('@customer:blood Blood Donation registration', () => {
     await expect(tk).not.toContainText('Reschedule');
     await expect(tk.getByRole('button', { name: 'Edit', exact: true })).toHaveCount(0);
     // bk9 #4: Cancel is in More, and More offers nothing to edit or move
-    expect(await tk.locator('.cu-tk-more').getAttribute('data-on-click')).toMatch(/"cal\.share\.cancel"/);
+    expect(await tk.locator('.cu-tk-more').getAttribute('data-on-click')).toMatch(/"cal\.share\.help\.cancel"/);
     // the page around it is My Bookings, not the event
     await expect(page.locator('body')).not.toHaveClass(/bld-skin/);
   });

@@ -284,12 +284,12 @@ test.describe('@customer:parts the rider parts', () => {
 });
 
 test.describe('@customer:parts the page is not held by its script', () => {
-  test('app.js is deferred, the language and direction are set before it runs, and the hero image is not lazy', async ({ page }) => {
+  test('app.js is deferred, the language and direction are set before it runs, and the hero image waits until it is shown', async ({ page }) => {
     const html = read('index.html');
     expect(html).toMatch(/<script src="\/app\.js\?v=[a-f0-9]{10}" defer(="defer")?><\/script>/);
-    // the hero picture is eager (full review 2026-12-22): lazy inside the hidden landing, it was asked for only once the
-    // app had run and shown the landing, and popped in late; the service worker precaches it for every visitor anyway
-    expect(/<img src="\/hero\.webp"[^>]*>/.exec(html)![0]).not.toContain('loading="lazy"');
+    // the hero picture stands on the open landing alone, which a rider never sees: asked for only when it shows (cx30 99;
+    // it was eager from 2026-12-22, when every first visit showed the landing)
+    expect(/<img src="\/hero\.webp"[^>]*>/.exec(html)![0]).toContain('loading="lazy"');
     // Arabic: <html lang dir> are the <head> script's, there before the stylesheet and long before app.js
     await page.route(/\/app\.js(\?|$)/, (route) => route.abort());
     await stubSupabase(page, { sessions: [] });

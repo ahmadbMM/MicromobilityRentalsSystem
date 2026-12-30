@@ -13162,6 +13162,7 @@ body.cb-on:not(.view-staff) #topbar{top:var(--cb-h,0px);}
 body.cb-on:not(.view-staff) .auth-backdrop{top:var(--cb-h,0px);} /* the full pages (the rating, the waiver...) start under it too */
 body.cb-on:not(.view-staff) :is(#auth-modal.as-page,#profile-gate) .auth-backdrop{top:calc(var(--topbar-h,56px) + var(--cb-h,0px));} /* and the two that sit under the top bar */
 body.cb-on:not(.view-staff) .rsl-pg{top:var(--cb-h,0px);} /* the race results page */
+body.cb-on:not(.view-staff) .skip-link{top:calc(var(--cb-h,0px) + 8px);} /* Skip to content, whole under the band */
 /* what sticks under the top bar on a computer: the booking's side card, and the open ticket beside the list */
 @media(min-width:1024px){body.cb-on:not(.view-staff) .reg-side{top:calc(var(--topbar-h,64px) + 24px + var(--cb-h,0px));}}
 @media(min-width:1024px) and (min-height:600px){
