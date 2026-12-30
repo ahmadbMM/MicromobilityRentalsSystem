@@ -2279,7 +2279,7 @@
     #pm-steps-modal .pfs-kv dd{margin:2px 0 0;font-size:var(--sf-fs-lg);font-weight:600;}
     #upd-bar{box-sizing:border-box;width:max-content;max-width:calc(100vw - 32px);} /* as wide as its words: centred by left:50%, it was given half a phone and five lines */
     #upd-bar .rp-upd-t{font-size:var(--fs-13,13px);font-weight:700;}
-    #upd-bar .rp-upd-b{background:var(--green,#03ff89);color:#000;border:none;border-radius:var(--r-mark,4px);padding:7px 14px;font-weight:900;font-size:var(--fs-12,12px);cursor:pointer;font-family:inherit;}
+    #upd-bar .rp-upd-b{background:var(--green,#03ff89);color:#fff;border:none;border-radius:var(--r-mark,4px);padding:7px 14px;font-weight:900;font-size:var(--fs-12,12px);cursor:pointer;font-family:inherit;}
     /* On the staff side the same ink as the party numbers: white on the light and booth greens, black on the dark desk's bright green. */
     body.view-staff #upd-bar .rp-upd-b{color:#fff;}
     html[data-staff-theme="dark"] body.view-staff #upd-bar .rp-upd-b{color:#000;}
