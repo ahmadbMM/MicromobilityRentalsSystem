@@ -25776,7 +25776,7 @@ function renderBookingTicket(entries,opts){
     </div>
     ${_bigQr?`<div class="tk-qr-big">${_tcdQR(primary,224,_qrTone(sess,g))}${_tkRefHtml(primary)}${opts.card?'':_tkClockHtml()}</div>`:''}
     <div class="cu-tk-when tk-when">
-      <div class="tk-when-d" aria-hidden="true">${_dw?`<strong class="tk-dw">${esc(_dw)}</strong><span class="tk-sep" aria-hidden="true">·</span>`:''}<bdi class="tk-seg">${esc(dayLabel(primary.sessionDay))} ${esc(shortDate(primary.sessionDate))}</bdi><span class="tk-sep" aria-hidden="true">·</span><bdi class="tk-seg">${sessTime}</bdi></div>
+      <div class="tk-when-d" aria-hidden="true">${_dw?`<strong class="tk-dw">${esc(_dw)}</strong><span class="tk-sep" aria-hidden="true">·</span>`:''}<bdi class="tk-seg">${esc(dayLabel(primary.sessionDay))} ${esc(shortDate(primary.sessionDate))}</bdi><span class="tk-cw"><span class="tk-sep" aria-hidden="true">·</span><bdi class="tk-seg">${sessTime}</bdi></span></div>
       ${past?'':`<div class="tk-when-p"><span class="tk-venue" aria-hidden="true">${esc(_venueName(sess))}</span>${(_allWl&&_wlCollectTime(sess))?'':(()=>{const c=_needsBike(sess)&&!_gathersTime(sess)&&_rideKind(sess)!=='vlap'&&!_isFarm(sess)?fmt12h(sessionCollectTime(sess)):'';return c?`<span class="tk-cw"><span class="tk-sep" aria-hidden="true">·</span><span class="cu-c-green tk-collect"><bdi>${esc(t('ticketCollectAt').replace('{0}',c))}</bdi></span></span>`:'';})()}${_sgChip(sess)?' '+_sgChip(sess):''}${_rsChip(sess)}${_sr3wTk(sess)}</div>${_sessIg(sess)?`<div class="tk-ig-row">${_sessIgLink(sess,'tk-ig')}</div>`:''}${_sr3wTkRoute(sess)}`}
     </div>
     ${_tg?'<div class="wl-x"><div>':''}
@@ -31404,7 +31404,7 @@ function _accSpHtml(cust){
   if(!S._spAcc||S._spAcc.id!==cust.id)S._spAcc={id:cust.id,edit:!has,competes:v.competes,feds:v.feds.slice(),other:v.other||''};
   const D=S._spAcc;
   if(has&&!D.edit)return`<div class="form-section cu-card640" id="acc-sp">${head}
-    <div class="run-em-card"><div class="cu-f1-min0"><div class="run-em-n">${esc(t(v.competes?'waYes':'waNo'))}</div>${v.competes?`<div class="run-em-m">${esc(v.feds.map(k=>_spName(k,v.other)).join(' · '))}</div>`:''}</div>
+    <div class="run-em-card"><div class="cu-f1-min0"><div class="cu-card-sub6">${esc(t('spAsk'))}</div><div class="run-em-n">${esc(t(v.competes?'waYes':'waNo'))}</div>${v.competes?`<div class="run-em-m">${esc(v.feds.map(k=>_spName(k,v.other)).join(' · '))}</div>`:''}</div>
       <button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_accSpEdit")}">${t('emChange')}</button></div></div>`;
   return`<div class="form-section cu-card640" id="acc-sp">${head}
     <div class="fx-q" id="acc-sp-ask">${esc(t('spAsk'))}</div>

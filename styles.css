@@ -11283,12 +11283,12 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-when-d{font-w
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-when-p{font-size:var(--fs-13);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when :is(.tk-seg,.tk-collect){white-space:nowrap;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-sep{opacity:.55;}
-/* the dot before the collection time is cut away where that time goes to a line of its own */
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-when-p:has(>.tk-cw){overflow-x:clip;}
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-venue:has(+.tk-cw){margin-inline-end:13px;}
+/* the dot before the collection time, or before the hours, is cut away where they go to a line of their own */
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when :is(.tk-when-d,.tk-when-p):has(>.tk-cw){overflow-x:clip;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when :is(.tk-venue,.tk-seg):has(+.tk-cw){margin-inline-end:13px;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-cw{display:inline-flex;align-items:baseline;margin-inline-start:-13px;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-cw .tk-sep{flex:none;width:13px;}
-body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-cw .tk-collect{min-width:0;white-space:normal;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-cw :is(.tk-collect,.tk-seg){min-width:0;white-space:normal;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .tk-when{border-bottom-color:var(--night-line);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card:is(.tk-live,.tk-th) .tk-when .tk-when-d{color:var(--night-ink);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.wl-open .tk-when{padding-top:2px;}
@@ -11609,6 +11609,7 @@ body:not(.view-staff) .sess-card:has(>.sess-band)>.sess-card-kicker .sess-ride-n
 body:not(.view-staff) .sess-card:has(>.sess-band)>.sess-card-kicker .sess-tick{position:absolute;top:12px;inset-inline-end:14px;margin:0;}
 body:not(.view-staff) .sess-card:has(>.sess-band)>.sess-card-kicker{padding-inline-end:46px;}
 body:not(.view-staff) .sess-card:has(>.sess-band):not(.sess-selected)>.sess-card-kicker .sess-tick{background:var(--card);}
+body:not(.view-staff) .sess-card:has(>.sess-band).sess-selected>.sess-card-kicker .sess-tick{box-shadow:0 0 0 2px var(--card);} /* the chosen tick stands clear of a green drawing */
 /* the Continue bar's time keeps a second line rather than lose its end (B6) */
 body:not(.view-staff) .reg-foot-sum>bdi{white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
 /* a date's Details sheet: the kind's drawing across its top (C3), the ride's number by its name (Q6), the route (D1) */

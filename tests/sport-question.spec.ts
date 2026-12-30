@@ -139,6 +139,7 @@ test.describe('@customer:account the sport card', () => {
     const sent = rpcBodies(page, 'customer_set_sport');
     await account(page, { 'rpc:customer_sport': [{ competes: true, federations: ['triathlon', 'cycling'], asked: false }] });
     const card = page.locator('#acc-sp');
+    await expect(card.locator('.cu-card-sub6')).toHaveText('Do you compete in a sport, professionally or as an amateur?'); // "Sport: Yes" said nothing without it
     await expect(card.locator('.run-em-n')).toHaveText('Yes');
     await expect(card.locator('.run-em-m')).toHaveText('Saudi Cycling Federation · Saudi Triathlon Federation');
     await card.locator('button', { hasText: 'Change' }).click();

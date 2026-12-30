@@ -151,12 +151,26 @@ test.describe('@customer:bookings the place behind Directions', () => {
     expect(await card.evaluate((c) => getComputedStyle(c.querySelector('.cu-tr-row:has(+.tk-more)')!).borderBottomWidth)).toBe('0px');
     const g = await card.evaluate((c) => {
       const b = (q: string) => c.querySelector(q)!.getBoundingClientRect(), line = c.querySelector('.tk-when-p')!;
-      return { line: b('.tk-when-p').left, venue: b('.tk-venue'), dot: b('.tk-cw .tk-sep'), time: b('.tk-collect'), clip: getComputedStyle(line).overflowX };
+      return { line: b('.tk-when-p').left, venue: b('.tk-venue'), dot: b('.tk-when-p .tk-cw .tk-sep'), time: b('.tk-collect'), clip: getComputedStyle(line).overflowX };
     });
     expect(g.time.top).toBeGreaterThan(g.venue.top + 5); // on a line of its own at this width
     expect(Math.abs(g.time.left - g.line)).toBeLessThan(1.5); // under the place's name
     expect(g.dot.right).toBeLessThanOrEqual(g.line + 0.5); // the dot is outside the line, where it is cut away
     expect(g.clip).toBe('clip');
+    // the date's line, the same (2026-12-30): "Friday 1 Jan 2027 ·" kept the dot when the hours went to a line of their own
+    const h = await card.evaluate((c) => {
+      const line = c.querySelector('.tk-when-d')!, hours = line.querySelector('.tk-cw .tk-seg')!, was = hours.textContent;
+      hours.textContent = 'Gathering 6:00 AM · Start 6:30 AM, then breakfast';
+      const L = line.getBoundingClientRect(), H = hours.getBoundingClientRect(), D = line.querySelector('.tk-cw .tk-sep')!.getBoundingClientRect(), day = line.querySelector('.tk-seg')!.getBoundingClientRect();
+      const out = { below: H.top - day.top, left: H.left - L.left, dot: D.right - L.left, right: H.right - L.right, clip: getComputedStyle(line).overflowX };
+      hours.textContent = was;
+      return out;
+    });
+    expect(h.below).toBeGreaterThan(5);
+    expect(Math.abs(h.left)).toBeLessThan(1.5);
+    expect(h.dot).toBeLessThanOrEqual(0.5);
+    expect(h.right).toBeLessThanOrEqual(0.5);
+    expect(h.clip).toBe('clip');
     // the longer languages on a narrow phone: the time goes on to a second line, it is not cut
     await page.setViewportSize({ width: 320, height: 640 });
     const cut = await card.evaluate((c) => {
