@@ -492,6 +492,10 @@
     #auth-modal .cu-g-female{background:rgba(255,126,182,.18);border-color:#ff7eb6;color:#ff7eb6;}
     #auth-modal .cu-g-male{background:rgba(var(--blue-rgb),.18);border-color:#4aa8f8;color:#4aa8f8;}
     #auth-modal .cu-gender-row{display:flex;gap:8px;margin-top:4px;}
+    /* Sign in: Mobile / Email above the one box. The two halves are equal while both words fit; a long one
+       (Correo electrónico at 320 px) takes the room it needs from the other. */
+    #auth-modal .auth-idk{margin-bottom:2px;}
+    #auth-modal .auth-idk .toggle-btn{min-width:auto;padding-inline:10px;}
     #auth-modal .cu-lbl13{font-size:var(--fs-13,13px);font-weight:600;}
     #rn-ask .cu-mw420{max-width:420px;}
     #auth-modal .cu-pwd-lbl{display:flex;justify-content:space-between;align-items:center;}
