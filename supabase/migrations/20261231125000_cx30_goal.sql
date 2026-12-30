@@ -6,24 +6,28 @@
 --   * customer_goals: one row per account - the number of sessions, the day the goal started, its last day, and when it
 --     was reached. Nobody reads the table: row level security is on with no policy and no role holds a grant, staff
 --     included. The three calls below are the only way in, each for the signed-in account's own row.
---   * Sessions are counted as the Community challenges count them (_hub_n): the finished sessions (status done) of the
---     account and of any account merged into it, of every kind, one per session however many riders the booking held,
---     from the goal's first day to its last. A session already finished on the day the goal is set is left out (base):
---     a goal counts what is done after it was set.
+--   * Sessions are counted as the badges count a ride (_goal_n; the owner, 2 October 2026: a ride counts towards a badge
+--     once it is marked paid): the finished sessions (status done) that are paid, or free, or ridden on the rider's own
+--     bike - the clause _wpass_rides reads - of the account and of any account merged into it, of every kind, one per
+--     session however many riders the booking held, from the goal's first day to its last. A session already counted on
+--     the day the goal is set is left out (base): a goal counts what is done after it was set.
 --   * customer_goal answers {ok, goal, season_end, today, new_badge}. goal is null with no goal, and with one whose last
 --     day passed unreached (nothing is said). The first read that finds the number reached stamps it and gives the badge
 --     Goal reached (customer_badges, awarded_by 'system'); a reached goal stays until the rider sets a new one.
---     season_end is the last day of the season challenge running today (hub_goals, kind 'challenge'; the latest when
---     several run), or null: the app and the website offer it first as the end date.
+--     season_end is the last day of the season challenge running today (hub_goals, kind 'challenge', more than a month
+--     long: the staff's monthly challenges and Ramadan are the same kind and are no season; the latest when several run),
+--     or null: the app and the website offer it first as the end date.
 --   * customer_goal_set(target 1-99, last day from tomorrow to 366 days ahead) starts a goal today, or changes the
---     running one and keeps its first day; a running goal's number must stay above the sessions already done.
+--     running one and keeps its first day; a running goal's number must stay above the sessions already done. A goal
+--     found reached by that very call is answered as reached, with its badge, and is not replaced: the rider sees it first.
 --     customer_goal_clear removes it. Both answer what customer_goal answers, or {ok:false, error: auth | target | date |
 --     low}.
 --   * The badge: goal_reached, held only (a rider sees it once they hold it; never greyed under Badges to earn, never
 --     offered to request). Staff see it among a rider's badges like any other, and nothing else of the goal.
 --
 --   * An account that is archived or anonymised loses its goal (trigger customers_goal_gone, as customers_help_gone), and
---     one that is deleted takes it along (on delete cascade). The rider's own copy of their data (customer_my_export,
+--     one that is deleted takes it along (on delete cascade). Two accounts made one: the goal moves when the kept account
+--     has none (one more row in _merge_more_spec, as customer_help), and an unmerge moves it back. The rider's own copy of their data (customer_my_export,
 --     Download my data) gains a "goal" part: the number, the two days, when it was set and when it was reached.
 --
 -- Safe before or after the app: an app or website without the tile never calls these, and one with it draws no tile on a
@@ -31,8 +35,9 @@
 --
 -- To undo: drop trigger customers_goal_gone on public.customers; drop function public._customer_goal_gone(),
 --   public.customer_goal(text, text), public.customer_goal_set(text, text, integer, date),
---   public.customer_goal_clear(text, text), public._goal_state(text); take the ('goal', 'customer_goals', ...) row out of
---   customer_my_export's list; drop table public.customer_goals;
+--   public.customer_goal_clear(text, text), public._goal_state(text), public._goal_n(text[], date, date); take the
+--   ('goal', 'customer_goals', ...) row out of customer_my_export's list and the (65, 'customer_goals', ...) row out of
+--   _merge_more_spec's; drop table public.customer_goals;
 --   and, only while nobody holds it: delete from public.badges where id = 'bd_goal_reached';
 -- ============================================================================
 
@@ -61,6 +66,21 @@ on conflict (slug) do update set icon = excluded.icon, color = excluded.color, n
   description = excluded.description, description_ar = excluded.description_ar, system = true, auto = false, retired = false,
   sort = excluded.sort, held_only = true;
 
+-- The finished sessions between two days that count: paid, free, or on the rider's own bike (as _wpass_rides), one each.
+create or replace function public._goal_n(p_accts text[], p_from date, p_to date)
+ returns integer
+ language sql
+ stable security definer
+ set search_path to 'public'
+as $function$
+  select count(distinct q.session_id)::integer from queue_entries q join sessions s on s.id = q.session_id
+   where q.customer_id = any(p_accts) and q.status = 'done'
+     and s.session_date >= to_char(p_from, 'YYYY-MM-DD') and s.session_date <= to_char(p_to, 'YYYY-MM-DD')
+     and (coalesce(q.paid, false) or q.type_preference = 'Own'
+          or (s.event_kind = 'community' and coalesce(s.ride_kind, '') <> 'snd96' and not coalesce(s.paid_ride, false)));
+$function$;
+revoke all on function public._goal_n(text[], date, date) from public, anon, authenticated;
+
 -- The account's goal as it stands now, for the three calls. It writes: the first time the number is found reached it
 -- stamps the goal and gives the badge (one row per rider and badge, so a second goal reached gives nothing more).
 create or replace function public._goal_state(p_id text)
@@ -75,11 +95,11 @@ declare
 begin
   select max(h.ends_on) into v_season
     from hub_goals h
-   where h.kind = 'challenge' and v_today >= h.starts_on and h.ends_on > v_today and h.ends_on <= v_today + 366;
+   where h.kind = 'challenge' and h.ends_on - h.starts_on > 31 and v_today >= h.starts_on and h.ends_on > v_today and h.ends_on <= v_today + 366;
   select * into g from customer_goals x where x.customer_id = p_id;
   v_has := found;
   if v_has then
-    v_done := greatest(_hub_n(_accts_of(p_id), g.starts_on, least(g.ends_on, v_today), false) - g.base, 0);
+    v_done := greatest(_goal_n(_accts_of(p_id), g.starts_on, least(g.ends_on, v_today)) - g.base, 0);
     if g.reached_at is null and v_done >= g.target then
       update customer_goals x set reached_at = now() where x.customer_id = p_id and x.reached_at is null returning x.reached_at into g.reached_at;
       if g.reached_at is null then
@@ -125,7 +145,7 @@ create or replace function public.customer_goal_set(p_id text, p_token text, p_t
  security definer
  set search_path to 'public'
 as $function$
-declare g customer_goals%rowtype; v_today date := (now() at time zone 'Asia/Riyadh')::date; v_done integer;
+declare g customer_goals%rowtype; v_today date := (now() at time zone 'Asia/Riyadh')::date; v_done integer; v_open boolean; v_st jsonb;
 begin
   if p_id is null or p_token is null or not _cust_token_ok(p_id, p_token) then return jsonb_build_object('ok', false, 'error', 'auth'); end if;
   if p_target is null or p_target < 1 or p_target > 99 then return jsonb_build_object('ok', false, 'error', 'target'); end if;
@@ -133,17 +153,19 @@ begin
   -- one change at a time for an account: two phones never write over each other
   perform 1 from customers c where c.id = p_id for update;
   if not found then return jsonb_build_object('ok', false, 'error', 'auth'); end if;
-  perform _goal_state(p_id);   -- a goal reached and not yet stamped gets its badge before anything replaces it
+  v_open := exists (select 1 from customer_goals x where x.customer_id = p_id and x.reached_at is null);
+  v_st := _goal_state(p_id);   -- a goal reached and not yet stamped gets its badge before anything replaces it
+  if v_open and (v_st -> 'goal' ->> 'reached')::boolean then return v_st; end if;   -- reached meanwhile: said first, never replaced unseen
   select * into g from customer_goals x where x.customer_id = p_id;
   if found and g.reached_at is null and g.ends_on >= v_today then
     -- the running goal, changed: its first day stays, and so do the sessions done since
-    v_done := greatest(_hub_n(_accts_of(p_id), g.starts_on, v_today, false) - g.base, 0);
+    v_done := greatest(_goal_n(_accts_of(p_id), g.starts_on, v_today) - g.base, 0);
     if p_target <= v_done then return jsonb_build_object('ok', false, 'error', 'low', 'done', v_done); end if;
     update customer_goals x set target = p_target, ends_on = p_ends where x.customer_id = p_id;
   else
     -- a new goal starts today; what was finished today before it was set is not counted towards it
     insert into customer_goals (customer_id, target, starts_on, ends_on, base, reached_at, set_at)
-    values (p_id, p_target, v_today, p_ends, _hub_n(_accts_of(p_id), v_today, v_today, false), null, now())
+    values (p_id, p_target, v_today, p_ends, _goal_n(_accts_of(p_id), v_today, v_today), null, now())
     on conflict (customer_id) do update set target = excluded.target, starts_on = excluded.starts_on, ends_on = excluded.ends_on,
       base = excluded.base, reached_at = null, set_at = excluded.set_at;
   end if;
@@ -207,14 +229,35 @@ begin
   execute replace(d, a, a || b);
 end $patch$;
 
+-- Two accounts made one: the goal moves to the kept account when it has none, as the row of customer_help does. The live
+-- list is changed where it stands; the new row goes last, whatever other rows came before it.
+do $patch$
+declare d text; n int;
+  a constant text := $a$
+  ) v(ord, t, c, keys, uniq, cond)$a$;
+  b constant text := $b$,
+    (65, 'customer_goals',   'customer_id', '{}'::text[],                      '{}'::text[],                      null)$b$;
+begin
+  if to_regprocedure('public._merge_more_spec()') is null then
+    raise notice '_merge_more_spec is not here: a merge leaves the goal where it is';
+    return;
+  end if;
+  d := pg_get_functiondef('public._merge_more_spec()'::regprocedure);
+  if position($m$'customer_goals'$m$ in d) > 0 then raise notice '_merge_more_spec names the goal already'; return; end if;
+  n := (length(d) - length(replace(d, a, ''))) / length(a);
+  if n <> 1 then raise exception '_merge_more_spec: the end of its list was found % times, not once', n; end if;
+  execute replace(d, a, b || a);
+end $patch$;
+
 do $chk$
 begin
   if exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace
-               and p.proname in ('_goal_state', 'customer_goal', 'customer_goal_set', 'customer_goal_clear', '_customer_goal_gone', 'customer_my_export')
+               and p.proname in ('_goal_n', '_goal_state', 'customer_goal', 'customer_goal_set', 'customer_goal_clear', '_customer_goal_gone', 'customer_my_export', '_merge_more_spec')
                and (not p.prosecdef or p.proconfig is null)) then
     raise exception 'a goal function lost SECURITY DEFINER or its search_path';
   end if;
   if has_function_privilege('anon', 'public._goal_state(text)', 'execute') or has_function_privilege('authenticated', 'public._goal_state(text)', 'execute')
+     or has_function_privilege('anon', 'public._goal_n(text[],date,date)', 'execute') or has_function_privilege('authenticated', 'public._goal_n(text[],date,date)', 'execute')
      or has_function_privilege('anon', 'public._customer_goal_gone()', 'execute') or has_function_privilege('authenticated', 'public._customer_goal_gone()', 'execute') then
     raise exception 'a goal helper is open to clients';
   end if;
@@ -234,6 +277,9 @@ begin
   if (public.customer_goal_clear('nobody', 'x') ->> 'ok')::boolean then raise exception 'customer_goal_clear worked without a sign-in'; end if;
   if (select count(*) from public.badges where id = 'bd_goal_reached' and slug = 'goal_reached' and system and not auto and not retired and held_only) <> 1 then
     raise exception 'the Goal reached badge is missing';
+  end if;
+  if to_regprocedure('public._merge_more_spec()') is not null and (select count(*) from public._merge_more_spec() s where s.t = 'customer_goals') <> 1 then
+    raise exception '_merge_more_spec does not hold the goal once';
   end if;
 end $chk$;
 

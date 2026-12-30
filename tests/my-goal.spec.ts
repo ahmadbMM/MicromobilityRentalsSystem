@@ -189,6 +189,63 @@ test.describe('@customer:account My goal on Stats', () => {
     await expect.poll(() => text(card(page))).toBe('My goal 5 of 8 Sessions Until 30 Apr 2099 Change');
   });
 
+  test('Change on a goal reached meanwhile: the card says so with its badge, nothing new is started', async ({ page }) => {
+    const api = await open(page, { goal: running(7) });
+    await expect(card(page).locator('.rec-n')).toHaveText('7 of 8');
+    const badges: string[] = [];
+    page.on('request', (r) => { if (/\/rpc\/customer_my_badges/.test(r.url())) badges.push(r.url()); });
+    await card(page).locator('#gl-btn').click();
+    await pop(page).locator('#gl-n').fill('10');
+    // the eighth session was closed while the page stood open: the database answers the goal as reached and keeps it
+    api.next = (fn) => (fn === 'customer_goal_set' ? answer(api, { goal: { ...running(8)!, reached: true, reached_at: '2099-03-10T09:00:00Z' }, new_badge: true }) : undefined);
+    await pop(page).locator('#gl-save').click();
+    await expect(pop(page)).toHaveCount(0);
+    await expect.poll(() => text(card(page))).toBe('My goal 8 of 8 Sessions Goal reached Set a new goal');
+    await expect.poll(() => badges.length).toBeGreaterThan(0);
+  });
+
+  test('a read asked before a save or a removal and answered after it never brings the old goal back', async ({ page }) => {
+    const api = await open(page, { goal: running(5) });
+    const n = card(page).locator('.rec-n');
+    await expect(n).toHaveText('5 of 8');
+    // Stats opened again six minutes later: the card keeps what it has and asks again; that answer is held here
+    let release: (() => void) | null = null, hold = false;
+    await page.route('**/rest/v1/rpc/customer_goal', async (route) => {
+      if (!hold) return route.fallback();
+      hold = false;
+      const body = JSON.stringify(answer(api));
+      await new Promise<void>((r) => { release = r; });
+      return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body });
+    });
+    const again = async (at: string) => {
+      await page.clock.setFixedTime(new Date(TODAY + 'T' + at + ':00+03:00'));
+      release = null; hold = true;
+      await page.locator('#tab-account [data-acc-view="account"]').click();
+      await page.locator('#tab-account [data-acc-view="stats"]').click();
+      await expect.poll(() => !!release).toBe(true);
+    };
+    const late = async () => {
+      const done = page.waitForResponse((r) => /\/rpc\/customer_goal$/.test(new URL(r.url()).pathname));
+      release!(); await (await done).finished();
+      await expect.poll(() => page.evaluate(`S._gl.busy`)).toBe(false);
+    };
+    await again('12:06');
+    await card(page).locator('#gl-btn').click();
+    await pop(page).locator('#gl-n').fill('12');
+    await pop(page).locator('#gl-save').click();
+    await expect(n).toHaveText('5 of 12');
+    await late();
+    await expect(n).toHaveText('5 of 12');
+    await again('12:12');
+    await card(page).locator('#gl-btn').click();
+    await pop(page).locator('#gl-rm').click();
+    await page.locator('#confirm-modal .btn-red').click();
+    await expect(card(page).locator('#gl-btn')).toHaveText('Set a goal');
+    await late();
+    await expect(card(page).locator('#gl-btn')).toHaveText('Set a goal');
+    await expect(n).toHaveCount(0);
+  });
+
   test('a read that fails offers Try again; a database without the goal draws no card', async ({ page }) => {
     const api = await open(page, { fail: true });
     await expect(card(page).locator('.gl-no')).toContainText('Connection error. Check your network.');
