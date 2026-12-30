@@ -117,7 +117,7 @@ test.describe('@staff:events a race or a trip in one window', () => {
     { [AL]: { tasks: [], villas: [{ n: 'Palm', b: 2 }] }, [ALW]: { tasks: [], villas: [] } });
     await page.evaluate(`_evxOpen('${AL}','villas')`);
     const men = win(page).locator('.evx-date').first(), women = win(page).locator('.evx-date').nth(1);
-    await expect(men).toContainText('1 of 2 beds');
+    await expect(men).toContainText('Beds: 1 of 2');
     await expect(men.locator('.evx-villa')).toContainText('Ali Saleh');
     await expect(men.locator('.evx-villa')).toContainText('23 km · Transfer confirmed');
     await expect(men.locator('.evx-side')).toContainText('No villa yet · 1');

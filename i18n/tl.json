@@ -12755,7 +12755,7 @@
   "evxFree": "{0} bakante",
   "evxFull": "Puno na",
   "evxOver": "Sobra ng {0}",
-  "evxBedsOf": "{0} sa {1} kama",
+  "evxBedsOf": "Kama: {0} sa {1}",
   "evxTransOk": "Kumpirmado ang transfer",
   "evxTransNo": "Hindi pa kumpirmado ang transfer",
   "evxTakeOut": "Alisin si {0} sa villa",

@@ -12755,7 +12755,7 @@
   "evxFree": "{0} libres",
   "evxFull": "Llena",
   "evxOver": "{0} de más",
-  "evxBedsOf": "{0} de {1} camas",
+  "evxBedsOf": "Camas: {0} de {1}",
   "evxTransOk": "Transferencia confirmada",
   "evxTransNo": "Transferencia sin confirmar",
   "evxTakeOut": "Sacar a {0} de la villa",

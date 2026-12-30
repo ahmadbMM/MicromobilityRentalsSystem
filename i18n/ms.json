@@ -12755,7 +12755,7 @@
   "evxFree": "{0} kosong",
   "evxFull": "Penuh",
   "evxOver": "{0} terlebih",
-  "evxBedsOf": "{0} daripada {1} katil",
+  "evxBedsOf": "Katil: {0} daripada {1}",
   "evxTransOk": "Pindahan disahkan",
   "evxTransNo": "Pindahan belum disahkan",
   "evxTakeOut": "Keluarkan {0} dari vila",
