@@ -1152,7 +1152,7 @@ function _annVars(s,L){
   const p=_timeText((parseSlots(s.bike_slots)||{})._time).split('-').map(x=>x.trim()).filter(Boolean),g=_gathersTime(s),a=_annTm(p[0],L),b=_annTm(p[1],L),d=_ssDay(s);
   return{title:(L==='ar'&&s.title_ar)||s.title||(ANN_NAME[L]||ANN_NAME.en)[_annType(s)]||'',day:_annDay(d,L),date:_annDate(d,L),
     time:a&&b?a+' – '+b:a,start_time:g?b:a,end_time:g?'':b,meet_time:g?a:'',bikes_from:_needsBike(s)?_annTm(sessionCollectTime(s),L):'',
-    place:_annPlace(s,L),place_link:_annLink(s),instagram:_annIg(s),booking_link:CA_SITE+'/',..._annFriVars(s,L)};
+    place:_annPlace(s,L),place_link:_annLink(s),instagram:_annIg(s),booking_link:_sessLink(s,L),..._annFriVars(s,L)}; // the session's own link, so WhatsApp shows its headline (2026-12-31)
 }
 // The Friday Ride's {ride} block, {ride_short} and {meet_head} (a line whose value is empty is dropped, so the heading is whole) (2026-12-21, as the user's 25 Dec message reads): a one-ride
 // date says "*75 km with 475 m elevation gain* (Difficulty level: Hard, *Experienced riders only*) (3 hr ride, <what to
@@ -1193,10 +1193,10 @@ function _annWeek(sun,L,skip){
   const days=[...new Set(ss.filter(_annCirc).map(s=>_annDay(_ssDay(s),L)))];
   const head=_tplFill(_annSrc('wk_head',L)||'',{week:_annWeekLbl(sun,L),booking_link:CA_SITE+'/'});
   const foot=_tplFill(_annSrc('wk_foot',L)||'',{jcc_days:_annJoin(days,L)});
-  return{txt:[head,...ss.map(s=>_tplFill(_annSrc('wk_'+_annType(s),L),_annVars(s,L))),foot].filter(x=>x&&x.trim()).join('\n\n')};
+  return{txt:[head,...ss.map(s=>_tplFill(_annSrc('wk_'+_annType(s),L),{..._annVars(s,L),booking_link:CA_SITE+'/'})),foot].filter(x=>x&&x.trim()).join('\n\n')};
 }
 function _annOne(s,L){
-  const k=_annType(s);if(k==='saturday'){const x=_rmRideText(s,L);return x==null?{miss:[k]}:{txt:x};}
+  const k=_annType(s);if(k==='saturday'){const x=_rmRideText(s,L,_sessLink(s,L));return x==null?{miss:[k]}:{txt:x};}
   const src=_annSrc('ann_'+k,L);return src==null?{miss:[k]}:{txt:_tplFill(src,_annVars(s,L))};
 }
 // ── The dialog: the week's message first, then each session of the week ──
@@ -1223,7 +1223,7 @@ function _annRender(){
       <div class="rm-list ann-list"><button type="button" class="rm-opt" data-ann="week" data-on-click="${_on("_annPick",'week')}"><b>${esc(t('annWeek'))}</b><span>${esc(t('annWeekSub'))}</span></button>${_annWeekSess(m.sun).map(s=>`<button type="button" class="rm-opt" data-ann="${esc(s.id)}" data-on-click="${_on("_annPick",s.id)}"><b>${esc(_annRowLbl(s))}</b></button>`).join('')}<button type="button" class="rm-opt" data-ann="pics" data-on-click="${_on("_annPick",'pics')}"><b>${esc(t('annPics'))}</b><span>${esc(t('annPicsSub'))}</span></button></div>`;
   }else if(m.k==='pics'){
     body=`<div class="ca-msg-sub"><b>${esc(t('annPics'))}</b></div>
-      <div class="ann-pics">${_annPicList().map(o=>`<button type="button" class="ann-pic-one" disabled data-pic="${esc(o.id)}" aria-label="${esc(t('vtRcptSave')+': '+o.head)}" data-on-click="${_on('_annPicsSave',o.id)}"><img class="ann-pic" width="${ANN_PIC_W}" height="${ANN_PIC_H}" alt="" hidden></button>`).join('')}</div>
+      <div class="ann-pics">${_annPicList().map(o=>`<div class="ann-pic-cell"><button type="button" class="ann-pic-one" disabled data-pic="${esc(o.id)}" aria-label="${esc(t('vtRcptSave')+': '+o.head)}" data-on-click="${_on('_annPicsSave',o.id)}"><img class="ann-pic" width="${ANN_PIC_W}" height="${ANN_PIC_H}" alt="" hidden></button>${_annPicLinks(o)}</div>`).join('')}</div>
       <div class="ca-actions"><button type="button" class="btn-primary ann-pics-all" disabled data-on-click="${_on('_annPicsAll')}">${esc(t('annPicsAll'))}</button><button type="button" class="btn-secondary ann-back" data-on-click="${_on("_annPick",'')}">${t('regBackBtn')}</button></div>`;
   }else{
     const L=_msgLangOk(m.lang)?m.lang:'en',r=_annRes(m),ss=m.k==='week'?null:_sessGet(m.k),lbl=ss?_annRowLbl(ss):t('annWeek');
@@ -1303,16 +1303,17 @@ function _annPicFit(x,txt,font,w,h){
     if(lines.length<=3&&lines.length*z*1.14<=h&&lines.every(l=>x.measureText(l).width<=w)||z===30)return{z,lines:lines.slice(0,4)};
   }
 }
-async function _annPicDraw(head,kind,L){
-  const W=ANN_PIC_W,H=ANN_PIC_H,rtl=_isRtl(L),K=_annSkin(kind);
+// W and H: 1200 x 630 for a link's preview (scripts/share-pictures.mjs), where the drawing stands under the headline's end.
+async function _annPicDraw(head,kind,L,W=ANN_PIC_W,H=ANN_PIC_H){
+  const rtl=_isRtl(L),K=_annSkin(kind);
   const face=/^(ar|ur)$/.test(L)?"'IBM Plex Sans Arabic'":"'Space Grotesk','Noto Sans Devanagari','Noto Sans Bengali','IBM Plex Sans Arabic'",font=z=>`700 ${z}px ${face},sans-serif`;
   try{await document.fonts.load(font(80),head);}catch(_){}
-  const light=/^#f{3,6}$/i.test(K.ko),[pic,logo]=await Promise.all([K.url?_annImgOf(K.url.replace(/^(data:image\/svg\+xml,)%3Csvg /,K.tall?`$1%3Csvg width='${Math.round(1208*H*.74/108)}' height='${Math.round(H*.74)}' `:`$1%3Csvg width='${W}' height='${H}' `)):null,_annImgOf(light?'/assets/logo-stack-white.svg':'/assets/logo-stack.svg')]);
+  const light=/^#f{3,6}$/i.test(K.ko),[pic,logo]=await Promise.all([K.url?_annImgOf(K.url.replace(/^(data:image\/svg\+xml,)%3Csvg /,K.tall?`$1%3Csvg width='4139' height='370' `:`$1%3Csvg width='${W}' height='${H}' `)):null,_annImgOf(light?'/assets/logo-stack-white.svg':'/assets/logo-stack.svg')]);
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,K.kb);bg.addColorStop(1,K.to||K.kb);x.fillStyle=bg;x.fillRect(0,0,W,H);
   if(pic){
     x.save();if(rtl){x.translate(W,0);x.scale(-1,1);}
-    if(K.tall){const h=H*.74,w=1208*h/108;x.drawImage(pic,W-w,H-h,w,h);}
+    if(K.tall){const h=370,w=1208*h/108;x.drawImage(pic,W-w,H-h,w,h);}
     else{x.drawImage(pic,0,0,W,H);const v=x.createLinearGradient(0,0,W*.8,0);v.addColorStop(0,K.kb);v.addColorStop(.6,K.kb+'E0');v.addColorStop(1,K.kb+'00');x.fillStyle=v;x.fillRect(0,0,W,H);}
     x.restore();
   }
@@ -1354,6 +1355,15 @@ function _annPicList(){
   }
   return out;
 }
+// The kind's two links in the picture's language, a tap to copy each (2026-12-31): pasted in WhatsApp, either shows this
+// headline. The main website has one page for the pool and none for a test ride.
+function _annPicUrl(id,web){const [k,L]=id.split('-');return web?SITE_URL+'/experiences/'+SHARE_SLUG[k]+(L==='ar'?'?lang=ar':''):_shareLink(k,L);}
+function _annPicLinks(o){
+  const k=o.id.split('-')[0];if(!_own(SHARE_SLUG,k))return'';
+  const b=(w,lb)=>`<button type="button" class="btn-sm btn-secondary" data-lk="${o.id}${w?'-web':''}" aria-label="${esc(t(lb)+': '+o.head)}" data-on-click="${_on('_annPicCopy',o.id,w)}">${esc(t(lb))}</button>`;
+  return`<div class="ann-pic-lk">${b(0,'annLkApp')}${/^swim_|^testride$/.test(k)?'':b(1,'annLkWeb')}</div>`;
+}
+async function _annPicCopy(id,web){try{await navigator.clipboard.writeText(_annPicUrl(id,web));toast(t('n6rCopied'),'success');}catch(_){toast(_annPicUrl(id,web));}}
 async function _annPicsShow(){
   const m=S._ann,P=_annPics||(_annPics={}),on=()=>S._ann===m&&m.k==='pics';let bad=0;
   if(!_langLoaded('ar'))try{await loadLangPack('ar');}catch(_){} // "This week" in Arabic
@@ -1539,7 +1549,7 @@ async function _ivtAddGo(){
   _ivtRender();
 }
 // The session in the booking app: its own card's flow, opened on that date.
-function _ivtLink(s){const k=_rideKind(s),ev=IVT_EV.includes(k)?k:_isCommunity(s)?'community':'jcc';return CA_SITE+'/?ev='+ev+'&session='+encodeURIComponent(s.id);}
+function _ivtLink(s){const k=_rideKind(s),ev=IVT_EV.includes(k)?k:_isCommunity(s)?'community':'jcc';return CA_SITE+'/?ev='+ev+'&session='+encodeURIComponent(s.id)+(ev==='community'?'&kind='+k:'');}
 // The announcements' fill-ins, with the window as time only for a session that does not gather (one that does has its meet up
 // and start lines instead, and no bikes-from line: the Saturday ride's would repeat the meet up), the first name, and the
 // place's own: where it stands, the bike (type and size, or their own), the group and its distance, Run for Her's distance,

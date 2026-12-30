@@ -114,6 +114,23 @@ What this block says wins over the lines above.
 - **Wallet**: strips and `RIDES` follow for the changed kinds; the donor's pass is crimson, the visitor's pale pink.
 - **Announcements**: a headline-only picture (1500 x 500) over the text, with Save picture (`_annPicDraw`, announce.js).
 
+### A session's own link shows its headline in WhatsApp (2026-12-31)
+
+The user: "the newly created headlines i want them to appear automatically whenever their session link is typed or pasted in a
+whatsapp message, create links for all types of sessions on both main website and booking website".
+- **The links**: `experiences.micromobility.sa/s/<slug>` opens the kind's next date, `/s/<slug>/<session id>` that date;
+  `?lang=ar` for Arabic. The main website's are `micromobility.sa/experiences/<slug>[/<date>]`, the same slugs. A pool session
+  and a Saturday ride can both have a bare date for an id, so a link always says its kind.
+- **The answer** (`linkCard`, functions/_middleware.js, `LINKS`): one small page for everyone, with the picture's tags and a
+  script that goes on to `/reserve?ev=&kind=&session=&stay=1`. `stay=1` keeps somebody not signed in here (the user's pick);
+  an older link, `/reserve?ev=&session=`, still sends them to the main website (`mmGo`), and shows a chat the same headline.
+- **Hidden kinds** show their name and picture to whoever is given the link (the user's pick), never the day.
+- **The pictures**: `assets/share/`, 1200 x 630, drawn by `scripts/share-pictures.mjs` with `_annPicDraw`. After a change to a
+  kind's name, colour or drawing, run it, raise `PIC_V`, and copy the files to the main website's `public/share/headline`.
+- **A new kind** needs a row in `LINKS`, one in `SHARE_SLUG` (app.src.html), its pictures, and the website's `XP_CARDS`.
+- **Messages**: a single session's announcement carries `_sessLink`; the week's and a rider's own keep the front page.
+  Announcements > Headline pictures has Booking link and Website link under each picture.
+
 ## Sessions is a section of its own (2026-11-06)
 
 The owner: "separate the bookings and sessions pages, make them in separate clickable sections and add more features to

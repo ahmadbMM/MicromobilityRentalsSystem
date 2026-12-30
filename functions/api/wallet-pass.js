@@ -2776,7 +2776,8 @@ var RIDES = {
   ktri: { bg: "rgb(232,244,255)", fg: "rgb(11,47,87)", label: "rgb(15,76,138)", venue: "KAUST Triathlon" },
   // The Tee Painting Workshop (2026-11-23, styles.css th-paint, "Paint Splash"): canvas white with the navy ink and the paint's red labels (5.6:1)
   paint: { bg: "rgb(255,253,247)", fg: "rgb(31,42,68)", label: "rgb(199,54,43)", venue: "Tee Painting Workshop" },
-  jcc: { bg: "rgb(6,52,111)", fg: "rgb(255,255,255)", label: "rgb(159,213,238)", venue: "Jeddah Corniche Circuit" }
+  jcc: { bg: "rgb(6,52,111)", fg: "rgb(255,255,255)", label: "rgb(159,213,238)", venue: "Open Sports Day" }
+  // the night's name; the circuit is its Venue field (VENUES)
 };
 function _rideOf(sess) {
   if (!sess) return "jcc";
