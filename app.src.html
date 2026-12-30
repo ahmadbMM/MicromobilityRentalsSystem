@@ -28937,9 +28937,9 @@ function _recHtml(all){
 // ── My goal on Stats (the customer experience round of 30 December 2026, option 65) ───────────────────────────────────
 // One card on Stats, for every rider: a number of sessions and a last day the rider picks, then "5 of 8". Private: it is on
 // Stats alone, never on Home, nobody else reads it (staff see only the badge), nothing is sent, and a goal whose last day
-// passes unreached is simply gone. The database counts (finished sessions of any kind, one per session, from the day the
-// goal was set) and gives the badge Goal reached the first time it finds the number reached (customer_goal, customer_goal_set,
-// customer_goal_clear; migration 20261231125000). S._gl = {id, at, busy, err, v: the answer}; a database without the
+// passes unreached is simply gone. The database counts (finished sessions of any kind that are paid, free or on an own bike,
+// as a badge counts a ride, one per session, from the day the goal was set) and gives the badge Goal reached the first time
+// it finds the number reached (customer_goal, customer_goal_set, customer_goal_clear; migration 20261231125000). S._gl = {id, at, busy, err, v: the answer}; a database without the
 // functions draws no card (S._glOff). The badge is the rider's own doing: its pop-up says Earned, never "Given by the
 // MicroMobility team" (_mrBadgeInfo). The card and its pop-up ride in the rider part `goal`; here only the card's place:
 // its height is held while the answer is on its way, the taller one where this phone last saw a goal running (mm_gl, the
@@ -28964,9 +28964,11 @@ function _glTake(m,d){
   try{if(m.v.goal&&localStorage.getItem('cq_session'))localStorage.setItem('mm_gl',String(m.id));else localStorage.removeItem('mm_gl');}catch(e){}
   if(d.new_badge){const b=S._bdgMine;setTimeout(()=>{const c=S.loggedIn;if(!c||c.id!==m.id)return;if(S._bdgMine)S._bdgMine.at=0;_bdgMineLoad(c);},b&&b.busy?1500:0);} // the badge just given: read with the others, and shown as any new badge is
 }
+// m.w counts the saves and removals, once as each is sent and once as it is answered: a read asked before one and answered
+// after it holds the goal as it was, and is dropped.
 async function _glLoad(m,c){
-  m.busy=true;let r;try{r=await sb.rpc('customer_goal',{p_id:c.id,p_token:c.session_token});}catch(e){r={error:e};}
-  m.busy=false;if(S._gl!==m)return;
+  const w=m.w||0;m.busy=true;let r;try{r=await sb.rpc('customer_goal',{p_id:c.id,p_token:c.session_token});}catch(e){r={error:e};}
+  m.busy=false;if(S._gl!==m||(m.w||0)!==w)return;
   const d=r&&!r.error&&r.data;
   if(d&&d.ok===true)_glTake(m,d);
   else if(r&&(r.error?_rpcAbsent(r.error):!d||d.ok===undefined)){S._glOff=true;const h=document.getElementById('gl-host');if(h)h.remove();return;} // a database from before the goal: no card
@@ -28988,8 +28990,8 @@ function _glPaint(){
   h.classList.add('gl-in');h.classList.toggle('gl-on',!!g||(!v&&h.classList.contains('gl-on')));
   if(h._glX!==x){h._glX=x;h.innerHTML=x;}
 }
-// The last days offered: the season's first where staff run a season challenge, then the ends of the coming three months
-// (this month's too while it is a week or more away), as the website offers them (its lib/goal.ts goalEnds). A running
+// The last days offered: the season's first where staff run a season challenge (one longer than a month: the
+// database picks it), then the ends of the coming three months (this month's too while it is a week or more away), as the website offers them (its lib/goal.ts goalEnds). A running
 // goal's own day is always among them.
 function _glEnds(v,cur){
   const td=v.today,y=+td.slice(0,4),mo=+td.slice(5,7)-1,min=_ksaYmd(Date.parse(td+'T12:00:00Z')-108e5+7*864e5),E=[];
@@ -29038,9 +29040,9 @@ async function _glSave(){
   const n=+D.n||0;
   if(n<D.min||n>99||!D.end){_glSay(t(n&&n<D.min?'mgoLow':'mgoPick'));return;}
   if(_isOffline()){_glSay(t('errConnection'));return;}
-  D.busy=true;_glSay('');_glMarks();
+  D.busy=true;_glSay('');_glMarks();m.w=(m.w||0)+1;
   let r;try{r=await sb.rpc('customer_goal_set',{p_id:c.id,p_token:c.session_token,p_target:n,p_ends:D.end});}catch(e){r={error:e};}
-  D.busy=false;
+  D.busy=false;m.w++;
   const d=r&&!r.error&&r.data;
   if(d&&d.ok===true){if(S._gl===m){_glTake(m,d);_glPaint();}if(_glD===D)_glClose();return;} // saved: shown, also when the pop-up was closed while it was on its way
   if(_glD!==D)return;
@@ -29051,7 +29053,7 @@ function _glRemove(){
   const D=_glD;if(!D||D.busy)return;_glClose();
   confirmDialog({title:t('mgoRemoveQ'),confirmLabel:t('mgoRemove'),confirmClass:'btn-red',onConfirm:()=>_busyRun('glRemove',async()=>{
     const c=S.loggedIn||getSession(),m=S._gl;if(!c||!m||m.id!==c.id)return;
-    let r;try{r=await sb.rpc('customer_goal_clear',{p_id:c.id,p_token:c.session_token});}catch(e){r={error:e};}
+    m.w=(m.w||0)+1;let r;try{r=await sb.rpc('customer_goal_clear',{p_id:c.id,p_token:c.session_token});}catch(e){r={error:e};}m.w++;
     const d=r&&!r.error&&r.data;
     if(S._gl!==m)return;
     if(d&&d.ok===true){_glTake(m,d);_glPaint();}else _errNote(t('errConnection'));
