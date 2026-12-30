@@ -232,6 +232,7 @@ ${S._piiMin?'':`      <section class="form-section set-card jv-my" aria-labelled
         <div class="ca-sub">${t('jvMySub')}</div><div id="jv-my-box">${_jvMyHtml()}</div>
       </section>`}
       ${_tmxMyHtml()}
+      ${_atwSetHtml()}
       <section class="form-section set-card" aria-labelledby="set-h-nt"><h2 class="form-title" id="set-h-nt">${t('setNotif')}</h2>
         <div class="ca-sub">${t('setNotifSub')}</div>
         ${NT_GROUPS.map(([g,secs])=>{const ks=kinds.filter(x=>secs?secs.split(' ').includes(x[2]):!inG.includes(x[2]));return ks.length?`<div class="set-togs set-ntg" role="group" aria-label="${esc(t(g))}"><div class="set-ntg-h" aria-hidden="true">${esc(t(g))}</div>${ks.map(([k,l])=>`<label class="set-tog"><input type="checkbox" data-nt-kind="${k}"${off.includes(k)?'':' checked'} data-on-change="${_on('_setNtToggle',k,_P('checked'))}"><span>${t(l)}</span></label>`).join('')}</div>`:'';}).join('')}

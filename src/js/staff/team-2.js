@@ -858,8 +858,8 @@ function _rtaHtml(){
   if(!S.dataLoaded){if(!R.wait){R.wait=1;Promise.resolve(_loadInFlight||loadData()).catch(()=>{}).then(()=>{R.wait=0;if(S.staffTab==='team'&&S.teamView==='rota')renderTeam();});}return skeletonList();}
   if(o.miss)return`<div class="tm-note">${t('dbPending')}</div>`;
   const[a,b]=_rtaWeek(R.wk),wk=_rtaSess(a,b),td=todayStr(),now=_rtaSess(td,td),ids=[...new Set([...wk,...now].map(s=>String(s.id)))];
-  if(R.fresh){R.fresh=0;ids.forEach(i=>{o.ask.delete(i);R.vhAsk.delete(i);});}
-  _crwNeed(ids);_rtaPeople();
+  if(R.fresh){R.fresh=0;ids.forEach(i=>{o.ask.delete(i);R.vhAsk.delete(i);});_atw().at={};}
+  _crwNeed(ids);_atwNeed(a,b);_rtaPeople();
   const P=_pt();if(P.people===null&&!P.busy&&!P.loadErr)_ptLoad();
   const T=_tm();if(!T.busy&&!R.tmAsked&&(!T.more||Date.now()-(R.tmAt||0)>60000)){R.tmAsked=1;R.tmAt=Date.now();_tmLoad();}
   const w=_editOk('queue');
@@ -876,9 +876,9 @@ function _rtaCard(s,w){
   const R=_rta(),o=_crw(),sid=String(s.id),l=_crwOf(sid),roles=_rtaRoles(s),pk=R.pick[sid]||{},got=o.got.has(sid);
   const grp=CRW_ROLES.map(rl=>{const xs=l.filter(x=>x.role===rl).sort((x,y)=>String(x.name||'').localeCompare(String(y.name||'')));if(!xs.length)return'';
     const rs=roles.includes(rl)?roles:roles.concat(rl);
-    return`<div class="rta-role"><span class="rta-rl">${esc(t(CRW_K[rl]))}</span>${xs.map(x=>{const id=String(x.id),nm=String(x.name||'—');return`<span class="rta-chip" data-crew="${esc(id)}"><bdi>${esc(nm)}</bdi>${w?`<select class="filter-select rta-rs" aria-label="${esc(t('crwRoleOf').replace('{0}',nm))}" data-on-change="${_on('_rtaRole',sid,id,_P('value'))}">${rs.map(r=>`<option value="${r}"${r===x.role?' selected':''}>${esc(t(CRW_K[r]))}</option>`).join('')}</select><button type="button" class="rta-x" aria-label="${esc(t('removeBtn')+' · '+nm)}" data-on-click="${_on('_rtaDel',sid,id)}">${_artIcon('close',12)}</button>`:''}</span>`;}).join('')}</div>`;}).join('');
+    return`<div class="rta-role"><span class="rta-rl">${esc(t(CRW_K[rl]))}</span>${xs.map(x=>{const id=String(x.id),nm=String(x.name||'—');return`<span class="rta-chip" data-crew="${esc(id)}"><bdi>${esc(nm)}</bdi>${_atwOff(sid,x.staff_user_id)?`<span class="rta-mk off">${esc(t('atwAway'))}</span>`:''}${w?`<select class="filter-select rta-rs" aria-label="${esc(t('crwRoleOf').replace('{0}',nm))}" data-on-change="${_on('_rtaRole',sid,id,_P('value'))}">${rs.map(r=>`<option value="${r}"${r===x.role?' selected':''}>${esc(t(CRW_K[r]))}</option>`).join('')}</select><button type="button" class="rta-x" aria-label="${esc(t('removeBtn')+' · '+nm)}" data-on-click="${_on('_rtaDel',sid,id)}">${_artIcon('close',12)}</button>`:''}</span>`;}).join('')}</div>`;}).join('');
   const on=new Set(l.map(x=>String(x.staff_user_id))),ppl=(S._crwPpl||[]).filter(x=>!on.has(x.u));
-  const add=w&&_crwMayAdd()?`<div class="rta-add"><select id="rta-who-${esc(sid)}" class="filter-select" aria-label="${esc(t('crwWho'))}" data-on-change="${_on('_rtaPick',sid,'who',_P('value'))}"><option value="">${esc(t(S._crwPpl?'crwPickWho':R.pplErr?'errConnection':'loadingLabel'))}</option>${ppl.map(x=>`<option value="${esc(x.u)}"${x.u===pk.who?' selected':''}>${esc(x.n+(x.pt?' · '+t('crwPt'):'')+(l=>l.length?' · '+_crwClashTxt(l):'')(_crwClash(sid,x.u)))}</option>`).join('')}</select>
+  const add=w&&_crwMayAdd()?`<div class="rta-add"><select id="rta-who-${esc(sid)}" class="filter-select" aria-label="${esc(t('crwWho'))}" data-on-change="${_on('_rtaPick',sid,'who',_P('value'))}"><option value="">${esc(t(S._crwPpl?'crwPickWho':R.pplErr?'errConnection':'loadingLabel'))}</option>${ppl.map(x=>`<option value="${esc(x.u)}"${x.u===pk.who?' selected':''}>${esc(x.n+(x.pt?' · '+t('crwPt'):'')+(_atwOff(sid,x.u)?' · '+t('atwAway'):'')+(l=>l.length?' · '+_crwClashTxt(l):'')(_crwClash(sid,x.u)))}</option>`).join('')}</select>
     <select id="rta-role-${esc(sid)}" class="filter-select" aria-label="${esc(t('crwRole'))}" data-on-change="${_on('_rtaPick',sid,'role',_P('value'))}"><option value="">${esc(t('crwRole'))}</option>${roles.map(r=>`<option value="${r}"${r===pk.role?' selected':''}>${esc(t(CRW_K[r]))}</option>`).join('')}</select>
     <button type="button" class="btn-sm btn-green" data-on-click="${_on('_rtaAdd',sid)}">${t('crwAdd')}</button><span class="inc-err rta-err" role="alert">${esc(pk.err||'')}</span></div>`:'';
   return`<div class="rta-s" data-sid="${esc(sid)}"><div class="rta-sh"><strong>${esc(_evName(s))}</strong> <span class="rta-when" dir="ltr">${esc(_rtaWhen(s))}</span></div>${_atnHtml(s,w&&_crwMayAdd())}
@@ -982,7 +982,9 @@ async function _rtaCopy(){
   const twice=[...new Set(rows.flatMap(x=>{const l=_crwClash(x.session_id,x.staff_user_id,rows);if(!l.length)return[];
     const nm=(prev.flatMap(p=>_crwOf(p.id)).find(c=>String(c.staff_user_id)===x.staff_user_id)||{}).name||'—';
     return[`${nm}: ${_crwClashTxt([_sessGet(x.session_id),...l].sort((p,q)=>_sessStart(p).localeCompare(_sessStart(q))))}`];}))];
-  if(!await askConfirm({title:t('rtaCopy'),body:esc(t('rtaCopyAsk').replace('{0}',rows.length))+(twice.length?`<div class="rta-twice"><b>${esc(t('rtaClashH'))}</b><ul>${twice.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''),confirmLabel:t('rtaCopy'),confirmClass:'btn-primary'}))return;
+  await _atwRead(a,b);
+  const nmOf=u=>(prev.flatMap(p=>_crwOf(p.id)).find(c=>String(c.staff_user_id)===u)||{}).name||'—',gone=[...new Set(rows.filter(x=>_atwOff(x.session_id,x.staff_user_id)).map(x=>`${nmOf(x.staff_user_id)}: ${_coXDay(_atwDay(x.session_id))}`))];
+  if(!await askConfirm({title:t('rtaCopy'),body:esc(t('rtaCopyAsk').replace('{0}',rows.length))+(twice.length?`<div class="rta-twice"><b>${esc(t('rtaClashH'))}</b><ul>${twice.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'')+(gone.length?`<div class="rta-twice"><b>${esc(t('atwCopyH'))}</b><ul>${gone.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''),confirmLabel:t('rtaCopy'),confirmClass:'btn-primary'}))return;
   R.busy=1;let n=0,bad=0;
   try{for(const x of rows){let r;try{r=await sb.from('session_crew').insert(x).select();}catch(e){r={error:e};}
     if(r&&r.error&&r.error.code==='23505')continue; // added already (another desk)

@@ -21218,6 +21218,16 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
 .tpy-table .tpy-place th,.tpy-table .tpy-place td{background:rgba(var(--tint-rgb),.05);font-weight:600}
 .tpy-table .tpy-who{padding-inline-start:20px}
 .tpy-table tfoot th,.tpy-table tfoot td{font-weight:600;border-top:2px solid var(--line,#e5e7eb)}
+/* Settings > Days I cannot work: a month of buttons */
+#tab-settings .set-slot:empty{display:none}
+.atw-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.atw-nav button{min-width:44px;min-height:44px}
+.atw-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:420px}
+.atw-wd{font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);text-align:center;overflow:hidden}
+.atw-cal .atw-d{min-height:44px;padding:0;border:1px solid var(--sf-line2,var(--border));border-radius:var(--sf-r-ctl);background:transparent;color:var(--text);font:inherit;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+.atw-cal .atw-td{border-color:var(--green-d)}
+.atw-cal .atw-d[aria-pressed=true]{background:var(--red);border-color:var(--red);color:var(--bg)}
+.atw-cal .atw-d:disabled{opacity:.4;cursor:default}
 /* JCC Volunteers at the close-out and on Team */
 .jv-row .jv-tick{display:flex;align-items:center;gap:10px;text-align:start}
 /* the tick keeps its size: the row's input rule (width:100%, 44px tall) made it a big box that squeezed the name (2026-12-17) */

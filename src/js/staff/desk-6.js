@@ -219,7 +219,7 @@ function _crwOpen(sid){
   if(_crw().miss){toast(t('dbPending'),'error');return;}
   S._dkFrom=document.activeElement;S._crwSid=sid;S._crwPick={who:'',role:'',err:''};
   _dkSheet(t('crwTitle')+' · '+_evName(s)+' '+shortDate(String(s.session_date||sid).slice(0,10)),'<div id="crw-body" class="crw-body"></div>','<span id="crw-foot"></span>');
-  _crwDraw();_crwLoad([sid],true);if(_editOk('queue'))_crwPeople();
+  _crwDraw();_crwLoad([sid],true);if(_editOk('queue')){_crwPeople();const d=_atwDay(sid);if(/^\d{4}-\d{2}-\d{2}$/.test(d))_atwNeed(d,d);}
 }
 // Who a crew is picked from, read once a page (again after a failed read).
 async function _crwPeople(){
@@ -247,7 +247,7 @@ function _crwAddHtml(l,roles,P){
   const on=new Set(l.map(x=>String(x.staff_user_id))),ppl=(S._crwPpl||[]).filter(x=>!on.has(x.u));
   if(P.who&&on.has(P.who))P.who='';
   return`<div class="crw-new"><h3 class="ck-h">${esc(t('crwAdd'))}</h3>
-    <label class="snt-lbl" for="crw-who">${esc(t('crwWho'))}</label><select id="crw-who" class="filter-select" data-on-change="${_on('_crwSet','who',_P('value'))}"><option value="">${esc(t(S._crwPpl?'crwPickWho':S._crwPplErr?'errConnection':'loadingLabel'))}</option>${ppl.map(x=>`<option value="${esc(x.u)}"${x.u===P.who?' selected':''}>${esc(x.n+(x.pt?' · '+t('crwPt'):'')+(l=>l.length?' · '+_crwClashTxt(l):'')(_crwClash(S._crwSid,x.u)))}</option>`).join('')}</select>
+    <label class="snt-lbl" for="crw-who">${esc(t('crwWho'))}</label><select id="crw-who" class="filter-select" data-on-change="${_on('_crwSet','who',_P('value'))}"><option value="">${esc(t(S._crwPpl?'crwPickWho':S._crwPplErr?'errConnection':'loadingLabel'))}</option>${ppl.map(x=>`<option value="${esc(x.u)}"${x.u===P.who?' selected':''}>${esc(x.n+(x.pt?' · '+t('crwPt'):'')+(_atwOff(S._crwSid,x.u)?' · '+t('atwAway'):'')+(l=>l.length?' · '+_crwClashTxt(l):'')(_crwClash(S._crwSid,x.u)))}</option>`).join('')}</select>
     <div class="snt-lbl" id="crw-role-l">${esc(t('crwRole'))}</div><div class="inc-kinds" role="group" aria-labelledby="crw-role-l">${roles.map(r=>`<button type="button" class="inc-k" id="crw-k-${r}" aria-pressed="${P.role===r}" data-on-click="${_on('_crwSet','role',r)}">${esc(t(CRW_K[r]))}</button>`).join('')}</div>
     <div id="crw-err" class="inc-err" role="alert">${esc(P.err||'')}</div></div>`;
 }
