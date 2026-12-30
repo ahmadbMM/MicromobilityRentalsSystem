@@ -308,7 +308,7 @@ async function _rpiMakeNow(){
 }
 function _rpiInboxHtml(){
   const R=_rpi();_rpiLoad(false);
-  const head=`<div class="analytics-section-title rpi-head"><span>${t('rp2Auto')}</span>${isAdmin()&&!R.missing?`<button type="button" class="btn-secondary an-btn-sm" data-on-click="${_on("_rpiMakeNow")}"${R.making?' disabled':''}>${t('repMakeNow')}</button>`:''}</div><div class="page-sub">${t('repSub')}</div>`;
+  const head=`<div class="analytics-section-title rpi-head"><span>${t('rp2Auto')}</span>${isAdmin()&&!R.missing?`<button type="button" class="btn-secondary an-btn-sm" title="${esc(t('repSub'))}" data-on-click="${_on("_rpiMakeNow")}"${R.making?' disabled':''}>${t('repMakeNow')}</button>`:''}</div>`;
   if(R.missing)return head+`<div class="empty-state">${t('dbPending')}</div>`;
   const f=R.f,kd=f?f.kind:'',pill=(k,l)=>`<button type="button" class="filter-pill${kd===k?' active':''}" aria-pressed="${kd===k}" data-on-click="${_on('_rpiSet','kind',k)}">${esc(t(l))}</button>`;
   const bar=`<div class="filter-row rpi-find" role="group" aria-label="${esc(t('rp2Auto'))}">${pill('','filterAll')}${RPI_KINDS.map(([k,l])=>pill(k,l)).join('')}<select class="filter-select" id="rpi-mon" aria-label="${esc(t('anMoMonth'))}" data-on-change="${_on('_rpiSet','mon',_P('value'))}"><option value="">${esc(t('a6RpAnyMon'))}</option>${_rpiMonths().map(m=>`<option value="${m}"${f&&f.mon===m?' selected':''}>${esc(_rpiMonth(m+'-01'))}</option>`).join('')}</select></div>`;

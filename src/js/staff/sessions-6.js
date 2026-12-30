@@ -1026,7 +1026,6 @@ function renderSessions(){
     <div class="section-header">
       <div>
         <h1 class="page-title">${t('sessionsTitle')}</h1>
-        <div class="page-sub">${t('sessionsSub')}</div>
       </div>
       <div class="ss-head-btns">
         <div class="view-toggle sess-view-toggle" role="group" aria-label="${esc(t('ssLayout'))}">
@@ -1035,7 +1034,7 @@ function renderSessions(){
         <button type="button" class="btn-secondary" data-on-click="${_on('_ssCustOpen')}">${t('ssCustomize')}</button>
         <button type="button" class="btn-secondary t1-sw-btn" aria-haspopup="dialog" data-on-click="${_on('_t1SwOpen')}">${esc(t('t1SwBtn'))}${_t1On()?` <span class="t1-sw-live">${esc(t('t1SwLive'))}</span>`:''}</button>
         <button type="button" class="btn-secondary ss-bpr" data-on-click="${_on('_bprOpen')}">${ICON_EXPORT} ${t('bprTitle')}</button>
-        ${_editOk('sessions')?`<button class="btn-primary" data-on-click="${_on("_on_renderSessions_50",_EV,_EL)}">${t('newSession')}</button>`:''}
+        ${_editOk('sessions')?`<button class="btn-primary" title="${esc(t('sessionsSub'))}" data-on-click="${_on("_on_renderSessions_50",_EV,_EL)}">${t('newSession')}</button>`:''}
       </div>
     </div>
     ${_lay==='sum'?_ssFigsHtml(_live):''}

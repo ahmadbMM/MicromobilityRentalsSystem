@@ -151,10 +151,10 @@ function _ckSetCard(ro){
   const E=S._ckEd,d=ro?' disabled':'';
   const li=(L,x,i,a)=>`<li class="ck-set-row"><input type="text" id="ck-in-${L}-${i}" maxlength="80" value="${esc(_ckLbl(x))}" aria-label="${esc(t('ckItemN').replace('{0}',i+1))}"${d}>${ro?'':[[-1,'ckUp',!i],[1,'ckDown',i===a.length-1]].map(([op,lk,no])=>`<button type="button" class="btn-sm btn-muted ck-mv${op>0?' ck-dn':''}" id="ck-b-${L}-${i}-${op}" aria-label="${esc(t(lk)+' · '+(i+1))}"${no?' disabled':''} data-on-click="${_on('_ckSetDo',L,i,op)}">${_artIcon('promote',14)}</button>`).join('')
     +`<button type="button" class="btn-sm btn-muted" id="ck-b-${L}-${i}-0" data-on-click="${_on('_ckSetDo',L,i,0)}">${esc(t('removeBtn'))}</button>`}</li>`;
-  return`<section class="form-section set-card set-wide" id="ck-set" aria-labelledby="ck-set-h"><h2 class="form-title" id="ck-set-h">${esc(t('ckSetTitle'))}</h2><div class="ca-sub">${esc(t('ckSetSub'))}</div>
+  return`<section class="form-section set-card set-wide" id="ck-set" aria-labelledby="ck-set-h"><h2 class="form-title" id="ck-set-h">${esc(t('ckSetTitle'))}</h2>
     <label class="set-tog"><input type="checkbox" id="ck-must"${E.must?' checked':''}${d}><span>${esc(t('ckMust'))}</span></label>
     <div class="ck-set-grid">${['open','close'].map(L=>`<fieldset class="biz-pair"><legend>${esc(t(L==='open'?'ckOpenTitle':'ckCloseTitle'))}</legend><ol class="ck-set-ol">${E[L].map((x,i,a)=>li(L,x,i,a)).join('')}</ol>${ro?'':`<button type="button" class="btn-sm btn-muted" id="ck-b-${L}-add"${E[L].length>14?' disabled':''} data-on-click="${_on('_ckSetDo',L,-1,'add')}">${esc(t('ckAddItem'))}</button>`}</fieldset>`).join('')}</div>
-    ${ro?'':`<div class="ck-set-foot"><button type="button" class="btn-primary" id="ck-set-save" data-on-click="${_on('_ckSetSave')}">${t('saveBtn')}</button><span id="ck-set-ok" class="set-hint" role="status"></span></div>`}</section>`;
+    ${ro?'':`<div class="ck-set-foot"><button type="button" class="btn-primary" id="ck-set-save" title="${esc(t('ckSetSub'))}" data-on-click="${_on('_ckSetSave')}">${t('saveBtn')}</button><span id="ck-set-ok" class="set-hint" role="status"></span></div>`}</section>`;
 }
 // What is typed is read back first (a built-in name left as it is keeps its language key).
 function _ckSetSync(){

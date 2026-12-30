@@ -686,7 +686,7 @@ function renderSurveys(){
   if(!A.booted){A.booted=1;try{const v=new URL(location.href).searchParams.get('survey');if(v){const p=v.split('.');A.want={id:p[0],tab:p[1]||''};}}catch(_){}}
   _svsLoad();
   const a=document.activeElement,fid=a&&a.id&&el.contains(a)?a.id:'';let pos=null;try{pos=fid&&/^(text|search)$/.test(a.type||'')||fid&&a.tagName==='TEXTAREA'?[a.selectionStart,a.selectionEnd]:null;}catch(_){}
-  el.innerHTML=`${_secHead(esc(t('svsTitle')),esc(t('svsSub')))}${_pplDeskHead('surveys')}<div class="form-section svs-sec">${A.cur?_svsEdHtml():_svsListBody()}</div>`;
+  el.innerHTML=`${_secHead(esc(t('svsTitle')))}${_pplDeskHead('surveys')}<div class="form-section svs-sec">${A.cur?_svsEdHtml():_svsListBody()}</div>`;
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos[0],pos[1]);}catch(_){}}
   _svsAddr();
 }

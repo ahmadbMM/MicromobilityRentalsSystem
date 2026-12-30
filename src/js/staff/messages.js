@@ -153,7 +153,7 @@ function renderMessages(listOnly){
   const el=document.getElementById('tab-messages');if(!el)return;
   const W=_sm();_stLoad('messages');
   if(listOnly&&W.rows){const l=document.getElementById('sm-list');if(l){l.innerHTML=_smListHtml();return;}}
-  const head=`<h1 class="page-title">${t('smTitle')}</h1><div class="page-sub">${t('smSub')}</div>`; // the section's title above its card (2026-10-27)
+  const head=`<h1 class="page-title">${t('smTitle')}</h1>`; // the section's title above its card (2026-10-27)
   if(!W.rows){
     let body;
     if(W.missing)body=_emptyState(t('smNotSetUp'),{cls:'sm-not-set-up'});

@@ -168,7 +168,7 @@ function _laRow(a){
   // Ask for changes, and its message again while unanswered: every status (the owner, 2026-10-11).
   const fix=`<button type="button" class="btn-secondary btn-sm la-fix-btn" data-on-click="${_on("_caFxOpen",id,"la")}">${t('caFixBtn')}</button>${a.fix_token&&!a.fix_done_at?`<button type="button" class="btn-secondary btn-sm la-fix-msg" data-on-click="${_on("_laMsgShow",id,"fix")}">${t('caFixMsgBtn')}</button>`:''}`;
   const actions=a.status==='pending'
-    ?`<button type="button" class="btn-primary btn-sm la-schedule" data-on-click="${_on("_laSchedule",id)}">${t('laScheduleBtn')}</button>${fix}<button type="button" class="btn-secondary btn-sm la-cancel" data-on-click="${_on("_laCancel",id)}">${t('laCancelBtn')}</button>`
+    ?`<button type="button" class="btn-primary btn-sm la-schedule" title="${esc(t('laSub'))}" data-on-click="${_on("_laSchedule",id)}">${t('laScheduleBtn')}</button>${fix}<button type="button" class="btn-secondary btn-sm la-cancel" data-on-click="${_on("_laCancel",id)}">${t('laCancelBtn')}</button>`
     :a.status==='scheduled'
       ?`<button type="button" class="btn-primary btn-sm la-msg" data-on-click="${_on("_laMsgOpen",id)}">${t('laMsgBtn')}</button><button type="button" class="btn-secondary btn-sm la-reschedule" data-on-click="${_on("_laSchedule",id)}">${t('laRescheduleBtn')}</button>${fix}<button type="button" class="btn-secondary btn-sm la-done" data-on-click="${_on("_laDone",id)}">${t('laDoneBtn')}</button>${a.existing_account===false&&a.customer_id?`<button type="button" class="btn-secondary btn-sm la-newpwd" data-on-click="${_on("_laNewPwd",id)}">${t('caNewPwdBtn')}</button>`:''}<button type="button" class="btn-secondary btn-sm la-cancel" data-on-click="${_on("_laCancel",id)}">${t('laCancelBtn')}</button>`
       :a.status==='cancelled'
@@ -226,7 +226,6 @@ function _learnApplications(){
   const pill=(k,label)=>`<button type="button" class="filter-pill${f===k?' active':''}" aria-pressed="${(f===k)?'true':'false'}" data-la-filter="${k}" data-on-click="${_on("_on__learnApplications_2",_EV,_EL,k)}">${label}${_cnt(_appN('la',k))}</button>`;
   return`<div class="form-section cmy-mt0">
     <h2 class="form-title">${t('laTitle')}</h2>
-    <div class="ca-sub">${t('laSub')}</div>
     ${_laTakingRow()}
     <div class="filter-row cmy-mb8">${_appSrch('la')}${pill('pending',t('laNew'))}${pill('scheduled',t('laScheduled'))}${pill('done',t('laDone'))}${pill('cancelled',t('laCancelled'))}${pill('hidden',t('apHidden'))}<button type="button" class="filter-pill la-refresh" data-on-click="${_on("_laLoad",true)}">${t('ridersRefresh')}</button>
     ${_apPanel('la')}${_apCsvBtn('la')}

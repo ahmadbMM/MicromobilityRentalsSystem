@@ -339,7 +339,7 @@ function _tillHistDraw(noLoad){
   const byStaff={},byNight={};
   closed.forEach(r=>{const who=r.closed_by_name||_personName(r.closed_by)||'—';const a=byStaff[who]||(byStaff[who]={n:0,v:0});a.n++;a.v+=v(r);const b=byNight[r.day]||(byNight[r.day]={n:0,v:0});b.n++;b.v+=v(r);});
   h.innerHTML=`<div class="mny-wrap">
-    <div class="mny-h"><h3 class="mny-h3">${t('tillTitle')}</h3><span class="mny-note">${t('tillSub')}</span></div>
+    <div class="mny-h"><h3 class="mny-h3">${t('tillTitle')}</h3></div>
     <div class="mny-filters">${_rngFields('_tillH','_tillHistLoad')}
       ${_editOk('cashier')?`<button type="button" class="btn-primary" data-on-click="${_on("recordDrawerCount")}">${t('tillTitle')}</button>`:''}</div>
     ${H.busy?_ldg(rows.length):''}
@@ -467,7 +467,7 @@ function renderTeamReport(noLoad){
   if(noLoad!==true&&(M.acts==null||M.key!==M.from+'~'+M.to)&&!M.busy){_tmLoadData();return;}
   const rows=_tmRows(),hasH=Array.isArray(M.hours);
   h.innerHTML=`<div class="mny-wrap mny-team">
-    <div class="mny-h"><h3 class="mny-h3">${t('tmTitle')}</h3><span class="mny-note">${t('tmNote')}</span></div>
+    <div class="mny-h"><h3 class="mny-h3">${t('tmTitle')}</h3></div>
     <div class="mny-filters">${_rngFields('_tmS','_tmLoadData')}<button type="button" class="btn-secondary" data-on-click="${_on("_tmCsv")}">${_artIcon('download',12)} ${t('logsExportBtn')}</button></div>
     ${M.busy?_ldg(rows.length):''}
     ${M.noCols?`<div class="mny-note">${t('auNoDb')}</div>`:''}${M.cut?`<div class="mny-note">${t('bh28ReadCut')}</div>`:''}

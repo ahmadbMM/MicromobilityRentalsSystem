@@ -205,7 +205,6 @@ function renderLogs(){
       <h3 class="lg-h3">${t('logsTitle')}</h3>
       <span class="lg-count">${list.length}</span>
     </div>
-    <div class="lg-note">${t('logsPermanentNote')}</div>
     ${opBar}
     ${all.length?filterBar:''}
     ${list.length?out:`<div class="lg-empty">${t('logsEmpty')}</div>`}

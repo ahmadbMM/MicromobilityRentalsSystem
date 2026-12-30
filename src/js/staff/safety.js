@@ -193,6 +193,6 @@ function renderSafety(){
         f:[main,adv,[..._fS(_sfsV,'kind cause sev'),..._fS(_sfsV,'sess from to',true)],renderSafety],views:'safety',csv:_on('_sfsCsv')})}</div>
       <div id="sfs-list">${_sfsListHtml()}</div>`;
   }
-  el.innerHTML=`${_secHead(esc(t('sfsTitle')),esc(t('sfsSub')))}${_secFoldRow('safety')}<div class="form-section ws-mt0">${body}</div>`;
+  el.innerHTML=`${_secHead(esc(t('sfsTitle')))}${_secFoldRow('safety')}<div class="form-section ws-mt0">${body}</div>`;
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos[0],pos[1]);}catch(_){}}
 }

@@ -200,7 +200,7 @@ function renderStore(){
   const body={quotes:()=>_stoLFrame('quotes','stoQtSearch'),claims:_stoClHtml,products:_stoProdsHtml,stock:_stoLowHtml,returns:_stoRetHtml,requests:_stoReqHtml,reviews:_stoRevHtml,codes:_stoCodeHtml,cards:_stoGcHtml,..._spcBodies()}[v]||_stoOrdersHtml;
   const G=S._stoNav=STO_GROUPS.map(([g,l,vs])=>[g,l,vs.filter(shown)]).filter(x=>x[2].length),grp=G.find(x=>x[2].includes(v))||G[0]; // S._stoNav: what the nav offers (specs read it)
   const gtab=([g,l,vs])=>{const on=grp&&grp[0]===g,c=vs.reduce((a,k)=>a+(Number(n[k])||0),0);return`<button type="button" class="filter-pill${on?' active':''}" aria-pressed="${!!on}" data-sto-grp="${g}" data-on-click="${_on("_stoView",vs[0])}">${esc(t(l))}${c?` <span class="tab-badge">${c}</span>`:''}</button>`;};
-  el.innerHTML=`${_secHead(esc(t('tabStore')),esc(t('stoSub')),head?`<div class="sto-head-acts">${head}</div>`:'','sto-head')}
+  el.innerHTML=`${_secHead(esc(t('tabStore')),'',head?`<div class="sto-head-acts">${head}</div>`:'','sto-head')}
     <div class="filter-bar sto-views"><div class="filter-row sec-tabs cmy-nav sto-grp">${G.map(gtab).join('')}${_secFoldPills('store')}</div>${grp&&grp[2].length>1?`<div class="filter-row sec-tabs cmy-nav sto-sub">${grp[2].map(tab).join('')}</div>`:''}</div>
     <div class="form-section ws-mt0">${body()}</div>`;
   const k=fid&&document.getElementById(fid);

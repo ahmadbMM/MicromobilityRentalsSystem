@@ -116,7 +116,7 @@ function _commBirthdays(){
   const langs=['auto',...Object.keys(BD_MSG)];
   const langSel=`<label class="filter-field bd-lang"><span class="filter-field-lbl">${t('bdMsgLang')}</span><select class="filter-select" data-on-change="${_on("_bdSetLang",_P("value"))}">${langs.map(l=>`<option value="${l}"${(S._bdLang||'auto')===l?' selected':''}>${l==='auto'?esc(t('bdMsgAuto')):esc(_langOf(l).label||l)}</option>`).join('')}</select></label>`;
   return`<div class="form-section cmy-mt0">
-    <div class="bd-head"><div><h2 class="form-title">${t('commTabBirthdays')}</h2><div class="page-sub cmy-bd-sub">${t(comm?'bdSub':'bdSubAll')}</div></div>
+    <div class="bd-head"><div><h2 class="form-title">${t('commTabBirthdays')}</h2></div>
       <div class="bd-head-btns">${_bdRows(BD_TAG).rows.length?`<button type="button" class="btn-sm btn-secondary" id="bd-wk-btn" data-on-click="${_on("_bdWkOpen")}">${_artIcon('print',13)} ${t('bdWkBtn')}</button>`:''}${rows.length?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_bdIcs")}">${_artIcon('download',13)} ${t('bdCalendar')}</button>`:''}</div></div>
     ${B.missing?`<div class="bd-missing">${t(comm?'bdMissing':'bdMissingAll').replace('{0}',B.missing)}</div>`:''}
     ${hero}

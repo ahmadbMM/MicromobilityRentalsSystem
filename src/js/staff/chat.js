@@ -105,7 +105,7 @@ function renderChat(){
   if(S._chsWantF){C.f=S._chsWantF;S._chsWantF=null;} // the bell's reported line opens the Reported filter (ui30)
   if(C.rows===null&&!C.busy&&!C.missing&&!C.err)_chsLoad('first'); // a failed read waits for Try again or the 15-second poll (it read again on every paint)
   _chsPeople();
-  const head=_secHead(esc(t('chsTitle')),esc(t('chsSub')),`<span id="chs-live" class="chs-live${C.live?' on':''}">${esc(t(C.live?'chsLive':'chsPoll'))}</span>`,'chs-head','chs-title')+_pplDeskHead('chat');
+  const head=_secHead(esc(t('chsTitle')),'',`<span id="chs-live" class="chs-live${C.live?' on':''}">${esc(t(C.live?'chsLive':'chsPoll'))}</span>`,'chs-head','chs-title')+_pplDeskHead('chat');
   if(C.missing){el.innerHTML=`${head}<div class="form-section ws-mt0 chs">${_emptyState(t('chsNoDb'))}</div>`;_chsLeave();return;}
   const can=_editOk('community');
   el.innerHTML=`${head}<div class="form-section ws-mt0 chs">${_chsBar()}

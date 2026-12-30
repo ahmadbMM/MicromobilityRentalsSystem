@@ -614,7 +614,7 @@ function renderPayments(){
   if(v==='all')_payLoad();else if(v==='refunds')_payOwedLoad();else{if(v==='xp')_xpLoad();_paySetLoad();}
   const a=document.activeElement,fid=a&&a.id&&el.contains(a)?a.id:'',sel=fid&&typeof a.selectionStart==='number'?[a.selectionStart,a.selectionEnd]:null;
   const tab=(k,l)=>`<button type="button" class="filter-pill${v===k?' active':''}" aria-pressed="${v===k}" data-on-click="${_on("_payView",k)}">${esc(t(l))}${k==='refunds'&&S._payOwedN?` <span class="tab-badge">${S._payOwedN}</span>`:''}</button>`;
-  el.innerHTML=`${_secHead(esc(t('tabPayments')),esc(t('paySub')))}
+  el.innerHTML=`${_secHead(esc(t('tabPayments')))}
     <div class="filter-bar pay-views"><div class="filter-row sec-tabs">${tab('all','payAll')}${tab('refunds','payOwed')}${tab('xp','payKXp')}${adm?tab('settings','paySettings'):''}</div></div>
     <div class="form-section ws-mt0">${v==='refunds'?_payOwedHtml():v==='xp'?_xpHtml():v==='settings'?_paySetHtml():_payAllHtml()}</div>`;
   _figFit(el);

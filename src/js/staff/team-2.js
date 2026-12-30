@@ -50,9 +50,9 @@ function _ptPeopleHtml(){
   const add=free.length?`<div class="tm-add pt-add">
       <select id="pt-add-acct" class="filter-select" aria-label="${esc(t('ptPickAcct'))}" data-on-change="${_on('_ptSetAdd','addAcct',_P('value'))}"><option value="">${esc(t('ptPickAcct'))}</option>${free.map(a=>`<option value="${esc(a.user_id)}"${P.addAcct===a.user_id?' selected':''}>${esc(_ptAcctName(a))}${a.display_name&&a.email?' · '+esc(a.email):''}</option>`).join('')}</select>
       ${_jvCatSel('pt-add-cat',P.addCat||'part_timer','addCat')}${_jvPlaceSel('pt-add-place',P.addPlace||'','addPlace')}${_pckKindSel('pt-add-kind',P.addKind||'','addKind')}
-      <button type="button" class="btn-sm btn-green" data-on-click="${_on('_ptAddPerson')}">${t('ptAdd')}</button>
+      <button type="button" class="btn-sm btn-green" title="${esc(t('ptPeopleSub'))}" data-on-click="${_on('_ptAddPerson')}">${t('ptAdd')}</button>
     </div>`:`<div class="ca-sub pt-allin">${t('ptAllAdded')}</div>`;
-  return`<div class="form-section tm-sec pt-people"><h2 class="form-title">${t('ptPeople')}</h2><div class="ca-sub">${t('ptPeopleSub')}</div>
+  return`<div class="form-section tm-sec pt-people"><h2 class="form-title">${t('ptPeople')}</h2>
     <div class="tm-ops">${rows||_emptyState(t('ptNone'))}</div>${add}</div>`;
 }
 function _ptAcctName(a){return String((a&&a.display_name)||'').trim()||String((a&&a.email)||'').split('@')[0]||'—';}
@@ -155,11 +155,11 @@ function _jvPlacesHtml(){
         <button type="button" class="btn-sm btn-muted" data-on-click="${_on('_jvEditPlace',x.id)}">${t('editBtn')}</button>
         <button type="button" class="btn-sm btn-muted" data-on-click="${_on('_jvTogglePlace',x.id)}">${x.active?t('ptDeactivate'):t('ptActivate')}</button>
       </span></div>`;}).join('');
-  return`<div class="form-section tm-sec jv-places"><h2 class="form-title">${t('jvPlaces')}</h2><div class="ca-sub">${t('jvPlacesSub')}</div>
+  return`<div class="form-section tm-sec jv-places"><h2 class="form-title">${t('jvPlaces')}</h2>
     <div class="tm-ops">${rows||_emptyState(t('jvPlaceNone'))}</div>
     <div class="tm-add pt-add">
       <input id="pt-np-name" type="text" maxlength="60" value="${esc(_ptDr('np-name',''))}" placeholder="${esc(t('jvPlacePh'))}" aria-label="${esc(t('jvPlace'))}" data-on-input="${_on('_ptSetDr','np-name',_P('value'))}">
-      <button type="button" class="btn-sm btn-green" data-on-click="${_on('_jvAddPlace')}">${t('jvPlaceAdd')}</button>
+      <button type="button" class="btn-sm btn-green" title="${esc(t('jvPlacesSub'))}" data-on-click="${_on('_jvAddPlace')}">${t('jvPlaceAdd')}</button>
     </div></div>`;
 }
 function _jvEditPlace(id){const P=_pt();P.editPlace=id;delete P.dr['ep-name'];delete P.dr['ep-ll'];delete P.dr['ep-r'];renderTeam();}
@@ -208,7 +208,7 @@ function _ptKindsHtml(){
         <button type="button" class="btn-sm btn-muted" data-on-click="${_on('_ptEditKind',k.id)}">${t('editBtn')}</button>
         <button type="button" class="btn-sm btn-muted" data-on-click="${_on('_ptToggleKind',k.id)}">${k.active?t('ptDeactivate'):t('ptActivate')}</button>
       </span></div>`;}).join('');
-  return`<div class="form-section tm-sec pt-kinds"><h2 class="form-title">${t('ptKinds')}</h2><div class="ca-sub">${t('ptKindsSub')}</div>
+  return`<div class="form-section tm-sec pt-kinds"><h2 class="form-title">${t('ptKinds')}</h2>
     <div class="tm-ops">${rows||_emptyState(t('ptKindNone'))}</div>
     <div class="tm-add pt-add">
       <input id="pt-nk-name" type="text" maxlength="60" value="${esc(_ptDr('nk-name',''))}" placeholder="${esc(t('ptKindPh'))}" aria-label="${esc(t('ptKind'))}" data-on-input="${_on('_ptSetDr','nk-name',_P('value'))}">
@@ -751,11 +751,11 @@ function _pckAdmHtml(){
     return`<tr data-ck="${x.id}"><td>${esc(shortDate(_ksaYmd(x.in_at)))}</td><td><bdi>${esc(_ptName(x.part_timer_id))}</bdi></td><td><bdi dir="ltr">${_ksaHm(x.in_at)}–${_ksaHm(x.out_at)}</bdi></td><td>${esc(_ptH(h))}</td>
       <td class="pt-acts">${x.out_by==='admin'?`<span class="tm-pin">${esc(t('pckAdmBy'))}</span>`:''}${pend?`<span class="tm-pin pck-warn pck-pend">${esc(t('pckAdmPend'))}</span>${x.category==='volunteer'?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_pckAdmSettle',x.id)}">${esc(t('pckAdmSettle'))}</button>`:''}`:''}</td></tr>`;};
   const noPoint=(P.places||[]).some(x=>x.active)&&!(P.places||[]).some(x=>x.active&&x.lat!=null);
-  return`<div class="form-section tm-sec pck-adm" id="pck-adm"><h2 class="form-title">${esc(t('pckAdmTitle'))}</h2><div class="ca-sub">${esc(t('pckAdmSub'))}</div>
+  return`<div class="form-section tm-sec pck-adm" id="pck-adm"><h2 class="form-title">${esc(t('pckAdmTitle'))}</h2>
     ${noPoint?`<div class="tm-note" id="pck-nopoint">${esc(t('pckAdmNoPoint'))}</div>`:''}
     ${on.length?`<div class="pt-h">${esc(t('pckAdmNow'))} <span class="pt-dim">(${on.length})</span></div><div class="tm-ops" id="pck-now">${on.map(x=>row(x,false)).join('')}</div>`:''}
     ${left.length?`<div class="pt-h">${esc(t('pckOpenRow'))} <span class="pt-dim">(${left.length})</span></div><div class="tm-ops" id="pck-left">${left.map(x=>row(x,true)).join('')}</div>`:''}
-    ${done.length?`<div class="pt-h">${esc(t('pckAdmLatest'))}</div><div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="table-wrap"><table class="t-cards queue-table pt-table pck-table"><thead><tr><th>${t('colDate')}</th><th>${t('ptWho')}</th><th>${esc(t('pckAdmTimes'))}</th><th>${t('ptTotHours')}</th><th>${t('colStatus')}</th></tr></thead><tbody>${done.map(tr).join('')}</tbody></table></div>`:''}
+    ${done.length?`<div class="pt-h">${esc(t('pckAdmLatest'))}</div><div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="table-wrap"><table class="t-cards queue-table pt-table pck-table"><thead><tr><th>${t('colDate')}</th><th>${t('ptWho')}</th><th>${esc(t('pckAdmTimes'))}</th><th title="${esc(t('pckAdmSub'))}">${t('ptTotHours')}</th><th>${t('colStatus')}</th></tr></thead><tbody>${done.map(tr).join('')}</tbody></table></div>`:''}
     ${open.length||done.length?'':_emptyState(t('pckAdmNone'))}</div>`;
 }
 // The time a person left, typed by an admin (a stretch still open): Riyadh time, not before the check-in, not ahead of

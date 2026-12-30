@@ -709,7 +709,7 @@ function _vendorTierCard(d){
     </div>`).join('');
   return`<div class="ca-row vendor-tier" data-vendor-tier="${esc(id)}">
     <div class="ca-head"><div class="ws-grow"><div class="ca-name">${esc(d.name_en)}${d.name_ar?` <span class="amb-dim" dir="rtl">${esc(d.name_ar)}</span>`:''}</div><div class="ca-when">${esc(_tn('vndTierUsed',W.venues.filter(v=>v.tier_id===id).length))}</div></div><label class="vendor-chk"><input type="checkbox" data-vendor-active${d.active?' checked':''} data-on-change="${_on('_vendorTdSet',id,'active',_P('checked'))}">${t('vndActive')}</label></div>
-    <div class="vendor-form">${txt('name_en','vndLblName','ltr')}${txt('name_ar','vndLblNameAr','rtl')}${num('max_per_month','vndLblMax',t('vndNoLimit'))}${num('horizon_days','vndLblHorizon')}${num('min_lead_days','vndLblLead')}${num('cancel_cutoff_days','vndLblCutoff')}${num('priority','vndLblPriority')}${num('sort','vndLblSort')}</div>
+    <div class="vendor-form">${txt('name_en','vndLblName','ltr')}${txt('name_ar','vndLblNameAr','rtl')}${num('max_per_month','vndLblMax',t('vndNoLimit'))}${num('horizon_days','vndLblHorizon')}${num('min_lead_days','vndLblLead')}${num('cancel_cutoff_days','vndLblCutoff')}${num('priority','vndLblPriority').replace('<input ',`<input title="${esc(t('vndTiersSub'))}" `)}${num('sort','vndLblSort')}</div>
     <div class="vendor-lbl">${t('vndLblModes')}</div><div class="vendor-modes">${modes}</div>
     <div class="vendor-lbl">${t('vndBenefits')}</div><div class="ca-msg-sub">${t('vndBenefitsHint')}</div>
     <div class="vendor-bens">${ben||`<div class="ca-none">${t('vndNoBen')}</div>`}</div>
@@ -779,7 +779,7 @@ function renderVendors(arg){
   const el=document.getElementById('tab-vendors');if(!el)return;
   const W=_vendor(),view=_vendorV();
   if(arg==='list'&&W.bk){const l=document.getElementById('vendor-list');if(l){l.innerHTML=view==='venues'?_vendorVenListHtml():view==='feedback'?_vendorFbListHtml():_vendorReqListHtml();return;}}
-  const head=`<h1 class="page-title">${t('vndTitle')}</h1><div class="page-sub">${t('vndSub')}</div>`; // the section's title above its card (2026-10-27)
+  const head=`<h1 class="page-title">${t('vndTitle')}</h1>`; // the section's title above its card (2026-10-27)
   if(!W.bk){
     let body;
     if(W.missing)body=_emptyState(t('vndNotSetUp'),{cls:'vendor-not-set-up'});
@@ -800,7 +800,7 @@ function renderVendors(arg){
     const cnt=k=>(k==='all'?W.venues:W.venues.filter(v=>v.status===k)).length;
     body=`<div class="filter-bar">${listToolbar({key:'vendorv',q:{v:W.vq,fn:_on('_vendorSearch','vq',_P('value')),ph:t('vndSearchVenue')},csv:W.venues.length?_on('_vendorVenCsv'):'',pills:Object.keys(VENDOR_VS_KEY).map(k=>pill('vf',k,t(VENDOR_VS_KEY[k]),cnt(k))).join('')+pill('vf','all',t('filterAll'),cnt('all')),extra:`<span class="ws-flex1"></span><button type="button" class="btn-primary btn-sm vendor-add-ven" data-on-click="${_on('_vendorVenOpen',null)}">${t('vndAddVenue')}</button>`})}</div><div class="ca-list" id="vendor-list">${_vendorVenListHtml()}</div>`;
   }else if(view==='tiers'){
-    body=!isAdmin()?_emptyState(t('adminOnlyMsg')):`<div class="ca-sub">${t('vndTiersSub')}</div>${(W.tiers||[]).map(x=>_vendorTierCard(_vendorTd(x.id))).join('')||_emptyState(t('vndNone'))}`;
+    body=!isAdmin()?_emptyState(t('adminOnlyMsg')):`${(W.tiers||[]).map(x=>_vendorTierCard(_vendorTd(x.id))).join('')||_emptyState(t('vndNone'))}`;
   }else if(view==='feedback')body=_vendorFbBody(srch,pill);
   else body=_vendorCalHtml();
   el.innerHTML=`${head}

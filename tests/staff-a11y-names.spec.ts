@@ -113,7 +113,7 @@ test.describe('@staff:a11y names, focus and keyboard', () => {
     await page.evaluate(`renderWorkshop()`);
     await expect(title).toBeFocused();
     // a click elsewhere in the section is left alone: the focus goes where the person put it
-    await page.locator('#tab-workshop .page-sub').first().click();
+    await page.locator('#tab-workshop .page-title').first().click();
     await page.locator('#ws-search-input, #tab-workshop .srch-btn').first().focus();
     await page.evaluate(`renderWorkshop(true)`);
     await expect(title).not.toBeFocused();

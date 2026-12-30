@@ -124,7 +124,7 @@ function renderDashboard(){
   let top=hero;
   if(!heroGo&&!okSs&&own.length){const[l,v,sub,go]=own.shift();top=`<button type="button" class="dash-hero" data-on-click="${_on(...go)}"><span class="dash-hero-k">${esc(l)}</span><span class="dash-hero-n"><strong>${v}</strong></span>${sub?`<span class="dash-leg">${sub}</span>`:''}</button>`;}
   while(kps.length<3&&own.length)kps.push(own.shift());
-  el.innerHTML=`<h1 class="page-title">${t('dashTitle')}</h1><div class="page-sub">${t('dashSub')}</div>
+  el.innerHTML=`<h1 class="page-title">${t('dashTitle')}</h1>
     ${_bstDash()}${_dnaCard(q)}
     <div class="dash-top">${top}<div class="dash-kpis">${kps.map(x=>kpi(...x)).join('')}</div></div>
     ${_dashWeek()}${_dashGiven()?'':_kpiCard()}

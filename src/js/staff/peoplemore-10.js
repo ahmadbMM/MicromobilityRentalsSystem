@@ -106,8 +106,8 @@ function _acTplList(today){
 function _acTplHtml(){
   const{all,now}=_acTplList(todayStr()),more=!!S._acTplAll,ar=S.lang==='ar';
   const row=f=>`<div class="am-tag-row" data-tpl="${esc(f.id)}"><strong><bdi>${esc(ar?f.name_ar:f.name)}</bdi></strong><span class="am-meta">${t(f.kind==='goal'?'acKindGo':'acKindCh')} · ${esc(String(f.target))} · ${esc(_acDate(f.from))} – ${esc(_acDate(f.to))}</span><span class="am-meta">${t(f.why)}</span>
-    <div class="cmy-am-tacts"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_acTplUse',f.id)}">${t('acTplUse')}</button></div></div>`;
-  return`<h2 class="form-title cmy-mt12">${t('acTplTitle')}</h2><div class="cmy-am-sub">${t('acTplHint')}</div>
+    <div class="cmy-am-tacts"><button type="button" class="btn-sm btn-secondary" title="${esc(t('acTplHint'))}" data-on-click="${_on('_acTplUse',f.id)}">${t('acTplUse')}</button></div></div>`;
+  return`<h2 class="form-title cmy-mt12">${t('acTplTitle')}</h2>
     ${now.length?`<div class="am-meta"><strong>${t('acTplNow')}</strong></div>${now.map(row).join('')}`:''}
     <button type="button" class="btn-secondary cmy-mt12" aria-expanded="${more}" data-on-click="${_on('_acTplMore')}">${t(more?'acTplLess':'acTplAll')}</button>
     ${more?`<div class="cmy-mt12">${all.map(row).join('')}</div>`:''}
@@ -397,13 +397,13 @@ function _acMonthName(m){try{return _fmtD(new Date(String(m).slice(0,7)+'-15T12:
 function _acMonth0(){return todayStr().slice(0,7)+'-01';}
 function _acClubHtml(){return _acCgHtml()+_acRamHtml();}
 function _acCgHtml(){
-  const L=S._ac.club,head=`<h2 class="form-title">${t('acRxGoalT')}</h2><div class="cmy-am-sub">${t('acRxGoalHelp')}</div>`;
+  const L=S._ac.club,head=`<h2 class="form-title">${t('acRxGoalT')}</h2>`;
   if(!L)return head+_emptyState(t('acMissing'));
   const can=_editOk('community'); // app72-6
   const m0=_acMonth0(),y=+m0.slice(0,4),mo=+m0.slice(5,7),months=[...Array(15)].map((_,i)=>new Date(Date.UTC(y,mo-1+i,1)).toISOString().slice(0,10));
   const rows=L.slice().sort((a,b)=>String(b.month).localeCompare(String(a.month))).map(r=>{const m=String(r.month).slice(0,10),live=m>=m0;
     return`<div class="am-tag-row" data-cgoal="${esc(m)}"><strong>${esc(_acMonthName(m))}</strong><span class="am-meta">${esc(t('acRxStored').replace('{0}',r.target))} · ${t(r.manual?'acRxManual':'acRxSized')}</span>
-      ${live&&can?`<div class="cmy-am-tacts"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_acCgPick',m)}">${t('acRxChange')}</button>${r.manual?_acSureBtn('cg'+m,t('acRxClear'),'_acCgClear',m):''}</div>`:''}</div>`;}).join('')||_emptyState(t('acNone'));
+      ${live&&can?`<div class="cmy-am-tacts"><button type="button" class="btn-sm btn-secondary" title="${esc(t('acRxGoalHelp'))}" data-on-click="${_on('_acCgPick',m)}">${t('acRxChange')}</button>${r.manual?_acSureBtn('cg'+m,t('acRxClear'),'_acCgClear',m):''}</div>`:''}</div>`;}).join('')||_emptyState(t('acNone'));
   const pick=S._acCgM&&months.includes(S._acCgM)?S._acCgM:m0;
   if(!can)return head+rows;
   return head+rows+`<h3 class="tg-sub">${t('acRxSetT')}</h3><div class="inline-form bdg-form" id="ac-cg-form"><div class="form-row">

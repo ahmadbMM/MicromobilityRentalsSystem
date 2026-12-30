@@ -158,7 +158,7 @@ function _rp2HistHtml(n){
 function renderReports(){
   const el=document.getElementById('tab-reports');if(!el)return;
   const R=_rp2();if(S._rp2Want){R.area=S._rp2Want;R.q='';S._rp2Want='';}_rp2LogLoad(false);if(isAdmin())_rpiLoad(false); // the bell's close-out opens the automatic ones
-  el.innerHTML=`${_secHead(t('tabReports'),t('rp2Sub'),'','rp2-head')}
+  el.innerHTML=`${_secHead(t('tabReports'),'','','rp2-head')}
     <div class="rp2-bar"><label class="rp2-q search-wrap"><span class="sr-only">${t('rp2Search')}</span>${_artIcon('search',13)}<input type="search" id="rp2-q" class="search-input" placeholder="${esc(t('rp2Search'))}" value="${esc(R.q)}" data-on-input="${_on('_rp2Search',_P('value'))}"></label>
       <div class="filter-row rp2-areas sec-tabs" role="group" aria-label="${esc(t('rp2Areas'))}">${[['all','filterAll'],...RP2_AREAS,...(isAdmin()?[['auto','rp2Auto']]:[]),['hist','rp2Hist']].map(([k,l])=>`<button type="button" class="filter-pill${R.area===k?' active':''}" aria-pressed="${R.area===k}" data-on-click="${_on('_rp2Set','area',k)}">${t(l)}</button>`).join('')}</div></div>
     <div id="rp2-body"></div>`;

@@ -324,7 +324,6 @@ function renderInventory(){
   else content=`<div id="tab-bikes"></div>`; // full Bikes management UI renders here
   el.innerHTML=`
     <h1 class="page-title">${t('invTitle')}</h1>
-    <div class="page-sub">${t('invSub')}</div>
     <div class="filter-row inv-tabs">
       ${navbtn('bikes',t('invSecBikes'))}
       ${navbtn('equipment',t('invSecEquipment'))}

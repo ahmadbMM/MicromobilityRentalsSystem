@@ -412,6 +412,6 @@ function renderMerch(){
     else if(!S._mrcCfg){_mrcCfgLoad();body=S._mrcCfgErr?_loadErr(esc(t('mrcLoadErr')),_on('_mrcCfgLoad',true)):skeletonList();}
     else body=W.tab==='stock'?_mrcStockHtml():_mrcSettingsHtml();
   }
-  el.innerHTML=`${_secHead(esc(t('mrcTitle')),esc(t('mrcSub')))}${_secFoldRow('merch')}<div class="form-section mrc-sec"><div class="mrc-seg" role="group" aria-label="${esc(t('mrcTitle'))}">${seg}</div>${body}</div>`;
+  el.innerHTML=`${_secHead(esc(t('mrcTitle')))}${_secFoldRow('merch')}<div class="form-section mrc-sec"><div class="mrc-seg" role="group" aria-label="${esc(t('mrcTitle'))}">${seg}</div>${body}</div>`;
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos[0],pos[1]);}catch(_){}}
 }

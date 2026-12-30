@@ -26,16 +26,16 @@ function renderHistory(_resultsOnly){
     ${isAdmin()?`<button type="button" class="filter-pill${S.histView==='incidents'?' active':''}" aria-pressed="${S.histView==='incidents'?'true':'false'}" data-on-click="${_on("_on_renderHistory_9",'incidents')}">${t('incdTitle')}</button>`:''}
   </div>`;
   // Incidents recorded on bookings (round s10, item 49): admins, the latest 200 (the desk part's _incHist)
-  if(S.histView==='incidents'&&isAdmin()){const h=document.getElementById('tab-history');if(h){h.innerHTML=`${_secHead(t('historyTitle'),t('histSub2'),'','hist-mb8')}${_hvPills}<div id="inc-host"></div>`;_incHist();}return;}
+  if(S.histView==='incidents'&&isAdmin()){const h=document.getElementById('tab-history');if(h){h.innerHTML=`${_secHead(t('historyTitle'),'','','hist-mb8')}${_hvPills}<div id="inc-host"></div>`;_incHist();}return;}
   if(_histMoneyViews().some(([k])=>k===S.histView)){ // the audit trail, the exceptions report and the tills (2026-10-09)
     const _hm=document.getElementById('tab-history');
-    if(_hm){_hm.innerHTML=`${_secHead(t('historyTitle'),t('histSub2'),'','hist-mb8')}${_hvPills}<div id="mny-host"></div>`;renderMoneyView(S.histView);}
+    if(_hm){_hm.innerHTML=`${_secHead(t('historyTitle'),'','','hist-mb8')}${_hvPills}<div id="mny-host"></div>`;renderMoneyView(S.histView);}
     return;
   }
   if(['audit','exceptions','till','access','incidents'].includes(S.histView))S.histView='rides'; // a view this account may not open
   if(S.histView==='log'){ // the Action Log lives inside the History tab (Customer activity moved to Customers, 2026-10-07)
     const _hl=document.getElementById('tab-history');
-    if(_hl){_hl.innerHTML=`${_secHead(t('historyTitle'),t('histSub2'),'','hist-mb8')}${_hvPills}<div id="hist-log-host"></div>`;renderLogs();}
+    if(_hl){_hl.innerHTML=`${_secHead(t('historyTitle'),'','','hist-mb8')}${_hvPills}<div id="hist-log-host"></div>`;renderLogs();}
     return;
   }
   const sessions=allSessions();
@@ -136,7 +136,6 @@ function renderHistory(_resultsOnly){
     <div class="section-header hist-mb8">
       <div>
         <h1 class="page-title">${t('historyTitle')}</h1>
-        <div class="page-sub hist-mb0">${t('historySub')} <span>· ${t('histWindowNote')}</span></div>
       </div>
       <div class="hist-action-btns hist-btns">
         ${_hBulk}
@@ -169,7 +168,7 @@ function renderHistory(_resultsOnly){
     <div class="filter-bar">
       ${listToolbar({key:'hist',q:{v:S.histSearch,fn:_on("setHistSearch",_P("value")),ph:t('searchPlaceholder'),id:'hist-search-input'},
         pre:`<label class="filter-sess"><span class="filter-field-lbl">${t('colSession')}</span>
-          ${_spk(`<select id="hist-sess-sel" class="filter-select" data-on-change="${_on("setHistSess",_P("value"))}" aria-label="${esc(t('colSession'))}">${sessOpts}</select>`)}</label>`,
+          ${_spk(`<select id="hist-sess-sel" class="filter-select" title="${esc(t('histWindowNote'))}" data-on-change="${_on("setHistSess",_P("value"))}" aria-label="${esc(t('colSession'))}">${sessOpts}</select>`)}</label>`,
         views:'history',csv:_on("exportHistoryCSV"),csvAny:S.histSess!=='all',f:[_fField(t('filterStatus'),`<select class="filter-select" data-on-change="${_on("setHistStatus",_P("value"))}" aria-label="${esc(t('filterStatus'))}">${hStatusOpts}</select>`)
         +_fField(t('filterPay'),`<select class="filter-select" data-on-change="${_on("setHistPay",_P("value"))}" aria-label="${esc(t('filterPay'))}">${hPayOpts}</select>`)
         +_fField(t('histRangeLabel'),`<select class="filter-select" data-on-change="${_on("setHistRange",_P("value"))}" aria-label="${esc(t('histRangeLabel'))}">${hRangeOpts}</select>`)

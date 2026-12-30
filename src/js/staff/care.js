@@ -161,7 +161,7 @@ function _crPopPaint(first){
   const arm=k=>S._crArm===x.id+'|'+k;
   const rb=(k,cls)=>`<button type="button" class="btn-sm ${arm(k)?'btn-red':cls}" data-on-click="${_on('_crRemedy',x.id,k)}"${x.remedy===k?' aria-pressed="true"':''}>${esc(t(arm(k)?'crSure':CR_REMEDY[k]))}</button>`;
   const msg=ph?_crSorryText(x):'',wa=ph?'https://wa.me/'+ph+'?text='+encodeURIComponent(msg):'';
-  const st=(k,cls)=>x.status===k?'':`<button type="button" class="btn-sm ${cls}" data-on-click="${_on('_crStatus',x.id,k)}">${esc(t({new:'crBackNew',contacted:'crMarkContacted',resolved:'crResolve'}[k]))}</button>`;
+  const st=(k,cls)=>x.status===k?'':`<button type="button" class="btn-sm ${cls}"${k==='contacted'?` title="${esc(t('crSub'))}"`:''} data-on-click="${_on('_crStatus',x.id,k)}">${esc(t({new:'crBackNew',contacted:'crMarkContacted',resolved:'crResolve'}[k]))}</button>`;
   // what staff typed and have not saved stays through a repaint (a remedy's arm, the language, Mark contacted, the owners):
   // a field whose value differs from the one it was drawn with is put back (bug hunt 2026-12-09)
   const CRF=['cause','owner','note','promise','reply'],keep={};
@@ -303,7 +303,7 @@ function renderCare(){
   else if(tab==='set'){_crOwnersLoad();body=_crSetHtml();}
   else if(tab==='ft'||tab==='review')body=`<div id="cr-host" class="cr-host">${skeletonList()}</div>`;
   else body=_crCasesHtml();
-  el.innerHTML=`${_secHead(esc(t('crTitle')),esc(t('crSub')))}${_secFoldRow('care')}${nav}<div class="form-section ws-mt0" id="cr-panel" role="tabpanel" aria-labelledby="cr-tab-${esc(tab)}">${body}</div>`;
+  el.innerHTML=`${_secHead(esc(t('crTitle')))}${_secFoldRow('care')}${nav}<div class="form-section ws-mt0" id="cr-panel" role="tabpanel" aria-labelledby="cr-tab-${esc(tab)}">${body}</div>`;
   // the Care lists build's two tabs draw into the host (named by text: they live in that build's code)
   if(tab==='ft'||tab==='review'){const f=globalThis[tab==='ft'?'_sft'+'Render':'_cxReview'+'Render'],h=document.getElementById('cr-host');if(h){if(typeof f==='function')f(h);else h.innerHTML=_emptyState(esc(t('crSoon')));}}
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos[0],pos[1]);}catch(_){}}

@@ -546,9 +546,8 @@ function _bkPageHtml(b){
       <div class="bk-page-qr" data-u="${esc(u)}">${window.qrcode?_bkQrSvg(u,112):''}</div>
       <div class="bk-page-info">
         <div class="bk-page-h">${t('bkPageTitle')}</div>
-        <div class="bk-page-sub">${t('bkPageSub')}</div>
         <a class="bk-page-url" href="${esc(u)}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(u.replace(/^https:\/\//,''))}</a>
-        <div class="bk-page-btns"><button type="button" class="btn-secondary btn-sm bk-page-copy" data-on-click="${_on("_bkCopyPageUrl",b.bike_number)}">${t('bkPageCopy')}</button><button type="button" class="btn-secondary btn-sm bk-page-qrdl" data-on-click="${_on("_bkDownloadQr",b.bike_number)}">${t('bkPageQrBtn')}</button></div>
+        <div class="bk-page-btns"><button type="button" class="btn-secondary btn-sm bk-page-copy" title="${esc(t('bkPageSub'))}" data-on-click="${_on("_bkCopyPageUrl",b.bike_number)}">${t('bkPageCopy')}</button><button type="button" class="btn-secondary btn-sm bk-page-qrdl" data-on-click="${_on("_bkDownloadQr",b.bike_number)}">${t('bkPageQrBtn')}</button></div>
       </div>
     </div>`;
 }

@@ -49,7 +49,7 @@ function _jvMyHtml(){
     <div class="form-group"><label for="jv-id">${t('jvLoginId')}</label><input id="jv-id" type="text" autocomplete="username" dir="ltr" maxlength="120"></div>
     <div class="form-group"><label for="jv-pwd">${t('jvLoginPwd')}</label><input id="jv-pwd" type="password" ${PW_AT} autocomplete="current-password"></div>
     <div id="jv-err" class="set-err" role="alert"></div>
-    <button type="button" class="btn-primary" id="jv-link" data-on-click="${_on('_jvMyLink')}">${t('jvLinkBtn')}</button>`;
+    <button type="button" class="btn-primary" id="jv-link" title="${esc(t('jvMySub'))}" data-on-click="${_on('_jvMyLink')}">${t('jvLinkBtn')}</button>`;
 }
 async function _jvMyLink(){
   const M=_jvMy(),i=document.getElementById('jv-id'),w=document.getElementById('jv-pwd'),e=document.getElementById('jv-err');
@@ -194,13 +194,13 @@ function renderSettings(){
   _jvMyStale();_acsRead();
   if(S.view==='staff'&&S.staffTab==='settings')_pushNav(); // the address follows the page (/settings, /settings/business, /settings/pricing)
   const sv=(_simpleOn()&&S.setView!=='down')||(S.setView==='places'&&!_plCan())||(S.setView==='personal'&&!_pdrCan())||(S.setView==='shown'&&!_shwCan())||(S.setView==='companies'&&!_cpyCan())||(['errors','renewals'].includes(S.setView)&&!isAdmin())?'account':(S.setView||'account'); // the simple phone view: the account page, and what to do when the site is down
-  if(sv==='personal'){el.innerHTML=`<h1 class="page-title">${t('tabSettings')}</h1><div class="page-sub">${t('pdrSub')}</div>${_setTabs(sv)}<div id="pdr-box"></div>`;_pdrFill();return;}
-  if(sv!=='account'){el.innerHTML=`<h1 class="page-title">${t('tabSettings')}</h1>${sv==='companies'?'':`<div class="page-sub">${t(sv==='shown'?'shwSub':sv==='links'?'lnkSub':sv==='places'?'plPageSub':sv==='pricing'?'prPageSub':sv==='down'?'dwnSub':sv==='errors'?'erpSub':sv==='renewals'?'rnwSub':'bizPageSub')}</div>`}${_setTabs(sv)}${sv==='shown'?_shwHtml():sv==='links'?_lnkHtml():sv==='companies'?_cpySetHtml():sv==='places'?_plSetHtml():sv==='pricing'?_prHtml():sv==='down'?_downHtml():sv==='errors'?_opsW('_erp'+'Html')||skeletonList():sv==='renewals'?_opsW('_rwl'+'Html')||skeletonList():_bizHtml()}`;return;}
+  if(sv==='personal'){el.innerHTML=`<h1 class="page-title">${t('tabSettings')}</h1>${_setTabs(sv)}<div id="pdr-box"></div>`;_pdrFill();return;}
+  if(sv!=='account'){el.innerHTML=`<h1 class="page-title">${t('tabSettings')}</h1>${_setTabs(sv)}${sv==='shown'?_shwHtml():sv==='links'?_lnkHtml():sv==='companies'?_cpySetHtml():sv==='places'?_plSetHtml():sv==='pricing'?_prHtml():sv==='down'?_downHtml():sv==='errors'?_opsW('_erp'+'Html')||skeletonList():sv==='renewals'?_opsW('_rwl'+'Html')||skeletonList():_bizHtml()}`;return;}
   const st=_set(),adm=isAdmin(),off=_ntOff();
   if(st.email===null){st.email='';try{sb.auth.getSession().then(({data})=>{st.email=(data&&data.session&&data.session.user&&data.session.user.email)||'';const v=document.getElementById('set-email-now');if(v)v.textContent=st.email;},()=>{});}catch(_){}}
   const name=S._meName||_opName()||'',ph=S._mePhoto;
   const kinds=[...NT_KINDS,...NT_KINDS_OFF].filter(([k,,sec])=>_deskTabOk(sec)&&(!['incopen','acsidle','acsrev','seeing','renew','slowpage'].includes(k)||isAdmin())),inG=NT_GROUPS.map(g=>g[1]).join(' ').split(' ');
-  el.innerHTML=`<h1 class="page-title">${t('tabSettings')}</h1><div class="page-sub">${t('setSub')}</div>${_setTabs('account')}
+  el.innerHTML=`<h1 class="page-title">${t('tabSettings')}</h1>${_setTabs('account')}
     <div class="set-grid">
       <section class="form-section set-card" aria-labelledby="set-h-prof"><h2 class="form-title" id="set-h-prof">${t('setProfile')}</h2>
         <div class="set-photo-row">
@@ -228,19 +228,17 @@ function renderSettings(){
         <div id="set-pwd-err" class="set-err" role="alert"></div>
         <button type="button" class="btn-secondary" id="set-pwd-save" data-on-click="${_on('_setPwdSave')}">${t('setPwdBtn')}</button>
       </section>
-      ${_mfaOffer()?`<section class="form-section set-card" aria-labelledby="set-h-mfa"><h2 class="form-title" id="set-h-mfa">${t('acsTitle')}</h2><div class="ca-sub">${t('acsSub')}</div><div id="set-mfa"></div></section>`:''}
+      ${_mfaOffer()?`<section class="form-section set-card" aria-labelledby="set-h-mfa"><h2 class="form-title" id="set-h-mfa">${t('acsTitle')}</h2><div id="set-mfa"></div></section>`:''}
       ${S._dvGone?'':`<section class="form-section set-card" aria-labelledby="set-h-dv"><h2 class="form-title" id="set-h-dv">${t('dvTitle')}</h2><div id="set-dv" class="dv-box"></div></section>`}
 ${S._piiMin?'':`      <section class="form-section set-card jv-my" aria-labelledby="set-h-jv"><h2 class="form-title" id="set-h-jv">${t('jvMyTitle')}</h2>
-        <div class="ca-sub">${t('jvMySub')}</div><div id="jv-my-box">${_jvMyHtml()}</div>
+        <div id="jv-my-box">${_jvMyHtml()}</div>
       </section>`}
       ${_tmxMyHtml()}
       ${_atwSetHtml()}
-      <section class="form-section set-card" aria-labelledby="set-h-nt"><h2 class="form-title" id="set-h-nt">${t('setNotif')}</h2>
-        <div class="ca-sub">${t('setNotifSub')}</div>
+      <section class="form-section set-card" aria-labelledby="set-h-nt" title="${esc(t('setNotifSub'))}"><h2 class="form-title" id="set-h-nt">${t('setNotif')}</h2>
         ${NT_GROUPS.map(([g,secs])=>{const ks=kinds.filter(x=>secs?secs.split(' ').includes(x[2]):!inG.includes(x[2]));return ks.length?`<div class="set-togs set-ntg" role="group" aria-label="${esc(t(g))}"><div class="set-ntg-h" aria-hidden="true">${esc(t(g))}</div>${ks.map(([k,l])=>`<label class="set-tog"><input type="checkbox" data-nt-kind="${k}"${off.includes(k)?'':' checked'} data-on-change="${_on('_setNtToggle',k,_P('checked'))}"><span>${t(l)}</span></label>`).join('')}</div>`:'';}).join('')}
       </section>
-      <section class="form-section set-card" aria-labelledby="set-h-dev"><h2 class="form-title" id="set-h-dev">${t('setDevice')}</h2>
-        <div class="ca-sub">${t('setDeviceSub')}</div>
+      <section class="form-section set-card" aria-labelledby="set-h-dev" title="${esc(t('setDeviceSub'))}"><h2 class="form-title" id="set-h-dev">${t('setDevice')}</h2>
         <div class="set-togs">
           <label class="set-tog"><input type="checkbox" id="set-simple"${_simplePref()?' checked':''} data-on-change="${_on('_setSimple',_P('checked'))}"><span>${t('setPhoneSimple')}<small class="set-hint">${t('setPhoneHint')}</small></span></label>
           <label class="set-tog"><input type="checkbox" id="set-wake"${_wakePref()?' checked':''} data-on-change="${_on('_setDevPref','cq_wake',_P('checked'))}"><span>${t('setWake')}</span></label>
@@ -438,7 +436,7 @@ function _plEdRender(){
         <div class="ns-days-row" role="group" aria-labelledby="pl-tk-lbl">${PL_TICKS.map(k=>`<button type="button" class="toggle-btn${E.ticks.includes(k)?' active':''}" aria-pressed="${E.ticks.includes(k)}" data-pl-tick="${k}" data-on-click="${_on('_plEdTick',k,_EL)}">${t('plT_'+k)}</button>`).join('')}</div></div>
       ${ks.length?`<fieldset class="pl-kinds"><legend class="pl-lbl">${t('plSess')}</legend>${ks.map(g=>{const on=g.k in E.kinds?E.kinds[g.k]:g.n===g.all.length;return`<label><input type="checkbox" data-pl-kind="${esc(g.k)}"${on?' checked':''} data-on-change="${_on('_plEdKind',g.k,_P('checked'))}"> <span>${esc(g.nm)}</span> <small>${esc(t('plKindN').replace('{0}',g.n).replace('{1}',g.all.length))}</small></label>`;}).join('')}</fieldset>`:''}
       <div class="ca-actions">
-        <button type="button" class="btn-primary" id="pl-save"${dis} data-on-click="${_on('_plEdSave')}">${t('saveBtn')}</button>
+        <button type="button" class="btn-primary" id="pl-save" title="${esc(t('plPageSub'))}"${dis} data-on-click="${_on('_plEdSave')}">${t('saveBtn')}</button>
         <button type="button" class="btn-secondary"${E.busy?' disabled':''} data-on-click="${_on('_plEdClose')}">${t('cancelBtn')}</button>
         ${E.id?`<button type="button" class="btn-red pl-del"${dis} data-on-click="${_on('_plEdDel')}">${t('pmInvRemove')}</button>`:''}
       </div>
@@ -636,10 +634,10 @@ function _bizFieldHtml(card,[k,l,kind,ex],ro){
 function _bizCardsHtml(){
   const ro=!isAdmin();
   const cards=BIZ_CARDS.filter(c=>c[0]!=='signins'||S._acs).map(([id,tl,sub,fs])=>`<section class="form-section set-card${id==='reasons'||id==='lists'||id==='bring'||id==='crewneed'||id==='caldays'?' set-wide':''}" aria-labelledby="biz-h-${id}" data-biz-card="${id}">
-    <h2 class="form-title" id="biz-h-${id}">${t(tl)}</h2><div class="ca-sub">${t(sub)}</div>
+    <h2 class="form-title" id="biz-h-${id}">${t(tl)}</h2>
     ${fs.map(f=>_bizFieldHtml(id,f,ro)).join('')}
     <div id="biz-err-${id}" class="set-err" role="alert"></div>
-    ${ro?'':`<button type="button" class="btn-primary" id="biz-save-${id}" data-on-click="${_on('_bizCardSave',id)}">${t('saveBtn')}</button>`}
+    ${ro?'':`<button type="button" class="btn-primary" id="biz-save-${id}" title="${esc(t(sub))}" data-on-click="${_on('_bizCardSave',id)}">${t('saveBtn')}</button>`}
   </section>`).join('');
   return`${ro?`<div class="tm-note">${t('bizReadOnly')}</div>`:''}${S._bizNoRpc?`<div class="tm-note">${t('dbPending')}</div>`:''}<div class="set-grid">${cards}${_retHtml(ro)}${_s10W('_ck'+'SetHtml',ro)}${_evsHtml(ro)}</div>`;
 }
@@ -720,7 +718,7 @@ const RET_KEYS=[['staff_actions','retStaffActions','m',24],['customer_activity',
 function _retHtml(ro){
   const R=_biz('retention',null)||{},dis=ro?' disabled':'';
   const P=S._retPrev;
-  return`<section class="form-section set-card set-wide" aria-labelledby="biz-h-ret" data-biz-card="retention"><h2 class="form-title" id="biz-h-ret">${t('rtnKeepTitle')}</h2><div class="ca-sub">${t('retSub')}</div>
+  return`<section class="form-section set-card set-wide" aria-labelledby="biz-h-ret" data-biz-card="retention"><h2 class="form-title" id="biz-h-ret">${t('rtnKeepTitle')}</h2>
     <div class="biz-kpi">${RET_KEYS.map(([k,l,u,d])=>`<div class="form-group"><label for="ret-${k}">${t(l)} (${t(u==='m'?'retMonths':'retDays')})</label><input id="ret-${k}" type="text" data-num inputmode="numeric" min="${u==='m'?1:7}" max="${u==='m'?120:3650}" step="1" value="${R[k]!=null?esc(String(R[k])):''}" placeholder="${d}"${dis}></div>`).join('')}
     <div class="form-group"><label for="ret-anon">${t('retAnon')}</label><input id="ret-anon" type="text" data-num inputmode="numeric" min="0" max="20" step="1" value="${R.anon_years?esc(String(R.anon_years)):''}" placeholder="0"${dis}><div class="set-hint">${t('retAnonHint')}</div></div></div>
     ${S._acs?`<label class="set-tog"><input type="checkbox" id="ret-del"${R.del_auto===true?' checked':''}${dis}><span>${t('retDelAuto')}</span></label>`:''}
@@ -728,7 +726,7 @@ function _retHtml(ro){
     ${P?`<div class="ret-prev" role="status">${t('retPreview')}: ${[...RET_KEYS.map(([k,l])=>`${t(l)} <b>${Number(P[k])||0}</b>`),`${t('retAnonShort')} <b>${Number(P.anon)||0}</b>`].join(' · ')}</div>`:''}
     ${ro?'':`<div class="tm-op-acts"><button type="button" class="btn-primary" id="ret-save" data-on-click="${_on('_retSave')}">${t('saveBtn')}</button>
       <button type="button" class="btn-secondary" id="ret-preview" data-on-click="${_on('_retPreview')}">${t('retPreviewBtn')}</button>
-      <button type="button" class="btn-red" id="ret-purge" data-on-click="${_on('_retPurge')}">${t('retPurgeBtn')}</button></div>`}
+      <button type="button" class="btn-red" id="ret-purge" title="${esc(t('retSub'))}" data-on-click="${_on('_retPurge')}">${t('retPurgeBtn')}</button></div>`}
   </section>`;
 }
 async function _retSave(){
@@ -777,14 +775,14 @@ if(S.staffTab==='settings'&&S.setView==='pricing')renderSettings();}},()=>{});}
       <td>${num(`pr-${slug}-p`,RIDE_PRICES[ty],t('prFare')+' '+typeLabel(ty))}</td>
       <td>${num(`pr-${slug}-m`,r.max_price!=null?r.max_price:null,t('prMax')+' '+typeLabel(ty),RIDE_PRICES_MAX[ty])}</td>
       <td>${emp?num(`pr-${slug}-e`,EMPLOYEE_PRICES[ty]!=null?EMPLOYEE_PRICES[ty]:null,t('prEmp')+' '+typeLabel(ty),RIDE_PRICES[ty]):'<span class="hist-c-muted">—</span>'}</td>
-      <td>${ro?'':`<button type="button" class="btn-sm btn-green" data-on-click="${_on('_prSave',ty)}">${t('saveBtn')}</button>`}</td></tr>`;}).join('');
-  return`${ro?`<div class="tm-note">${t('bizReadOnly')}</div>`:''}<section class="form-section set-card set-wide" aria-labelledby="pr-h"><h2 class="form-title" id="pr-h">${t('prTitle')}</h2><div class="ca-sub">${t('prSub')}</div>
+      <td>${ro?'':`<button type="button" class="btn-sm btn-green" title="${esc(t('prSub'))}" data-on-click="${_on('_prSave',ty)}">${t('saveBtn')}</button>`}</td></tr>`;}).join('');
+  return`${ro?`<div class="tm-note">${t('bizReadOnly')}</div>`:''}<section class="form-section set-card set-wide" aria-labelledby="pr-h"><h2 class="form-title" id="pr-h">${t('prTitle')}</h2>
     <div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="table-wrapper"><table class="queue-table pr-table"><thead><tr><th>${t('bikeTypeLabel')}</th><th>${t('prFare')}</th><th>${t('prMax')}</th><th>${t('prEmp')}</th><th></th></tr></thead><tbody>${body}</tbody></table></div>
     <div class="set-hint">${t('prEmpRule')}</div>
     <div id="pr-err" class="set-err" role="alert"></div></section>
-    <section class="form-section set-card" aria-labelledby="pr-h2"><h2 class="form-title" id="pr-h2">${t('prDefault')}</h2><div class="ca-sub">${t('prDefaultSub')}</div>
+    <section class="form-section set-card" aria-labelledby="pr-h2"><h2 class="form-title" id="pr-h2">${t('prDefault')}</h2>
       <div class="form-group"><label for="pr-default">${t('prFare')}</label>${num('pr-default',_biz('default_price',null),t('prDefault'),_bizDefOf('default_price')??DEFAULT_PRICE)}</div>
-      ${ro?'':`<button type="button" class="btn-primary" data-on-click="${_on('_prDefaultSave')}">${t('saveBtn')}</button>`}</section>`;
+      ${ro?'':`<button type="button" class="btn-primary" title="${esc(t('prDefaultSub'))}" data-on-click="${_on('_prDefaultSave')}">${t('saveBtn')}</button>`}</section>`;
 }
 async function _prSave(ty){
   if(!isAdmin())return;
@@ -825,8 +823,7 @@ function _setMine(){
   const secs=_staffSections().filter(_deskTabOk),st=_pref('start',''),tb=_tbMine()||_n6uTbDef(),full=tb.length>=4;
   let fs='100',dn='auto';try{fs=localStorage.getItem('cq_text_size')||'100';dn=localStorage.getItem('cq_staff_density')||'auto';}catch(_){}
   const seg=(id,cur,opts,fn)=>`<div class="set-seg" role="group" aria-labelledby="${id}">${opts.map(([v,l])=>`<button type="button" class="toggle-btn${cur===v?' active':''}" aria-pressed="${cur===v}" data-set-${fn}="${v}" data-on-click="${_on('_setUi',fn,v)}">${l}</button>`).join('')}</div>`;
-  return`<section class="form-section set-card" aria-labelledby="set-h-pers"><h2 class="form-title" id="set-h-pers">${t('setPersonal')}</h2>
-      <div class="ca-sub">${t('setPersonalSub')}</div>
+  return`<section class="form-section set-card" aria-labelledby="set-h-pers" title="${esc(t('setPersonalSub'))}"><h2 class="form-title" id="set-h-pers">${t('setPersonal')}</h2>
       <div class="form-group"><label for="set-start">${t('setStartOn')}</label><select id="set-start" class="filter-select" data-on-change="${_on('_setStart',_P('value'))}"><option value="">${t('setStartUsual')}</option>${secs.map(k=>`<option value="${k}"${st===k?' selected':''}>${esc(_sectionName(k))}</option>`).join('')}</select></div>
       <div class="form-group"><label for="set-lang">${t('setLanguage')}</label><select id="set-lang" class="filter-select" data-on-change="${_on('_setLangPick',_P('value'))}">${LANGS_ST.map(l=>`<option value="${l.code}" lang="${l.code}"${S.lang===l.code?' selected':''}>${esc(l.label)}</option>`).join('')}</select></div>
       <fieldset class="set-tb"><legend class="set-k">${t('setTabBar')}</legend><div class="set-hint">${t('setTabBarHint')}</div>
@@ -835,8 +832,7 @@ function _setMine(){
       <div class="set-k">${t('setFilters')}</div><div class="set-hint">${t('setFiltersHint')}</div>
       <button type="button" class="btn-sm btn-secondary" id="set-st-reset" data-on-click="${_on('_setFiltersReset')}">${t('setFiltersReset')}</button>
     </section>
-    <section class="form-section set-card" aria-labelledby="set-h-disp"><h2 class="form-title" id="set-h-disp">${t('setDisplay')}</h2>
-      <div class="ca-sub">${t('setDeviceSub')}</div>
+    <section class="form-section set-card" aria-labelledby="set-h-disp" title="${esc(t('setDeviceSub'))}"><h2 class="form-title" id="set-h-disp">${t('setDisplay')}</h2>
       <div class="set-k" id="set-fs-l">${t('setTextSize')}</div>${seg('set-fs-l',fs,[['100','100%'],['115','115%'],['130','130%']],'fs')}
       <div class="set-k" id="set-dn-l">${t('setDensity')}</div>${seg('set-dn-l',dn,[['auto',t('setDnAuto')],['compact',t('setCompact')],['comfortable',t('setComfortable')]],'dn')}
       <div class="set-hint">${t('setDensityHint')}</div>
@@ -892,7 +888,6 @@ function _tplSection(){
   if(!isAdmin())return'';
   if(S._tpl===undefined&&!_tplP){_tplLoad().then(()=>{if(S.staffTab==='settings'&&S._tpl!==undefined)renderSettings();});}
   return`<section class="form-section set-card set-wide" aria-labelledby="set-h-tpl"><h2 class="form-title" id="set-h-tpl">${t('tplTitle')}</h2>
-    <div class="ca-sub">${t('tplSub')}</div>
     ${TPL.map(([g,list])=>`<div class="tpl-grp"><div class="set-k">${t(g)}</div>${list.filter(r=>_tplListed(r[0])).map(([id,lbl])=>{const own=_tplOwnAny(id);
       return`<button type="button" class="tpl-row" data-tpl="${id}" data-on-click="${_on('_tplOpen',id)}"><span>${t(lbl)}</span>${own?`<span class="tpl-own">${t('tplCustom')}</span>`:''}<span class="tpl-edit">${t('tplEdit')}</span></button>`;}).join('')}</div>`).join('')}
   </section>`;

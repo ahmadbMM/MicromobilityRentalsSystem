@@ -139,7 +139,7 @@ function renderTestimonials(){
         f:[main,adv,[..._fS(_tsmV,'about src stars'),..._fS(_tsmV,'ph feat',true)],renderTestimonials],csv:_tsmShown().length?_on('_tsmCsv'):''})}</div>
       <div id="tsm-list">${_tsmListHtml()}</div>`;
   }
-  el.innerHTML=`${_secHead(esc(t('qtTitle')),esc(t('qtSub')))}${_pplDeskHead('testimonials')}<div class="form-section ws-mt0">${body}</div>`;
+  el.innerHTML=`${_secHead(esc(t('qtTitle')))}${_pplDeskHead('testimonials')}<div class="form-section ws-mt0">${body}</div>`;
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos[0],pos[1]);}catch(_){}}
 }
 // The switch (admins): a question naming what it turns on or off, then site_content testimonials.on, logged with an Undo.

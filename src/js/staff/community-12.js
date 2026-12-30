@@ -29,7 +29,7 @@ function renderBadgeRequests(){
   _bdrLoad();_bdgLoad(); // the badges and who holds them: Give, and "Already holds this badge"
   const W=_bdrV(),rows=S._bdrRows;
   const a=document.activeElement,fid=a&&a.id&&el.contains(a)&&/^(bdr-q|bdr-n-\d+)$/.test(a.id)?a.id:'',pos=fid?[a.selectionStart,a.selectionEnd]:null; // a search or a note in use
-  const head=`${_secHead(t('bdrStTitle'),t('bdrStSub'))}${_pplDeskHead('badgereq')}`;
+  const head=`${_secHead(t('bdrStTitle'))}${_pplDeskHead('badgereq')}`;
   let body;
   if(S._bdrGone)body=_emptyState(t('bdrStNoDb'));
   else if(!rows)body=S._bdrErr?_loadErr(t('errConnection'),_on("_bdrLoad",true)):skeletonList();
@@ -84,7 +84,7 @@ function _bdrStRow(r){
     <div class="bdr-side">${pf}${p?'':hide}</div></div>
     ${p?`<div class="bdr-dec">
       <div class="form-group"><label for="bdr-n-${esc(String(r.id))}">${t('bdgNoteLabel')} <span class="label-hint">(${t('optionalLabel')})</span></label><input id="bdr-n-${esc(String(r.id))}" type="text" maxlength="140" value="${esc((S._bdrNote||{})[r.id]||'')}" placeholder="${esc(t('bdrStNotePh'))}" data-on-input="${_on("_bdrNoteIn",r.id,_EL)}"></div>
-      <div class="bdr-acts">${_bdgCanGive(b)?`<button type="button" class="btn-sm btn-primary" data-on-click="${_on("_bdrGive",r.id)}">${t(held?'bdrStClose':'bdgGiveBtn')}</button>`:''}<button type="button" class="btn-sm ${sure?'btn-red':'btn-secondary'}" data-on-click="${_on("_bdrDecline",r.id)}">${t(sure?'bdrStDeclineSure':'bdrStDecline')}</button>${_appCustBtn(c&&c.id)}${hide}</div>
+      <div class="bdr-acts">${_bdgCanGive(b)?`<button type="button" class="btn-sm btn-primary" title="${esc(t('bdrStSub'))}" data-on-click="${_on("_bdrGive",r.id)}">${t(held?'bdrStClose':'bdgGiveBtn')}</button>`:''}<button type="button" class="btn-sm ${sure?'btn-red':'btn-secondary'}" title="${esc(t('bdrStSub'))}" data-on-click="${_on("_bdrDecline",r.id)}">${t(sure?'bdrStDeclineSure':'bdrStDecline')}</button>${_appCustBtn(c&&c.id)}${hide}</div>
     </div>`:''}
   </div>`;
 }

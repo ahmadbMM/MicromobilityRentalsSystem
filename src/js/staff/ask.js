@@ -80,7 +80,7 @@ function _askListHtml(){
         extra:_askCan()?`<button type="button" class="btn-sm btn-primary ask-new" data-on-click="${_on('_askNew')}">${_askIc('plus',13)} ${esc(t('askNew'))}</button>`:''})}</div>
       <div class="ask-list" id="ask-list">${L.map(_askRowHtml).join('')||_emptyState(esc(t(A.pages.length?'askNoMatch':'askEmpty')))}</div>`;
   }
-  return`${_secHead(esc(t('tabAsk')),esc(t('askSub')))}${_pplDeskHead('ask')}<div class="form-section ws-mt0">${body}</div>`;
+  return`${_secHead(esc(t('tabAsk')))}${_pplDeskHead('ask')}<div class="form-section ws-mt0">${body}</div>`;
 }
 
 // ── One page: its setup, its answers, its results ──

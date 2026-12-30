@@ -266,7 +266,7 @@ function renderWorkshop(listOnly){
   const W=_ws();_stLoad('workshop');
   if(listOnly&&W.jobs){const l=document.getElementById('ws-list');if(l){l.innerHTML=_wsListHtml();return;}}
   // the section's own title above its card, as every section opens (2026-10-27; it was the card's heading)
-  const head=`<h1 class="page-title">${t('wsTitle')}</h1><div class="page-sub">${t('wsSub')}</div>`;
+  const head=`<h1 class="page-title">${t('wsTitle')}</h1>`;
   if(!W.jobs){
     let body;
     if(W.missing)body=_emptyState(t('wsNotSetUp'),{cls:'ws-not-set-up'});

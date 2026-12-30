@@ -29,7 +29,7 @@ function renderCollect(){
       <span class="co-who"><b>${esc(e.name||'')}</b>${pos?` <small>${esc(pos)}</small>`:''}</span>${n}
       <span class="co-spec">${e.height?`<bdi>${esc(String(e.height))} ${t('cmUnit')}</bdi> · `:''}${esc(typeLabel(ty))}${sz&&sz!==typeLabel(ty)?` · <b>${esc(sz)}</b>`:''}</span>
       <span class="co-meta">${_coWait(e.checkedInAt)}${a?'':` · <span class="co-both">${esc(t('coEither'))}</span>`}${_coOffTv(e)?` · <span class="co-off">${esc(t('coOffTv'))}</span>`:''}</span>
-      <span class="co-acts"><button type="button" class="btn-primary co-hand" aria-label="${esc(t('coHanded')+' · #'+(e.queueNum??'')+' '+(e.name||''))}" data-on-click="${_on('_coHand',e.id,true)}">${esc(t('coHanded'))}</button>${ty==='Any'||ty==='Kids'||!a||e.collectArea||bikeFit(e.height,ty)==='Kids'?_rowMenu('co:'+e.id,[a!=='road'?mv(e,'road'):null,a!=='hm'?mv(e,'hm'):null],t('coTitle'),'#'+(e.queueNum??'')+' '+(e.name||'')):''}</span>${_coErrHtml(e.id)}
+      <span class="co-acts"><button type="button" class="btn-primary co-hand" title="${esc(t('coSub'))}" aria-label="${esc(t('coHanded')+' · #'+(e.queueNum??'')+' '+(e.name||''))}" data-on-click="${_on('_coHand',e.id,true)}">${esc(t('coHanded'))}</button>${ty==='Any'||ty==='Kids'||!a||e.collectArea||bikeFit(e.height,ty)==='Kids'?_rowMenu('co:'+e.id,[a!=='road'?mv(e,'road'):null,a!=='hm'?mv(e,'hm'):null],t('coTitle'),'#'+(e.queueNum??'')+' '+(e.name||'')):''}</span>${_coErrHtml(e.id)}
     </div>`;};
   const swCard=e=>{const p=e.bikeProblem,a=_coSwapArea(e),own=!!_coAreaOf({typePreference:p.type}),n=nt(e);
     return`<div class="co-row co-row-sw${n?' co-row-n':''}" data-id="${esc(e.id)}">
@@ -37,7 +37,7 @@ function renderCollect(){
       <span class="co-who"><span class="co-sw">${esc(t('zkSwap'))}</span> <b>${esc(e.name||'')}</b></span>${n}
       <span class="co-spec">${esc(typeLabel(p.type||'Any'))}${p.size&&p.size!==p.type?` · <b>${esc(sizeName(p.size))}</b>`:''} · <b>${esc(_swapFault(p.fault))}</b></span>
       <span class="co-meta">${esc(fmt12h(_ksaHm(p.at)))}${a?'':` · <span class="co-both">${esc(t('coEither'))}</span>`}</span>
-      <span class="co-acts"><button type="button" class="btn-primary co-hand" aria-label="${esc(t('zkSwap')+', '+t('coHanded')+' · #'+(e.queueNum??'')+' '+(e.name||''))}" data-on-click="${_on('_coSwapHand',e.id,true)}">${esc(t('coHanded'))}</button>${own?'':_rowMenu('co:'+e.id,[a!=='road'?mv(e,'road'):null,a!=='hm'?mv(e,'hm'):null],t('coTitle'),'#'+(e.queueNum??'')+' '+(e.name||''))}</span>${_coErrHtml(e.id)}
+      <span class="co-acts"><button type="button" class="btn-primary co-hand" title="${esc(t('coSub'))}" aria-label="${esc(t('zkSwap')+', '+t('coHanded')+' · #'+(e.queueNum??'')+' '+(e.name||''))}" data-on-click="${_on('_coSwapHand',e.id,true)}">${esc(t('coHanded'))}</button>${own?'':_rowMenu('co:'+e.id,[a!=='road'?mv(e,'road'):null,a!=='hm'?mv(e,'hm'):null],t('coTitle'),'#'+(e.queueNum??'')+' '+(e.name||''))}</span>${_coErrHtml(e.id)}
     </div>`;};
   host.innerHTML=`<div class="filter-row co-areas">${pill('road',t('coRoad'))}${pill('hm',t('coHm'))}${pill('all',t('coAll'))}<button type="button" class="btn-sm btn-secondary co-tvbtn" data-on-click="${_on('_tvOpen')}">${esc(t('tvTitle'))}</button></div>
     ${sw.length?`<h2 class="form-title">${esc(t('coSwapT'))} (${sw.length})</h2><div class="co-list co-swaps">${sw.map(swCard).join('')}</div>`:''}

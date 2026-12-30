@@ -18,7 +18,7 @@ function renderLockers(){
   else if(!L.lockers||!L.days[day])body=L.err?_loadErr(t('errConnection'),_on("_lkReload")):skeletonList();
   else body=v==='units'?_lkUnitsHtml():v==='reservations'?_lkResHtml(day):_lkBoardHtml(day);
   const dayPick=v==='units'||v==='history'||v==='items'||v==='report'?'':`<label class="filter-field lk-day"><span class="filter-field-lbl">${t('lkDay')}</span><input type="date" id="lk-day" value="${esc(day)}" data-on-change="${_on("_lkSetDay",_P("value"))}"></label>`;
-  el.innerHTML=`${_secHead(t('tabLockers'),t('lkSub'))}
+  el.innerHTML=`${_secHead(t('tabLockers'))}
     <div class="filter-bar"><div class="filter-row sec-tabs">${tab('board','lkViewBoard')}${tab('reservations','lkViewRes')}${tab('units','lkViewUnits')}${tab('items','lkItems')}${tab('report','lkViewReport')}${tab('history','lkViewHist')}${dayPick}
       ${v==='units'||v==='items'||v==='report'||L.gone||!_editOk('lockers')?'':`<button type="button" class="btn-primary btn-sm lk-rent-btn" data-on-click="${_on("_lkRentOpen",'',day)}">${t('lkRent')}</button>`}${_dqChipHtml()}</div></div>
     <div class="form-section ws-mt0">${body}</div>`;

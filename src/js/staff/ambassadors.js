@@ -84,7 +84,7 @@ function renderAmbassadors(listOnly){
   const el=document.getElementById('tab-ambassadors');if(!el)return;
   const W=_amb();
   if(listOnly&&W.rows){const l=document.getElementById('amb-list');if(l){l.innerHTML=_ambListHtml();return;}}
-  const head=`<h1 class="page-title">${t('amTitle')}</h1><div class="page-sub">${t('amSub')}</div>`; // the section's title above its card (2026-10-27)
+  const head=`<h1 class="page-title">${t('amTitle')}</h1>`; // the section's title above its card (2026-10-27)
   if(!W.rows){
     let body;
     if(W.missing)body=_emptyState(t('amNotSetUp'),{cls:'amb-not-set-up'});

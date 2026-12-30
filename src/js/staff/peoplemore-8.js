@@ -25,10 +25,10 @@ function _hpStaffHtml(){
     .sort((a,b)=>stepOf(b)-stepOf(a)||daysOf(b)-daysOf(a)||String(a.name||'').localeCompare(String(b.name||'')));
   const cap=S._hpCap||50;
   const rows=list.slice(0,cap).map(c=>{const s=stepOf(c),nm=c.name||'—';
-    return`<div class="tg-row" data-hp="${esc(c.id)}"><span class="tg-who"><strong>${esc(nm)}</strong><small>${c.phone?_pii('phone',c.phone,c.id):_pii('email',c.email,c.id)}</small></span>${D?`<span class="hp-dn">${esc(t('hpDaysN').replace('{0}',daysOf(c)))}</span>`:''}
+    return`<div class="tg-row" data-hp="${esc(c.id)}"><span class="tg-who"><strong>${esc(nm)}</strong><small>${c.phone?_pii('phone',c.phone,c.id):_pii('email',c.email,c.id)}</small></span>${D?`<span class="hp-dn" title="${esc(t('hpSub'))}">${esc(t('hpDaysN').replace('{0}',daysOf(c)))}</span>`:''}
       ${can?`<select class="hp-sel" aria-label="${esc(t('hpStepFor').replace('{0}',nm))}" data-on-change="${_on('_hpSet',c.id,_P('value'))}">${HP_STEP_KEYS.map((k,i)=>`<option value="${i}"${i===s?' selected':''}>${esc(t(k))}</option>`).join('')}</select>`
         :`<span class="am-meta hp-step-ro">${esc(t(HP_STEP_KEYS[s]))}</span>`}</div>`;}).join('');
-  return`<div class="form-section" id="hp-staff"><h2 class="form-title">${t('hpTitle')}</h2><div class="cmy-am-sub">${t('hpSub')}</div>
+  return`<div class="form-section" id="hp-staff"><h2 class="form-title">${t('hpTitle')}</h2>
     <div class="form-group"><label for="hp-q">${t('ttSearch')}</label><div class="search-wrap">${_artIcon('search',13)}<input id="hp-q" type="text" class="search-input" autocomplete="off" placeholder="${esc(t('ttSearch'))}" value="${esc(S._hpQ||'')}" data-on-input="${_on('_hpQInput',_P('value'))}"></div></div>
     <div class="tg-holders">${rows||_emptyState(t(find?'commAddNoMatch':'hpNone'))}
     ${list.length>cap?`<div class="cmy-more"><button type="button" class="btn-secondary" data-on-click="${_on('_hpMore')}">${t('amShowMore').replace('{0}',String(Math.min(list.length-cap,100)))}</button></div>`:''}</div></div>`;

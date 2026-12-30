@@ -1107,7 +1107,7 @@ function _anMonthsView(){
   const tm=todayStr().slice(0,7); // this year's line stops at the running month: the months to come were drawn as 0 SAR
   const chart=_areaChart([{vals:mo.filter(m=>ty+'-'+m<=tm).map(m=>val(ty,m)),color:_thc('--green','#03ff89'),label:ty,fill:true},{vals:mo.map(m=>val(String(ty-1),m)),color:'rgba(var(--tint-rgb),.35)',label:String(ty-1),fill:false,dashed:true}],
     mo.map(m=>{try{return _fmtD(new Date(ty+'-'+m+'-15T12:00:00Z'),{month:'short',timeZone:'UTC'});}catch(_){return m;}}),{unitPfx:'SAR '}); // the month alone: cutting the year off left "out. de" in Portuguese
-  return`<div class="analytics-section-title">${t('anNavMonths')}</div><div class="page-sub">${t('anMoSub')}</div>${_anYKindOn()?`<div class="an-fc-note an-kind-note">${t('anKindSrvNote')}</div>`:''}
+  return`<div class="analytics-section-title">${t('anNavMonths')}</div>${_anYKindOn()?`<div class="an-fc-note an-kind-note">${t('anKindSrvNote')}</div>`:''}
     <div class="chart-card"><div class="chart-card-title">${t('anMoChart').replace('{0}',ty).replace('{1}',String(ty-1))}</div>${chart}</div>
     <div class="chart-card"><div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="an-scroll-x"><table class="t-cards analytics-trend-table an-w100" data-nosort><thead><tr><th>${t('anMoMonth')}</th><th>${t('anTotalRides')}</th><th>${t('anRiders')}</th><th>${t('anCollected')}</th><th>${t('anMoTill')}</th><th>${t('statusNoshow')}</th><th>${t('anCancellations')}</th><th>${t('anAvgOccupancy')}</th></tr></thead><tbody>${rows||`<tr><td colspan="8" class="an-c-muted">${t('anNoData2')}</td></tr>`}</tbody></table></div></div>`;
 }

@@ -52,8 +52,8 @@ function _apSettings(){
       :d.field==='heard_from'?sel(HEARD_OPTS.map(x=>[x,heardLabel(x)]))
       :d.field==='nationality'&&d.op!=='contains'?`<select id="ca-rd-val" class="filter-select" aria-label="${esc(t('caRuleValue'))}" data-on-change="${_on("_caRdVal",_P("value"))}"><option value="">${esc(t('selectNationalityOpt'))}</option>${nationalityOpts(d.value)}</select>` // "is": the stored country name, picked (a name typed in the desk's language never matched)
       :`<input id="ca-rd-val" class="search-input ca-rd-in" type="${d.field==='age'?'number':'text'}" ${d.field==='age'?'min="1" max="120"':'maxlength="60"'} value="${esc(d.value||'')}" aria-label="${esc(t('caRuleValue'))}" placeholder="${esc(t('caRuleValue'))}" data-on-input="${_on("_caRdVal",_P("value"))}">`;
-    body=`<div class="ap-k">${t('apDefTags')}</div><div class="ap-sub">${t('apDefTagsSub')}</div><div class="ca-ap-tags">${defChips||`<span class="am-meta">${t('amNoTags')}</span>`}</div>
-      <div class="ap-k">${t('apRules')}</div><div class="ap-sub">${t('apRulesSub')}</div>
+    body=`<div class="ap-k">${t('apDefTags')}</div><div class="ca-ap-tags" title="${esc(t('apDefTagsSub'))}">${defChips||`<span class="am-meta">${t('amNoTags')}</span>`}</div>
+      <div class="ap-k">${t('apRules')}</div>
       ${c.rules.map(r=>`<div class="ap-rule"><span>${esc(_caRuleText(r))}</span><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_caRuleDel",r.id)}">${t('deleteBtn')}</button></div>`).join('')||`<div class="am-meta ap-none">${t('apNoRules')}</div>`}
       <div class="ap-rule-new">
         <select class="filter-select" aria-label="${esc(t('caRuleField'))}" data-on-change="${_on("_caRuleDraft","field",_P("value"))}">${CA_RULE_FIELDS.map(([k,l])=>`<option value="${k}"${d.field===k?' selected':''}>${esc(t(l))}</option>`).join('')}</select>
@@ -61,12 +61,12 @@ function _apSettings(){
         ${valIn}
         <select class="filter-select" aria-label="${esc(t('caRuleThen'))}" data-on-change="${_on("_caRuleDraft","action",_P("value"))}"><option value="reject"${d.action==='reject'?' selected':''}>${esc(t('caRuleReject'))}</option><option value="tag"${d.action==='tag'?' selected':''}>${esc(t('caRuleAddTag'))}</option></select>
         ${d.action==='tag'?`<select class="filter-select" aria-label="${esc(t('amTagsTitle'))}" data-on-change="${_on("_caRuleDraft","tag",_P("value"))}"><option value="">—</option>${_tagsShown().filter(tg=>tg.id!==TAG_BLACKLIST).map(tg=>`<option value="${esc(tg.id)}"${d.tag===tg.id?' selected':''}>${esc(tg.name)}</option>`).join('')}</select>`:''}
-        <button type="button" class="btn-sm btn-primary" data-on-click="${_on("_caRuleAdd")}">${t('caRuleAddBtn')}</button>
+        <button type="button" class="btn-sm btn-primary" title="${esc(t('apRulesSub'))}" data-on-click="${_on("_caRuleAdd")}">${t('caRuleAddBtn')}</button>
       </div>`;
   }else if(tab==='messages'){
     if(S._tpl===undefined&&!_tplP)_tplLoad().then(()=>{if(S._tpl!==undefined&&(_pplOn('applications')||_pplOn('learning')))renderCommunity();}); // a refused read repaints nothing: the repaint would ask again, without end
-    body=`<div class="ap-sub">${t('apMsgSub')}</div>${TPL.filter(([g])=>g==='tplgCa'||g==='tplgLa').map(([g,list])=>`<div class="tpl-grp"><div class="ap-k">${t(g)}</div>${list.map(([id,lbl])=>{const own=_tplOwnAny(id);
-      return`<button type="button" class="tpl-row" data-tpl="${id}" data-on-click="${_on('_tplOpen',id)}"><span>${t(lbl)}</span>${own?`<span class="tpl-own">${t('tplCustom')}</span>`:''}<span class="tpl-edit">${t('tplEdit')}</span></button>`;}).join('')}</div>`).join('')}`;
+    body=`${TPL.filter(([g])=>g==='tplgCa'||g==='tplgLa').map(([g,list])=>`<div class="tpl-grp"><div class="ap-k">${t(g)}</div>${list.map(([id,lbl])=>{const own=_tplOwnAny(id);
+      return`<button type="button" class="tpl-row" title="${esc(t('apMsgSub'))}" data-tpl="${id}" data-on-click="${_on('_tplOpen',id)}"><span>${t(lbl)}</span>${own?`<span class="tpl-own">${t('tplCustom')}</span>`:''}<span class="tpl-edit">${t('tplEdit')}</span></button>`;}).join('')}</div>`).join('')}`;
   }else body=_apFormSettings();
   return`<div class="form-section ap-set"><h2 class="form-title">${t('apCustomize')}</h2><div class="filter-row cmy-mb8">${tb('rules','apTabRules')}${tb('messages','apTabMessages')}${tb('form','apTabForm')}</div>${body}</div>`;
 }
@@ -145,12 +145,12 @@ function _apFormSettings(){
       </div>`:'';
     return`<div class="cf-row" data-cf="${k}">
       <span class="cf-name">${esc(_cfName(k))}${own?` <span class="tpl-own">${t('tplCustom')}</span>`:''}</span>
-      <label class="ca-fld"><input type="checkbox"${q.on?' checked':''} data-on-change="${_on("_cfOn",k,_P("checked"))}">${t('cfAsked')}</label>
+      <label class="ca-fld" title="${esc(t('cfSub'))}"><input type="checkbox"${q.on?' checked':''} data-on-change="${_on("_cfOn",k,_P("checked"))}">${t('cfAsked')}</label>
       <label class="ca-fld"><input type="checkbox"${q.req?' checked':''}${q.on?'':' disabled'} data-on-change="${_on("_cfReq",k,_P("checked"))}">${t('cfRequired')}</label>
       <button type="button" class="btn-sm btn-secondary" aria-expanded="${E&&E.k===k?'true':'false'}" data-on-click="${_on("_cfEdOpen",k)}">${t('cfWording')}</button>
     </div>${ed}`;
   }).join('');
-  return`<div class="ap-sub">${t('cfSub')}</div>${rows}`;
+  return rows;
 }
 function _cfRetry(){S._cfqErr=false;_cfLoad();}
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
