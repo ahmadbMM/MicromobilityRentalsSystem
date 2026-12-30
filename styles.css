@@ -3276,20 +3276,20 @@
     .an-delta{display:inline-flex;align-items:center;gap:2px;font-size:var(--staff-fs-sm,12px);font-weight:600;letter-spacing:0;margin-inline-start:5px;padding:1px 6px;border-radius:var(--sf-r-xs);background:rgba(var(--tint-rgb),.06);vertical-align:middle;text-transform:none;white-space:nowrap;}
     /* 2026-10-09 (M14/M15): against the target, the Reports inbox */
     .an-delta.an-tgt{color:var(--blue);}
-    #tab-analytics .rpi-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
-    #tab-analytics .rpi-list{display:flex;flex-direction:column;gap:8px;}
-    #tab-analytics .rpi-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-    #tab-analytics .rpi-open{flex:1;min-width:220px;min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;background:transparent none;border:none;color:var(--text);font:inherit;text-align:start;cursor:pointer;padding:4px 0;}
-    #tab-analytics .rpi-open:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
-    #tab-analytics .rpi-kind{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;}
-    #tab-analytics .rpi-title{font-weight:600;}
-    #tab-analytics .rpi-acts{display:flex;gap:6px;flex-wrap:wrap;}
-    #tab-analytics .rpi-acts .btn-sm{min-height:44px;}
-    #tab-analytics .rpi-lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 16px;margin:10px 0;}
-    #tab-analytics .rpi-line{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--border);font-size:var(--sf-fs-sm);}
-    #tab-analytics .rpi-days-h{margin:14px 0 6px;font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;}
-    #tab-analytics .rpi-days{font-variant-numeric:tabular-nums;}
-    #tab-analytics .rpi-warn{color:var(--orange);} /* fares with no method recorded (2026-10-28) */
+    :is(#tab-analytics,#tab-reports) .rpi-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+    :is(#tab-analytics,#tab-reports) .rpi-list{display:flex;flex-direction:column;gap:8px;}
+    :is(#tab-analytics,#tab-reports) .rpi-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+    :is(#tab-analytics,#tab-reports) .rpi-open{flex:1;min-width:220px;min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;background:transparent none;border:none;color:var(--text);font:inherit;text-align:start;cursor:pointer;padding:4px 0;}
+    :is(#tab-analytics,#tab-reports) .rpi-open:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+    :is(#tab-analytics,#tab-reports) .rpi-kind{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;}
+    :is(#tab-analytics,#tab-reports) .rpi-title{font-weight:600;}
+    :is(#tab-analytics,#tab-reports) .rpi-acts{display:flex;gap:6px;flex-wrap:wrap;}
+    :is(#tab-analytics,#tab-reports) .rpi-acts .btn-sm{min-height:44px;}
+    :is(#tab-analytics,#tab-reports) .rpi-lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 16px;margin:10px 0;}
+    :is(#tab-analytics,#tab-reports) .rpi-line{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--border);font-size:var(--sf-fs-sm);}
+    :is(#tab-analytics,#tab-reports) .rpi-days-h{margin:14px 0 6px;font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;}
+    :is(#tab-analytics,#tab-reports) .rpi-days{font-variant-numeric:tabular-nums;}
+    :is(#tab-analytics,#tab-reports) .rpi-warn{color:var(--orange);} /* fares with no method recorded (2026-10-28) */
     /* Chart hover targets get a pointer + subtle highlight so tooltips feel interactive */
     .an-hit{cursor:pointer;transition:opacity var(--t-fast) ease,filter var(--t-fast) ease;}
     svg:hover .an-hit{opacity:.45;}
@@ -18142,6 +18142,9 @@ body.view-staff #tab-reports .rp2-hist th{font-size:var(--sf-fs-xs);font-weight:
 body.view-staff #tab-reports .rp2-no{font-variant-numeric:tabular-nums;white-space:nowrap;}
 body.view-staff #tab-reports .rp2-ttl{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 body.view-staff #tab-reports .rp2-auto{margin-top:26px;}
+body.view-staff #tab-reports .rpi-find{align-items:center;margin:0 0 12px;}
+body.view-staff #tab-reports .rpi-find .filter-select{width:auto;min-width:150px;min-height:44px;}
+:is(html[lang="ar"],html[lang="ur"]) body.view-staff #tab-reports .rp2-go .dash-go{display:inline-block;transform:scaleX(-1);}
 /* ── One report builder (S2, S3, 2026-11-13): the saved setups over the choices, the live preview beside them ── */
 body.view-staff .rb-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;margin:8px 0 14px;padding:10px 12px;border-radius:var(--sf-r-ctl);background:var(--sf-chip);}
 body.view-staff .rb-sel{display:flex;flex-direction:column;gap:4px;flex:1 1 220px;min-width:0;font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);}

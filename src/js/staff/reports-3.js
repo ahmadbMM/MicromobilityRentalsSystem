@@ -128,6 +128,25 @@ async function _rpiLoad(force){
   if(R.again){R.again=false;return _rpiLoad(true);}
   if(S.view==='staff'&&S.staffTab==='reports')_rp2Paint();
 }
+// One kind, one month: asked of the server, so a report behind the newest 60 is found too. A week that crosses into the
+// next month is in both. R.f: {kind, mon (YYYY-MM), rows, err, more}; none while both read All.
+const RPI_KINDS=[['daily_closeout','a6RpDaily'],['weekly_kpi','a6RpWeekly'],['monthly_kpi','a6RpMonthly'],['month_bill','a6RpBill']],RPI_FROM='2026-10'; // the first ones were written in October 2026
+function _rpiMonths(){const o=[],n=todayStr().slice(0,7);let m=n;while(m>=RPI_FROM&&o.length<120){o.push(m);const [y,k]=m.split('-').map(Number);m=k===1?(y-1)+'-12':y+'-'+String(k-1).padStart(2,'0');}return o;}
+function _rpiSet(k,v){
+  const R=_rpi(),f={kind:R.f?R.f.kind:'',mon:R.f?R.f.mon:'',rows:null,err:false,more:false,off:0};f[k]=String(v||'');
+  R.f=f.kind||f.mon?f:null;R.open=null;_rp2Paint();if(R.f)_rpiPick();
+}
+async function _rpiPick(more){
+  const f=_rpi().f;if(!f||!sb||f.busy)return;f.busy=true;f.err=false;
+  let q=sb.from('report_snapshots').select('id,kind,period_from,period_to,data,created_at');
+  if(f.kind)q=q.eq('kind',f.kind);
+  if(f.mon){const [y,m]=f.mon.split('-').map(Number);q=q.gte('period_to',f.mon+'-01').lte('period_from',new Date(Date.UTC(y,m,0)).toISOString().slice(0,10));}
+  const at=more?f.off:0;let r;try{r=await q.order('period_from',{ascending:false}).order('id',{ascending:false}).range(at,at+RPI_PAGE-1);}catch(e){r={error:e};}
+  f.busy=false;if(_rpi().f!==f)return; // another choice was made meanwhile
+  if(r.error)f.err=true;
+  else{const got=r.data||[],have=new Set((more&&f.rows||[]).map(x=>String(x.id)));f.rows=(more&&f.rows||[]).concat(got.filter(x=>!have.has(String(x.id))));f.off=at+got.length;f.more=got.length===RPI_PAGE;}
+  if(S.view==='staff'&&S.staffTab==='reports')_rp2Paint();
+}
 function _rpiMonth(iso){try{return _fmtD(new Date(String(iso).slice(0,10)+'T12:00:00Z'),{month:'long',year:'numeric',timeZone:'UTC'});}catch(_){return String(iso).slice(0,7);}}
 function _rpiTitle(x){
   return x.kind==='weekly_kpi'?t('repWeeklyTitle').replace('{0}',shortDate(x.period_from)).replace('{1}',shortDate(x.period_to))
@@ -240,7 +259,7 @@ function _rpiReportBody(x){
   if(dd.length)h+=`<h2>${t('repByDay')}</h2>${_rxBarsSvg(dd.map(v=>_rpiDayName(v.date)),dd.map(v=>_rpiN(v,'rides')))}${_rpiDaysHtml(x).replace(/<div class="rpi-days-h">[^<]*<\/div>/,'')}`;
   return h;
 }
-function _rpiById(id){return(_rpi().rows||[]).find(x=>String(x.id)===String(id))||null;}
+function _rpiById(id){const R=_rpi();return[...(R.rows||[]),...((R.f&&R.f.rows)||[])].find(x=>String(x.id)===String(id))||null;}
 function _rpiToggle(id){const R=_rpi();R.open=String(R.open)===String(id)?null:id;_rp2Paint();}
 function _rpiPrint(id){
   const x=_rpiById(id);if(!x)return;
@@ -262,10 +281,14 @@ function _rpiInboxHtml(){
   const R=_rpi();_rpiLoad(false);
   const head=`<div class="analytics-section-title rpi-head"><span>${t('rp2Auto')}</span>${isAdmin()&&!R.missing?`<button type="button" class="btn-secondary an-btn-sm" data-on-click="${_on("_rpiMakeNow")}"${R.making?' disabled':''}>${t('repMakeNow')}</button>`:''}</div><div class="page-sub">${t('repSub')}</div>`;
   if(R.missing)return head+`<div class="empty-state">${t('dbPending')}</div>`;
-  if(!R.rows)return head+`<div class="empty-state">${t(R.err?'errConnection':'loadingLabel')}</div>`;
-  if(!R.rows.length)return head+`<div class="empty-state">${t('repNone')}</div>`;
-  return head+`<div class="rpi-list">${R.rows.map(x=>{const on=String(R.open)===String(x.id);return`<div class="chart-card rpi-item">
+  const f=R.f,kd=f?f.kind:'',pill=(k,l)=>`<button type="button" class="filter-pill${kd===k?' active':''}" aria-pressed="${kd===k}" data-on-click="${_on('_rpiSet','kind',k)}">${esc(t(l))}</button>`;
+  const bar=`<div class="filter-row rpi-find" role="group" aria-label="${esc(t('rp2Auto'))}">${pill('','filterAll')}${RPI_KINDS.map(([k,l])=>pill(k,l)).join('')}<select class="filter-select" id="rpi-mon" aria-label="${esc(t('anMoMonth'))}" data-on-change="${_on('_rpiSet','mon',_P('value'))}"><option value="">${esc(t('a6RpAnyMon'))}</option>${_rpiMonths().map(m=>`<option value="${m}"${f&&f.mon===m?' selected':''}>${esc(_rpiMonth(m+'-01'))}</option>`).join('')}</select></div>`;
+  if(f&&f.err)return head+bar+_loadErr(t('errConnection'),_on('_rpiPick'));
+  const L=f?f.rows:R.rows;
+  if(!L)return head+(f?bar:'')+`<div class="empty-state">${t(R.err&&!f?'errConnection':'loadingLabel')}</div>`;
+  if(!L.length)return head+(f?bar+_emptyState(esc(t('a6RpNone'))):`<div class="empty-state">${t('repNone')}</div>`);
+  return head+bar+`<div class="rpi-list">${L.map(x=>{const on=String(R.open)===String(x.id);return`<div class="chart-card rpi-item">
     <div class="rpi-row"><button type="button" class="rpi-open" aria-expanded="${on}" data-on-click="${_on("_rpiToggle",x.id)}"><span class="rpi-kind">${esc(_rpiKind(x))}</span><span class="rpi-title">${esc(_rpiTitle(x))}</span><span class="an-c-muted">${esc(fmtStamp(x.created_at))}</span></button>
     <span class="rpi-acts"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_rpiPrint",x.id)}">${_artIcon('print',12)} ${t('repPrintBtn')}</button><button type="button" class="btn-sm btn-green" data-on-click="${_on("_rpiShare",x.id)}">${_artIcon('share',12)} WhatsApp</button></span></div>
-    ${on?_rpiDetailHtml(x):''}</div>`;}).join('')}</div>${R.more?`<div class="hist-more"><button type="button" class="btn-secondary" data-on-click="${_on("_rpiOlder")}"${R.older?' disabled':''}>${t('cactMore')}</button></div>`:''}`;
+    ${on?_rpiDetailHtml(x):''}</div>`;}).join('')}</div>${(f?f.more:R.more)?`<div class="hist-more"><button type="button" class="btn-secondary" data-on-click="${f?_on('_rpiPick',1):_on("_rpiOlder")}"${R.older?' disabled':''}>${t('cactMore')}</button></div>`:''}`;
 }
