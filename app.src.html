@@ -12685,8 +12685,8 @@ function _runGo(sess){S.regStep=_regNextStep(sess,2);renderRegister();_pushNav()
 function _runRouteSvg(){
   const rtl=_isRtl(),X=x=>rtl?320-x:x;
   const p=`M${X(10)} 32 C${X(30)} 32 ${X(34)} 15 ${X(58)} 17 S${X(96)} 30 ${X(122)} 26 S${X(160)} 15 ${X(188)} 20 S${X(236)} 31 ${X(262)} 24 S${X(296)} 15 ${X(309)} 17`;
-  const pill=(x,y,txt)=>`<g class="rf-pill"><rect x="${X(x)-14}" y="${y-19}" width="28" height="12" rx="6"/><text x="${X(x)}" y="${y-10.4}" text-anchor="middle">${txt}</text><path d="M${X(x)} ${y-7}V${y-3.6}"/></g>`;
-  return`<svg class="rf-route" viewBox="0 0 320 38" aria-hidden="true" focusable="false"><path class="rf-line" d="${p}"/>`+
+  const pill=(x,y,txt)=>{const c=X(Math.min(x,303));return`<g class="rf-pill"><rect x="${c-17}" y="${y-25}" width="34" height="18" rx="9"/><text x="${c}" y="${y-16}" dy=".35em" text-anchor="middle">${txt}</text><path d="M${X(x)} ${y-7}V${y-3.6}"/></g>`;};
+  return`<svg class="rf-route" viewBox="0 -9 320 47" aria-hidden="true" focusable="false"><path class="rf-line" d="${p}"/>`+
     `<circle class="rf-start" cx="${X(10)}" cy="32" r="4"/><circle class="rf-dot" cx="${X(122)}" cy="26" r="2.6"/><circle class="rf-dot" cx="${X(262)}" cy="24" r="2.6"/>`+
     `<circle class="rf-turn" cx="${X(188)}" cy="20" r="3.4"/><circle class="rf-turn" cx="${X(309)}" cy="17" r="3.4"/>${pill(188,20,'3K')}${pill(309,17,'5K')}</svg>`;
 }
@@ -12730,19 +12730,20 @@ function _sunriseTxt(s){
 // (_nrHtml), once it may be (a held ride's route is told with its breakfast spot, _spotHeld).
 function _newRt(s){return !!s&&_rideKind(s)==='saturday'&&!!(parseSlots(s.bike_slots)||{})._nrt;}
 function _nrMark(s){return _newRt(s)?`<span class="nr-mark">${esc(t('nrLbl'))}</span>`:'';}
+function _srPw(txt){return Math.min(84,Math.max(62,txt.length*10));} // a distance's pill holds its words at their largest (Urdu writes the unit out)
 function _satRouteSvg(s){
   if(_newRt(s))return s.route_slug&&!_spotHeld(s)?_nrHtml(s):'';
   if(_rideKind(s)!=='saturday')return''; // the Saturday ride's route; the Friday Ride has groups but not this route
   const rtl=_isRtl(),X=x=>rtl?320-x:x,A=a=>rtl?(a==='start'?'end':a==='end'?'start':a):a;
-  const pill=(x,y,txt)=>`<g class="sr-pill"><rect x="${X(x)-26}" y="${y}" width="52" height="17" rx="8.5"/><text x="${X(x)}" y="${y+12.6}" text-anchor="middle">${esc(txt)}</text></g>`;
+  const pill=(x,y,txt)=>{const w=_srPw(txt),c=X(Math.min(x,318-w/2));return`<g class="sr-pill"><rect x="${c-w/2}" y="${y}" width="${w}" height="20" rx="10"/><text x="${c}" y="${y+10}" dy=".35em" text-anchor="middle">${esc(txt)}</text></g>`;};
   const lb=(x,y,a,txt)=>`<text class="sr-lb" x="${X(x)}" y="${y}" text-anchor="${A(a)}">${esc(txt)}</text>`;
-  const m=t('meetPointLbl'),g=t('rgIntPlace'),h=m.length+g.length>42?99:86; // too long for one row (French): the roundabout takes a third
+  const m=t('meetPointLbl'),g=t('rgIntPlace'),h=m.length+g.length>(innerWidth<381?26:39)?114:95; // too long for one row (French; a narrow phone, where the words are drawn larger): the roundabout takes a third
   return`<svg class="sr-route" viewBox="0 0 320 ${h}" direction="ltr" aria-hidden="true" focusable="false">`+
     `<path class="sr-back" d="M${X(16)} 52 C${X(70)} 52 ${X(110)} 58 ${X(150)} 56 S${X(250)} 50 ${X(296)} 50"/>`+
     `<path class="sr-ln" d="M${X(16)} 42 C${X(70)} 42 ${X(110)} 34 ${X(150)} 36 S${X(250)} 44 ${X(296)} 38"/>`+
     `<circle class="sr-st" cx="${X(16)}" cy="42" r="5"/><circle class="sr-tn" cx="${X(150)}" cy="36" r="4.2"/><circle class="sr-tn" cx="${X(296)}" cy="38" r="4.2"/>`+
-    pill(150,10,_rgKmTxt(s,'beg'))+pill(296,12,_rgKmTxt(s,'int'))+
-    lb(150,71,'middle',t('rgBegPlace'))+lb(6,84,'start',m)+lb(314,h-2,'end',g)+`</svg>`;
+    pill(150,8,_rgKmTxt(s,'beg'))+pill(296,10,_rgKmTxt(s,'int'))+
+    lb(150,72,'middle',t('rgBegPlace'))+lb(6,91,'start',m)+lb(314,h-4,'end',g)+`</svg>`;
 }
 // The kind's drawing (C3, C4, B2): Saturday's dawn on the Corniche, the pool's water, a Petromin night's speed stripes,
 // painted by styles.css from the kind's own tokens (C1). An empty element, so it turns round for Arabic without words.
@@ -24511,8 +24512,8 @@ function _nrIn(v,...km){
   if(P.length>1){
     const c=Math.cos(P[0][0]*Math.PI/180),X=P.map(p=>p[1]*c),Y=P.map(p=>-p[0]),x0=Math.min(...X),y0=Math.min(...Y),w=Math.max(...X)-x0,h=Math.max(...Y)-y0,z=Math.min(272/(w||1e-9),104/(h||1e-9));
     const at=p=>[160+((p[1]*c-x0)-w/2)*z,66+((-p[0]-y0)-h/2)*z],n=x=>x.toFixed(1),cum=window._rtpCum?window._rtpCum(P):null;let last=null;
-    const pills=!cum?'':tn.map((x,i)=>{if(!x)return'';const[a,b]=at(window._rtpAt(P,cum,x.km*1000));let r=a<=160;if(last&&Math.abs(last[0]-b)<18&&last[1]===r)r=!r;last=[b,r];const px=a+(r?36:-36);
-      return`<circle class="sr-tn" cx="${n(a)}" cy="${n(b)}" r="4.2"/><g class="sr-pill"><rect x="${n(px-26)}" y="${n(b-8.5)}" width="52" height="17" rx="8.5"/><text x="${n(px)}" y="${n(b+4.1)}" text-anchor="middle">${esc(t('rtKm').replace('{0}',km[i]))}</text></g>`;}).join('');
+    const pills=!cum?'':tn.map((x,i)=>{if(!x)return'';const[a,b]=at(window._rtpAt(P,cum,x.km*1000));let r=a<=160;if(last&&Math.abs(last[0]-b)<21&&last[1]===r)r=!r;last=[b,r];const k=t('rtKm').replace('{0}',km[i]),pw=_srPw(k),px=a+(r?1:-1)*(pw/2+10);
+      return`<circle class="sr-tn" cx="${n(a)}" cy="${n(b)}" r="4.2"/><g class="sr-pill"><rect x="${n(px-pw/2)}" y="${n(b-10)}" width="${pw}" height="20" rx="10"/><text x="${n(px)}" y="${n(b)}" dy=".35em" text-anchor="middle">${esc(k)}</text></g>`;}).join('');
     const st=at(P[0]);
     svg=`<svg class="sr-route" viewBox="0 0 320 132" direction="ltr" aria-hidden="true" focusable="false"><path class="sr-ln" stroke-linejoin="round" d="M${P.map(p=>at(p).map(n).join(' ')).join('L')}"/><circle class="sr-st" cx="${n(st[0])}" cy="${n(st[1])}" r="5"/>${pills}</svg>`;
   }

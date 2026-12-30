@@ -12,6 +12,8 @@
 //   - a raw font-weight (2026-12-30): the four the typeface has are tokens, --fw-body 400, --fw-label 500, --fw-strong 600 and
 //     --fw-title 700; text of 15px or smaller takes one step less than a title or a button would. An event design with
 //     its own typeface keeps its weights (OWN_FACE below);
+//   - min(a step, a share of the box or the screen): with no floor it draws a 12px label at 6px on a small phone (the T100
+//     timer's, 2026-12-30). A numeral (--fs-34, a ticket number's --tk-cap) may;
 //   - a border-radius with a raw length (0, 50% / 100% and var() pass);
 //   - a height or min-height under 44px on a control (a button, a .btn, a tab, a chip, a stepper or a tick).
 // The rules written before the sweep that it left alone are listed in scripts/rider-css-baseline.json ({ sel, prop,
@@ -45,11 +47,13 @@ export function pxOf(raw) {
 }
 
 // The event designs set in their own typeface (the T100, the Arena race, KAUST's triathlon, the farm night, the tee painting
-// workshop, yoga): their titles keep the weights that face was drawn for. A rule is one of them when it names such a face
+// workshop, yoga): their titles, and everything on the T100's own blocks, keep the weights that face was drawn for. A rule is one of them when it names such a face
 // itself or styles one of these classes.
 const FACE = /'(?:Barlow Condensed|Rubik|Marcellus|Archivo)'|var\(--(?:ar-face|t1-ff)\)/;
 const OWN_FACE = new RegExp([
-  String.raw`\.t1-(?:hero-h|hero-cta|card-title|flow-name|cd-now|cd-c b|info-t|info-h|info-go|reg-link|i-race b|code-copy|gate-h|cb-note)(?![\w-])`,
+  String.raw`\.t1-(?!bp-|sw|sum)[\w-]+`, // T100's own blocks are whole in Archivo; its price list, summary and staff switch are not
+  String.raw`\.th-t100r[^{]*\.ticket-num(?![\w-])`,
+  String.raw`\.kt-k(?![\w-])`, // the word KAUST inside its title
   String.raw`\.(?:ar-flow-name|(?:yg|tp|fh|kt)-(?:card-title|flow-name))(?![\w-])`,
   String.raw`\.ev-(?:runher|arena) \.lec-title(?![\w-])`,
   String.raw`\.ar-skin[^{]*\.(?:page-title|form-title|run-h)(?![\w-])`,
@@ -62,6 +66,7 @@ export function badRiderDecl(prop, value, sel = '') {
   if (prop === 'font-size' || prop === 'font') {
     for (const m of raw.matchAll(FS_CALC)) { const n = Number(m[1]); if (n >= 12 && n <= 34) return 'calc() size inside the type scale'; if (n < 12) return 'text under 12px'; }
     if (prop === 'font' && /(?:^|\s)(?:[1-9]\d\d|bold|bolder|lighter)\s/i.test(noVars(raw))) return 'raw font-weight';
+    if (/\bmin\(/.test(raw) && /\d(?:cq[wihb]|cqmin|cqmax|vw|vi|vmin)\b/.test(raw) && !/var\(--(?:fs-34|tk-cap)\b/.test(raw)) return 'text sized by its box, with no floor';
     const v = noVars(raw.replace(FS_CALC, 'UNIT'));
     return /(?:^|[^\w.-])\d*\.?\d+px\b/.test(v) ? 'raw px font-size' : '';
   }

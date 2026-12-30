@@ -6,14 +6,16 @@ import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 
 const NOW = Date.parse('2026-12-11T14:30:00Z'); // Friday 11 December 2026, 17:30 in Riyadh
 const jcc = (d: string, day: string) => ({ id: d, session_date: d, day, status: 'open', capacity: 40, spots: 40, created_at: 1, location: 'JCC', bike_slots: '{"_time":"21:00 - 23:00","_total":12}' });
-const SESS = [jcc('2026-12-13', 'Sunday'), jcc('2026-12-17', 'Thursday')];
+const com = (id: string, day: string, kind: string, tm: string) => ({ id, session_date: id.slice(0, 10), day, status: 'open', capacity: 40, spots: 40, created_at: 1, event_kind: 'community', ride_kind: kind, needs_approval: false, bike_slots: JSON.stringify({ _time: tm }) });
+const SESS = [jcc('2026-12-13', 'Sunday'), jcc('2026-12-17', 'Thursday'), com('2026-12-19-sat', 'Saturday', 'saturday', '06:00 - 06:30'), com('2026-12-16-wed', 'Wednesday', 'wed', '18:30 - 19:00')];
+const FEED = { ok: true, today: '2026-12-11', me: { kind: 'level', levels: [1, 2, 3], target: 2, chosen: true, n: 1, ends_on: '2026-12-31', sats: 4 }, club: null, goals: [], numbers: null, post: null, announce: [], volunteer: null, birthday: false, awarded: [], year: null };
 const BOOKED = { id: 'q1', session_id: '2026-12-17', session_day: 'Thursday', session_date: '2026-12-17', queue_num: 7, bike_type: 'Road', type_preference: 'Road', name: 'Spec Rider', phone: '0550000001',
   customer_id: 'c1', size: 'M', height: 168, status: 'waiting', paid: false, price: 75, registered_at: '2026-12-10T10:00:00Z', created_at: 5 };
 
 async function rider(page: Page, lang = 'en', width = 390) {
   await page.setViewportSize({ width, height: 844 });
   await page.clock.setFixedTime(NOW);
-  await stubSupabase(page, { sessions: SESS, 'rpc:list_sessions': SESS, queue_entries: [BOOKED], bikes: [], customers: [], 'rpc:community_member': true });
+  await stubSupabase(page, { sessions: SESS, 'rpc:list_sessions': SESS, queue_entries: [BOOKED], bikes: [], customers: [], 'rpc:community_member': true, 'rpc:hub_feed': FEED });
   await page.addInitScript((l) => { localStorage.setItem('cq_lang', l); localStorage.setItem('cq_lang_pick', '1'); }, lang);
   await loginCustomer(page, { id: 'c1', name: 'Spec Rider' });
   await page.goto('/');
@@ -43,7 +45,7 @@ test.describe('@customer:look the type scale', () => {
   });
   test('small text is one step lighter: a reason in the Cancel pop-up 400, the button under it still 700', async ({ page }) => {
     await rider(page);
-    await page.evaluate(`setCustTab('myrides');showCancelReasonModal('q1')`);
+    await page.evaluate(`setCustTab('myrides');showCancelReasonModal('q1',1)`);
     await expect(page.locator('#cancel-reason-modal .cr-opt .cr-txt').first()).toHaveCSS('font-weight', '400');
     await expect(page.locator('#cancel-reason-modal .cr-go')).toHaveCSS('font-weight', '700');
   });
@@ -64,6 +66,34 @@ test.describe('@customer:look the type scale', () => {
       expect((await pieces(page)).filter((x) => x.size < 12), tab).toEqual([]);
     }
     for (const s of await page.locator('#cust-bnav-grid > button:visible span').all()) expect(await s.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBe(12);
+  });
+  for (const [lang, w] of [['en', 390], ['en', 320], ['fr', 320], ['ar', 320]] as [string, number][]) test(`the T100 timer's labels on Home are 12px or more and stay inside their cells (${lang}, ${w})`, async ({ page }) => {
+    await rider(page, lang, w);
+    await page.evaluate(`_t1PubSet({on:false,cd:true,at:'2027-04-23T00:00:00+03:00'})`);
+    await expect(page.locator('.t1-hero .t1-cd-c span').first()).toBeVisible();
+    await page.evaluate(`document.fonts.ready`);
+    const got = await page.locator('.t1-hero .t1-cd-c').evaluateAll((cs) => cs.map((c) => { const s = c.querySelector('span')!, r = document.createRange(); r.selectNodeContents(s); const a = r.getBoundingClientRect(), b = c.getBoundingClientRect(); return { size: parseFloat(getComputedStyle(s).fontSize), room: Math.min(a.left - b.left, b.right - a.right) }; }));
+    for (const g of got) { expect(g.size).toBeGreaterThanOrEqual(12); expect(g.room).toBeGreaterThanOrEqual(1); }
+  });
+  for (const [lang, w] of [['en', 390], ['en', 360], ['fr', 320], ['ru', 390], ['ar', 320]] as [string, number][]) test(`the words on the Saturday drawing are 12px or more on the screen and never meet (${lang}, ${w})`, async ({ page }) => {
+    await rider(page, lang, w);
+    await page.evaluate(`selectEvent('community');showSessInfo('2026-12-19-sat')`);
+    await expect(page.locator('svg.sr-route')).toBeVisible();
+    await expect(async () => { // the pop-up grows as it opens
+      const got = await page.locator('svg.sr-route').evaluate((s) => { const k = s.getBoundingClientRect().width / 320; return [...s.querySelectorAll('text')].map((t) => { const r = t.getBoundingClientRect(); return { px: parseFloat(getComputedStyle(t).fontSize) * k, l: r.left, r: r.right, t: r.top + 3, b: r.bottom - 3 }; }); });
+      expect(got).toHaveLength(5);
+      for (const g of got) { expect(g.px).toBeGreaterThanOrEqual(12); expect(g.l).toBeGreaterThanOrEqual(0); expect(g.r).toBeLessThanOrEqual(w); }
+      expect(got.some((a, i) => got.some((b, k) => k > i && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b))).toBe(false);
+    }).toPass({ timeout: 15000 });
+  });
+  test('a Community row: the date, and the hours on a line of their own, with no loose dot between them', async ({ page }) => {
+    await rider(page);
+    await page.evaluate(`setCustTab('members')`);
+    const row = page.locator('#hub-body .hub-soon small').first();
+    await expect(row.locator('bdi')).toHaveCount(2);
+    await expect(row).not.toContainText(/2026\s*·/);
+    const y = await row.locator('bdi').evaluateAll((b) => b.map((x) => x.getBoundingClientRect().top));
+    expect(y[1]).toBeGreaterThan(y[0] + 8);
   });
   test('Arabic and Urdu small text is one step larger; titles are not', async ({ page }) => {
     const read = async (lang: string) => { await rider(page, lang); return page.evaluate(() => { const d = document.createElement('i'); document.body.appendChild(d); const o = [12, 13, 14, 15, 17, 20].map((n) => { d.style.setProperty('font-size', `var(--fs-${n})`); return parseFloat(getComputedStyle(d).fontSize); }); d.remove(); return o; }); };
