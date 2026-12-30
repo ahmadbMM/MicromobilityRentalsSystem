@@ -17,7 +17,7 @@ function _bcwEnter(){
   const m=document.getElementById('auth-modal');if(m){m.style.display='none';m.classList.remove('as-page');}
   try{const st={view:'staff',bcw:1};history.replaceState(st,'','/');history.pushState(st,'','/');}catch(_){}
   _dqInit(); // what this phone tapped without signal
-  if(!_bcw().loaded)_bcwKept();
+  if(!_bcw().loaded)_bcwStored();
   _bcwPaint();_wakeSync();_bcwLoad();
   const B=_bcw();clearInterval(B.t);B.t=setInterval(()=>{if(document.visibilityState==='visible'&&!B.dlg)_bcwLoad();},20000);
   let code='';try{code=sessionStorage.getItem('cq_pending_bike')||'';if(code)sessionStorage.removeItem('cq_pending_bike');}catch(_){}
@@ -60,7 +60,7 @@ try{_logError('bikecrew load: '+((e&&e.message)||e),'bikecrew',true);}catch(_){}
 function _bcwSess(id){const B=_bcw();B.sid=id;B.rows0=B.mem[id]||[];_bcwLay();_bcwSave();if(B.mem[id])_bcwPaint();_bcwLoad();}
 function _bcwSave(){const B=_bcw();try{sessionStorage.setItem('cq_bcw',JSON.stringify({today:B.today,sess:B.sess,sid:B.sid,mem:B.mem,bikes:B.bikes0,out:B.out,chk:B.chk}));}catch(_){}}
 // The page opened again without signal: the board as this tab last read it (gone with the sign-out, _staffWipe).
-function _bcwKept(){
+function _bcwStored(){
   try{const k=JSON.parse(sessionStorage.getItem('cq_bcw')||'null'),B=_bcw();if(!k||k.today!==todayStr()||!Array.isArray(k.sess))return;
     Object.assign(B,{today:k.today,sess:k.sess,sid:k.sid,mem:k.mem||{},bikes0:k.bikes||[],rows0:(k.mem||{})[k.sid]||[],loaded:true});if(k.out)B.out=k.out;if(k.chk!=null)B.chk=k.chk;_bcwLay();}catch(_){}
 }
