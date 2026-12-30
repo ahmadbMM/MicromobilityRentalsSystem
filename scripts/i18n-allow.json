@@ -23,7 +23,7 @@
     "sr2FinishN", "sr2NoShowAsk", "sr2Places", "sr2PlacesN", "sr2Rides", "sr3pAsk", "sr3pBalTxt", "sr3pOver", "sr3wCxN", "sr3wMvN", "srrShow",
     "ssBAsk", "ssBDone", "ssBUndo", "stoBulkDone", "stoDaysN", "stoImgMax", "stoWaitBadge", "svcDays", "svcEveryDays", "svcEveryN", "svsClearBody",
     "svsFewLine", "svsNAns", "svsSmallTip", "svsTRateSub", "svsWarnB", "svyMeta", "tcapOver", "toastRecurringCreated", "vlReps",
-    "vndConfirmBody", "vndConfirmOthers", "vndEveryN", "vndNCompeting", "vndOpenedToast", "vndOver", "vndRgSees", "webErrLong",
+    "vndConfirmBody", "vndConfirmOthers", "vndEveryN", "vndMoveBody", "vndNCompeting", "vndOpenedToast", "vndOver", "vndRgSees", "webErrLong",
     "wloHintClaim", "wloPushBody", "wsBulkAssign", "wsBulkClose", "zbNOpps", "zdUndoAwardQ", "zvAllCount", "zvPplLine", "zvWaitD",
     "zwAnNoShowSub", "zwSessGiven"
   ],

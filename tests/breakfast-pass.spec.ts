@@ -22,8 +22,8 @@ const bk = (x: Row = {}) => ({ id: 'q1', name: 'Sara Haddad', customer_id: 'c1',
   bf_pass_at: null, bf_pass_by: null, bf_at: null, bf_by: null, ...x });
 
 test.describe('@customer:bfpass the breakfast stop is for the riders who rode', () => {
-  async function rider(page: Page, sessions: Row[], mine: Row[]) {
-    await stubSupabase(page, { sessions, queue_entries: mine, 'rpc:my_bookings': mine, 'rpc:community_member': true });
+  async function rider(page: Page, sessions: Row[], mine: Row[], more: Row = {}) {
+    await stubSupabase(page, { sessions, queue_entries: mine, 'rpc:my_bookings': mine, 'rpc:community_member': true, ...more });
     await loginCustomer(page, { id: 'c1', name: 'Sara Haddad', birth_date: '1995-05-05' });
     await page.goto('/');
     await waitForSb(page);
@@ -54,6 +54,20 @@ test.describe('@customer:bfpass the breakfast stop is for the riders who rode', 
     await expect(page.locator('#tab-myrides .bfp-wait')).toHaveCount(0);
     if (process.env.SHOT_DIR) { await page.evaluate(`showView('customer');setCustTab('myrides')`); await page.locator('#tab-myrides .bfp').scrollIntoViewIfNeeded(); } // the card on screen for the picture
     if (process.env.SHOT_DIR) await page.screenshot({ animations: 'disabled', path: `${process.env.SHOT_DIR}/bfpass-ticket-${test.info().project.name}.png` });
+  });
+
+  test('how riders arrive, once staff have approved it: the entrance, where the bikes go and what the venue has', async ({ page }) => {
+    const photo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkaPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+    await rider(page, [sat()], [bk({ status: 'active', checked_in_at: '2099-10-24T03:05:00Z' })],
+      { 'rpc:customer_breakfast_arrival': { ok: true, photo, bikes_en: 'Racks by the side gate', bikes_ar: '', ticks: ['shade', 'toilets'] } });
+    const b = page.locator('#tab-myrides .bfa');
+    await expect(b.locator('img')).toHaveAttribute('alt', 'The entrance');
+    await expect(b).toContainText('Where the bikes go');
+    await expect(b).toContainText('Racks by the side gate');
+    await expect(b).toContainText('Shade · Toilets');
+    if (process.env.SHOT_DIR) { await page.evaluate(`showView('customer');setCustTab('myrides')`); await b.scrollIntoViewIfNeeded(); await page.screenshot({ animations: 'disabled', path: `${process.env.SHOT_DIR}/128-app-pass-${page.viewportSize()!.width}-en.png` }); }
+    await page.evaluate(`setLang('ar')`);
+    await expect(page.locator('#tab-myrides .bfa')).toContainText('مكان إيقاف الدراجات');
   });
 
   test('let in by staff without a check-in: the pass too; a cancelled booking never', async ({ page }) => {
