@@ -325,6 +325,34 @@ test.describe('@customer:signin the sign-in form at first paint', () => {
     await ready(page);
     await expect(page.locator('.auth-title')).toHaveText('تسجيل الدخول');
   });
+
+  for (const [l, title, hint] of [['ar', 'تسجيل الدخول', 'رقم الجوال'], ['fr', 'Se connecter', '']]) test(`the words of the language come late (${l}): the form stays in it, and the box being typed in stays the same`, async ({ page }) => {
+    await lang(page, l);
+    await own(page);
+    await captureRpc(page, 'merch_public', { open: true, items: [{ id: 'tee' }] }); // the card under the form
+    let words: () => void = () => {};
+    const late = new Promise<void>((r) => { words = r; });
+    await page.route(new RegExp(`/lang/${l}\\.json`), async (route) => { await late; await route.continue(); });
+    const go = await held(page);
+    await page.goto('/', { waitUntil: 'commit' });
+    await expect(page.locator('.auth-title')).toHaveText(title);
+    await page.evaluate(`document.getElementById('a-identifier')._own=1`);
+    await page.fill('#a-identifier', '0501234567');
+    await page.locator('#a-pwd').pressSequentially('Zq8x');
+    // every title the form shows from here on, and a card drawn before the language was chosen
+    await page.evaluate(`(()=>{window.__seen=[];new MutationObserver(()=>{const t=document.querySelector('.auth-title');if(t&&!__seen.includes(t.textContent))__seen.push(t.textContent);if(document.querySelector('#mch-auth .mch-card')&&S.lang==='en')__seen.push('card too early');}).observe(document.getElementById('auth-modal'),{childList:true,subtree:true,characterData:true});})()`);
+    go();
+    await ready(page); // the start waits for the words 2.5 seconds, then goes on without them
+    await expect(page.locator('#mch-auth .mch-card')).toBeVisible();
+    expect(await page.evaluate(`[S.lang,_langLoaded(S.lang),document.getElementById('a-identifier')._own,document.getElementById('a-identifier').value,document.getElementById('a-pwd').value,document.activeElement.id,document.getElementById('a-lcc').options.length>100]`))
+      .toEqual([l, false, 1, '0501234567', 'Zq8x', 'a-pwd', true]);
+    await expect(page.locator('.auth-title')).toHaveText(title);
+    if (hint) await expect(page.locator('#a-identifier')).toHaveAttribute('placeholder', hint);
+    words();
+    await page.waitForFunction('_langLoaded(S.lang)&&!document.getElementById("a-identifier")._own'); // drawn once more, now by the app, with its own words
+    expect(await page.evaluate(`[S.lang,document.getElementById('a-identifier').value,document.getElementById('a-pwd').value,document.activeElement.id,__seen]`))
+      .toEqual([l, '0501234567', 'Zq8x', 'a-pwd', [title]]);
+  });
 });
 
 test.describe('@customer:signin Mobile or Email', () => {

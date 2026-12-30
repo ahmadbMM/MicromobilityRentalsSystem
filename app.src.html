@@ -2821,7 +2821,7 @@ function _swLang(l){
 function _arlSwap(){setLang(S.lang==='ar'?'en':'ar');}
 function setLang(lang,_fromUrl){
   if(_langOf(lang).rider&&_langList()===LANGS_ST){lang='en';_fromUrl=true;} // the staff pages are not written in it
-  S.lang=lang;_swLang(lang);
+  S.lang=lang;S._lg=1;_swLang(lang); // _lg: the start has chosen the language, the page's own sign-in form may be taken over (renderLandingAvail)
   // Not loaded yet: draw now in English (the fallback t() already uses) and draw again the
   // moment the pack arrives. Never block the first paint on a network round trip.
   if(!_langLoaded(lang)){
@@ -11383,7 +11383,7 @@ function _mchHomePaint(){
   const h=_mchCardHtml(),row=document.getElementById('hx-fy-row'),has=!!(row&&row.querySelector('.mch-card'));
   if(S.view==='landing'&&(h?!has||h!==S._mchHomeH:has)){try{renderLandingAvail();}catch(_){}}
   S._mchHomeH=h;
-  const a=document.getElementById('mch-auth');if(a)a.innerHTML=h;
+  const a=document.getElementById('mch-auth');if(a&&S._lg)a.innerHTML=h; // before the language is chosen the page's own form stands: the card comes with its takeover (_pfKeep)
   _mchPopMaybe();
 }
 function _mchPopKey(){const c=S.loggedIn||getSession();return MCH_POP_KEY+':'+(c&&c.id?c.id:'device');}
@@ -17949,7 +17949,7 @@ function renderLandingAvail(){
   if(!cust&&S.view==='landing'){
     // Only open it if it isn't already showing - background refreshes call this render, and
     // re-rendering an open modal would wipe what the visitor is typing.
-    if(am&&(am.style.display!=='flex'||am.dataset.pre)){renderAuthModal();am.style.display='flex';} // data-pre: the form the page drew by itself (_pfKeep)
+    if(am&&(am.style.display!=='flex'||(am.dataset.pre&&S._lg))){renderAuthModal();am.style.display='flex';} // data-pre: the form the page drew by itself (_pfKeep), taken once the language is chosen: taken before it, setLang drew it again, in English while the language's words were late
     if(am)am.classList.add('as-page');
     document.body.classList.add('auth-page');
     if(_bootDone)_fnl('v_door');
