@@ -72,10 +72,10 @@ test.describe('@staff:bookings The desk, second round', () => {
     await page.getByRole('menuitem', { name: 'Bike prep' }).click();
     const dlg = page.locator('#confirm-modal');
     await expect(dlg).toContainText('Bike prep');
-    const rows = await dlg.locator('table.n6c-prep tbody tr').allInnerTexts();
-    expect(rows.join('|')).toMatch(/Road[^|]*\b1\b[^|]*\b1\b/); // a Road S and a Road M (and one with no height)
+    await expect(dlg.locator('.prp-li[data-k="Road|S"] .prp-n')).toHaveText('1'); // a Road S and a Road M (and one with no height)
+    await expect(dlg.locator('.prp-li[data-k="Road|M"] .prp-n')).toHaveText('1');
     await expect(dlg.locator('table.n6c-prep tbody tr')).toHaveCount(2); // Road, Hybrid; the own bike is not counted
-    await expect(dlg.locator('thead')).toContainText('No height');
+    await expect(dlg.locator('#prp-left .prp-li').first()).toContainText('Road · No height');
     await dlg.getByRole('button', { name: 'Close' }).last().click();
 
     await page.locator('#tab-queue .sh-more').click();
@@ -92,8 +92,9 @@ test.describe('@staff:bookings The desk, second round', () => {
     await page.getByRole('menuitem', { name: 'Bike prep' }).click();
     const dlg = page.locator('#confirm-modal');
     await expect(dlg.locator('table.n6c-prep tbody tr')).toHaveCount(1);
-    await expect(dlg.locator('table.n6c-prep tbody tr').first()).toContainText('3 / 3'); // 3 Road M needed, 1 Road + 2 Gravel-as-Road held
-    await expect(dlg.locator('table.n6c-prep .n6c-short')).toHaveCount(0);
+    await expect(dlg.locator('table.n6c-prep tbody tr').first()).toContainText('3');
+    await expect(dlg.locator('.prp-li[data-k="Road|M"]')).toContainText('3 in the fleet'); // 3 Road M needed, 1 Road + 2 Gravel-as-Road held
+    await expect(dlg.locator('#prp-body .n6c-short')).toHaveCount(0);
   });
 
   test('a check-in state is set from the booking menu and shows over the status', async ({ page }) => {

@@ -86,10 +86,13 @@ function _koRide(sid){
   if(K.sid!==sid)K.ok=false; // a tick given on another session's waiver is not consent to this one's
   K.sid=sid;
   const mine=_koMine(sid);
-  if(mine){K.res={qn:mine.queueNum,name:mine.name,sid,already:true};_koGo('done');return;}
+  if(mine){K.res={id:mine.id,qn:mine.queueNum,name:mine.name,sid,already:true};_koGo('done');return;}
   _koGo(_needsBike(s)?'bike':'waiver');
 }
 function _koTypes(s){return bikeTypeOpts(_ownOffered(s),_noCarbon(s)).filter(x=>x!=='Any'&&!_typeClosed(s,x)&&!((_capLeft(s,x)??1)<=0));} // the kiosk's device is signed in as staff, whom the server lets through a closed type; a full one (2026-11-11) it refuses without Add anyway, which a rider at the kiosk is not asked
+// What this session charges for a type, as the booking is written: nothing on a free ride, an event's own seat price, else the type's.
+function _koFare(s,ty){if(_isFreeRide(s))return 0;const f=_sessFare({sessionId:s.id,typePreference:ty});return f!=null?f:priceForType(ty);}
+function _koPrice(s,ty){if(_isFreeRide(s))return'';const p=_koFare(s,ty);return`<small>${p>0?_money(p):esc(t('invFree'))}</small>`;}
 function _koType(ty){const K=S._kiosk;_koKeep();K.D.type=ty;_koRender();}
 function _koBikeNext(){
   const K=S._kiosk;_koKeep();const s=_sessGet(K.sid),h=parseInt(_koDigits(K.D.height),10);
@@ -131,7 +134,7 @@ async function _koSubmit(){
   const at=new Date().toISOString();
   const mk=()=>_applyDefaultPay({id:uid(),name:K.acct.name,email:K.acct.email||'',phone:K.acct.phone||'',size:h?heightToSize(h,ty):'',height:h,typePreference:ty,paid:false,assignedBikeId:null,
     sessionId:s.id,sessionDay:s.day,sessionDate:s.session_date||s.id,queueNum:nextQNum(s.id),status:'waiting',registeredAt:at,walkIn:false,customerId:K.acct.id,
-    price:_isFreeRide(s)?0:priceForType(ty),approval:null,via:S._koNoVia?null:'kiosk'},true);
+    price:_koFare(s,ty),approval:null,via:S._koNoVia?null:'kiosk'},true);
   const row=e=>{const o=entryToDB(e);if(ver){o.waiver_version=ver;o.waiver_at=at;}return o;};
   let e=mk(),res=null;
   for(let i=0;i<3;i++){
@@ -145,10 +148,40 @@ async function _koSubmit(){
   if(ver){e.waiverVersion=ver;e.waiverAt=at;}
   S.queue=[...getQueue().filter(x=>x.id!==e.id),e];
   logAction(`${t('kioskBadge')}: #${e.queueNum} ${e.name}`,{k:'kiosk',e:'booking',id:e.id});
-  K.busy=false;K.res={qn:e.queueNum,name:e.name,sid:s.id};
+  K.busy=false;K.res={id:e.id,qn:e.queueNum,name:e.name,sid:s.id};
   _koGo('done');
   try{_ntSync();}catch(_){}
   loadDataLight().catch(()=>{});
+}
+// ── I need help (31 December 2026) ──
+// On every page of the kiosk: the desk's own Call for help (S._hlpMe.help, one small message on the staff presence channel), from
+// the kiosk, so every other staff phone shows "Help at the kiosk" with On my way. The call belongs to the tablet, not to the
+// booking being made: going back to the first page by itself keeps it. Answered, the tablet says somebody is coming and the call
+// ends a minute later; unanswered it ends after the ten minutes every call has. No name of a rider or a colleague is shown.
+function _koHelpHtml(){
+  const H=S._koHelp,st=H&&H.st;
+  if(st==='on'||st==='coming')return`<span class="ko-help-on">${_artIcon(st==='on'?'hand':'check',20)} ${esc(t(st==='on'?'kioskHelpOn':'kioskHelpComing'))}</span>${st==='on'?`<button type="button" class="ko-exit" data-on-click="${_on('_koHelpEnd')}">${t('cancelBtn')}</button>`:''}`;
+  return`<button type="button" class="ko-btn ko-help-b" data-on-click="${_on('_koHelpGo')}">${_artIcon('hand',20)} ${esc(t('kioskHelp'))}</button>${st==='off'?`<span class="ko-help-no">${esc(t('kioskHelpOff'))}</span>`:''}`;
+}
+function _koHelpDraw(){const b=document.getElementById('ko-help');if(b)b.innerHTML=_koHelpHtml();}
+function _koHelpGo(){
+  const ch=_n6bPresCh;clearTimeout(S._koHelpT);
+  if(!ch||ch.state!=='joined'){S._koHelp={st:'off'};_koHelpDraw();S._koHelpT=setTimeout(()=>{S._koHelp=null;_koHelpDraw();},20000);return;} // the call could not reach anybody
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  S._hlpMe={...(S._hlpMe||{}),help:{id,at:new Date().toISOString(),where:'kiosk',note:'',name:t('kioskBadge'),d:_hlpDev()}};
+  S._koHelp={st:'on',id};S._koHelpT=setTimeout(_koHelpEnd,6e5);
+  _n6bPresSet();_koHelpDraw();
+  logAction(t('hlpLogCall').replace('{0}',_hlpWhere('kiosk')));
+}
+// A colleague's answer, from a presence sync (_hlpSeen names it when the call is this tablet's)
+function _koHelpCame(){
+  const H=S._koHelp;if(!H||H.st!=='on'||!((S._hlpComing&&S._hlpComing.get(H.id))||[]).length)return;
+  H.st='coming';clearTimeout(S._koHelpT);S._koHelpT=setTimeout(_koHelpEnd,60000);_koHelpDraw();
+}
+function _koHelpEnd(){
+  clearTimeout(S._koHelpT);S._koHelp=null;
+  const x={...(S._hlpMe||{})};if(x.help&&x.help.where==='kiosk'){delete x.help;S._hlpMe=Object.keys(x).length?x:null;_n6bPresSet();}
+  _koHelpDraw();
 }
 async function _koExit(){
   const K=S._kiosk;if(!K||K.exiting)return;K.exiting=true;
@@ -166,7 +199,7 @@ async function _koExit(){
   }finally{if(S._kiosk)S._kiosk.exiting=false;}
 }
 function _kioskClose(){
-  const K=S._kiosk;
+  const K=S._kiosk;_koHelpEnd();
   try{localStorage.removeItem('cq_kiosk');}catch(_){}
   if(K){clearTimeout(K.timer);if(S.lang!==K.lang0)setLang(K.lang0,true);}
   S._kiosk=null;
@@ -234,7 +267,7 @@ function _koBody(){
     const fit=h>=80&&D.type&&D.type!=='Own'?bikeFit(h,D.type):'';
     return`${back('ride')}<h1 class="ko-h1" id="ko-title">${t('kioskBikeTitle')}</h1>
       ${_koInput('height',`${t('colHeight')} (${t('cmUnit')})`,{type:'number',mode:'numeric',max:3,ltr:1})}
-      <fieldset class="ko-set${K.errAt==='type'&&K.err?' ko-bad':''}"><legend>${t('bikeTypeLabel')}</legend><div class="ko-types">${types.map(ty=>`<button type="button" class="ko-type${D.type===ty?' on':''}" aria-pressed="${D.type===ty}" data-on-click="${_on('_koType',ty)}">${esc(typeLabel(ty))}</button>`).join('')}</div></fieldset>
+      <fieldset class="ko-set${K.errAt==='type'&&K.err?' ko-bad':''}"><legend>${t('bikeTypeLabel')}</legend><div class="ko-types">${types.map(ty=>`<button type="button" class="ko-type${D.type===ty?' on':''}" aria-pressed="${D.type===ty}" data-on-click="${_on('_koType',ty)}"><span>${esc(typeLabel(ty))}</span>${_koPrice(s,ty)}</button>`).join('')}</div></fieldset>
       ${fit?`<div class="ko-fit" role="status">${esc(t('kioskYourSize').replace('{0}',fit==='Kids'?typeLabel('Kids'):fit))}</div>`:''}
       ${err}${_koBtn('_koBikeNext',t('regContinueBtn'),'ko-primary')}`;
   }
@@ -247,9 +280,9 @@ function _koBody(){
       ${err}${_koBtn('_koSubmit',K.busy?t('pgSaving'):t('kioskJoinBtn'),'ko-primary',[],K.busy||(w&&!K.ok))}`;
   }
   if(st==='done'){
-    const R=K.res||{},s=_sessGet(R.sid);
+    const R=K.res||{},s=_sessGet(R.sid),bk=R.id&&_qGet(R.id),due=bk&&!bk.paid&&!_isFreeRide(s)?_bookingDue(bk):0; // still to pay at the desk: this rider's own booking
     return`<div class="ko-done">${_cuIc('tick',56)}<h1 class="ko-h1" id="ko-title">${t(R.already?'kioskAlreadyTitle':'kioskDoneTitle')}</h1>
-      <p class="ko-sub"><bdi>${esc(R.name||'')}</bdi>${R.qn!=null?` · <bdi>#${esc(String(R.qn))}</bdi>`:''}</p>
+      <p class="ko-sub"><bdi>${esc(R.name||'')}</bdi>${R.qn!=null?` · <bdi>#${esc(String(R.qn))}</bdi>`:''}</p>${due>0?`<p class="ko-pay">${esc(t('kioskPay')).replace('{0}',()=>_money(due))}</p>`:''}
       ${s?`<p class="ko-sub">${esc(_evName(s))} · ${_ltrH(esc(sessionTime(s)))}</p>`:''}
       <p class="ko-desk">${t('kioskGoDesk')}</p>${_koBtn('_koDoneOk',t('kioskDoneBtn'),'ko-primary')}</div>`;
   }
@@ -264,7 +297,7 @@ function _koRender(){
     <header class="ko-top"><span class="ko-brand">MicroMobility</span>
       <label class="ko-lang">${_cuIc('globe',18)}<span class="sr-only">${t('setLanguage')}</span><select aria-label="${esc(t('setLanguage'))}" data-on-change="${_on('_koLang',_P('value'))}">${LANGS_ST.map(l=>`<option value="${l.code}" lang="${l.code}"${cur===l.code?' selected':''}>${esc(l.label)}</option>`).join('')}</select></label></header>
     <main class="ko-main" tabindex="-1">${_koBody()}</main>
-    <footer class="ko-foot"><button type="button" class="ko-exit" data-on-click="${_on('_koExit')}">${_artIcon('person',12)} ${t('kioskStaffBtn')}</button></footer>
+    <footer class="ko-foot"><div class="ko-help" id="ko-help" role="status">${_koHelpHtml()}</div><button type="button" class="ko-exit" data-on-click="${_on('_koExit')}">${_artIcon('person',12)} ${t('kioskStaffBtn')}</button></footer>
   </div>`;
   if(K.errAt&&K.err){const f=h.querySelector(`[data-ko="${K.errAt}"]`);if(f)try{f.focus({preventScroll:false});}catch(_){}}
   K.errAt=K.err?K.errAt:null;

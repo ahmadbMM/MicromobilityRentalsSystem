@@ -35,13 +35,14 @@ async function _bcwLoad(){
   }catch(e){B.err=t('zkLoadErr');B.loaded=true;try{_logError('bikecrew load: '+((e&&e.message)||e),'bikecrew',true);}catch(_){}}
   _bcwPaint();
   if(window.mmLoading)window.mmLoading.hide();
+  if(B.tab==='prep')_bcwTicks();
   // Record incident shows once the database has it: called with nothing it writes nothing and answers {ok:false} (20261226100000)
   if(B.inc===undefined){B.inc=false;let r;try{r=await sb.rpc('bikecrew_incident',{});}catch(e){r={error:e};}B.inc=!!(r&&!r.error);if(B.inc)_bcwPaint();}
   // The picture at hand-out, and the wait's limits, from Settings (the crew's screen reads no settings itself); none before the migration
   if(B.out===undefined){B.out=false;let r;try{r=await sb.rpc('bikecrew_hand_photo',{});}catch(e){r={error:e};}if(r&&!r.error&&r.data&&Array.isArray(r.data.types)){B.out=r.data;_bcwPaint();}}
 }
 function _bcwSess(id){_bcw().sid=id;_bcw().rows=[];_bcwLoad();}
-function _bcwTab(k){_bcw().tab=k;_bcwPaint();}
+function _bcwTab(k){_bcw().tab=k;_bcwPaint();if(k==='prep')_bcwTicks();}
 // What a booking rides, and the size its height fits (the owner's chart, staff-only)
 function _bcwType(r){const ty=r.type_preference||'Any';return ty;}
 function _bcwKept(r,ty){const f=r.fit&&ty!=='Kids'?r.fit[_fitBase(ty)]:null;return f&&f.z&&Number(f.h||0)===Number(r.height||0)?f.z:'';} // the size that fit last time (option 16)
@@ -101,17 +102,30 @@ function _bcwHandHtml(){
 // ── Prep: each type and size booked (not yet on a bike) against the bikes ready, and the held bikes ──
 function _bcwPrepHtml(){
   const B=_bcw(),T=k=>esc(t(k)),s=B.sess.find(x=>x.id===B.sid);if(!s)return'';
-  const need={},key=(ty,z)=>ty+'|'+z;
-  B.rows.filter(r=>(r.status==='waiting'||r.status==='active')&&!(r.bikes||[]).length&&!['Own','None'].includes(r.type_preference||'')).forEach(r=>{const ty=_bcwType(r),k=key(ty,_bcwFit(r));need[k]=(need[k]||0)+1;});
+  const need={},all={},T0=B.prep&&B.prep.sid===B.sid?B.prep.m:null; // T0: what stands outside (the desk's Bike prep ticks); null before the database has it
+  B.rows.filter(r=>(r.status==='waiting'||r.status==='active')&&!['Own','None'].includes(r.type_preference||'')).forEach(r=>{const k=_bcwPrepKey(r);all[k]=(all[k]||0)+1;if(!(r.bikes||[]).length)need[k]=(need[k]||0)+1;});
   const ready=b=>b.status==='available';
-  const rows=Object.keys(need).sort().map(k=>{const[ty,z]=k.split('|');const n=need[k],rd=B.bikes.filter(b=>ready(b)&&_bcwFits(b,{type_preference:ty,size:z})).length;return{ty,z,n,rd,short:Math.max(0,n-rd)};});
+  const rows=Object.keys(T0?all:need).sort().map(k=>{const[ty,z]=k.split('|'),n0=need[k]||0,rd=B.bikes.filter(b=>ready(b)&&_bcwFits(b,{type_preference:ty,size:z==='Kids'?t('typeKids'):z})).length,o=T0&&T0.get(k),n=T0?all[k]:n0;return{k,ty,z,n,rd,short:Math.max(0,n0-rd),o,on:!!o&&o.n>=n};}).sort((a,b)=>a.on-b.on);
   const held=B.rows.filter(r=>r.status==='waiting'&&(r.reserved_bike_no||r.assigned_bike_id||r.to_reserve));
   return`<section aria-labelledby="zk-p-t"><h2 id="zk-p-t" class="zk-h2">${esc(t('zkPrepT').replace('{0}',_bcwSessLbl(s)))}</h2>
-    ${rows.length?`<div class="scroll"><table class="zk-tbl"><thead><tr><th scope="col">${T('zkType')}</th><th scope="col">${T('sizeWord')}</th><th scope="col">${T('zkNeed')}</th><th scope="col">${T('zkReady')}</th><th scope="col">${T('zkShort')}</th></tr></thead>
-      <tbody>${rows.map(x=>`<tr${x.short?' class="zk-short"':''}><td>${typeBadge(x.ty)}</td><td>${esc(x.z||'—')}</td><td>${x.n}</td><td>${x.rd}</td><td>${x.short?`<b>${x.short}</b>`:'0'}</td></tr>`).join('')}</tbody></table></div>`:`<p class="zk-none">${T('zkNone')}</p>`}</section>
+    ${rows.length?`<div class="scroll"><table class="zk-tbl"><thead><tr>${T0?`<th scope="col">${T('prpOut')}</th>`:''}<th scope="col">${T('zkType')}</th><th scope="col">${T('sizeWord')}</th><th scope="col">${T('zkNeed')}</th><th scope="col">${T('zkReady')}</th><th scope="col">${T('zkShort')}</th></tr></thead>
+      <tbody>${rows.map(x=>`<tr${x.short?' class="zk-short"':''}>${T0?`<td class="zk-tk">${x.z?`<button type="button" class="prp-tick" role="checkbox" aria-checked="${x.on}" id="zk-tk-${esc(x.k.replace(/[^a-z0-9]/gi,'_'))}" aria-label="${esc(t('prpOutA').replace('{0}',typeLabel(x.ty)+' · '+sizeName(x.z)))}" data-on-click="${_on('_bcwTick',x.k,x.n,!x.on)}">${_artIcon(x.on?'boxOn':'boxOff',24)}</button>${x.o&&x.o.n?`<small>${x.on?'':esc(t('prpOutN').replace('{0}',x.o.n))+' · '}${esc([x.o.by,_tkHm(x.o.at)].filter(Boolean).join(' · '))}</small>`:''}`:''}</td>`:''}<td>${typeBadge(x.ty)}</td><td>${esc(x.z?sizeName(x.z):'—')}</td><td>${x.n}</td><td>${x.rd}</td><td>${x.short?`<b>${x.short}</b>`:'0'}</td></tr>`).join('')}</tbody></table></div>`:`<p class="zk-none">${T('zkNone')}</p>`}</section>
     <section aria-labelledby="zk-h-t"><h2 id="zk-h-t" class="zk-h2">${T('zkHoldsT')}<span class="ah-n">${held.length}</span></h2>
     ${held.length?`<ul class="zk-list">${held.map(r=>{const b=r.assigned_bike_id&&!String(r.assigned_bike_id).startsWith('[')?_bcwBike(r.assigned_bike_id):null;return`<li class="zk-row"><div class="zk-rn">${_bcwNum(r)}</div><div class="zk-spec">${typeBadge(_bcwType(r))} <b><bdi>${esc(b?_bcwBikeLbl(b):r.reserved_bike_no?'#'+r.reserved_bike_no:t('zkToHold'))}</bdi></b></div></li>`;}).join('')}</ul>`:`<p class="zk-none">${T('zkNoHolds')}</p>`}</section>`;
 }
+// The type and size a rider counts under, as the desk's Bike prep keys them (_n6cPrepData), so a tick here is the desk's tick.
+function _bcwPrepKey(r){const ty=_bcwType(r);if(ty==='Kids'||(r.height&&bikeFit(r.height,ty)==='Kids'))return'Kids|Kids';return ty+'|'+(ty==='Any'&&r.height?bikeFit(r.height,ty):_bcwFit(r));}
+// The bikes that stand outside (bikecrew_prep, 20261231170200): read while Prep is on screen; none before the database has it.
+async function _bcwTicks(a){
+  const B=_bcw(),sid=B.sid;if(B.noPrep||!sid||!sb||B.tickB)return;B.tickB=true;
+  let r;try{r=await sb.rpc('bikecrew_prep',{p_session:sid,...(a||{})});}catch(e){r={error:e||{message:'failed'}};}
+  B.tickB=false;
+  if(r.error){if(_rpcAbsent(r.error))B.noPrep=true;else if(a){B.err=_bcwErr(r.error);_bcwPaint();}return;}
+  if(!r.data||!Array.isArray(r.data.ticks)||B.sid!==sid)return;
+  if(a)B.err='';
+  const f=(document.activeElement||{}).id;B.prep={sid,m:_prpTicks(r.data.ticks)};if(B.tab==='prep'){_bcwPaint();const n=f&&document.getElementById(f);if(n)try{n.focus({preventScroll:true});}catch(_){}}
+}
+function _bcwTick(k,n,on){return _bcwTicks({p_key:'prep:'+k+':'+n,p_on:!!on});}
 // ── Fleet ──
 const BCW_ST={available:'zkAvail','in-use':'zkOut',maintenance:'maintLabel',missing:'missingLabel',check:'zkCheck'};
 function _bcwFleetHtml(){
@@ -147,7 +161,50 @@ function _bcwFitType(v){const D=_bcw().dlg;if(D&&D.k==='fit'){D.ty=v;_bcwDlgPain
 async function _bcwFitPick(z){const D=_bcw().dlg;if(D&&D.k==='fit'&&D.ty)await _bcwCall('bikecrew_fit',{p_booking:D.id,p_size:z,p_type:D.ty});}
 function _bcwRepOpen(bike){_bcw().dlg={k:'rep',bike,fault:'',note:'',photo:'',up:false,msg:''};_bcwPaint();}
 // An incident on the session picked: a near miss, a hazard, a fall. It names nobody unless the crew type who.
-function _bcwIncOpen(){_bcw().dlg={k:'inc',kind:'',sev:'',who:'',note:'',msg:''};_bcwPaint();}
+// Once the database keeps the place (20261231170200; asked once, by the ticks' read), it is the desk's four buttons and map: recorded
+// by the first two taps through bikecrew_incident_save, the rest written after under Add details.
+async function _bcwIncOpen(){
+  const B=_bcw();
+  if(B.incQ===undefined){let r;try{r=await sb.rpc('bikecrew_prep',{p_session:B.sid});}catch(e){r={error:e};}if(r&&!r.error&&r.data&&r.data.ok)B.incQ=true;else if(r&&r.error&&_rpcAbsent(r.error))B.incQ=false;}
+  B.dlg={k:'inc',kind:'',sev:'',who:'',note:'',msg:'',q:B.incQ===true,x:null,y:null,np:false,id:null,want:{},more:false};_bcwPaint();
+}
+// The circuit's own nights: the crew's list of sessions does not say where another ride meets or its route.
+function _bcwTrk(){const s=_bcw().sess.find(x=>x.id===_bcw().sid);return!!s&&(!_isCommunity(s)||s.ride_kind==='petromin')&&_incTrk(s);}
+function _bcwIncKeep(){const D=_bcw().dlg;if(!D||!D.q)return null;const w=document.getElementById('zk-who'),n=document.getElementById('zk-note');if(w)D.who=w.value;if(n)D.note=n.value;return D;}
+function _bcwIqKind(k){const D=_bcwIncKeep();if(D&&_own(BKI_K,k)){D.kind=k;_bcwIqGo({kind:k});}}
+function _bcwIqTap(ev,el){const D=_bcwIncKeep();if(!D)return;[D.x,D.y]=_incMapAt(ev,el);D.np=false;_bcwIqGo({x:D.x,y:D.y});}
+function _bcwIqKey(ev){const D=_bcwIncKeep(),p=D&&(ev.key==='Enter'?D.x!=null&&[D.x,D.y]:_incMapKey(ev,D.x,D.y));if(!p)return;[D.x,D.y]=p;D.np=false;if(ev.key==='Enter'){ev.preventDefault();_bcwIqGo({x:D.x,y:D.y});}else _bcwDlgPaint();}
+function _bcwIqNp(){const D=_bcwIncKeep();if(D){D.np=true;D.x=D.y=null;_bcwIqGo({x:null,y:null});}}
+function _bcwIqSev(k){const D=_bcwIncKeep();if(D){D.sev=D.sev===k?'':k;_bcwDlgPaint();}}
+function _bcwIqMore(){const D=_bcwIncKeep();if(D){D.more=true;_bcwDlgPaint();}}
+function _bcwIqGo(d){
+  const D=_bcw().dlg;if(!D)return;
+  if(D.id||D.busy)Object.assign(D.want,d);
+  else if(D.kind&&(!_bcwTrk()||D.np||D.x!=null))D.want={kind:D.kind,...(D.x!=null?{x:D.x,y:D.y}:{})};
+  else{_bcwDlgPaint();return;}
+  return _bcwIqPut();
+}
+async function _bcwIqPut(){
+  const B=_bcw(),D=B.dlg,sid=B.sid;if(!D||D.busy)return false;
+  D.busy=true;D.msg='';_bcwDlgPaint();let ok=true;
+  while(Object.keys(D.want).length){
+    const w=D.want;D.want={};
+    let r;try{r=await sb.rpc('bikecrew_incident_save',{p_session:sid,p_id:D.id,p_data:w});}catch(e){r={error:e||{message:'failed'}};}
+    if(!r||r.error||!r.data||!r.data.ok){D.want={...w,...D.want};D.msg=_bcwErr(r&&r.error);ok=false;break;}
+    D.id=r.data.id;
+  }
+  D.busy=false;if(B.dlg===D){_bcwIncKeep();_bcwDlgPaint();}
+  return ok;
+}
+async function _bcwIqSave(){const D=_bcwIncKeep();if(!D||!D.id||D.busy)return;Object.assign(D.want,{kind:D.kind,severity:D.sev,who:D.who.trim(),note:D.note.trim()});if(await _bcwIqPut())_bcwClose();}
+function _bcwIqBody(D){
+  const T=k=>esc(t(k)),st=D.msg?`<p class="zk-msg zk-bad" role="alert">${esc(D.msg)} <button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_bcwIqPut')}">${T('retryBtn')}</button></p>`:`<p class="zk-msg incq-st${D.id&&!D.busy?' incq-ok':''}" role="status">${D.busy?T('pgSaving'):D.id?_tk(14)+' '+T('incqDone'):D.kind?T('incqNeedP'):D.np||D.x!=null?T('incdPickKind'):''}</p>`;
+  const more=!D.id?'':!D.more?`<button type="button" class="btn-secondary incq-more" id="zk-more" data-on-click="${_on('_bcwIqMore')}">${T('incqMore')}</button>`:`<div class="form-group"><label for="zk-kd">${T('incdKind')}</label><select id="zk-kd" data-on-change="${_on('_bcwIqKind',_P('value'))}">${Object.keys(BKI_K).map(k=>`<option value="${k}"${k===D.kind?' selected':''}>${T(BKI_K[k])}</option>`).join('')}</select></div>
+      <div class="form-group"><span id="zk-is">${T('sfsSev')}</span><div role="group" aria-labelledby="zk-is" class="zk-pick">${Object.keys(INC_SEV).map(v=>`<button type="button" class="toggle-btn${D.sev===v?' active':''}" aria-pressed="${D.sev===v}" id="zk-sv-${v}" data-on-click="${_on('_bcwIqSev',v)}">${T(INC_SEV[v])}</button>`).join('')}</div></div>
+      <div class="form-group"><label for="zk-who">${T('incdWho')}</label><input id="zk-who" type="text" maxlength="120" autocomplete="off" value="${esc(D.who)}"></div>
+      <div class="form-group"><label for="zk-note">${T('incdNote')}</label><textarea id="zk-note" rows="2" maxlength="1000">${esc(D.note)}</textarea></div>`;
+  return`<div class="modal-title" id="zk-d-t">${T('incdMenu')}</div>${_incqPick(D,_bcwTrk(),['_bcwIqKind','_bcwIqTap','_bcwIqKey','_bcwIqNp'])}${st}${more}<div class="modal-footer"><button type="button" class="btn-secondary" data-on-click="${_on('_bcwClose')}">${T('closeBtn')}</button>${D.more?`<button type="button" id="zk-ok" class="btn-primary"${D.busy?' disabled':''} data-on-click="${_on('_bcwIqSave')}">${T('saveBtn')}</button>`:''}</div>`;
+}
 function _bcwIncSet(k,v){const D=_bcw().dlg;if(!D)return;const w=document.getElementById('zk-who');if(w)D.who=w.value;D[k]=D[k]===v&&k==='sev'?'':v;_bcwPaint();}
 async function _bcwInc(){
   const B=_bcw(),D=B.dlg;if(!D||!D.kind)return;
@@ -195,6 +252,8 @@ function _bcwDlgPaint(){
     body=`<div class="modal-title" id="zk-d-t">${esc(t('zkReportT').replace('{0}',_bcwBikeLbl(b)))}</div>
       <div class="form-group"><span id="zk-f-l">${T('zkFault')}</span><div role="group" aria-labelledby="zk-f-l" class="zk-pick">${BCW_FAULTS.map(([v,l])=>`<button type="button" class="toggle-btn${D.fault===v?' active':''}" aria-pressed="${D.fault===v}" data-on-click="${_on('_bcwFault',v)}">${T(l)}</button>`).join('')}</div></div>
       <div class="form-group"><label for="zk-note">${T('retNotesLabel')}</label><textarea id="zk-note" rows="2" maxlength="300">${esc(D.note)}</textarea></div>${photo()}${msg}${btns('_bcwReport',t('zkReport'),!D.fault||D.up)}`;
+  }else if(D.k==='inc'&&D.q){
+    body=_bcwIqBody(D);
   }else if(D.k==='inc'){
     const g=(k,o,l,id)=>`<div class="form-group"><span id="${id}">${T(l)}</span><div role="group" aria-labelledby="${id}" class="zk-pick">${Object.keys(o).map(v=>`<button type="button" class="toggle-btn${D[k]===v?' active':''}" aria-pressed="${D[k]===v}" data-on-click="${_on('_bcwIncSet',k,v)}">${T(o[v])}</button>`).join('')}</div></div>`;
     body=`<div class="modal-title" id="zk-d-t">${T('incdMenu')}</div>${g('kind',BKI_K,'incdKind','zk-ik')}${g('sev',INC_SEV,'sfsSev','zk-is')}
