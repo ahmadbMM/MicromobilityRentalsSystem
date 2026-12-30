@@ -2598,8 +2598,10 @@ window._mTables=(n,tables)=>{_mT[n]=tables;Object.keys(_mW[n]||{}).forEach(l=>_m
 // rail, the circuit's card and its picture, the footer's social links. They stayed English in
 // every language, so a screen reader said "Customer sections" on the Arabic page.
 // "Skip to content" (2026-10-09): the first stop of Tab on a staff page jumps past the rail to the section.
-function _skipToMain(){const m=document.getElementById('staff-main');if(!m)return;const h=m.querySelector('.tab-panel.active :is(h1,h2)')||m;if(h!==m)h.setAttribute('tabindex','-1');try{h.focus();}catch(_){}}
-function _pageTitle(){const b=t(_isStaffHost()?'pageTitleStaff':'pageTitle');try{return S.view==='customer'&&S.custTab==='register'&&S._regTitle?S._regTitle+' · '+b:b;}catch(e){return b;}} // a booking's step leads the tab's name (row 15)
+// A rider's (2026-12-31): the same button, to the heading of the screen on show (_a11yHeadFocus).
+function _skipToMain(){if(S.view!=='staff'){_lkPart(_a11yHeadFocus);return;}const m=document.getElementById('staff-main');if(!m)return;const h=m.querySelector('.tab-panel.active :is(h1,h2)')||m;if(h!==m)h.setAttribute('tabindex','-1');try{h.focus();}catch(_){}}
+// A signed-in rider's Bookings, Community, Results and Account lead it too (2026-12-31): one name for every tab said nothing to a screen reader.
+function _pageTitle(){const b=t(_isStaffHost()?'pageTitleStaff':'pageTitle');try{const c=S.view==='customer',k=c&&S.loggedIn&&{myrides:'tabMyRides',members:'mbTitle',rsec:'tabResults',account:'tabAccount'}[S.custTab],n=k?t(k):c&&S.custTab==='register'&&S._regTitle;return n?n+' · '+b:b;}catch(e){return b;}} // a booking's step leads the tab's name (row 15)
 function _pageNames(){
   document.title=_pageTitle();
   const d=document.querySelector('meta[name="description"]');if(d)d.setAttribute('content',t('pageDesc'));
@@ -10490,8 +10492,21 @@ function _openSessionParam(sid){
 function _navState(){return {view:S.view,ctab:S.custTab,stab:S.staffTab,sub:S.view==='staff'?_subOf(S.staffTab):S.view==='customer'&&S.custTab==='account'?_accSub():S.view==='customer'&&S.custTab==='rsec'&&S._rsecPart==='board'?'leaderboards':S.view==='customer'&&S.custTab==='myrides'&&_MR2.matches?S._mrSub||'':'',ev:S.selEvent,step:S.regStep,auth:S.view==='landing'&&!S.loggedIn&&S.authMode==='signup'?'signup':''};}
 function _saveNav(){try{sessionStorage.setItem('cq_nav',JSON.stringify(_navState()));}catch(e){}}
 function _loadNav(){try{const r=sessionStorage.getItem('cq_nav');return r?JSON.parse(r):null;}catch(e){return null;}}
+// A rider's screen changed (2026-12-31): the keyboard's place and a screen reader go to the new screen's heading (_a11yGo, with
+// the locked part). A screen is Home, a tab, a booking step or a page of Account; a booking opened inside Bookings, the parts
+// of Results and of Account (their buttons stay on the page) and a pop-up's address are not. Nothing on the first screen of a
+// visit, nor before the person has touched the page.
+function _a11yScreen(){
+  if(S.view==='staff'||!document.body.classList.contains('arl-in'))return;
+  const tab=S.custTab,k=S.view!=='customer'?'home':tab+(tab==='register'?'/'+S.selEvent+'/'+S.regStep:tab==='account'?'/'+(_accPage()||''):''),was=S._a11yK,ua=navigator.userActivation;
+  if(k===was)return;
+  S._a11yK=k;
+  const a0=document.activeElement; // read now: the part may take a moment to come
+  if(was&&!(ua&&!ua.hasBeenActive))_lkPart(()=>_a11yGo(was,a0));
+}
 function _pushNav(){
   if(S.view!=='customer'||S.custTab!=='account')S._acbNo=0; // Account left: its badges may join the card on the next visit
+  try{_a11yScreen();}catch(e){}
   if(_navRestoring)return;
   const st=_navState();
   try{
@@ -10534,6 +10549,7 @@ function _applyNav(st){
   }
   _navRestoring=false;_saveNav();
   try{const now=_navState();history.replaceState(now,'',_navUrl(now));}catch(e){} // the address names where this landed
+  try{_a11yScreen();}catch(e){} // Back between Account's pages draws nothing and pushes nothing
 }
 // Back and Forward: the entry's own state, else what its address names, else this tab's memory.
 // The phone's Back with a pop-up open closes the pop-up, as Escape does, and the page behind it stays (full review
@@ -19886,6 +19902,7 @@ function applyThemeIcon(){
 }
 function renderTopbarRight(){
   document.body.classList.toggle('arl-in',!!(S.loggedIn||getSession())); // signed in, the word takes the globe's place: the full list is in Account
+  if(!S._a11yK)_a11yScreen(); // the screen a visit opens on: the first change after it counts (2026-12-31)
   // Bike shortcut straight to My Rides, shown beside the signed-in customer's avatar.
   const _ridesBtn=`<button class="topbar-btn chrome-rides" data-on-click="${_on("goCustomer","myrides")}" title="${t('myRidesTitle')}" aria-label="${t('myRidesTitle')}">${_cuIc('ticket',20)}</button>`; // a ticket, as in the bottom bar: the bike there means Reserve
   const el=document.getElementById('topbar-right');
@@ -22035,6 +22052,37 @@ function _regVT(back,fn){
 }
 // A step change replaces the whole step, which left the focus on <body>: a keyboard or screen
 // reader user lost their place on every Continue. The new step's heading takes it instead.
+// The heading of the rider's screen on show takes the keyboard's place, without moving the page (2026-12-31): the page of Account
+// that is open, else the screen's first heading on show. row: Back from a page of Account lands on the row that opened it.
+// Answers whether it took it. The Skip to content button and a pop-up whose opener is gone come here too.
+function _a11yHeadFocus(row){
+  const vis=e=>e&&e.getClientRects().length?e:null,q=s=>[...document.querySelectorAll(s)].find(vis);
+  let h;
+  if(S.view==='customer'){
+    const p='#tab-'+S.custTab+' ',pg=S.custTab==='account'&&_accPage();
+    h=(typeof row==='string'&&row&&vis(document.getElementById('acc-r-'+row)))||(pg&&vis(document.getElementById('acc-pg-'+pg+'-h')))||q(p+'h1')||q(p+'h2')||vis(document.getElementById('tab-'+S.custTab));
+  }else h=q('#view-landing h1');
+  if(!h)return false;
+  if(!h.hasAttribute('tabindex')&&h.tagName!=='BUTTON')h.setAttribute('tabindex','-1');
+  try{h.focus({preventScroll:true});}catch(e){}
+  return document.activeElement===h;
+}
+// After a screen change (_a11yScreen; was: the screen left, a0: what had the keyboard then). The heading may be drawn a moment
+// later, and drawn again when the screen's data lands, which drops the keyboard on the page: for three seconds it is given back. A person who has moved on
+// to a control, a pop-up that is up and the next screen change are left alone.
+function _a11yGo(was,a0){
+  clearInterval(S._a11yT);
+  const k=S._a11yK,t0=Date.now(),row=k==='account/'&&/^account\//.test(was)?was.slice(8):'';
+  let done=false;
+  const step=()=>{
+    if(S._a11yK!==k||S.view==='staff'||Date.now()-t0>3000){clearInterval(S._a11yT);return;}
+    const a=document.activeElement,lost=!a||a===document.body||!a.getClientRects().length;
+    if(!lost&&(done||a!==a0))return;
+    if(_visibleModals().length)return;
+    if(_a11yHeadFocus(row))done=true;
+  };
+  requestAnimationFrame(step);S._a11yT=setInterval(step,200);
+}
 function _regFocus(){requestAnimationFrame(()=>{const h=document.querySelector('#tab-register .page-title');if(h&&S.custTab==='register')try{h.focus({preventScroll:true});}catch(e){}});}
 function _regAddonQty(id){const a=(S.regAddons||[]).find(x=>(x&&typeof x==='object'?x.id:x)===id);return a?(typeof a==='object'?(Number(a.qty)||1):1):0;}
 function _setRegAddonQty(id,delta){
@@ -58720,6 +58768,11 @@ function _focFirst(id){
 let _mfStack=[],_mfIn=null; // _mfIn: the last step of the focus from outside a dialog into it. One that takes the focus itself as it opens
 // (the ticket's More) left nothing to go back to, and closing it, or the one it led to, dropped the reader on the page's top (2026-12-30).
 document.addEventListener('focusin',e=>{const p=e.relatedTarget,m=p&&e.target.closest&&e.target.closest(_MODAL_SEL),k=m&&_mfKey(m);if(k&&!k.contains(p))_mfIn={k,p,at:Date.now()};});
+// An iPhone gives a tapped button no focus (the page, or its heading, keeps it): a rider's last tap says which control opened
+// the dialog (2026-12-31).
+let _mfTap=null;
+document.addEventListener('click',e=>{const p=S.view!=='staff'&&e.target.closest&&e.target.closest('button,a[href],[role="button"]');_mfTap=p?{p,at:Date.now()}:null;},true);
+function _mfTapOr(b,m){return(!b||b===document.body||b.tabIndex<0)&&_mfTap&&Date.now()-_mfTap.at<3000&&_mfTap.p.getClientRects().length&&!(m&&m.contains(_mfTap.p))?_mfTap.p:b;}
 function _mfKey(m){return(m.closest&&m.closest('[data-host]'))||m;}
 function _mfFirst(modal){
   const f=_modalFocusables(modal);
@@ -58759,9 +58812,12 @@ function _syncModalFocus(){
   let gone=false,back=null;
   _mfStack=_mfStack.filter(x=>{if(keys.includes(x.k))return true;gone=true;if(!back&&x.back&&document.contains(x.back))back=x.back;return false;});
   if(!modal){
-    if(!gone&&_mfIn&&(!ae||ae===document.body)&&Date.now()-_mfIn.at<3000&&document.contains(_mfIn.p))back=_mfIn.p; // opened and closed inside one pass
-    _mfIn=null;
+    if(!gone&&_mfIn&&(!ae||ae===document.body)&&Date.now()-_mfIn.at<3000&&document.contains(_mfIn.p))back=_mfTapOr(_mfIn.p); // opened and closed inside one pass
+    const shut=gone||!!_mfIn&&Date.now()-_mfIn.at<3000;_mfIn=null;
     if(back)try{back.focus({preventScroll:true});}catch(e){}
+    // The control that opened it is gone, or cannot take the keyboard (a cancelled booking's More, a pop-up that opened by
+    // itself): a rider lands on the screen's heading, not on the start of the page (2026-12-31).
+    if(shut&&S.view!=='staff'&&document.body.classList.contains('arl-in')){const lost=()=>{const a=document.activeElement;return!a||a===document.body||!a.getClientRects().length;};if(lost())_lkPart(()=>{if(lost()&&!_visibleModals().length)_a11yHeadFocus();});}
     return;
   }
   const top=_mfKey(modal),asPage=!!(modal.parentElement&&modal.parentElement.classList.contains('as-page'));
@@ -58781,6 +58837,7 @@ function _syncModalFocus(){
       b=lost?back:ae;
       _mfFirst(modal);
     }else if(!asPage)b=_mfIn&&_mfIn.k===top&&Date.now()-_mfIn.at<3000&&document.contains(_mfIn.p)?_mfIn.p:back;
+    b=_mfTapOr(b,modal);
     _mfStack.push({k:top,back:b});
   }else if(gone&&!(ae&&modal.contains(ae))){
     // A dialog over this one closed, and focus went with it: back to the control that opened it, else into this one.
