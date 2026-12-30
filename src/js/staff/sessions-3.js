@@ -6,11 +6,11 @@ function _nsFillSync(){_ssIftar();const el=document.getElementById('ns-fill');if
 function _nsToggleDay(i){const d=new Set(S.newSessDays||[]);if(d.has(i))d.delete(i);else d.add(i);S.newSessDays=[...d].sort((a,b)=>a-b);renderSessions();}
 // A template is the whole form but its date and repeat, saved by name and shared by every
 // device (staff_options session_templates). Tapping one fills the form.
-const NS_TPL_KEYS=['newSessOne','newSessMore','newSessPlace','newSessEvent','newSessRoute','newSessTitle','newSessTitleAr','newSessSpots','newSessStartTime','newSessEndTime','newSessCollect','newSessWlCollect','newSessMode','newSessTotal','newSessTypeSizes','newSessAssignedIds','newSessAddons','newSessWlMode','newSessWlVal','newSessMapUrl','newSessBfSel','newSessBfName','newSessBfUrl','newSessDays','newSessDesc','newSessPrice','newSessOpenAll','newSessKm','newSessLvl','newSessGender','newSessLockers','newSessTypeCaps','newSessBfMem','newSessBfRate','newSessCiwF','newSessCiwT','newSessFewAt'];
+const NS_TPL_KEYS=['newSessOne','newSessMore','newSessPlace','newSessEvent','newSessRoute','newSessTitle','newSessTitleAr','newSessSpots','newSessStartTime','newSessEndTime','newSessT1','newSessCollect','newSessWlCollect','newSessMode','newSessTotal','newSessTypeSizes','newSessAssignedIds','newSessAddons','newSessWlMode','newSessWlVal','newSessMapUrl','newSessBfSel','newSessBfName','newSessBfUrl','newSessDays','newSessDesc','newSessPrice','newSessOpenAll','newSessKm','newSessLvl','newSessGender','newSessLockers','newSessTypeCaps','newSessBfMem','newSessBfRate','newSessCiwF','newSessCiwT','newSessFewAt'];
 // What a template that predates a key (or never had it) leaves behind: these are cleared, not kept
 // from whatever form was open before, so a 50 SAR members-only event does not become free and open,
 // and a pool session from an older template is mixed, not men or women only as the last form was (2026-10-27).
-const NS_TPL_BLANK={newSessTitleAr:'',newSessFewAt:'',newSessCiwF:'',newSessCiwT:'',newSessTypeCaps:{},newSessWlCollect:null,newSessRoute:'',newSessNrt:false,newSessDesc:'',newSessPrice:'',newSessOpenAll:true,newSessKm:{},newSessLvl:{},newSessOne:false,newSessMore:{},newSessPlace:'',newSessGender:''};
+const NS_TPL_BLANK={newSessT1:false,newSessTitleAr:'',newSessFewAt:'',newSessCiwF:'',newSessCiwT:'',newSessTypeCaps:{},newSessWlCollect:null,newSessRoute:'',newSessNrt:false,newSessDesc:'',newSessPrice:'',newSessOpenAll:true,newSessKm:{},newSessLvl:{},newSessOne:false,newSessMore:{},newSessPlace:'',newSessGender:''};
 const NS_EV_NAME={blood:'evBloodName',jcc:'evJccName',community:'evSatName',petromin:'evPetroName',swim:'evSwimName',workshop:'evWorkshopName',snd96:'evSnd96Name',event:'evEventName',runher:'evRunHerName',vlap:'evVlapName',arena:'evArenaName',defe5k:'evDefeName',rm10k:'evBuName',yoga:'evYogaName',farm:'evFarmName',ktri:'evKtriName',t100r:'evT1Name',paint:'evPaintName',alula:'evAlName',wed:'evWedName',fri:'evFriName',tyouth:'evTyName'};
 function _nsTpls(){return _optList('session_templates').filter(x=>x&&x.id&&x.label&&x.form&&typeof x.form==='object');}
 async function _nsTplSave(){
@@ -47,7 +47,7 @@ async function _nsTplPush(tp,list){
     if(!('newSessCiwF' in tp.form)){S.newSessCiwF='';S.newSessCiwT='';} // nor the open form's self check-in window (2026-12-25)
     S.newSessAssignedIds=_liveFleetIds(Array.isArray(S.newSessAssignedIds)?S.newSessAssignedIds:[],true);
     const host=document.getElementById('tab-sessions');if(host)host.innerHTML='';
-    const timeVal=`${S.newSessStartTime||'09:00'} - ${S.newSessEndTime||'11:00'}`;
+    const timeVal=_nsTimeVal(S.newSessStartTime||'09:00',S.newSessEndTime||(tp.form.newSessT1?'':'11:00'));
     const sl=_nsSlots(timeVal,_nsTwoTimes()?'':_nsCollectVal(S.newSessStartTime||'09:00')); // the collection time is a bike ride's, not a gathering one's (2026-10-05: this was the wrong way round, so no pushed ride got it)
     if(sl){tplSlots=sl.slots;patch={capacity:sl.total,addons:(S.newSessAddons||[]).length?JSON.stringify(S.newSessAddons):null,...(_nsSeats()?{spots:sl.total}:{})};}
   }finally{NS_TPL_KEYS.forEach(k=>{S[k]=keep[k];});S.showAddSession=had;}

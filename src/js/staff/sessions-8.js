@@ -2,7 +2,7 @@
 // counts or picked bikes, with the times, the waitlist cap and the collection time. Null when the
 // form has no bikes yet (said in a toast). Reads the open form, else what S holds - so a template's
 // saved form can be built the same way (_nsTplPush).
-function _nsSlots(timeVal,collectVal){
+function _nsSlots(timeVal,collectVal,quiet){ // quiet: the rider's card beside the form, which says nothing of bikes not picked yet
   let slots,total;
   if(_nsSeats()){
     // The Saturday ride allocates places rather than putting out a fleet: one spot cap, no
@@ -18,7 +18,7 @@ function _nsSlots(timeVal,collectVal){
     const ts=S.newSessTypeSizes||{};
     const sizes=BIKE_SIZES;
     total=['Road','Hybrid','Mountain','Kids'].reduce((sum,ty)=>sum+sizes.reduce((s,sz)=>s+(ts[ty]?.[sz]||0),0),0);
-    if(total===0){toast(t('errAddBikeToSession'),'error');return null;}
+    if(total===0){if(!quiet){toast(t('errAddBikeToSession'),'error');_nsfNoBikes=true;}return null;}
     slots={_time:timeVal};
     ['Road','Hybrid','Mountain','Kids'].forEach(ty=>{if(!ts[ty])ts[ty]=_emptySizes();
       const rowTot=sizes.reduce((s,sz)=>s+(ts[ty]?.[sz]||0),0);
@@ -28,7 +28,7 @@ function _nsSlots(timeVal,collectVal){
     });
   }else{
     const assignedIds=S.newSessAssignedIds;
-    if(assignedIds.length===0){toast(t('errAddBikeToSession'),'error');return null;}
+    if(assignedIds.length===0){if(!quiet){toast(t('errAddBikeToSession'),'error');_nsfNoBikes=true;}return null;}
     const allBk=getBikes();
     const typeCounts={};
     assignedIds.forEach(id=>{const b=allBk.find(x=>x.id===id);if(b){const k=_bkSlotType(b);typeCounts[k]=(typeCounts[k]||0)+1;}});
@@ -57,7 +57,7 @@ function _nsSlots(timeVal,collectVal){
   if(!_nsTwoTimes()){const w=_wlCollectSlot(S.newSessWlCollect,String(timeVal).split('-')[0].trim(),_nsKind());if(w!==undefined)slots._wlCollect=w;} // the waitlist's own (_wlCollectTime)
   return{slots,total};
 }
-function addSession(){return _busyRun('addSession',_addSession);}
+function addSession(){_nsfNoBikes=false;return _busyRun('addSession',_addSession).then(_nsfRefused);} // a field it stopped at is opened (_nsfRefused)
 async function _addSession(){
   if(S._vsf&&S._vsf.form==='new'&&!await _vsfCheck(S._vsf))return; // the volunteer block, before the session is made
   const date=document.getElementById('ns-date')?.value;
@@ -65,10 +65,10 @@ async function _addSession(){
   const startEl=document.getElementById('ns-start');const endEl=document.getElementById('ns-end');
   // A cleared time field used to save as " - 23:00", and every screen and the Wallet pass
   // then printed a session with no start.
-  for(const el of [startEl,endEl])if(el&&!el.value){_fieldErr(el,t('errFieldRequired'));el.focus();return;}
+  for(const el of [startEl,S.newSessT1?null:endEl])if(el&&!el.value){_fieldErr(el,t('errFieldRequired'));el.focus();return;}
   if(_nsKind()==='saturday'&&_ciwBad('ns'))return; // the self check-in window (2026-12-25)
   const startT=startEl?startEl.value:'09:00';const endT=endEl?endEl.value:'11:00';
-  const timeVal=`${startT} - ${endT}`;
+  const timeVal=_nsTimeVal(startT,endT);
   // A ride staff approve keeps its gathering time as the moment bikes go out; every other
   // bike ride carries its own, which is the time the rider's Wallet pass prints.
   const collectEl=document.getElementById('ns-collect');

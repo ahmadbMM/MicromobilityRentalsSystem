@@ -186,7 +186,7 @@ function _rnwEndOf(s){
   const p=String((parseSlots(s.bike_slots)||{})._time||'').split('-').map(x=>_hhmmToMin(x)),a=p[0],b=p[1]==null?p[0]:p[1],day=Date.parse(_ssDay(s)+'T00:00:00+03:00');
   return a==null||!isFinite(day)?NaN:day+(b+(b<a?1440:0))*6e4;
 }
-function _rnwOpen(sid){
+function _rnwOpen(sid,pre){ // pre: the forecast's hours (_splWxOf), when the warning was offered for them
   if(!_editOk('sessions'))return;
   const ids=(sid?[sid]:(S.sessSel||[])).filter(id=>{const x=_sessGet(id);return x&&x.status!=='deleted';});
   if(!ids.length)return;
@@ -195,11 +195,12 @@ function _rnwOpen(sid){
   // The fields start at the warning the session holds; else from now to the session's end, to 23:00 tonight, or three hours on.
   let f=n,u;
   if(live){f=w.f;u=w.u;}
+  else if(pre&&pre.u>n){f=pre.f;u=pre.u;}
   else{const e=one?_rnwEndOf(s):NaN,late=Date.parse(todayStr()+'T23:00:00+03:00');u=e>n+6e4?e:late>n+6e4?late:n+3*36e5;}
   const loc=ms=>_n6rRiyadhLocal(new Date(ms).toISOString()).split('T'),F=loc(f),U=loc(u);
   const fld=(id,k,type,v)=>`<div class="form-group"><label for="${id}">${t(k)}</label><input id="${id}" type="${type}" dir="ltr" value="${esc(v)}"></div>`;
   _n6rDlg('rnw',esc(t('ssRainBtn'))+' · '+esc(one?_evName(s)+' '+shortDate(_ssDay(s)):t('ssSelN').replace('{0}',ids.length)),
-    `<div class="ss-cust-sub">${t(one?'ssRainSub':'ssRainSubN')}</div>
+    `<div class="ss-cust-sub">${t(one?'ssRainSub':'ssRainSubN')}</div>${pre&&pre.w&&!pre.r?`<div class="ss-cust-sub"><strong>${esc(t('splWindOnly'))}</strong></div>`:''}
     <div class="rain-warn rnw-prev" role="note">${_cuIc('warn',28)}<div class="rain-warn-tx"><strong class="rain-warn-t">${esc(t('wetWarnTitle'))}</strong><span class="rain-warn-b">${esc(t('wetWarnBody'))}</span></div></div>
     <div class="n6r-grid rnw-grid">${fld('rnw-fd','ssRainFromD','date',F[0])}${fld('rnw-ft','ssRainFromT','time',F[1])}${fld('rnw-ud','ssRainUntilD','date',U[0])}${fld('rnw-ut','ssRainUntilT','time',U[1])}</div>`,
     `<button type="button" class="btn-secondary" data-on-click="${_on('closeConfirm')}">${t('cancelBtn')}</button>${live?`<button type="button" class="btn-muted" data-on-click="${_on('_rnwOffGo')}">${t('ssRainOff')}</button>`:''}<button type="button" class="btn-primary" data-on-click="${_on('_rnwSave')}">${t('ssRainShow')}</button>`);
@@ -315,7 +316,7 @@ function _n6rPrintLead(sid){
 // The dates are the ones staff keep (hub_ramadan); the sun is Riyadh's for a place there, else Jeddah's.
 function _ssRam(){
   if(S._ac&&S._ac.ramadan)return S._ac.ramadan; // as changed on this device a moment ago
-  if(!S._ssRam&&sb){S._ssRam=[];const no=()=>setTimeout(()=>{S._ssRam=null;},15000);Promise.resolve(sb.from('hub_ramadan').select('year,starts_on,ends_on')).then(r=>{if(r&&!r.error&&Array.isArray(r.data)){S._ssRam=r.data;_ssIftar();}else no();},no);}
+  if(!S._ssRam&&sb){S._ssRam=[];const no=()=>setTimeout(()=>{S._ssRam=null;},15000);Promise.resolve(sb.from('hub_ramadan').select('year,starts_on,ends_on')).then(r=>{if(r&&!r.error&&Array.isArray(r.data)){S._ssRam=r.data;_ssIftar();_splRamIn();}else no();},no);}
   return S._ssRam||[];
 }
 function _ssInRiyadh(p){
@@ -350,16 +351,16 @@ function _on_renderSessions_13(event,el){S.newSessEvent='snd96';_nsFill();render
 function _on_renderSessions_ev(event,el){S.newSessEvent='event';_nsFill();renderSessions()}
 function _on_renderSessions_rh(event,el){S.newSessEvent='runher';_nsFill();renderSessions()}
 function _on_renderSessions_df(event,el){S.newSessEvent='defe5k';_nsFill();if(!S.newSessMapUrl)S.newSessMapUrl=VL_MAP_URL;renderSessions()}
-function _on_renderSessions_rm(event,el){S.newSessEvent='rm10k';_nsFill();if(!S.newSessStartTime)S.newSessStartTime='05:30';if(!S.newSessEndTime)S.newSessEndTime='06:00';if(!S.newSessMapUrl)S.newSessMapUrl=BU_MAP_URL;renderSessions()} // the Riyadh Marathon Build Up Race: meet 5:30, first wave 6:00, at Jeddah Promenade (2026-12-24)
+function _on_renderSessions_rm(event,el){S.newSessEvent='rm10k';_nsFill();if(!S.newSessStartTime)S.newSessStartTime='05:30';if(!S.newSessEndTime&&!S.newSessT1)S.newSessEndTime='06:00';if(!S.newSessMapUrl)S.newSessMapUrl=BU_MAP_URL;renderSessions()} // the Riyadh Marathon Build Up Race: meet 5:30, first wave 6:00, at Jeddah Promenade (2026-12-24)
 function _on_renderSessions_yg(event,el){S.newSessEvent='yoga';_nsFill();renderSessions()} // yoga (2026-11-12)
 function _on_renderSessions_tr(event,el){S.newSessEvent='testride';_nsFill();renderSessions()} // test rides of shop bikes (EF23, 2026-11-18)
-function _on_renderSessions_kt(event,el){S.newSessEvent='ktri';if(!S.newSessStartTime)S.newSessStartTime='06:00';if(!S.newSessEndTime)S.newSessEndTime='11:00';_nsFill();renderSessions()} // the KAUST Triathlon (2026-11-22)
-function _on_renderSessions_t1(event,el){S.newSessEvent='t100r';if(!S.newSessStartTime)S.newSessStartTime='06:00';if(!S.newSessEndTime)S.newSessEndTime='18:00';if(!S.newSessDate)S.newSessDate=T1_DAY;_nsFill();renderSessions()} // the T100 race registration (2026-12-09)
+function _on_renderSessions_kt(event,el){S.newSessEvent='ktri';if(!S.newSessStartTime)S.newSessStartTime='06:00';if(!S.newSessEndTime&&!S.newSessT1)S.newSessEndTime='11:00';_nsFill();renderSessions()} // the KAUST Triathlon (2026-11-22)
+function _on_renderSessions_t1(event,el){S.newSessEvent='t100r';if(!S.newSessStartTime)S.newSessStartTime='06:00';if(!S.newSessEndTime&&!S.newSessT1)S.newSessEndTime='18:00';if(!S.newSessDate)S.newSessDate=T1_DAY;_nsFill();renderSessions()} // the T100 race registration (2026-12-09)
 function _on_renderSessions_fr(event,el){S.newSessEvent='fri';_nsFill();if(!S.newSessSpots)S.newSessSpots=String(WC_SPOTS);if(!S.newSessMapUrl)S.newSessMapUrl=FRI_MEET_URL;if(!(S.newSessKm||{}).f60&&!(S.newSessKm||{}).f80)S.newSessKm={...(S.newSessKm||{}),...FRI_KMS};renderSessions()} // the Friday Ride (2026-12-06)
-function _on_renderSessions_ty(event,el){S.newSessEvent='tyouth';_nsFill();if(!S.newSessStartTime)S.newSessStartTime='05:15';if(!S.newSessEndTime)S.newSessEndTime='06:30';if(!S.newSessMapUrl)S.newSessMapUrl=TY_MEET_URL;renderSessions()} // the Triathlon Youth Session (2026-12-14)
+function _on_renderSessions_ty(event,el){S.newSessEvent='tyouth';_nsFill();if(!S.newSessStartTime)S.newSessStartTime='05:15';if(!S.newSessEndTime&&!S.newSessT1)S.newSessEndTime='06:30';if(!S.newSessMapUrl)S.newSessMapUrl=TY_MEET_URL;renderSessions()} // the Triathlon Youth Session (2026-12-14)
 function _on_renderSessions_wc(event,el){S.newSessEvent='wed';_nsFill();if(!S.newSessSpots)S.newSessSpots=String(WC_SPOTS);if(!S.newSessMapUrl)S.newSessMapUrl=_wcMeetUrl();renderSessions()} // the Wednesday Community Ride (2026-11-25)
 function _on_renderSessions_tp(event,el){S.newSessEvent='paint';_nsFill();if(S.newSessPrice===''||S.newSessPrice==null)S.newSessPrice='130';renderSessions()} // the Tee Painting Workshop (2026-11-23)
-function _on_renderSessions_fh(event,el){S.newSessEvent='farm';if(!S.newSessStartTime)S.newSessStartTime='16:30';if(!S.newSessEndTime)S.newSessEndTime='20:30';_nsFill();renderSessions()} // the Farm House Night (2026-11-13)
+function _on_renderSessions_fh(event,el){S.newSessEvent='farm';if(!S.newSessStartTime)S.newSessStartTime='16:30';if(!S.newSessEndTime&&!S.newSessT1)S.newSessEndTime='20:30';_nsFill();renderSessions()} // the Farm House Night (2026-11-13)
 // Victory Lap (2026-10-17): 150 SAR a place unless staff type another, as many places as the form takes, the circuit's map.
 function _on_renderSessions_vl(event,el){S.newSessEvent='vlap';_nsFill();if(S.newSessPrice===''||S.newSessPrice==null)S.newSessPrice='150';if(!S.newSessMapUrl)S.newSessMapUrl=VL_MAP_URL;renderSessions()}
 // The Arena Heros Hybrid Race (2026-10-28): 140 SAR per athlete, 100 places (50 teams), members only, Gymnation's map.
@@ -493,10 +494,16 @@ function renderSessions(){
     }).join('');
   }
   const addForm=S.showAddSession?`
-    <div class="inline-form ss-mb24" id="sess-add-form">
-      <h2 class="form-title">${t('newSessionTitle')}</h2>
+    <div class="nsf-wrap"><div class="inline-form ss-mb24 nsf" id="sess-add-form">
+      <div class="nsf-head"><h2 class="form-title">${t('newSessionTitle')}</h2>
+        <div class="ss-form-acts">
+          <button type="button" class="btn-secondary" data-on-click="${_on("_on_renderSessions_22",_EV,_EL)}">${t('cancelBtn')}</button>
+          <button type="button" class="btn-secondary nsf-pv-btn" aria-haspopup="dialog" data-on-click="${_on('_nsfPvOpen')}">${t('rbPreview')}</button>
+          ${(S.n6sPub||'draft')==='draft'?'':`<button type="button" class="btn-secondary" data-on-click="${_on('_nsfDraft')}">${t('nsfDraft')}</button>`}
+          <button type="button" class="btn-primary" data-on-click="${_on("addSession")}">${t('createSession')}</button>
+        </div></div>
       ${S._nsFilledFrom&&!S._nsTplId?`<div class="ss-hint ss-filled">${esc(t('nsFilledFrom').replace('{0}',shortDate(S._nsFilledFrom)))}</div>`:''}
-      ${_nsTplHtml()}
+      ${_nsfGrp('kind',t('nsfKind'),`
       <div class="form-group ss-mb16">
         <label id="ns-kind-lbl">${t('sessEventLabel')}</label>
         <div class="ss-kinds" role="group" aria-labelledby="ns-kind-lbl">
@@ -504,18 +511,13 @@ function renderSessions(){
         </div>
         ${_nsComm()&&S.newSessEvent!=='testride'?`<div class="ss-hint">${S.newSessEvent==='petromin'?t('sessEventPaidHint'):S.newSessEvent==='workshop'?t('sessEventOpenHint'):S.newSessEvent==='snd96'?t('sessEventSndHint'):S.newSessEvent==='event'?t('sessEventEventHint'):S.newSessEvent==='runher'?t('sessEventRunHint'):S.newSessEvent==='defe5k'?t('sessEventDefeHint'):S.newSessEvent==='rm10k'?t('sessEventBuHint'):S.newSessEvent==='yoga'?t('sessEventYogaHint'):S.newSessEvent==='farm'?t('sessEventFarmHint'):S.newSessEvent==='ktri'?t('sessEventKtriHint'):S.newSessEvent==='t100r'?t('sessEventT1Hint'):S.newSessEvent==='paint'?t('sessEventPaintHint'):S.newSessEvent==='ktbus'?t('sessEventKtbusHint'):S.newSessEvent==='wed'?t('sessEventWedHint'):S.newSessEvent==='fri'?t('sessEventFriHint'):S.newSessEvent==='tyouth'?t('sessEventTyHint'):S.newSessEvent==='vlap'?t('sessEventVlHint'):S.newSessEvent==='arena'?t('sessEventArHint'):t('sessEventCommHint')}</div>`:''}
       </div>
-      <div class="form-row ss-mb20">
+      ${_nsTplHtml()}
+      `)}
+      <div class="form-row nsf-main">
         <div class="form-group">
           <label for="ns-date">${t('dateLabel')}</label>
           <input type="date" id="ns-date" value="${esc(S.newSessDate)}" min="${todayStr()}"
             data-on-input="${_on("_on_renderSessions_1",_EV,_EL)}" class="ss-mw240">
-        </div>
-        <div class="form-group">
-          <label for="ns-repeat">${t('repeatWeeksLabel')} &nbsp;<span class="label-hint">${t('repeatWeeksHint')}</span></label>
-          <select id="ns-repeat" class="ss-mw240" data-on-change="${_on("_on_renderSessions_2",_EV,_EL)}">
-            <option value="1"${(S.newSessRepeat||'1')==='1'?' selected':''}>${(S.newSessDays||[]).length?t('repeatOneWeekOpt'):t('repeatOnceOpt')}</option>
-            ${[2,3,4,6,8,12].map(n=>`<option value="${n}"${String(S.newSessRepeat)===String(n)?' selected':''}>${t('repeatWeeksOpt').replace('{0}',n)}</option>`).join('')}
-          </select>
         </div>
         ${_nsTwoTimes()?`
         <div class="form-group">
@@ -524,39 +526,49 @@ function renderSessions(){
         </div>
         <div class="form-group">
           <label for="ns-end">${S.newSessEvent==='farm'?t('fhDinner'):_kindHas(S.newSessEvent,'gathering')?t('sessStartTime'):t('sessEndTime')}</label>
-          <input type="time" id="ns-end" value="${S.newSessEndTime||'07:00'}" data-on-input="${_on("_on_renderSessions_4",_EV,_EL)}" class="ss-time2">${S.newSessEvent!=='farm'&&_kindHas(S.newSessEvent,'gathering')?_ssIftarHtml('ns',1):''}
+          <input type="time" id="ns-end" value="${S.newSessEndTime||(S.newSessT1?'':'07:00')}" data-on-input="${_on("_on_renderSessions_4",_EV,_EL)}" class="ss-time2">${S.newSessEvent!=='farm'&&_kindHas(S.newSessEvent,'gathering')?_ssIftarHtml('ns',1):''}
         </div>`:`
         <div class="form-group">
           <label for="ns-start">${t('timeLabel')}</label>
           <div class="ss-times">
             <input type="time" id="ns-start" value="${S.newSessStartTime||'21:00'}" data-on-input="${_on("_on_renderSessions_5",_EV,_EL)}" class="ss-time">
             <span class="ss-dash">-</span>
-            <input aria-label="${esc(t('sessEndTime'))}" type="time" id="ns-end" value="${S.newSessEndTime||'23:00'}" data-on-input="${_on("_on_renderSessions_6",_EV,_EL)}" class="ss-time">
+            <input aria-label="${esc(t('sessEndTime'))}" type="time" id="ns-end" value="${S.newSessEndTime||(S.newSessT1?'':'23:00')}" data-on-input="${_on("_on_renderSessions_6",_EV,_EL)}" class="ss-time">
           </div>${_ssIftarHtml('ns')}
-        </div>
-        <div class="form-group">
-          <label for="ns-collect">${t('sessCollectTime')} <span class="label-hint">${t('sessCollectHint')}</span></label>
-          <input type="time" id="ns-collect" value="${esc(S.newSessCollect||_collectAuto(S.newSessStartTime||'21:00',S.newSessEvent==='petromin'))}" data-on-input="${_on("_on_renderSessions_7",_EV,_EL)}" class="ss-collect">
-        </div>
-        <div class="form-group">
-          <label for="ns-wlcollect">${t('sessWlCollectTime')} <span class="label-hint">${t('sessWlCollectHint')}</span></label>
-          <input type="time" id="ns-wlcollect" value="${esc(S.newSessWlCollect!=null?S.newSessWlCollect:_wlCollectAuto(S.newSessStartTime||'21:00',_nsKind()))}" data-on-input="${_on("_on_renderSessions_nwlc",_EV,_EL)}" class="ss-collect">
         </div>`}
-      </div>
-      ${_nsDaysHtml()}
-      ${_n6sFormHtml()}
-
-      ${_wlCapFieldHtml('ns')}
-      ${_kindHas(_nsKind(),'bike')&&_nsKind()!=='saturday'&&_nsKind()!=='wed'?_rideKmField('newSessKm'):_nsKind()==='fri'?(S.newSessOne?_rideKmField('newSessKm'):_rgKmFields('newSessKm',FRI_GROUPS))+_friOneField('newSessOne',!!S.newSessOne):''}
-      ${_lvlFields('newSessLvl',_nsLvlGroups())}
-      ${_moreFields('newSessMore',_nsKind())}
-      ${_nsKind()==='petromin'?_pmInvField('newSessInv'):''}
-      ${_nsRouteHtml()}
+        ${_nsSeats()?`
+      <div class="form-group ss-mb16">
+        <label for="ns-spots">${t('sessSpotsLabel')}</label>
+        <input type="text" data-num inputmode="numeric" id="ns-spots" min="1" max="500" value="${esc(String(S.newSessSpots||(S.newSessEvent==='vlap'?500:S.newSessEvent==='arena'?100:S.newSessEvent==='defe5k'?300:S.newSessEvent==='rm10k'?200:S.newSessEvent==='yoga'?15:S.newSessEvent==='farm'?60:S.newSessEvent==='ktri'?50:S.newSessEvent==='t100r'?500:S.newSessEvent==='paint'?20:S.newSessEvent==='wed'||S.newSessEvent==='fri'||S.newSessEvent==='ktbus'?WC_SPOTS:S.newSessEvent==='runher'?80:20)))}" data-on-input="${_on("_on_renderSessions_15",_EV,_EL)}" class="ss-mw140">
+      </div>`:S.newSessMode==='total'?`
+        <div class="form-group ss-mb16">
+          <label for="ns-total">${t('totalBikesSession')}</label>
+          <input type="text" data-num inputmode="numeric" id="ns-total" min="1" max="500" value="${esc(String(S.newSessTotal||10))}" data-on-input="${_on("_on_renderSessions_21",_EV,_EL)}" class="ss-mw140">
+        </div>`:`
+        <div class="form-group ss-mb16"><span class="nsf-lbl" id="nsf-cnt-l">${t('totalBikesSession')}</span>
+          <button type="button" class="btn-secondary nsf-cnt" id="nsf-cnt" aria-labelledby="nsf-cnt-l nsf-cnt" data-on-click="${_on('_nsfShow','bikes')}">${esc(_nBikes(_nsfBikes()))}</button></div>`}
       ${(S.newSessEvent==='petromin'||S.newSessEvent==='swim'||S.newSessEvent==='workshop'||S.newSessEvent==='snd96'||S.newSessEvent==='event'||S.newSessEvent==='runher'||S.newSessEvent==='vlap'||S.newSessEvent==='arena'||S.newSessEvent==='defe5k'||S.newSessEvent==='rm10k'||S.newSessEvent==='yoga'||S.newSessEvent==='farm'||S.newSessEvent==='ktri'||S.newSessEvent==='t100r'||S.newSessEvent==='paint'||S.newSessEvent==='wed'||S.newSessEvent==='fri'||S.newSessEvent==='tyouth')?`
       <div class="form-group ss-mb16">
         <label for="ns-title">${t(_kindHas(S.newSessEvent,'bike')||S.newSessEvent==='fri'?'sessRideNameLabel':'sessSessNameLabel')} &nbsp;<span class="label-hint">${t(_kindHas(S.newSessEvent,'bike')||S.newSessEvent==='fri'?'sessRideNameHint':'sessSessNameHint')}</span></label>
         <input type="text" id="ns-title" maxlength="60" value="${esc(S.newSessTitle||(S.newSessEvent==='swim'?t('evSwimName'):S.newSessEvent==='workshop'?t('evWorkshopName'):S.newSessEvent==='snd96'?t('evSnd96Name'):S.newSessEvent==='event'?t('evEventName'):S.newSessEvent==='runher'?t('evRunHerName'):S.newSessEvent==='defe5k'?t('evDefeName'):S.newSessEvent==='rm10k'?t('evBuName'):S.newSessEvent==='yoga'?t('evYogaName'):S.newSessEvent==='farm'?t('evFarmName'):S.newSessEvent==='ktri'?t('evKtriName'):S.newSessEvent==='t100r'?t('evT1Name'):S.newSessEvent==='paint'?t('evPaintName'):S.newSessEvent==='wed'?t('evWedName'):S.newSessEvent==='fri'?t('evFriName'):S.newSessEvent==='tyouth'?t('evTyName'):S.newSessEvent==='vlap'?t('evVlapName'):S.newSessEvent==='arena'?t('evArenaName'):t('evPetroName')))}" data-on-input="${_on("_on_renderSessions_14",_EV,_EL)}" class="ss-mw340">
-      </div>${_titleArHtml(false,S.newSessTitleAr)}`:''}
+      </div>`:''}
+      </div>
+      ${_nsfGrp('rep',t('nsfRep'),`
+      <div class="form-row ss-mb16">
+        <div class="form-group">
+          <label for="ns-repeat">${t('repeatWeeksLabel')} &nbsp;<span class="label-hint">${t('repeatWeeksHint')}</span></label>
+          <select id="ns-repeat" class="ss-mw240" data-on-change="${_on("_on_renderSessions_2",_EV,_EL)}">
+            <option value="1"${(S.newSessRepeat||'1')==='1'?' selected':''}>${(S.newSessDays||[]).length?t('repeatOneWeekOpt'):t('repeatOnceOpt')}</option>
+            ${[2,3,4,6,8,12].map(n=>`<option value="${n}"${String(S.newSessRepeat)===String(n)?' selected':''}>${t('repeatWeeksOpt').replace('{0}',n)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      ${_nsDaysHtml()}
+      ${_n6sRepHtml()}
+      `)}
+      ${_nsfGrp('see',t('nsfSee'),`
+      ${_n6sPubHtml()}
+      ${(S.newSessEvent==='petromin'||S.newSessEvent==='swim'||S.newSessEvent==='workshop'||S.newSessEvent==='snd96'||S.newSessEvent==='event'||S.newSessEvent==='runher'||S.newSessEvent==='vlap'||S.newSessEvent==='arena'||S.newSessEvent==='defe5k'||S.newSessEvent==='rm10k'||S.newSessEvent==='yoga'||S.newSessEvent==='farm'||S.newSessEvent==='ktri'||S.newSessEvent==='t100r'||S.newSessEvent==='paint'||S.newSessEvent==='wed'||S.newSessEvent==='fri'||S.newSessEvent==='tyouth')?_titleArHtml(false,S.newSessTitleAr):''}
       ${SG_KINDS.includes(_nsKind())?_sgPickHtml(S.newSessGender,false)+_ptField('newSessPt',S.newSessGender):''}
       <div class="form-group ss-mb16">
         <label for="ns-desc">${t('sessDescLabel')} <span class="label-hint">${t(S.newSessEvent==='event'?'sessDescHint':'sessDescHintDate')}</span></label>
@@ -578,19 +590,18 @@ function renderSessions(){
             <button type="button" class="toggle-btn${S.newSessOpenAll===false?' active':''}" aria-pressed="${S.newSessOpenAll===false}" data-on-click="${_on("_nsWho",false)}">${t('sessWhoMembers')}</button>
           </div></div>
       </div>`:''}
-      ${_nsSeats()?`
-      <div class="form-group ss-mb16">
-        <label for="ns-spots">${t('sessSpotsLabel')}</label>
-        <input type="text" data-num inputmode="numeric" id="ns-spots" min="1" max="500" value="${esc(String(S.newSessSpots||(S.newSessEvent==='vlap'?500:S.newSessEvent==='arena'?100:S.newSessEvent==='defe5k'?300:S.newSessEvent==='rm10k'?200:S.newSessEvent==='yoga'?15:S.newSessEvent==='farm'?60:S.newSessEvent==='ktri'?50:S.newSessEvent==='t100r'?500:S.newSessEvent==='paint'?20:S.newSessEvent==='wed'||S.newSessEvent==='fri'||S.newSessEvent==='ktbus'?WC_SPOTS:S.newSessEvent==='runher'?80:20)))}" data-on-input="${_on("_on_renderSessions_15",_EV,_EL)}" class="ss-mw140">
-      </div>${S.newSessEvent==='community'?_rgKmFields('newSessKm'):''}`:''}
-      ${_plField('ns')}
-      ${_nsSeats()?`
-      <div class="form-row">
-        ${S.newSessPlace?'':`<div class="form-group"><label for="ns-map">${t('sessMapLabel')}</label>
-          <input type="url" id="ns-map" inputmode="url" value="${esc(S.newSessMapUrl||'')}" placeholder="${esc(t('sessMapPh'))}" data-on-input="${_on("_on_renderSessions_16",_EV,_EL)}"></div>`}
-        ${_kindHasBf(S.newSessEvent)?_bfPickerHtml('newSessBfSel','newSessBfName','newSessBfUrl','renderSessions'):''}
-      </div>${_kindHasBf(S.newSessEvent)?_revealFieldHtml('ns')+_bfMemFieldHtml('ns')+(_nsKind()==='saturday'?_bfrFieldHtml('ns'):''):''}${_nsKind()==='saturday'?_ciwFieldHtml('ns'):''}`:''}
-      ${_nsSeats()?'':`
+      ${_kindHas(_nsKind(),'bike')&&_nsKind()!=='saturday'&&_nsKind()!=='wed'?_rideKmField('newSessKm'):_nsKind()==='fri'?(S.newSessOne?_rideKmField('newSessKm'):_rgKmFields('newSessKm',FRI_GROUPS))+_friOneField('newSessOne',!!S.newSessOne):''}
+      ${_lvlFields('newSessLvl',_nsLvlGroups())}
+      ${_moreFields('newSessMore',_nsKind())}
+      ${_nsKind()==='petromin'?_pmInvField('newSessInv'):''}
+      ${_nsRouteHtml()}
+      ${S.newSessEvent==='community'?_rgKmFields('newSessKm'):''}
+      ${S.newSessEvent==='ktbus'?_ktbTbaSwitch('new'):''}
+      ${_featSessSwitch('new',_nsFeatOk(),_nsComm()&&_evMatch({event_kind:'community',ride_kind:_nsKind()},'community'))}
+      ${_fewSessSwitch('new')}
+      ${_mfSessSwitch('new',_mfOkNew())}
+      `)}
+      ${_nsSeats()?'':_nsfGrp('bikes',t('tabBikes'),`
       <div class="ss-modes">
         <button class="toggle-btn${S.newSessMode==='total'?' active':''}" aria-pressed="${(S.newSessMode==='total')?'true':'false'}" data-on-click="${_on("_on_renderSessions_17",_EV,_EL)}">${t('sessModeTotal')}</button>
         <button class="toggle-btn${S.newSessMode==='counts'?' active':''}" aria-pressed="${(S.newSessMode==='counts')?'true':'false'}" data-on-click="${_on("_on_renderSessions_18",_EV,_EL)}">${t('sessModeCounts')}</button>
@@ -598,8 +609,8 @@ function renderSessions(){
       </div>
       <label class="ss-fleet-lbl">
         ${t('bikeFleetComp')}
-      </label>`}
-      ${_nsSeats()?'':S.newSessMode==='counts'?`
+      </label>
+      ${S.newSessMode==='counts'?`
         <div class="ss-counts-wrap">
           <table class="ss-counts">
             <thead><tr>
@@ -626,10 +637,33 @@ function renderSessions(){
             </tr></tfoot>
           </table>
         </div>`:S.newSessMode==='total'?`
-        <div class="form-group ss-mb16">
-          <label for="ns-total">${t('totalBikesSession')}</label>
-          <input type="text" data-num inputmode="numeric" id="ns-total" min="1" max="500" value="${esc(String(S.newSessTotal||10))}" data-on-input="${_on("_on_renderSessions_21",_EV,_EL)}" class="ss-mw140">
-        </div>${_kindHas(_nsKind(),'bike')?_tcapHtml('ns',null):''}`:newBikePicker()}
+        ${_kindHas(_nsKind(),'bike')?_tcapHtml('ns',null):''}`:newBikePicker()}
+      `)}
+      ${_nsfGrp('place',t('jvPlace'),`
+      ${_plField('ns')}
+      ${_nsSeats()?`
+      <div class="form-row">
+        ${S.newSessPlace?'':`<div class="form-group"><label for="ns-map">${t('sessMapLabel')}</label>
+          <input type="url" id="ns-map" inputmode="url" value="${esc(S.newSessMapUrl||'')}" placeholder="${esc(t('sessMapPh'))}" data-on-input="${_on("_on_renderSessions_16",_EV,_EL)}"></div>`}
+        ${_kindHasBf(S.newSessEvent)?_bfPickerHtml('newSessBfSel','newSessBfName','newSessBfUrl','renderSessions'):''}
+      </div>${_kindHasBf(S.newSessEvent)?_revealFieldHtml('ns')+_bfMemFieldHtml('ns')+(_nsKind()==='saturday'?_bfrFieldHtml('ns'):''):''}${_nsKind()==='saturday'?_ciwFieldHtml('ns'):''}`:''}
+      ${_nsTwoTimes()?'':`<div class="form-row">
+        <div class="form-group">
+          <label for="ns-collect">${t('sessCollectTime')} <span class="label-hint">${t('sessCollectHint')}</span></label>
+          <input type="time" id="ns-collect" value="${esc(S.newSessCollect||_collectAuto(S.newSessStartTime||'21:00',S.newSessEvent==='petromin'))}" data-on-input="${_on("_on_renderSessions_7",_EV,_EL)}" class="ss-collect">
+        </div>
+      </div>`}
+      `)}
+      ${_nsfGrp('wl',t('waitlistLabel'),`
+      ${_wlCapFieldHtml('ns')}
+      ${_nsTwoTimes()?'':`<div class="form-row">
+        <div class="form-group">
+          <label for="ns-wlcollect">${t('sessWlCollectTime')} <span class="label-hint">${t('sessWlCollectHint')}</span></label>
+          <input type="time" id="ns-wlcollect" value="${esc(S.newSessWlCollect!=null?S.newSessWlCollect:_wlCollectAuto(S.newSessStartTime||'21:00',_nsKind()))}" data-on-input="${_on("_on_renderSessions_nwlc",_EV,_EL)}" class="ss-collect">
+        </div>
+      </div>`}
+      `)}
+      ${_nsfGrp('ext',t('nsfExt'),`
       ${(()=>{
         if(_nsSeats())return''; // a complimentary ride sells nothing - no add-ons
         const items=(S.inventory||[]).filter(it=>(Number(it.qty)||0)>0);
@@ -637,17 +671,11 @@ function renderSessions(){
         return _sessAddonsFoldHtml(items,S.newSessAddons,'_toggleNewSessAddon','new');
       })()}
       ${_lkSessSwitch('new',S.newSessEvent==='jcc'||S.newSessEvent==='petromin')}
-      ${_featSessSwitch('new',_nsFeatOk(),_nsComm()&&_evMatch({event_kind:'community',ride_kind:_nsKind()},'community'))}
-      ${S.newSessEvent==='ktbus'?_ktbTbaSwitch('new'):''}${_fewSessSwitch('new')}
-      ${_mfSessSwitch('new',_mfOkNew())}
       ${_bupSessSwitch('new',_nsKind())}
       ${_hostSessField('new')}
       <div class="form-group ss-mt18" id="vsf-host"></div>
-      <div class="ss-form-acts">
-        <button class="btn-secondary" data-on-click="${_on("_on_renderSessions_22",_EV,_EL)}">${t('cancelBtn')}</button>
-        <button class="btn-primary" data-on-click="${_on("addSession")}">${t('createSession')}</button>
-      </div>
-    </div>`:'';
+      `)}
+    </div>${_nsfAside()}</div>`:'';
 
   
   const editSess=S.editSessionId?_sessDisp(S.editSessionId):null;
@@ -935,7 +963,7 @@ function renderSessions(){
   // turn off still can (2026-11-06); the breakfast spot, its reveal and closed bike types sit under the name.
   const _byDay=!S.sessGroup||S.sessGroup==='none'||S.sessGroup==='day';
   const _listCard=(s)=>{const d=_sessD(s);const pct=d.cap?Math.round(d.booked/d.cap*100):0;const sel=_shownSessId===s.id;
-    const _more=(_ssShow('bf')&&_bfAt(s)?`<span class="sess-lc-bf">${_artIcon('cup',12)}<bdi>${esc(_bfAt(s)+(_bfMem(s)?' · '+t('bfMemOnly'):''))}</bdi></span>`:'')+(_ssShow('reveal')?_revealStaffHtml(s,'sess-lc-rv'):'')+(_ssShow('types')?_typesClosedLine(s,'sess-lc-tc'):'');
+    const _more=(_ssShow('bf')&&_bfAt(s)?`<span class="sess-lc-bf">${_artIcon('cup',12)}<bdi>${esc(_bfAt(s)+(_bfMem(s)?' · '+t('bfMemOnly'):''))}</bdi></span>`:'')+(_ssShow('reveal')?_revealStaffHtml(s,'sess-lc-rv'):'')+(_ssShow('types')?_typesClosedLine(s,'sess-lc-tc'):'')+_splWxChip(s);
     return`<button type="button" class="sess-lc sess-ag ${_evClass(s)} st-${esc(s.status||'')}${sel?' selected':''}" aria-current="${(sel)?'true':'false'}" data-on-click="${_on("selectSessionDetail",s.id)}">
       <span class="sess-ag-t"><bdi>${esc(_byDay?_sessAt(s):_sessDayWord(s)+' · '+_sessAt(s))}</bdi></span>
       <span class="sess-ag-main"><span class="sess-ag-who">${_ssShow('kind')?_sessMk(s):''}<span class="sess-ag-nm">${esc(_evName(s))}</span>${_ssShow('gender')?_sgChip(s):''}</span>${_more?`<span class="sess-ag-more">${_more}</span>`:''}${_sessExtrasHtml(s,{left:true,wl:true,feat:true,lead:d.badge})}</span>
@@ -975,7 +1003,7 @@ function renderSessions(){
             +(isAdmin()?`<button class="btn-sm btn-red" data-on-click="${d.booked>0?_on('_whyLocked','hasBookingsTitle'):_on("deleteSession",id)}" ${d.booked>0?`aria-disabled="true" title="${t('hasBookingsTitle')}"`:''}>${t('deleteBtn')}</button>`:'')],
         ]})}</div>`;
       })()}
-      ${_rfN(_selSess.id)}${_rnwLine(_selSess)}${_sfpSlot(_selSess)}${_simpleOn()?'':_n6rDetailHtml(_selSess)}<div data-nrc="${esc(_selSess.id)}"></div>
+      ${_rfN(_selSess.id)}${_splWxLine(_selSess)}${_rnwLine(_selSess)}${_sfpSlot(_selSess)}${_simpleOn()?'':_n6rDetailHtml(_selSess)}<div data-nrc="${esc(_selSess.id)}"></div>
       ${isAdmin()&&!_simpleOn()?`<div data-ncs="${esc(_selSess.id)}"></div>`:''}
       <div class="sess-detail-rtitle">${t('sessRidersTitle')} <span class="ss-c-muted">(${riders.length})</span></div>
       <div class="sess-detail-riders">${rr}</div>`;
@@ -1029,7 +1057,7 @@ function renderSessions(){
       <div class="result-count">${sessList.length!==_live.length?t('resultOfSessions').replace('{0}',sessList.length).replace('{1}',_live.length):''}</div>
       <div class="ss-bar-acts">${_filtersOn?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_ssClear')}">${t('ssClear')}</button>`:''}</div>
     </div>
-    ${_lay==='table'?_ssBulkHtml()+(sessList.length?_ssTableHtml(displaySessions):_ssEmpty):_lay==='cal'?_sessCalHtml(sessList):sessTwoPane}`}
+    ${_lay==='table'?(S._teOn&&_teCan()?_teBar()+_teHtml(displaySessions):_teBar()+_ssBulkHtml()+(sessList.length?_ssTableHtml(displaySessions):_ssEmpty)):_lay==='cal'?_sessCalHtml(sessList):sessTwoPane}`}
     ${(()=>{
       const deleted=sessions.filter(s=>s.status==='deleted').sort((a,b)=>new Date(b.session_date||b.id)-new Date(a.session_date||a.id));
       if(!deleted.length)return'';
@@ -1067,6 +1095,7 @@ function renderSessions(){
     ${isAdmin()&&_ssBlk('bw')?_bwCardHtml():''}
     ${_ssBlk('promo')?renderPromoManager():''}
   </div>`;
+  if(S.showAddSession)_nsfAfter();
   if(document.getElementById('vsf-host'))_vsfMount(S.editSessionId||'',S.editSessionId?'edit':'new'); // the volunteer switch, drawn by its part
   if(_sessEl.nodeType){_cssvApply(_sessEl);_figFit(_sessEl);_n6rAfterPaint(sessList);if(_sessEl.querySelector('[data-nrc]'))Promise.resolve(_nrcMount()).catch(()=>{});if(_sessEl.querySelector('[data-ncs]'))Promise.resolve(_ncsMount()).catch(()=>{});} // the night report card (Care S07): the cx part's // the bikes' colour dots and the bars' widths (data-cssv); the figures' rows
 }

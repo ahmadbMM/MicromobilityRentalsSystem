@@ -193,9 +193,9 @@ function renderSettings(){
   const el=document.getElementById('tab-settings');if(!el)return;
   _jvMyStale();_acsRead();
   if(S.view==='staff'&&S.staffTab==='settings')_pushNav(); // the address follows the page (/settings, /settings/business, /settings/pricing)
-  const sv=_simpleOn()||(S.setView==='places'&&!_plCan())||(S.setView==='personal'&&!_pdrCan())?'account':(S.setView||'account'); // the simple phone view: the account page alone
+  const sv=_simpleOn()||(S.setView==='places'&&!_plCan())||(S.setView==='personal'&&!_pdrCan())||(S.setView==='shown'&&!_shwCan())?'account':(S.setView||'account'); // the simple phone view: the account page alone
   if(sv==='personal'){el.innerHTML=`<h1 class="page-title">${t('tabSettings')}</h1><div class="page-sub">${t('pdrSub')}</div>${_setTabs(sv)}<div id="pdr-box"></div>`;_pdrFill();return;}
-  if(sv!=='account'){el.innerHTML=`<h1 class="page-title">${t('tabSettings')}</h1><div class="page-sub">${t(sv==='places'?'plPageSub':sv==='pricing'?'prPageSub':'bizPageSub')}</div>${_setTabs(sv)}${sv==='places'?_plSetHtml():sv==='pricing'?_prHtml():_bizHtml()}`;return;}
+  if(sv!=='account'){el.innerHTML=`<h1 class="page-title">${t('tabSettings')}</h1><div class="page-sub">${t(sv==='shown'?'shwSub':sv==='links'?'lnkSub':sv==='places'?'plPageSub':sv==='pricing'?'prPageSub':'bizPageSub')}</div>${_setTabs(sv)}${sv==='shown'?_shwHtml():sv==='links'?_lnkHtml():sv==='places'?_plSetHtml():sv==='pricing'?_prHtml():_bizHtml()}`;return;}
   const st=_set(),adm=isAdmin(),off=_ntOff();
   if(st.email===null){st.email='';try{sb.auth.getSession().then(({data})=>{st.email=(data&&data.session&&data.session.user&&data.session.user.email)||'';const v=document.getElementById('set-email-now');if(v)v.textContent=st.email;},()=>{});}catch(_){}}
   const name=S._meName||_opName()||'',ph=S._mePhoto;
@@ -279,7 +279,7 @@ function _mfaOffer(){return S._mfaNeed!==undefined&&['admin','manager','owner'].
 function _pdrCan(){return isAdmin()||S.staffRole==='owner';} // Personal data (2026-12-31): admins, and the Owner to read
 function _setTabs(v){
   const b=(k,l)=>`<button type="button" class="filter-pill${v===k?' active':''}" aria-pressed="${v===k}" data-set-view="${k}" data-on-click="${_on('setSettingsView',k)}">${t(l)}</button>`;
-  return`<div class="filter-row set-views">${b('account','setTabAccount')}${b('business','setTabBusiness')}${b('pricing','setTabPricing')}${_plCan()?b('places','setTabPlaces'):''}${_pdrCan()?b('personal','pdrTab'):''}</div>`;
+  return`<div class="filter-row set-views">${b('account','setTabAccount')}${b('business','setTabBusiness')}${b('pricing','setTabPricing')}${_plCan()?b('places','setTabPlaces'):''}${_pdrCan()?b('personal','pdrTab'):''}${_shwCan()?b('shown','setTabShown'):''}${b('links','setTabLinks')}</div>`;
 }
 // ── Settings > Places (cards 28 and 60, 2026-12-27): admins and who edits sessions ──────────────────────────────────────
 // One row per place: its name in both languages, the pin, where to park, a photo from the side a first-timer arrives, a note and
@@ -428,7 +428,7 @@ function _setAgain(){
   typed.forEach(([id,v,c])=>{const x=document.getElementById(id);if(x){x.value=v;x.checked=c;}});
   const f=at&&document.getElementById(at);if(f)f.focus({preventScroll:true});
 }
-function setSettingsView(v){if(v==='places'&&S._plSt==='ok')S._plSt='';S.setView=['business','pricing','places','personal'].includes(v)?v:'account';renderSettings();}
+function setSettingsView(v){if(v==='places'&&S._plSt==='ok')S._plSt='';S.setView=['business','pricing','places','personal','shown','links'].includes(v)?v:'account';renderSettings();}
 function _bizDefOf(k){
   if(!Object.prototype.hasOwnProperty.call(_BIZ_DEF,k)){try{_bizApplyStaff();}catch(_){}}
   return _BIZ_DEF[k];
@@ -457,6 +457,8 @@ const BIZ_CARDS=[
   ['arrive','harStaff','harBizSub',[['help_kinds','harBizL','helpkinds']]], // what riders can ask for in Account > Riding (card 64): all four until one is switched off; _help_kinds_on in the database
   ['give','gvT','gvBizSub',[['give_kinds','','givekinds']]], // the kinds of session whose place a rider may give to another account (2026-12-25): none until an admin ticks one; _give_ok in the database
   ['gonogo','n6rBizCard','n6rBizCardSub',[['gonogo_on','n6rBizOn','bool']]], // minimum riders and a decision time per session: off until an admin ticks it (2026-11-06, OT02)
+  ['caldays','splDaysCard','splDaysCardSub',[['cal_days','','caldays']]], // holidays and school breaks, marked on the sessions calendar and under the charts: empty until filled (2026-12-30)
+  ['rainwarn','splRainCard','splRainCardSub',[['rain_pct','splRainL','int',[1,100]],['wind_kmh','splWindL','int',[5,150]]]], // the forecast past which Sessions and the bell offer the rain warning: nothing while both are empty (2026-12-30)
   ['privacy','bizCardPrivacy','bizCardPrivacySub',[['pii_mask','bizPiiMask','bool'],['saved_riders','bizSavedRiders','bool']]], // personal data masked on staff screens: off unless ticked (the owner, 2026-10-10)
   ['cistates','n6cStCard','n6cStCardSub',[['checkin_states','','cistates']]], // check-in states staff put on a booking (OT08, 2026-11-07)
   // No-show strikes and wallet fees (2026-11-06, OT03 / OT09): both off until an admin switches them on.
@@ -514,6 +516,7 @@ function _bizFieldHtml(card,[k,l,kind,ex],ro){
       <div class="biz-kpi">${rs.map(r=>`<div class="form-group"><label for="${id}-${kk}-${r}">${esc(t(CRW_K[r]))}</label><input id="${id}-${kk}-${r}" type="text" data-num inputmode="numeric" min="0" max="30" step="1" value="${o[r]>0?esc(String(o[r])):''}"${dis}></div>`).join('')}</div></details>`;}).join('');}
   if(kind==='mfarule'){const on=!!S._acs.rule;return`<div class="acs-rule"><span>${t('acsRuleL')}: <b>${t(on?'acsOn':'acsOff')}</b></span>${ro?'':`<button type="button" class="btn-sm btn-secondary" id="acs-rule" data-on-click="${_on('_acsRule',!on)}">${t(on?'acsRuleStop':'acsRuleGo')}</button>`}</div>`;}
   if(kind==='cistates')return _n6cStField(id,cur,dis);
+  if(kind==='caldays')return _splDaysField(id,cur,dis);
   if(kind==='types'){const on=Array.isArray(cur)?cur:[];return`<fieldset class="biz-checks" id="${id}"><legend>${t(l)}</legend>${DEP_TYPES.map(ty=>`<label class="set-tog"><input type="checkbox" data-biz-ty="${esc(ty)}"${on.includes(ty)?' checked':''}${dis}><span>${esc(typeLabel(ty))}</span></label>`).join('')}</fieldset>`;}
   if(kind==='bool')return`<label class="set-tog"><input type="checkbox" id="${id}"${cur===true?' checked':''}${dis}><span>${t(l)}</span></label>`;
   if(kind==='boolOn')return`<label class="set-tog"><input type="checkbox" id="${id}"${cur===false?'':' checked'}${dis}><span>${t(l)}</span></label>`;
@@ -543,7 +546,7 @@ function _bizFieldHtml(card,[k,l,kind,ex],ro){
 // Every card in a row; the page puts them in groups, with a search (_bizHtml, settings-5.js).
 function _bizCardsHtml(){
   const ro=!isAdmin();
-  const cards=BIZ_CARDS.filter(c=>c[0]!=='signins'||S._acs).map(([id,tl,sub,fs])=>`<section class="form-section set-card${id==='reasons'||id==='lists'||id==='bring'||id==='crewneed'?' set-wide':''}" aria-labelledby="biz-h-${id}" data-biz-card="${id}">
+  const cards=BIZ_CARDS.filter(c=>c[0]!=='signins'||S._acs).map(([id,tl,sub,fs])=>`<section class="form-section set-card${id==='reasons'||id==='lists'||id==='bring'||id==='crewneed'||id==='caldays'?' set-wide':''}" aria-labelledby="biz-h-${id}" data-biz-card="${id}">
     <h2 class="form-title" id="biz-h-${id}">${t(tl)}</h2><div class="ca-sub">${t(sub)}</div>
     ${fs.map(f=>_bizFieldHtml(id,f,ro)).join('')}
     <div id="biz-err-${id}" class="set-err" role="alert"></div>
@@ -580,6 +583,7 @@ function _bizRead(id){
       if(!Number.isInteger(n)||n<0||n>30){const d=(document.getElementById(at)||{closest(){}}).closest('details');if(d)d.open=true;return{err:[at,t('bizRangeErr').replace('{0}',0).replace('{1}',30)]};}if(n)(o[kk]=o[kk]||{})[r]=n;}patch[k]=Object.keys(o).length?o:null;}
     else if(kind==='types'){const l=[...document.querySelectorAll('[data-biz-ty]')].filter(x=>x.checked).map(x=>x.getAttribute('data-biz-ty'));patch[k]=l.length?l:null;}
     else if(kind==='cistates'){patch[k]=_n6cStRead(fid);}
+    else if(kind==='caldays'){const r=_splDaysRead(fid);if(r.bad)return{err:r.bad};patch[k]=r.v;}
     else if(kind==='bool'){patch[k]=!!(document.getElementById(fid)||{}).checked;}
     else if(kind==='boolOn'){patch[k]=(document.getElementById(fid)||{}).checked?null:false;}
     else if(kind==='sizes'){

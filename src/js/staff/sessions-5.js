@@ -214,8 +214,8 @@ function _n6sCopyWeekGo(){
   _n6sCopyGo(days);
 }
 function _n6sCopyGo(days){closeConfirm();return _busyRun('n6s-copy',()=>_n6sCopyDo(days));}
-async function _n6sCopyDo(days){
-  const src=(S.sessSel||[]).map(_sessGet).filter(s=>s&&s.status!=='deleted');
+async function _n6sCopyDo(days,ids){ // ids: one session made from last week's in the calendar (_splMake), else the ticked ones
+  const src=(ids||S.sessSel||[]).map(_sessGet).filter(s=>s&&s.status!=='deleted');
   let rows=src.map(s=>_n6sCopyRow(s,days)).filter(r=>r.session_date>=todayStr());
   if(!rows.length){toast(t('n6sCopyNone'),'info');return;}
   rows=await _n6sClashGate(rows,null);if(!rows)return;
@@ -231,7 +231,7 @@ async function _n6sCopyDo(days){
     if(empty.length&&_writeErr(await sb.from('sessions').delete().in('id',empty),'undo copy sessions'))return false;
     await _sessReload(made);renderSessions();
   });
-  S.sessSel=[];renderSessions();
+  if(!ids)S.sessSel=[];renderSessions();
 }
 // Bulk edit (SS08): what is typed is applied to every selected session, a blank field leaves each as it is. Places
 // change on sessions sized by places or by a plain bike count (a per-type or picked-bikes session keeps its own); the
@@ -274,7 +274,8 @@ async function _n6sEditApply(){
   const plan=[];let skipped=0;
   for(const s of list){
     const sl=parseSlots(s.bike_slots)||{},p={};let slc=false,miss=false;
-    if(st||en){const m=String(sl._time||'').match(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})/),a=st||(m?m[1]:'09:00'),b=en||(m?m[2]:a),was=sl._time;sl._time=`${a} - ${b}`;slc=true;
+    if(st||en){const m=String(sl._time||'').match(/(\d{1,2}:\d{2})(?:\s*[-–]\s*(\d{1,2}:\d{2}))?/),a=st||(m?m[1]:'09:00'),b=en||(m?m[2]||'':a),was=sl._time;sl._time=b?`${a} - ${b}`:a;slc=true; // a session with one time keeps one (2026-12-30)
+     
       if(sl._ciw&&_ciwMoved(was,sl._time))delete sl._ciw;} // the self check-in window was for the old time: the setting's applies (2026-12-25)
     // The bike collection is never after the start, as the editor refuses (errCollectLate; bug hunt 2026-11-10): a typed time
     // this session starts before is not given to it, and its own time that a new start now comes before goes back to the
@@ -401,16 +402,19 @@ async function _n6sFollowApply(sess,slots,total,patch){
 // The new-session form's repeat (every week or every 2 weeks, until a date) and when riders can book (SS09, SS10).
 function _n6sSet(k,v){S[k]=v;_nsFillSync();}
 function _n6sPubSet(v){S.n6sPub=v;renderSessions();}
-function _n6sFormReset(){S.newSessNrt=false;S._nsDone=null;S.newSessLocation='';S.n6sEvery='1';S.n6sUntil='';S.n6sPub='draft';S.n6sOpensAt='';S.newSessFeat=null;S.newSessFew=false;S.newSessFewAt='';S.newSessHost='';S.newSessMf=false;S.newSessMfH=6;S.newSessBup=false;S.newSessPlace='';S.newSessPt=[];} // and the Featured switch follows the kind again (2026-11-13)
-function _n6sFormHtml(){
-  const ev=String(S.n6sEvery||'1'),pub=S.n6sPub||'draft',can=_n6sCol('opens_at');
+function _n6sFormReset(){S.newSessT1=false;S.newSessNrt=false;S._nsDone=null;S.newSessLocation='';S.n6sEvery='1';S.n6sUntil='';S.n6sPub='draft';S.n6sOpensAt='';S.newSessFeat=null;S.newSessFew=false;S.newSessFewAt='';S.newSessHost='';S.newSessMf=false;S.newSessMfH=6;S.newSessBup=false;S.newSessPlace='';S.newSessPt=[];} // and the Featured switch follows the kind again (2026-11-13)
+function _n6sRepHtml(){
+  const ev=String(S.n6sEvery||'1');
   return`<div class="form-row ss-mb16 n6s-rep">
       <div class="form-group"><label for="n6s-every">${t('n6sEvery')}</label>
         <select id="n6s-every" class="ss-mw240" data-on-change="${_on('_n6sSet','n6sEvery',_P('value'))}"><option value="1"${ev==='1'?' selected':''}>${t('n6sEvery1')}</option><option value="2"${ev==='2'?' selected':''}>${t('n6sEvery2')}</option></select></div>
       <div class="form-group"><label for="n6s-until">${t('n6sUntil')} <span class="label-hint">${t('n6sUntilHint')}</span></label>
         <input type="date" id="n6s-until" class="ss-mw240" min="${todayStr()}" value="${esc(S.n6sUntil||'')}" data-on-input="${_on('_n6sSet','n6sUntil',_P('value'))}"></div>
-    </div>
-    <div class="form-group ss-mb16 n6s-pub"><label id="n6s-pub-l">${t('n6sPubLabel')}</label>
+    </div>`;
+}
+function _n6sPubHtml(){
+  const pub=S.n6sPub||'draft',can=_n6sCol('opens_at');
+  return`<div class="form-group ss-mb16 n6s-pub"><label id="n6s-pub-l">${t('n6sPubLabel')}</label>
       <div class="toggle-group" role="group" aria-labelledby="n6s-pub-l">${[['draft','n6sPubDraft'],['open','n6sPubOpen'],['at','n6sPubAt']].map(([k,l])=>`<button type="button" class="toggle-btn${pub===k?' active':''}" aria-pressed="${pub===k}"${k==='at'&&!can?' disabled':''} data-on-click="${_on('_n6sPubSet',k)}">${t(l)}</button>`).join('')}</div>
       ${pub==='at'&&can?`<input type="datetime-local" id="n6s-opens" class="ss-mw240 ss-mt6" aria-label="${esc(t('n6sPubAt'))}" value="${esc(S.n6sOpensAt||'')}" data-on-input="${_on('_n6sSet','n6sOpensAt',_P('value'))}">`:''}
       <div class="ss-hint">${t(can?(pub==='open'?'n6sPubOpenHint':pub==='at'?'n6sPubAtHint':'n6sPubDraftHint'):'n6sNeedDb')}</div></div>`;
@@ -606,6 +610,7 @@ function _n6rAfterPaint(list){
   const td=todayStr(),wk=_ssPlus(td,7);
   if(list.some(s=>{const d=_ssDay(s);return d>=td&&d<=wk;}))_wxEnsureForecast();
   if(!S._n6rRota)_n6rRotaLoad();
+  _splWxLoad();
 }
 
 // ── What needs a decision soon, one line a kind (likely full, under-booked, places cut below the riders, short of the
@@ -620,7 +625,7 @@ function _n6rAlertsHtml(live){
     if(go){const g=_n6rGo(s);if(g&&g.short)short.push(s);}});
   const btn=s=>`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_n6rShow',s.id)}">${esc(shortDate(_ssDay(s))+' · '+_evName(s))}</button>`;
   const line=(l,k,c)=>l.length?`<div class="n6r-al n6r-al-${c}"><strong>${esc(t(k))}</strong>${l.slice(0,6).map(btn).join('')}</div>`:'';
-  const h=line(short,'n6rAlShort','red')+line(over,'n6rAlOver','red')+line(full,'n6rAlFull','amber')+line(low,'n6rAlLow','blue');
+  const h=line(short,'n6rAlShort','red')+line(over,'n6rAlOver','red')+line(full,'n6rAlFull','amber')+line(low,'n6rAlLow','blue')+_splAlertsHtml();
   return h?`<div class="n6r-alerts" role="group" aria-label="${esc(t('n6rBAlerts'))}">${h}</div>`:'';
 }
 function _n6rShow(id){S.sessView='list';selectSessionDetail(id);_pushNav();}
@@ -719,11 +724,11 @@ function _n6rCalAdd(iso,today){return iso>=today&&_editOk('sessions')?`<button t
 function _n6rCalWeekHtml(list){
   const today=todayStr(),w0=S._n6rWk0||_ssPlus(today,-new Date(today+'T12:00:00Z').getUTCDay());
   const byDay={};list.forEach(x=>{const d=_ssDay(x);(byDay[d]=byDay[d]||[]).push(x);});
-  let rows='';
+  let rows='';const usual=_editOk('sessions')&&_splPlain()?_splDays():null;
   for(let i=0;i<7;i++){const iso=_ssPlus(w0,i),ss=(byDay[iso]||[]).sort((a,b)=>_sessStart(a).localeCompare(_sessStart(b)));
     rows+=`<div class="n6r-wk-day${iso===today?' today':''}${iso<today?' past':''}" data-day="${iso}"${_n6rCalDrop(iso,today)}>
-      <div class="n6r-wk-h"><strong>${esc(dayLabel(DAY_NAMES[i]))}</strong> <span>${esc(shortDate(iso))}</span>${_n6rWx(iso)}${_n6rCalAdd(iso,today)}</div>
-      <div class="n6r-wk-list">${ss.map(_n6rCalEntry).join('')||`<span class="ss-c-muted">—</span>`}</div></div>`;}
+      <div class="n6r-wk-h"><strong>${esc(dayLabel(DAY_NAMES[i]))}</strong> <span>${esc(shortDate(iso))}</span>${_n6rWx(iso)}${_splMarksIn(iso)}${_n6rCalAdd(iso,today)}</div>
+      <div class="n6r-wk-list">${ss.map(_n6rCalEntry).join('')+_splGhosts(iso,usual)||`<span class="ss-c-muted">—</span>`}</div></div>`;}
   return`<div class="sess-cal n6r-wk">
     <div class="cal-head">
       <button type="button" class="btn-sm btn-muted" data-on-click="${_on('_n6rWkMove',-7)}" aria-label="${esc(t('n6rWkPrev'))}"><span aria-hidden="true">‹</span></button>
