@@ -139,6 +139,7 @@ function renderDashboard(){
         <button type="button" class="btn-secondary" data-on-click="${_on("printDaySheet")}">${ICON_PRINT} ${t('daySheetBtn')}</button>
       </div></div>
       <div class="form-section dash-card"><h2 class="form-title">${t('dashActivity')}</h2>${feedHtml}</div>
+      ${isAdmin()?_opsW('_ops'+'Dash'):''}
     </div>`;
   {const c=el.querySelectorAll('.dash-grid>.dash-card');if(c.length%2)c[c.length-1].classList.add('dash-wide');} // an odd last card takes the row, not half of it (L15)
   _figFit(el);
@@ -186,7 +187,7 @@ function _dnaCard(q){
     return`<button type="button" class="dna-tile dna-${x.tone}" data-dna="${esc(x.key)}" data-on-click="${_on(...x.go)}" aria-label="${esc(l+': '+x.n)}"><strong>${x.n}</strong><span>${esc(l)}</span></button>`;}).join('')}</div>`:_emptyState(t('dashAllClear'))}</div>`;
 }
 // The Dashboard's alert marks, one per bell kind (_ntKindsNow); the bell's own mark for any other.
-const DASH_AL_IC={mention:'note',bdr:'medal',stoord:'bag',refowed:'wallet',flags:'flag',long:'clock',coopen:'flag',kiosk:'walk',ws:'wrench',apps:'people',learn:'person',bday:'cake',msgs:'note',attn:'bike',lowrate:'star',stock:'box',vlate:'cup',natnew:'globe',closeout:'print',remind:'bell',wlfree:'ticket',sneeds:'info',sfull:'chart',vsign:'hand',vopen:'hand',gonogo:'warn'};
+const DASH_AL_IC={mention:'note',bdr:'medal',stoord:'bag',refowed:'wallet',flags:'flag',long:'clock',coopen:'flag',kiosk:'walk',ws:'wrench',apps:'people',learn:'person',bday:'cake',msgs:'note',attn:'bike',lowrate:'star',stock:'box',vlate:'cup',natnew:'globe',closeout:'print',remind:'bell',renew:'clock',slowpage:'clock',wlfree:'ticket',sneeds:'info',sfull:'chart',vsign:'hand',vopen:'hand',gonogo:'warn'};
 // ── The fuller Today page (2026-11-06, ST10) ──
 // Each of today's sessions carries its own ways on: its Bookings, its card in Sessions and its Volunteers, each only
 // for an account that can open that section. Then three cards: today's volunteers, the people waiting on staff
