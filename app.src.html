@@ -1207,7 +1207,7 @@ en:{landMainTitleHtml:'Reserve Your <span>Bicycle Now!</span>',spotsFull:'Full',
   accountSaved:'Saved.',
   
   mrBookNext:'Book your next ride',mrToday:'Today',mrTomorrow:'Tomorrow',mrInDays_zero:'in {0} days',mrInDays_one:'in {0} day',mrInDays_two:'in {0} days',mrInDays_few:'in {0} days',mrInDays_many:'in {0} days',mrInDays_other:'in {0} days',
-  mrBadgesTitle:'Badges',bdToEarn:'Badges to earn',bdHowTo:'How to earn',bdEarned:'Earned',closeWord:'Close',
+  mrBadgesTitle:'Badges',bdToEarn:'Badges to earn',bdHowTo:'How to earn',bdEarned:'Earned',bdgTime:'Your time',closeWord:'Close',
   bdFirstLap:'First Lap',bdFirstLapD:'Completed your first circuit ride',
   bdRegular:'Grid Regular',bdRegularD:'Completed 5 rides',
   bdPodium:'Podium Pace',bdPodiumD:'Completed 10 rides',
@@ -1966,7 +1966,7 @@ ar:{landMainTitleHtml:'دراجتك <span>بانتظارك الآن</span>',spot
   accountSaved:'تم الحفظ.',
   
   mrBookNext:'حجز الجولة القادمة',mrToday:'اليوم',mrTomorrow:'غداً',mrInDays_zero:'بعد {0} يوم',mrInDays_one:'بعد يوم واحد',mrInDays_two:'بعد يومين',mrInDays_few:'بعد {0} أيام',mrInDays_many:'بعد {0} يوماً',mrInDays_other:'بعد {0} يوم',
-  mrBadgesTitle:'الأوسمة',bdToEarn:'أوسمة بانتظارك',bdHowTo:'طريقة الحصول عليه',bdEarned:'حصلت عليه',closeWord:'إغلاق',
+  mrBadgesTitle:'الأوسمة',bdToEarn:'أوسمة بانتظارك',bdHowTo:'طريقة الحصول عليه',bdEarned:'حصلت عليه',bdgTime:'وقتك',closeWord:'إغلاق',
   bdFirstLap:'اللفة الأولى',bdFirstLapD:'أكملت أول جولة لك في الحلبة',
   bdRegular:'انتظام الحلبة',bdRegularD:'أكملت 5 جولات',
   bdPodium:'إيقاع المنصة',bdPodiumD:'أكملت 10 جولات',
@@ -27352,7 +27352,7 @@ function _bdgMineLoad(cust){
   _bdrMineLoad(cust);
   const m=S._bdgMine;if(m&&m.id===cust.id&&(m.busy||Date.now()-m.at<3e5))return;
   const cur={id:cust.id,at:Date.now(),busy:true,list:(m&&m.id===cust.id&&m.list)||[]};S._bdgMine=cur;
-  _bdgSharedLoad();
+  _bdgSharedLoad();_bdgTimesLoad(cust);
   Promise.resolve(sb.rpc('customer_my_badges',{p_id:cust.id,p_token:cust.session_token})).then(({data,error})=>{
     cur.busy=false;
     if(error||!Array.isArray(data)||S._bdgMine!==cur){_lkPart(_acbRun);return;}
@@ -27361,6 +27361,31 @@ function _bdgMineLoad(cust){
     if(JSON.stringify(data)!==was)_mrBadgesPaint();
     _bdgCelebrate();
   },()=>{cur.busy=false;});
+}
+// A race badge's time (the user, 2026-12-30: "allow customers to add their time when sharing their badge ... if they didnt
+// have a time linked ask them that they have to link first ... so times are automatically shown in badges"). A results
+// post names the badge its finishers get, so a badge leads to its race and to the account's own linked result
+// (my_badge_times, migration 20261230190000): [{slug, rid, status: linked | claimed | none, t}]. Read with the given
+// badges and again after five minutes, or at once when asked (a Share tap). A database without it: no times.
+// The badge's pop-up shows the time; badge-share.js offers it on the picture, or asks for the result to be linked first.
+function _bdgTimesLoad(cust,force){
+  if(!cust||!cust.session_token||!sb)return Promise.resolve();
+  const m=S._bdgTimes;
+  if(m&&m.id===cust.id&&(m.busy||(!force&&Date.now()-m.at<3e5)))return m.p||Promise.resolve();
+  const cur={id:cust.id,at:Date.now(),busy:true,list:(m&&m.id===cust.id&&m.list)||[]};S._bdgTimes=cur;
+  cur.p=Promise.resolve(sb.rpc('my_badge_times',{p_id:cust.id,p_token:cust.session_token})).then(({data,error})=>{
+    cur.busy=false;
+    if(error||!data||!data.ok||!Array.isArray(data.items)){cur.at=0;return;}
+    cur.list=data.items.filter(x=>x&&x.slug&&x.rid!=null);
+  },()=>{cur.busy=false;cur.at=0;});
+  return cur.p;
+}
+// The race of a badge for this account: the linked result with a time first, then one waiting for staff, then the race alone.
+function _bdgTimeOf(slug){
+  const c=S.loggedIn||getSession(),m=S._bdgTimes,L=c&&m&&m.id===c.id?m.list.filter(x=>x.slug===slug):[];
+  const tm=x=>x.status==='linked'&&/^\d/.test(String(x.t||''));
+  const x=L.find(tm)||L.find(y=>y.status==='claimed')||L.find(y=>y.status==='none')||null;
+  return x?{rid:x.rid,status:tm(x)?'linked':x.status==='linked'?'':x.status,t:tm(x)?String(x.t).slice(0,20):''}:null;
 }
 function _bdgMineList(cust){const m=S._bdgMine;return(cust&&m&&m.id===cust.id&&Array.isArray(m.list))?m.list:[];}
 // The badges staff give by hand that the app knows itself: shown where the database has no badge_catalog.
@@ -27682,7 +27707,9 @@ function _shrLoad(job){
   if(!document.getElementById('badge-pop')){const a=document.activeElement;_bdgPopFrom=a&&a!==document.body&&a.nodeType===1?a:null;}
   S._shr={...job,forId:c.id};
   // What badge-share.js takes from the page's words, named here so the build keeps them on the riders' side.
-  window._shrDeps={words:()=>({share:t('tcShare'),close:t('closeWord'),level:t('bdLevelOf')})};
+  // time: a race badge's time or its race (_bdgTimeOf), read now so a result staff linked a minute ago is there; find: the race's board.
+  window._shrDeps={words:()=>({share:t('tcShare'),close:t('closeWord'),level:t('bdLevelOf')}),
+    time:_bdgTimeOf,times:()=>_bdgTimesLoad(c,true),find:rid=>_rslOpen(rid,'link')};
   if(window._shrRender){window._shrRender();return;}
   if(S._shrLoading)return;S._shrLoading=true;
   const s=document.createElement('script');s.src='/badge-share.js?v='+SHR_V;
@@ -27715,7 +27742,7 @@ function _mrBadgeInfo(i,fresh,comm){
   if(old)old.remove();else{const a=document.activeElement;_bdgPopFrom=a&&a!==document.body&&a.nodeType===1?a:null;}
   const nm=_bdgName(x.b),d=_bdgDesc(x.b),g=x.g;
   const el=document.createElement('div');el.id='badge-pop';el.className='badge-pop';
-  const ab=_bdgAbout(x.b);
+  const ab=_bdgAbout(x.b),tm=x.on?_bdgTimeOf(x.b.slug):null;
   el.innerHTML=`<div class="badge-pop-box${_bdgSpCls(x.b)}" role="dialog" aria-modal="true" aria-label="${esc(nm)}">
     ${fresh?`<div class="badge-pop-new">${t('bdgNew')}</div>`:''}
     ${_bdgMedal(x.b.icon,_bdgCol(x.b),'badge-pop-ic'+(x.on?'':' locked'))}
@@ -27726,6 +27753,7 @@ function _mrBadgeInfo(i,fresh,comm){
     ${!x.on&&x.sn&&(x.sn.cur||x.sn.next)?`<div class="badge-pop-how">${esc(x.sn.cur?t('bdgSeasonOpen').replace('{0}',_bdgDay(x.sn.cur.to)):t('bdgSeasonSoon').replace('{0}',_bdgDay(x.sn.next)))}</div>`:''}
     ${g&&g.note?`<div class="badge-pop-note"><bdi>${esc(g.note)}</bdi></div>`:''}
     ${g?`<div class="badge-pop-earned">${ICON_TICK} ${esc(t('bdgGivenBy').replace('{0}',_bdgDay(g.at)))}</div>`:x.lv?(x.lvN===x.lv.length?`<div class="badge-pop-earned">${ICON_TICK} ${t('bdMaxLevel')}</div>`:''):x.on?`<div class="badge-pop-earned">${ICON_TICK} ${t('bdEarned')}</div>`:(x.p?`<div class="badge-pop-prog">${x.p}</div>`:'')}
+    ${tm&&tm.t?`<div class="badge-pop-time">${_cuIc('clock',16)}<span>${esc(t('bdgTime'))}</span><bdi dir="ltr">${esc(tm.t)}</bdi></div>`:''}
     ${_bdrPopHtml(x)}
     ${x.on?`<div class="badge-pop-shr"><button type="button" class="${comm?'btn-secondary':'btn-primary'} cu-w100-mt14 shr-btn" data-on-click="${_on('_shrBadge',i)}">${_cuIc('share',16)}<span>${t('tcShare')}</span></button></div>`:''}
     ${comm?`<div class="badge-pop-acts"><button type="button" class="btn-primary" data-on-click="${_on('_bdgPopComm')}">${t('mbTitle')}</button><button type="button" class="btn-secondary" data-on-click="${_on("_on__mrBadgeInfo_1",_EV,_EL)}">${t('doneBtn')}</button></div>`

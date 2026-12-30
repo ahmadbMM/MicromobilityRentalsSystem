@@ -872,5 +872,9 @@
   "We could not read a ride in this GPX file.": "无法从此 GPX 文件读取骑行记录。",
   "Download": "下载",
   "Typed {0}, file says {1}": "填写 {0}，文件显示 {1}",
-  "Booking openings too": "也包含预订开放时间"
+  "Booking openings too": "也包含预订开放时间",
+  "Include my time": "加上我的用时",
+  "Link your result first to add your time.": "请先关联你的成绩，才能加上用时。",
+  "Find my result": "查找我的成绩",
+  "Your result is waiting for our team to confirm it.": "你的成绩正在等待我们团队确认。"
 }

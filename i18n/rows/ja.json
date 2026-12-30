@@ -872,5 +872,9 @@
   "We could not read a ride in this GPX file.": "このGPXファイルからライドを読み取れませんでした。",
   "Download": "ダウンロード",
   "Typed {0}, file says {1}": "入力は{0}、ファイルでは{1}",
-  "Booking openings too": "予約開始も含める"
+  "Booking openings too": "予約開始も含める",
+  "Include my time": "タイムを入れる",
+  "Link your result first to add your time.": "タイムを入れるには、先に自分の結果をリンクしてください。",
+  "Find my result": "自分の結果を探す",
+  "Your result is waiting for our team to confirm it.": "結果はスタッフの確認待ちです。"
 }

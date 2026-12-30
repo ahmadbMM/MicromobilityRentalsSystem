@@ -872,5 +872,9 @@
   "We could not read a ride in this GPX file.": "In dieser GPX-Datei konnten wir keine Fahrt lesen.",
   "Download": "Herunterladen",
   "Typed {0}, file says {1}": "Eingegeben: {0}, laut Datei: {1}",
-  "Booking openings too": "Auch Buchungsstarts"
+  "Booking openings too": "Auch Buchungsstarts",
+  "Include my time": "Meine Zeit hinzufügen",
+  "Link your result first to add your time.": "Verknüpfe zuerst dein Ergebnis, um deine Zeit hinzuzufügen.",
+  "Find my result": "Mein Ergebnis finden",
+  "Your result is waiting for our team to confirm it.": "Dein Ergebnis wartet auf die Bestätigung durch unser Team."
 }

@@ -872,5 +872,9 @@
   "We could not read a ride in this GPX file.": "Kami tidak dapat membaca gowes di file GPX ini.",
   "Download": "Unduh",
   "Typed {0}, file says {1}": "Diketik {0}, menurut file {1}",
-  "Booking openings too": "Termasuk pembukaan pemesanan"
+  "Booking openings too": "Termasuk pembukaan pemesanan",
+  "Include my time": "Sertakan waktu saya",
+  "Link your result first to add your time.": "Tautkan hasil Anda terlebih dahulu untuk menambahkan waktu Anda.",
+  "Find my result": "Cari hasil saya",
+  "Your result is waiting for our team to confirm it.": "Hasil Anda menunggu konfirmasi dari tim kami."
 }

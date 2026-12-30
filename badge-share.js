@@ -1,7 +1,9 @@
 // Share a badge, a title or a finished challenge as a picture (new features build F12, 2026-11-13; reports/Booking app new
 // features and sections.md). A rider taps Share in an earned badge's pop-up, under their title on Account > Badges, or on a
 // finished challenge on the Community tab. This file opens the pop-up that follows: the picture, a switch to add the
-// rider's first name (off every time it opens), and one button. The picture is drawn here, on the phone, in the year
+// rider's first name (off every time it opens), and one button. A race badge whose results are posted adds a second
+// switch, the rider's own time from their linked result (off every time too); with no result linked yet it asks for
+// that first and leads to the race's board (the user, 2026-12-30). The picture is drawn here, on the phone, in the year
 // recap's look (member-hub.js, _yrPrep): 1080 x 1920, the MicroMobility mark, the badge as the app draws it, its name,
 // its level and the day it was earned when the app holds one. Nothing about anyone else, no club total (owner rule
 // 2026-11-13: no club totals on customer screens; bug hunt 2026-11-18 mods0-1), no ticket, no number.
@@ -25,6 +27,10 @@ const SHR_T = {
   save: ['Save image', 'حفظ الصورة', 'Enregistrer l’image', 'Guardar imagen', 'Guardar imagem', 'تصویر محفوظ کریں', 'चित्र सहेजें', 'I-save ang larawan', 'तस्बिर सेभ गर्नुहोस्', 'ছবি সেভ করুন', 'Simpan imej'],
   making: ['Making the image', 'جارٍ تجهيز الصورة', 'Création de l’image', 'Creando la imagen', 'A criar a imagem', 'تصویر تیار ہو رہی ہے', 'चित्र बन रहा है', 'Ginagawa ang larawan', 'तस्बिर बन्दैछ', 'ছবি তৈরি হচ্ছে', 'Menghasilkan imej'],
   err: ['We could not make the image. Please try again.', 'تعذّر تجهيز الصورة. يُرجى المحاولة مرة أخرى.', 'Impossible de créer l’image. Veuillez réessayer.', 'No se pudo crear la imagen. Inténtalo de nuevo.', 'Não foi possível criar a imagem. Tente novamente.', 'تصویر نہیں بن سکی۔ دوبارہ کوشش کریں۔', 'चित्र नहीं बन सका। फिर कोशिश करें।', 'Hindi nagawa ang larawan. Pakisubukang muli.', 'तस्बिर बन्न सकेन। फेरि प्रयास गर्नुहोस्।', 'ছবি তৈরি করা যায়নি। আবার চেষ্টা করুন।', 'Kami tidak dapat menghasilkan imej. Sila cuba lagi.'],
+  timeSw: ['Include my time', 'إضافة وقتي', 'Ajouter mon temps', 'Incluir mi tiempo', 'Incluir o meu tempo', 'میرا وقت شامل کریں', 'मेरा समय जोड़ें', 'Isama ang oras ko', 'मेरो समय राख्नुहोस्', 'আমার সময় যোগ করুন', 'Sertakan masa saya'],
+  timeLink: ['Link your result first to add your time.', 'يلزم ربط نتيجتك أولاً لإضافة وقتك.', 'Associez d’abord votre résultat pour ajouter votre temps.', 'Vincula primero tu resultado para añadir tu tiempo.', 'Associe primeiro o seu resultado para adicionar o seu tempo.', 'اپنا وقت شامل کرنے کے لیے پہلے اپنا نتیجہ لنک کریں۔', 'अपना समय जोड़ने के लिए पहले अपना परिणाम लिंक करें।', 'I-link muna ang resulta mo para maidagdag ang oras mo.', 'आफ्नो समय राख्न पहिले आफ्नो नतिजा लिङ्क गर्नुहोस्।', 'আপনার সময় যোগ করতে আগে আপনার ফলাফল লিঙ্ক করুন।', 'Pautkan keputusan anda dahulu untuk menambah masa anda.'],
+  timeFind: ['Find my result', 'البحث عن نتيجتي', 'Trouver mon résultat', 'Buscar mi resultado', 'Encontrar o meu resultado', 'میرا نتیجہ تلاش کریں', 'मेरा परिणाम खोजें', 'Hanapin ang resulta ko', 'मेरो नतिजा खोज्नुहोस्', 'আমার ফলাফল খুঁজুন', 'Cari keputusan saya'],
+  timeWait: ['Your result is waiting for our team to confirm it.', 'نتيجتك بانتظار تأكيد فريقنا.', 'Votre résultat attend la confirmation de notre équipe.', 'Tu resultado espera la confirmación de nuestro equipo.', 'O seu resultado aguarda a confirmação da nossa equipa.', 'آپ کا نتیجہ ہماری ٹیم کی تصدیق کا منتظر ہے۔', 'आपका परिणाम हमारी टीम की पुष्टि की प्रतीक्षा में है।', 'Hinihintay ng resulta mo ang kumpirmasyon ng aming team.', 'तपाईंको नतिजा हाम्रो टोलीको पुष्टिको पर्खाइमा छ।', 'আপনার ফলাফল আমাদের দলের নিশ্চিতকরণের অপেক্ষায় আছে।', 'Keputusan anda sedang menunggu pengesahan pasukan kami.'],
   retry: ['Try again', 'إعادة المحاولة', 'Réessayer', 'Reintentar', 'Tentar novamente', 'دوبارہ کوشش کریں', 'फिर कोशिश करें', 'Subukang muli', 'फेरि प्रयास गर्नुहोस्', 'আবার চেষ্টা করুন', 'Cuba lagi'],
 };
 function _sT(k) {
@@ -76,8 +82,10 @@ function _shrSubject(job, c) {
     const x = _mrBadgeList(c)[job.i];
     if (!x || !x.on || !x.b) return null;
     const at = x.g ? x.g.at : x.at || _shrRodeOn(c, x.b.slug);
+    // race: its results post and this account's result in it ({rid, status: linked | claimed | none, t}), or null
+    let race = null; try { const dep = window._shrDeps || {}; race = (dep.time && dep.time(x.b.slug)) || null; } catch (_) { race = null; }
     return {
-      label: _sT('kBadge'), name: _bdgName(x.b),
+      race, label: _sT('kBadge'), name: _bdgName(x.b),
       level: x.lv && x.lvN && w.level ? w.level.replace('{0}', _sLtr(x.lvN)).replace('{1}', _sLtr(x.lv.length)) : '',
       date: at ? _bdgDay(at) : '',
       medal: { icon: x.b.icon, color: _bdgCol(x.b) },
@@ -188,8 +196,8 @@ async function _shrAssets(sub) {
   const [mark, medal] = await Promise.all([_shrMark(), sub.medal ? _shrImg(_shrMedalSrc(sub.medal.icon, sub.medal.color)) : null]);
   return { fam, mark, medal, tint: _shrColor(sub.medal ? sub.medal.color : sub.chip.color) };
 }
-// first: the rider's first name, or '' to leave it out. Answers { file, url, alt }.
-async function _shrDraw(sub, first, a) {
+// first: the rider's first name, or '' to leave it out; time: their race time, or '' likewise. Answers { file, url, alt }.
+async function _shrDraw(sub, first, a, time) {
   const cv = document.createElement('canvas'); cv.width = SHR_W; cv.height = SHR_H;
   const x = cv.getContext('2d'); if (!x) return null;
   const fam = a.fam, rtl = S.lang === 'ar' || S.lang === 'ur', said = ['MicroMobility'];
@@ -227,6 +235,7 @@ async function _shrDraw(sub, first, a) {
     const s = _shrFit(x, sub.name, 700, 84, 60, fam, 940);
     _shrWrap(x, sub.name, 940).forEach((t) => rows.push({ t, w: 700, s, c: SHR_INK.hi, h: Math.round(s * 1.22) }));
   }
+  if (time) rows.push({ t: _sLtr(time), w: 700, s: 76, c: SHR_INK.go, h: 108 });
   if (sub.level) rows.push({ t: sub.level, w: 400, s: 44, c: SHR_INK.low, h: 76 });
   if (sub.date) rows.push({ t: sub.date, w: 400, s: 44, c: SHR_INK.mid, h: 76 });
   if (Array.isArray(sub.lines)) sub.lines.forEach((t) => rows.push({ t, w: 400, s: 40, c: SHR_INK.mid, h: 60 })); // a month's numbers (F13)
@@ -235,6 +244,7 @@ async function _shrDraw(sub, first, a) {
   rows.forEach((r) => { x.fillStyle = r.c; x.font = `${r.w} ${r.s}px ${fam}`; put(r.t, y + r.h * 0.72); y += r.h; });
   if (first) said.push(first);
   if (sub.medal) said.push(sub.label, sub.name);
+  if (time) said.push(time);
   if (sub.level) said.push(sub.level);
   if (sub.date) said.push(sub.date);
   if (Array.isArray(sub.lines)) said.push(...sub.lines);
@@ -242,7 +252,7 @@ async function _shrDraw(sub, first, a) {
   let blob = null;
   try { blob = await new Promise((res) => cv.toBlob(res, 'image/png')); } catch (_) { blob = null; }
   if (!blob) { // a browser that will not read back a canvas holding the svg pictures: drawn again without them
-    if (a.mark || a.medal) return _shrDraw(sub, first, { ...a, mark: null, medal: null });
+    if (a.mark || a.medal) return _shrDraw(sub, first, { ...a, mark: null, medal: null }, time);
     return null;
   }
   const file = new File([blob], sub.file + '.png', { type: 'image/png' });
@@ -266,7 +276,7 @@ function _shrRender() {
   if (!job || !c || job.forId !== c.id) { S._shr = null; return; }
   const sub = _shrSubject(job, c);
   if (!sub) { S._shr = null; return; }
-  job.sub = sub; job.name = false; job.files = [null, null]; job.err = false;
+  job.sub = sub; job.name = false; job.time = false; job.files = {}; job.err = false; job.a = null; job.busy = false;
   job.first = String(c.name || '').trim().split(/\s+/)[0] || '';
   const w = _sWords(), can = _shrCan(), share = w.share || 'Share';
   const old = document.getElementById('badge-pop'); if (old) old.remove(); // the badge's own pop-up: this one takes its place
@@ -274,6 +284,7 @@ function _shrRender() {
   el.innerHTML = `<div class="badge-pop-box shr-box" role="dialog" aria-modal="true" aria-label="${esc(share)}">
     <div class="shr-view" id="shr-view"></div>
     ${job.first ? `<label class="cw-sw shr-sw" for="shr-name"><input type="checkbox" role="switch" id="shr-name" data-on-change="${_on('_shrName', _P('checked'))}"><span class="cw-sw-box" aria-hidden="true"></span><span class="cw-sw-txt"><b>${esc(_sT('nameSw'))}</b></span></label>` : ''}
+    <div id="shr-time">${_shrTimeHtml(job)}</div>
     <div class="badge-pop-acts">
       <button type="button" class="btn-primary shr-btn" id="shr-go" data-shr="${can ? 'share' : 'save'}" data-on-click="${_on('_shrSend')}" disabled>${can ? _cuIc('share', 16) : ''}<span>${esc(can ? share : _sT('save'))}</span></button>
       <button type="button" class="btn-secondary" id="shr-x" data-on-click="${_on('_shrClose')}">${esc(w.close || 'Close')}</button>
@@ -283,36 +294,74 @@ function _shrRender() {
   _shrShow();
   const b = document.getElementById('shr-x'); if (b) try { b.focus({ preventScroll: true }); } catch (_) {}
   _shrMake(job);
+  // A badge's race is read again as the pop-up opens (a result staff linked a minute ago): its row follows the answer.
+  if (job.kind === 'badge') {
+    let p = null; try { const dep = window._shrDeps || {}; p = dep.times && dep.times(); } catch (_) { p = null; }
+    Promise.resolve(p).then(() => {
+      if (S._shr !== job) return;
+      const s2 = _shrSubject(job, c), was = JSON.stringify(sub.race || null);
+      if (!s2 || JSON.stringify(s2.race || null) === was) return;
+      sub.race = s2.race; if (!_shrTime(job)) job.time = false;
+      const h = document.getElementById('shr-time'); if (h) h.innerHTML = _shrTimeHtml(job);
+      _shrShow(); _shrMake(job);
+    }, () => {});
+  }
 }
-// Both pictures are made as the pop-up opens, without the name first: the one the switch asks for is then there at once.
+// The rider's time in the badge's race, when their result is linked and holds one.
+function _shrTime(job) { const r = job && job.sub && job.sub.race; return r && r.status === 'linked' && r.t ? String(r.t) : ''; }
+// Under the name's switch: the time's switch; or, the race's results being there with none of theirs linked, the ask to
+// link it first with the way to the race's board; or that their ask waits for our team. No race: nothing.
+function _shrTimeHtml(job) {
+  const r = job.sub && job.sub.race; if (!r) return '';
+  if (_shrTime(job)) return `<label class="cw-sw shr-swt" for="shr-tm"><input type="checkbox" role="switch" id="shr-tm"${job.time ? ' checked' : ''} data-on-change="${_on('_shrTimeSw', _P('checked'))}"><span class="cw-sw-box" aria-hidden="true"></span><span class="cw-sw-txt"><b>${esc(_sT('timeSw'))}</b></span></label>`;
+  if (r.status === 'claimed') return `<p class="shr-link" role="status">${esc(_sT('timeWait'))}</p>`;
+  if (r.status === 'none') return `<div class="shr-link"><p>${esc(_sT('timeLink'))}</p><button type="button" class="btn-secondary" id="shr-find" data-on-click="${_on('_shrFind')}">${esc(_sT('timeFind'))}</button></div>`;
+  return '';
+}
+function _shrKey(job) { return (job.name ? 'n' : '') + (job.time && _shrTime(job) ? 't' : ''); }
+// The pictures are made as the pop-up opens, the one the switches ask for first: the others are then there at once.
 async function _shrMake(job) {
+  if (job.busy) return;
+  job.busy = true;
   try {
-    const a = await _shrAssets(job.sub);
-    for (let i = 0; i < (job.first ? 2 : 1); i++) {
-      const f = await _shrDraw(job.sub, i ? job.first : '', a);
-      if (f) _shrHeld.push(f.url);
+    if (!job.a) job.a = await _shrAssets(job.sub);
+    for (;;) {
       if (S._shr !== job) return; // closed, or another one opened, meanwhile
+      const tm = _shrTime(job), all = ['', ...(job.first ? ['n'] : []), ...(tm ? ['t'] : []), ...(job.first && tm ? ['nt'] : [])];
+      const k = [_shrKey(job), ...all].find((y) => !job.files[y]);
+      if (k == null) break;
+      const f = await _shrDraw(job.sub, k.indexOf('n') >= 0 ? job.first : '', job.a, k.indexOf('t') >= 0 ? tm : '');
+      if (f) _shrHeld.push(f.url);
+      if (S._shr !== job) return;
       if (!f) throw new Error('no picture');
-      job.files[i] = f;
-      if (!!job.name === !!i) _shrShow();
+      job.files[k] = f;
+      if (k === _shrKey(job)) _shrShow();
     }
-  } catch (_) { if (S._shr === job) { job.err = true; _shrShow(); } }
+  } catch (_) { if (S._shr === job) { job.err = true; _shrShow(); } } finally { job.busy = false; }
 }
 // The picture for the switch as it stands, or what stands in for it; the button waits for the picture.
 function _shrShow() {
   const job = S._shr, v = document.getElementById('shr-view'), go = document.getElementById('shr-go');
   if (!job || !v) return;
-  const f = job.files[job.name ? 1 : 0];
+  const f = job.files[_shrKey(job)];
   if (job.err) v.innerHTML = `<div class="shr-err" role="alert"><span>${esc(_sT('err'))}</span><button type="button" class="btn-secondary" data-on-click="${_on('_shrAgain')}">${esc(_sT('retry'))}</button></div>`;
   else if (!f) v.innerHTML = `<div class="shr-wait" role="status" aria-label="${esc(_sT('making'))}"></div>`;
   else { v.innerHTML = `<img id="shr-img" width="${SHR_W}" height="${SHR_H}" alt="${esc(f.alt)}">`; v.firstChild.src = f.url; }
   if (go) go.disabled = !f || !!job.err;
 }
-function _shrName(on) { const job = S._shr; if (!job) return; job.name = !!on; _shrShow(); }
-function _shrAgain() { const job = S._shr; if (!job) return; job.err = false; job.files = [null, null]; _shrShow(); _shrMake(job); }
+function _shrName(on) { const job = S._shr; if (!job) return; job.name = !!on; _shrShow(); _shrMake(job); }
+function _shrTimeSw(on) { const job = S._shr; if (!job) return; job.time = !!on; _shrShow(); _shrMake(job); }
+// To the race's board, where they find their row and tap This is me; the share pop-up closes.
+function _shrFind() {
+  const job = S._shr, r = job && job.sub && job.sub.race, dep = window._shrDeps || {};
+  if (!r) return;
+  _shrClose();
+  try { if (dep.find) dep.find(r.rid); } catch (_) {}
+}
+function _shrAgain() { const job = S._shr; if (!job) return; job.err = false; job.files = {}; _shrShow(); _shrMake(job); }
 // Inside the tap, with the file already made: nothing is awaited before navigator.share. The picture goes alone.
 function _shrSend() {
-  const job = S._shr, f = job && job.files[job.name ? 1 : 0];
+  const job = S._shr, f = job && job.files[_shrKey(job)];
   if (!f) return;
   if (_shrCan(f.file)) {
     try { navigator.share({ files: [f.file] }).catch((e) => { if (e && e.name === 'AbortError') return; _shrSave(f); }); return; } catch (_) {} // they closed the sheet: nothing; a share that failed: a save is tried instead
