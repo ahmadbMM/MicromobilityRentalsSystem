@@ -207,7 +207,7 @@ const TMX_SHIRTS=['XS','S','M','L','XL','XXL','XXXL'];
 function _tmxLangName(c){if(c==='other')return t('tmxLangOther');try{return new Intl.DisplayNames([_locale()],{type:'language'}).of(c)||c;}catch(_){return c;}}
 function _tmxP(uid){
   const X=_tmx();
-  if(!X.prof||X.prof.uid!==uid){const p=((_tm().prof||{})[uid])||{};X.prof={uid,langs:Array.isArray(p.languages)?[...p.languages]:[],skills:String(p.skills||''),shirt:String(p.shirt||''),dirty:false};}
+  if(!X.prof||X.prof.uid!==uid){const p=((_tm().prof||{})[uid])||{};X.prof={uid,langs:Array.isArray(p.languages)?[...p.languages]:[],skills:String(p.skills||''),shirt:String(p.shirt||''),phone:p.phone?'+'+p.phone:'',dirty:false};}
   return X.prof;
 }
 function _tmxLang(c){const P=_tmx().prof;if(!P)return;const i=P.langs.indexOf(c);if(i>=0)P.langs.splice(i,1);else if(P.langs.length<12)P.langs.push(c);P.dirty=true;_tmxPaint();}
@@ -216,6 +216,7 @@ async function _tmxPSave(){
   const X=_tmx(),P=X.prof,a=P&&_tmxAcct(P.uid);if(!a||!isAdmin()||X.pBusy)return;
   const out={},sk=P.skills.replace(/\s+/g,' ').trim().slice(0,300);
   if(P.langs.length)out.languages=P.langs.slice(0,12);if(sk)out.skills=sk;if(TMX_SHIRTS.includes(P.shirt))out.shirt=P.shirt;
+  if(P.phone.trim()){const d=_waDigits(_asciiDigits(P.phone));if(!/^\d{8,15}$/.test(d)){const f=document.getElementById('tmx-phone');if(f){_fieldErr(f,t('kioskPhoneErr'));f.focus();}return;}out.phone=d;}
   X.pBusy=true;let r;
   try{
     if(!await _pinApprove(t('tmxProfSave')))return;
@@ -230,12 +231,13 @@ function _tmxProfHtml(a){
   const T=_tm();if(T.profMissing)return'';
   const P=_tmxP(a.user_id);
   if(!isAdmin()){
-    const l=[P.langs.length?_tmxDl(t('tmxLangs'),P.langs.map(_tmxLangName).join(', ')):'',P.skills?_tmxDl(t('tmxSkills'),P.skills):'',P.shirt?_tmxDl(t('tmxShirt'),P.shirt):''].join('');
+    const l=[P.langs.length?_tmxDl(t('tmxLangs'),P.langs.map(_tmxLangName).join(', ')):'',P.skills?_tmxDl(t('tmxSkills'),P.skills):'',P.shirt?_tmxDl(t('tmxShirt'),P.shirt):'',P.phone?_tmxDl(t('vlShPhone'),fmtPhone(P.phone),true):''].join('');
     return l?`<dl class="tmx-dl">${l}</dl>`:'';
   }
   return`<div class="tmx-f"><span class="tm-lbl" id="tmx-l-lang">${t('tmxLangs')}</span><div class="tm-chips" role="group" aria-labelledby="tmx-l-lang">${TMX_LANGS.map(c=>{const on=P.langs.includes(c);return`<button type="button" class="toggle-btn tm-chip${on?' active':''}" aria-pressed="${on}" id="tmx-lg-${c}" data-on-click="${_on('_tmxLang',c)}">${esc(_tmxLangName(c))}</button>`;}).join('')}</div></div>
     <div class="tmx-f2"><label class="tmx-f"><span class="tm-lbl">${t('tmxSkills')}</span><textarea id="tmx-skills" rows="2" maxlength="300" data-on-input="${_on('_tmxPSet','skills',_P('value'))}">${esc(P.skills)}</textarea></label>
     <label class="tmx-f tmx-f-shirt"><span class="tm-lbl">${t('tmxShirt')}</span><select id="tmx-shirt" class="filter-select" data-on-change="${_on('_tmxPSet','shirt',_P('value'))}"><option value="">-</option>${TMX_SHIRTS.map(s=>`<option value="${s}"${P.shirt===s?' selected':''}>${s}</option>`).join('')}</select></label></div>
+    <label class="tmx-f"><span class="tm-lbl">${t('vlShPhone')}</span><input id="tmx-phone" type="tel" inputmode="tel" autocomplete="off" dir="ltr" maxlength="24" value="${esc(P.phone)}" data-on-input="${_on('_tmxPSet','phone',_P('value'))}"></label>
     <div class="tm-save"><button type="button" class="btn-sm btn-green" id="tmx-p-save" data-on-click="${_on('_tmxPSave')}"${P.dirty?'':' disabled'}>${t('saveBtn')}</button></div>`;
 }
 async function _tmxActLoad(more){

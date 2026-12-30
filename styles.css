@@ -21208,6 +21208,13 @@ body.view-staff .sr3a-board .sr3a-bd-x{flex:none;display:inline-flex;align-items
 .rta-add{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
 .rta-add select{min-width:0;max-width:100%}
 .rta-err:empty{display:none}
+.rta-sumh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 6px}
+.rta-sumh .axh-h{margin:0;margin-inline-end:auto}
+.rta-ml{display:inline-flex;gap:4px}
+.rta-sumh button,.rta-sum .atk-send{min-height:44px}
+.rta-sum li{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rta-sum .rta-who{min-width:0;overflow-wrap:anywhere}
+.rta-sum .atk-send{display:inline-flex;align-items:center;flex:none;text-decoration:none}
 .rta-sum ul,.rta-tn-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .rta-p{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .rta-p.rta-miss{font-weight:600}

@@ -899,12 +899,34 @@ function _atnSet(){
   S.setView='business';setStaffTab('settings');let n=0;
   const go=()=>{const c=document.querySelector('[data-biz-card="crewneed"]');if(c){c.scrollIntoView({block:'start'});const f=c.querySelector('summary');if(f)f.focus({preventScroll:true});}else if(S.staffTab==='settings'&&n++<40)setTimeout(go,100);};go();
 }
-// Planned hours a person this week (the night's times, as the close-out counts them)
+// Planned hours a person this week (the night's times, as the close-out counts them), each with Send: their week written out
+// in WhatsApp, in the language picked (2026-12-30). Nothing goes by itself: the message opens and a person sends it.
 function _rtaHours(wk){
-  const by=new Map();
-  wk.forEach(s=>{const h=Number(_ptcNightH(s))||0;_crwOf(s.id).forEach(x=>{const u=String(x.staff_user_id),e=by.get(u)||{n:String(x.name||'—'),c:0,h:0};e.c++;e.h+=h;by.set(u,e);});});
+  const R=_rta(),by=new Map(),ml=R.ml||(S.lang==='ar'?'ar':'en');
+  wk.forEach(s=>{const h=Number(_ptcNightH(s))||0;_crwOf(s.id).forEach(x=>{const u=String(x.staff_user_id),e=by.get(u)||{u,n:String(x.name||'—'),c:0,h:0,l:[]};e.c++;e.h+=h;e.l.push([s,x.role]);by.set(u,e);});});
   if(!by.size)return'';
-  return`<div class="rta-sum"><h3 class="axh-h">${esc(t('rtaPlanned'))}</h3><ul>${[...by.values()].sort((x,y)=>y.h-x.h||x.n.localeCompare(y.n)).map(e=>`<li><bdi>${esc(e.n)}</bdi> <span class="pt-dim">${esc(t('rtaShiftsN').replace('{0}',e.c))} · ${esc(_ptH(e.h))}</span></li>`).join('')}</ul></div>`;
+  const ready=_langLoaded(ml);if(!ready&&R.mlAsk!==ml){R.mlAsk=ml;Promise.resolve(loadLangPack(ml)).then(()=>{R.mlAsk='';if(_langLoaded(ml)&&S.staffTab==='team'&&S.teamView==='rota')renderTeam();},()=>{R.mlAsk='';});}
+  if((isAdmin()||S.staffRole==='owner')&&_ibg().rows===null&&!R.numAsk){R.numAsk=1;Promise.resolve(_ibgLoad()).then(()=>{if(S.staffTab==='team'&&S.teamView==='rota')renderTeam();});}
+  return`<div class="rta-sum"><div class="rta-sumh"><h3 class="axh-h">${esc(t('rtaPlanned'))}</h3>
+    <span class="rta-ml" role="group" aria-label="${esc(t('atkLang'))}">${[['en','tplEnglish'],['ar','tplArabic']].map(([l,k])=>`<button type="button" class="toggle-btn${ml===l?' active':''}" aria-pressed="${ml===l}" data-on-click="${_on('_atkLang',l)}">${esc(t(k))}</button>`).join('')}</span>
+    <button type="button" class="btn-sm btn-muted" data-on-click="${_on('_rtaPrint')}">${_artIcon('print',14)} ${esc(t('repPrintBtn'))}</button></div>
+    <ul>${[...by.values()].sort((x,y)=>y.h-x.h||x.n.localeCompare(y.n)).map(e=>{const p=_atkNum(e.u);return`<li><span class="rta-who"><bdi>${esc(e.n)}</bdi> <span class="pt-dim">${esc(t('rtaShiftsN').replace('{0}',e.c))} · ${esc(_ptH(e.h))}${p?'':' · '+esc(t('atkNoNum'))}</span></span>${ready?`<a class="btn-sm btn-secondary atk-send" href="${esc('https://wa.me/'+p+'?text='+encodeURIComponent(_atkText(e,ml)))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t('atkSendTo').replace('{0}',e.n))}">${esc(t('atkSend'))}</a>`:''}</li>`;}).join('')}</ul></div>`;
+}
+// The number a person's week goes to: the one on their profile, else on their ID badge; none, and WhatsApp asks who it is for.
+function _atkNum(uid){const p=((_tm().prof||{})[uid]||{}).phone||(_tmxBadge(uid)||{}).phone||'';const d=p?_waDigits(p):'';return/^\d{8,15}$/.test(d)?d:'';}
+function _atkLang(l){_rta().ml=l==='ar'?'ar':'en';renderTeam();}
+// The words of another language for as long as fn runs (its pack is here: _langLoaded)
+function _atLg(l,fn){const was=S.lang;S.lang=l;try{return fn();}finally{S.lang=was;}}
+function _atkText(e,l){
+  return _atLg(l,()=>{const[a,b]=_rtaWeek(_rta().wk),nm=e.n==='—'?'':e.n.split(/\s+/)[0];
+    return[t('atkHi').replace('{0}',()=>nm).replace('{1}',()=>_coXDay(a)+' – '+_coXDay(b)),...e.l.map(([s,r])=>[_coXDay(s.session_date),_evName(s)+' · '+sessionTime(s),t('atkPlace').replace('{0}',()=>_venueName(s)),_safeUrl(s.meet_url)||'',t('atkRole').replace('{0}',()=>t(CRW_K[r]||'crwRoleDesk'))].filter(Boolean).join('\n'))].join('\n\n').replace(/[\u2066-\u2069]/g,'');});
+}
+// The whole week on one sheet: a night a line, a role a column.
+function _rtaPrint(){
+  const[a,b]=_rtaWeek(_rta().wk),wk=_rtaSess(a,b),span=esc(shortDate(a))+' – '+esc(shortDate(b)),on=CRW_ROLES.filter(r=>wk.some(s=>_crwOf(s.id).some(x=>x.role===r)||(_atnNeed(s)||[]).some(x=>x[0]===r)));
+  const cell=(s,r)=>{const l=_crwOf(s.id).filter(x=>x.role===r).map(x=>`<bdi>${esc(String(x.name||'—'))}</bdi>`),n=((_atnNeed(s)||[]).find(x=>x[0]===r)||[])[1]||0;return l.join('<br>')+(n>l.length?`${l.length?'<br>':''}<i>${esc(t('atnShort').replace('{0}',n-l.length))}</i>`:'');};
+  const body=`<table><thead><tr><th>${t('rp2Night')}</th><th>${t('colSession')}</th><th>${t('infoWhere')}</th>${on.map(r=>`<th>${esc(t(CRW_K[r]))}</th>`).join('')}</tr></thead><tbody>${wk.map(s=>`<tr><td><b>${esc(_coXDay(s.session_date))}</b><br>${esc(sessionTime(s))}</td><td>${esc(_evName(s))}</td><td>${esc(_venueName(s))}</td>${on.map(r=>`<td>${cell(s,r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  _openReport(_reportShell({rid:'rota',kind:esc(t('rtaTab')),title:span,docTitle:esc(t('rtaTab'))+' '+span,maxWidth:'1180px',body}));
 }
 // Tonight's crew (T13): today's sessions (KSA), each person signed in today or not, and their hours for the night logged or not.
 function _rtaTonight(now){
