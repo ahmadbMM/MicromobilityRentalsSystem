@@ -3143,6 +3143,7 @@
   "tcapLine": "Plazas por tipo de bicicleta: {0}",
   "closeTypesBtn": "Cerrar tipos de bici",
   "closeTypesSub": "Toca un tipo para cerrarlo. Los ciclistas no pueden reservar un tipo cerrado en esta sesión; las reservas ya hechas se mantienen y el personal aún puede añadir ciclistas.",
+  "closeTypesDay": "La misma noche, quienes reservaron un tipo cerrado y no han hecho el registro de llegada leen en su ticket que se ha agotado.",
   "closeTypesLast": "Al menos un tipo debe seguir abierto. Para detener todas las reservas, cierra la sesión.",
   "typesClosedChip": "Tipos de bici cerrados: {0}",
   "undoTypesClosed": "Tipos de bici cerrados",

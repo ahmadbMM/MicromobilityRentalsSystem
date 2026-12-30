@@ -303,7 +303,7 @@ function showTypeClose(sid){
     <div class="confirm-box" id="tc-box" role="dialog" aria-modal="true" aria-labelledby="tc-title">
       <div class="chrome-dh10"><div class="chrome-dt" id="tc-title">${esc(t('closeTypesBtn'))} · ${esc(when)}</div>
         <button type="button" data-on-click="${_on("closeConfirm")}" aria-label="${esc(t('closeBtn'))}" class="chrome-xt x-close">&times;</button></div>
-      <div class="chrome-dbody">${esc(t('closeTypesSub'))}</div>
+      <div class="chrome-dbody">${esc(t('closeTypesSub')+(_rideKind(s)==='jcc'?' '+t('closeTypesDay'):''))}</div>
       <div class="tc-types">${_tcTypes(s).map(ty=>`<button type="button" class="toggle-btn${closed.includes(ty)?' active':''}" aria-pressed="${closed.includes(ty)}" data-on-click="${_on("_tcPick",_EL,ty)}">${esc(typeLabel(ty))}<span class="tc-state" aria-hidden="true">${esc(t('typeClosedPill'))}</span></button>`).join('')}</div>
       <div id="tc-last" class="tc-last" role="status" hidden>${esc(t('closeTypesLast'))}</div>
       <div class="chrome-dact"><button type="button" class="btn-secondary" data-on-click="${_on("closeConfirm")}">${esc(t('cancelBtn'))}</button>

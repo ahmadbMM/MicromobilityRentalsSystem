@@ -52,6 +52,9 @@ test.describe('@customer:a11y the rider flows (serious and critical findings fai
       await expect(page.locator('#tab-myrides')).toContainText('#7');
       await clean(page, `my rides ${lang}`);
       await page.evaluate(`showCancelReasonModal('q1')`);
+      await expect(page.locator('#cancel-reason-modal #cr-mvl button')).toHaveCount(1); // the dates to move to come first (2026-12-30)
+      await clean(page, `cancel dialog, dates ${lang}`);
+      await page.locator('#cancel-reason-modal .cr-go').click();
       await page.locator('#cancel-reason-modal .cancel-reason-opt').last().click();
       await expect(page.locator('#cancel-other-text')).toBeVisible();
       await clean(page, `cancel dialog ${lang}`);
