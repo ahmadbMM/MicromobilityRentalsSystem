@@ -103,21 +103,23 @@ function _incPaint(){
   if(S._ah){S._ah.sig=null;_ahRender();}
   const il=document.getElementById('inc-list');if(il&&(S._incBid||S._incSid))il.innerHTML=_incItems(S._incBid);
 }
-function _incItems(bid){const l=bid?_incRows('booking_id',bid):_incRows('session_id',S._incSid).filter(r=>r.booking_id==null);return l.map(r=>_incLi(r,bid||!r.rider_name?'':`<b>${esc(r.rider_name)}</b> · `)).join('');}
+function _incItems(bid){const l=bid?_incRows('booking_id',bid):_incRows('session_id',S._incSid).filter(r=>r.booking_id==null);return l.map(r=>_incLi(r,bid||!r.rider_name?'':`<b>${esc(r.rider_name)}</b> · `,_incqMine(r)?` <button type="button" class="btn-sm btn-muted incq-ed" data-on-click="${_on('_incqEdit',String(r.id))}">${esc(t('incqMore'))}</button>`:'')).join('');}
 // Record incident: what happened (named buttons), how serious, when (now unless changed), a note and a photo; the database
 // stamps who recorded it. On a rider's booking, or on the session itself (_incOpenS): a near miss, a hazard on the route,
 // somebody who is no rider.
-function _incOpen(bid){
+async function _incOpen(bid){
   const e=_qGet(bid);if(!e)return;
   if(_inc().miss){toast(t('dbPending'),'error');return;}
   S._incBid=String(bid);S._incSid='';
-  _incSheet(e.name||'#'+e.queueNum,_editOk('queue'));
+  const w=_editOk('queue');
+  if(w&&await _incqOk()){if(S._incBid!==String(bid))return;_incqOpen(S._incBid,e.sessionId,e.name||'#'+e.queueNum);}else _incSheet(e.name||'#'+e.queueNum,w); // the four buttons and the map (31 December 2026)
   _incNeed('booking_id',S._incBid,1);
 }
-function _incOpenS(sid){
+async function _incOpenS(sid){
   const s=_sessGet(sid);if(!s||!_editOk('queue')||!_incV2())return;
   S._incBid=null;S._incSid=String(sid);
-  _incSheet(_evName(s)+' '+shortDate(String(s.session_date||s.id).slice(0,10)),true);
+  const nm=_evName(s)+' '+shortDate(String(s.session_date||s.id).slice(0,10));
+  if(await _incqOk()){if(S._incSid!==String(sid))return;_incqOpen('',S._incSid,nm);}else _incSheet(nm,true);
   _incNeed('session_id',S._incSid,1);
 }
 function _incSheet(name,w){
@@ -193,7 +195,7 @@ function _incHShown(){
 function _incHSess(x){const s=_sessGet(x.session_id);return s?_evName(s)+' '+shortDate(String(s.session_date||s.id).slice(0,10)):'';}
 function _incHList(){
   const H=_incH(),L=_incHShown();if(!L.length)return _emptyState(t((H.rows||[]).length?'sfsNoMatch':'incdNone'));
-  return`<ul class="inc-list inc-hist">${L.slice(0,H.n).map(x=>{
+  return _incqWhere(L)+`<ul class="inc-list inc-hist">${L.slice(0,H.n).map(x=>{
     const v2='status' in x,st=_own(INC_ST,x.status)?x.status:'closed',li=_incLi(x,`${v2?`<span class="inc-st inc-st-${st}">${esc(t(INC_ST[st]))}</span>`:''}<b>${esc(x.rider_name||'—')}</b> · `);
     return v2?li.replace(/<\/li>$/,()=>`${x.photo&&/^https:\/\//.test(x.photo)?`<a href="${esc(x.photo)}" target="_blank" rel="noopener" class="flx-inc-ph"><img loading="lazy" decoding="async" src="${esc(x.photo)}" alt="${esc(t('incdPhoto'))}"></a>`:''}${x.action_taken?`<div class="inc-act"><b>${esc(t('incdAction'))}</b> · ${esc(x.reviewed_name||'—')}<div class="inc-note">${esc(x.action_taken)}</div></div>`:''}<div class="inc-acts"><button type="button" class="btn-sm ${st==='closed'?'btn-muted':'btn-secondary'}" data-on-click="${_on('_incRev',String(x.id))}">${esc(t(st==='closed'?'editBtn':'mkReview'))}</button></div></li>`):li;}).join('')}</ul>
     ${_nOfM(Math.min(H.n,L.length),L.length,_on('_incHMore'),40,'inc-more')}`;
@@ -214,7 +216,7 @@ function _incHCsv(){
 function _incRev(id){
   const x=(_incH().rows||[]).find(r=>String(r.id)===String(id));if(!x||!isAdmin())return;
   const cl=x.status==='closed';
-  _dkSheet(t(_own(BKI_K,x.kind)?BKI_K[x.kind]:'incdOther')+(x.rider_name?' · '+x.rider_name:''),`<ul class="inc-list">${_incLi(x)}</ul><div class="inc-form"><label class="snt-lbl" for="inc-act">${esc(t('incdAction'))}</label><textarea id="inc-act" rows="4" maxlength="1000">${esc(x.action_taken||'')}</textarea><div id="inc-err" class="inc-err" role="alert"></div></div>`,
+  _dkSheet(t(_own(BKI_K,x.kind)?BKI_K[x.kind]:'incdOther')+(x.rider_name?' · '+x.rider_name:''),`<ul class="inc-list">${_incLi(x)}</ul>${x.spot_x!=null?_incMap({x:x.spot_x,y:x.spot_y}):''}<div class="inc-form"><label class="snt-lbl" for="inc-act">${esc(t('incdAction'))}</label><textarea id="inc-act" rows="4" maxlength="1000">${esc(x.action_taken||'')}</textarea><div id="inc-err" class="inc-err" role="alert"></div></div>`,
     `<button type="button" class="btn-secondary" data-on-click="${_on('_dkClose')}">${t('closeBtn')}</button><button type="button" class="btn-secondary" data-on-click="${_on('_incRevGo',String(x.id),'followed')}">${t(cl?'mkReopen':'saveBtn')}</button><button type="button" class="btn-primary" data-on-click="${_on('_incRevGo',String(x.id),'closed')}">${t(cl?'saveBtn':'incdClose')}</button>`);
 }
 async function _incRevGo(id,st){

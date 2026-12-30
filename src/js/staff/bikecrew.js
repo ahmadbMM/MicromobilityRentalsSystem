@@ -145,7 +145,50 @@ function _bcwGiveOpen(id){const B=_bcw();B.dlg={k:'give',id,typed:'',msg:'',phot
 function _bcwRetOpen(id){_bcw().dlg={k:'ret',id,cond:'ok',note:'',photo:'',up:false,msg:''};_bcwPaint();}
 function _bcwRepOpen(bike){_bcw().dlg={k:'rep',bike,fault:'',note:'',photo:'',up:false,msg:''};_bcwPaint();}
 // An incident on the session picked: a near miss, a hazard, a fall. It names nobody unless the crew type who.
-function _bcwIncOpen(){_bcw().dlg={k:'inc',kind:'',sev:'',who:'',note:'',msg:''};_bcwPaint();}
+// Once the database keeps the place (20261231170200; asked once, by the ticks' read), it is the desk's four buttons and map: recorded
+// by the first two taps through bikecrew_incident_save, the rest written after under Add details.
+async function _bcwIncOpen(){
+  const B=_bcw();
+  if(B.incQ===undefined){let r;try{r=await sb.rpc('bikecrew_prep',{p_session:B.sid});}catch(e){r={error:e};}if(r&&!r.error&&r.data&&r.data.ok)B.incQ=true;else if(r&&r.error&&_rpcAbsent(r.error))B.incQ=false;}
+  B.dlg={k:'inc',kind:'',sev:'',who:'',note:'',msg:'',q:B.incQ===true,x:null,y:null,np:false,id:null,want:{},more:false};_bcwPaint();
+}
+// The circuit's own nights: the crew's list of sessions does not say where another ride meets or its route.
+function _bcwTrk(){const s=_bcw().sess.find(x=>x.id===_bcw().sid);return!!s&&(!_isCommunity(s)||s.ride_kind==='petromin')&&_incTrk(s);}
+function _bcwIncKeep(){const D=_bcw().dlg;if(!D||!D.q)return null;const w=document.getElementById('zk-who'),n=document.getElementById('zk-note');if(w)D.who=w.value;if(n)D.note=n.value;return D;}
+function _bcwIqKind(k){const D=_bcwIncKeep();if(D&&_own(BKI_K,k)){D.kind=k;_bcwIqGo({kind:k});}}
+function _bcwIqTap(ev,el){const D=_bcwIncKeep();if(!D)return;[D.x,D.y]=_incMapAt(ev,el);D.np=false;_bcwIqGo({x:D.x,y:D.y});}
+function _bcwIqKey(ev){const D=_bcwIncKeep(),p=D&&(ev.key==='Enter'?D.x!=null&&[D.x,D.y]:_incMapKey(ev,D.x,D.y));if(!p)return;[D.x,D.y]=p;D.np=false;if(ev.key==='Enter'){ev.preventDefault();_bcwIqGo({x:D.x,y:D.y});}else _bcwDlgPaint();}
+function _bcwIqNp(){const D=_bcwIncKeep();if(D){D.np=true;D.x=D.y=null;_bcwIqGo({x:null,y:null});}}
+function _bcwIqSev(k){const D=_bcwIncKeep();if(D){D.sev=D.sev===k?'':k;_bcwDlgPaint();}}
+function _bcwIqMore(){const D=_bcwIncKeep();if(D){D.more=true;_bcwDlgPaint();}}
+function _bcwIqGo(d){
+  const D=_bcw().dlg;if(!D)return;
+  if(D.id||D.busy)Object.assign(D.want,d);
+  else if(D.kind&&(!_bcwTrk()||D.np||D.x!=null))D.want={kind:D.kind,...(D.x!=null?{x:D.x,y:D.y}:{})};
+  else{_bcwDlgPaint();return;}
+  return _bcwIqPut();
+}
+async function _bcwIqPut(){
+  const B=_bcw(),D=B.dlg,sid=B.sid;if(!D||D.busy)return false;
+  D.busy=true;D.msg='';_bcwDlgPaint();let ok=true;
+  while(Object.keys(D.want).length){
+    const w=D.want;D.want={};
+    let r;try{r=await sb.rpc('bikecrew_incident_save',{p_session:sid,p_id:D.id,p_data:w});}catch(e){r={error:e||{message:'failed'}};}
+    if(!r||r.error||!r.data||!r.data.ok){D.want={...w,...D.want};D.msg=_bcwErr(r&&r.error);ok=false;break;}
+    D.id=r.data.id;
+  }
+  D.busy=false;if(B.dlg===D){_bcwIncKeep();_bcwDlgPaint();}
+  return ok;
+}
+async function _bcwIqSave(){const D=_bcwIncKeep();if(!D||!D.id||D.busy)return;Object.assign(D.want,{kind:D.kind,severity:D.sev,who:D.who.trim(),note:D.note.trim()});if(await _bcwIqPut())_bcwClose();}
+function _bcwIqBody(D){
+  const T=k=>esc(t(k)),st=D.msg?`<p class="zk-msg zk-bad" role="alert">${esc(D.msg)} <button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_bcwIqPut')}">${T('retryBtn')}</button></p>`:`<p class="zk-msg incq-st${D.id&&!D.busy?' incq-ok':''}" role="status">${D.busy?T('pgSaving'):D.id?_tk(14)+' '+T('incqDone'):D.kind?T('incqNeedP'):D.np||D.x!=null?T('incdPickKind'):''}</p>`;
+  const more=!D.id?'':!D.more?`<button type="button" class="btn-secondary incq-more" id="zk-more" data-on-click="${_on('_bcwIqMore')}">${T('incqMore')}</button>`:`<div class="form-group"><label for="zk-kd">${T('incdKind')}</label><select id="zk-kd" data-on-change="${_on('_bcwIqKind',_P('value'))}">${Object.keys(BKI_K).map(k=>`<option value="${k}"${k===D.kind?' selected':''}>${T(BKI_K[k])}</option>`).join('')}</select></div>
+      <div class="form-group"><span id="zk-is">${T('sfsSev')}</span><div role="group" aria-labelledby="zk-is" class="zk-pick">${Object.keys(INC_SEV).map(v=>`<button type="button" class="toggle-btn${D.sev===v?' active':''}" aria-pressed="${D.sev===v}" id="zk-sv-${v}" data-on-click="${_on('_bcwIqSev',v)}">${T(INC_SEV[v])}</button>`).join('')}</div></div>
+      <div class="form-group"><label for="zk-who">${T('incdWho')}</label><input id="zk-who" type="text" maxlength="120" autocomplete="off" value="${esc(D.who)}"></div>
+      <div class="form-group"><label for="zk-note">${T('incdNote')}</label><textarea id="zk-note" rows="2" maxlength="1000">${esc(D.note)}</textarea></div>`;
+  return`<div class="modal-title" id="zk-d-t">${T('incdMenu')}</div>${_incqPick(D,_bcwTrk(),['_bcwIqKind','_bcwIqTap','_bcwIqKey','_bcwIqNp'])}${st}${more}<div class="modal-footer"><button type="button" class="btn-secondary" data-on-click="${_on('_bcwClose')}">${T('closeBtn')}</button>${D.more?`<button type="button" id="zk-ok" class="btn-primary"${D.busy?' disabled':''} data-on-click="${_on('_bcwIqSave')}">${T('saveBtn')}</button>`:''}</div>`;
+}
 function _bcwIncSet(k,v){const D=_bcw().dlg;if(!D)return;const w=document.getElementById('zk-who');if(w)D.who=w.value;D[k]=D[k]===v&&k==='sev'?'':v;_bcwPaint();}
 async function _bcwInc(){
   const B=_bcw(),D=B.dlg;if(!D||!D.kind)return;
@@ -187,6 +230,8 @@ function _bcwDlgPaint(){
     body=`<div class="modal-title" id="zk-d-t">${esc(t('zkReportT').replace('{0}',_bcwBikeLbl(b)))}</div>
       <div class="form-group"><span id="zk-f-l">${T('zkFault')}</span><div role="group" aria-labelledby="zk-f-l" class="zk-pick">${BCW_FAULTS.map(([v,l])=>`<button type="button" class="toggle-btn${D.fault===v?' active':''}" aria-pressed="${D.fault===v}" data-on-click="${_on('_bcwFault',v)}">${T(l)}</button>`).join('')}</div></div>
       <div class="form-group"><label for="zk-note">${T('retNotesLabel')}</label><textarea id="zk-note" rows="2" maxlength="300">${esc(D.note)}</textarea></div>${photo()}${msg}${btns('_bcwReport',t('zkReport'),!D.fault||D.up)}`;
+  }else if(D.k==='inc'&&D.q){
+    body=_bcwIqBody(D);
   }else if(D.k==='inc'){
     const g=(k,o,l,id)=>`<div class="form-group"><span id="${id}">${T(l)}</span><div role="group" aria-labelledby="${id}" class="zk-pick">${Object.keys(o).map(v=>`<button type="button" class="toggle-btn${D[k]===v?' active':''}" aria-pressed="${D[k]===v}" data-on-click="${_on('_bcwIncSet',k,v)}">${T(o[v])}</button>`).join('')}</div></div>`;
     body=`<div class="modal-title" id="zk-d-t">${T('incdMenu')}</div>${g('kind',BKI_K,'incdKind','zk-ik')}${g('sev',INC_SEV,'sfsSev','zk-is')}

@@ -14440,6 +14440,33 @@ body.view-staff #desk-sheet .inc-kinds{display:flex;flex-wrap:wrap;gap:6px;}
 body.view-staff #desk-sheet .inc-k{min-height:44px;padding:0 12px;border:1.5px solid var(--border);border-radius:var(--r-md,var(--sf-r-ctl));background:var(--s1);color:var(--text);font:inherit;font-weight:600;cursor:pointer;}
 body.view-staff #desk-sheet .inc-k[aria-pressed="true"]{border-color:var(--green);background:rgba(var(--green-rgb),.12);color:var(--green);}
 body.view-staff #desk-sheet .inc-k:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+/* An incident in three taps (31 December 2026): four large buttons beside the drawn circuit, on the desk's sheet and the bike
+   crew's pop-up; the same map, smaller, over History > Incidents and in Follow up */
+.incq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:12px;align-items:stretch;}
+.incq.incq-1{grid-template-columns:minmax(0,1fr);}
+.incq-ks{display:grid;gap:8px;grid-auto-rows:1fr;}
+.incq-1 .incq-ks{grid-template-columns:1fr 1fr;}
+.incq-k{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;padding:8px;border:1.5px solid var(--border);border-radius:var(--sf-r-ctl);background:var(--s1);color:var(--text);font:inherit;font-size:var(--sf-fs-lg);font-weight:600;cursor:pointer;overflow-wrap:anywhere;}
+:is(.incq-k,.incq-np)[aria-pressed="true"]{border-color:var(--green);background:rgba(var(--green-rgb),.12);color:var(--green);}
+:is(.incq-k,.incq-np,.incq-map):focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+.incq-mw{display:flex;flex-direction:column;gap:6px;min-width:0;text-align:center;}
+.incq-l{font-size:var(--sf-fs-sm);font-weight:600;}
+.incq-map{display:block;width:100%;height:300px;border:1.5px solid var(--border);border-radius:var(--sf-r-ctl);background:var(--s1);}
+.incq-map[role="slider"]{cursor:pointer;touch-action:manipulation;}
+.incq-map path{fill:none;stroke:var(--muted);stroke-width:3;stroke-linejoin:round;}
+.incq-map .incq-start{fill:var(--text);}
+.incq-map .incq-pin{fill:var(--red);stroke:var(--s1);stroke-width:1.5;}
+.incq-map .incq-dot{fill:var(--red);fill-opacity:.8;}
+.incq-map text{fill:var(--sf-card);font-weight:600;text-anchor:middle;}
+.incq-np{min-height:44px;padding:4px 8px;border:1.5px solid var(--border);border-radius:var(--sf-r-ctl);background:var(--s1);color:var(--text);font:inherit;font-size:var(--sf-fs-sm);font-weight:600;cursor:pointer;}
+.incq-st{min-height:24px;margin:8px 0;font-size:var(--sf-fs-md);font-weight:600;color:var(--text);}
+.incq-st.incq-ok{color:var(--green);}
+.incq-more{width:100%;}
+.incq-ed{margin-inline-start:6px;}
+.ci-inc{margin-top:10px;min-height:44px;}
+.incq-hist{display:flex;align-items:center;gap:16px;margin:0 0 12px;}
+.incq-hist .incq-map{flex:none;width:150px;height:260px;}
+#desk-sheet .inc-list+.incq-map{height:200px;}
 body.view-staff #desk-sheet .inc-err{color:var(--red);font-size:var(--sf-fs-sm);font-weight:600;}
 body.view-staff #desk-sheet .inc-err:empty{display:none;}
 body.view-staff #tab-history .inc-st{padding:1px 8px;border-radius:var(--r-pill,999px);font-size:var(--sf-fs-xs);font-weight:600;background:var(--s2);color:var(--muted);}
