@@ -917,3 +917,21 @@ Edit, Reschedule and Cancel stay where the bk9 round put them (a ticket's More).
   `ManageDialog.tsx`, words in `Manage.words.ts`. It falls back to the old calls while the function is not there.
 - **Tests.** `tests/booking-change.spec.ts`; the stub answers the function only when a spec routes it (`NOT_YET_IN_DB`).
   Website: `lib/__tests__/booking-manage.test.ts`, `e2e/site/tests-account/manage.spec.ts`.
+
+## Friends (2026-12-31)
+
+- Two accounts connect by a link (`/?friend=CODE`) or the eight-character code, on Account > Friends (`/account/friends`); either then books the
+  other, and the place is the FRIEND'S own booking. Migration `20261231180000_friend_links` (check `supabase/checks/friend-links.sql`).
+- `queue_entries.customer_id` is the friend, `booked_by` the account that booked. Everything that counts rides reads `customer_id`, so badges,
+  stats, titles, My Bookings, tickets and passes needed no change. Never count `booked_by` as a ride; `my_bookings` blanks it.
+- `customer_create_booking` takes `friend_id` on an entry: the id of the booker's `friend_links` row, never an account id. `_friend_entries` turns it into
+  the account, name, mobile and email, and holds the party to the ride's cap (own places plus those booked for friends), one place a friend a ride,
+  and one `group_id`. It refuses with FRIEND_GONE and FRIEND_ON_RIDE. Kinds: circuit, National Day, Petromin, events, Wednesday; never a ride that is
+  approved or that asks each rider's own details. `_palRide` in the app and the list in `_friend_entries` must agree.
+- A member may bring a friend who is not one where they could bring a companion (`_community_booking_gate`, `_members_first_guard`, on INSERT only).
+- App: core `_palLoad`, `_palFor`, `_palTag`, `_palTk`; the page is in the rider part 'arrive' (`_palOpen`). A rider counts as a friend when the name on
+  the form is a connected friend's (`_palFor`), so a typed name works as a tapped one. Add-ons, locker, wallet and the desk note go on the booker's own
+  place only, and are not offered when every rider is a friend.
+- The booker may take back a place that is not paid and holds no add-ons or locker (`customer_friend_cancel`), while the two are connected. The friend
+  edits, pays and cancels from their own account. Updates lines: `frlink`, `frbk`, `frbkoff` in `push_words`.
+
