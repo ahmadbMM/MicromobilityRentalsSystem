@@ -40,6 +40,7 @@ async function boot(page: Page) {
   await page.goto('/analytics/ratings');
   await waitForSb(page);
   await page.waitForFunction(`S.dataLoaded&&getQueue().length===6&&S.staffTab==='analytics'`);
+  await page.evaluate(`setAnRange('all')`); // it opens on Last week
   await expect(page.locator('#tab-analytics .rr-launch')).toBeVisible();
 }
 /** Prints from the dialog with window.open stood in, and returns the sheet's HTML. */

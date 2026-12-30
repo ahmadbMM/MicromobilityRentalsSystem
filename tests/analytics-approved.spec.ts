@@ -28,7 +28,7 @@ async function analytics(page: import('@playwright/test').Page, fixtures: Record
   await unlockStaff(page);
   await page.goto('/');
   await waitForSb(page);
-  await page.evaluate(`S.analyticsRange='all';S.anSession='all';setStaffTab('analytics')`);
+  await page.evaluate(`S.analyticsRange='all';S.anSession='all';S.anView='highlights';setStaffTab('analytics')`);
   return page.locator('.analytics-highlight-card.ev-saturday');
 }
 
@@ -82,7 +82,7 @@ test('JCC bookings never reach the card, and without a social ride it does not a
   await unlockStaff(page);
   await page.goto('/');
   await waitForSb(page);
-  await page.evaluate(`S.analyticsRange='all';S.anSession='all';setStaffTab('analytics')`);
+  await page.evaluate(`S.analyticsRange='all';S.anSession='all';S.anView='highlights';setStaffTab('analytics')`);
   await expect(page.locator('.analytics-highlight-card.ev-saturday')).toHaveCount(0);
 });
 

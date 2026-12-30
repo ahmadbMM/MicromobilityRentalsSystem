@@ -76,7 +76,7 @@ function _on__commBirthdays_1(event,el){S._bdQ=el.value;S._bdShow=0;_debRender('
 function _on__commBirthdays_2(event,el){S._bdFocused=true}
 function _on__commBirthdays_3(event,el){S._bdFocused=false}
 function _commBirthdays(){
-  _bdCkLoad();
+  _bdCkLoad();if((S.customers||[]).length)_rpRun('bday',()=>_bdWkOpen());
   const B=_bdRows(),rows=B.rows,today=B.today,comm=B.tag===BD_TAG;
   const todays=rows.filter(r=>r.days===0);
   const recent=rows.filter(r=>r.ago>=1&&r.ago<=7).sort((a,b)=>a.ago-b.ago);

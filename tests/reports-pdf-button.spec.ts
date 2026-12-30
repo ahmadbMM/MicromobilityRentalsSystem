@@ -57,7 +57,9 @@ test.describe('@staff:reports PDF beside Open', () => {
     // the accountant's month is an Excel file only (2026-12-30): its card alone has no PDF
     await expect(card(page, 'acct')).toHaveCount(1);
     await expect(card(page, 'acct').locator('.rp2-pdf')).toHaveCount(0);
-    await expect(page.locator('#tab-reports .rp2-card .rp2-acts .rp2-go + .rp2-pdf')).toHaveCount(n - 1);
+    // the cards that can only lead to another section stand apart, with no PDF of their own
+    await expect(page.locator('#rp2-away + .rp2-grid .rp2-card')).toHaveCount(2);
+    await expect(page.locator('#tab-reports .rp2-card .rp2-acts .rp2-go + .rp2-pdf')).toHaveCount(n - 1 - 2);
     await expect(card(page, 'satride').locator('.rp2-pdf')).toHaveText('PDF');
     // a card with no session to pick (no Victory Lap race here): both off
     await expect(card(page, 'vl').locator('.rp2-go')).toBeDisabled();
@@ -111,11 +113,11 @@ test.describe('@staff:reports PDF beside Open', () => {
 
   test('a PDF waiting for a report is dropped by another section, by Open, and soon after its builder is cancelled', async ({ page }) => {
     await boot(page);
-    // the close-out is made in the Cash register: the wait goes with the staffer leaving it
-    await card(page, 'close').locator('.rp2-pdf').click();
-    expect(await page.evaluate('S.staffTab')).toBe('cashier');
-    expect(await page.evaluate('S._rxAuto&&S._rxAuto.tab')).toBe('cashier');
-    await page.evaluate(`setStaffTab('sessions')`);
+    // the ratings report is made in Analytics: the wait goes with the staffer leaving it
+    await card(page, 'rate').locator('.rp2-pdf').click();
+    expect(await page.evaluate('S.staffTab')).toBe('analytics');
+    expect(await page.evaluate('S._rxAuto&&S._rxAuto.tab')).toBe('analytics');
+    await page.evaluate(`_closePrintOpts();setStaffTab('sessions')`);
     expect(await page.evaluate('S._rxAuto')).toBeNull();
     // Open on any card after PDF: no report is saved by surprise
     await page.evaluate(`setStaffTab('reports')`);

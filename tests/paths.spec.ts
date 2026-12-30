@@ -190,9 +190,11 @@ test.describe('staff', () => {
     expect(await page.evaluate('S.anView')).toBe('ratings');
     await expect(page.locator('#tab-analytics .an-nav-btn.active')).toHaveAttribute('data-anview', 'ratings');
     expect(at(page)).toBe('/analytics/ratings');
-    // The sub-nav's buttons move the address, and Back walks it.
+    // The sub-nav's buttons (behind All views since 2026-12-30) move the address, and Back walks it.
+    await page.locator('#tab-analytics .an-views-btn:visible').first().click();
     await page.locator('#tab-analytics .an-nav-btn[data-anview="revenue"]').click();
     expect(at(page)).toBe('/analytics/revenue');
+    await page.locator('#tab-analytics .an-views-btn:visible').first().click();
     await page.locator('#tab-analytics .an-nav-btn[data-anview="overview"]').click();
     expect(at(page)).toBe('/analytics');
     for (const v of ['ridership', 'operations', 'fleet', 'customers', 'growth']) {

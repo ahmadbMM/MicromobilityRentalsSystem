@@ -27,7 +27,7 @@ test('a detailed rating (rating_detail) shows each question, its reason, and the
   await unlockStaff(page);
   await page.goto('/');
   await waitForSb(page);
-  await page.evaluate(`setStaffTab('analytics');setAnView('ratings')`);
+  await page.evaluate(`S.analyticsRange='all';setStaffTab('analytics');setAnView('ratings')`);
   const tab = page.locator('#tab-analytics');
   const card = tab.locator('.an-rgcat-card');
   await expect(card).toBeVisible();
@@ -47,7 +47,7 @@ test('a rating with no experience shows its service as the headline; an older on
   await unlockStaff(page);
   await page.goto('/');
   await waitForSb(page);
-  await page.evaluate(`setStaffTab('analytics');setAnView('ratings')`);
+  await page.evaluate(`S.analyticsRange='all';setStaffTab('analytics');setAnView('ratings')`);
   const tab = page.locator('#tab-analytics'), scores = tab.locator('.an-rate-card .an-rate-scores');
   await expect(scores.nth(0)).toContainText('Service');
   await expect(scores.nth(0)).not.toContainText('Experience');
@@ -68,7 +68,7 @@ test('every rating lists the time it was given, the most recent first; an older 
   await unlockStaff(page);
   await page.goto('/');
   await waitForSb(page);
-  await page.evaluate(`setStaffTab('analytics');setAnView('ratings')`);
+  await page.evaluate(`S.analyticsRange='all';setStaffTab('analytics');setAnView('ratings')`);
   const cards = page.locator('#tab-analytics .an-rate-card');
   await expect(cards.first()).toContainText('Rider r6'); // rated last, so first, though its ride is the oldest
   await expect(cards.first().locator('.an-rate-when')).toHaveText(/^Rated /);
@@ -87,7 +87,7 @@ test.describe('staff', () => {
   }
   test('Analytics has a Ratings view with the tag breakdown, the table by ride and each rating\'s tags', async ({ page }) => {
     await boot(page);
-    await page.evaluate(`setStaffTab('analytics');setAnView('ratings')`);
+    await page.evaluate(`S.analyticsRange='all';setStaffTab('analytics');setAnView('ratings')`);
     const tab = page.locator('#tab-analytics');
     await expect(tab.locator('.an-nav-btn.active')).toHaveText('Ratings');
     const tags = tab.locator('.an-tags-card');
@@ -132,7 +132,7 @@ test.describe('staff', () => {
     await waitForSb(page);
     const low = await page.evaluate(`getQueue().filter(e=>_rgLowest(e)>0&&_rgLowest(e)<=4).map(e=>[e.id,_rgLowest(e)])`) as Array<[string, number]>;
     expect(low.sort()).toEqual([['lowbike', 3], ['lowsvc', 3]]);
-    await page.evaluate(`setStaffTab('analytics');setAnView('ratings')`);
+    await page.evaluate(`S.analyticsRange='all';setStaffTab('analytics');setAnView('ratings')`);
     await expect(page.locator(`#tab-analytics .an-bysess-card tbody tr[data-day="${day(1)}"]`)).toContainText('▼3'); // lowbike, lowsvc and fine (8): low is the Settings mark, 8 unless changed (full review 2026-12-22, app73-5)
   });
 });

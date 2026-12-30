@@ -334,6 +334,7 @@ function _tillHistDraw(noLoad){
   const H=_tillH();
   if(!noLoad&&(H.rows==null||H.key!==H.from+'~'+H.to)&&!H.busy){_tillHistLoad();return;}
   const rows=H.rows||[],closed=rows.filter(r=>r.closed_at&&r.counted_cash!=null);
+  if(H.rows&&!H.busy&&!H.err)_rpRun('z',()=>{const r=closed[0]||rows[0];if(r)return _tillZ(r.id);toast(t('anCsvEmpty'),'info');}); // Reports' card: the last till closed
   const v=r=>Math.round(((Number(r.counted_cash)||0)-(Number(r.expected_cash)||0))*100)/100;
   const byStaff={},byNight={};
   closed.forEach(r=>{const who=r.closed_by_name||_personName(r.closed_by)||'—';const a=byStaff[who]||(byStaff[who]={n:0,v:0});a.n++;a.v+=v(r);const b=byNight[r.day]||(byNight[r.day]={n:0,v:0});b.n++;b.v+=v(r);});

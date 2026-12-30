@@ -17,7 +17,7 @@ async function boot(page: Page, fx: Fixtures = {}) {
   await unlockStaff(page);
   await page.goto('/');
   await waitForSb(page);
-  await page.evaluate(`setStaffTab('analytics')`);
+  await page.evaluate(`S.analyticsRange='all';S.anView='highlights';setStaffTab('analytics')`);
 }
 
 test.describe('@staff:analytics months and year-on-year', () => {

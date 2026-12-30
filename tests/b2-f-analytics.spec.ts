@@ -19,7 +19,7 @@ async function boot(page: Page, fx: Fixtures = {}) {
 }
 type Data = { sessions: Record<string, unknown>[]; rows: Record<string, unknown>[]; cashSales?: Record<string, unknown>[]; riders?: Record<string, unknown>[]; setup?: string };
 // Bookings go in in the database's shape, through entryFromDB, as the app reads them.
-async function show(page: Page, d: Data, view = 'overview') {
+async function show(page: Page, d: Data, view = 'highlights') {
   await page.evaluate(([d, view]) => {
     const g = (n: string) => (0, eval)(n);
     const S = g('S') as Record<string, unknown>, fromDB = g('entryFromDB') as (r: Record<string, unknown>) => unknown;
@@ -162,7 +162,7 @@ test.describe('@staff:analytics b2-f numbers safe to decide on', () => {
     const byDay = tab(page).locator('.chart-card', { hasText: 'Revenue by day of week' });
     await expect(byDay.locator('.analytics-bar-value')).toHaveCount(1);
     await expect(byDay.locator('.analytics-bar-value')).toContainText('SAR 100'); // the organiser's 150 is not ours
-    await page.evaluate(`setAnView('overview')`);
+    await page.evaluate(`setAnView('highlights')`);
     await expect(tab(page).locator('.hl-item', { hasText: 'Revenue per ride' }).locator('.hl-value')).toContainText('SAR 76.88'); // 307.5 over our 4 rides
     // the month's forecast books no organiser money for the race still to come
     const fc = await page.evaluate(`(()=>{S.sessions=[{id:'u1',session_date:'2026-09-20',ride_kind:'vlap',event_kind:'community',capacity:50,status:'open'},{id:'u2',session_date:'2026-09-21',capacity:10,status:'open'}];
@@ -224,7 +224,7 @@ test.describe('@staff:analytics b2-f numbers safe to decide on', () => {
         { id: 'k1', session_id: 'k', session_date: d, price: 0, type_preference: 'Any' },
         { id: 'a1', session_id: 'a', session_date: d, price: 140, type_preference: 'Any', pay_method: 'cash' },
       ],
-    }, 'overview');
+    }, 'highlights');
     const opts = await page.evaluate(`[...document.querySelectorAll('#tab-analytics select.an-kind-sel option')].map(o=>o.value)`);
     expect(opts).toEqual(['all', 'jcc', 'sat', 'pm', 'swim', 'ws', 'ev']);
     const table = tab(page).locator('table.an-prod');

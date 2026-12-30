@@ -430,8 +430,10 @@ test.describe('staff', () => {
     const calls: Call[] = [];
     await staff(page, calls);
     const tab = page.locator('#tab-analytics');
+    await tab.locator('.an-views-btn:visible').first().click();
     await tab.locator('.an-nav-btn[data-anview="leaderboard"]').click();
     await expect(page.locator('#an-dist-host')).toBeHidden(); // not under Leaderboard any more
+    await tab.locator('.an-views-btn:visible').first().click();
     await tab.locator('.an-nav-btn[data-anview="distances"]').click();
     await expect(page.locator('#an-dist-host .dbd-st-title')).toBeVisible();
     expect(new URL(page.url()).pathname).toBe('/analytics/distances');

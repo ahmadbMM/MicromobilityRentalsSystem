@@ -93,6 +93,7 @@ function renderAnalytics(){
   try{_anEnsureWeather();}catch(e){}
   if(S.analyticsRange==='custom')S.analyticsRange='all'; // 'custom' (last-N) range was removed; fall back to All time
   const cont=document.getElementById('tab-analytics');if(!cont)return;
+  if(S.dataLoaded){_rpRun('rate',()=>showRatingsReport('team'));_rpRun('bf',()=>showRatingsReport('bf'));_rpRun('height',()=>printHeightBikeReport());}
   const c=_anCache;
   if(c&&c.key&&c.el===cont&&c.first&&cont.firstElementChild===c.first&&c.key===_anModelKey()){
     _applyAnView(document.querySelector(`#tab-analytics .an-nav-btn[data-anview="${S.anView}"]`)?S.anView:'overview');
@@ -233,10 +234,10 @@ function _renderAnalyticsNow(){
   function _rangeBar(){
     const _sh=heldRan.length; // sessions held (S08-analytics-04)
     const _td=done.length;
-    const rangeLabels={all:S._anSrvHas?t('anAllTimeReal'):t('anAllTime'),month:t('anThisMonth'),year:t('anThisYear')||'This Year',custom:t('anCustom')||'Custom',daterange:t('anDateRange')||'Date Range'}; // "All" is all time once the server's totals answer (M14)
+    const rangeLabels={all:S._anSrvHas?t('anAllTimeReal'):t('anAllTime'),week:t('wkThis'),lastweek:t('anLastWeek'),month:t('anThisMonth'),year:t('anThisYear')||'This Year',custom:t('anCustom')||'Custom',daterange:t('anDateRange')||'Date Range'}; // "All" is all time once the server's totals answer (M14)
     return`<div class="an-range-bar">
       <span class="an-range-label">${t('anShowing')}</span>
-      ${['all','month','year','daterange'].map(r=>
+      ${['week','lastweek','month','year','all','daterange'].map(r=>
         `<button type="button" class="filter-pill${S.analyticsRange===r?' active':''}" aria-pressed="${(S.analyticsRange===r)?'true':'false'}" data-on-click="${_on("setAnRange",r)}">${rangeLabels[r]}</button>`
       ).join('')}
       <div class="an-range-fields">${S.analyticsRange==='daterange'?`
@@ -247,7 +248,7 @@ function _renderAnalyticsNow(){
           class="an-date"
           data-on-change="${_on("_on_renderAnalytics_2",_EV,_EL)}"></label>
       `:''}
-      <label class="an-fld"><span>${t('anSessionLabel')}</span>
+      ${_fPanel('an',`<label class="an-fld"><span>${t('anSessionLabel')}</span>
       ${_spk(`<select id="an-sess-sel" class="filter-select" aria-label="${esc(t('colSession'))}" data-on-change="${_on("_on_renderAnalytics_3",_EV,_EL)}">
         <option value="all"${(S.anSession==='all'||!S.anSession)?' selected':''}>${t('anSessionAll')}</option>
         ${_anRangeList.slice().sort(_sessOrder).map(s=>`<option value="${esc(s.id)}"${S.anSession===s.id?' selected':''}>${esc(_sessLabel(s))}${s.location?' · '+esc(s.location):''}</option>`).join('')}
@@ -257,7 +258,7 @@ function _renderAnalyticsNow(){
         <option value="all"${_anYKindOn()?'':' selected'}>${t('anKindAll')}</option>
         ${_anYKinds.map(([k,l])=>`<option value="${k}"${S.anKind===k?' selected':''}>${t(l)}</option>`).join('')}
       </select></label>
-      ${_svBar('analytics')}<span class="result-count an-ml4">${_sh} ${t('anSessionsHeld').toLowerCase()} · ${_td} ${t('anRidesLabel')}</span></div>
+      ${_svBar('analytics')}`,'',[{isOn:()=>!!S.anSession&&S.anSession!=='all',clear:()=>{S.anSession='all';}},{isOn:_anYKindOn,clear:()=>{S.anKind='all';}}],renderAnalytics)}<span class="result-count an-ml4">${_sh} ${t('anSessionsHeld').toLowerCase()} · ${_td} ${t('anRidesLabel')}</span></div>
     </div>
 `;
   }
@@ -699,13 +700,8 @@ function _renderAnalyticsNow(){
   // Each window read as the tiles read the range, so a pill sets like against like (the staff review, 2026-10-28):
   // the product picked, rides by _isRide, occupancy and the rates over the sessions held, our money only.
   function _anMetricsFor(fromISO,toISO){
-    const ss=allSess.filter(s=>{if(s.status==='deleted'||(_anYKindOn()&&_anYKind(s)!==S.anKind))return false;const d=String(s.session_date||s.id||'');return d>=fromISO&&d<=toISO;});
-    const ids=new Set(ss.map(s=>s.id));
-    const qbs=_qBySession(),q=[];ss.forEach(s=>{const a=qbs.get(s.id);if(a)for(const e of a)q.push(e);}); // the window's rows through the per-session index, not a scan of every booking
-    const held=new Set(ss.filter(_anYHeld).map(s=>s.id)),dn=q.filter(_isRide),qh=q.filter(e=>held.has(e.sessionId)),dh=dn.filter(e=>held.has(e.sessionId));
-    const no=qh.filter(e=>e.status==='noshow').length,can=qh.filter(e=>e.status==='cancelled').length;
-    const oc=_anYOcc(ss,sid=>qbs.get(sid)||[]);
-    const att=dh.length+no;
+    const f=_anFigOf(_anSessIn(fromISO,toISO,S.anKind&&_anYKindOn()?S.anKind:'all')),{q,held,dn,dh,oc,att}=f,no=f.no.length;
+    const ids=new Set(f.ss.map(s=>s.id)),can=q.filter(e=>held.has(e.sessionId)&&e.status==='cancelled').length;
     const sales=_salesTotals(_cashLinesOf(ids)).collected;
     return{revCollected:_revenueOf(q),rides:dn.length,occ:oc.pct,uniq:new Set(dn.filter(e=>e.customerId).map(e=>e.customerId)).size,comp:att?Math.round(dh.length/att*100):0,
       sales,nsr:att?Math.round(no/att*100):0,cr:att+can>0?Math.round(can/(att+can)*100):0,avgSess:oc.n?Math.round(_amountOf(dh.filter(_anYOurs))/oc.n):0};
@@ -714,26 +710,10 @@ function _renderAnalyticsNow(){
   // Month" used to set the whole of last month against the month so far, so every card read about
   // -80% in red for most of the month; it now sets the 1st-to-today against the 1st-to-the-same-date
   // last month (the year likewise). A single-session focus has no previous period, so no arrows.
-  const _ymd=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-  const _dim=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate(); // days in month m (1-12)
+  // The windows themselves are _anWins': this week's days against the same days a week earlier, last week against the one
+  // before it, and none before the bookings this device holds (it would read as about zero beside the server's y/y pill).
   let prevM=null,curM=null,_anWin=null;
-  if(!(S.anSession&&S.anSession!=='all')){
-    const _td=todayStr(),[ty,tm,tdd]=_td.split('-').map(Number);
-    // The previous window is measured on this device's bookings and till sales, which reach back only
-    // _qWindowCut() (365 days once the whole window is in): a window starting before that would read as about
-    // zero ('New' / a huge +%) beside the server's real y/y pill, so it is left out ('This Year' always).
-    const _pOk=from=>from>=_qWindowCut();
-    if(S.analyticsRange==='month'){const py=tm===1?ty-1:ty,pm=tm===1?12:tm-1;
-      curM=_anMetricsFor(_ymd(ty,tm,1),_td);if(_pOk(_ymd(py,pm,1)))prevM=_anMetricsFor(_ymd(py,pm,1),_ymd(py,pm,Math.min(tdd,_dim(py,pm))));_anWin=[_ymd(ty,tm,1),_td];}
-    else if(S.analyticsRange==='year'){
-      curM=_anMetricsFor(_ymd(ty,1,1),_td);if(_pOk(_ymd(ty-1,1,1)))prevM=_anMetricsFor(_ymd(ty-1,1,1),_ymd(ty-1,tm,Math.min(tdd,_dim(ty-1,tm))));_anWin=[_ymd(ty,1,1),_td];}
-    else if(S.analyticsRange==='daterange'&&S.analyticsDateFrom&&S.analyticsDateTo){
-      const f=S.analyticsDateFrom,to=S.analyticsDateTo;
-      const len=Math.max(1,Math.round((Date.parse(to+'T00:00:00Z')-Date.parse(f+'T00:00:00Z'))/864e5)+1);
-      const pTo=_isoAddDays(f,-1),pFrom=_isoAddDays(pTo,-(len-1));
-      if(pTo&&pFrom){curM=_anMetricsFor(f,to);if(_pOk(pFrom))prevM=_anMetricsFor(pFrom,pTo);_anWin=[f,to];}
-    }
-  }
+  {const w=_anWins();if(w){curM=_anMetricsFor(w[0],w[1]);if(w[2])prevM=_anMetricsFor(w[2],w[3]);_anWin=[w[0],w[1]];}}
   // Small delta pills for metric `key`: ▲/▼ % vs the previous period (the two windows above), vs the same
   // dates a year earlier (the server's monthly totals, both sides read there: _anYoy), and against the
   // target when one is set (_anYTgtPills: This Month also its pace). invert=true means "lower is better".
@@ -826,7 +806,7 @@ function _renderAnalyticsNow(){
     // Retention curve (all-time first-ride cohorts)
     const _allDoneQ=allQ.filter(_isRide),_jny=_anCustJourneys(_allDoneQ); // built once for both cards; rides by the one definition (S08-analytics-18)
     const ret=_anRetentionCurve(_allDoneQ,0,_jny);
-    const retCard=`<div class="chart-card"><div class="chart-card-title">${t('anRetCurveTitle')}</div><div class="chart-card-sub">${t('anRetCurveSub')}</div>${[7,30,90].map(w=>{const r=ret[w];const col=r.pct>=40?'var(--green)':r.pct>=20?'var(--blue)':'var(--orange)';return`<div class="analytics-bar-row"><div class="analytics-bar-label an-minw80">${t('anRetWindow').replace('{0}',w)}</div><div class="analytics-bar-track"><div class="analytics-bar-fill an-fill" data-cssv="${_cssv({'--an-w':(r.pct)+'%','--an-bg':col})}"></div></div><div class="analytics-bar-value">${r.pct}% <span class="an-muted-600">· ${t('anRetElig').replace('{0}',r.returned).replace('{1}',r.eligible)}</span></div></div>`;}).join('')}</div>`;
+    const retCard=`<div class="chart-card" id="an-back"><div class="chart-card-title">${t('anRetCurveTitle')}</div><div class="chart-card-sub">${t('anRetCurveSub')}</div>${[7,30,90].map(w=>{const r=ret[w];const col=r.pct>=40?'var(--green)':r.pct>=20?'var(--blue)':'var(--orange)';return`<div class="analytics-bar-row"><div class="analytics-bar-label an-minw80">${t('anRetWindow').replace('{0}',w)}</div><div class="analytics-bar-track"><div class="analytics-bar-fill an-fill" data-cssv="${_cssv({'--an-w':(r.pct)+'%','--an-bg':col})}"></div></div><div class="analytics-bar-value">${r.pct}% <span class="an-muted-600">· ${t('anRetElig').replace('{0}',r.returned).replace('{1}',r.eligible)}</span></div></div>`;}).join('')}</div>`;
     // LTV by first-ride cohort
     const ltv=_anLTVByCohort(_allDoneQ,_jny);
     const ltvCard=ltv.length?`<div class="chart-card"><div class="chart-card-title">${t('anLtvTitle')}</div><div class="chart-card-sub">${t('anLtvSub')}</div><div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="an-scroll-x"><table class="t-cards analytics-trend-table an-w100"><thead><tr><th>${t('anLtvCohort')}</th><th>${t('anLtvRiders')}</th><th>${t('anLtvAvg')}</th></tr></thead><tbody>${ltv.map(r=>`<tr><td>${r.month}</td><td>${r.customers}</td><td>${_money(r.avgLtv)}</td></tr>`).join('')}</tbody></table></div></div>`:'';
@@ -846,7 +826,7 @@ function _renderAnalyticsNow(){
     }
     return`
     <div class="analytics-section-title">${t('anNavGrowth')}</div>
-    ${kpis}${targetCard}${trends}${marginCard}${funnel}${_vcCard()}${_rsFnlCard()}${heatCard}${rfm}${basket}${retCard}${ltvCard}${weatherCard}`;
+    ${kpis}${targetCard}${trends}${marginCard}${funnel}${_vcCard()}${_rsFnlCard()}${heatCard}${rfm}${basket}${retCard}${_anFirstBackCard(_allDoneQ)}${ltvCard}${weatherCard}`;
   }
 
   // Rows behind the "Export CSV" button (per-session summary for the current range).
@@ -859,16 +839,17 @@ function _renderAnalyticsNow(){
     <div class="page-sub">${t('anPageSub')}</div>
     <div class="an-sticky">
       ${_rangeBar()}
-      <div class="an-subnav">
+      <div class="an-views-row"><button type="button" class="btn-sm btn-muted" data-on-click="${_on('setAnView','overview')}">${esc(t('anNavOverview'))}</button><button type="button" class="btn-sm btn-muted an-views-btn" aria-expanded="false" aria-controls="an-subnav" data-on-click="${_on('_anNavTog')}">${esc(t('a6Views'))}<span class="f-arrow" aria-hidden="true">▾</span></button></div>
+      <div id="an-hd-views"><div class="an-subnav" id="an-subnav">
         ${(()=>{
           // Thirteen views in two named rows (2026-10-27; they wrapped 10 + 3 on a laptop and ran off a phone's edge):
           // the business's figures, then its people.
           const b=([v,l])=>`<button class="an-nav-btn${S.anView===v?' active':''}" aria-current="${(S.anView===v)?'page':'false'}" data-anview="${v}" data-on-click="${_on("setAnView",v)}">${l}</button>`;
           const grp=(g,items)=>`<div class="an-navgrp" role="group" aria-label="${esc(g)}"><span class="an-navgrp-lbl" aria-hidden="true">${esc(g)}</span>${items.map(b).join('')}</div>`;
-          return grp(t('setTabBusiness'),[['overview',t('anNavOverview')],['revenue',t('anRevenue')],['ridership',t('anRidership')],['operations',t('anOperations')],['fleet',t('anFleetSection')],['months',t('anNavMonths')],['reports',t('anNavReports')]])
+          return grp(t('setTabBusiness'),[['overview',t('anNavOverview')],['week',t('anLastWeek')],['highlights',t('anHighlights')],['revenue',t('anRevenue')],['ridership',t('anRidership')],['operations',t('anOperations')],['fleet',t('anFleetSection')],['waited',t('a6WtT')],['months',t('anNavMonths')],['reports',t('anNavReports')]])
             +grp(t('snavPeople'),[['ratings',t('anRatingsNav')],...(isAdmin()||_deskTabOk('care')?[['cx',t('anNavCx')]]:[]),['customers',t('anNavCustomers')],['growth',t('anNavGrowth')],['leaderboard',t('commTabLeaderboard')],['distances',t('anNavDistances')],['community',t('anNavCommunity')],['sports',t('anNavSports')],...(_deskTabOk('volunteers')?[['volunteers',t('tabVolunteers')]]:[]),...(isAdmin()?[['team',t('anNavTeam')]]:[])]);
         })()}
-      </div>
+      </div></div>
     </div>
 
     <div class="an-anchor" data-anview="ratings"></div>
@@ -879,6 +860,10 @@ function _renderAnalyticsNow(){
     <div class="form-section dbd-st" id="an-dist-host"></div>
     <div class="an-anchor" data-anview="community"></div>
     <div id="an-cs-host"></div>
+    <div class="an-anchor" data-anview="week"></div>
+    <div id="an-wk-host"></div>
+    <div class="an-anchor" data-anview="waited"></div>
+    <div id="an-wt-host"></div>
     <div class="an-anchor" data-anview="months"></div>
     <div id="an-mo-host"></div>
     <div class="an-anchor" data-anview="reports"></div>
@@ -892,6 +877,8 @@ function _renderAnalyticsNow(){
     <div class="an-anchor" data-anview="cx"></div>
     <div id="an-cx-host"></div>
     <div class="an-anchor" data-anview="overview"></div>
+    ${_an6Html(sessions)}
+    <div class="an-anchor" data-anview="highlights"></div>
     ${liveBoard()}
     ${_anYUpHtml(upSess)}
     ${S.analyticsRange==='all'&&!(S.anSession&&S.anSession!=='all')&&!_anYKindOn()?_anAllStrip():''}
@@ -1231,7 +1218,7 @@ function _renderAnalyticsNow(){
     </div>`:''}
 
     
-    <div class="an-anchor" data-anview="overview"></div>
+    <div class="an-anchor" data-anview="highlights"></div>
     <div class="analytics-section-title">${t('anHighlights')}</div>
     <div class="analytics-highlight-row">
       <div class="analytics-highlight-card">
@@ -1286,7 +1273,7 @@ function _renderAnalyticsNow(){
 
     
     <div class="an-anchor" data-anview="operations"></div>
-    <div class="analytics-section-title">${t('anSessPerformTable')}</div>
+    <div class="analytics-section-title" id="an-perf">${t('anSessPerformTable')}</div>
     <div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="table-wrapper">
       <table class="t-cards analytics-trend-table" data-nosort>
         <thead><tr>
