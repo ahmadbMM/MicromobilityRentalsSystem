@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-fbe2d02536';
+const CACHE = 'mmcq-c391dda468';
 // The build this worker came with (25 December 2026): the hash in the cache's name is also the mark its page carries,
 // <meta name="mm-build" content="...">. scripts/build-html.mjs makes it from every file a phone can hold, so two pages
 // with one mark are one release. The live site sends / with no ETag and no two answers of it are the same bytes
@@ -48,16 +48,16 @@ const RIDER_PARTS = ["./rider-parts/blood.js?v=477f3a9147","./rider-parts/blood.
 // 2026): the Arabic ones used to go to every phone, 54 KB on a first visit, and four riders in five read English. The
 // page says which (_swLang in app.src.html, on every open and every change); it is kept under LANG_KEY, a key that is no
 // file of the site, so the next version is installed with that language's new words and opens in it with no signal.
-const LANG_V = {"ar":"1c20d84b2d","bn":"fd27f2acae","de":"6572721544","es":"48d8672b79","fr":"d4b6f9fc9b","hi":"58b315bf67","id":"5a178b8284","ja":"d905e9bf8f","ms":"abace8cd73","ne":"6e862b28df","pt":"3ab715472b","ru":"e499968d2f","tl":"8ce4f2776f","ur":"abc0fd3425","zh":"e20d054328"};
+const LANG_V = {"ar":"df18f04d20","bn":"a3d326ef24","de":"05c3543d58","es":"56f3be5bd7","fr":"02385a6cf1","hi":"216c5bbc7f","id":"dd1badc863","ja":"ef8602f921","ms":"6314a3cad3","ne":"05531d39be","pt":"0180078d6c","ru":"fabc8d1f64","tl":"5f98dc966b","ur":"f2e1cca01a","zh":"4c38a4b6c4"};
 const LANG_KEY = '/__mm-lang';
-const APP_JS = './app.js?v=a1915da360';
-const APP_CSS = './app.css?v=3908ddf12b';
+const APP_JS = './app.js?v=46eb5199bf';
+const APP_CSS = './app.css?v=b53c9914e7';
 const SHELL = [
   SHELL_KEY,
   APP_JS,
   APP_CSS,
   ...RIDER_PARTS,
-  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=0de024fc0e']),
+  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=cf9714269f']),
   // The staff scanner's QR reader (2026-12-22): an iPhone has no BarcodeDetector, so every scan there needs jsQR, and a
   // booth with a bad signal could not load it for the first scan of the night. Staff hosts only, as the staff half is.
   ...(LIVE_CUSTOMER_HOST ? [] : ['./vendor/jsqr-1.4.0.min.js', './vendor/jsqr-worker-1.js', './manifest-staff.json']),

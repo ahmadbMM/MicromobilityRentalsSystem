@@ -67,7 +67,7 @@ test.describe('@customer:look the type scale', () => {
     }
     for (const s of await page.locator('#cust-bnav-grid > button:visible span').all()) expect(await s.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBe(12);
   });
-  for (const [lang, w] of [['en', 390], ['en', 320], ['fr', 320], ['ar', 320]] as [string, number][]) test(`the T100 timer's labels on Home are 12px or more and stay inside their cells (${lang}, ${w})`, async ({ page }) => {
+  for (const [lang, w] of [['en', 1280], ['fr', 700], ['ru', 700], ['en', 390], ['en', 320], ['fr', 320], ['ar', 320]] as [string, number][]) test(`the T100 timer's labels on Home are 12px or more and stay inside their cells (${lang}, ${w})`, async ({ page }) => {
     await rider(page, lang, w);
     await page.evaluate(`_t1PubSet({on:false,cd:true,at:'2027-04-23T00:00:00+03:00'})`);
     await expect(page.locator('.t1-hero .t1-cd-c span').first()).toBeVisible();
