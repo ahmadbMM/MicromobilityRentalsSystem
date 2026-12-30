@@ -10538,8 +10538,9 @@ function _rainDraw(ids,cards){
   if(el&&el._h!==h){el._h=h;el.innerHTML=h;}
   document.querySelectorAll('.rain-warn-tk').forEach(x=>{const id=x.getAttribute('data-rain');if(id==null?!on.size:!on.has(id))x.remove();});
   // Said once on Bookings (the owner's pick, 2026-12-30): while a ticket on that page carries the block, the band over the page is
-  // left out, so the code is on the first screen. Every other page, and Bookings with no such ticket, keeps the band.
-  if(el)el.hidden=!h||(S.view==='customer'&&S.custTab==='myrides'&&!!document.querySelector('#tab-myrides .ticket-card .rain-warn-tk'));
+  // left out, so the code is on the first screen. Every other page, and Bookings with no such ticket, keeps the band. A row opened
+  // in its place (.wl-open) leaves the band where it is, as on micromobility.sa: opening one moves nothing above it.
+  if(el)el.hidden=!h||(S.view==='customer'&&S.custTab==='myrides'&&!!document.querySelector('#tab-myrides .ticket-card:not(.wl-open)>.rain-warn-tk'));
   if(!on.size)return;
   const box=document.querySelector('#auth-modal .auth-box');
   if(box&&!box.querySelector('.rain-warn-tk'))box.insertAdjacentHTML('afterbegin',_rainTk());
@@ -18243,9 +18244,11 @@ function _todayCardHtml(cust){
 // switches it off. Opens plainly for less movement, on a phone short of memory (html.lite: 4 GB or less), in a browser
 // without View Transitions, and until the part is here: a tap never waits for it.
 const TK_GROW=true;
+// Bookings at that ride's code; a ride with none yet opens at the top, not at another ride's code (setCustTab's first open).
+function _tkShow(sid){setCustTab('myrides',_mr2On()?sid:'');if(!_tkLand(sid,'auto'))window.scrollTo(0,0);}
 function _tkGo(sid){
   if(TK_GROW&&S._lkOn&&typeof document.startViewTransition==='function'&&!document.documentElement.classList.contains('lite')&&_sb()!=='auto')_tkGrow(sid);
-  else{setCustTab('myrides',_mr2On()?sid:'');_tkLand(sid,'auto');}
+  else _tkShow(sid);
 }
 // The page changes at once under it (html.tk-grow: the root is not part of the movement); a touch anywhere, or Back, ends it
 // there and then. The ticket it grows into, or nothing when a page that must be answered came first or it is not on screen.
@@ -18273,17 +18276,17 @@ function _tkGrowTo(sid,c){
 }
 function _tkGrow(sid){
   const card=document.querySelector('#land-events .land-today'),c=S.loggedIn||getSession(),h=document.documentElement;
-  if(!card||!c||S._tkGr||_pendingWaiver()||_pendingRatingId()){setCustTab('myrides',_mr2On()?sid:'');_tkLand(sid,'auto');return;}
+  if(!card||!c||S._tkGr||_pendingWaiver()||_pendingRatingId()){_tkShow(sid);return;}
   let tr=null,el=null;S._tkGr=1;
   const skip=()=>{try{if(tr)tr.skipTransition();}catch(_){}};
   // The browser takes no touch on a bar it has a picture of: a tap that went past it is handed to the button under the finger.
   const tap=()=>{skip();const f=x=>{if(!x.isTrusted||(x.target.closest&&x.target.closest('button,a,input,select,label,summary')))return;const u=document.elementFromPoint(x.clientX,x.clientY),b=u&&u.closest('button,a');if(b)b.click();};
     window.addEventListener('click',f,{capture:true,once:true});setTimeout(()=>window.removeEventListener('click',f,true),700);};
   const off=()=>{S._tkGr=0;h.classList.remove('tk-grow');[card,el].forEach(x=>{if(x)x.classList.remove('tk-grow-el');});window.removeEventListener('popstate',skip,true);window.removeEventListener('pointerdown',tap,true);};
-  const go=()=>{card.classList.remove('tk-grow-el');if(S.view!=='landing'){skip();return;}setCustTab('myrides',_mr2On()?sid:'');_tkLand(sid,'auto');el=_tkGrowTo(sid,c);if(el)el.classList.add('tk-grow-el');else skip();}; // already elsewhere (a second tap): left there
+  const go=()=>{card.classList.remove('tk-grow-el');if(S.view!=='landing'){skip();return;}_tkShow(sid);el=_tkGrowTo(sid,c);if(el)el.classList.add('tk-grow-el');else skip();}; // already elsewhere (a second tap): left there
   h.classList.add('tk-grow');card.classList.add('tk-grow-el');
-  if(getComputedStyle(card).viewTransitionName!=='mm-tk'){off();setCustTab('myrides',_mr2On()?sid:'');_tkLand(sid,'auto');return;} // its stylesheet did not come: the browser's own fade of the whole page would hold the taps
-  try{tr=document.startViewTransition(go);}catch(_){off();setCustTab('myrides');_tkLand(sid,'auto');return;}
+  if(getComputedStyle(card).viewTransitionName!=='mm-tk'){off();_tkShow(sid);return;} // its stylesheet did not come: the browser's own fade of the whole page would hold the taps
+  try{tr=document.startViewTransition(go);}catch(_){off();_tkShow(sid);return;}
   window.addEventListener('popstate',skip,true);window.addEventListener('pointerdown',tap,true);
   tr.ready.catch(()=>{});tr.updateCallbackDone.catch(e=>{try{_logError('ticket movement: '+((e&&e.message)||e),'tkgrow');}catch(_){}});
   tr.finished.then(off,off);
@@ -26496,7 +26499,7 @@ function renderBookingTicket(entries,opts){
     ${_bigQr?`<div class="tk-qr-big" data-s="${esc(primary.sessionId)}">${_tcdQR(primary,224,_qrTone(sess,g))}${_tkRefHtml(primary)}${opts.card?'':_tkClockHtml()}</div>`:''}
     <div class="cu-tk-when tk-when">
       <div class="tk-when-d" aria-hidden="true">${_dw?`<strong class="tk-dw">${esc(_dw)}</strong><span class="tk-sep" aria-hidden="true">·</span>`:''}<bdi class="tk-seg">${esc(dayLabel(primary.sessionDay))} ${esc(shortDate(primary.sessionDate))}</bdi><span class="tk-cw"><span class="tk-sep" aria-hidden="true">·</span><bdi class="tk-seg">${sessTime}</bdi></span></div>
-      ${past?'':`<div class="tk-when-p">${opts.card||_meetHeld(sess)||(_isAl(sess)&&!_ownMapUrl(sess))?`<span class="tk-venue" aria-hidden="true">${esc(_venueName(sess))}</span>`:_dirBtnHtml(sess,_venueName(sess))}${(_allWl&&_wlCollectTime(sess))?'':(()=>{const c=_needsBike(sess)&&!_gathersTime(sess)&&_rideKind(sess)!=='vlap'&&!_isFarm(sess)?fmt12h(sessionCollectTime(sess)):'';return c?`<span class="tk-cw"><span class="tk-sep" aria-hidden="true">·</span><span class="cu-c-green tk-collect"><bdi>${esc(t('ticketCollectAt').replace('{0}',c))}</bdi></span></span>`:'';})()}${_sgChip(sess)?' '+_sgChip(sess):''}${_rsChip(sess)}${_sr3wTk(sess)}</div>${_sessIg(sess)?`<div class="tk-ig-row">${_sessIgLink(sess,'tk-ig')}</div>`:''}${_sr3wTkRoute(sess)}`}
+      ${past?'':`<div class="tk-when-p">${opts.card||!sess||_meetHeld(sess)||(_isAl(sess)&&!_ownMapUrl(sess))?`<span class="tk-venue" aria-hidden="true">${esc(_venueName(sess))}</span>`:_dirBtnHtml(sess,_venueName(sess))}${(_allWl&&_wlCollectTime(sess))?'':(()=>{const c=_needsBike(sess)&&!_gathersTime(sess)&&_rideKind(sess)!=='vlap'&&!_isFarm(sess)?fmt12h(sessionCollectTime(sess)):'';return c?`<span class="tk-cw"><span class="tk-sep" aria-hidden="true">·</span><span class="cu-c-green tk-collect"><bdi>${esc(t('ticketCollectAt').replace('{0}',c))}</bdi></span></span>`:'';})()}${_sgChip(sess)?' '+_sgChip(sess):''}${_rsChip(sess)}${_sr3wTk(sess)}</div>${_sessIg(sess)?`<div class="tk-ig-row">${_sessIgLink(sess,'tk-ig')}</div>`:''}${_sr3wTkRoute(sess)}`}
     </div>
     ${!past&&_rainSess(sess)?_rainTk(sess):''}
     ${_tg?'<div class="wl-x"><div>':''}
@@ -29316,9 +29319,16 @@ function _tkLand(sid,how,any){
   const h=document.getElementById('tab-myrides'),L=h?[...h.querySelectorAll('.ticket-card .tk-qr-big')]:[];
   const q=(sid?L.find(x=>x.dataset.s===sid):L[0])||(any&&h?h.querySelector('.ticket-card.tk-today')||h.querySelector('.ticket-card'):null);
   if(!q)return false;
-  const bar=document.getElementById('topbar'),bh=(bar&&bar.getBoundingClientRect().height)||0,r=q.getBoundingClientRect();
-  // a computer's two panes: a code already whole in the window stays where it is
-  if(!(how&&_MR2.matches&&r.top>=bh&&r.bottom<=innerHeight))window.scrollTo({top:Math.max(0,r.top+window.scrollY-bh-12),behavior:how||_sb()});
+  const bar=document.getElementById('topbar'),bh=(bar&&bar.getBoundingClientRect().height)||0;
+  // a computer's two panes: a code already whole in the window stays where it is, and one that is cut comes up inside the ticket's
+  // own pane where that scrolls by itself (the window would take the list away and leave the code)
+  let r=q.getBoundingClientRect();const whole=()=>{r=q.getBoundingClientRect();return r.top>=bh&&r.bottom<=innerHeight;};
+  if(_MR2.matches){
+    if(whole())return true;
+    const P=q.closest('.mr2-pane');
+    if(P&&getComputedStyle(P).overflowY==='auto'){P.scrollTop+=r.top-P.getBoundingClientRect().top-12;if(whole())return true;}
+  }
+  window.scrollTo({top:Math.max(0,r.top+window.scrollY-bh-12),behavior:how||_sb()});
   return true;
 }
 // A cancelled booking, one quiet row under the bookings ahead: what it was, when, and who cancelled it. It holds
@@ -31161,7 +31171,7 @@ function _mr2Pick(k,quiet){
   else{
     S._mrSub=k.toLowerCase().replace('|','/');
     const G=_myRideGroups(u),g=_mr2Find(G.current,G.past);if(!g)return renderMyRides();
-    _mr2Tk(g,G.current.includes(g));_pushNav();if(G.past.length)_albAsk();_sfyCheck(u,G.past);_wakeSync();
+    _mr2Tk(g,G.current.includes(g));_rainSync(1);_pushNav();if(G.past.length)_albAsk();_sfyCheck(u,G.past);_wakeSync();
     const c=P.firstElementChild;if(c&&!quiet)_srSay(c.getAttribute('aria-label'));
   }
   const r=P.getBoundingClientRect(),bar=document.getElementById('topbar').offsetHeight;
@@ -31493,6 +31503,7 @@ function _accOpen(k){
     const deep=_accPage()?+S._accFromMenu||0:0; // pages already open above the menu: Updates opens from Notifications (F3)
     if(!_accPage())S._accMenuY=window.scrollY||0;
     S.accView='account';S.accPage=k;S._accFromMenu=deep+1;
+    const M=S._rhM;if(k==='help'&&M&&M.pre&&M.text===M.pre)M.text=''; // the ride a ticket's Help wrote there (_tkHelpGo), left without a word: this is Help itself
     _accShow();_pushNav();
     try{window.scrollTo({top:0});}catch(_){}
     const h=document.getElementById('acc-pg-'+k+'-h');if(h)try{h.focus({preventScroll:true});}catch(_){}

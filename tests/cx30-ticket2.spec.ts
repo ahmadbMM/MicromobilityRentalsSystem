@@ -17,7 +17,7 @@ const bk = (sid: string, n: number, o: Record<string, unknown> = {}) => ({ id: '
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
 const PIXEL = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Mobile Safari/537.36';
 
-type O = { lang?: string; ua?: string; w?: number; h?: number; fx?: Fixtures };
+type O = { lang?: string; ua?: string; w?: number; h?: number; wide?: boolean; fx?: Fixtures };
 async function rider(page: Page, sessions: unknown[], queue: unknown[], o: O = {}) {
   await page.setViewportSize({ width: o.w || 390, height: o.h || 844 });
   await page.clock.setFixedTime(new Date(NOON));
@@ -25,6 +25,7 @@ async function rider(page: Page, sessions: unknown[], queue: unknown[], o: O = {
     localStorage.setItem('cq_lang', l); localStorage.setItem('cq_lang_pick', '1');
     Object.defineProperty(navigator, 'userAgent', { configurable: true, get: () => ua });
   }, [o.lang || 'en', o.ua || PIXEL] as [string, string]);
+  if (o.wide) await page.addInitScript(() => { (window as unknown as Record<string, unknown>).__mrOne = false; }); // the list and the ticket side by side, as a computer draws them
   await stubSupabase(page, { bikes: [], sessions, 'rpc:list_sessions': sessions, queue_entries: queue, 'rpc:my_bookings': queue, 'rpc:community_member': false, ...(o.fx || {}) });
   await loginCustomer(page, { id: 'c1', name: 'Spec Rider', height: 175 });
   await page.goto('/');
@@ -83,6 +84,31 @@ test.describe('@customer:bookings the ticket opens on the code on a ride day', (
     expect(sid).toBe(DAY);
     await page.locator('#land-events .land-today-b').click();
     await expect(page.locator(`#tab-myrides .tk-qr-big[data-s="${DAY}"]`)).toBeInViewport({ ratio: 1 });
+  });
+
+  test('the card\'s ride has no code yet and a later one today does: the page opens at the top, on the card\'s own ticket', async ({ page }) => {
+    const C = DAY + '-c';
+    await rider(page, [jcc(C, { event_kind: 'community', needs_approval: true, title: 'Saturday Social Ride', bike_slots: '{"_time":"16:00 - 18:00","_total":20}' }), jcc(DAY, { bike_slots: '{"_time":"21:00 - 23:00","_total":20}' })],
+      [bk(C, 3, { price: 0 }), bk(DAY, 7)], { w: 390, h: 664 });
+    const card = page.locator('#land-events .land-today-b');
+    expect(await card.evaluate((el) => JSON.parse(el.getAttribute('data-on-click') || '[]')[1])).toBe(C);
+    await card.click(); // the first open of the day
+    await expect(page.locator(`#tab-myrides .tk-qr-big[data-s="${DAY}"]`)).toHaveCount(1);
+    await expect(page.locator(`#tab-myrides .tk-qr-big[data-s="${C}"]`)).toHaveCount(0);
+    await expect.poll(() => page.evaluate('document.documentElement.classList.contains("tk-grow")')).toBe(false);
+    expect(await page.evaluate('scrollY')).toBe(0);
+    await expect(page.locator('#tab-myrides .page-title')).toBeInViewport();
+  });
+
+  test('a low computer window: the code comes up inside the ticket\'s pane, and the list stays', async ({ page }) => {
+    const D = ['2099-02-01', '2099-02-08', '2099-02-15', '2099-02-22'];
+    await rider(page, D.map((d) => jcc(d)), D.map((d, i) => bk(d, 7 + i)), { w: 1366, h: 625, wide: true });
+    await page.locator('#land-events .land-today-b').click();
+    await expect(page.locator('#tab-myrides .mr2-pane .tk-qr-big')).toBeVisible();
+    await expect.poll(() => page.evaluate(`document.querySelector('#tab-myrides .mr2-pane').scrollTop`)).toBeGreaterThan(0);
+    await expect(page.locator('#tab-myrides .mr2-pane .tk-qr-big')).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate('scrollY')).toBe(0);
+    await expect(page.locator('#tab-myrides .page-title')).toBeInViewport();
   });
 
   test('no code today: Bookings opens at its top, from the card and from the tab', async ({ page }) => {
@@ -150,6 +176,18 @@ test.describe('@customer:bookings the place\'s name on the ticket is the way the
     await expect(tk.locator('.tk-venue')).toHaveCount(1);
     await expect(tk.locator('.tk-venue-a')).toHaveCount(0);
     await expect(tk.locator('.cu-tk-dir')).toHaveCount(0);
+  });
+
+  test('a booking whose session this phone cannot see has one Directions button and no link in the place line', async ({ page }) => {
+    // a tag-only ride once the tag has lapsed: my_bookings still returns the booking, list_sessions no longer its session
+    await rider(page, [jcc(LATER)], [bk(DAY + '-c', 3, { price: 0, approval: 'approved' }), bk(LATER, 12)]);
+    await bookingsTab(page).click();
+    const tk = page.locator('#tab-myrides .ticket-card').first();
+    await expect(tk.locator('.cu-tk-more')).toHaveCount(1);
+    await expect(tk.locator('.cu-tk-dir')).toHaveCount(1);
+    await expect(tk.locator('.cu-tk-btns .cu-tk-dir')).toHaveCount(1);
+    await expect(tk.locator('.tk-venue-a')).toHaveCount(0);
+    await expect(tk.locator('.tk-when-p button, .tk-when-p a')).toHaveCount(0);
   });
 
   test('Arabic: the link is named in Arabic', async ({ page }) => {
@@ -253,6 +291,22 @@ test.describe('@customer:bookings Help in a ticket\'s More', () => {
     expect(t2).not.toBe(t1);
     await page.locator('#confirm-modal .tk-act-help').click();
     await expect(box(page)).toHaveValue(t2 + '\nCan I bring a friend?');
+  });
+
+  test('Help from Account\'s menu later opens on an empty box when nothing was written under the ride\'s line, and keeps what was', async ({ page }) => {
+    await rider(page, ...ahead());
+    const fromTicket = async () => { await bookingsTab(page).click(); await more(page).click(); await page.locator('#confirm-modal .tk-act-help').click(); await expect(box(page)).toBeVisible(); };
+    const fromMenu = async () => { await page.evaluate(`setCustTab('account')`); await page.locator('#acc-r-help').click(); await expect(box(page)).toBeVisible(); };
+    await fromTicket();
+    const line = await box(page).inputValue();
+    expect(line).toContain('8 Feb 2099');
+    await fromMenu();
+    await expect(box(page)).toHaveValue('');
+    await fromTicket(); // the ticket writes it again
+    await expect(box(page)).toHaveValue(line);
+    await typeAtEnd(page, 'Where do I park?');
+    await fromMenu();
+    await expect(box(page)).toHaveValue(line + 'Where do I park?');
   });
 
   test('on a waitlist it stands above Leave waitlist; checked in, More holds Share and Help', async ({ page }) => {
