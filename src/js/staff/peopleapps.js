@@ -78,6 +78,7 @@ function _caChecks(a,acct,age){
   const out=[],chip=(lvl,txt,cid)=>out.push(cid?`<button type="button" class="ca-chk ca-chk-${lvl}" data-on-click="${_on("showEditCustomerModal",cid)}">${esc(txt)}</button>`:`<span class="ca-chk ca-chk-${lvl}">${esc(txt)}</span>`);
   const wt=_apWaitChip(a);if(wt)out.push(wt);
   const cl=_apClmChip(a);if(cl)out.push(cl);
+  if(a.still_answer==='yes')chip('ok',t('stlYes').replace('{0}',fmtStamp(a.still_at)));else if(_stlSilent(a))chip('info',t('stlWait').replace('{0}',fmtStamp(a.still_asked_at)));
   _caSx(a).forEach(x=>chip('warn',_sxText(x)));
   const ix=_caIndex(),mine=new Set(_caCids(a).concat(acct?[acct.id]:[]));
   const others=l=>(l||[]).filter(c=>!mine.has(c.id));
@@ -180,14 +181,16 @@ function _apHistHtml(k,a){
   if(a.fix_asked_at){const ff=(Array.isArray(a.fix_fields)?a.fix_fields:[]).filter(Boolean).map(f=>{const x=FIX_FIELDS.find(y=>y.k===f);return t(CA_FIX_LBL[f]||(x&&x.key)||f);});
     add(a.fix_asked_at,esc(t('apHFixAsked').replace('{0}',ff.join(', '))),a.fix_asked_by);}
   if(a.fix_done_at)add(a.fix_done_at,esc(t('apHFixDone')));
-  const dec=a.status!=='pending'&&a.decided_at;
+  const dec=a.status!=='pending'&&a.decided_at&&!(k==='ca'&&_stlGone(a));
   if(k==='ca'){
+    if(a.still_asked_at)add(a.still_asked_at,esc(t('stlHAsk')),a.still_asked_by);
+    if(a.still_answer)add(a.still_at,esc(t(a.still_answer==='yes'?'stlHYes':'stlHNo')),t('stlApplicant'));
     if(dec){
       if(_caSt(a)==='invited'){
         add(a.decided_at,_caInvLine(a),a.decided_by);
         const inv=_caInvSt(a),s=_caInvSess(a),day=String((s&&(s.session_date||s.id))||a.invited_session||'').slice(0,10);
         if(inv!=='invited'&&/^\d{4}-\d\d-\d\d$/.test(day))L.push({ms:Date.parse(day+'T23:00:00+03:00'),when:shortDate(day),txt:esc(t(CA_INV_ST[inv].k)),by:''});
-      }else add(a.decided_at,esc(t(a.status==='approved'?'caApproved':'caRejected'))+(a.decided_reason?' · '+esc(a.decided_reason==='outside'?t('caOutside'):String(a.decided_reason)):''),a.decided_by);
+      }else add(a.decided_at,esc(t(a.status==='approved'?'caApproved':'caRejected'))+(a.decided_reason&&a.decided_reason!=='withdrew'?' · '+esc(a.decided_reason==='outside'?t('caOutside'):String(a.decided_reason)):''),a.decided_by);
     }
   }else{
     const les=a.lesson_at?esc(t('laLesson').replace('{0}',fmtStamp(a.lesson_at)+(a.lesson_place?' · '+a.lesson_place:''))):'';

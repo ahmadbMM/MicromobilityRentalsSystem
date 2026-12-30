@@ -27,7 +27,8 @@ function _caRow(a){
   const when=[t('caAppliedOn').replace('{0}',esc(fmtStamp(a.created_at)))];
   if(a.submissions>1)when.push(t('caSentTimes').replace('{0}',a.submissions));
   when.push(..._apHideLine(a),..._apMergedLine('ca',a));
-  if(a.decided_at&&a.status!=='pending')when.push((a.status==='approved'?t('caApprovedOn'):t('caRejectedOn')).replace('{0}',esc(fmtStamp(a.decided_at)))+(a.decided_by?' · '+t('flgBy').replace('{0}',esc(a.decided_by)):''));
+  if(_stlGone(a))when.push(t('stlNo').replace('{0}',esc(fmtStamp(a.decided_at))));
+  else if(a.decided_at&&a.status!=='pending')when.push((a.status==='approved'?t('caApprovedOn'):t('caRejectedOn')).replace('{0}',esc(fmtStamp(a.decided_at)))+(a.decided_by?' · '+t('flgBy').replace('{0}',esc(a.decided_by)):''));
   const lang=(LANGS.find(l=>l.code===a.lang)||{}).label||a.lang||'';
   const acct=a.status==='pending'?_caAcct(a):(a.customer_id?_custById(a.customer_id)||null:null);
   const acctLink=acct?`<button type="button" class="ca-link" data-on-click="${_on("showEditCustomerModal",acct.id)}">${esc(acct.name||acct.email||acct.id)}</button>`:'';
@@ -46,7 +47,7 @@ function _caRow(a){
   const actions=a.status==='pending'
     ?`<button type="button" class="btn-primary btn-sm ca-approve" data-on-click="${_on("_caApprove",id)}">${t('caApproveBtn')}</button><button type="button" class="btn-secondary btn-sm ca-invite" data-on-click="${_on("_caInvite",id)}">${t('caInviteBtn')}</button>`
     :a.status==='rejected'
-      ?`<button type="button" class="btn-secondary btn-sm ca-reply" data-on-click="${_on("_caMsgOpen",id,"reject")}">${t('caReplyBtn')}</button><button type="button" class="btn-secondary btn-sm ca-reopen" data-on-click="${_on("_caReopen",id)}">${t('caReopenBtn')}</button>`
+      ?`${_stlGone(a)?'':`<button type="button" class="btn-secondary btn-sm ca-reply" data-on-click="${_on("_caMsgOpen",id,"reject")}">${t('caReplyBtn')}</button>`}<button type="button" class="btn-secondary btn-sm ca-reopen" data-on-click="${_on("_caReopen",id)}">${t('caReopenBtn')}</button>`
       :_caGone(a)
         ?`<button type="button" class="btn-secondary btn-sm ca-reopen" data-on-click="${_on("_caReopen",id)}">${t('caReopenBtn')}</button>`
         :ds==='invited' // the invitation again; an account it made can also get a new temporary password
@@ -183,6 +184,34 @@ async function _caBulk(kind,ids){
   ids=(ids||_caBkIds()).filter(id=>{const a=_caFind(id);return a&&a.status==='pending';}); // only the ticks still shown, as the button counts (bug hunt 2026-10-28)
   if(!ids.length||S._caWorking||S._caBulkBusy)return;
   S._caBulkBusy=true;try{await _caBulkRun(kind,ids);}finally{S._caBulkBusy=false;}
+}
+// "Do you still want to join?" (2026-12-31): asked of the ticked applications that have no answer from the last 30 days, on their
+// own page and as they sign in. Nothing goes out by itself: the sheet that follows holds a message for each one asked who has
+// not answered, so the same button on a later day reaches only the silent ones.
+function _stlGone(a){return a.status==='rejected'&&a.decided_by==='applicant';}
+function _stlFresh(a){return a.still_answer==='yes'&&Date.now()-(_apTm(a.still_at)||0)<2592e6;}
+function _stlSilent(a){return a.status==='pending'&&!!a.still_asked_at&&!a.still_answer;}
+async function _stlAsk(){
+  const L=_caBkIds().map(_caFind).filter(a=>a&&a.status==='pending'&&!_stlFresh(a));
+  if(S._caWorking||S._caBulkBusy)return;
+  if(!L.length){toast(t('stlAllYes'),'warning');return;}
+  S._caBulkBusy=true;try{
+    const ids=L.filter(a=>!_stlSilent(a)).map(a=>a.id);
+    if(ids.length){
+      if(!await askConfirm({title:t('stlAskT').replace('{0}',String(ids.length)),body:esc(t('stlAskB')),confirmLabel:t('stlAskGo'),confirmClass:'btn-primary'}))return;
+      let n=0,bad=false;
+      for(let i=0;i<ids.length&&!bad;i+=500){ // the database takes 500 at a time
+        let r;try{r=await sb.rpc('staff_community_ask_still',{p_ids:ids.slice(i,i+500)});}catch(e){r={error:e};}
+        if(_caRpcErr(r)||!r.data.ok){bad=true;break;}
+        (r.data.asked||[]).forEach(id=>{const a=_caFind(id);if(a){n++;Object.assign(a,{still_asked_at:new Date().toISOString(),still_asked_by:_opName()||null,still_answer:null,still_at:null});}});
+      }
+      if(n)logAction(t('stlHAsk')+': '+n);
+      if(bad){toast(t('caErr'),'error');renderCommunity();return;}
+      toast(t('stlAskedN').replace('{0}',String(n)),'success');
+    }
+    S._caAppSel=new Set();renderCommunity();
+    _caBkMsgsOpen('still',L.filter(a=>_stlSilent(a)&&a.track_token).map(a=>({a,ok:true,kind:'still'})),null);
+  }finally{S._caBulkBusy=false;}
 }
 // One bulk run at a time: S._caWorking is down between two applications, so a second tap on the bar
 // started a second run over the same ticks.
@@ -364,6 +393,7 @@ function _caBkText(r,kind,lang){
   const M=S._caBkM,a=r.a,c=(S.customers||[]).find(x=>x.id===a.customer_id)||{};
   const d={name:c.name||a.name,email:c.email||a.email||'',phone:c.phone||a.phone||'',password:(r.d&&r.d.password)||null,oauth:!!a.account_oauth,
     existing:!!a.existing_account,sid:(M&&M.sid)||a.invited_session||null,wa:!!(M&&M.wa),waLink:(M&&M.waLink)||'',ig:true};
+  if(kind==='still')d.link=_caStlLink(a.track_token,lang||_caBkLang(a));
   if(kind==='fix')d.fix={token:a.fix_token,fields:(a.fix_fields||[]).slice(),note:a.fix_note||''};
   return _caMsgBuild(kind,lang||_caBkLang(a),d);
 }
@@ -443,7 +473,7 @@ function _caToolbar(f){
     const ruleRej=shown.filter(a=>_caRulesFor(a).some(r=>r.action==='reject'));
     bulk=`<div class="ca-bulk">
       <label class="ca-fld"><input type="checkbox"${all?' checked':''}${shown.length?'':' disabled'} data-on-change="${_on("_caSelAll",_P("checked"))}">${t('caSelAll').replace('{0}',String(shown.length))}</label>
-      ${sel.length?`<span class="ca-bulk-n">${t('bulkSelectedLabel')?`${sel.length} ${t('bulkSelectedLabel')}`:sel.length}</span><button type="button" class="btn-sm btn-primary" data-on-click="${_on("_caBulk","approve")}">${t('caApproveBtn')} (${sel.length})</button><button type="button" class="btn-sm btn-red" data-on-click="${_on("_caBulk","reject")}">${t('caRejectBtn')} (${sel.length})</button><button type="button" class="btn-sm btn-secondary ca-bk-invite" data-on-click="${_on("_caBkOpen","invite")}">${t('caInviteBtn')} (${sel.length})</button><button type="button" class="btn-sm btn-secondary ca-bk-fix" data-on-click="${_on("_caBkOpen","fix")}">${t('caFixBtn')} (${sel.length})</button><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_caSelAll",false)}">${t('bulkClearSel')}</button>`:''}
+      ${sel.length?`<span class="ca-bulk-n">${t('bulkSelectedLabel')?`${sel.length} ${t('bulkSelectedLabel')}`:sel.length}</span><button type="button" class="btn-sm btn-primary" data-on-click="${_on("_caBulk","approve")}">${t('caApproveBtn')} (${sel.length})</button><button type="button" class="btn-sm btn-red" data-on-click="${_on("_caBulk","reject")}">${t('caRejectBtn')} (${sel.length})</button><button type="button" class="btn-sm btn-secondary ca-bk-invite" data-on-click="${_on("_caBkOpen","invite")}">${t('caInviteBtn')} (${sel.length})</button><button type="button" class="btn-sm btn-secondary ca-bk-fix" data-on-click="${_on("_caBkOpen","fix")}">${t('caFixBtn')} (${sel.length})</button>${S._caNoStl?'':`<button type="button" class="btn-sm btn-secondary ca-bk-still" data-on-click="${_on("_stlAsk")}">${t('stlBtn')} (${sel.length})</button>`}<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_caSelAll",false)}">${t('bulkClearSel')}</button>`:''}
       ${ruleRej.length?`<button type="button" class="btn-sm btn-secondary ca-apply-rules" data-on-click="${_on("_caApplyRules")}">${t('caApplyRules').replace('{0}',String(ruleRej.length))}</button>`:''}
     </div>`;
   }

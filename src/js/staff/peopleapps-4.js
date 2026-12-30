@@ -22,6 +22,7 @@ function _apDefs(k,lite){ // lite: the tests alone (_apTests), without the lists
     // contain a comment"): the thread _scCardHtml shows on the card, read by _scEnsure as the list paints.
     ['cmt',t('scTitle'),[['yes',t('apCmtYes')],['no',t('apCmtNo')]],(a,v)=>(_scOf(k==='la'?'learn_app':'community_app',a.id).length>0)===(v==='yes')],
     ['sent',t('apSent'),[['today',t('bdKpiToday')],days(7),days(30),days(90)],(a,v)=>{const d=_ksaDayOf(a.created_at);return v==='today'?d===today:d>=_ksaDaysAgo(+v);}],
+    ['wait',t('zvFWait'),[30,55,90].map(n=>[String(n),t('stlDays').replace('{0}',String(n))]),(a,v)=>_ksaDayOf(a.created_at)<=_ksaDaysAgo(+v)],
     ['spent',t('spLbl'),_spOpts(),(a,v)=>{const s=_apSpent(k,a);return s!=null&&_spIn(v,s);}],
     ['acct',t('gsKindAccount'),[['yes',t('apAcctYes')],['no',t('apAcctNo')]],(a,v)=>!!_apAcct(k,a)===(v==='yes')],
     ['gender',t('genderLabel'),[['male',t('genderMale')],['female',t('genderFemale')],un],(a,v)=>v==='unset'?!a.gender:a.gender===v],
@@ -31,6 +32,7 @@ function _apDefs(k,lite){ // lite: the tests alone (_apTests), without the lists
   ];
   // Sent through a community member's invitation to a Saturday social ride (the user, 2026-11-12: "add a filter for
   // saturday social ride for applications that were referred by a community member"): the inviter _caInviterHtml names.
+  if(k==='ca'&&!S._caNoStl)defs.push(['still',t('stlLbl'),[['yes',t('caYes')],['no',t('caNo')],['wait',t('bdCkNone')],['never',t('apFixNever')]],(a,v)=>(a.still_answer||(a.still_asked_at?'wait':'never'))===v]);
   if(k==='ca')defs.push(
     ['ref',t('caInvitedBy'),yn,(a,v)=>!!(a.invited_by||_apTxt(a.invited_by_name))===(v==='yes')],
     ['ownBike',t('caLblOwnBike'),[...yn,un],(a,v)=>_apYn(a.own_bike)===v],
@@ -57,7 +59,7 @@ function _apDefs(k,lite){ // lite: the tests alone (_apTests), without the lists
     ['heard',t('heardLabel'),[...dist(a=>a.heard_from,heardLabel),un],txt('heard_from')],
     ['news',t('caLblNews'),[...yn,un],(a,v)=>_apYn(a.ride_news)===v],
     ['lang',t('caLblLang'),[...dist(a=>a.lang,v=>(LANGS.find(l=>l.code===v)||{}).label||v),un],txt('lang')],
-    ['by',t('apDecidedBy'),dist(a=>a.decided_by),txt('decided_by')]);
+    ['by',t('apDecidedBy'),dist(a=>a.decided_by,v=>v==='applicant'?t('stlApplicant'):v),txt('decided_by')]);
   return defs;
 }
 // Built once per paint of a list, not once per card.
@@ -118,7 +120,7 @@ function _apSpOn(k){return !!_apF(k).spent||/^spent/.test((k==='ca'?_caView().so
 function _apOnN(k){const f=_apF(k);return Object.keys(f).filter(x=>f[x]).length;}
 // The Filter button's panel: Learn to ride's sort first (the community list's Sort sits in its toolbar,
 // _caToolbar, with the saved views), then every filter, and Reset while one is on.
-const AP_MAIN=['cmt','ref','gender','age','nat','prio','lesson'];
+const AP_MAIN=['wait','still','cmt','ref','gender','age','nat','prio','lesson'];
 function _apPanel(k){
   const f=_apF(k),cur=(S._apSort||{})[k]||'';
   const sel=(lbl,opts,val,h,all)=>{const on=_selOnce(val);return _fField(esc(lbl),`<select class="filter-select" aria-label="${esc(lbl)}" data-on-change="${h}">${all?`<option value="">${esc(all)}</option>`:''}${opts.map(([v,l])=>`<option value="${esc(v)}"${on(v)?' selected':''}>${esc(l)}</option>`).join('')}</select>`);};
@@ -143,7 +145,7 @@ function _apCsv(k){
   const yn=v=>v==null?'':t(v?'caYes':'caNo');
   const head=[t('colDate'),t('nameLabel'),t('colStatus'),t('aprColTimes'),t('caLblPhone'),t('waLabel'),t('caLblEmail'),t('caLblBorn')],tail=[t('aprColDecided'),t('apDecidedBy'),t('aprColAcct')];
   const who=a=>[d(a.created_at),a.name||'',_apPillLbl(k,_apSt(k,a))+(k==='ca'&&_apSt(k,a)==='invited'&&_caInvSt(a)!=='invited'?' · '+t(CA_INV_ST[_caInvSt(a)].k):''),+a.submissions||1,a.phone||'',wa(a),a.email||'',a.birth_date||''];
-  const end=a=>[a.status!=='pending'?d(a.decided_at):'',a.status!=='pending'?a.decided_by||'':'',a.customer_id||''];
+  const end=a=>[a.status!=='pending'?d(a.decided_at):'',a.status!=='pending'?(a.decided_by==='applicant'?t('stlApplicant'):a.decided_by||''):'',a.customer_id||''];
   const person=a=>[_caGender(a.gender),a.nationality?nationalityLabel(a.nationality):'',a.height||''];
   const work=a=>[a.profession||'',a.workplace||'',heardLabel(a.heard_from),a.instagram||'',a.linkedin||'',_caNews(a.ride_news),lang(a)];
   const workH=[t('caLblProf'),t('caLblWork'),t('heardLabel'),t('amLblInsta'),'LinkedIn',t('caLblNews'),t('caLblLang')];
@@ -194,7 +196,7 @@ function _aprData(R){
   const done=new Map();(typeof getQueue==='function'?getQueue():[]).forEach(e=>{if(e&&e.status==='done'&&e.customerId){const x=done.get(e.customerId)||done.set(e.customerId,[]).get(e.customerId);x.push(e);}});
   const back=came.filter(a=>{const s=_caInvSess(a),day=String((s&&s.session_date)||a.invited_session||'').slice(0,10);return _caCids(a).some(id=>(done.get(id)||[]).some(e=>e.sessionId!==a.invited_session&&String(e.sessionDate||'').slice(0,10)>day));}).length;
   const dec=L.filter(a=>(a.status==='approved'||a.status==='rejected')&&a.decided_at).map(gap).filter(v=>v>=0);
-  const by=new Map();L.forEach(a=>{if(a.status!=='approved'&&a.status!=='rejected')return;const w=String(a.decided_by||'').trim()||'–',x=by.get(w)||by.set(w,[0,0]).get(w);x[a.status==='approved'?0:1]++;});
+  const by=new Map();L.forEach(a=>{if(a.status!=='approved'&&a.status!=='rejected')return;const w=a.decided_by==='applicant'?t('stlApplicant'):String(a.decided_by||'').trim()||'–',x=by.get(w)||by.set(w,[0,0]).get(w);x[a.status==='approved'?0:1]++;});
   const cut=typeof _qWindowCut==='function'?_qWindowCut():'',early=from?_ksaYmd(from):(L.reduce((m,a)=>{const c=String(a.created_at||'').slice(0,10);return c&&(!m||c<m)?c:m;},'')||'');
   return{n:L.length,stats:[[t('aprApplied'),L.length],[t('caApproved'),ap.length],[t('caRejected'),rj],[t('aprStillPending'),n(a=>a.status==='pending')],[t('caInvited'),inv.length],[t('aprCame'),came.length],[t('caInvNoShow'),inv.filter(a=>st.get(a)==='noshow').length],[t('aprBack'),back],[t('aprMedDec'),_aprDaysTxt(_aprMed(dec))],[t('aprRate'),_aprPct(ap.length,ap.length+rj)]],
     tables:[heard(a=>a.status==='approved',[t('aprSource'),t('aprApplied'),t('caApproved'),t('aprRate')]),
@@ -304,7 +306,10 @@ function _appSorted(k){
   // list (2026-10-17: with 25 updated cards pinned above it, every Sort and filter looked dead).
   // Asking again clears fix_done_at.
   if((S[k==='la'?'_laFilter':'_caFilter']||'pending')==='pending'&&!(k==='la'?(S._apSort||{}).la:_caView().sort))
-    list.sort((x,y)=>(_apTm(y.fix_done_at)||0)-(_apTm(x.fix_done_at)||0));
+    { // and those who said they still want to join, with them (2026-12-31)
+      const up=a=>Math.max(_apTm(a.fix_done_at)||0,a.still_answer==='yes'?_apTm(a.still_at)||0:0);
+      list.sort((x,y)=>up(y)-up(x));
+    }
   return list;
 }
 function _appList(k){
