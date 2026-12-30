@@ -55,6 +55,8 @@ const drained = (page: Page) => page.waitForFunction(`_POPQ.length===0&&!_popqBu
 /** The ride of today is over: its row is done, on the server and in the page, as after close-out. */
 const rideOver = (page: Page, row: Row) => { row.status = 'done'; return page.evaluate(`(()=>{getQueue().forEach(e=>{if(e.id==='t1')e.status='done';});renderLandingAvail();})()`); };
 
+test.use({ timezoneId: 'Asia/Riyadh' }); // elsewhere the hours name their zone
+
 test.describe('@customer:home the T100 countdown without seconds (77)', () => {
   test('days and hours; no seconds box; the numbers move with the hour, not the second', async ({ page }) => {
     await rider(page);
@@ -90,7 +92,7 @@ test.describe('@customer:home the T100 countdown without seconds (77)', () => {
 
   test('Arabic: two cells, days first', async ({ page }) => {
     await rider(page, { lang: 'ar' });
-    expect(await cells(page)).toEqual([['132', 'أيام'], ['05', 'ساعات']]);
+    expect(await cells(page)).toEqual([['132', 'يوم'], ['05', 'ساعة']]);
   });
 });
 
@@ -146,7 +148,7 @@ test.describe('@customer:home the race card folds to a row once opened (24)', ()
     await page.setViewportSize({ width: 320, height: 640 });
     await rider(page, { lang: 'ar', store: { mm_t1op_c1: '1' } });
     await expect(row(page).locator('.t1-row-d')).toHaveText('23-24 أبريل 2027');
-    await expect(row(page).locator('.t1-row-n')).toHaveText('132أيام');
+    await expect(row(page).locator('.t1-row-n')).toHaveText('132يوم');
     expect(await page.evaluate(`(()=>{const r=document.querySelector('.t1-row'),b=r.getBoundingClientRect();return [...r.querySelectorAll('.t1-hero-h,.t1-row-d,.t1-row-n,.cu-ic')].every(e=>{const x=e.getBoundingClientRect();return x.left>=b.left&&x.right<=b.right+.5;})&&document.documentElement.scrollWidth<=window.innerWidth;})()`)).toBe(true);
   });
 });
@@ -176,7 +178,7 @@ test.describe('@customer:home the next booking: two times side by side, the numb
   test('Arabic at 360 px: the hours are whole, the chip stands at the far end of the day\'s line', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 });
     await rider(page, { lang: 'ar' });
-    expect(await two(page)).toEqual([['التجمع', '6 ص'], ['الانطلاق', '6:30 ص']]);
+    expect(await two(page)).toEqual([['التجمع', '6\u00a0ص'], ['الانطلاق', '6:30\u00a0ص']]);
     const g = await page.evaluate(`(()=>{const q=s=>document.querySelector('.land-today '+s).getBoundingClientRect(),c=[...document.querySelectorAll('.land-today .land-today-c b')].map(e=>e.getBoundingClientRect()),k=q('.land-today-k'),n=q('.land-today-n'),t=q('.land-today-top');
       return{oneLine:c.every(r=>r.height<34),mirrored:c[1].right<c[0].left,chipAtEnd:n.right<k.left&&Math.abs(n.left-t.left)<1};})()`);
     expect(g).toEqual({ oneLine: true, mirrored: true, chipAtEnd: true });

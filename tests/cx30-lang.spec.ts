@@ -29,6 +29,8 @@ async function open(page: Page, lang: string, entries: Record<string, unknown>[]
 }
 const say = (page: Page, lang: string, js: string) => page.evaluate(`(async()=>{setLang('${lang}');for(let i=0;i<80&&!_langLoaded('${lang}');i++)await new Promise(r=>setTimeout(r,50));return ${js};})()`);
 
+test.use({ timezoneId: 'Asia/Riyadh' }); // elsewhere the hours name their zone
+
 test.describe('@customer:lang a ride\'s hours in the language\'s own clock', () => {
   test('French reads 18:00 - 20:00 on the ticket and its collection time; English keeps 6 PM', async ({ page }) => {
     await open(page, 'fr');
@@ -110,7 +112,7 @@ test.describe('@customer:lang Arabic counts, dates and words', () => {
     const heads = await page.locator('#tab-myrides .mr-day').allTextContents();
     expect(heads).toContain('غدًا');
     expect(heads).toContain('لاحقًا');
-    expect(await page.evaluate(`['t1CdD','t1CdH','t1CdM','t1CdS','selectCountryFirst','rateThanks'].map(k=>t(k))`)).toEqual(['يوم', 'ساعة', 'دقيقة', 'ثانية', 'يُرجى اختيار البلد أولًا', 'شكرًا على تقييمك.']);
+    expect(await page.evaluate(`['t1CdD','t1CdH','t1CdM','selectCountryFirst','rateThanks'].map(k=>t(k))`)).toEqual(['يوم', 'ساعة', 'دقيقة', 'يُرجى اختيار البلد أولًا', 'شكرًا على تقييمك.']);
     // the locker terms name their hours as the locker rows above them do
     await page.evaluate('_lkTermsOpen()');
     await expect(page.locator('#lk-terms')).toContainText('6 م - 8 م أو 9 م - 11 م');
