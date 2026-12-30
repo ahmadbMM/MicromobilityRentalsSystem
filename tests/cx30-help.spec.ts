@@ -33,6 +33,9 @@ test.describe('@customer:account Help answers a first-timer', () => {
   test('the list answers price, paying, who, age, where, what to bring and lockers, and asks nothing about the weather by itself', async ({ page }) => {
     await help(page, JULY);
     await expect(qs(page)).toHaveText(QS);
+    // the Friday Ride and the Blood Donation event show no price, so the answer speaks of a paid experience only
+    await qs(page).nth(1).click();
+    await expect(ans(page, 'How much does it cost, and what is included?')).toHaveText(/^A paid experience shows its price before you book\. On Open Sports Day /);
     await qs(page).nth(2).click();
     await expect(ans(page, 'How do I pay?')).toContainText('At the booth when you arrive, by card or cash.');
     await qs(page).nth(4).click();
