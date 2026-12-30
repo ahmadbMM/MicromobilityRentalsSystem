@@ -8950,8 +8950,8 @@ function _ltPhone(o,b){
 }
 try{matchMedia('(max-width:767px)').addEventListener('change',()=>{ // the row is drawn for the width it stands in
   const k=S.staffTab,el=document.getElementById('tab-'+k);
-  if(S.view!=='staff'||k==='queue'||!el||!el.querySelector('.ltp,.lt-row')||document.documentElement.hasAttribute('data-staff-simple')||_staffTypingIn(k))return;
-  _renderStaffTab(true);
+  if(S.view!=='staff'||k==='queue'||!el||!el.querySelector('.ltp,.lt-row,.sec-tabs')||document.documentElement.hasAttribute('data-staff-simple')||_staffTypingIn(k))return;
+  _renderStaffTab(); // as the staffer's own doing: several sections leave a repaint for arrived data to their loaders
 });}catch(_){}
 // ── A section's tabs on a phone: one sliding row, opened on the chosen tab (sp170, 132) ──
 // styles.css ".tab rows on a phone" makes the row; this puts the chosen one in sight once it is drawn, and leaves a row

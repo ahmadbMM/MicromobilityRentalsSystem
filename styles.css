@@ -16999,7 +16999,7 @@ body.view-staff .mw-sug-tag{border-radius:var(--sf-r-pill);}
   /* Workshop: no reports */
   html[data-staff-simple] body.view-staff #tab-workshop .ws-rep-btn{display:none!important;}
   /* Settings: the account page alone (Business and Pricing are the office's) */
-  html[data-staff-simple] body.view-staff #tab-settings .set-views{display:none!important;}
+  html[data-staff-simple] body.view-staff #view-staff#view-staff #tab-settings .set-views{display:none!important;}
   /* the menu's foot: back to the full view */
   html[data-staff-simple] body.view-staff #snav-full{
     display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:10px;box-sizing:border-box;
@@ -22744,7 +22744,7 @@ body.view-staff .pl-ed .cpy-nights{max-height:240px;overflow-y:auto;}
     width:auto;max-width:100%;min-width:0;}
   body.view-staff #view-staff#view-staff :is(.sec-tabs:not(.q-views),.cmy-nav,.hist-tabs,.inv-tabs,.vl-st-tabs,.pm-co-row,.vx-tabs,.tm-views,.ask-tabs>.filter-row,.cr-tabs,.mrc-tabs,.web-ed-tabs,.dc-views,.set-views,.bzg-pills,.ltp-pills,.ltp-pills>span)>*,
   body.view-staff #cust-modal#cust-modal .ah-tabs>*{flex:0 0 auto;width:auto;min-width:0;height:auto;min-height:44px;white-space:nowrap;text-align:center;justify-content:center;}
-  body.view-staff #view-staff#view-staff .ltp-pills>span{overflow:visible;gap:6px;}
+  body.view-staff #view-staff#view-staff .ltp .ltp-pills.ltp-pills>span{overflow:visible;gap:6px;max-width:none;justify-content:flex-start;} /* the row slides, not the group in it: centred, its first pills lay out of reach */
   body.view-staff #view-staff#view-staff :is(.sec-tabs:not(.q-views),.cmy-nav,.hist-tabs,.inv-tabs,.vl-st-tabs,.vx-tabs,.ltp-pills)::-webkit-scrollbar{display:none;}
   body.view-staff #tab-lockers .lk-tools{display:flex;align-items:flex-end;gap:8px;margin-top:8px;}
   body.view-staff #tab-lockers .lk-tools>.lk-day{flex:1 1 0;margin:0;}
