@@ -72,6 +72,7 @@ function _figLay(g){
 function renderDashboard(){
   const el=document.getElementById('tab-dashboard');if(!el)return;
   if(!S.dataLoaded){el.innerHTML=skeletonList();return;}
+  _dmoTick();
   const today=todayStr();
   const sess=allSessions().filter(x=>x.status!=='deleted'&&!x.cancelled_at&&!x.draft&&String(x.session_date||x.id).slice(0,10)===today).sort((a,b)=>_sessStart(a).localeCompare(_sessStart(b))); // a called-off night (closed, with cancelled_at) and a draft are not today's places
   const ids=new Set(sess.map(x=>x.id)),q=getQueue().filter(e=>ids.has(e.sessionId));
@@ -155,6 +156,12 @@ function _dnaQ(st,pay,sid,od){
   renderStaffQueue();
 }
 function _dnaMk(){setStaffTab('market');setTimeout(()=>{const f=globalThis['_mk'+'View'];if(typeof f==='function')f('held');},0);}
+// Every ride of an earlier night still owed, as History's Pending counts it (2026-12-30), and History opened on exactly those.
+function _dnaEarlier(){return _ntLoaded().year?getQueue().filter(_owedEarlier):[];}
+function _dnaGoEarlier(){
+  Object.assign(S,{histView:'rides',histStatus:'all',histPay:'pending',histRange:'custom',histFrom:'',histTo:_isoAddDays(todayStr(),-1),histSess:'all',histType:'all',histSize:'all',histSearch:'',histSort:'date',histSortDir:-1,histLimit:60});
+  setStaffTab('history');
+}
 function _dnaRows(q){
   const ok=_deskTabOk,out=[],r=(sec,key,n,go,tone)=>{n=Number(n)||0;if(n>0&&ok(sec))out.push({key,n,go,tone:tone||'warn'});};
   const nw=globalThis['_dkY'+'NoWv'],noWv=typeof nw==='function'?nw:e=>!!e&&e.waiverVersion===null&&e.status==='waiting';
@@ -167,6 +174,9 @@ function _dnaRows(q){
     ids.forEach(k=>{const x=_sessGet(k),m=out.length;r('queue',key,by.get(k),['_dnaQ',st,pay,k,od?1:0],tone);if(out.length>m&&ids.length>1&&x)out[m].sub=_sessShortG(x)+(_sessStart(x)?' '+_sessStart(x):'');});
   };
   rq('dnaOwed',q.filter(e=>_n6bOwing(e)),'owing','all','bad');
+  const amt=(L,f)=>_money(Math.round(L.reduce((a,x)=>a+f(x),0)*100)/100,_NOISO),sub=(m,v)=>{if(out.length>m)out[m].sub=v;};
+  {const L=_deskTabOk('history')?_dnaEarlier():[],m=out.length;r('history','dnaEarlier',L.length,['_dnaGoEarlier'],'bad');sub(m,L.length?_money(_dueOf(L),_NOISO):'');}
+  {const L=((S._dmo&&S._dmo.rf)||[]).filter(x=>!x.given_at),m=out.length;r('queue','dnaRefund',L.length,['_dmoRfOpen',''],'bad');sub(m,amt(L,x=>Number(x.amount)||0));}
   rq('dnaUnpaid',q.filter(e=>e.status==='waiting'&&!e.paid&&!_freeSessIds.has(e.sessionId)&&_brAmt(e)>0),'waiting','pending');
   rq('dnaOverdue',q.filter(e=>e.status==='active'&&!_ncEntry(e)&&(_activeMinutes(e)||0)>=OVERDUE_RIDE_MIN),'active','all','bad',1);
   rq('dnaWaiver',q.filter(noWv),'nowaiver','all');
@@ -180,7 +190,7 @@ function _dnaRows(q){
   return out;
 }
 function _dnaCard(q){
-  const secs=['queue','community','badgereq','market','safety','care'];if(!secs.some(_deskTabOk))return'';
+  const secs=['queue','history','community','badgereq','market','safety','care'];if(!secs.some(_deskTabOk))return'';
   const rows=_dnaRows(q||[]);
   return`<div class="form-section dash-card dash-needs" data-dash="needs" aria-labelledby="dna-h"><h2 class="form-title" id="dna-h">${esc(t('dnaTitle'))}</h2>${rows.length?`<div class="dna-grid">${rows.map(x=>{const l=t(x.key)+(x.sub?' · '+x.sub:'');
     return`<button type="button" class="dna-tile dna-${x.tone}" data-dna="${esc(x.key)}" data-on-click="${_on(...x.go)}" aria-label="${esc(l+': '+x.n)}"><strong>${x.n}</strong><span>${esc(l)}</span></button>`;}).join('')}</div>`:_emptyState(t('dashAllClear'))}</div>`;

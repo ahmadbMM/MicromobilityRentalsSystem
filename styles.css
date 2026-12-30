@@ -6176,6 +6176,26 @@ body.view-staff .q-card.row-toreserve{background:rgba(109,40,217,.04);border-col
 #mny-modal .cn-res-who{min-width:0;}
 #mny-modal .cn-res-mut{color:var(--muted);font-size:var(--sf-fs-xs);}
 #mny-modal .cn-res-amt{font-weight:600;white-space:nowrap;}
+/* Refunds to hand back (2026-12-30): each rider ticked, on the session, the Dashboard and the list a cancelled session ends on */
+#mny-modal .dmo-sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:8px;}
+#mny-modal .dmo-sum b{font-size:var(--sf-fs-xl);font-weight:600;font-variant-numeric:tabular-nums;}
+#mny-modal .dmo-sum span{color:var(--muted);font-size:var(--sf-fs-sm);}
+#mny-modal .dmo-list{list-style:none;margin:0 0 8px;padding:0;border:1px solid var(--border);border-radius:var(--sf-r-ctl);}
+#mny-modal .dmo-list li{border-bottom:1px solid var(--border);padding:8px 12px;font-size:var(--sf-fs-sm);}
+#mny-modal .dmo-list li:last-child{border-bottom:0;}
+#mny-modal .dmo-h{font-weight:600;color:var(--muted);}
+#mny-modal .dmo-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;}
+#mny-modal .dmo-who{flex:1 1 150px;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere;}
+#mny-modal .dmo-who b,#mny-modal .dmo-amt b{font-weight:600;}
+#mny-modal :is(.dmo-ph,.dmo-amt span){color:var(--muted);font-size:var(--sf-fs-xs);}
+#mny-modal .dmo-row .btn-sm{min-height:44px;}
+#mny-modal .dmo-done{flex:1 1 100%;order:3;color:var(--green);font-size:var(--sf-fs-xs);font-weight:600;}
+body.view-staff .dmo-sess{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%;min-height:44px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--border);border-inline-start:4px solid var(--green);border-radius:var(--sf-r-ctl);background:var(--s1);color:var(--text);font-size:var(--sf-fs-sm);text-align:start;cursor:pointer;}
+body.view-staff .dmo-sess.dmo-open{border-inline-start-color:var(--red);}
+body.view-staff .dmo-sess b{font-weight:600;}
+body.view-staff .dmo-sess span{color:var(--muted);}
+body.view-staff .dmo-sess:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+body.view-staff #tab-history .dmo-ago{color:var(--orange);white-space:nowrap;}
 .badge-closed.ss-cancelled{color:var(--red);}
 /* the rider's cancel reason and reschedule */
 #cancel-reason-modal .dk-cr-other{display:none;margin-top:2px;}

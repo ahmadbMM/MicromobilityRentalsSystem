@@ -624,7 +624,8 @@ export const STAFF_PARTS = {
   fleet: ['_bpFleetFill', '_fleetAfterReturn', '_bkCheckClear', '_fleetReport', '_retPhotoPick'],
   // 2026-10-09: the audit trail, void/refund reasons, the till, the exceptions and Team reports
   // (with the Action Log, which shares the account names and the record links with them)
-  money: ['renderMoneyView', 'openAuditPanel', 'recordDrawerCount', 'renderTeamReport', '_askMoneyReason', 'renderLogs'],
+  money: ['renderMoneyView', 'openAuditPanel', 'recordDrawerCount', 'renderTeamReport', '_askMoneyReason', 'renderLogs',
+    '_dmoLoad', '_dmoRfOpen', '_dmoRfInto'], // 2026-12-30: refunds handed back, transfers' references, companies' bills (money-4.js)
   // 2026-10-09 (round 2): the desk note's editor, My shift, joining and leaving a party; 2026-11-10 (s10, D2): Check in all paid
 // 2026-11-11 (s10 second batch, D10): the night checklists (_ckOpen: the opening and close-night lists, the Dashboard's prompt and
 // Settings' editor by a built name through _s10W, another desk's tick through setupRefRealtime)

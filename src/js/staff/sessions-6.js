@@ -926,6 +926,9 @@ function renderSessions(){
     </button>`;};
   const _ssEmpty=_live.length?emptyIllustration(ILLUS_CALENDAR,t('ssNone'),'',`<button type="button" class="btn-secondary" data-on-click="${_on('_ssClear')}">${t('ssClear')}</button>`):emptyIllustration(ILLUS_CALENDAR,t('noSessionsYet'),'',_editOk('sessions')?`<button class="btn-primary" data-on-click="${_on("_on_renderSessions_47",_EV,_EL)}">${t('newSession')}</button>`:'');
   const _selSess=_shownSessId?sessions.find(s=>s.id===_shownSessId&&s.status!=='deleted'):null;
+  // The refunds a called-off session left: open until each is given back, then who gave them (2026-12-30).
+  const _rfN=sid=>{const L=((S._dmo&&S._dmo.rf)||[]).filter(x=>x.session_id===sid);if(!L.length||!_deskTabOk('queue'))return'';const n=L.filter(x=>x.given_at).length;
+    return`<button type="button" class="dmo-sess${n<L.length?' dmo-open':''}" data-on-click="${_on('_dmoRfOpen',sid)}">${_artIcon(n<L.length?'wallet':'check',15)}<b>${esc(t(n<L.length?'dnaRefund':'amRfDone'))}</b><span>${esc(t('amRfN').replace('{0}',n).replace('{1}',L.length))}</span></button>`;};
   const _detailHtml=_selSess?(()=>{
     const d=_sessD(_selSess);
     const riders=(_bySession.get(_selSess.id)||[]).filter(e=>e.status!=='removed').sort((a,b)=>(a.queueNum||0)-(b.queueNum||0));
@@ -955,7 +958,7 @@ function renderSessions(){
             +(isAdmin()?`<button class="btn-sm btn-red" data-on-click="${d.booked>0?_on('_whyLocked','hasBookingsTitle'):_on("deleteSession",id)}" ${d.booked>0?`aria-disabled="true" title="${t('hasBookingsTitle')}"`:''}>${t('deleteBtn')}</button>`:'')],
         ]})}</div>`;
       })()}
-      ${_rnwLine(_selSess)}${_sfpSlot(_selSess)}${_simpleOn()?'':_n6rDetailHtml(_selSess)}<div data-nrc="${esc(_selSess.id)}"></div>
+      ${_rfN(_selSess.id)}${_rnwLine(_selSess)}${_sfpSlot(_selSess)}${_simpleOn()?'':_n6rDetailHtml(_selSess)}<div data-nrc="${esc(_selSess.id)}"></div>
       <div class="sess-detail-rtitle">${t('sessRidersTitle')} <span class="ss-c-muted">(${riders.length})</span></div>
       <div class="sess-detail-riders">${rr}</div>`;
   })():`<div class="sess-detail-empty">${emptyIllustration(ILLUS_CALENDAR,t('sessSelectMsg'))}</div>`;

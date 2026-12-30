@@ -10,14 +10,14 @@
 --    receipt picture or the same transfer reference. The merch orders' proof_sha is worked out the same way.
 -- 4. company_bills + staff_company_bill_set: a company's monthly bill marked sent and paid, with who and when. Admins.
 --
--- New: _receipt_sha, _vl_receipt_sha, staff_refund_given, staff_pay_ref, staff_receipt_twins, staff_company_bill_set.
+-- New: _receipt_sha, _vl_receipt_sha, staff_refund_given, staff_pay_ref, staff_receipt_twins, staff_company_bills, staff_company_bill_set.
 -- Changed in place: staff_cancel_session (one insert before its answer).
 -- Safe before or after the app: until this runs, the page shows none of it.
 --
 -- Undo:
 --   take the "session_refunds" insert out of staff_cancel_session;
 --   drop function public.staff_refund_given(bigint, boolean, text), public.staff_pay_ref(text, text[], text, text),
---     public.staff_receipt_twins(text, text), public.staff_company_bill_set(date, text, text, boolean, text);
+--     public.staff_receipt_twins(text, text), public.staff_company_bill_set(date, text, text, boolean, text), public.staff_company_bills();
 --   drop trigger vl_receipts_sha on public.vl_receipts; drop function public._vl_receipt_sha();
 --   the three tables and the column can stay: nothing else reads them.
 -- ============================================================================
@@ -222,7 +222,7 @@ begin
   if coalesce(p_what, '') not in ('sent', 'paid') or p_on is null then return jsonb_build_object('ok', false, 'error', 'what'); end if;
   -- only a bill the month's report holds
   if not exists (select 1 from report_snapshots r, jsonb_array_elements(case when jsonb_typeof(r.data -> 'companies') = 'array' then r.data -> 'companies' else '[]'::jsonb end) c
-                  where r.kind = 'month_bill' and r.period_from = m and c ->> 'name' = co) then
+                  where r.kind = 'month_bill' and r.period_from = m and btrim(c ->> 'name') = co) then
     return jsonb_build_object('ok', false, 'error', 'missing');
   end if;
   who := left(coalesce(nullif(btrim(p_by), ''), (select nullif(btrim(s.display_name), '') from staff s where s.user_id = auth.uid()), 'Admin'), 60);
@@ -240,6 +240,23 @@ begin
 end $f$;
 revoke all on function public.staff_company_bill_set(date, text, text, boolean, text) from public, anon, authenticated;
 grant execute on function public.staff_company_bill_set(date, text, text, boolean, text) to authenticated;
+
+-- Every company's bill of every month, without its riders: what it comes to, when it was made, sent and paid.
+create or replace function public.staff_company_bills()
+returns jsonb language plpgsql stable security definer set search_path = public as $f$
+begin
+  if not coalesce(is_admin(), false) then raise exception 'ADMIN_ONLY' using errcode = '42501'; end if;
+  return coalesce((
+    select jsonb_agg(jsonb_build_object('month', r.period_from, 'company', c ->> 'name', 'rides', c -> 'rides', 'total', c -> 'total',
+             'made_at', r.created_at, 'sent_at', b.sent_at, 'sent_by_name', b.sent_by_name, 'paid_at', b.paid_at, 'paid_by_name', b.paid_by_name)
+             order by r.period_from desc, c ->> 'name')
+      from report_snapshots r
+      cross join lateral jsonb_array_elements(case when jsonb_typeof(r.data -> 'companies') = 'array' then r.data -> 'companies' else '[]'::jsonb end) c
+      left join company_bills b on b.month = r.period_from and b.company = btrim(c ->> 'name')
+     where r.kind = 'month_bill' and coalesce(btrim(c ->> 'name'), '') <> ''), '[]'::jsonb);
+end $f$;
+revoke all on function public.staff_company_bills() from public, anon, authenticated;
+grant execute on function public.staff_company_bills() to authenticated;
 
 insert into supabase_migrations.schema_migrations (version, name)
 values ('20261231170400', 'sp170_a_money')
