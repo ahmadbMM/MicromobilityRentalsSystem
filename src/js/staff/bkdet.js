@@ -31,7 +31,7 @@ function _bdxFields(e,s){
   }
   if(e.partner)F.push({..._bdxSel('ptn',t('ptnShirtF'),[['',t('ptnShirtNotAsked')],['has',t('ptnShirtHasOpt')],['need',t('ptnShirtNeedOpt')],...Q_SHIRTS.map(z=>['need:'+z,t('ptnShirtNeedSz').replace('{0}',z)])]),cur:_bdxPtnVal(e),
     put:v=>{const o={...(e.partnerAsk||{})};delete o.shirt_got;delete o.shirt;if(v==='has')o.shirt_got=true;else if(v){o.shirt_got=false;if(v.indexOf('need:')===0)o.shirt=v.slice(5);}return{partner_ask:Object.keys(o).length?o:null};}});
-  if(e.inviteNo||e.via==='invite'||e.inviteCo)txt('co',t('ridersCompany'),'invite_company',e.inviteCo,{max:80,clean:v=>String(v).replace(/\s+/g,' ').trim()});
+  if(e.via!=='company'&&(e.inviteNo||e.via==='invite'||e.inviteCo))txt('co',t('ridersCompany'),'invite_company',e.inviteCo,{max:80,clean:v=>String(v).replace(/\s+/g,' ').trim()});
   if(kind==='jcc'||e.comeTime){const T=[...new Set([..._comeTimes(s,1),...(e.comeTime?[e.comeTime]:[])])].sort();
     if(T.length)F.push({..._bdxSel('come',t('bdxCome'),[dash,...T.map(x=>[x,x])]),cur:e.comeTime||'',put:v=>({come_time:v||null})});}
   if(e.groupId||e.groupName||e.groupContact||e.groupPhone){
