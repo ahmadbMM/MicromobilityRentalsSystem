@@ -10930,8 +10930,9 @@ body:not(.view-staff) .rh-q summary::after{content:'+';flex:none;font-weight:600
 body:not(.view-staff) .rh-q[open] summary::after{content:'\2212';}
 body:not(.view-staff) .rh-q summary:focus-visible{outline:2px solid var(--go);outline-offset:2px;border-radius:var(--r-card);}
 body:not(.view-staff) .rh-q p{margin:0;padding:0 16px 14px;color:var(--ink-2);line-height:1.5;white-space:pre-line;}
-/* an address written in an answer, read as a link (_rhAns): a map, a WhatsApp number, a page */
-body:not(.view-staff) .rh-q p a{padding-block:11px;color:var(--go-2);font-weight:700;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;}
+/* an address written in an answer, read as a link (_rhAns): a map, a WhatsApp number, a page. A box of its own, so its line
+   grows to the tap's height and two links on neighbouring lines never lie over each other */
+body:not(.view-staff) .rh-q p :is(a,.rh-lnk){display:inline-block;margin:0;padding:11px 0;border:0;background:none;text-align:start;cursor:pointer;color:var(--go-2);font-weight:700;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;}
 body:not(.view-staff) .rh-ask-h{margin:0 0 10px;font-size:var(--fs-17);font-weight:700;color:var(--ink);}
 body:not(.view-staff) .rh-lbl{display:block;margin:0 0 6px;font-size:var(--fs-13);font-weight:600;color:var(--ink-2);}
 body:not(.view-staff) .rh-ta{display:block;width:100%;min-height:96px;padding:10px 14px;border:1px solid var(--line-3);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font-family:inherit;font-size:var(--fs-17);font-weight:400;resize:vertical;}
