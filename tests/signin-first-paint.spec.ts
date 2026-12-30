@@ -159,11 +159,12 @@ test.describe('@customer:signin the sign-in form at first paint', () => {
     await expect(page.locator('#a-identifier')).toBeVisible();
     await page.evaluate(`document.getElementById('a-identifier')._own=1;document.getElementById('auth-modal').dataset.pre='an-older-build'`);
     await page.fill('#a-identifier', '0501234567');
+    await page.locator('#rm-row').click(); // a shared phone: Remember me off
     await page.locator('#a-pwd').pressSequentially('Zq8x');
     go();
     await ready(page);
-    expect(await page.evaluate(`[document.getElementById('a-identifier')._own===undefined,document.getElementById('a-identifier').value,document.getElementById('a-pwd').value,document.activeElement.id,document.getElementById('a-lcc').options.length>100]`))
-      .toEqual([true, '0501234567', 'Zq8x', 'a-pwd', true]);
+    expect(await page.evaluate(`[document.getElementById('a-identifier')._own===undefined,document.getElementById('a-identifier').value,document.getElementById('a-pwd').value,document.activeElement.id,document.getElementById('a-lcc').options.length>100,document.getElementById('rm-cb').checked,S.rememberMe]`))
+      .toEqual([true, '0501234567', 'Zq8x', 'a-pwd', true, false, false]);
   });
 
   test('a page of another build: the tap it kept is carried out on the form the script drew', async ({ page }) => {
@@ -190,6 +191,99 @@ test.describe('@customer:signin the sign-in form at first paint', () => {
     await expect(page.locator('#auth-err')).toHaveText('Connection error. Check your network.');
     await expect(page.locator('.auth-submit')).toBeEnabled();
     expect(new URL(page.url()).search).toBe('');
+  });
+
+  test('no script at all: ten seconds later the form still answers, and the browser never sends it', async ({ page }) => {
+    await own(page);
+    const sent: string[] = [];
+    page.on('request', (r) => { if (r.isNavigationRequest()) sent.push(r.method()); });
+    // it did not come; it came and could not be read
+    for (const how of ['away', 'broken']) {
+      await page.unroute(/\/app\.js(\?|$)/);
+      await page.route(/\/app\.js(\?|$)/, (r) => (how === 'away' ? r.abort() : r.fulfill({ status: 200, contentType: 'text/javascript', body: 'function (' })));
+      if (how === 'away') await page.clock.install();
+      await page.goto('/', { waitUntil: 'load' });
+      await page.fill('#a-identifier', '0501234567');
+      await page.fill('#a-pwd', 'Zq8xTselah');
+      if (how === 'broken') { // nothing says so at once: the tap waits, and the ten seconds end the wait
+        await page.locator('.auth-submit').click();
+        await expect(page.locator('.auth-submit')).toBeDisabled();
+      }
+      await page.clock.fastForward(11000);
+      if (how === 'broken') await expect(page.locator('#auth-err')).toHaveText('Connection error. Check your network.');
+      for (const tap of ['.auth-switch', '.auth-submit', '.cu-forgot-link']) {
+        await page.evaluate(`document.getElementById('auth-err').textContent=''`);
+        await page.locator(tap).click();
+        await expect(page.locator('#auth-err'), how + ' ' + tap).toHaveText('Connection error. Check your network.');
+        await expect(page.locator('.auth-submit')).toBeEnabled();
+      }
+      await page.selectOption('#lang-btn', 'fr');
+      await expect(page.locator('#lang-btn')).toHaveValue('en'); // the page stays in its language, and the list says so
+      await expect(page.locator('#a-identifier')).toHaveValue('0501234567');
+      await expect(page.locator('#a-pwd')).toHaveValue('Zq8xTselah');
+    }
+    expect(sent).toEqual(['GET', 'GET']);
+  });
+
+  test('a language picked from the globe before the script is the one the app opens in', async ({ page }) => {
+    await own(page);
+    const go = await held(page);
+    await page.goto('/', { waitUntil: 'commit' });
+    await page.fill('#a-identifier', '0501234567');
+    await page.selectOption('#lang-btn', 'fr');
+    go();
+    await ready(page);
+    await page.waitForFunction(`S.lang==='fr'&&_langLoaded('fr')`);
+    await expect(page.locator('.auth-title')).toHaveText('Se connecter');
+    await expect(page.locator('#lang-btn')).toHaveValue('fr');
+    expect(await page.evaluate(`localStorage.getItem('cq_lang')`)).toBe('fr');
+    await expect(page.locator('#a-identifier')).toHaveValue('0501234567');
+  });
+
+  test('Sign in tapped before the script is not lost to the eye, the language or the logo tapped after it', async ({ page }) => {
+    await own(page);
+    const calls = await captureRpc(page, 'customer_login', [customer]);
+    const go = await held(page);
+    await page.goto('/', { waitUntil: 'commit' });
+    await page.fill('#a-identifier', '0501234567');
+    await page.fill('#a-pwd', 'Zq8xTselah');
+    await page.locator('.auth-submit').click();
+    await page.locator('.pw-eye').click();
+    await page.locator('#lang-sw').click();
+    await page.locator('.topbar-logo').click();
+    await expect(page.locator('.auth-submit')).toBeDisabled(); // still on its way
+    go();
+    await page.waitForFunction('typeof S!=="undefined"&&!!S.loggedIn', undefined, { timeout: 15000 });
+    expect(calls.map((c) => [c.p_identifier, c.p_pwd])).toEqual([['+966501234567', 'Zq8xTselah']]);
+    expect(await page.evaluate('S.lang')).toBe('ar'); // and the small taps are carried out too
+  });
+
+  test('before the script: the eye alone is kept, twice is none, and Create account takes the place of Sign in', async ({ page }) => {
+    await own(page);
+    const calls = await captureRpc(page, 'customer_login', [customer]);
+    let go = await held(page);
+    await page.goto('/', { waitUntil: 'commit' });
+    await page.fill('#a-pwd', 'Zq8xTselah');
+    await page.locator('.pw-eye').click();
+    go();
+    await ready(page);
+    await expect(page.locator('#a-pwd')).toHaveAttribute('type', 'text');
+    await expect(page.locator('#a-pwd')).toHaveValue('Zq8xTselah');
+    await page.unroute(/\/app\.js(\?|$)/);
+    go = await held(page);
+    await page.goto('/', { waitUntil: 'commit' });
+    await page.fill('#a-identifier', '0501234567');
+    await page.fill('#a-pwd', 'Zq8xTselah');
+    await page.locator('.pw-eye').click();
+    await page.locator('.pw-eye').click();
+    await page.locator('.auth-submit').click();
+    await page.locator('.auth-switch').click();
+    await expect(page.locator('.auth-submit')).toBeEnabled(); // no sign-in is on its way any more
+    go();
+    await ready(page);
+    await expect(page.locator('.auth-title')).toHaveText('Create account');
+    await expect(page.locator('#a-pwd')).toHaveAttribute('type', 'password');
+    expect(calls).toHaveLength(0);
   });
 
   test('no form by itself for a phone that is signed in, kept signed in, on Create account, or on a link that opens something else', async ({ browser }, testInfo) => {
@@ -361,6 +455,34 @@ test.describe('@customer:signin Forgot password says when staff answer', () => {
     await expect(page.locator('#fg-sub')).toHaveText(SUB + ' We answer every day from 4 PM to 11 PM. The next answer comes tomorrow from 4 PM.');
     // the device keeps the hours with the other public settings, for the next open
     expect(await page.evaluate(`JSON.parse(localStorage.getItem('cq_biz_pub')).h`)).toEqual({ en: '16:00-23:00', ar: '16:00-23:00' });
+  });
+
+  test('the page opens with its whole sentence: what writes the hours is fetched while the sign-in form stands, and only when hours are set', async ({ browser }, testInfo) => {
+    const u = testInfo.project.use;
+    for (const set of [true, false]) {
+      const ctx = await browser.newContext({ baseURL: u.baseURL, serviceWorkers: 'block', bypassCSP: true, viewport: u.viewport, userAgent: u.userAgent, isMobile: u.isMobile, hasTouch: u.hasTouch, deviceScaleFactor: u.deviceScaleFactor });
+      const p = await ctx.newPage();
+      await p.addInitScript(() => { (window as unknown as { __riderPartsNow?: boolean }).__riderPartsNow = false; }); // the parts come when asked for, as on a phone
+      await lang(p, 'en');
+      await stubSupabase(p, set ? hours({ en: '16:00-23:00' }) : {});
+      const asked: string[] = [];
+      p.on('request', (r) => { if (/rider-parts\/signin/.test(r.url())) asked.push(r.url()); });
+      await p.goto('/');
+      await waitForSb(p);
+      await expect(p.locator('#a-identifier')).toBeVisible();
+      if (set) {
+        await p.waitForFunction(`S._fgH&&typeof _fgHrsText==='function'&&_fgHrsText('16:00-23:00')!==''`);
+        // drawn and read in one go, before anything else could move it
+        const [now, y0] = await p.evaluate(`(async()=>{switchAuthMode('forgot');await new Promise(r=>requestAnimationFrame(r));return [document.getElementById('fg-sub').textContent,document.getElementById('fg-wa').getBoundingClientRect().top];})()`) as [string, number];
+        expect(now).toContain('We answer every day from');
+        await p.evaluate('_signinPart(()=>_fgHrsPaint())'); // written again, as when the part comes late: nothing moves
+        expect(await p.evaluate(`document.getElementById('fg-wa').getBoundingClientRect().top`)).toBe(y0);
+      } else {
+        await p.waitForFunction(`localStorage.getItem('cq_biz_pub')!==null`); // the settings have been read
+        expect(asked).toEqual([]);
+      }
+      await ctx.close();
+    }
   });
 
   test('Arabic: the hours as the app writes them', async ({ page }) => {
