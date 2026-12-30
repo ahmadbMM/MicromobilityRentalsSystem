@@ -35337,7 +35337,7 @@ function _bdWaUrl(c){
 // One formatter per language and shape (2026-10-31): a new one per row cost the birthday list ~20 ms a paint.
 const _bdDateF=new Map();
 function _bdDate(iso,opt){try{const L=_locale(),k=L+'|'+JSON.stringify(opt||{});let f=_bdDateF.get(k);if(!f){f=_dtf(L,{timeZone:'UTC',...opt});_bdDateF.set(k,f);}return f.format(new Date(iso+'T12:00:00Z'));}catch(e){return iso;}}
-function _bdWhen(days){return days===0?t('bdToday'):days===1?t('bdTomorrow'):_tn('mrInDays',days);}
+function _bdWhen(days){return days===0?t('bdToday'):days===1?t('bdTomorrow'):_tn('mrInDays',days).replace(/^\p{Ll}/u,c=>c.toUpperCase());} // it stands alone, as Today does
 <!--include:src/js/staff/peoplemore.js-->
 // ── Community applications ─────────────────────────────────────────────────────
 // Riders ask to join the community on micromobility.sa/community/registration (mm-platform

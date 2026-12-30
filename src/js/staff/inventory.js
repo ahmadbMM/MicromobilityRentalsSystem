@@ -285,11 +285,15 @@ function renderInventory(){
   // Search shows a flat result list (grouping is noise for 1-2 hits); the default category sort keeps the grouped view
   const invBody=list=>{const fl=_invSorted(list.filter(_invMatch));if(!fl.length)return _emptyState(t('invNoItems'),{cls:'iv-mt10'});return ((S.invSort||'cat')==='cat'&&!_invQ)?invGroupedByCat(fl):invItems(fl);};
   const _stD=_stockTakeDiffs();
+  // Stock value, the list as CSV, the import (2026-10-09); on a phone they are in the list's More (sp170, 131).
+  const invPh=_srchPhone(),invVal=_invValueOk()?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_invValueOpen")}">${t('valBtn')}</button><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_invLossOpen")}">${t('invLossBtn')}</button>`:'',
+    invTpl=isAdmin()?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_invCsvTemplate")}">${t('bkTemplateBtn')}</button>`:'';
+  const invTools=invPh?'':`<div class="flx-tools">${invVal}<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_invCsvExport")}">${_artIcon('download',12)} ${t('invCsvBtn')}</button>${isAdmin()?`<label class="btn-sm btn-secondary flx-imp">${t('invImportBtn')}<input type="file" accept=".csv,text/csv" class="flx-file-in" aria-label="${esc(t('invImportBtn'))}" data-on-change="${_on("_invCsvPicked",_EL)}"></label>`:''}${invTpl}</div>`;
   const ctlBar=`${listToolbar({key:'inv',cls:'iv-ctl',q:{v:S.invSearch,fn:_on("_on_renderInventory_15",_EV,_EL),ph:t('invSearchPh'),id:'inv-search',cls:'iv-srch'},views:'inventory',
       f:[_fField(t('colStatus'),`<select class="filter-select" aria-label="${esc(t('colStatus'))}" data-on-change="${_on("_on_renderInventory_17",_EV,_EL)}">${[['all',t('filterAll')],['in',t('invInStock')],['low',t('invLowStock')],['out',t('invOutStock')]].map(([v,l])=>`<option value="${v}"${_invStock===v?' selected':''}>${l}</option>`).join('')}</select>`)
       +_fField(t('invBrand'),`<select class="filter-select" aria-label="${esc(t('invBrand'))}" data-on-change="${_on("_on_renderInventory_18",_EV,_EL)}">${['all',..._invBrands].sort((a,b)=>a==='all'?-1:b==='all'?1:a.localeCompare(b)).map(v=>`<option value="${esc(v)}"${_invBrand===v?' selected':''}>${v==='all'?t('filterAll'):esc(v)}</option>`).join('')}</select>`),'',_fS(S,'invStock invBrand')],
       extra:`<select class="filter-select" aria-label="${esc(t('sortBy'))}" data-on-change="${_on("_on_renderInventory_16",_EV,_EL)}">${[['cat',t('invSortCat')],['name',t('sortName')],['stock',t('invSortStock')],['sales',t('invSortSales')]].map(([v,l])=>`<option value="${v}"${(S.invSort||'cat')===v?' selected':''}>${l}</option>`).join('')}</select>
-      <button class="btn-secondary ${S.invCount?'iv-stbtn-on':'iv-stbtn'}" data-on-click="${_on("toggleStockTake")}">${S.invCount?t('stCancelBtn'):t('stStartBtn')}</button>`})}
+      <button class="btn-secondary ${S.invCount?'iv-stbtn-on':'iv-stbtn'}" data-on-click="${_on("toggleStockTake")}">${S.invCount?t('stCancelBtn'):t('stStartBtn')}</button>${invPh?invVal+(isAdmin()?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_invCsvAsk')}">${t('invImportBtn')}</button>`:'')+invTpl:''}`,...(invPh?{csv:_on('_invCsvExport'),csvAny:1}:{})})}
     ${S.invCount?`<div class="iv-stbar">
       <span class="iv-sthint">${t('stHint')}</span>
       <button class="btn-sm btn-green" data-on-click="${_on("applyStockTake")}" ${_stD.length?'':'disabled'}>${t('stApplyBtn').replace('{0}',_stD.length)}</button>
@@ -316,8 +320,6 @@ function renderInventory(){
       </div>`).join('')}
     </div>`;
   };
-  // Stock value, the list as CSV, the import (2026-10-09).
-  const invTools=`<div class="flx-tools">${_invValueOk()?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_invValueOpen")}">${t('valBtn')}</button><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_invLossOpen")}">${t('invLossBtn')}</button>`:''}<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_invCsvExport")}">${_artIcon('download',12)} ${t('invCsvBtn')}</button>${isAdmin()?`<label class="btn-sm btn-secondary flx-imp">${t('invImportBtn')}<input type="file" accept=".csv,text/csv" class="flx-file-in" aria-label="${esc(t('invImportBtn'))}" data-on-change="${_on("_invCsvPicked",_EL)}"></label><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_invCsvTemplate")}">${t('bkTemplateBtn')}</button>`:''}</div>`;
   let content;
   if(sec==='supplements')content=secHead(' '+t('invSecSupplements'),true,true)+addForm+ctlBar+invTools+_invExpiryCard(suppItems)+_inoCard(suppItems)+reorderCard(suppItems)+invBody(suppItems);
   else if(sec==='equipment')content=secHead(' '+t('invSecEquipment'),true,true)+addForm+ctlBar+invTools+_invExpiryCard(equipItems)+_inoCard(equipItems)+reorderCard(equipItems)+invBody(equipItems);
@@ -599,6 +601,7 @@ function _invCsvExport(){
 // checked and previewed, and nothing is written until Import. A known item gets its price, cost and
 // low mark, and its count as a stock-take; an unknown name is added (category Other unless given).
 function _invCsvTemplate(){_downloadCsv('inventory-import-template.csv',[INV_CSV_COLS.slice(0,8),['Energy gel','Maurten','EnergyGels','24','6','12','7.5','Desert Sports']],'inventory import template',0);}
+function _invCsvAsk(){const i=document.createElement('input');i.type='file';i.accept='.csv,text/csv';i.onchange=()=>_invCsvPicked(i);i.click();}
 async function _invCsvPicked(el){
   const f=el&&el.files&&el.files[0];if(!f)return;let text='';
   try{text=await f.text();}catch(e){toast(t('bkImportBad'),'error');return;}
