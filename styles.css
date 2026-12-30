@@ -9288,6 +9288,7 @@ body:not(.view-staff){
   --fs-12:calc(12 * var(--fs-u)); --fs-13:calc(13 * var(--fs-u)); --fs-14:calc(14 * var(--fs-u)); --fs-15:calc(15 * var(--fs-u)); --fs-17:calc(17 * var(--fs-u)); --fs-20:calc(20 * var(--fs-u)); --fs-26:calc(26 * var(--fs-u)); --fs-34:calc(34 * var(--fs-u));
   /* The bottom bar's names (item 89, 2026-12-30): the smallest step in every language, and past 14px they would touch. */
   --fs-tab:min(calc(12 * var(--fs-u)),14px);
+  --fs-pic:min(var(--fs-12),13px); /* words inside a drawing, which has no more room when the text size is raised; the same facts stand under it as text */
   /* Four weights, the ones Space Grotesk has (item 67, 2026-12-30): body, label, strong, title. Text of 15px or smaller sits
      one step lighter than a title or a button; typed text in a field is body. Every rider font-weight is one of them, but in
      an event design with its own typeface (scripts/check-rider-css.mjs). The Arabic face draws two: 400-500 and 600-700. */
@@ -9851,7 +9852,7 @@ body:not(.view-staff) .rtp-map{display:block;width:100%;height:auto;max-height:3
 body:not(.view-staff) .rtp-map path{fill:none;stroke:var(--go);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;}
 body:not(.view-staff) .rtp-map .rtp-st{fill:var(--go);stroke:var(--card);stroke-width:2;}
 body:not(.view-staff) .rtp-map .rtp-tn{fill:var(--card);stroke:var(--ink);stroke-width:1.6;}
-body:not(.view-staff) .rtp-map text{fill:var(--ink);font-size:calc(var(--fs-12) * var(--sr-k,1));font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;}
+body:not(.view-staff) .rtp-map text{fill:var(--ink);font-size:calc(var(--fs-pic) * var(--sr-k,1));font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;}
 body:not(.view-staff) .rtp-h{margin:16px 0 8px;font-size:var(--fs-15);font-weight:var(--fw-title);color:var(--ink);}
 body:not(.view-staff) .rtp-turns{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px;}
 body:not(.view-staff) .rtp-turns li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:var(--fs-15);color:var(--ink);}
@@ -11895,8 +11896,8 @@ body:not(.view-staff) .sr-ln{fill:none;stroke:var(--k-sat);stroke-width:3;stroke
 body:not(.view-staff) .sr-back{fill:none;stroke:var(--k-sat);stroke-width:1.4;stroke-dasharray:2 5;stroke-linecap:round;opacity:.55;}
 body:not(.view-staff) .sr-st{fill:var(--card);stroke:var(--k-sat);stroke-width:2.4;}
 body:not(.view-staff) .sr-tn,body:not(.view-staff) .sr-pill rect{fill:var(--k-sat);}
-body:not(.view-staff) .sr-pill text{fill:var(--card);font-size:calc(var(--fs-12) * var(--sr-k,1));font-weight:var(--fw-label);}
-body:not(.view-staff) .sr-lb{fill:var(--ink-2);font-size:calc(var(--fs-12) * var(--sr-k,1));font-weight:var(--fw-body);}
+body:not(.view-staff) .sr-pill text{fill:var(--card);font-size:calc(var(--fs-pic) * var(--sr-k,1));font-weight:var(--fw-label);}
+body:not(.view-staff) .sr-lb{fill:var(--ink-2);font-size:calc(var(--fs-pic) * var(--sr-k,1));font-weight:var(--fw-body);}
 /* the drawing is 320 units wide and narrower than that on a phone, so its words are drawn larger by as much (item 89: 12px on the screen) */
 @media(max-width:480px){body:not(.view-staff) :is(.sr-route,.rf-route,.rtp-map){--sr-k:1.06;}}
 @media(max-width:380px){body:not(.view-staff) :is(.sr-route,.rf-route,.rtp-map){--sr-k:1.32;}}
@@ -12323,7 +12324,7 @@ body .landing-event-card.ev-runher .rf-route{display:block;width:100%;max-width:
 .rf-route .rf-dot{fill:var(--rf-pink);}
 .rf-route .rf-turn{fill:#fff;stroke:var(--rf-pink);stroke-width:2;}
 .rf-route .rf-pill rect{fill:var(--rf-pink);}
-.rf-route .rf-pill text{fill:#fff;font-family:'Space Grotesk',sans-serif;font-size:calc(var(--fs-12,12px) * var(--sr-k,1));font-weight:var(--fw-strong,700);}
+.rf-route .rf-pill text{fill:#fff;font-family:'Space Grotesk',sans-serif;font-size:calc(var(--fs-pic,12px) * var(--sr-k,1));font-weight:var(--fw-strong,700);}
 .rf-route .rf-pill path{fill:none;stroke:var(--rf-pink);stroke-width:1.2;}
 @media (max-width:640px){
   body .landing-event-card.ev-runher .lec-title{font-size:var(--fs-26,24px);}
