@@ -141,6 +141,25 @@ const langText = (en) => `{${Object.keys(LANG_ALL)
   .map((c) => (c === INLINE_LANG ? `${c}:${JSON.stringify(en)}` : `${c}:{}`))
   .join(',')}}`;
 src = src.slice(0, langSpan.start) + langText(LANG_ALL[INLINE_LANG]) + src.slice(langSpan.end);
+// ── The sign-in form the page draws by itself (app.src.html, the script after #auth-modal; 30 December 2026) ──
+// Its words in every language, in the order that script reads them (w[0] ... w[14]), and one mark written into the page
+// and into the app's script: the script keeps the page's form only when both carry the same mark, that is when they
+// come from the same build (_pfKeep). A word that holds < > & or " would be markup in the page and text in the app.
+// (After the LANG object is rewritten above: its place in the page was measured before, and this moves what follows.)
+const PF_KEYS = ['authLogin', 'authNewTitle', 'authSignup', 'authIdentifier', 'authIdMobile', 'authIdEmail', 'authIdMobilePh', 'authEmail', 'a11yDialCode', 'authPassword', 'forgotPwLink', 'accPwdShow', 'rememberMe', 'authLoginBtn', 'errConnection'];
+{
+  const words = Object.fromEntries(Object.keys(LANG_ALL).map((c) => [c, PF_KEYS.map((k) => {
+    const v = LANG_ALL[c][k] || LANG_ALL[INLINE_LANG][k];
+    if (typeof v !== 'string' || !v) throw new Error(`build: the sign-in form's word "${k}" is missing`);
+    if (/[<>&"]/.test(v)) throw new Error(`build: the sign-in form's word "${k}" (${c}) holds < > & or ": the page's own form and renderAuthModal would differ`);
+    return v;
+  })]));
+  const json = JSON.stringify(words);
+  if (src.split('__PF_WORDS__').length !== 2) throw new Error("build: the page's own sign-in form (its word table) was not found exactly once");
+  if (src.split("'__PF_V__'").length !== 3) throw new Error("build: the sign-in form's mark must stand twice, in the page's script and in _PF_V");
+  const mark = createHash('sha256').update(src).update(json).digest('hex').slice(0, 10);
+  src = src.replace('__PF_WORDS__', () => json).split("'__PF_V__'").join(`'${mark}'`);
+}
 
 // The city-of-residence files (cities/, from scripts/build-cities.mjs) are served cache-first
 // by the service worker like the packs, so the app asks for them with one hash of the whole
@@ -495,6 +514,9 @@ if (src.slice(tagAt, main.open) !== '<script>') throw new Error('build: the main
 // deferred supabase-js above it (so the client is built at once instead of polled for) and before DOMContentLoaded,
 // which the boot's listeners wait for as they did. The language and direction are set by the <head>'s own script.
 src = src.slice(0, tagAt) + `<script src="/app.js?v=${appHash}" defer></script>` + src.slice(main.close + '</script>'.length);
+// The <head> asks for the same address early and first (30 December 2026): a deferred script is fetched at low priority.
+if (src.split('<link rel="preload" as="script" href="/app.js?v=0" fetchpriority="high">').length !== 2) throw new Error('build: the <head> preload of app.js (href="/app.js?v=0" fetchpriority="high") was not found exactly once');
+src = src.replace('href="/app.js?v=0" fetchpriority="high"', `href="/app.js?v=${appHash}" fetchpriority="high"`);
 
 let out = await minify(src, {
   collapseWhitespace: true,

@@ -40,6 +40,12 @@
        request whose SRI metadata matches, so a bare preload was thrown away and the 200 KB
        file fetched twice. -->
   <link rel="preload" as="script" href="/vendor/supabase-js-2.117.2.min.js" integrity="sha384-WgXwGL6fUsYJWNaKJgVbrJKGRQwc1vieh2oy4kw9nXqpNDz3tdSsqEYUgeHD/NuF">
+  <!-- The app's own script is the page's last tag and deferred, which a browser fetches at low priority: on a slow
+       connection the sign-in page waited for it behind the pictures. Named here, it is asked for at once and first
+       (30 December 2026). The build writes the script's own ?v= here, the same address the tag at the end asks for
+       (no integrity on either, so the one download serves both). fetchpriority also keeps Cloudflare from turning
+       the tag into an Early Hint, which it would replay with the old address after a deploy. -->
+  <link rel="preload" as="script" href="/app.js?v=0" fetchpriority="high">
   <!-- Preload the face the first screen is set in - the customer pages' Space Grotesk, one variable
        file - so first paint has it without a text-swap flash. The staff panel's Barlow used to be
        preloaded instead: 32 KB fetched early by every visitor for a page most never see. -->
@@ -555,6 +561,83 @@ window.mmLoading=(function(){
 <div id="optlist-modal"     data-host></div>
 <div id="receipt-modal"    data-host></div>
 <div id="auth-modal"       data-host></div>
+<!-- The sign-in form at first paint (30 December 2026). The app's script is 390 KB behind this page; on a phone that holds
+     no sign-in the form it would draw is drawn here instead, at once, in the reader's language (_bl, the head's), so the
+     boxes can be typed in while the script is still coming. Nothing is asked of a phone that is signed in, kept signed in
+     by our servers (mm_in), a staff device, or an address that opens anything but the plain sign-in page.
+     The markup is renderAuthModal's own for Sign in, tag for tag: change one, change the other
+     (tests/signin-first-paint.spec.ts compares the two in every language). The build writes the form's words in every
+     language (the table W below; the keys are PF_KEYS in scripts/build-html.mjs) and one mark shared with the script
+     (data-pre here, _PF_V there): the script keeps this form only when the mark is its own (_pfKeep), and draws its
+     own otherwise.
+     Until the script takes over (_pfGo calls window._pfEnd), this page answers the form itself: the Mobile / Email
+     switch works at once; Sign in, Create account, Forgot password, the eye and the language buttons are kept, the
+     last one tapped, and carried out then; the form is never sent by the browser itself. The dial code reads +966
+     until the script brings the countries. window.__noPre: the test
+     suite's stubs, whose specs wait for the script by other signs. -->
+<script>(function(){try{
+  var D=document,L=localStorage,T=sessionStorage,am=D.getElementById('auth-modal'),ok=true;
+  if(_stw||window.__noPre||window.mmLeft||window.mmSl||location.pathname!=='/'||location.hash||(typeof mmIn==='function'&&mmIn())||L.getItem('cq_session')!==null||T.getItem('cq_session')!==null||L.getItem('cq_kiosk')==='1'||T.getItem('mm_sl'))return;
+  new URLSearchParams(location.search).forEach(function(v,k){if(!/^(ev|session|lang|from|utm_\w+|\w*clid|igshid|igsh|ScCid)$/.test(k))ok=false;});
+  if(!ok)return;
+  var W=__PF_WORDS__,w=W[_bl]||W.en,m=L.getItem('cq_idk')!=='e',pend=null,dead=false;
+  var ib=function(k,i){var on=(k==='m')===m;return'<button type="button" class="toggle-btn cu-f1'+(on?' active':'')+'" aria-pressed="'+on+'" data-idk="'+k+'" data-on-click=\'["_idkTap","'+k+'"]\'>'+w[i]+'</button>';};
+  am.innerHTML='<div class="auth-backdrop"><div class="auth-box"><img class="auth-logo" src="/logo-dark.webp" alt="MicroMobility"><div class="auth-title" role="heading" aria-level="1">'+w[0]+'</div><div class="auth-err" id="auth-err" role="alert"></div>'
+    +'<button type="button" class="auth-switch" data-auth-to="signup" data-on-click=\'["switchAuthMode","signup"]\'><span class="auth-switch-head">'+w[1]+'</span><span class="auth-switch-link">'+w[2]+'<svg aria-hidden="true" class="cu-ic cu-ic-flip" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 5.4L16 12l-6.4 6.6"/></svg></span></button>'
+    +'<form id="auth-form" class="auth-form" method="post" novalidate data-on-submit=\'["_authSubmit",{"@":"event"},"login"]\'>'
+    +'<div class="auth-field"><label for="a-identifier" id="a-id-lbl">'+w[3]+'</label><div class="cu-gender-row auth-idk" role="group" aria-labelledby="a-id-lbl">'+ib('m',4)+ib('e',5)+'</div>'
+    +'<div class="auth-cc-row auth-id-row"><select id="a-lcc" data-cc-named aria-label="'+w[8]+'"'+(m?'':' hidden')+'><option value="+966" selected>+966</option></select><input id="a-identifier" name="username" type="text" inputmode="'+(m?'tel':'email')+'" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="'+w[m?6:7]+'" autocomplete="username" required aria-required="true" data-on-input=\'["_idInput",{"@":"this"}]\' enterkeyhint="next" data-on-keydown=\'["_authNext",{"@":"event"},{"@":"this"}]\' data-on-blur=\'["_idInput",{"@":"this"}]\'></div></div>'
+    +'<div class="auth-field"><label for="a-pwd" class="cu-pwd-lbl"><span>'+w[9]+'</span><button type="button" class="cu-forgot-link" data-on-click=\'["switchAuthMode","forgot"]\'>'+w[10]+'</button></label>'
+    +'<div class="pw-wrap"><input id="a-pwd" name="current-password" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="current-password" placeholder="'+w[9]+'" required aria-required="true" enterkeyhint="go"><button type="button" class="pw-eye" aria-pressed="false" aria-label="'+w[11]+'" data-on-click=\'["_pwEye",{"@":"this"}]\'><svg aria-hidden="true" class="cu-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 12S6 5.6 12 5.6 21.4 12 21.4 12 18 18.4 12 18.4 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="2.9"/></svg></button></div></div>'
+    +'<label id="rm-row" class="cu-rm-row"><input type="checkbox" id="rm-cb" class="cu-rm-cb" checked data-on-change=\'["toggleRememberMe"]\'><span id="rm-box" class="cu-rm-box" aria-hidden="true"><svg aria-hidden="true" width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4l3.5 3.5L11 1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="rm-lbl" class="cu-lbl13">'+w[12]+'</span></label>'
+    +'<button type="submit" class="btn-primary auth-submit">'+w[13]+'</button></form>'
+    +'<button class="btn-secondary auth-cancel-btn cu-w100-mt10" data-on-click=\'["_on_authCancelHome"]\'></button><div id="mch-auth" class="mch-auth"></div></div></div>';
+  var g=function(i){return D.getElementById(i);},box=g('a-identifier'),cc=g('a-lcc'),btn=am.querySelector('.auth-submit'),ld=g('loading-screen'),lb=g('landing-body'),tb=g('topbar'),lg=g('lang-btn');
+  var busy=function(on){btn.disabled=on;btn.style.opacity=on?'.6':'';if(!on&&!btn.getAttribute('style'))btn.removeAttribute('style');};
+  var said=function(){var e=g('auth-err');if(e)e.textContent=w[14];busy(false);pend=null;}; // the script did not come: said in the form's own line
+  var idk=function(k){
+    var mm=k==='m';try{L.setItem('cq_idk',k);}catch(e){}
+    try{box.blur();}catch(e){}
+    if(mm&&/[@\p{L}]/u.test(box.value))box.value='';
+    box.setAttribute('inputmode',mm?'tel':'email');box.placeholder=w[mm?6:7];cc.hidden=!mm;
+    [].forEach.call(am.querySelectorAll('[data-idk]'),function(b){var on=b.getAttribute('data-idk')===k;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);});
+    try{box.focus();}catch(e){}
+  };
+  var keep=function(e){
+    var t=e.target,ty=e.type,b;if(!t||!t.closest||!(am.contains(t)||(tb&&tb.contains(t))))return;
+    if(ty==='submit'){e.preventDefault();e.stopImmediatePropagation();if(dead)said();else{pend=[g('auth-form'),'s'];busy(true);}return;}
+    if(ty==='keydown'){if(e.key==='Enter'&&t===box&&!e.isComposing&&!g('a-pwd').value){e.preventDefault();e.stopImmediatePropagation();try{g('a-pwd').focus();}catch(x){}}return;}
+    if(ty==='change'){if(t===lg){e.stopImmediatePropagation();pend=[t,'c'];}return;}
+    b=t.closest('[data-idk]');if(b){e.stopImmediatePropagation();idk(b.getAttribute('data-idk'));return;}
+    b=t.closest('[data-on-click]');if(b){e.stopImmediatePropagation();if(dead)said();else pend=[b,'k'];}
+  };
+  var bad=function(e){var s=e.target;if(s&&s.tagName==='SCRIPT'&&/\/app\.js/.test(s.src||'')){dead=true;if(pend)said();}};
+  ['click','submit','keydown','change'].forEach(function(x){window.addEventListener(x,keep,true);});
+  window.addEventListener('error',bad,true);
+  // The script's turn (_pfGo): this page lets go and hands back the tap it kept, for the script to carry out.
+  window._pfEnd=function(){
+    ['click','submit','keydown','change'].forEach(function(x){window.removeEventListener(x,keep,true);});
+    window.removeEventListener('error',bad,true);
+    busy(false);
+    var p=pend;pend=null;if(!p)return null;
+    // carried out on the form as it stands then: this one, or the script's own with the same button (a page of another build)
+    return function(){
+      var el=p[0],how=el.getAttribute('data-on-click');
+      if(p[1]==='s')el=g('auth-form');else if(!el.isConnected)el=[].filter.call(D.querySelectorAll('[data-on-click]'),function(x){return x.getAttribute('data-on-click')===how;})[0];
+      if(!el)return;
+      if(p[1]==='k')el.click();else el.dispatchEvent(new Event(p[1]==='s'?'submit':'change',{bubbles:true,cancelable:true}));
+    };
+  };
+  // A start that never ends must not leave the form deaf: ten seconds after the page has loaded it lets go by itself.
+  window.addEventListener('load',function(){setTimeout(function(){var f=window._pfEnd,go;if(f){window._pfEnd=null;go=f();if(go)go();}},10000);});
+  // Last, the page as the app shows it to a visitor who is not signed in (renderLandingAvail): the form below the bar,
+  // nothing else, and no loading screen over it.
+  am.setAttribute('data-pre','__PF_V__');am.classList.add('as-page');am.style.display='flex';D.body.classList.add('auth-page');
+  if(lb)lb.classList.add('auth-gate');
+  if(ld)ld.style.display='none';
+  if(lg&&_bl)lg.value=_bl;
+  if(tb)D.documentElement.style.setProperty('--topbar-h',tb.offsetHeight+'px');
+}catch(e){}})();</script>
 <div id="profile-gate"     data-host></div>
 <div id="fix-gate"         data-host></div>
 <div id="app-fix"          data-host></div>
@@ -616,7 +699,7 @@ window.mmLoading=(function(){
 // markup, which a strict style-src refuses; a value set through the CSSOM is allowed. A host is
 // data-host, styles.css hides it until it has a style of its own, and here, before any other code,
 // each one gets display:none through the CSSOM, so el.style.display reads 'none' as it always did.
-document.querySelectorAll('[data-host]').forEach(el=>{el.style.display='none';});
+document.querySelectorAll('[data-host]').forEach(el=>{if(!el.dataset.pre)el.style.display='none';}); // data-pre: the sign-in form the page drew by itself stays up, hiding it for a moment would close the keyboard (_pfKeep)
 // ── Run-time style values land wherever the markup lands (2026-09-28) ───────────────────────────
 // A template that needs a value only known at run time (a bar's width, a colour from the data)
 // writes data-cssv="${_cssv({'--w':'40%'})}" where it once wrote style="width:40%", and the value is
@@ -971,12 +1054,12 @@ en:{bdxBtn:'Booking details',bdxMore:'More for this booking',bdxCome:'Coming at'
   authNewTitle:'New to MicroMobility?',authHaveTitle:'Already have an account?',
   authLogin:'Sign in',authSignup:'Create account',authLoginBtn:'Sign in',authSignupBtn:'Create account',genderLabel:'Gender',genderMale:'Male',genderFemale:'Female',errSelectGender:'Choose your gender.',
   addToWallet:'Add to Apple Wallet',addToGWallet:'Add to Google Wallet',walletAdding:'Preparing pass…',walletErr:'Could not create the Wallet pass.',
-  authCancel:'Cancel and go home',authIdentifier:'Email or phone',
-  enterEmailOrPhone:'Enter your email or phone number',enterEmail:'Enter your email address',enterPhone:'Enter your phone number',
+  authCancel:'Cancel and go home',authIdentifier:'Email or mobile number',authIdMobile:'Mobile',authIdEmail:'Email',authIdMobilePh:'Mobile number',
+  enterEmail:'Enter your email address',enterPhone:'Enter your phone number',
   authEmail:'Email address',
   backToLogin:'Back to sign in',
   forgotPwLink:'Forgot password?',rememberMe:'Remember me',
-  forgotWaSub:"Message us on WhatsApp from the phone number on your account. We will send you a link that signs you in, and you choose a new password.",forgotWaBtn:'Message us on WhatsApp',forgotWaText:"Hi MicroMobility, I forgot my password. Please send me a link to sign in.",
+  forgotWaSub:"Message us on WhatsApp from the phone number on your account. We will send you a link that signs you in, and you choose a new password.",forgotWaBtn:'Message us on WhatsApp',forgotWaText:"Hi MicroMobility, I forgot my password. Please send me a link to sign in.",fgHrs:"We answer every day from {0} to {1}.",fgHrsToday:"The next answer comes today from {0}.",fgHrsTmrw:"The next answer comes tomorrow from {0}.",
   forgotStep1Title:'Reset your password',
   
   
@@ -1749,12 +1832,12 @@ ar:{bdxBtn:'تفاصيل الحجز',bdxMore:'المزيد لهذا الحجز',
   authNewTitle:'أول مرة في مايكروموبيليتي؟',authHaveTitle:'لديك حساب بالفعل؟',
   authLogin:'تسجيل الدخول',authSignup:'إنشاء حساب',authLoginBtn:'تسجيل الدخول',authSignupBtn:'إنشاء حساب',genderLabel:'الجنس',genderMale:'ذكر',genderFemale:'أنثى',errSelectGender:'يُرجى اختيار الجنس.',
   addToWallet:'إضافة إلى Apple Wallet',addToGWallet:'إضافة إلى Google Wallet',walletAdding:'جارٍ تجهيز البطاقة…',walletErr:'تعذّر إنشاء بطاقة Wallet.',
-  authCancel:'إلغاء والعودة إلى الرئيسية',authIdentifier:'البريد الإلكتروني أو رقم الجوال',
-  enterEmailOrPhone:'بريدك الإلكتروني أو رقم جوالك',enterEmail:'بريدك الإلكتروني',enterPhone:'رقم جوالك',
+  authCancel:'إلغاء والعودة إلى الرئيسية',authIdentifier:'البريد الإلكتروني أو رقم الجوال',authIdMobile:'الجوال',authIdEmail:'البريد الإلكتروني',authIdMobilePh:'رقم الجوال',
+  enterEmail:'بريدك الإلكتروني',enterPhone:'رقم جوالك',
   authEmail:'البريد الإلكتروني',
   backToLogin:'العودة إلى تسجيل الدخول',
   forgotPwLink:'نسيت كلمة المرور؟',rememberMe:'حفظ تسجيل الدخول',
-  forgotWaSub:"يُرجى مراسلتنا عبر واتساب من رقم الجوال المسجّل في حسابك. سنرسل رابطًا لتسجيل الدخول، ثم يمكنك اختيار كلمة مرور جديدة.",forgotWaBtn:'مراسلتنا عبر واتساب',forgotWaText:"مرحبًا مايكروموبيليتي، نسيت كلمة المرور. أرجو إرسال رابط لتسجيل الدخول.",
+  forgotWaSub:"يُرجى مراسلتنا عبر واتساب من رقم الجوال المسجّل في حسابك. سنرسل رابطًا لتسجيل الدخول، ثم يمكنك اختيار كلمة مرور جديدة.",forgotWaBtn:'مراسلتنا عبر واتساب',forgotWaText:"مرحبًا مايكروموبيليتي، نسيت كلمة المرور. أرجو إرسال رابط لتسجيل الدخول.",fgHrs:"نردّ على الرسائل يوميًا من {0} إلى {1}.",fgHrsToday:"يصل الرد التالي اليوم ابتداءً من {0}.",fgHrsTmrw:"يصل الرد التالي غدًا ابتداءً من {0}.",
   forgotStep1Title:'إعادة تعيين كلمة المرور',
   
   
@@ -2813,10 +2896,11 @@ function setLang(lang,_fromUrl){
   }catch(e){try{_logError('tab-label render: '+((e&&e.message)||e),'render');}catch(_){}}
   if(S.view!=='staff')try{_commNavPaint();}catch(e){} // the Community tab's name with its dot, in the new language
   renderTopbarRight();
+  const _an=S._authN; // the sign-in page the landing draws or takes over just below (_pfKeep) is not drawn again right after
   if(S.view==='customer'){renderRegister();renderMyRides();if(S.custTab==='account')renderAccount();else if(S.custTab==='members')renderMembers();else if(S.custTab==='rsec')renderRsec();}
   else if(S.view==='staff')_renderStaffTab();
   else if(S.view==='landing')renderLandingAvail();
-  if(document.getElementById('auth-modal')?.style.display==='flex')renderAuthModal(); // open only (display flex, like every other check): a modal never opened has no display set, and was drawn here on every language change
+  if(document.getElementById('auth-modal')?.style.display==='flex'&&_an===S._authN)renderAuthModal(); // open only (display flex, like every other check): a modal never opened has no display set, and was drawn here on every language change
   if(S._pg)renderProfileGate();
   if(S._fix)renderFixGate();
   if(S._rg)renderRateModal();
@@ -6794,10 +6878,10 @@ function _bizAddrHref(){
 // A rider's page (and a staff page before its own settings arrive): the public copy and the fares,
 // from this device's last copy at once, then from the server.
 function _bizPubBoot(){
-  try{const c=JSON.parse(localStorage.getItem('cq_biz_pub')||'null');if(c&&typeof c==='object'){if(!_BIZ_FULL&&c.b&&typeof c.b==='object')_BIZ=c.b;if(Array.isArray(c.p))_PRICE_ROWS=c.p;if(typeof c.t==='boolean')S._tstOn=c.t;if(c.t1&&typeof c.t1==='object')_t1PubSet(c.t1,true);_bizApplyPub();_bizFootPaint();}}catch(_){}
+  try{const c=JSON.parse(localStorage.getItem('cq_biz_pub')||'null');if(c&&typeof c==='object'){if(!_BIZ_FULL&&c.b&&typeof c.b==='object')_BIZ=c.b;if(Array.isArray(c.p))_PRICE_ROWS=c.p;if(typeof c.t==='boolean')S._tstOn=c.t;if(c.t1&&typeof c.t1==='object')_t1PubSet(c.t1,true);S._fgH=c.h||null;_bizApplyPub();_bizFootPaint();}}catch(_){}
   if(!sb)return;
   // The testimonials switch (site_content TST_KEY, 2026-11-18) rides in the same read: no request of its own on any page.
-  Promise.all([Promise.resolve(sb.from('site_content').select('key,value').in('key',['biz.public',TST_KEY,T1_KEY,T1_AT_KEY,T1_PR_KEY,T1_CD_KEY,T1_BK_KEY,T1_TR_KEY,'booking.window'])).catch(e=>({error:e})),
+  Promise.all([Promise.resolve(sb.from('site_content').select('key,value').in('key',['biz.public',TST_KEY,T1_KEY,T1_AT_KEY,T1_PR_KEY,T1_CD_KEY,T1_BK_KEY,T1_TR_KEY,'booking.window',FG_HRS_KEY])).catch(e=>({error:e})),
     Promise.resolve(sb.from('ride_prices').select('*')).catch(e=>({error:e}))]).then(([a,p])=>{
     const sc=a&&!a.error&&Array.isArray(a.data)?a.data:null,row=k=>(sc||[]).find(x=>x&&x.key===k),bz=row('biz.public');
     const b=bz&&bz.value&&typeof bz.value==='object'&&!Array.isArray(bz.value)?bz.value:null;
@@ -6805,10 +6889,11 @@ function _bizPubBoot(){
     if(!_BIZ_FULL&&(b||sc))_BIZ=b;
     if(rows)_PRICE_ROWS=rows;
     if(sc){const tw=row(TST_KEY);_tstOnSet(!!tw&&tw.value===true);_t1PubSet({on:(row(T1_KEY)||{}).value===true,cd:(row(T1_CD_KEY)||{}).value===true,at:(row(T1_AT_KEY)||{}).value,pr:(row(T1_PR_KEY)||{}).value,bk:(row(T1_BK_KEY)||{}).value,tr:(row(T1_TR_KEY)||{}).value});} // and the T100 race's switch, timer and prices (2026-12-09)
+    if(sc){S._fgH=(row(FG_HRS_KEY)||{}).value||null;if(document.getElementById('fg-sub'))_signinPart(()=>_fgHrsPaint());} // when the tech support number is answered (the Forgot password page, _fgHrsPaint)
     if(sc&&S._bw===undefined){S._bw=(row('booking.window')||{}).value||null;if(S._bw)try{_infoRepaint();}catch(_){}} // and the booking window: the home's cards say when a date opens from the first view, where it was read only once Reserve opened (2026-12-25)
     _bizApplyPub();_bizFootPaint();
     if(sc&&document.getElementById('abf-host')){_accRowsPaint();if(S.view==='customer'&&S.custTab==='account'&&_accView()==='account'&&_accPage()==='riders')_abfOpen(true);} // the Saved riders switch came after Account was drawn (a first visit)
-    try{localStorage.setItem('cq_biz_pub',JSON.stringify({b:_BIZ_FULL?_bizPubOf(_BIZ):_BIZ,p:_PRICE_ROWS,t:S._tstOn===true,t1:{on:S._t1On===true,cd:S._t1Cd===true,at:S._t1At||null,pr:S._t1Pr||null,bk:S._t1Bk,tr:S._t1Tr}}));}catch(_){}
+    try{localStorage.setItem('cq_biz_pub',JSON.stringify({b:_BIZ_FULL?_bizPubOf(_BIZ):_BIZ,p:_PRICE_ROWS,t:S._tstOn===true,t1:{on:S._t1On===true,cd:S._t1Cd===true,at:S._t1At||null,pr:S._t1Pr||null,bk:S._t1Bk,tr:S._t1Tr},h:S._fgH||undefined}));}catch(_){}
   },()=>{});
 }
 // The keys a rider's page reads (staff_set_biz mirrors the same list into biz.public).
@@ -8868,13 +8953,38 @@ function _authNext(event,el){
   if(!nx||(el.id==='a-identifier'&&nx.value))return;
   event.preventDefault();try{nx.focus();}catch(_){}
 }
-// The sign-in box takes an email or a mobile number. Once what is typed reads as a number without its
-// country code, the dial-code picker shows beside it, so a number from outside Saudi Arabia signs in
-// without the rider typing the code. An email, or a number typed with + or 00, keeps it hidden.
+// The sign-in box takes a mobile number or an email, and a two-way switch above it says which (30 December 2026):
+// Mobile, the first, opens the number pad with the dial code beside the box; Email opens the email keyboard. This
+// device keeps the last one used (cq_idk: m or e). It stays ONE box, named username, so a saved sign-in still fills
+// it: an email that lands in the Mobile box turns the switch to Email. On Email the box is as it always was: once
+// what is typed reads as a number without its country code, the dial-code picker shows beside it, so a number from
+// outside Saudi Arabia signs in without the rider typing the code; the switch itself follows to Mobile when the
+// number was filled in or the box is left (an address may begin with digits, and the keyboard never changes under
+// the hand). A number typed with + or 00 carries its code: no picker on either side. The website's sign-in keeps
+// the same rules (mm-platform lib/sign-in-by.ts).
+function _idk(){try{return localStorage.getItem('cq_idk')==='e'?'e':'m';}catch(e){return'm';}}
+function _idkSet(k,keep){
+  const i=document.getElementById('a-identifier');if(!i)return;
+  if(keep)try{localStorage.setItem('cq_idk',k);}catch(e){}
+  i.setAttribute('inputmode',k==='m'?'tel':'email');i.placeholder=t(k==='m'?'authIdMobilePh':'authEmail');
+  document.querySelectorAll('#auth-modal [data-idk]').forEach(b=>{const on=b.dataset.idk===k;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);});
+}
+// A tap on the switch: the keyboard of that side opens. An email left in the box is no mobile number: it goes.
+function _idkTap(k){
+  const i=document.getElementById('a-identifier');if(!i)return;
+  try{i.blur();}catch(_){} // left first, its keyboard named before it is entered again: a phone then opens the other one
+  _idkSet(k,1);
+  if(k==='m'&&/[@\p{L}]/u.test(i.value)){i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));}
+  try{i.focus();}catch(_){}
+  _idInput(i);
+}
 function _idInput(el){
   const c=document.getElementById('a-lcc');if(!c||!el)return;
   const v=_asciiDigits(_cleanIdent(el.value));
-  c.hidden=!(/^\d[\d\s().\-]{2,}$/.test(v)&&!/^00/.test(v));
+  let m=el.getAttribute('inputmode')==='tel';
+  if(m&&/[@\p{L}]/u.test(v)){m=false;_idkSet('e');}
+  else if(!m&&document.activeElement!==el&&/^(?:\+|00)?\d[\d\s().\-]{2,}$/.test(v)){m=true;_idkSet('m');} // also the box's blur
+  c.hidden=m?/^(\+|00)/.test(v):!(/^\d[\d\s().\-]{2,}$/.test(v)&&!/^00/.test(v));
   const a=document.getElementById('fg-wa');if(a)a.href=_fgUrl(_idTyped()); // the Forgot page: the message carries what is typed
 }
 // The box as typed, with its country code when another than Saudi Arabia is picked beside it.
@@ -8887,6 +8997,7 @@ function _on_authCancelHome(){closeAuthModal();goLanding();}
 // Forgotten passwords go to their own WhatsApp number, not the business line on the site (the owner,
 // 2026-10-11; the number corrected 2026-11-02). The footer's Tech support line is the same number.
 const FORGOT_PW_WA='966579543997';
+const FG_HRS_KEY='site.contact.supportHours'; // when that number is answered: the website's field of the same name (_fgHrsOf)
 const COMMUNITY_WA='966534423513'; // Community and Saturday Social Ride inquiries (the user, 2026-12-25)
 function renderAuthModal(){
   const mode=S.authMode;
@@ -8895,10 +9006,13 @@ function renderAuthModal(){
   const _KEEP=['a-identifier','a-lcc','a-pwd','a-first','a-last','a-email','a-phone','a-height','a-cc','a-forgot-email','a-forgot-phone','a-forgot-cc','a-reset-pwd','a-reset-pwd2',
     ...['su-em-','su-em2-'].flatMap(p=>['name','cc','phone','rel'].map(k=>p+k))];
   const _am=document.getElementById('auth-modal');
-  const _snap={};if(S._authRenderMode===mode&&_am&&_am.style.display!=='none')_KEEP.forEach(id=>{const el=document.getElementById(id);if(el)_snap[id]=el.value;});
-  else{S._lwSeq=(S._lwSeq||0)+1;_authFree();} // another screen: a sign-in still waiting for its answer is over (doLogin), and this one works at once
   const isLogin=mode==='login';
   const isForgot=mode==='forgot';
+  // The sign-in form the page itself drew before this script came (_pfKeep): what is typed in it counts as this screen's.
+  const _pre=_am&&_am.dataset.pre;if(_pre)delete _am.dataset.pre;
+  const _snap={},_same=(S._authRenderMode===mode||(_pre&&isLogin))&&_am&&_am.style.display!=='none';
+  if(_same)_KEEP.forEach(id=>{const el=document.getElementById(id);if(el)_snap[id]=el.value;});
+  else{S._lwSeq=(S._lwSeq||0)+1;_authFree();} // another screen: a sign-in still waiting for its answer is over (doLogin), and this one works at once
   const ccOpts=_ccOpts('+966',true);
   // Same theme-aware pick as the topbar (dark shows logo.png, light shows logo-dark.png)
   const logoSrc='/logo-dark.webp'; // auth box is always the white paper surface — customer side is light-only; root-relative, the page may sit at /bookings/waitlist
@@ -8910,8 +9024,10 @@ function renderAuthModal(){
   // words a link (the user, 2026-12-20: "more distinguishable and clear and for it all to be clickable").
   const _switchBar=(head,to,label)=>`<button type="button" class="auth-switch" data-auth-to="${to}" data-on-click="${_on("switchAuthMode",to)}"><span class="auth-switch-head">${head}</span><span class="auth-switch-link">${label}${_cuIc('go',18,1)}</span></button>`;
 
-  const idRow=`<div class="auth-field"><label for="a-identifier">${t('authIdentifier')}</label>
-        <div class="auth-cc-row auth-id-row"><select id="a-lcc" data-cc-named hidden aria-label="${esc(t('a11yDialCode'))}">${ccOpts}</select><input id="a-identifier" name="username" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${t('enterEmailOrPhone')}" autocomplete="username" required aria-required="true" data-on-input="${_on("_idInput",_EL)}" enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}"></div></div>`;
+  const _im=_idk()==='m',_ib=(k,w)=>`<button type="button" class="toggle-btn cu-f1${(k==='m')===_im?' active':''}" aria-pressed="${(k==='m')===_im}" data-idk="${k}" data-on-click="${_on("_idkTap",k)}">${w}</button>`;
+  const idRow=`<div class="auth-field"><label for="a-identifier" id="a-id-lbl">${t('authIdentifier')}</label>
+        <div class="cu-gender-row auth-idk" role="group" aria-labelledby="a-id-lbl">${_ib('m',t('authIdMobile'))}${_ib('e',t('authIdEmail'))}</div>
+        <div class="auth-cc-row auth-id-row"><select id="a-lcc" data-cc-named aria-label="${esc(t('a11yDialCode'))}"${_im?'':' hidden'}>${ccOpts}</select><input id="a-identifier" name="username" type="text" inputmode="${_im?'tel':'email'}" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${t(_im?'authIdMobilePh':'authEmail')}" autocomplete="username" required aria-required="true" data-on-input="${_on("_idInput",_EL)}" enterkeyhint="next" data-on-keydown="${_on("_authNext",_EV,_EL)}" data-on-blur="${_on("_idInput",_EL)}"></div></div>`;
   if(isForgot){
     // No self-service reset (the owner, 2026-10-07): an email and a phone number were all it took to
     // take an account over. The rider messages us, with the number or email of the account in the message; staff answer with
@@ -8920,7 +9036,7 @@ function renderAuthModal(){
     subtitle='';
     body=`
         <div class="cu-fg-head">
-              <div class="cu-fg-sub">${t('forgotWaSub')}</div>
+              <div class="cu-fg-sub" id="fg-sub">${t('forgotWaSub')}</div>
         </div>
         ${idRow.replace(' required aria-required="true"','').replace('hint="next"','hint="done"')}
         <a class="btn-primary auth-submit" id="fg-wa" href="${_fgUrl('')}" target="_blank" rel="noopener noreferrer" data-on-click="${_on("_fgPark")}">${t('forgotWaBtn')}</a>
@@ -8932,7 +9048,7 @@ function renderAuthModal(){
     title=t('authLogin');
     sw=_switchBar(t('authNewTitle'),'signup',t('authSignup'));
     body=`
-      <form id="auth-form" class="auth-form" novalidate data-on-submit="${_on("_authSubmit",_EV,"login")}">
+      <form id="auth-form" class="auth-form" method="post" novalidate data-on-submit="${_on("_authSubmit",_EV,"login")}">
       ${idRow}
       <div class="auth-field">
         <label for="a-pwd" class="cu-pwd-lbl">
@@ -8983,10 +9099,12 @@ function renderAuthModal(){
       </form>`;
   }
 
-  document.getElementById('auth-modal').innerHTML=`
+  const _rn=_rainSig?_rainTk():'',_mc=isLogin?_mchCardHtml():'',_sf=isForgot||_isLiveCustomerHost()?'':`<button type="button" class="staff-access-btn cu-w100-mt14" data-on-click="${_on("staffAccessClick")}">${t('staffAccess')}</button>`;
+  const _kept=_pre===_PF_V&&isLogin&&_pfKeep(_am,ccOpts,_rn,_sf,_mc),_ae=document.activeElement,_fo=_same&&!_kept&&_ae&&_ae.id&&_am.contains(_ae)&&[_ae.id,_ae.selectionStart,_ae.selectionEnd];
+  if(!_kept)_am.innerHTML=`
   <div class="auth-backdrop">
     <div class="auth-box">
-      ${_rainSig?_rainTk():''}
+      ${_rn}
       <img class="auth-logo" src="${logoSrc}" alt="MicroMobility">
       <div class="auth-title" role="heading" aria-level="1">${title}</div>
       ${subtitle?`<div class="auth-sub${sw?' has-switch':''}">${subtitle}</div>`:''}
@@ -8994,20 +9112,50 @@ function renderAuthModal(){
       ${sw}
       ${body}
       ${!isForgot?`<button class="btn-secondary auth-cancel-btn cu-w100-mt10" data-on-click="${_on("_on_authCancelHome")}">${t('authCancel')}</button>`:''}
-      ${isForgot||_isLiveCustomerHost()?'':`<button type="button" class="staff-access-btn cu-w100-mt14" data-on-click="${_on("staffAccessClick")}">${t('staffAccess')}</button>`}
-      ${isLogin?`<div id="mch-auth" class="mch-auth">${_mchCardHtml()}</div>`:''}
+      ${_sf}
+      ${isLogin?`<div id="mch-auth" class="mch-auth">${_mc}</div>`:''}
     </div>
   </div>`;
   // A country-code select is never empty (+966 comes pre-selected), so "only fill an empty box"
   // skipped it: a language switch kept the typed number and quietly put it back under +966.
-  Object.keys(_snap).forEach(id=>{const el=document.getElementById(id);if(el)el.value=_snap[id];});
+  if(!_kept)Object.keys(_snap).forEach(id=>{const el=document.getElementById(id);if(el)el.value=_snap[id];});
+  if(_fo){const el=document.getElementById(_fo[0]);if(el)try{el.focus();if(_fo[1]!=null)el.setSelectionRange(_fo[1],_fo[2]);}catch(_){}} // the same screen drawn again (another language, or a page of another build): the box being typed in keeps the keyboard
   if(isLogin&&S._slGone){authErr(t('slGone'));const i=document.getElementById('a-identifier');if(!i.value)i.value=S._slGone.said;} // a sign-in link that opens nothing any more (_slEnd)
   _idInput(document.getElementById('a-identifier'));
-  S._authRenderMode=mode;
+  S._authRenderMode=mode;S._authN=(S._authN||0)+1;
   if(!isLogin&&!isForgot)_signinPart(()=>_suInit());
+  if(isForgot&&S._fgH)_signinPart(()=>_fgHrsPaint()); // when the number is answered, once staff have said (the rider part 'signin')
   if(S._authBusy&&!isForgot)_authBtnBusy(true); // drawn again (a language switch) with a request on its way
   // Typing on the sign-in form: what a refused try is answered with is fetched now, and the next try need not wait for the last.
   if(isLogin){let got=0;document.getElementById('auth-form').addEventListener('input',()=>{if(!got){got=1;S._slGone=null;_signinPart(()=>{});}_authFree();});}
+}
+// ── The sign-in form is on screen before this script (30 December 2026) ─────────────────────────────────────────────────
+// On a phone that holds no sign-in the page itself draws the sign-in form at first paint (the script after #auth-modal,
+// with the form's words in every language): it can be typed in while this script is still on its way, and what is tapped
+// meanwhile is kept there. The page's form and renderAuthModal's are the SAME markup: change one, change the other;
+// tests/signin-first-paint.spec.ts compares them in every language. The build stamps one mark into both (_PF_V, the page's
+// data-pre): a page and a script of two different builds do not match, and the form is then drawn here as always, with
+// what was typed put back.
+// _pfKeep: the page's form stays as it is, the box being typed in with its keyboard, and only what the page could not
+// know is filled in: the dial codes, the rain warning, Staff Access where there is one, the card under the form, and the
+// word of the Cancel button this page never shows.
+const _PF_V='__PF_V__';
+function _pfKeep(am,cc,rain,staff,mch){
+  const b=am.querySelector('.auth-box'),c=am.querySelector('#a-lcc'),m=am.querySelector('#mch-auth'),r=am.querySelector('#rm-cb'),x=am.querySelector('.auth-cancel-btn');
+  if(!b||!c||!m||!r||!x)return false;
+  const v=c.value;c.innerHTML=cc;c.value=v;
+  S.rememberMe=r.checked;x.textContent=t('authCancel');
+  if(rain)b.insertAdjacentHTML('afterbegin',rain);
+  if(staff)m.insertAdjacentHTML('beforebegin',staff);
+  m.innerHTML=mch;
+  return true;
+}
+// The start is over: the page's form answers to this script from here, and a tap it kept is carried out (window._pfEnd, the
+// page's). A form the start never took (another view opened) goes.
+function _pfGo(){
+  const am=document.getElementById('auth-modal'),f=window._pfEnd;window._pfEnd=null;
+  if(am&&am.dataset.pre){delete am.dataset.pre;am.innerHTML='';am.style.display='none';am.classList.remove('as-page');document.body.classList.remove('auth-page');}
+  if(f)try{const go=f();if(go)go();}catch(e){}
 }
 // What the sign-in page answers a refused try with, and Create account's checks and draft, are the rider part 'signin'
 // (_lwSay, _suInit ...), fetched when first needed. Quiet when it does not come: the page works without it.
@@ -9059,6 +9207,29 @@ function _authFix(el,html){
   was.forEach(x=>x.remove());
   f.insertAdjacentHTML('beforeend',html);f.lastElementChild._h=html;return f.lastElementChild;
 }
+// ── Forgot password: when the tech support number is answered (30 December 2026; rider part 'signin') ─────────────────────
+// ONE setting, staff's: the website's "Tech support answering hours" (Website > Whole site > Contact and hours, saved as
+// site_content FG_HRS_KEY and read with the public settings, _bizPubBoot): two clock times, 16:00-23:00, Saudi time, every
+// day. Empty, or not two times: the page's sentence stays as it is. Set: the sentence goes on to name the hours and,
+// outside them, when the next answer comes. Never an hour of this page's own; the times are written by fmt12h. The
+// website reads the same setting by the same rule and says the same words (mm-platform lib/support-hours.ts).
+// _fgHrsOf: [opens, closes] in minutes of the day, or null. A closing time at or before the opening one is the next day's.
+function _fgHrsOf(v){
+  for(const x of(v&&typeof v==='object'?[v.en,v.ar]:[v])){
+    const m=/^\s*(\d{1,2})(?::(\d{2}))?\s*(?:-|–|—|to)\s*(\d{1,2})(?::(\d{2}))?\s*$/i.exec(_asciiDigits(typeof x==='string'?x:''));
+    if(!m)continue;
+    const a=+m[1]*60+ +(m[2]||0),b=+m[3]*60+ +(m[4]||0);
+    if(a<=1440&&b<=1440&&+(m[2]||0)<60&&+(m[4]||0)<60&&a%1440!==b%1440)return[a%1440,b%1440];
+  }
+  return null;
+}
+function _fgHrsText(v,now){
+  const h=_fgHrsOf(v);if(!h)return'';
+  const d=new Date((now||Date.now())+108e5),n=d.getUTCHours()*60+d.getUTCMinutes(),[a,b]=h,f=x=>fmt12h(String(x/60|0).padStart(2,'0')+':'+String(x%60).padStart(2,'0')).replace(/ /g,'\u00a0'); // "11 PM" stays on one line
+  const open=a<b?n>=a&&n<b:n>=a||n<b;
+  return t('fgHrs').replace('{0}',f(a)).replace('{1}',f(b))+(open?'':' '+t(n<a?'fgHrsToday':'fgHrsTmrw').replace('{0}',f(a)));
+}
+function _fgHrsPaint(){const el=document.getElementById('fg-sub');if(el)el.textContent=[t('forgotWaSub'),_fgHrsText(S._fgH)].filter(Boolean).join(' ');}
 // ── A one-use sign-in link, or the QR code at the desk (2026-12-27, the owner's card 6; rider part 'signin') ───────────────
 // Staff make it (staff_signin_link); /reset#<code> opens here. Opening it uses nothing: chat apps open links by themselves to
 // draw a preview. customer_signin_link says whether it still opens; one tap on Sign in trades it (customer_signin_link_open),
@@ -10071,6 +10242,7 @@ async function doLogin(){
       if(!customer){await _loginWhy(ids,rawInput,_ccHint?'errLoginPhoneCc':'errInvalidCredentials',gone);return;}
       S._authBusy=me='in';_authBtnBusy(true);
       _fnl('v_in','pwd');S.loggedIn=customer;setSession(customer);S._pwdCheckedFor=null;_pwdMustCheck(customer);
+      try{localStorage.setItem('cq_idk',identifier.includes('@')?'e':'m');}catch(e){} // the switch opens on what was used (_idk)
       await loadData();
       closeAuthModal();prefillFromAccount();renderTopbarRight();renderRegister();renderMyRides();if(S.view!=='customer'){renderCustomerTabs();goLanding();} // signing in on the link lands on PICK YOUR EVENT, sections bar ready
       // No device log entry (2026-10-05): it kept the rider's name on a shared tablet; the server records the sign-in (customer_activity).
@@ -17693,7 +17865,7 @@ function renderLandingAvail(){
   if(!cust&&S.view==='landing'){
     // Only open it if it isn't already showing - background refreshes call this render, and
     // re-rendering an open modal would wipe what the visitor is typing.
-    if(am&&am.style.display!=='flex'){renderAuthModal();am.style.display='flex';}
+    if(am&&(am.style.display!=='flex'||am.dataset.pre)){renderAuthModal();am.style.display='flex';} // data-pre: the form the page drew by itself (_pfKeep)
     if(am)am.classList.add('as-page');
     document.body.classList.add('auth-page');
     if(_bootDone)_fnl('v_door');
@@ -57232,6 +57404,7 @@ function _bikeHereInstead(code,kind){try{sessionStorage.setItem('cq_bike_here','
   if(_wvlTok&&!_wlcTok&&!_isStaffUrl){const g=S._wvl={code:_wvlTok};_fixOpenSync();Promise.resolve(_wvlOpen(_wvlTok)).catch(()=>{if(S._wvl===g){S._wvl=null;_fixOpenSync();}});}
   if(_lapScan&&!_isStaffUrl)try{_lapLoad();}catch(e){}
   if(!_isStaffUrl&&target!=='staff'&&target!=='pin')_bdfx(); // the birthday week's confetti, each time the app opens
+  _pfGo(); // the sign-in form the page drew before this script: its taps are this script's from here
 })();
 
 

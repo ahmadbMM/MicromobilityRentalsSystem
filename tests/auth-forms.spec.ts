@@ -27,13 +27,16 @@ test('sign-in is a form a password manager can read', async ({ page }) => {
   const a = await page.evaluate(`(()=>{const f=document.getElementById('auth-form'),i=document.getElementById('a-identifier'),p=document.getElementById('a-pwd'),b=f.querySelector('.auth-submit');
     return {tag:f.tagName,nov:f.noValidate,iform:i.form===f,auto:i.autocomplete,mode:i.inputMode,type:i.type,req:i.required,areq:i.getAttribute('aria-required'),hint:i.getAttribute('enterkeyhint'),
       pauto:p.autocomplete,phint:p.getAttribute('enterkeyhint'),preq:p.required,btn:b.type,others:[...f.querySelectorAll('button')].filter(x=>x!==b).every(x=>x.type==='button')};})()`);
-  expect(a).toEqual({ tag: 'FORM', nov: true, iform: true, auto: 'username', mode: 'email', type: 'text', req: true, areq: 'true', hint: 'next',
+  // mode: Mobile comes first since 30 December 2026 (the number pad); it is still one text box named username
+  expect(a).toEqual({ tag: 'FORM', nov: true, iform: true, auto: 'username', mode: 'tel', type: 'text', req: true, areq: 'true', hint: 'next',
     pauto: 'current-password', phint: 'go', preq: true, btn: 'submit', others: true });
 });
 
 test('sign-in: the dial-code picker shows for a number without its code and sends that country', async ({ page }) => {
   await boot(page);
   const calls = await captureRpc(page, 'customer_login', [customer]);
+  await expect(page.locator('#a-lcc')).toBeVisible();          // Mobile comes first (30 December 2026): the dial code is beside the box
+  await page.locator('[data-idk="e"]').click();                // Email: the box as it was before the switch
   await expect(page.locator('#a-lcc')).toBeHidden();
   await page.fill('#a-identifier', 'someone@example.com');
   await expect(page.locator('#a-lcc')).toBeHidden();           // an email never shows it
