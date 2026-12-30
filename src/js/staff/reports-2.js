@@ -30,18 +30,18 @@ function _rp2Cat(){
     ['satci','rides',()=>t('srrTitleCi'),'analytics','',()=>_srrOpen('checked_in'),1],
     ['satmx','rides',()=>t('srrTitleMx'),'analytics','',()=>_srrOpen('mixed'),1],
     ['satride','rides',()=>t('srrTitle'),'analytics','',()=>_srrOpen('all'),1],
-    ['lead','rides',()=>t('n6rLeadSheet'),'sessions','',()=>setStaffTab('sessions')],
-    ['close','money',()=>t('closeoutTitle'),'cashier','',()=>setStaffTab('cashier')],
+    ['lead','rides',()=>t('n6rLeadSheet'),'sessions','any',sid=>_rpAsk('lead',sid,()=>setStaffTab('sessions')),1],
+    ['close','money',()=>t('closeoutTitle'),'cashier','any',sid=>{const was=S._ctSession;S._ctSession=sid;try{return printCloseout();}finally{S._ctSession=was;}},1],
     ['bill','money',()=>t('ridersReport'),'queue','',()=>{S.queueView='petromin';setStaffTab('queue');setTimeout(()=>{try{openRidersReport();}catch(_){}},60);}],
-    ['z','money',()=>t('tillZ'),'history','',()=>{S.histView='till';setStaffTab('history');}],
-    ['exc','money',()=>t('exTitle'),'history','',()=>{S.histView='exceptions';setStaffTab('history');}],
+    ['z','money',()=>t('tillZ'),'history','',()=>_rpAsk('z','',()=>{S.histView='till';setStaffTab('history');}),1],
+    ['exc','money',()=>t('exTitle'),'history','',()=>_rpAsk('exc','',()=>{S.histView='exceptions';setStaffTab('history');}),1],
     ['pay','money',()=>t('rp2Pay'),'team','',()=>{S.teamView='parttimers';setStaffTab('team');}],
     ['acc','people',()=>t('acrTitle'),'community','',()=>showAccountReportOptions()],
-    ['rate','people',()=>t('rrKind'),'analytics','',()=>{S.anView='ratings';setStaffTab('analytics');}],
-    ['bf','people',()=>t('bfRepKind'),'analytics','',()=>{S.anView='ratings';setStaffTab('analytics');}],
-    ['height','people',()=>t('anHeightReport'),'analytics','',()=>{S.anView='ridership';setStaffTab('analytics');}], // the view with the riders' heights: it opened on whichever view was used last (2026-12-30)
-    ['bday','people',()=>t('bdWkKind'),'community','',()=>_pplGo('community','birthdays')],
-    ['vol','people',()=>t('zbTitle'),'volunteers','',()=>setStaffTab('volunteers')],
+    ['rate','people',()=>t('rrKind'),'analytics','',()=>{_rpAsk('rate','',()=>{S.anView='ratings';setStaffTab('analytics');});}],
+    ['bf','people',()=>t('bfRepKind'),'analytics','',()=>{_rpAsk('bf','',()=>{S.anView='ratings';setStaffTab('analytics');});}],
+    ['height','people',()=>t('anHeightReport'),'analytics','',()=>_rpAsk('height','',()=>{S.anView='ridership';setStaffTab('analytics');}),1], // the view with the riders' heights: it opened on whichever view was used last (2026-12-30)
+    ['bday','people',()=>t('bdWkKind'),'community','',()=>{_rpAsk('bday','',()=>_pplGo('community','birthdays'));}],
+    ['vol','people',()=>t('zbTitle'),'volunteers','',()=>{_rpAsk('vol','',()=>setStaffTab('volunteers'));}],
     ['vl','events',()=>t('vrbTitle'),'queue','race',sid=>sess(sid,()=>_vrbOpen(sid))],
     ['vlrc','events',()=>t('vrbRcTitle'),'queue','race',sid=>sess(sid,()=>printVlReceipts(sid)),1],
     ['ptn','events',()=>t('rp2Ptn'),'queue','ptn',sid=>sess(sid,()=>_prbOpen(sid))],
@@ -49,6 +49,18 @@ function _rp2Cat(){
     ['merchrel','money',()=>t('mrlRepT'),'merch','',()=>_mrlGo()], // Merch > Releases: who took what, each release's PDF, Excel and CSV (2026-12-30)
     ['bikeprice','rides',()=>t('bprTitle'),'queue','',()=>_bprOpen()], // every session's bike types, sizes and prices (2026-12-03)
   ];
+}
+// A report drawn by its own section's code: the section opens, and its code draws the report once it has what it needs
+// (_rpRun, in the core). The promise ends when it is drawn, or after 20 seconds without it.
+function _rpAsk(k,sid,go){return new Promise(ok=>{S._rpGo={k,sid,at:Date.now(),ok};setTimeout(ok,20000);go();});}
+// The two that can only lead elsewhere, last and saying where: a part-timer's slip is made per person in Team, a release's
+// lists stand on the release in Merch.
+const RP2_AWAY={pay:1,merchrel:1};
+// The session a card opens on: the last one held for the close-out, the next one for the lead's sheet.
+function _rp2Def(id){
+  if(id!=='close'&&id!=='lead')return'';
+  const td=todayStr(),d=s=>String(s.session_date||s.id).slice(0,10),l=_rp2Sessions('any').filter(s=>!s.cancelled_at&&(id==='close'?d(s)<=td:d(s)>=td)).sort((a,b)=>id==='close'?d(b).localeCompare(d(a)):d(a).localeCompare(d(b)));
+  return l.length?String(l[0].id):'';
 }
 function _rp2Ok(c){return (!REPORT_MONEY[c[0]]||isAdmin())&&_deskTabOk(c[3]);}
 // 'sat' (the Saturday roster) lists Saturday Social Rides alone (the user, 2026-11-20: "in saturday roster report let the
@@ -124,13 +136,13 @@ function _rp2Pick(id,v){
 }
 function _rp2Name(id){const c=_rp2Cat().find(k=>k[0]===id);return c?c[2]():id;}
 function _rp2Card(c,fav,top){
-  const on=fav.has(c[0]),list=c[4]?_rp2Sessions(c[4]):null,pk=(_rp2().pick||{})[c[0]]||'',off=list&&!list.length?' disabled':'';
+  const on=fav.has(c[0]),list=c[4]?_rp2Sessions(c[4]):null,pk=(_rp2().pick||{})[c[0]]??_rp2Def(c[0]),off=list&&!list.length?' disabled':'';
   const pick=list?(list.length?_spk(`<select id="rp2-s${top?'f':''}-${c[0]}" class="filter-select" aria-label="${esc(t('rp2Pick'))}" data-on-change="${_on('_rp2Pick',c[0],_P('value'))}"><option value="">${esc(t('rp2Pick'))}</option>${list.map(s=>`<option value="${esc(s.id)}"${pk&&String(s.id)===pk?' selected':''}>${esc(_sessLabel(s))}</option>`).join('')}</select>`):`<span class="rp2-none">${esc(t('rp2NoSess'))}</span>`):'';
   return`<div class="rp2-card" data-rp2="${c[0]}">
     <div class="rp2-ch"><b class="rp2-nm">${esc(c[2]())}</b>${REPORT_MONEY[c[0]]?`<span class="rp2-tag">${esc(t('rp2AdminTag'))}</span>`:''}<button type="button" class="rp2-fav" aria-pressed="${on}" aria-label="${esc(t(on?'rp2FavOff':'rp2FavOn'))}" data-on-click="${_on('_rp2Fav',c[0])}">${_artIcon('star',15)}</button></div>
     <span class="rp2-where">${esc(t(SECTION_KEY[c[3]]||'tabReports'))}</span>
     ${pick?`<div class="rp2-pick">${pick}</div>`:''}
-    <div class="rp2-acts"><button type="button" class="btn-sm btn-secondary rp2-go"${off} aria-label="${esc(t('rp2OpenA').replace('{0}',()=>c[2]()))}" data-on-click="${_on('_rp2Run',c[0],0,_EL)}">${esc(t('rp2Open'))}</button><button type="button" class="btn-sm btn-secondary rp2-pdf"${off} aria-label="${esc(t('rp2PdfA').replace('{0}',()=>c[2]()))}" data-on-click="${_on('_rp2Run',c[0],1,_EL)}">${_artIcon('download',12)} PDF</button></div></div>`;
+    ${RP2_AWAY[c[0]]?`<div class="rp2-acts"><button type="button" class="btn-sm btn-secondary rp2-go" data-on-click="${_on('_rp2Run',c[0],0,_EL)}">${esc(t('a6RpGo').replace('{0}',()=>t(SECTION_KEY[c[3]])))} <span aria-hidden="true" class="dash-go">›</span></button></div></div>`:`<div class="rp2-acts"><button type="button" class="btn-sm btn-secondary rp2-go"${off} aria-label="${esc(t('rp2OpenA').replace('{0}',()=>c[2]()))}" data-on-click="${_on('_rp2Run',c[0],0,_EL)}">${esc(t('rp2Open'))}</button><button type="button" class="btn-sm btn-secondary rp2-pdf"${off} aria-label="${esc(t('rp2PdfA').replace('{0}',()=>c[2]()))}" data-on-click="${_on('_rp2Run',c[0],1,_EL)}">${_artIcon('download',12)} PDF</button></div></div>`}`;
 }
 function _rp2HistHtml(n){
   const R=_rp2();
@@ -165,7 +177,8 @@ function _rp2Paint(keepFocus){
       const me=_rp2Me(),mine=(R.log||[]).filter(x=>me&&x.by_user===me).slice(0,5);
       if(mine.length)out+=`<h2 class="rp2-h">${t('rp2Recent')}</h2><ul class="rp2-recent">${mine.map(x=>`<li><button type="button" class="rp2-rc" data-on-click="${_on('_rp2Reprint',x.id)}"><b>${esc(_rp2Name(x.report))}</b><span>${esc(x.title||'')}</span><bdi>${esc(x.no)}</bdi></button></li>`).join('')}</ul>`;
     }
-    RP2_AREAS.filter(([k])=>R.area==='all'||R.area===k).forEach(([k,l])=>{const list=cat.filter(c=>c[1]===k);if(list.length)out+=`<h2 class="rp2-h">${t(l)}</h2>${grid(list)}`;});
+    RP2_AREAS.filter(([k])=>R.area==='all'||R.area===k).forEach(([k,l])=>{const list=cat.filter(c=>c[1]===k&&!RP2_AWAY[c[0]]);if(list.length)out+=`<h2 class="rp2-h">${t(l)}</h2>${grid(list)}`;});
+    {const list=cat.filter(c=>RP2_AWAY[c[0]]&&(R.area==='all'||R.area===c[1]));if(list.length)out+=`<h2 class="rp2-h" id="rp2-away">${t('a6RpAway')}</h2>${grid(list)}`;}
     if(!out)out=_emptyState(t('rp2None'),{icon:'search'});
     if(R.area==='all'&&!q&&isAdmin())out+=`<div class="rp2-auto">${_rpiInboxHtml()}</div>`;
   }

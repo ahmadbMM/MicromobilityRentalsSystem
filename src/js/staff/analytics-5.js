@@ -93,6 +93,7 @@ function renderAnalytics(){
   try{_anEnsureWeather();}catch(e){}
   if(S.analyticsRange==='custom')S.analyticsRange='all'; // 'custom' (last-N) range was removed; fall back to All time
   const cont=document.getElementById('tab-analytics');if(!cont)return;
+  if(S.dataLoaded){_rpRun('rate',()=>showRatingsReport('team'));_rpRun('bf',()=>showRatingsReport('bf'));_rpRun('height',()=>printHeightBikeReport());}
   const c=_anCache;
   if(c&&c.key&&c.el===cont&&c.first&&cont.firstElementChild===c.first&&c.key===_anModelKey()){
     _applyAnView(document.querySelector(`#tab-analytics .an-nav-btn[data-anview="${S.anView}"]`)?S.anView:'overview');

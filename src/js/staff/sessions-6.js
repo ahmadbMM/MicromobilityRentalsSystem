@@ -425,6 +425,7 @@ function renderSessions(){
   _sessDraftInit();if(S._sessDraft&&!_sessDraftOn())S._sessDraft=null; // the form it was typed in is closed (saved, or another opened)
   _ssC=null;_n6rC=null;_n6rLC=null; // each session's numbers, worked out again for this paint
   if(!S.dataLoaded){const _el=document.getElementById('tab-sessions');if(_el)_el.innerHTML=skeletonList(5,true);return;}
+  _rpRun('lead',async sid=>{if(!S._n6rRota)await _n6rRotaLoad(true);return _n6rPrintLead(sid);});
   const sessions=allSessions();
   const allBikes=getBikes();
   const types=['Road','Hybrid','Mountain','Kids'];

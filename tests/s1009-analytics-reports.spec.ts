@@ -76,12 +76,13 @@ test.describe('@staff:analytics reports inbox', () => {
     await expect(row).toContainText('Petromin');
   });
 
-  test('the Height and bike report card opens Analytics on the riders\' heights, whichever view was used last', async ({ page }) => {
-    await boot(page);
-    await page.evaluate(`S.anView='revenue';setStaffTab('reports')`);
+  test('the Height and bike report card opens the report itself, over the riders\' heights in Analytics', async ({ page }) => {
+    await boot(page, { sessions: [{ id: 'h1', day: 'Friday', session_date: Y, capacity: 12, status: 'closed', created_at: 1 }], queue_entries: [{ id: 'h1a', session_id: 'h1', session_date: Y, session_day: 'Friday', queue_num: 1, name: 'Tall Rider', height: 181, type_preference: 'Road', status: 'done', paid: true, price: 50, registered_at: '2026-10-01T10:00:00Z' }] });
+    await expect.poll(() => page.evaluate('S.dataLoaded&&getQueue().length')).toBe(1);
+    await page.evaluate(`S.anView='revenue';S.analyticsRange='all';setStaffTab('reports')`);
     await page.locator('#tab-reports [data-rp2="height"] .rp2-go').click();
+    await expect(page.frameLocator('#rx-modal .rx-frame').locator('body')).toContainText('Tall Rider');
     await expect(page.locator('#tab-analytics .an-nav-btn.active')).toHaveText('Ridership');
-    await expect(page.locator('#tab-analytics')).toContainText('Rider heights');
   });
 
   test('the bell says a new close-out is ready, a kind staff can turn off', async ({ page }) => {

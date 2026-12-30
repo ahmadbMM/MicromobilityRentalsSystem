@@ -54,7 +54,9 @@ test.describe('@staff:reports PDF beside Open', () => {
     await expect(cards.first()).toBeVisible();
     const n = await cards.count();
     expect(n).toBeGreaterThan(10);
-    await expect(page.locator('#tab-reports .rp2-card .rp2-acts .rp2-go + .rp2-pdf')).toHaveCount(n);
+    // the cards that can only lead to another section stand apart, with no PDF of their own
+    await expect(page.locator('#rp2-away + .rp2-grid .rp2-card')).toHaveCount(2);
+    await expect(page.locator('#tab-reports .rp2-card .rp2-acts .rp2-go + .rp2-pdf')).toHaveCount(n - 2);
     await expect(card(page, 'satride').locator('.rp2-pdf')).toHaveText('PDF');
     // a card with no session to pick (no Victory Lap race here): both off
     await expect(card(page, 'vl').locator('.rp2-go')).toBeDisabled();

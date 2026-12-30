@@ -471,7 +471,7 @@ function _exDraw(noLoad){
   if(!noLoad&&(E.items==null||E.key!==E.from+'~'+E.to)&&!E.busy){_exLoad();return;}
   const ops=[...new Set((E.items||[]).map(i=>i.op||'—'))].sort();
   if(E.op&&E.items&&!E.busy&&!ops.includes(E.op))E.op=''; // an operator the new dates do not have: the box read All while the list stayed filtered to nobody
-  const list=_exShown();
+  const list=_exShown();if(E.items&&!E.busy&&!E.err)_rpRun('exc',()=>_exPrint());
   const sum={};EX_TYPES.forEach(([k])=>sum[k]={n:0,amt:0});
   list.forEach(i=>{const s=sum[i.type];if(s){s.n++;s.amt+=i.amt;}});
   const byOp={};list.forEach(i=>{const o=i.op||'—';const x=byOp[o]||(byOp[o]={n:0,amt:0,types:{}});x.n++;x.amt+=i.amt;x.types[i.type]=(x.types[i.type]||0)+1;});

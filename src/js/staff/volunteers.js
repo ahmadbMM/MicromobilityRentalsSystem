@@ -237,6 +237,7 @@ function renderVolunteers(listOnly){
     return;
   }
   if(!W.busy&&Date.now()-(W.fullAt||W.at)>600000)_vmLoad(); // a whole read at most every ten minutes; the Shifts tick reads its session's changes
+  _rpRun('vol',()=>_vbOpen(''));
   S._n6vKey=_n6vPaintKey();
   const body=({roster:_vmRosterHtml,sessions:_vmSessionsHtml,hours:_vmHoursHtml,applications:_vaHtml,activity:_vmActivityHtml,settings:_vmSettingsHtml}[v]||_vdShiftHtml)();
   el.innerHTML=`${head}${simple?'':_vmTabs()}<div class="vm-body vx-body">${body}</div>`;
