@@ -29075,6 +29075,7 @@ function _glEnd(d){const D=_glD;if(!D||D.busy)return;D.end=String(d);_glSay('');
 function _glClose(){_glD=null;closeConfirm();const b=document.getElementById('gl-btn');if(b)try{b.focus({preventScroll:true});}catch(_){}}
 async function _glSave(){
   const D=_glD,c=S.loggedIn||getSession(),m=S._gl;if(!D||D.busy||!c||!m||m.id!==D.id||c.id!==D.id)return;
+  if(D.run&&m.v&&m.v.goal&&m.v.goal.reached){_glClose();return;} // reached while the pop-up stood open: the card behind it says so, and nothing is replaced
   const n=+D.n||0;
   if(n<D.min||n>99||!D.end){_glSay(t(n&&n<D.min?'mgoLow':'mgoPick'));return;}
   if(_isOffline()){_glSay(t('errConnection'));return;}
