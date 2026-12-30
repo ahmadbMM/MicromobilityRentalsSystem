@@ -212,12 +212,13 @@ function feedAnswer(body) {
 }
 
 export const FEED_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
-// Each row is the app's own string of that name, in FEED_LANGS order: ride = icsRideTitle; the kinds = ev...Name;
+// Each row is the app's own string of that name, in FEED_LANGS order: ride = landJccCardTitle (a circuit night's name, Open
+// Sports Day; the circuit is its place, the row jcc); the kinds = ev...Name;
 // jcc, jyc, gym = evJccName, venueJyc, venueGymnation; meet = meetPointLbl; gather, start = commGatherShort,
 // commStartShort; doors, heat = vlDoorsShort, vlHeatShort; arrive, dinner = fhArrive, fhDinner (the Farm House Night); dRide, dMeet, dBike, dVisit = icsDesc...; gMale, gFemale, gMixed = sgMale,
 // sgFemale, sgMixed; alarm = icsAlarm.
 export const FEED_WORDS = {
-  ride: ['MicroMobility Ride', 'جولة مايكروموبيليتي', 'Sortie MicroMobility', 'Recorrido MicroMobility', 'Passeio MicroMobility', 'MicroMobility رائیڈ', 'MicroMobility राइड', 'Ride sa MicroMobility', 'MicroMobility राइड', 'MicroMobility রাইড', 'Kayuhan MicroMobility', 'MicroMobility Fahrt', 'Gowes MicroMobility', 'MicroMobilityライド', 'Заезд MicroMobility', 'MicroMobility 骑行'],
+  ride: ['Open Sports Day', 'يوم الرياضة المفتوح', 'Journée sportive ouverte', 'Jornada deportiva abierta', 'Dia de esporte aberto', 'اوپن اسپورٹس ڈے', 'ओपन स्पोर्ट्स डे', 'Open Sports Day', 'खुला खेल दिवस', 'ওপেন স্পোর্টস ডে', 'Hari Sukan Terbuka', 'Offener Sporttag', 'Hari Olahraga Terbuka', 'オープン・スポーツデー', 'Открытый день спорта', '开放运动日'],
   petromin: ['Petromin night', 'ليلة بترومين', 'Soirée Petromin', 'Noche Petromin', 'Noite Petromin', 'پیٹرومن کی رات', 'पेट्रोमिन की रात', 'Petromin night', 'पेट्रोमिन को रात', 'Petromin-এর রাত', 'Malam Petromin', 'Petromin-Abend', 'Malam Petromin', 'Petrominナイト', 'Вечер Petromin', 'Petromin 之夜'],
   swim: ['Triathlon Pool Session', 'جلسة مسبح الترايثلون', 'Séance piscine triathlon', 'Sesión de piscina de triatlón', 'Sessão de piscina de triatlo', 'ٹرائیتھلون پول سیشن', 'ट्रायथलॉन पूल सेशन', 'Triathlon Pool Session', 'ट्रायथलन पूल सेसन', 'ট্রায়াথলন পুল সেশন', 'Sesi Kolam Triatlon', 'Triathlon-Schwimmeinheit im Pool', 'Sesi Renang Triathlon', 'トライアスロン・プールセッション', 'Триатлон: тренировка в бассейне', '铁人三项泳池训练'],
   workshop: ['T100 Triathlon Prep', 'T100 التحضير للترايثلون', 'Préparation triathlon T100', 'Preparación de triatlón T100', 'Preparação para triatlo T100', 'T100 ٹرائیتھلون تیاری', 'T100 ट्रायथलॉन तैयारी', 'T100 Triathlon Prep', 'T100 ट्रायथलन तयारी', 'T100 ট্রায়াথলন প্রস্তুতি', 'Persediaan Triatlon T100', 'T100-Triathlon-Vorbereitung', 'Persiapan Triathlon T100', 'T100トライアスロン対策', 'Подготовка к триатлону T100', 'T100 铁人三项备赛'],

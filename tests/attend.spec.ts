@@ -63,7 +63,7 @@ test.describe('@customer:bookings who of a party is not coming', () => {
     await cantCome(page);
     await expect(box(page).locator('.cr-who label')).toHaveText(['Sara Test', 'Omar Test', 'Lina Test', 'Everyone']);
     await expect(box(page).locator('.cr-who input:checked')).toHaveCount(0);
-    await expect(box(page).locator('.cr-acts button')).toHaveText(['Move to another night', 'Cancel booking', 'Keep booking']);
+    await expect(box(page).locator('.cr-acts button')).toHaveText(['Move to another date', 'Cancel booking', 'Keep booking']); // one name for the move (the owner's pick 47, 2026-12-30)
     for (const b of await box(page).locator('.cr-who label, .cr-acts button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await box(page).locator('.cr-go').click(); // nobody ticked: said, nothing sent
     await expect(box(page).locator('.cr-err')).not.toBeEmpty();
@@ -210,16 +210,22 @@ test.describe('@customer:bookings Move to another night, and the wrong date', ()
     await expect(box(page)).toHaveCount(0); // the box does not come back after a move
   });
 
-  test('the Cancel dialog asks who too, and "wrong date" puts Move first', async ({ page }) => {
+  test('the Cancel dialog asks who too, with the dates to move to first; the reasons come after Cancel', async ({ page }) => {
     const rows = party(), sent = await rider(page, rows);
     await page.evaluate(`showCancelReasonModal('q1','')`);
     await expect(dlg(page).locator('.cr-who label')).toHaveText(['Sara Test', 'Omar Test', 'Lina Test', 'Everyone']);
-    await expect(dlg(page).locator('.cr-mv')).toHaveClass(/btn-secondary/);
-    const wrong = await page.evaluate(`CANCEL_REASONS.findIndex(x=>x[0]==='wrong_date')`) as number;
-    await dlg(page).locator('.cancel-reason-opt').nth(wrong).click();
-    await expect(dlg(page).locator('.cr-mv')).toHaveClass(/btn-primary/);
+    // since 2026-12-30 (the owner's pick 46) the dialog opens on the dates to move to and Cancel under them; the reasons come
+    // after Cancel, and the move's own button under the reasons (with its lead on "wrong date", 2026-12-25) went with it
+    await expect(dlg(page).locator('#cr-mvt')).toHaveText('Move to another date');
+    await expect(dlg(page).locator('#cr-mvl .dk-rs-opt')).toHaveCount(1); // the other circuit night; never the Saturday ride
+    await expect(dlg(page).locator('.cancel-reason-opt')).toHaveCount(0);
+    await dlg(page).locator('#cr-mvl .dk-rs-opt').click(); // nobody ticked: who is asked before anything moves
+    await expect(dlg(page).locator('.cr-err').last()).not.toBeEmpty();
+    expect(sent).toEqual([]);
+    await dlg(page).locator('.cr-go').click();
+    await expect(dlg(page).locator('.cancel-reason-opt').first()).toBeVisible();
+    await expect(dlg(page).locator('.cr-mv')).toHaveCount(0);
     await dlg(page).locator('.cancel-reason-opt').nth(0).click();
-    await expect(dlg(page).locator('.cr-mv')).toHaveClass(/btn-secondary/);
     await dlg(page).locator('.cr-go').click();
     await expect(dlg(page).locator('.cr-err').last()).not.toBeEmpty(); // who is asked before anything is sent
     expect(sent).toEqual([]);

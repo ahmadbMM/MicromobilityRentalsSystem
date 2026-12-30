@@ -6187,11 +6187,11 @@ body.view-staff .q-card.row-toreserve{background:rgba(109,40,217,.04);border-col
 #cancel-reason-modal .dk-cr-other{display:none;margin-top:2px;}
 #cancel-reason-modal .dk-cr-ta{width:100%;padding:10px 14px;background:rgba(var(--tint-rgb),.05);border:1.5px solid rgba(var(--tint-rgb),.1);border-radius:var(--sf-r-xs);color:var(--text);font-family:var(--font-body);font-size:var(--sf-fs-sm);font-weight:600;resize:vertical;min-height:80px;outline:medium none;}
 #cancel-reason-modal .dk-cr-go{flex:2;background:var(--red);border-color:var(--red);}
-#reschedule-modal .dk-rs-opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;padding:12px 14px;border-radius:var(--sf-r-xs);border:1px solid var(--border);background:var(--s2);color:var(--text);font-family:var(--font-body);cursor:pointer;opacity:1;margin-bottom:8px;}
-#reschedule-modal .dk-rs-opt-full{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;padding:12px 14px;border-radius:var(--sf-r-xs);border:1px solid var(--border);background:rgba(var(--tint-rgb),.02);color:var(--text);font-family:var(--font-body);cursor:not-allowed;opacity:.5;margin-bottom:8px;}
-#reschedule-modal .dk-rs-day{font-weight:600;font-size:var(--sf-fs-sm);}
-#reschedule-modal .dk-rs-st{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--green);}
-#reschedule-modal .dk-rs-st-full{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--red);}
+:is(#reschedule-modal,#cancel-reason-modal) .dk-rs-opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;padding:12px 14px;border-radius:var(--sf-r-xs);border:1px solid var(--border);background:var(--s2);color:var(--text);font-family:var(--font-body);cursor:pointer;opacity:1;margin-bottom:8px;}
+:is(#reschedule-modal,#cancel-reason-modal) .dk-rs-opt-full{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;padding:12px 14px;border-radius:var(--sf-r-xs);border:1px solid var(--border);background:rgba(var(--tint-rgb),.02);color:var(--text);font-family:var(--font-body);cursor:not-allowed;opacity:.5;margin-bottom:8px;}
+:is(#reschedule-modal,#cancel-reason-modal) .dk-rs-day{font-weight:600;font-size:var(--sf-fs-sm);}
+:is(#reschedule-modal,#cancel-reason-modal) .dk-rs-st{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--green);}
+:is(#reschedule-modal,#cancel-reason-modal) .dk-rs-st-full{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--red);}
 #reschedule-modal .dk-rs-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;}
 body:not(.view-staff) #reschedule-modal .dk-rs-head .dk-x{flex:none;min-width:44px;min-height:44px;margin:-10px;margin-inline-start:0;display:inline-flex;align-items:center;justify-content:center;}
 #reschedule-modal .dk-mb0{margin-bottom:0;}
@@ -10813,6 +10813,9 @@ body:not(.view-staff) .rl-acts .rl-ontime{grid-column:1/-1;}
    ticket, at the foot of Home's card, and "You have a place" */
 body:not(.view-staff) .wt-tk{display:grid;gap:12px;margin:14px 0;}
 body:not(.view-staff) .wt-tk .stc-row{margin:0;}
+/* a bike type that ran out today, on the ticket: the sentence, then the two ways on, one under the other (pick 57, 2026-12-30) */
+body:not(.view-staff) .tk-tyo-t{font-size:var(--fs-15);font-weight:600;line-height:1.35;color:var(--night-amber,var(--amber));}
+body:not(.view-staff) .tk-tyo .stc-row>button{white-space:normal;line-height:1.3;padding-block:8px;}
 body:not(.view-staff) .land-today .wt-here,body:not(.view-staff) .wt-b,body:not(.view-staff) .wt-here{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;min-width:0;padding-block:8px;line-height:1.3;white-space:normal;}
 body:not(.view-staff) .land-today>.stc-row{margin:14px 0 0;}
 body:not(.view-staff) :is(.wt-b,.wt-here) svg,body:not(.view-staff) .wt-ok svg{flex:none;}
@@ -11408,6 +11411,11 @@ body:not(.view-staff) #tab-myrides .mr-cx-chip{flex:none;padding:3px 10px;border
 body:not(.view-staff) #tab-myrides .mr-cx-w{margin-top:3px;font-size:var(--fs-13);color:var(--ink-2);font-variant-numeric:tabular-nums;}
 body:not(.view-staff) #tab-myrides .mr-cx-back{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:12px;}
 body:not(.view-staff) #tab-myrides .mr-cx-at{margin-top:2px;font-size:var(--fs-12);color:var(--ink-3);font-variant-numeric:tabular-nums;}
+/* a ride we called off: why, in the chip's amber, over the next date's button (pick 45, 2026-12-30) */
+body:not(.view-staff) .tot-vat{font-size:var(--fs-12);font-weight:400;text-transform:none;letter-spacing:0;white-space:nowrap;} /* "VAT included" beside a Total, on the review and the ticket (pick 40) */
+@media(max-width:380px){body:not(.view-staff) .cu-tk-total-k .tot-vat{display:block;}} /* a narrow ticket: under the word, so the amount stays on the row */
+body:not(.view-staff) #cancel-reason-modal .cr-mvl{margin:12px 0 8px;} /* the dates to move to, first in the Cancel dialog (pick 46) */
+body:not(.view-staff) #tab-myrides .mr-cx-why{margin-top:6px;font-size:var(--fs-13);font-weight:600;color:var(--amber);}
 /* bk9 the Bookings page (items 15-24, 2026-12-09). Day headings over the bookings ahead; a later booking's row in its
    event's colours (the ticket theme's own background and ink, .ticket-card.tk-th) that opens in place; the links under
    the title; the cancelled chips (by you neutral, by us amber); the past strip's owed mark; the compact locker rows; the
@@ -17357,7 +17365,7 @@ html[data-staff-theme="dark"] body.view-staff .dash-st.st-full{color:#25d184;}
 body.view-staff :is(.ssx-row,#spk-pop .spk-r-sub) .badge-full{color:var(--sf-green-ink,var(--green));}
 html[data-staff-theme="dark"] body.view-staff :is(.ssx-row,#spk-pop .spk-r-sub) .badge-full{color:#25d184;}
 /* the rider's Move booking: the night's times beside its date, quieter */
-#reschedule-modal .dk-rs-time{display:block;font-weight:400;}
+:is(#reschedule-modal,#cancel-reason-modal) .dk-rs-time{display:block;font-weight:400;}
 /* the picker's rows and headings keep their height in its scrolling list (a flex column shrank them below their words once
    the list ran long, seen in Safari's engine at iPhone size) */
 #spk-pop .spk-list>*{flex:none;}
@@ -18798,6 +18806,8 @@ html[dir="rtl"] .tp-flow-head{background:radial-gradient(60% 140% at 0% 100%,rgb
 .tp-know-row{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:var(--fs-13,13px);line-height:1.4;min-width:0;}
 .tp-know-k{font-weight:800;color:var(--tp-red-dk);min-width:76px;}
 .tp-know-v{min-width:0;overflow-wrap:anywhere;}
+/* the transfer block on the workshop's ticket (pick 48, 2026-12-30), in the ticket's own paints as the box above it */
+.ticket-card.th-paint .vt-tk:not(.vt-tk-done){background:var(--tp-wash);border-color:rgba(199,54,43,.18);color:var(--tp-ink);}
 /* the ticket: canvas white, a wash of yellow and teal along its foot */
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-paint,body:not(.view-staff) .land-today.tk-th.th-paint{
   --night:var(--tp-canvas);--night-2:var(--tp-wash);--night-ink:var(--tp-ink);--night-ink-2:rgba(31,42,68,.7);--night-line:rgba(31,42,68,.16);--neon:var(--tp-red);
@@ -20571,6 +20581,7 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .cu-tk-btns{display:flex;f
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .cu-tk-btns>*{flex:1 1 0;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .cu-tk-btns>.cu-tk-live{flex-basis:100%;}
 body:not(.view-staff) .tk-acts-list{display:grid;gap:10px;padding:4px 20px 20px;}
+@media(max-width:380px){body:not(.view-staff) .tk-acts-list{padding-inline:0;}} /* a narrow phone: "Move to another date" on one line (pick 47, 2026-12-30) */
 body:not(.view-staff) .tk-acts-list .tk-act{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;font-size:var(--fs-15);font-weight:600;}
 body:not(.view-staff) .tk-acts-dlg .chrome-dt{overflow-wrap:anywhere;}
 body:not(.view-staff) .cal-on{display:inline-flex;align-items:center;gap:4px;color:var(--go);font-size:var(--fs-13);font-weight:600;}
