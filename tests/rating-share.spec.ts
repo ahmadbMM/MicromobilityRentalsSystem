@@ -41,7 +41,7 @@ async function boot(page: Page) {
   // Every string the pictures draw, in order.
   await page.evaluate(`(() => { window.__drawn = []; const f = CanvasRenderingContext2D.prototype.fillText;
     CanvasRenderingContext2D.prototype.fillText = function (s, ...a) { window.__drawn.push(String(s)); return f.call(this, s, ...a); }; })()`);
-  await page.evaluate(`setStaffTab('analytics');setAnView('ratings')`);
+  await page.evaluate(`S.analyticsRange='all';setStaffTab('analytics');setAnView('ratings')`);
   await expect(page.locator('#tab-analytics .an-rate-card')).toHaveCount(2);
 }
 const drawn = (page: Page) => page.evaluate(`window.__drawn.slice()`) as Promise<string[]>;

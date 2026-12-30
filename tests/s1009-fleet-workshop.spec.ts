@@ -211,7 +211,7 @@ test.describe('@staff:workshop money, parts and mechanic', () => {
       cashier_sales: [{ id: 'x1', receipt_id: 'ws.42.ab', session_id: null, name: 'Workshop W-0042', category: 'workshop', qty: 1, price: 350, pay: 'paid', created_at: new Date().toISOString() }],
     });
     await page.waitForFunction("(S.cashSales||[]).length>0");
-    await page.evaluate("setStaffTab('analytics');setAnView('revenue')");
+    await page.evaluate("S.analyticsRange='all';setStaffTab('analytics');setAnView('revenue')");
     await expect(page.locator('.an-ws-card')).toContainText('350');
   });
 
