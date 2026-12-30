@@ -94,6 +94,7 @@ with expected(fname, want_definer, note) as (values
   ('_hub_award', true, 'the Community tab: reaches tables nobody can read (20261111100000)'),
   ('_hub_level_row', true, 'the Community tab: reaches tables nobody can read (20261111100000)'),
   ('_hub_club_row', true, 'the Community tab: reaches tables nobody can read (20261111100000)'),
+  ('_hub_rode', false, 'the Community tab: whether a booking counts as ridden, a plain test folded into the counts (20261231140000)'),
   ('_hub_n', true, 'the Community tab: reaches tables nobody can read (20261111100000)'),
   ('_hub_club_n', true, 'the Community tab: reaches tables nobody can read (20261111100000)'),
   ('hub_pulse', true, 'the Community tab reach: reaches tables nobody can read (20261114000100)'),
