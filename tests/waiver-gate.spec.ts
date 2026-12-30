@@ -37,10 +37,11 @@ test.describe('@customer:waiver desk-added booking waiver', () => {
     await expect.poll(() => open(page)).toBe(true);
     const m = page.locator('#waiver-gate');
     await expect(m.locator('#wg-title')).toHaveText('Ride waiver');
-    await expect(m.locator('.wg-ev')).toHaveText('Jeddah Corniche Circuit');
+    await expect(m.locator('.wg-ev')).toHaveText('Open Sports Day');
     await expect(m.locator('.wg-ln').nth(0)).toContainText('Sunday');
     await expect(m.locator('.wg-ln').nth(1)).toContainText('9 PM');
-    await expect(m.locator('.wg-ln')).toHaveCount(2); // the circuit is the ride's name and its place: said once
+    await expect(m.locator('.wg-ln')).toHaveCount(3);
+    await expect(m.locator('.wg-ln').nth(2)).toHaveText('Jeddah Corniche Circuit'); // the night's place, said once (2026-12-30)
     await expect(m.locator('.wg-riders li')).toHaveText(['#3Spec Rider', '#4Friend Rider']);
     await expect(m.locator('.wg-text')).toContainText('at my own risk');
     await expect(m.locator('.gate-out')).toHaveText('Log out'); // the only way off: no close

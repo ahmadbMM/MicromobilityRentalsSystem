@@ -1,5 +1,6 @@
 -- ============================================================================
--- The workshop's bank transfer on its ticket (the owner's pick 48 of the customer-experience round, 2026-12-30).
+-- The workshop's bank transfer on its ticket (the owner's pick 48 of the customer-experience round, 2026-12-30), and the
+-- circuit night's name in the riders' updates and notifications (pick 44), at the end.
 --
 -- A Tee Painting Workshop place (ride_kind 'paint') is paid by bank transfer, and its ticket said only "Pending". The
 -- ticket now carries what a race's ticket has: the account, and a picture of the transfer receipt that staff confirm.
@@ -15,8 +16,14 @@
 -- Each function is patched in place from its live text (the kind list is found exactly once, or the file stops), so
 -- SECURITY DEFINER, the search_path and the grants stay as they are. Runs twice without harm.
 --
+-- The night's name: a circuit night is called Open Sports Day, the circuit is its place. The words of the Updates page and
+-- of the notifications take a ride's name from push_words 'kind:jcc', which still held the circuit's name in all 16
+-- languages ("Jeddah Corniche Circuit will not take place"). Its titles become the app's own words for the night
+-- (landJccCardTitle, as FEED_WORDS.ride in functions/api/ics.js). No other key and no function changes.
+--
 -- Undo: in each of the three functions take ", 'paint'" out of the kind list again (and out of the 'have' line of
 --       customer_vl_ticket). Receipts already sent stay in vl_receipts.
+--       The name: the 'kind:jcc' titles of 20261114000200, 20261120230000 and 20261228135000.
 -- Run supabase/checks/security-attributes.sql after.
 -- ============================================================================
 begin;
@@ -80,6 +87,27 @@ begin
   end if;
 end $chk$;
 
+update public.push_words w set title = v.title
+  from (values
+  ('en', 'Open Sports Day'), ('ar', 'يوم الرياضة المفتوح'),
+  ('fr', 'Journée sportive ouverte'), ('es', 'Jornada deportiva abierta'),
+  ('pt', 'Dia de esporte aberto'), ('ur', 'اوپن اسپورٹس ڈے'),
+  ('hi', 'ओपन स्पोर्ट्स डे'), ('tl', 'Open Sports Day'),
+  ('ne', 'खुला खेल दिवस'), ('bn', 'ওপেন স্পোর্টস ডে'),
+  ('ms', 'Hari Sukan Terbuka'), ('de', 'Offener Sporttag'),
+  ('id', 'Hari Olahraga Terbuka'), ('ja', 'オープン・スポーツデー'),
+  ('ru', 'Открытый день спорта'), ('zh', '开放运动日')
+  ) as v(lang, title)
+ where w.key = 'kind:jcc' and w.lang = v.lang and w.title is distinct from v.title;
+
+do $nm$
+begin
+  if (select count(*) from public.push_words where key = 'kind:jcc') < 16
+     or exists (select 1 from public.push_words where key = 'kind:jcc' and lang = 'en' and title <> 'Open Sports Day') then
+    raise exception 'push_words kind:jcc does not name the night in its 16 languages';
+  end if;
+end $nm$;
+
 insert into supabase_migrations.schema_migrations (version, name)
 values ('20261231140000', 'cx30_ticket')
 on conflict (version) do nothing;
@@ -88,7 +116,8 @@ commit;
 
 notify pgrst, 'reload schema';
 
--- Check (expect three times true):
+-- Check (expect four times true):
 select position($s$'alula', 'paint')$s$ in pg_get_functiondef('public.customer_vl_ticket(text,text,text,text,text)'::regprocedure)) > 0 as rider_takes_workshop,
        position($s$'alula', 'paint')$s$ in pg_get_functiondef('public.staff_vl_receipt(text,boolean)'::regprocedure)) > 0 as staff_confirm_takes_workshop,
-       position($s$'alula', 'paint')$s$ in pg_get_functiondef('public.staff_vl_receipt_put(text,text)'::regprocedure)) > 0 as staff_upload_takes_workshop;
+       position($s$'alula', 'paint')$s$ in pg_get_functiondef('public.staff_vl_receipt_put(text,text)'::regprocedure)) > 0 as staff_upload_takes_workshop,
+       (select title from public.push_words where key = 'kind:jcc' and lang = 'en') = 'Open Sports Day' as night_named;

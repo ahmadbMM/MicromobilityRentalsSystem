@@ -11512,6 +11512,14 @@ body:not(.view-staff) .tot-vat{font-size:var(--fs-12);font-weight:400;text-trans
 body:not(.view-staff) #cancel-reason-modal .cr-mvl{margin:10px -2px 6px;padding:2px;max-height:46vh;overflow-y:auto;overscroll-behavior:contain;}
 body:not(.view-staff) :is(#reschedule-modal,#cancel-reason-modal) :is(.dk-rs-opt,.dk-rs-opt-full){border-color:var(--line-3);border-radius:var(--r-ctl);background:var(--card);}
 body:not(.view-staff) #cancel-reason-modal .cr-mvl>:last-child{margin-bottom:0;}
+/* a party's riders stand over the dates and the whole dialog scrolls: Cancel and Keep booking stay at its foot */
+body:not(.view-staff) #cancel-reason-modal .cr-mvl~.cr-acts{position:sticky;bottom:0;margin:0 -2px;padding:8px 2px 20px;background:inherit;}
+body:not(.view-staff) #cancel-reason-modal .cr-mvl~.err-note{margin:0 0 20px;}
+body:not(.view-staff) #cancel-reason-modal .modal-box:has(.cr-mvl){padding-bottom:0;scroll-padding-bottom:140px;} /* a tick or what is missing comes into view over them */
+body:not(.view-staff) #cancel-reason-modal .modal-box:focus{outline:none;}
+/* a date on its way: the others step back, the tapped one stays */
+body:not(.view-staff) #cancel-reason-modal :is(.cr-mvl button,.cr-mvl~.cr-acts .cr-go):disabled:not([aria-busy="true"]){opacity:.45;cursor:default;}
+body:not(.view-staff) #cancel-reason-modal .cr-mvl button[aria-busy="true"]{border-color:var(--go);background:var(--go-wash);cursor:progress;}
 body:not(.view-staff) #tab-myrides .mr-cx-why{margin-top:6px;font-size:var(--fs-13);font-weight:600;color:var(--amber);}
 /* bk9 the Bookings page (items 15-24, 2026-12-09). Day headings over the bookings ahead; a later booking's row in its
    event's colours (the ticket theme's own background and ink, .ticket-card.tk-th) that opens in place; the links under

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
+import { stubSupabase, loginCustomer, unlockStaff, waitForSb } from './helpers/supabase';
 
 // The customer-experience round of 30 Dec 2026, the ticket's package: a circuit night is named Open Sports Day after the booking
 // too (44), a ride we called off keeps its reason and the next date to book (45), Cancel offers Move to another date first (46),
@@ -139,6 +139,83 @@ test.describe('@customer:bookings cx30 Move to another date first, then Cancel (
     await expect(dlg.locator('.cr-go')).toBeInViewport({ ratio: 1 });
   });
 
+  // a move answered after `wait` ms, and what was sent
+  async function moves(page: Page, id: string, wait = 0) {
+    const sent: Record<string, unknown>[] = [];
+    await page.route(/\/rest\/v1\/rpc\/customer_booking_change/, async (route) => {
+      sent.push((route.request().postDataJSON() as { p_change: Record<string, unknown> }).p_change);
+      if (wait) await new Promise((r) => setTimeout(r, wait));
+      await route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' },
+        body: JSON.stringify({ ok: true, applied: true, rows: [{ id, name: 'Spec Rider', now: { status: 'waiting' } }], wait: [], more: 0, lockers: 0 }) });
+    });
+    await page.evaluate(`S.loggedIn=getSession();S._chgGone=false`);
+    return sent;
+  }
+
+  test('two quick taps on Cancel in More move nothing, and the keyboard starts on the dialog, not on a date', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, [1, 3, 4, 5, 6, 7, 8, 9].map((k) => jcc('u' + k, off(k))), [bk('u1', off(1))]);
+    const id = await idOf(page, 'u1'), sent = await moves(page, id);
+    await page.evaluate(`_loadRiderPart('attend')`);
+    await page.evaluate(`_tkActsOpen(${JSON.stringify(id)},'cal.share.edit.resch.cancel')`);
+    const b = (await page.locator('.tk-act-cancel').boundingBox())!, at: [number, number] = [b.x + b.width / 2, b.y + b.height / 2];
+    await page.mouse.click(...at);
+    const dlg = page.locator('#cancel-reason-modal');
+    await expect(dlg.locator('#cr-mvl button')).toHaveCount(7);
+    await expect(dlg.locator('.modal-box')).toBeFocused();
+    await page.mouse.click(...at);
+    await page.keyboard.press('Enter');
+    await expect.poll(() => page.evaluate(`document.getElementById('cr-mvl').inert`)).toBe(false);
+    expect(sent).toEqual([]);
+    await expect(dlg.locator('#cr-mvl button')).toHaveCount(7); // still there, and now it can be used
+    await dlg.locator('#cr-mvl button').first().click();
+    await expect.poll(() => sent.map((c) => c.to)).toEqual(['u3']);
+  });
+
+  test('a move on its way: no second date, no Cancel and no Keep booking until the answer is here', async ({ page }) => {
+    await open(page, [jcc('u2', off(2)), jcc('u4', off(4)), jcc('u6', off(6))], [bk('u2', off(2))]);
+    const id = await idOf(page, 'u2'), sent = await moves(page, id, 1500);
+    await page.evaluate(`showCancelReasonModal(${JSON.stringify(id)})`);
+    const dlg = page.locator('#cancel-reason-modal');
+    await dlg.locator('#cr-mvl button').first().click();
+    await expect(dlg.locator('#cr-mvl button').first()).toHaveAttribute('aria-busy', 'true');
+    await expect(dlg.locator('button:not([disabled])')).toHaveCount(0);
+    await page.evaluate(`closeCancelReasonModal();_crMoveTo('u6')`);
+    await page.mouse.click(4, 4); // beside the dialog
+    await expect(dlg.locator('#cr-mvl')).toBeVisible();
+    await expect(dlg.locator('[role="dialog"]')).toHaveCount(0);
+    expect(sent.map((c) => c.to)).toEqual(['u4']);
+  });
+
+  test('a move that got no answer: the dialog can be used again', async ({ page }) => {
+    await open(page, [jcc('u2', off(2)), jcc('u4', off(4))], [bk('u2', off(2))]);
+    await page.route(/\/rest\/v1\/rpc\/customer_booking_change/, (route) => route.abort());
+    await page.evaluate(`S.loggedIn=getSession();S._chgGone=false;showCancelReasonModal(${JSON.stringify(await idOf(page, 'u2'))})`);
+    const dlg = page.locator('#cancel-reason-modal');
+    await dlg.locator('#cr-mvl button').click();
+    await expect(dlg.locator('#err-note')).toBeVisible();
+    await expect(dlg.locator('#cr-mvl button')).toBeEnabled();
+    await dlg.getByRole('button', { name: 'Keep booking' }).click();
+    await expect(dlg.locator('[role="dialog"]')).toHaveCount(0);
+  });
+
+  for (const [w, h, riders, dates] of [[390, 844, 3, 5], [360, 640, 4, 5], [320, 640, 3, 3]])
+    test(`a party of ${riders} at ${w}x${h}: Cancel and Keep booking stay in sight, over the riders and the dates`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await open(page, [jcc('u1', off(1)), ...Array.from({ length: dates }, (_, k) => jcc('d' + k, off(3 + k)))],
+        Array.from({ length: riders }, (_, k) => bk('u1', off(1), { name: ['Sara Rider', 'Omar Rider', 'Lina Rider', 'Nora Rider'][k] })));
+      await page.evaluate(`showCancelReasonModal(getQueue()[0].id)`);
+      const dlg = page.locator('#cancel-reason-modal'), acts = dlg.locator('.cr-acts button');
+      for (const b of [acts.first(), acts.last()]) await expect(b).toBeInViewport({ ratio: 1 });
+      const inBox = () => page.evaluate(`(()=>{const b=document.querySelector('#cancel-reason-modal .modal-box').getBoundingClientRect(),k=document.querySelector('#cancel-reason-modal .cr-acts button:last-child').getBoundingClientRect();return k.bottom<=b.bottom;})()`);
+      expect(await inBox()).toBe(true);
+      await dlg.locator('#cr-mvl button').first().click(); // nobody ticked: who is asked, and it can be read over the buttons
+      const err = dlg.locator('.cr-err').last();
+      await expect(err).not.toBeEmpty();
+      expect((await err.boundingBox())!.y + (await err.boundingBox())!.height).toBeLessThanOrEqual((await acts.first().boundingBox())!.y);
+      expect(await inBox()).toBe(true);
+    });
+
   test('a date tapped there moves the booking, and the dialog goes', async ({ page }) => {
     const rows = [bk('u2', off(2))];
     const moved: string[] = [];
@@ -266,13 +343,54 @@ test.describe('@customer:paint cx30 the workshop ticket carries its bank transfe
   });
 
   test('a database that does not take it yet: the first tap puts the ticket back as it was, with nothing said', async ({ page }) => {
-    await open(page, [paint], [tpRow()], { 'rpc:customer_vl_ticket': false });
+    await open(page, [paint], [tpRow()], { 'rpc:customer_vl_ticket': false, 'rpc:customer_token_ok': true });
     const tk = rides(page).locator('.ticket-card').first();
     await tk.locator('.vt-tk .btn-primary').click();
     await expect(rides(page).locator('.vt-tk')).toHaveCount(0);
     await expect(page.locator('#vl-ticket-gate .vt-box')).toHaveCount(0);
     await expect(page.locator('.toast')).toHaveCount(0);
     await expect(rides(page).locator('.cu-pay-due')).toContainText('Pending');
+  });
+
+  test('answered no because the sign-in ended, or because the place is gone: said as that, and the way to pay is not lost', async ({ page }) => {
+    await open(page, [paint], [tpRow()], { 'rpc:customer_vl_ticket': false, 'rpc:customer_token_ok': true });
+    // staff cancelled the place a minute ago: this phone does not know yet
+    await page.evaluate(`(()=>{const o=loadData;loadData=async()=>{getQueue()[0].status='cancelled';loadData=o;};})()`);
+    await rides(page).locator('.vt-tk .btn-primary').click();
+    await expect(page.locator('.toast')).toContainText(await page.evaluate(`t('errChangedElsewhere')`) as string);
+    expect(await page.evaluate(`!!S._tpNo`)).toBe(false);
+    await page.evaluate(`(()=>{getQueue()[0].status='waiting';renderMyRides();})()`);
+    await expect(rides(page).locator('.vt-tk')).toHaveCount(1);
+    // the sign-in ended in another place
+    await page.route(/rpc\/customer_token_ok/, (r) => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: 'false' }));
+    await rides(page).locator('.vt-tk .btn-primary').click();
+    await expect.poll(() => page.evaluate(`!!getSession()`)).toBe(false);
+    expect(await page.evaluate(`!!S._tpNo`)).toBe(false);
+  });
+
+  test('staff on a computer: the row has the reference and the receipt, one tap away, under its own heading', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.clock.setFixedTime(new Date(NOW));
+    n = 0;
+    await stubSupabase(page, { bikes: [], sessions: [paint, jcc('u2', off(2))], vl_receipts: [{ entry_id: 'q1abcdefg', img: 'data:image/png;base64,iVBORw0KGgo=' }],
+      queue_entries: [tpRow({ vl_ticket: 'buy', vl_receipt_at: '2027-01-05T10:00:00Z' }), tpRow({ name: 'Paid Rider', customer_id: 'c2', paid: true, pay_method: 'cash' }), tpRow({ name: 'Owing Rider', customer_id: 'c4' }), bk('u2', off(2), { name: 'Night Rider', customer_id: 'c3' })] });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.evaluate(`setStaffTab('queue');S.sfSession='${TP}';renderStaffQueue()`);
+    const table = page.locator('#tab-queue .queue-table-desktop-wrap'), row = (name: string) => table.locator('tbody tr', { hasText: name });
+    await expect(table.locator('thead th', { hasText: 'Transfer receipt' })).toHaveCount(1);
+    await expect(row('Spec Rider').locator('.ktb-ref')).toHaveText(/^KB[A-Z0-9]{1,6}$/);
+    await expect(row('Spec Rider').locator('.vt-chip')).toHaveCount(1);
+    await expect(row('Owing Rider').locator('.vt-chip')).toHaveText('Buying, no receipt'); // nothing was asked, so nothing is unanswered
+    await expect(row('Paid Rider').locator('.vt-chip, .ktb-ref')).toHaveCount(0); // paid at the booth: nothing to look for
+    await row('Spec Rider').locator('.vt-chip').click();
+    await expect(page.locator('#vt-rc-title')).toHaveText('Transfer receipt');
+    await page.locator('.vt-rc-box .x-close').click();
+    // every session together: a circuit booking has no receipt, and its bike is not said a second time
+    await page.evaluate(`S.sfSession='all';renderStaffQueue()`);
+    await expect(row('Night Rider')).toHaveCount(1);
+    await expect(row('Night Rider').locator('.kt-bike-cell, .vt-chip, .ktb-ref')).toHaveCount(0);
   });
 
   test('a paid place, a receipt sent, and a party of staff’s making', async ({ page }) => {
@@ -308,6 +426,22 @@ test.describe('@customer:bookings cx30 a bike type that ran out tonight (57)', (
     await page.locator('#reschedule-modal .x-close').click();
     await box.locator('button').first().click();
     await expect.poll(() => page.evaluate(`S.custTab+'|'+S.selSession`)).toBe('register|t0');
+  });
+
+  test('staff closing a type on a circuit night read that its riders are told; on another ride they do not', async ({ page }) => {
+    await page.clock.setFixedTime(new Date(NOW));
+    await stubSupabase(page, { bikes: [], sessions: [jcc('t0', off(0)), jcc('w1', off(1), { ride_kind: 'wed', event_kind: 'community' })], queue_entries: [] });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.evaluate(`setStaffTab('sessions')`);
+    await expect.poll(() => page.evaluate(`typeof showTypeClose`)).toBe('function');
+    const body = page.locator('#tc-box .chrome-dbody');
+    await page.evaluate(`showTypeClose('t0')`);
+    await expect(body).toContainText('read on their ticket that it has run out');
+    await page.evaluate(`closeConfirm();showTypeClose('w1')`);
+    await expect(body).toContainText('Tap a type to close it.');
+    await expect(body).not.toContainText('run out');
   });
 
   test('not for a type still open, a rider checked in, or one with a bike set aside', async ({ page }) => {

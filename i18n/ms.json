@@ -3143,6 +3143,7 @@
   "tcapLine": "Tempat bagi setiap jenis basikal: {0}",
   "closeTypesBtn": "Tutup jenis basikal",
   "closeTypesSub": "Ketik jenis untuk menutupnya. Penunggang tidak boleh menempah jenis yang ditutup pada sesi ini; tempahan yang sudah dibuat kekal, dan kakitangan masih boleh menambah penunggang.",
+  "closeTypesDay": "Pada malam itu sendiri, penunggang yang menempah jenis yang ditutup dan belum daftar masuk akan membaca pada tiket mereka bahawa jenis itu sudah habis.",
   "closeTypesLast": "Sekurang-kurangnya satu jenis perlu kekal dibuka. Untuk menghentikan semua tempahan, tutup sesi.",
   "typesClosedChip": "Jenis basikal ditutup: {0}",
   "undoTypesClosed": "Jenis basikal ditutup",

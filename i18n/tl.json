@@ -3143,6 +3143,7 @@
   "tcapLine": "Mga puwesto bawat uri ng bisikleta: {0}",
   "closeTypesBtn": "Isara ang mga uri ng bisikleta",
   "closeTypesSub": "I-tap ang isang uri para isara ito. Hindi makakapag-book ang mga rider ng saradong uri sa sesyong ito; mananatili ang mga booking na nagawa na, at makakapagdagdag pa rin ng rider ang staff.",
+  "closeTypesDay": "Sa mismong gabi, mababasa ng mga rider na naka-book sa saradong uri at hindi pa naka-check in sa kanilang ticket na naubos na ito.",
   "closeTypesLast": "Kailangang may kahit isang uri na manatiling bukas. Para ihinto ang lahat ng booking, isara ang sesyon.",
   "typesClosedChip": "Mga saradong uri ng bisikleta: {0}",
   "undoTypesClosed": "Mga saradong uri ng bisikleta",
