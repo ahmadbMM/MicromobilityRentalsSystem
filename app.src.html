@@ -11361,7 +11361,7 @@ function _mchCardHtml(pv,fn){
   if(!pv&&(!_mchLive()||!_mchLkOn('home_card')))return'';
   const kt=!!(S._mchP&&S._mchP.ktri_open);
   return`<button type="button" class="mch-card${_mchLkAcc(pv)}" data-on-click="${_on(fn||'_mchOpen')}">
-    <span class="mch-card-pic"><img src="/assets/merch/tee-black-back.webp" alt="" loading="eager" decoding="async"></span>
+    <span class="mch-card-pic"><img src="/assets/merch/tee-black-back-card.webp" alt="" loading="eager" decoding="async"></span>
     <span class="mch-card-copy"><span class="mch-card-kick">${esc(_mchLkTx('badge',t('mchKick'),pv))}</span><span class="mch-card-title">${_mchLkTitle('card_title',pv)}</span>
       <span class="mch-card-meta">${esc(_mchLkTx('card_text',t(kt?'mchMetaKt':'mchMeta'),pv))}</span></span>
     <span class="feat-go">${_cuIc('go',18,true)}</span>
