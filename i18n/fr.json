@@ -14872,5 +14872,17 @@
   "wpBizH2": "Deuxième récompense : points",
   "wpBizP2": "Deuxième récompense : réduction %",
   "wpBizDays": "Jours de validité d’un code",
-  "wpBizFrom": "Compter les heures à partir du"
+  "wpBizFrom": "Compter les heures à partir du",
+  "bdxBtn": "Détails de la réservation",
+  "bdxMore": "Plus pour cette réservation",
+  "bdxCome": "Arrivée à",
+  "bdxGrpPhone": "Téléphone du contact",
+  "vkStTitle": "Inscription sur le site de Kamin Sports",
+  "vkStBoth": "Pareil pour le partenaire, {0} (une inscription couvre l’équipe)",
+  "vlPrHere": "À cette date, sans partenaire",
+  "vlPrNew": "Pas encore de réservation",
+  "vlPrNewHint": "Trouvez son compte. Il est réservé à cette date et ajouté à l’équipe.",
+  "vlPrFind": "Nom, téléphone ou e-mail",
+  "vlPrNoAcct": "Aucun compte trouvé.",
+  "vlPrNeedRace": "Donnez d’abord une course en double à cet athlète, dans Détails de la course."
 }

@@ -70,7 +70,7 @@ function _vlStaffPaint(){
 function _vlAthleteEdit(id){
   const e=_qGet(id)||getQueue().find(x=>x.id===id);if(!e)return;
   const v=_vlOf(e)||{};
-  S._vlAe={id,race:v.race||'',div:v.div||'',shirt:v.shirt||'',t5k:v.t5k||'',tk:e.vlTicket||'',team:v.team?'keep':(v.pair||_vlIsDbl(v.race)?'none':'new'),code:'',both:true,busy:false,
+  S._vlAe={id,race:v.race||'',div:v.div||'',shirt:v.shirt||'',t5k:v.t5k||'',tk:e.vlTicket||'',reg:e.vlTicket==='have'?'have':'no',regBoth:true,team:v.team?'keep':(v.pair||_vlIsDbl(v.race)?'none':'new'),code:'',both:true,busy:false,
     first:v.first||'',last:v.last||'',email:v.email||'',phone:v.phone||''}; // the Arena race: the details as the athlete typed them (2026-10-28)
   _vlAePaint();
 }
@@ -81,7 +81,7 @@ function _vlAeBack(){S._vlAe=null;if(S._vlSt)_vlStaffPaint();else _vlClose();}
 function _vlAePaint(){
   const a=S._vlAe;if(!a)return;
   const e=_qGet(a.id)||getQueue().find(x=>x.id===a.id);if(!e){_vlAeBack();return;}
-  const v=_vlOf(e)||{},mate=_vlMate(e),dbl=_vlIsDbl(a.race),s=_sessGet(e.sessionId),K=_rk(s),ar=_isArena(s);
+  const v=_vlOf(e)||{},mate=_vlMate(e),dbl=_vlIsDbl(a.race),s=_sessGet(e.sessionId),K=_rk(s),ar=_isArena(s),kam=_vlKamin(s);
   const box=(k,lbl,ty)=>`<div class="form-group"><label for="vl-ae-${k}">${t(lbl)}</label><input type="${ty}" id="vl-ae-${k}" class="vl-ae-in" maxlength="120" value="${esc(a[k])}" data-on-input="${_on("_on_vlAe_in",_EV,_EL,k)}"></div>`;
   const sel=(id,k,opts)=>`<select id="${id}" class="filter-select" data-on-change="${_on("_vlAeSet",k,_P("value"))}">${opts.map(([x,l])=>`<option value="${esc(x)}"${a[k]===x?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
   const h=_vlHost();h.style.display='block';
@@ -96,10 +96,12 @@ function _vlAePaint(){
       <div class="form-group"><label for="vl-ae-shirt">${t('vlShirtLabel')}</label>${sel('vl-ae-shirt','shirt',[['','—'],...VL_SHIRTS.map(x=>[x,x])])}</div>
       <div class="form-group"><label for="vl-ae-t5">${t('vlT5Label')}</label>${sel('vl-ae-t5','t5k',[['','—'],...VL_T5K.map(x=>[x,_vlT5Txt(x)])])}</div>
     </div>
-    <div class="form-row">
+    ${kam?`<div class="form-group"><label for="vl-ae-reg">${t('vkStTitle')}</label>${sel('vl-ae-reg','reg',[['have',t('defeRegColYes')],['no',t('defeRegColNo')]])}
+      ${mate?`<label class="vl-ae-both"><input type="checkbox"${a.regBoth?' checked':''} data-on-change="${_on("_vlAeSet","regBoth",_P("checked"))}"> ${esc(t('vkStBoth').replace('{0}',_vlName(mate)))}</label>`:''}</div>`
+    :`<div class="form-row">
       <div class="form-group"><label for="vl-ae-tk">${t('vtColTicket')}</label>${sel('vl-ae-tk','tk',[['',t('vtColNone')],['have',t('vtColHave')],['buy',t({paid:'vtColPaid',sent:'vtColSent'}[_vtStaffKey(e)]||'vtColBuy')]])}</div>
       <div class="form-group vt-ae-rc">${e.vlReceiptAt||_editOk('queue')?`<button type="button" class="btn-secondary" data-on-click="${_on("_vtRcptOpen",e.id)}">${t(e.vlReceiptAt?'vtViewRcpt':'vtUpStaff')}</button>`:''}</div>
-    </div>`}
+    </div>`}`}
     ${dbl?`<div class="form-group"><label id="vl-ae-team">${t('vlTeamLabel')}</label>
       <div class="toggle-group vl-modes" role="group" aria-labelledby="vl-ae-team">${[...(v.team?[['keep',t('vlAeKeep').replace('{0}',v.team)]]:[]),['new',t('vlTeamNew')],['join',t('vlTeamJoin')],['none',t('vlAeNone')]].map(([k,l])=>`<button type="button" class="toggle-btn${a.team===k?' active':''}" aria-pressed="${a.team===k?'true':'false'}" data-on-click="${_on("_vlAeSet","team",k)}">${esc(l)}</button>`).join('')}</div>
       ${a.team==='join'?`<label for="vl-ae-code" class="sr-only">${t('vlTeamCode')}</label><input type="text" id="vl-ae-code" dir="ltr" class="vl-ae-code" placeholder="${K.pfx}-XXXX" value="${esc(a.code)}" data-on-input="${_on("_on_vlAe_code",_EV,_EL)}">`:''}
@@ -112,7 +114,9 @@ function _vlAePaint(){
 async function _vlAeSave(){
   const a=S._vlAe;if(!a||a.busy)return;
   const e=_qGet(a.id)||getQueue().find(x=>x.id===a.id);if(!e){_vlAeBack();return;}
-  const v=_vlOf(e)||{},dbl=_vlIsDbl(a.race),mate=_vlMate(e),ar=_isArena(_sessGet(e.sessionId));
+  const v=_vlOf(e)||{},dbl=_vlIsDbl(a.race),mate=_vlMate(e),ar=_isArena(_sessGet(e.sessionId)),kam=_vlKamin(_sessGet(e.sessionId));
+  // paid on the organiser's website: registered there or not, written only when staff changed it (an unanswered place stays so)
+  const tkP=x=>kam?_vkRegCols(x,a.reg==='have'):((a.tk||null)!==(e.vlTicket||null)?{vl_ticket:a.tk||null,vl_ticket_at:new Date().toISOString()}:{});
   const nv={...(a.race?{race:a.race}:{}),...(a.div?{div:a.div}:{}),...(a.shirt?{shirt:a.shirt}:{}),...(a.t5k?{t5k:a.t5k}:{})};
   if(ar)['first','last','email','phone'].forEach(k=>{const x=String(a[k]||'').trim();if(x)nv[k]=k==='phone'?x.replace(/[^\d+]/g,''):x;}); // the Arena race keeps the athlete's details
   if(dbl){
@@ -127,63 +131,141 @@ async function _vlAeSave(){
   }
   a.busy=true;_vlAePaint();
   const ids=[e.id];
-  let bad=await _wr(sb.from('queue_entries').update({vl:nv,...((a.tk||null)!==(e.vlTicket||null)?{vl_ticket:a.tk||null,vl_ticket_at:new Date().toISOString()}:{})}).eq('id',e.id),'Victory Lap race');
+  let bad=await _wr(sb.from('queue_entries').update({vl:nv,...tkP(e)}).eq('id',e.id),'Victory Lap race');
   // the partner takes the new division (and the race) when staff keep the team and ask for it
   if(!bad&&dbl&&a.team==='keep'&&mate&&a.both){const mv=_vlOf(mate)||{};if(mv.div!==nv.div||mv.race!==nv.race){ids.push(mate.id);bad=await _wr(sb.from('queue_entries').update({vl:{...mv,race:nv.race,div:nv.div}}).eq('id',mate.id),'Victory Lap partner');}}
+  // one registration covers a Doubles team there: the partner's place says the same when staff ask for it
+  if(!bad&&kam&&mate&&a.regBoth){const mp=_vkRegCols(mate,a.reg==='have');if(Object.keys(mp).length){if(!ids.includes(mate.id))ids.push(mate.id);bad=await _wr(sb.from('queue_entries').update(mp).eq('id',mate.id),'Victory Lap partner registration');}}
   a.busy=false;
   if(bad){_vlAePaint();return;}
   logAction(`${t('vlRaceDetails')}: #${e.queueNum||''} ${_vlName(e)}`);
   try{await _reloadRows(ids);}catch(_){}
   toast(t('vlEdSaved'),'success');renderStaffQueue();_vlAeBack();
 }
-// Pair an athlete with another on the same race who has no partner yet: one team, one code, one division.
+// Registered on the organiser's website, or not (the user, 2026-12-30: "for victory lap allow me to edit if a customer is
+// registered or not"): the one answer a date paid there keeps (vl_ticket 'have'), set from the roster's chip, the check-in
+// panel and Race details. Not registered leaves 'buy', the athlete's "I'll do it later", so their ticket keeps the step;
+// a place that never answered and is still not registered is left as it is. A Doubles team is one registration there,
+// so the partner's place takes the same answer unless staff untick it.
+function _vkRegCols(e,reg){return reg===(e.vlTicket==='have')?{}:{vl_ticket:reg?'have':'buy',vl_ticket_at:new Date().toISOString()};}
+function _vkRegOpen(id){
+  const e=_qGet(id)||getQueue().find(x=>x.id===id);if(!e||!_vlKamin(_sessGet(e.sessionId)))return;
+  S._vkRg={id,reg:e.vlTicket==='have',both:true,busy:false};_vkRgPaint();
+}
+function _vkRgSet(k,v){const g=S._vkRg;if(!g||g.busy)return;g[k]=v;_vkRgPaint();}
+function _vkRgBack(){S._vkRg=null;if(S._vlSt)_vlStaffPaint();else _vlClose();}
+function _vkRgPaint(){
+  const g=S._vkRg;if(!g)return;
+  const e=_qGet(g.id)||getQueue().find(x=>x.id===g.id);if(!e){_vkRgBack();return;}
+  const mate=_vlMate(e),can=_editOk('queue'),h=_vlHost();h.style.display='block';
+  h.innerHTML=`<div class="modal-backdrop vl-st-bd" data-on-click="${_on("_on_vlStaff_bd",_EV,_EL)}"><div class="confirm-box vl-ae-box vk-rg-box" role="dialog" aria-modal="true" aria-labelledby="vk-rg-title">
+    <div class="cmy-rej-head"><div class="cmy-minw0"><div id="vk-rg-title" class="chrome-dt">${t('vkStTitle')}</div><div class="vl-st-sub"><bdi>#${e.queueNum||''} ${esc(_vlName(e))}</bdi></div></div>
+      <button data-on-click="${_on("_vkRgBack")}" aria-label="${t('closeBtn')}" class="chrome-x x-close">&times;</button></div>
+    <div class="toggle-group vl-modes" role="group" aria-labelledby="vk-rg-title">${[[true,'defeRegColYes'],[false,'defeRegColNo']].map(([v,l])=>`<button type="button" class="toggle-btn${g.reg===v?' active':''}" aria-pressed="${g.reg===v?'true':'false'}"${can&&!g.busy?'':' disabled'} data-on-click="${_on("_vkRgSet","reg",v)}">${esc(t(l))}</button>`).join('')}</div>
+    ${mate?`<label class="vl-ae-both"><input type="checkbox"${g.both?' checked':''}${can?'':' disabled'} data-on-change="${_on("_vkRgSet","both",_P("checked"))}"> ${esc(t('vkStBoth').replace('{0}',_vlName(mate)))}</label>`:''}
+    <div class="cmy-rej-act"><button class="btn-secondary" data-on-click="${_on("_vkRgBack")}">${t('closeBtn')}</button>
+      ${can?`<button class="btn-primary cmy-mw110"${g.busy?' disabled':''} data-on-click="${_on("_vkRgSave")}">${g.busy?t('pgSaving'):t('saveBtn')}</button>`:''}</div>
+  </div></div>`;
+}
+async function _vkRgSave(){
+  const g=S._vkRg;if(!g||g.busy||!_editOk('queue'))return;
+  const e=_qGet(g.id)||getQueue().find(x=>x.id===g.id);if(!e){_vkRgBack();return;}
+  const mate=g.both?_vlMate(e):null,todo=[e,mate].filter(Boolean).map(x=>[x,_vkRegCols(x,g.reg)]).filter(x=>Object.keys(x[1]).length);
+  if(!todo.length){_vkRgBack();return;}
+  g.busy=true;_vkRgPaint();
+  let bad=false;
+  for(const [x,p] of todo){bad=await _wr(sb.from('queue_entries').update(p).eq('id',x.id),'Victory Lap registration');if(bad)break;}
+  g.busy=false;
+  try{await _reloadRows(todo.map(x=>x[0].id));}catch(_){}
+  if(bad){_vkRgPaint();return;}
+  logAction(`${t('vkStTitle')}: ${t(g.reg?'defeRegColYes':'defeRegColNo')} · ${todo.map(x=>'#'+(x[0].queueNum||'')+' '+_vlName(x[0])).join(', ')}`);
+  toast(t('vlEdSaved'),'success');renderStaffQueue();_vkRgBack();
+}
+// Pair an athlete with a partner: one team, one code, one division. The partner is an athlete on this date who has none
+// yet (a Doubles place alone, or a booking with no race), or an account that holds no Doubles place here (the user,
+// 2026-12-30: "allow me to add a partner to a group if he wasn't added"): that account is booked onto the date by this
+// step, as a desk add, straight into the team. An account that holds a Singles place keeps it (one of each per account).
 function _vlPairOpen(id){
   const e=_qGet(id)||getQueue().find(x=>x.id===id),v=_vlOf(e);if(!e||!v)return;
-  S._vlPr={id,with:'',div:v.div||_rk(_sessGet(e.sessionId)).divs[0],busy:false};_vlPrPaint(); // the select shows the first division when none is set; save what it shows, not the partner's (bug hunt 2026-10-28)
+  S._vlPr={id,with:'',div:v.div||_rk(_sessGet(e.sessionId)).divs[0],busy:false,q:'',aq:''};_vlPrPaint(); // the select shows the first division when none is set; save what it shows, not the partner's (bug hunt 2026-10-28)
 }
 function _vlPrSet(k,val){const p=S._vlPr;if(!p||p.busy)return;p[k]=val;_vlPrPaint();}
 function _vlPrBack(){S._vlPr=null;if(S._vlSt)_vlStaffPaint();else _vlClose();}
+function _on_vlPr_q(event,el,k){
+  const p=S._vlPr;if(!p||p.busy)return;p[k]=el.value;clearTimeout(S._vlPrQT);
+  S._vlPrQT=setTimeout(()=>{if(S._vlPr!==p)return;_vlPrPaint();const i=document.getElementById(el.id);if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length);}catch(_){}}},250);
+}
 function _vlPrCands(e){
   const v=_vlOf(e)||{},g=_vlGenderOf(e);
   return getQueue().filter(x=>x.sessionId===e.sessionId&&x.id!==e.id&&(!e.customerId||x.customerId!==e.customerId)&&['waiting','waitlist','active'].includes(x.status))
-    .filter(x=>{const xv=_vlOf(x)||{};if(!_vlIsDbl(xv.race))return false;if(xv.race!==v.race&&_vlIsDbl(v.race))return false;if(_vlMate(x))return false;
+    .filter(x=>{const xv=_vlOf(x)||{};if(xv.race&&!_vlIsDbl(xv.race))return false;if(xv.race&&xv.race!==v.race&&_vlIsDbl(v.race))return false;if(_vlMate(x))return false;
       const xg=_vlGenderOf(x);if(v.race==='xd'&&g&&xg&&g===xg)return false;return true;})
     .sort((a,b)=>Number(_vlStateOf(b)==='pair')-Number(_vlStateOf(a)==='pair')||(a.queueNum||0)-(b.queueNum||0));
+}
+// The accounts the search finds for a partner not booked yet: none that already holds a Doubles place on the date (their
+// row is in the list above, or their team is complete), nor the athlete's own.
+function _vlPrAccts(e,q){
+  q=String(q||'').trim();if(q.length<2)return[];
+  const dbl=new Set(getQueue().filter(x=>x.sessionId===e.sessionId&&x.customerId&&!['cancelled','removed','noshow'].includes(x.status)&&(!(_vlOf(x)||{}).race||_vlIsDbl((_vlOf(x)||{}).race))).map(x=>String(x.customerId)));
+  return (S.customers||[]).filter(c=>c&&c.id&&!c.merged_into&&String(c.id)!==String(e.customerId||'')&&!dbl.has(String(c.id))&&_sxHit([c.name,c.phone,c.email],q)).slice(0,8);
 }
 function _vlPrPaint(){
   const p=S._vlPr;if(!p)return;
   const e=_qGet(p.id)||getQueue().find(x=>x.id===p.id);if(!e){_vlPrBack();return;}
-  const v=_vlOf(e)||{},c=_vlPrCands(e);
+  const v=_vlOf(e)||{},all=_vlPrCands(e),q=String(p.q||'').trim(),c=q?all.filter(x=>_sxHit([_vlName(x),x.phone,x.email,(_vlOf(x)||{}).team,'#'+x.queueNum],q)):all;
+  const acc=_vlPrAccts(e,p.aq),s=_sessGet(e.sessionId);
+  const row=(key,head,sub)=>`<button type="button" role="radio" aria-checked="${p.with===key?'true':'false'}" class="vl-pr-row${p.with===key?' active':''}" data-on-click="${_on("_vlPrSet","with",key)}">${head}<span>${sub}</span></button>`;
   const h=_vlHost();h.style.display='block';
   h.innerHTML=`<div class="modal-backdrop vl-st-bd" data-on-click="${_on("_on_vlStaff_bd",_EV,_EL)}"><div class="confirm-box vl-ae-box" role="dialog" aria-modal="true" aria-labelledby="vl-pr-title">
     <div class="cmy-rej-head"><div class="cmy-minw0"><div id="vl-pr-title" class="chrome-dt">${t('vlPairTitle')}</div><div class="vl-st-sub"><bdi>#${e.queueNum||''} ${esc(_vlName(e))}</bdi> · ${esc(_vlRaceTxt(v.race))}</div></div>
       <button data-on-click="${_on("_vlPrBack")}" aria-label="${t('closeBtn')}" class="chrome-x x-close">&times;</button></div>
-    ${c.length?`<div class="vl-pr-list" role="radiogroup" aria-labelledby="vl-pr-title">${c.map(x=>{const xv=_vlOf(x)||{};return`<button type="button" role="radio" aria-checked="${p.with===x.id?'true':'false'}" class="vl-pr-row${p.with===x.id?' active':''}" data-on-click="${_on("_vlPrSet","with",x.id)}"><bdi>#${x.queueNum||''} ${esc(_vlName(x))}</bdi><span>${esc(_vlRaceTxt(xv.race))} · ${esc(_vlDivTxt(xv.div,x))} · ${esc(_vlStTxt(_vlStateOf(x)))}${xv.team?` <span dir="ltr">${esc(xv.team)}</span>`:''}</span></button>`;}).join('')}</div>
-      <div class="form-group"><label for="vl-pr-div">${t('vlPairDiv')}</label><select id="vl-pr-div" class="filter-select" data-on-change="${_on("_vlPrSet","div",_P("value"))}">${_rk(_sessGet(e.sessionId)).divs.map(d=>`<option value="${d}"${p.div===d?' selected':''}>${esc(_vlDivKm(d,_sessGet(e.sessionId)))}</option>`).join('')}</select></div>`
+    <div class="vl-pr-sec" id="vl-pr-here-l">${t('vlPrHere')}</div>
+    ${all.length>6?`<input type="search" id="vl-pr-q" class="filter-select vl-pr-q" placeholder="${esc(t('searchPlaceholder'))}" aria-label="${esc(t('searchPlaceholder'))}" value="${esc(p.q)}" data-on-input="${_on("_on_vlPr_q",_EV,_EL,"q")}">`:''}
+    ${c.length?`<div class="vl-pr-list" role="radiogroup" aria-labelledby="vl-pr-here-l">${c.map(x=>{const xv=_vlOf(x)||{};return row(x.id,`<bdi>#${x.queueNum||''} ${esc(_vlName(x))}</bdi>`,`${xv.race?esc(_vlRaceTxt(xv.race))+(xv.div?' · '+esc(_vlDivTxt(xv.div,x)):'')+' · ':''}${esc(_vlStTxt(_vlStateOf(x)))}${xv.team?` <span dir="ltr">${esc(xv.team)}</span>`:''}`);}).join('')}</div>`
       :`<div class="vl-st-none">${t('vlPairNone')}</div>`}
+    <div class="vl-pr-sec" id="vl-pr-new-l">${t('vlPrNew')}</div>
+    <p class="vl-st-hint">${t('vlPrNewHint')}</p>
+    <input type="search" id="vl-pr-aq" class="filter-select vl-pr-q" placeholder="${esc(t('vlPrFind'))}" aria-label="${esc(t('vlPrFind'))}" value="${esc(p.aq)}" data-on-input="${_on("_on_vlPr_q",_EV,_EL,"aq")}">
+    ${acc.length?`<div class="vl-pr-list" role="radiogroup" aria-labelledby="vl-pr-new-l">${acc.map(x=>row('c:'+x.id,`<bdi>${esc(x.name||'')}</bdi>`,`<bdi dir="ltr">${esc(x.phone||'')}</bdi>${x.email?' · <bdi>'+esc(x.email)+'</bdi>':''}`)).join('')}</div>`
+      :String(p.aq||'').trim().length>=2?`<div class="vl-st-none">${t('vlPrNoAcct')}</div>`:''}
+    <div class="form-group"><label for="vl-pr-div">${t('vlPairDiv')}</label><select id="vl-pr-div" class="filter-select" data-on-change="${_on("_vlPrSet","div",_P("value"))}">${_rk(s).divs.map(d=>`<option value="${d}"${p.div===d?' selected':''}>${esc(_vlDivKm(d,s))}</option>`).join('')}</select></div>
     <div class="cmy-rej-act"><button class="btn-secondary" data-on-click="${_on("_vlPrBack")}">${t('closeBtn')}</button>
       <button class="btn-primary cmy-mw110"${(p.busy||!p.with)?' disabled':''} data-on-click="${_on("_vlPrSave")}">${p.busy?t('pgSaving'):t('vlPairBtn')}</button></div>
   </div></div>`;
 }
 async function _vlPrSave(){
   const p=S._vlPr;if(!p||p.busy||!p.with)return;
-  const a=_qGet(p.id)||getQueue().find(x=>x.id===p.id),b=_qGet(p.with)||getQueue().find(x=>x.id===p.with);if(!a||!b){_vlPrBack();return;}
-  const av=_vlOf(a)||{},bv=_vlOf(b)||{},race=_vlIsDbl(av.race)?av.race:bv.race,div=p.div||av.div||bv.div;
+  const a=_qGet(p.id)||getQueue().find(x=>x.id===p.id);if(!a){_vlPrBack();return;}
+  const acct=String(p.with).indexOf('c:')===0?_custById(String(p.with).slice(2)):null;
+  let b=acct?null:(_qGet(p.with)||getQueue().find(x=>x.id===p.with));if(!acct&&!b){_vlPrBack();return;}
+  const av=_vlOf(a)||{},s=_sessGet(a.sessionId),ar=_isArena(s);
+  const race=_vlIsDbl(av.race)?av.race:(b&&(_vlOf(b)||{}).race)||'';
+  if(!_vlIsDbl(race)){toast(t('vlPrNeedRace'),'error');return;}
+  p.busy=true;_vlPrPaint();
+  // a partner not booked yet takes a place on the date first, as a desk add does (its number, the price, a full date asked)
+  if(acct){
+    const made=await _wiInsertRiders(a.sessionId,[{name:acct.name||'',height:null,type:'None'}],acct.phone||'',acct.id,null);
+    b=made&&made[0];
+    if(!b){p.busy=false;if(S._vlPr===p)_vlPrPaint();return;}
+    _qPut(b);
+  }
+  const bv0=_vlOf(b)||{},div=p.div||av.div||bv0.div;
+  // the Arena race keeps each athlete's own details: a new place starts from the account's
+  const bv=acct&&ar?{...bv0,first:String(acct.name||'').trim().split(/\s+/)[0]||'',last:String(acct.name||'').trim().split(/\s+/).slice(1).join(' '),email:acct.email||'',phone:String(acct.phone||'').replace(/[^\d+]/g,'')}:bv0;
   // the code one of them already holds (alone in it), else a new one, written on the first and copied to the second
   const code=(av.team&&!_vlMate(a)&&av.team)||(bv.team&&!_vlMate(b)&&bv.team)||'';
-  p.busy=true;_vlPrPaint();
   let team=code;
   if(!team){
     let r;try{r=await sb.from('queue_entries').update({vl:{...av,race,div,team:'*',pair:undefined}}).eq('id',a.id).select('vl');}catch(x){r={error:x};}
-    if(_writeErr(r,'Victory Lap team')){p.busy=false;_vlPrPaint();return;}
+    if(_writeErr(r,'Victory Lap team')){p.busy=false;_vlPrPaint();if(acct)renderStaffQueue();return;}
     team=r&&r.data&&r.data[0]&&r.data[0].vl&&r.data[0].vl.team;
     if(!team){p.busy=false;toast(t('errConnection'),'error');_vlPrPaint();return;}
-  }else if(await _wr(sb.from('queue_entries').update({vl:{...av,race,div,team}}).eq('id',a.id),'Victory Lap team')){p.busy=false;_vlPrPaint();return;}
-  const bad=await _wr(sb.from('queue_entries').update({vl:{...bv,race,div,team}}).eq('id',b.id),'Victory Lap team');
+  }else if(await _wr(sb.from('queue_entries').update({vl:{...av,race,div,team}}).eq('id',a.id),'Victory Lap team')){p.busy=false;_vlPrPaint();if(acct)renderStaffQueue();return;}
+  const bad=await _wr(sb.from('queue_entries').update({vl:{...bv,race,div,team,pair:undefined}}).eq('id',b.id),'Victory Lap team');
   p.busy=false;
-  if(bad){_vlPrPaint();return;}
-  logAction(`${t('vlPairBtn')}: ${_vlName(a)} + ${_vlName(b)} (${team})`);
   try{await _reloadRows([a.id,b.id]);}catch(_){}
+  if(bad){_vlPrPaint();renderStaffQueue();return;}
+  logAction(`${t('vlPairBtn')}: ${_vlName(a)} + ${_vlName(b)} (${team})${acct?' · '+t('vlPrNew'):''}`);
   toast(t('vlPaired').replace('{0}',team),'success');renderStaffQueue();_vlPrBack();
 }
 // The race's settings: races and divisions taken, partner requests, the price per athlete, the payment
@@ -294,7 +376,7 @@ function _vrbFilterDefs(sid){
     ['fGender',t('genderLabel'),[all,['female',t('genderFemale')],['male',t('genderMale')],['none',ns]]],
     ['fTeam',t('vrbFTeam'),[all,['solo',t('vlStSolo')],['team',t('vlStTeam')],['wait',t('vlStWait')],['pair',t('vlStPair')],['none',t('vlStNoRace')]]],
     ['fPay',t('colPayment'),[all,['paid',t('paidLabel')],['unpaid',t('vrbUnpaid')],['transfer',t('vtColPaid')]]],
-    ['fTicket',t('vtColTicket'),[all,...Object.keys(VRB_TK).map(k=>[k,t(VRB_TK[k])])]],
+    ['fTicket',t(_vlKamin(s)?'vkStTitle':'vtColTicket'),_vlKamin(s)?[all,['have',t('defeRegColYes')],['none',t('defeRegColNo')]]:[all,...Object.keys(VRB_TK).map(k=>[k,t(VRB_TK[k])])]],
     ['fShirt',t('vlShirtLabel'),[all,...VL_SHIRTS.map(x=>[x,x]),['none',ns]]],
     ['fT5k',t('vlT5Short'),[all,...VL_T5K.map(x=>[x,_vlT5Txt(x)]),['none',ns]]],
     ['fShare',t('rshCol'),[all,['yes',t('repYes')],['no',t('rshNotYet')]]],
@@ -330,7 +412,7 @@ function _vrbOk(r,o){
   if(o.fGender!=='all'&&(o.fGender==='none'?!!r.g:r.g!==o.fGender))return false;
   if(o.fTeam!=='all'&&!(o.fTeam==='pair'?r.state==='pair'||r.state==='noteam':r.state===o.fTeam))return false;
   if(o.fPay!=='all'&&!(o.fPay==='paid'?!!e.paid:o.fPay==='unpaid'?!e.paid:!!e.paid&&e.pay_method==='transfer'))return false;
-  if(o.fTicket!=='all'&&r.tk!==o.fTicket)return false;
+  if(o.fTicket!=='all'&&(_vlKamin(_sessGet(r.e.sessionId))?(r.tk==='have')!==(o.fTicket==='have'):r.tk!==o.fTicket))return false;
   if(o.fShirt!=='all'&&(o.fShirt==='none'?VL_SHIRTS.includes(v.shirt):v.shirt!==o.fShirt))return false;
   if(o.fT5k!=='all'&&(o.fT5k==='none'?VL_T5K.includes(v.t5k):v.t5k!==o.fT5k))return false;
   if(o.fShare!=='all'&&(o.fShare==='yes')!==!!e.shareAt)return false;
@@ -429,7 +511,7 @@ function _vrbCell(k,r,u){
     case'emRel':return c.emergency_phone&&EM_RELS.includes(c.emergency_relation)?t('emRel_'+c.emergency_relation):'';
     case'share':return e.shareAt?t('repYes'):t('rshNotYet');
     case'pay':return e.paid?t(e.pay_method==='transfer'?'vtColPaid':'paidLabel'):t('vrbUnpaid');
-    case'ticket':return t(VRB_TK[r.tk]);
+    case'ticket':return _vtStaffLbl({paidtr:'paid'}[r.tk]||r.tk,_sessGet(r.e.sessionId)); // a date paid on the organiser's website: Registered / Not registered (2026-12-30)
     case'booked':return e.registeredAt?fmtStamp(e.registeredAt):'';
     case'inAt':return e.checkedInAt?fmtStamp(e.checkedInAt):'';
   }

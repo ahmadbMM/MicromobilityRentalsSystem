@@ -14872,5 +14872,17 @@
   "wpBizH2": "Ikalawang reward: puntos",
   "wpBizP2": "Ikalawang reward: diskwento %",
   "wpBizDays": "Ilang araw valid ang code",
-  "wpBizFrom": "Bilangin ang oras mula"
+  "wpBizFrom": "Bilangin ang oras mula",
+  "bdxBtn": "Mga detalye ng booking",
+  "bdxMore": "Iba pa para sa booking na ito",
+  "bdxCome": "Darating nang",
+  "bdxGrpPhone": "Telepono ng contact",
+  "vkStTitle": "Rehistro sa website ng Kamin Sports",
+  "vkStBoth": "Ganoon din sa partner, {0} (isang rehistro para sa buong team)",
+  "vlPrHere": "Sa petsang ito, walang partner",
+  "vlPrNew": "Wala pang booking",
+  "vlPrNewHint": "Hanapin ang account. Ibu-book siya sa petsang ito at isasama sa team.",
+  "vlPrFind": "Pangalan, telepono o email",
+  "vlPrNoAcct": "Walang nahanap na account.",
+  "vlPrNeedRace": "Bigyan muna ang atletang ito ng Doubles na karera, sa Mga detalye ng karera."
 }

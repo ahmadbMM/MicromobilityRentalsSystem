@@ -46,7 +46,7 @@ test.describe('@staff:bookings bkx the ⋯ menu by state', () => {
     // keeps the check-in state (Late, Needs size swap), the emergency contact, Record incident, Record found item and Ride
     // lead, as before the round; Invite is on every booking whatever its status (session-invite)
     expect(w).toEqual(['confirmNoShow', 'showRescheduleEdit', '_n6cStOpen', '_reserveFromMenu', 'staffToWaitlist', '_toggleToReserve',
-      'showBookingEditModal', '_deskNoteEdit', '_qclCall', '_lkAssignOpen', '_scOpen', '_dntStOpen', '_tcOpen', 'showEditQNumModal', 'showWNumModal',
+      'showBookingEditModal', '_bdxOpen', '_deskNoteEdit', '_qclCall', '_lkAssignOpen', '_scOpen', '_dntStOpen', '_tcOpen', 'showEditQNumModal', 'showWNumModal',
       'showEditCustomerModal', '_runEmShow', '_incOpen', '_lnfOpen', '_bkaOpen', '_ivtOpen', '_leadToggle', '_partyJoin', 'staffCancelEntry']);
     expect(w.length).toBeLessThan(26); // it was 26
     for (const no of ['doUndoCheckin', 'openModal', '_partyLeave', 'confirmRemove', 'staffFromWaitlist', 'showCashierModal']) expect(w).not.toContain(no);
@@ -66,7 +66,8 @@ test.describe('@staff:bookings bkx the ⋯ menu by state', () => {
 
     for (const id of ['n', 'c']) {
       const x = await built(page, id);
-      expect(x).toEqual(['_scOpen', '_tcOpen', 'showEditCustomerModal', '_bkaOpen', '_ivtOpen', 'confirmRemove']);
+      // Booking details is on every booking whatever its state (2026-12-30)
+      expect(x).toEqual(['_bdxOpen', '_scOpen', '_tcOpen', 'showEditCustomerModal', '_bkaOpen', '_ivtOpen', 'confirmRemove']);
     }
   });
 

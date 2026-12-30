@@ -14872,5 +14872,17 @@
   "wpBizH2": "Segunda recompensa: pontos",
   "wpBizP2": "Segunda recompensa: desconto %",
   "wpBizDays": "Dias de validade de um código",
-  "wpBizFrom": "Contar as horas a partir de"
+  "wpBizFrom": "Contar as horas a partir de",
+  "bdxBtn": "Detalhes da reserva",
+  "bdxMore": "Mais para esta reserva",
+  "bdxCome": "Chega às",
+  "bdxGrpPhone": "Telefone do contacto",
+  "vkStTitle": "Inscrição no site da Kamin Sports",
+  "vkStBoth": "O mesmo para o parceiro, {0} (uma inscrição cobre a equipa)",
+  "vlPrHere": "Nesta data, sem parceiro",
+  "vlPrNew": "Ainda sem reserva",
+  "vlPrNewHint": "Procure a conta. A pessoa fica reservada nesta data e entra na equipa.",
+  "vlPrFind": "Nome, telefone ou e-mail",
+  "vlPrNoAcct": "Nenhuma conta encontrada.",
+  "vlPrNeedRace": "Atribua primeiro uma prova de duplas a este atleta, em Detalhes da prova."
 }

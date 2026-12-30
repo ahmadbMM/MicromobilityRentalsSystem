@@ -270,3 +270,33 @@ appears on customers account add it to the 3 dots list on each booking".
   policy refuses. Share (where the browser shares files), Save to device and Copy picture; each is logged.
 - `tests/booking-card.spec.ts` (with a run under the real CSP, and a check that the frame's card computes the same look
   as the rider's own My Bookings).
+
+## Booking details (2026-12-30)
+
+The user: "add the ability to edit all type of details of a booking in all types of sessions, for victory lap allow me to
+edit if a customer is registered or not and allow me to add a partner to a group if he wasn't added and allow me to change
+the category someone is participating in, apply this to all fields in all sessions".
+
+- **The tile** `_bdxOpen` (staff part `bkdet`, `src/js/staff/bkdet.js`; `RS_ITEM._bdxOpen` names no states) is on every
+  booking's menu, a completed, no-show or cancelled one too (Edit booking opens only while the booking is open). It is drawn
+  in `#vl-staff-host` with the race pop-ups' frame.
+- **Fields** (`_bdxFields(e,s)`, each with `cur`, `put` and, when it has them, `opts` / `clean` / `bad`): name, phone and
+  email on the booking (not drawn for a first-names-only account or while the booking's personal details are masked); the
+  Saturday or Friday group; Run for Her's distance; registered for the race (`race_reg` + `race_reg_at`: the Defe run, the
+  Riyadh Marathon Build Up Race, the KAUST Triathlon, the T100 race, the AlUla trip); the AlUla distance (`al_race`); the KAUST
+  transport's bike and gate access (`kt_bike`, `kt_gate`, written to the pair's other row too); a partner booking's shirt
+  answer (`partner_ask`); a Petromin guest's company (`invite_company`); the time a circuit rider comes (`come_time`); the
+  group's name, contact and phone (every row of the `group_id`).
+- **Only what staff changed is written**, by staff's own update of `queue_entries` (no migration: none of these columns is
+  guarded against staff). A box nobody touched is left alone even when today's cleaning rules would change it. The log line
+  says each change, old value to new.
+- **More for this booking** (`_bdxMore`): the editors that already existed, opened in its place: Edit booking, Race details,
+  the registered question, Pair, Race and team, Transport, Villa, T-shirt size, Desk note, Rider's note, Edit price, Emergency
+  contact, Customer. A new per-booking answer belongs in `_bdxFields`, or its editor in `_bdxMore`.
+- **Victory Lap** (`src/js/staff/vlap.js`): on a date paid on the organiser's website (`_vlKamin`) the roster chip, the
+  check-in panel, Race details and the report say Registered / Not registered (`_vtStaffLbl`; `vl_ticket 'have'`), and the
+  chip opens `_vkRegOpen` (the partner's place takes the same answer unless unticked; Not registered writes `'buy'` over a
+  `'have'` and leaves an unanswered place alone, `_vkRegCols`). Pair (`_vlPairOpen`) lists the athletes on the date with no
+  partner, a booking with no race among them, and finds an account that holds no Doubles place there: that account is booked
+  onto the date as a desk add (`_wiInsertRiders`) and put in the team in the same step. The category is Race details' race and
+  division, as before. `tests/booking-details.spec.ts`.

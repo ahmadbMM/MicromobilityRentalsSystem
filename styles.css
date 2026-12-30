@@ -12366,6 +12366,14 @@ body:not(.view-staff) .ticket-card.th-arena .vl-tk-code strong{color:#fff;}
 #vl-staff-host .vl-pr-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;max-height:46vh;overflow:auto;}
 #vl-staff-host .vl-pr-row{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:10px 12px;text-align:start;background:#fff;border:1px solid var(--border,rgba(26,25,25,.18));cursor:pointer;font:inherit;color:inherit;}
 #vl-staff-host .vl-pr-row span{font-size:var(--sf-fs-xs);color:var(--muted);}
+/* Pair with anyone, the registered question and Booking details (2026-12-30): the same pop-up frame */
+#vl-staff-host .vl-pr-sec{margin:14px 0 6px;font-size:var(--sf-fs-sm);font-weight:600;}
+#vl-staff-host .vl-pr-q{width:100%;margin:0 0 8px;}
+#vl-staff-host .bdx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;margin-top:12px;}
+#vl-staff-host .bdx-grid .filter-select,#vl-staff-host .bdx-grid input{width:100%;}
+#vl-staff-host .bdx-more{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+@media (max-width:767px){#vl-staff-host .bdx-grid{grid-template-columns:minmax(0,1fr);}}
+button.vk-reg-chip{cursor:pointer;font:inherit;font-size:var(--sf-fs-xs);font-weight:600;text-decoration:underline;}
 /* dark staff theme: the white row held light inherited text (bug hunt 2026-10-28) */
 html[data-staff-theme="dark"] #vl-staff-host .vl-pr-row{background:var(--s2);}
 #vl-staff-host .vl-pr-row.active{border:2px solid var(--vl-ink);padding:9px 11px;}
