@@ -1957,7 +1957,8 @@ export const SIZE_BUDGET_DEFAULT_KB = { customer: 416, staff: 1795, core: 468 };
 // question, its words and the one-write save ride in the attend part (about 2 KB), none of it in app.js beyond three short helpers.
 // "Add to calendar" (the full hunt, 2026-12-30): the calendar file's code left app.js for the place part (the customer half is 1.1 KB
 // lighter for it), with the whole days of a trip and a session's one time: 650.1 KB on a local build, about 653 on CI: 652 -> 655.
-SIZE_BUDGET_DEFAULT_KB.rider = 655;
+// Rider 655 -> 659 (2026-12-30, the second round of session themes: 14 new drawings and the four kinds that had none): 655.4 KB on CI.
+SIZE_BUDGET_DEFAULT_KB.rider = 659;
 export const SIZE_BUDGET_ENV = { customer: 'SIZE_BUDGET_CUSTOMER_KB', staff: 'SIZE_BUDGET_STAFF_KB', core: 'SIZE_BUDGET_CORE_KB', rider: 'SIZE_BUDGET_RIDER_KB' };
 
 /** Bytes of the gzipped text, as zlib compresses it at its default level. */

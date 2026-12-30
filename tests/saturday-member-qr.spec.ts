@@ -69,17 +69,17 @@ test.describe('@wallet a member\'s Saturday pass is green', () => {
     return { json: JSON.parse(strFromU8(files['pass.json'])), files, asked };
   }
 
-  test('member: the green field, white type; anyone else and no answer: the ride\'s white', async () => {
+  test('member: the green field, white type; anyone else and no answer: the ride\'s pale mint', async () => {
     const m = await pass(sess(null), true);
     expect(m.json).toMatchObject({ backgroundColor: 'rgb(4,92,56)', foregroundColor: 'rgb(255,255,255)', labelColor: 'rgb(190,245,215)' });
     expect(m.asked.length).toBe(1);
     const n = await pass(sess(null), false);
-    expect(n.json.backgroundColor).toBe('rgb(255,255,255)');
+    expect(n.json.backgroundColor).toBe('rgb(230,247,239)');
     expect(n.files['strip@2x.png'].length).not.toBe(m.files['strip@2x.png'].length); // the dawn strip stays the non-member's
-    expect((await pass(sess(null), null)).json.backgroundColor).toBe('rgb(255,255,255)');
-    // the Wednesday ride is not asked, and keeps its look (its own night blue since 2026-12-10)
+    expect((await pass(sess(null), null)).json.backgroundColor).toBe('rgb(230,247,239)');
+    // the Wednesday ride is not asked, and keeps its look (its own blue hour since 2026-12-30)
     const w = await pass(sess('wed'), true);
     expect(w.asked.length).toBe(0);
-    expect(w.json.backgroundColor).toBe('rgb(11,31,63)');
+    expect(w.json.backgroundColor).toBe('rgb(47,77,104)');
   });
 });
