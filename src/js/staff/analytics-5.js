@@ -1142,7 +1142,7 @@ function _renderAnalyticsNow(){
       const barRows=(used.length?used:rows.slice(0,8)).map(r=>`<div class="analytics-bar-row">
           <div class="analytics-bar-label">${esc(r.b.name)}</div>
           <div class="analytics-bar-track"><div class="analytics-bar-fill an-fill" data-cssv="${_cssv({'--an-w':(Math.round(r.n/maxN*100))+'%','--an-bg':_thc('--green','#03ff89')})}"></div></div>
-          <div class="analytics-bar-value">${r.n} ${t('anRidesUnit')}</div>
+          <div class="analytics-bar-value">${_tn('n6qRidesN',r.n)}</div>
         </div>`).join('');
       return`<div class="analytics-section-title">${t('anBikeUtilTitle')}</div>
         <div class="chart-grid-2">

@@ -135,7 +135,7 @@ function _pplOverview(){
   ].join('');
   const newest=cs.slice().sort((a,b)=>at(b)-at(a)).slice(0,8).map(c=>_pplRow(c.name?esc(c.name):(_piiTxt('email',c.email,c.id)||'—'),c.email?_piiTxt('email',c.email,c.id):_piiTxt('phone',c.phone,c.id),_pplDay(c.created_at),['openAccountHistory',c.id],true)).join('')||_emptyState(t('amNoCustomers'),{icon:'people'});
   const byId=new Map(cs.map(c=>[String(c.id),c]));
-  const flagRows=fl?(fl.slice(0,8).map(r=>{const c=byId.get(String(r.customer_id))||{};return _pplRow(c.name||'—',(Array.isArray(r.fields)?r.fields.length:0)?t('custFlagFields').replace('{0}',String(r.fields.length)):'',_pplDay(r.flagged_at),['_pplGo','community','flagged','pending']);}).join('')||_emptyState(t('flgEmpty'),{icon:'flag'})):S._flagsErr?_emptyState(t('flgLoadErr')):skeletonList();
+  const flagRows=fl?(fl.slice(0,8).map(r=>{const c=byId.get(String(r.customer_id))||{};return _pplRow(c.name||'—',(Array.isArray(r.fields)?r.fields.length:0)?_tn('custFlagFields',String(r.fields.length)):'',_pplDay(r.flagged_at),['_pplGo','community','flagged','pending']);}).join('')||_emptyState(t('flgEmpty'),{icon:'flag'})):S._flagsErr?_emptyState(t('flgLoadErr')):skeletonList();
   // Recently active (item 21, in the place of the Applications card that Needs you today repeated): the last to ride,
   // from the whole riding record (_amStOf), each with its stage.
   const recent=cs.map(c=>[c,_amStOf(c).lastRide||'']).filter(x=>x[1]).sort((a,b)=>b[1].localeCompare(a[1])).slice(0,8)

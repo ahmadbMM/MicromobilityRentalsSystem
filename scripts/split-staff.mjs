@@ -262,13 +262,17 @@ var LANG_STAFF={},_staffLangP={},_staffLangGot={};
 function _staffWanted(){try{if(localStorage.getItem('cq_staff')==='1'||sessionStorage.getItem('cq_staff_entry')==='1'||_isStaffHost())return true;const q=new URLSearchParams(location.search);if(q.has('staff')||q.has('bike')||q.has('locker'))return true;if(STAFF_PATH_RE.test(location.pathname))return true;const p=_parsePath(location.pathname);if(p&&p.view==='staff')return true;return S.view==='staff';}catch(e){return false;}}
 // A script that neither loads nor errors (a proxy that swallows it, a tab frozen mid-download)
 // used to hold the boot forever: after 30 s the promise rejects and a later call may try again.
+// The 30 seconds are the page's own, ticked while it is awake (2026-12-30): a phone locked mid-download woke to a timer
+// long due, the file was asked for again while the first was still coming, and both ran ("Can't create duplicate variable").
+// A file that comes after its time still counts: it is not asked for a second time.
+function _awake30(f){let n=30;const t=setInterval(()=>{if(--n<=0){clearInterval(t);f();}},1000);return t;}
 function _loadStaffJs(){
   if(_staffJsP)return _staffJsP;
   _staffJsP=new Promise((res,rej)=>{
     const s=document.createElement('script');let done=false;
     const fail=why=>{if(done)return;done=true;_staffJsP=null;try{s.remove();}catch(e){}rej(new Error(why));};
-    const tm=setTimeout(()=>fail('staff.js did not load in 30 s'),30000);
-    s.src=STAFF_JS;s.onload=()=>{if(done)return;done=true;clearTimeout(tm);res();};s.onerror=()=>{clearTimeout(tm);fail('staff.js did not load');};
+    const tm=_awake30(()=>fail('staff.js did not load in 30 s'));
+    s.src=STAFF_JS;s.onload=()=>{if(done){_staffJsP=Promise.resolve();return;}done=true;clearInterval(tm);res();};s.onerror=()=>{clearInterval(tm);fail('staff.js did not load');};
     document.head.appendChild(s);
   });
   return _staffJsP;
@@ -284,12 +288,12 @@ function _loadStaffCss(){
   _staffCssP=new Promise((res,rej)=>{
     const l=document.createElement('link');let done=false;
     const fail=why=>{if(done)return;done=true;_staffCssP=null;try{l.remove();}catch(e){}_staffCssFallback();rej(new Error(why));};
-    const tm=setTimeout(()=>fail('styles.css did not load in 30 s'),30000);
+    const tm=_awake30(()=>fail('styles.css did not load in 30 s'));
     l.rel='stylesheet';l.href=STAFF_CSS;l.setAttribute('data-staff-css','');
     // styles.css holds every rule app.css does, in the same order: switching app.css off leaves the
     // cascade exactly as it was when one file served both, and spares matching each rule twice.
-    l.onload=()=>{if(done)return;done=true;clearTimeout(tm);try{document.querySelectorAll('link[rel="stylesheet"][href^="/app.css"]').forEach(c=>{c.disabled=true;});}catch(e){}res();};
-    l.onerror=()=>{clearTimeout(tm);fail('styles.css did not load');};
+    l.onload=()=>{if(done)return;done=true;clearInterval(tm);try{document.querySelectorAll('link[rel="stylesheet"][href^="/app.css"]').forEach(c=>{c.disabled=true;});}catch(e){}res();};
+    l.onerror=()=>{clearInterval(tm);fail('styles.css did not load');};
     document.head.appendChild(l);
   });
   return _staffCssP;
@@ -825,8 +829,8 @@ function _loadStaffPart(n){
   const code=(up?_loadStaffPart(up):Promise.resolve()).then(()=>new Promise((res,rej)=>{
     const s=document.createElement('script');let done=false;
     const fail=why=>{if(done)return;done=true;delete _staffPartP[n];try{s.remove();}catch(e){}rej(new Error(why));};
-    const tm=setTimeout(()=>fail('staff part '+n+' did not load in 30 s'),30000);
-    s.src='/staff-parts/'+n+'.js?v='+STAFF_PARTS_V[n];s.onload=()=>{if(done)return;done=true;clearTimeout(tm);res();};s.onerror=()=>{clearTimeout(tm);fail('staff part '+n+' did not load');};
+    const tm=_awake30(()=>fail('staff part '+n+' did not load in 30 s'));
+    s.src='/staff-parts/'+n+'.js?v='+STAFF_PARTS_V[n];s.onload=()=>{if(done){_staffPartP[n]=_loadPartLang(n,_staffLangCode());return;}done=true;clearInterval(tm);res();};s.onerror=()=>{clearInterval(tm);fail('staff part '+n+' did not load');};
     document.head.appendChild(s);
   }),e=>{delete _staffPartP[n];throw e;});
   _staffPartP[n]=Promise.all([code,_loadPartLang(n,_staffLangCode())]).then(()=>{});
@@ -889,7 +893,7 @@ export const RIDER_PARTS = {
   alula: { html: ['_alPanelHtml', '_alTkHtml', '_alRegNoHtml'], run: ['_alNext', '_alSave'], skin: ['alula-skin'] }, // the AlUla Trail Race Trip (2026-12-28): its distance step, its ticket block, the way to the race's page
   snd: { html: [], run: [], skin: ['snd96'] }, // the National Day ride: its skin only
   selfci: { html: [], run: ['_sr3mSelfOpen', '_satLink'], skin: [] }, // the Saturday ride's self check-in: the camera, the position and the answer (sr3, 2026-12-13)
-  place: { html: ['_plTicksHtml', '_ptRowHtml', '_brTkHtml', '_brgListHtml'], run: ['_plOpen', '_plKeep', '_saRead'], skin: ['pl-pop', 'pl-ticks'] }, // not an event: the place's pop-up behind Directions and Map, its photo and what is there; what to bring on the ticket and in Details, and the bike set aside read again (2026-12-27)
+  place: { html: ['_plTicksHtml', '_ptRowHtml', '_brTkHtml', '_brgListHtml'], run: ['_plOpen', '_plKeep', '_saRead', 'downloadBookingICS', '_ormCal'], skin: ['pl-pop', 'pl-ticks'] }, // not an event: the place's pop-up behind Directions and Map, its photo and what is there; what to bring on the ticket and in Details, and the bike set aside read again (2026-12-27); a booking's calendar entry (2026-12-30: every ticket has drawn this part before its Calendar can be tapped, and an iPhone takes the file only inside the tap)
   riders: { html: ['_rdRowsHtml', '_rvHtml'], run: ['showBikes', '_rdTilesPaint', '_svrKeep'], skin: [] }, // not an event: the riders step's rows, bike tiles and names to tap, and the bikes side by side (2026-12-25); and the last step's card, add-ons, locker and note
   ride: { html: ['_rideLineHtml', '_rdTopHtml', '_nrHtml'], run: [], skin: ['rd-ln', 'rd-more', 'rd-in', 'nr-l'] }, // not an event: a ride's two lines and More on its dates, and a new Saturday route's own line (2026-12-27)
   locked: { html: [], run: ['showCommMembersModal', '_lkMe', '_acbRun', '_tkGrow', '_mcPaint', '_fbpOpen', '_accOutAll', '_wpDraw', '_wpAsk'], skin: ['lkr-box', 'tk-grow', 'tk-grow-el'] }, // not an event: a locked ride's pop-up, the newest badges on the Account card, Home's booking card growing into its ticket (2026-12-27), the member card's tile on the account page, Add to Home Screen's pop-up and Log out of all devices (2026-12-25), the work points' card (2026-12-29)
@@ -922,8 +926,8 @@ function _rpFile(k,mk){
   if(_rpGot[k])return Promise.resolve();
   if(!_rpP[k])_rpP[k]=new Promise((res,rej)=>{
     const el=mk();let done=false;
-    const end=ok=>{if(done)return;done=true;clearTimeout(tm);delete _rpP[k];if(ok){_rpGot[k]=true;res();}else{try{el.remove();}catch(e){}rej(new Error('rider part '+k+' did not load'));}};
-    const tm=setTimeout(()=>end(false),30000);
+    const end=ok=>{if(ok)_rpGot[k]=true;if(done)return;done=true;clearInterval(tm);delete _rpP[k];if(ok)res();else{try{el.remove();}catch(e){}rej(new Error('rider part '+k+' did not load'));}};
+    const tm=_awake30(()=>end(false));
     el.onload=()=>end(true);el.onerror=()=>end(false);
     document.head.appendChild(el);
   });
@@ -1949,7 +1953,9 @@ export const SIZE_BUDGET_DEFAULT_KB = { customer: 416, staff: 1781, core: 468 };
 // fifteen packs, about 0.7 KB on a half that main already read at 647.6 on CI (run 52650544673 read 648.3 with them): 648 -> 652.
 // A change said first (2026-12-30): a rider's move or edit asks before anybody would wait or pay more (customer_booking_change); its
 // question, its words and the one-write save ride in the attend part (about 2 KB), none of it in app.js beyond three short helpers.
-SIZE_BUDGET_DEFAULT_KB.rider = 652;
+// "Add to calendar" (the full hunt, 2026-12-30): the calendar file's code left app.js for the place part (the customer half is 1.1 KB
+// lighter for it), with the whole days of a trip and a session's one time: 650.1 KB on a local build, about 653 on CI: 652 -> 655.
+SIZE_BUDGET_DEFAULT_KB.rider = 655;
 export const SIZE_BUDGET_ENV = { customer: 'SIZE_BUDGET_CUSTOMER_KB', staff: 'SIZE_BUDGET_STAFF_KB', core: 'SIZE_BUDGET_CORE_KB', rider: 'SIZE_BUDGET_RIDER_KB' };
 
 /** Bytes of the gzipped text, as zlib compresses it at its default level. */

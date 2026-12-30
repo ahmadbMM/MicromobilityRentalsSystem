@@ -131,6 +131,7 @@ function showCancelNight(sid){
       <button class="btn-sm btn-muted dk-f1" data-on-click="${_on("_cnCopyNumbers")}">${t('cnCopyNumbers')}</button>
     </div>
     <textarea id="cn-nums" class="dk-w100 dk-mb10" rows="4" readonly hidden aria-label="${esc(t('cnCopyNumbers'))}"></textarea>
+    <div id="cn-ven"></div>
     <div class="dk-cn-list">
       ${list.map(e=>`<div class="dk-cn-row">
         <span class="dk-cn-who"><b>${esc(e.name)}</b> <span class="dk-c-muted"><bdi>${_pii('phone',fmtPhone(e.phone),e.customerId,e.id)||'—'}</bdi></span></span>
@@ -144,8 +145,24 @@ function showCancelNight(sid){
     </div>
   </div>`;
   m.onclick=e2=>{if(e2.target===m)closeCancelNight();};
+  _cnVenLoad(sid,sess);
   // An earlier cancel's wallet part arrives off the ledger: the money lines are drawn again with it.
   _cnHeldLoad(sid).then(n=>{const b=document.getElementById('cn-money');if(n&&b&&S._cnSid===sid)b.innerHTML=_cnMoneyHtml(sid,sess);}).catch(()=>{});
+}
+// The breakfast spot that was to host this Saturday ride hears of it from here too (the hunt, 2026-12-30: nothing on this pop-up
+// named it, and its own page went on saying Confirmed). An account that may not read Vendors gets no rows, and nothing shows.
+async function _cnVenLoad(sid,sess){
+  if(!sb||_rideKind(sess)!=='saturday')return;
+  const day=String(sess.session_date||sid).slice(0,10);
+  let r;try{r=await sb.from('vendor_bookings').select('id,vendor_venues(name,name_ar,contact_phone)').eq('day',day).in('status',['confirmed','pending']);}catch(_){return;}
+  const box=document.getElementById('cn-ven'),L=(r&&!r.error&&Array.isArray(r.data)?r.data:[]).map(b=>b&&b.vendor_venues).filter(Boolean);
+  if(!box||S._cnSid!==sid||!L.length)return;
+  const on=l=>_fmtD(new Date(day+'T12:00:00+03:00'),{weekday:'long',day:'numeric',month:'long',timeZone:KSA_TZ},l);
+  const txt=`MicroMobility: our ride on ${on('en-GB')} is called off, so no riders will come for breakfast that day. We are sorry.\n`
+    +`MicroMobility: أُلغيت جولتنا يوم ${on('ar-SA-u-ca-gregory-nu-latn')}، لذا لن يأتي أحد للإفطار في ذلك اليوم. نعتذر منكم.`;
+  box.innerHTML=`<div class="dk-cn-mh">${esc(t('sessBfNameLabel'))}</div><div class="dk-cn-list">${L.map(v=>{const ph=_waDigits(v.contact_phone||'');return`<div class="dk-cn-row">
+    <span class="dk-cn-who"><b>${esc((S.lang==='ar'&&v.name_ar)||v.name||'')}</b>${ph?` <span class="dk-c-muted"><bdi>${esc(fmtPhone(v.contact_phone))}</bdi></span>`:''}</span>
+    ${ph?`<a class="btn-sm btn-green dk-cn-wa" target="_blank" rel="noopener" data-wa-t="vndTell" href="https://wa.me/${esc(ph)}?text=${esc(encodeURIComponent(txt))}">WhatsApp</a>`:''}</div>`;}).join('')}</div>`;
 }
 // The links carry the message as it stands NOW: they used to be written once when the modal
 // opened, so a staffer who added the new date to the text still sent every rider the default.

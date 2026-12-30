@@ -70,7 +70,7 @@ test.describe('@customer:bookings a cancellation says when', () => {
     const rows = page.locator('#tab-myrides .mr-cx');
     await expect(rows).toHaveCount(2);
     await expect(rows.nth(0)).toContainText('Cancelled by you');
-    await expect(rows.nth(0).locator('.mr-cx-at')).toHaveText('Cancelled: 20 Nov 2026, 14:32');
+    await expect(rows.nth(0).locator('.mr-cx-at')).toHaveText('Cancelled: 20 Nov 2026, 2:32 PM'); // a rider's times are the 12-hour ones their tickets show; staff's stay 24-hour
     await expect(rows.nth(1)).toContainText('Cancelled by us');
     await expect(rows.nth(1).locator('.mr-cx-at')).toHaveCount(0);
   });

@@ -113,6 +113,7 @@ test.describe('@customer:members the Community tab', () => {
     await page.evaluate(`setCustTab('members')`);
     await expect(page.locator('#hub-pane-goals')).toBeVisible();
     // no challenge, no season, no club goal and five rides done: Challenges has nothing, so no button and its part not drawn
+    await page.waitForFunction('!S._hubBusy'); // the read of the last open has landed: it would bring them back
     await page.evaluate(`S._hub.d.me=null;S._hub.d.goals=[];S._hub.d.club=null;_hubRender()`);
     await expect(page.locator('#hub-body .hub-p5')).toHaveCount(1); // still under five rides here: the path is its card
     await page.evaluate(`window._hubDeps.p5=()=>null;_hubRender()`);
@@ -133,12 +134,12 @@ test.describe('@customer:members the Community tab', () => {
     await member(page);
     await page.evaluate(`setLang('tl')`); // the longest words of the ten
     await expect(page.locator('#hub-body .hub-secs').getByRole('button')).toHaveText(['Mga session', 'Mga hamon', 'Club']);
-    const geo = await page.locator('#hub-body .hub-secs').evaluate((bar) => {
+    const geo = () => page.locator('#hub-body .hub-secs').evaluate((bar) => {
       const r = bar.getBoundingClientRect(), b = [...bar.querySelectorAll('button')].map((x) => x.getBoundingClientRect());
       const els = [...bar.querySelectorAll('button')];
       return { n: b.length, oneRow: new Set(b.map((x) => Math.round(x.top))).size === 1, inside: b.every((x) => x.left >= r.left - 0.5 && x.right <= r.right + 0.5), h: b.map((x) => Math.round(x.height)), fits: els.every((x) => x.scrollWidth <= x.clientWidth), side: document.documentElement.scrollWidth <= window.innerWidth };
     });
-    expect(geo).toEqual({ n: 3, oneRow: true, inside: true, h: [44, 44, 44], fits: true, side: true }); // each word on one line
+    await expect.poll(geo).toEqual({ n: 3, oneRow: true, inside: true, h: [44, 44, 44], fits: true, side: true }); // each word on one line; asked again: the tab is drawn once more when the season's read lands
   });
 
   test('one read, no sub-menu, the page\'s Back, nothing about anyone else, and no sideways scroll', async ({ page }) => {

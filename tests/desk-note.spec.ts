@@ -272,6 +272,7 @@ test.describe('@staff:bookings the rider\'s note for the desk', () => {
     await pop.getByRole('button', { name: 'Edit' }).click();
     await expect(box).toHaveValue(NOTE);
     await expect(box).toHaveAttribute('maxlength', '200');
+    await expect(box).toBeFocused(); // its caret goes to the end a moment after it opens: a text put in before that lands beside the old one
     await box.fill('  Nervous   at the start\nline  ');
     await page.locator('#dnt-st-save').click();
     await expect(pop).toHaveCount(0);
@@ -286,6 +287,7 @@ test.describe('@staff:bookings the rider\'s note for the desk', () => {
     expect(offered).toBe(true);
     await page.evaluate(`_dntStOpen('${B}')`);
     await expect(box).toHaveValue('');
+    await expect(box).toBeFocused();
     await box.fill('Bringing his own helmet');
     await page.locator('#dnt-st-save').click();
     await expect(marks).toHaveCount(2);
@@ -293,6 +295,7 @@ test.describe('@staff:bookings the rider\'s note for the desk', () => {
     await expect.poll(() => rows.find((r) => r.id === B0)!.rider_note).toBeNull(); // the old cancelled note is taken off, as booking_note_set does
     // 3. empty clears it; Undo puts it back
     await page.evaluate(`_dntStOpen('${B}')`);
+    await expect(box).toBeFocused();
     await box.fill('   ');
     await page.locator('#dnt-st-save').click();
     await expect(marks).toHaveCount(1);

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, unlockStaff, waitForSb } from './helpers/supabase';
+import { otherPhone } from './helpers/iphone';
 
 // The place of a session (2026-12-27): staff keep a list of places (Settings, Places); a session names one (bike_slots._pl) and
 // Directions and Map open the place's pop-up: photo, name, note, what is there, Google Maps, Apple Maps on an iPhone, Parking and
@@ -37,7 +38,8 @@ const pop = (page: Page) => page.locator('#confirm-modal .pl-pop');
 const where = (page: Page) => page.locator('.ev-info .pl-ticks li');
 
 test.describe('@customer:bookings the place behind Directions', () => {
-  test('Directions on the ticket opens the pop-up, closes on Escape, and the photo is kept on the phone', async ({ page }) => {
+  test('Directions on the ticket opens the pop-up, closes on Escape, and the photo is kept on the phone', async ({ page }, info) => {
+    await otherPhone(page, info);
     const s = night();
     await rider(page, [s], { queue_entries: [bk(s)] });
     await page.evaluate(`goCustomer('myrides')`);

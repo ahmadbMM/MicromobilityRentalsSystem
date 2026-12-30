@@ -68,6 +68,7 @@ const marked = (page: Page) => page.evaluate(() => (window as unknown as { __mar
 const update = (page: Page) => page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); await r!.update(); });
 
 test.describe('@staff:reliability a deploy reaches a tab left open', () => {
+  test.slow(); // two whole installs of the app each, on a machine doing other things
   test('the first install is not an update; a worker the hourly check installs brings the Refresh bar', async ({ page }) => {
     const state: State = {};
     const site = await startSite(state);

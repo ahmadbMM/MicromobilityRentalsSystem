@@ -89,7 +89,7 @@ test.describe('@customer:home-order the own booking first', () => {
     let0();
     await expect(page.locator('#land-events .land-today')).toBeVisible();
     await expect(hold).toHaveCount(0);
-    expect(Math.abs((await page.locator('#land-events .land-today').boundingBox())!.y - a.y)).toBeLessThan(1);
+    await expect.poll(async () => { const b = await page.locator('#land-events .land-today').boundingBox(); return b ? Math.abs(b.y - a.y) : 99; }).toBeLessThan(1);
     await expect(page.locator('#land-events .t1-land')).toBeVisible();
     await expect.poll(() => page.evaluate(`JSON.parse(localStorage.getItem('mm_hx')).d`)).toBe(TUE);
   });

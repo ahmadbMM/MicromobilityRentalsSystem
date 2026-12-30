@@ -9,16 +9,19 @@ function _vendorRsLabel(r){return VENDOR_RS_KEY[r]&&r!=='other'?t(VENDOR_RS_KEY[
 function _vendorChip(st,key){const c=WS_ST_CLS[VENDOR_ST_COL[st]||'var(--muted)'];return`<span class="ca-status ${c[0]}"><span class="ca-dot ${c[1]}"></span>${esc(t(key))}</span>`;}
 // Competing requests: the higher tier first, then whoever asked first.
 function _vendorBkSort(a,b){const pa=(_vendorTier((_vendorVen(a.venue_id)||{}).tier_id)||{}).priority||0,pb=(_vendorTier((_vendorVen(b.venue_id)||{}).tier_id)||{}).priority||0;return pb-pa||(String(a.created_at)<String(b.created_at)?-1:String(a.created_at)>String(b.created_at)?1:0);}
+// Every Saturday ride of that day is called off, so no riders come (the hunt, 2026-12-30: the calendar, the venue's card and the
+// venue's own page went on saying Confirmed). The booking's row stays as it is: a ride put back puts it back.
+function _vendorOff(ds){const s=_vendorSats(ds);return s.length>0&&s.every(x=>x.cancelled_at);}
 function _vendorBkCard(b){
-  const v=_vendorVen(b.venue_id);
+  const v=_vendorVen(b.venue_id),off=(b.status==='confirmed'||b.status==='pending')&&_vendorOff(b.day);
   const B=(cls,key,act,primary)=>`<button type="button" class="${primary?'btn-primary':'btn-secondary'} btn-sm ${cls}" data-on-click="${_on('_vendorDecide',b.id,act)}">${t(key)}</button>`;
-  const tell=b.status==='confirmed'||b.status==='declined'||(b.status==='cancelled'&&b.cancelled_by==='mm')?`<button type="button" class="btn-secondary btn-sm vendor-tell" data-on-click="${_on('_vendorTellBk',b.id)}">${t('vndTell')}</button>`:'';
-  const acts=(b.status==='pending'?B('vendor-confirm','vndConfirm','confirm',1)+B('vendor-decline','vndDecline','decline'):b.status==='confirmed'?B('vendor-cancel','vndCancelBk','cancel'):'')+tell;
+  const tell=off||b.status==='confirmed'||b.status==='declined'||(b.status==='cancelled'&&b.cancelled_by==='mm')?`<button type="button" class="btn-secondary btn-sm vendor-tell" data-on-click="${_on('_vendorTellBk',b.id)}">${t('vndTell')}</button>`:'';
+  const acts=(b.status==='pending'?(off?'':B('vendor-confirm','vndConfirm','confirm',1))+B('vendor-decline','vndDecline','decline'):b.status==='confirmed'?B('vendor-cancel','vndCancelBk','cancel'):'')+tell;
   const why=b.status==='declined'&&b.staff_note==='another_venue'?t('vndAutoDeclined')
     :b.status==='cancelled'?[t(b.cancelled_by==='venue'?'vndByVenue':'vndByMm'),b.cancel_reason?_vendorRsLabel(b.cancel_reason):'',b.late_cancel?t('vndLate'):''].filter(Boolean).join(' · ')
     :b.staff_note||'';
   return`<div class="vendor-bk" data-vendor-bk="${esc(b.id)}" data-status="${esc(b.status)}">
-    <div class="ca-head"><div class="ws-grow"><div class="ca-name">${esc(_vendorVName(v)||('#'+b.venue_id))}</div><div class="ca-when">${esc([v?_vendorTierName(v.tier_id):'',t(VENDOR_MODE_KEY[b.kind]||'vndModeSingle'),t('vndAsked').replace('{0}',fmtStamp(b.created_at))].filter(Boolean).join(' · '))}</div></div>${b.late_cancel&&b.status==='cancelled'?`<span class="vendor-late">${esc(t('vndLate'))}</span>`:''}${_vendorChip(b.status,VENDOR_BK_KEY[b.status]||'vndBkPending')}</div>
+    <div class="ca-head"><div class="ws-grow"><div class="ca-name">${esc(_vendorVName(v)||('#'+b.venue_id))}</div><div class="ca-when">${esc([v?_vendorTierName(v.tier_id):'',t(VENDOR_MODE_KEY[b.kind]||'vndModeSingle'),t('vndAsked').replace('{0}',fmtStamp(b.created_at))].filter(Boolean).join(' · '))}</div></div>${b.late_cancel&&b.status==='cancelled'?`<span class="vendor-late">${esc(t('vndLate'))}</span>`:''}${off?_vendorChip('cancelled','newsOff'):_vendorChip(b.status,VENDOR_BK_KEY[b.status]||'vndBkPending')}</div>
     ${_vendorOver(b,v)}${b.note?`<div class="vendor-note" dir="auto">${esc(b.note)}</div>`:''}
     ${why?`<div class="ca-when">${esc(why)}</div>`:''}
     ${acts?`<div class="ca-actions">${acts}</div>`:''}
@@ -176,7 +179,8 @@ function _vendorCalHtml(){
     // say: what the cell shows, for the button's name. The name was the date alone, which hid the
     // status the cell draws from a screen reader (2026-10-05).
     let st='off',lines='',say=[];
-    if(conf.length){st='confirmed';const vn=conf.map(b=>_vendorVName(_vendorVen(b.venue_id))).join(', ');lines=`<span class="vendor-ds">${esc(t('vndStConfirmed'))}</span><span class="vendor-dv">${esc(vn)}</span>`;say=[t('vndStConfirmed'),vn];}
+    if((conf.length||pend)&&_vendorOff(ds)){st='closed';const vn=(conf.length?conf:bs.filter(b=>b.status==='pending')).map(b=>_vendorVName(_vendorVen(b.venue_id))).join(', ');lines=`<span class="vendor-ds">${esc(t('newsOff'))}</span><span class="vendor-dv">${esc(vn)}</span>`;say=[t('newsOff'),vn];}
+    else if(conf.length){st='confirmed';const vn=conf.map(b=>_vendorVName(_vendorVen(b.venue_id))).join(', ');lines=`<span class="vendor-ds">${esc(t('vndStConfirmed'))}</span><span class="vendor-dv">${esc(vn)}</span>`;say=[t('vndStConfirmed'),vn];}
     else if(r&&r.state==='closed'){st='closed';lines=`<span class="vendor-ds">${esc(t('vndStClosed'))}</span>${r.reason?`<span class="vendor-dv">${esc(_vendorRsLabel(r.reason))}</span>`:''}`;say=[t('vndStClosed'),r.reason?_vendorRsLabel(r.reason):''];}
     else if(r){st='open';lines=`<span class="vendor-ds">${esc(t('vndStOpen'))}</span>${pend?`<span class="vendor-dp">${esc(t('vndNPending').replace('{0}',pend))}</span>`:''}`;say=[t('vndStOpen'),pend?t('vndNPending').replace('{0}',pend):''];}
     const cls=`vendor-day st-${st}${ds<today?' past':''}${ds===today?' today':''}`;
@@ -409,7 +413,7 @@ function _vendorVenRender(){
     ${sel('tier_id','vndLblTier',(W.tiers||[]).map(x=>[x.id,_vendorTierName(x.id)+(x.active?'':' ('+t('vndInactive')+')')]))}
     ${sel('status','vndLblStatus',Object.keys(VENDOR_VS_KEY).map(k=>[k,t(VENDOR_VS_KEY[k])]))}
     ${_vendor26()?inp('cr_number','paySetCr','inputmode="numeric" dir="ltr" maxlength="10"')+inp('licence_expires','vndLicence').replace('type="text"','type="date"'):''}
-  </div>${ta('offer_en','vndLblOfferEn')}${ta('offer_ar','vndLblOfferAr','rtl')}${ta('staff_notes','wsLblStaffNotes')}`;
+  </div>${ta('offer_en','vndLblOfferEn','ltr')}${ta('offer_ar','vndLblOfferAr','rtl')}${ta('staff_notes','wsLblStaffNotes')}`;
   const actions=`<span class="ws-flex1"></span><button type="button" class="btn-secondary" data-on-click="${_on('_vendorDlgClose')}">${t('closeBtn')}</button><button type="button" class="btn-primary vendor-ven-save" data-on-click="${_on('_vendorVenSave')}">${t('saveBtn')}</button>`;
   _vendorDlg(v?v.name:t('vndVenueNew'),'',form,actions,V.err,'vendor-ven-dlg',v?_vendorVenInside(v):'');
 }
@@ -483,7 +487,7 @@ function _vendorTellMsg(it,lang){
   const nm=String(v.contact_name||'').trim().split(/\s+/)[0]||(lang==='ar'&&v.name_ar?v.name_ar:v.name)||'';
   const L=[m.hi.replace('{name}',nm),''],day=_vendorTellDate(it.day||today,lang);
   if(it.kind==='upcoming'){
-    const ds=W.bk.filter(b=>String(b.venue_id)===String(it.venue_id)&&b.status==='confirmed'&&b.day>=today).map(b=>b.day).sort();
+    const ds=W.bk.filter(b=>String(b.venue_id)===String(it.venue_id)&&b.status==='confirmed'&&b.day>=today&&!_vendorOff(b.day)).map(b=>b.day).sort();
     if(ds.length){L.push(m.upcoming);ds.forEach(d=>L.push('- '+_vendorTellDate(d,lang)));}else L.push(m.none);
   }else if(it.kind==='close'){
     const rs=String(it.note||'').trim(),why=rs&&rs!=='closed'?m.because+(m.rs[rs]||rs):'';
@@ -498,6 +502,7 @@ function _vendorTellMsg(it,lang){
 function _vendorTellOpen(items){if(S._vendorVen)_vendorVenGrab();S._vendorTell={items,lang:S.lang==='ar'?'ar':'en'};_vendorTellRender();}
 function _vendorTellBk(id){
   const b=(_vendor().bk||[]).find(x=>String(x.id)===String(id));if(!b)return;
+  if((b.status==='confirmed'||b.status==='pending')&&_vendorOff(b.day)){_vendorTellOpen([{venue_id:b.venue_id,day:b.day,kind:'off',note:''}]);return;}
   let kind=b.status==='confirmed'?'confirm':b.status==='declined'?'decline':'cancel';
   // A booking cancelled by closing its date carries the date's reason as its own: a code ('ramadan'),
   // 'closed', or the reason typed (staff_vendor_date_set). It says the date closed, with the reason in
@@ -633,13 +638,13 @@ function _vendorTierCard(d){
   const modes=Object.keys(VENDOR_MODE_KEY).map(m=>`<label class="vendor-chk"><input type="checkbox" data-vendor-mode="${m}"${d.modes.includes(m)?' checked':''} data-on-change="${_on('_vendorTdMode',id,m,_P('checked'))}">${t(VENDOR_MODE_KEY[m])}</label>`).join('');
   const bb=(cls,key,fn,a,b,dis,glyph)=>`<button type="button" class="btn-secondary btn-sm vendor-ben-btn ${cls}" aria-label="${esc(t(key))}" title="${esc(t(key))}"${dis?' disabled':''} data-on-click="${_on(fn,id,a,b)}">${glyph}</button>`;
   const ben=d.benefits.map((b,i)=>`<div class="vendor-ben" data-vendor-ben="${i}">
-      <input type="text" maxlength="200" value="${esc(b.en)}" placeholder="${esc(t('vndBenEn'))}" aria-label="${esc(t('vndBenEn'))}" data-vendor-ben-l="en" data-on-input="${_on('_vendorTdBen',id,i,'en',_P('value'))}">
+      <input type="text" maxlength="200" dir="ltr" value="${esc(b.en)}" placeholder="${esc(t('vndBenEn'))}" aria-label="${esc(t('vndBenEn'))}" data-vendor-ben-l="en" data-on-input="${_on('_vendorTdBen',id,i,'en',_P('value'))}">
       <input type="text" maxlength="200" dir="rtl" value="${esc(b.ar)}" placeholder="${esc(t('vndBenAr'))}" aria-label="${esc(t('vndBenAr'))}" data-vendor-ben-l="ar" data-on-input="${_on('_vendorTdBen',id,i,'ar',_P('value'))}">
       <span class="vendor-ben-btns">${bb('vendor-up','vndBenUp','_vendorTdBenMove',i,-1,!i,VENDOR_CHEV)}${bb('vendor-down','vndBenDown','_vendorTdBenMove',i,1,i===d.benefits.length-1,VENDOR_CHEV)}<button type="button" class="btn-secondary btn-sm vendor-ben-btn vendor-ben-del" aria-label="${esc(t('vndBenRemove'))}" title="${esc(t('vndBenRemove'))}" data-on-click="${_on('_vendorTdBenDel',id,i)}">&times;</button></span>
     </div>`).join('');
   return`<div class="ca-row vendor-tier" data-vendor-tier="${esc(id)}">
-    <div class="ca-head"><div class="ws-grow"><div class="ca-name">${esc(d.name_en)}${d.name_ar?` <span class="amb-dim" dir="rtl">${esc(d.name_ar)}</span>`:''}</div><div class="ca-when">${esc(t('vndTierUsed').replace('{0}',W.venues.filter(v=>v.tier_id===id).length))}</div></div><label class="vendor-chk"><input type="checkbox" data-vendor-active${d.active?' checked':''} data-on-change="${_on('_vendorTdSet',id,'active',_P('checked'))}">${t('vndActive')}</label></div>
-    <div class="vendor-form">${txt('name_en','vndLblName')}${txt('name_ar','vndLblNameAr','rtl')}${num('max_per_month','vndLblMax',t('vndNoLimit'))}${num('horizon_days','vndLblHorizon')}${num('min_lead_days','vndLblLead')}${num('cancel_cutoff_days','vndLblCutoff')}${num('priority','vndLblPriority')}${num('sort','vndLblSort')}</div>
+    <div class="ca-head"><div class="ws-grow"><div class="ca-name">${esc(d.name_en)}${d.name_ar?` <span class="amb-dim" dir="rtl">${esc(d.name_ar)}</span>`:''}</div><div class="ca-when">${esc(_tn('vndTierUsed',W.venues.filter(v=>v.tier_id===id).length))}</div></div><label class="vendor-chk"><input type="checkbox" data-vendor-active${d.active?' checked':''} data-on-change="${_on('_vendorTdSet',id,'active',_P('checked'))}">${t('vndActive')}</label></div>
+    <div class="vendor-form">${txt('name_en','vndLblName','ltr')}${txt('name_ar','vndLblNameAr','rtl')}${num('max_per_month','vndLblMax',t('vndNoLimit'))}${num('horizon_days','vndLblHorizon')}${num('min_lead_days','vndLblLead')}${num('cancel_cutoff_days','vndLblCutoff')}${num('priority','vndLblPriority')}${num('sort','vndLblSort')}</div>
     <div class="vendor-lbl">${t('vndLblModes')}</div><div class="vendor-modes">${modes}</div>
     <div class="vendor-lbl">${t('vndBenefits')}</div><div class="ca-msg-sub">${t('vndBenefitsHint')}</div>
     <div class="vendor-bens">${ben||`<div class="ca-none">${t('vndNoBen')}</div>`}</div>
@@ -678,7 +683,7 @@ function _vendorFbRows(){
 }
 // Confirmed breakfasts with no feedback yet that the venue can still send it for (the day itself
 // to 14 days after, as vendor_feedback_save allows); older ones will not come, so they are not waited on.
-function _vendorFbWaiting(){const W=_vendor(),d=todayStr(),from=_vendorAdd(d,-14);return(W.bk||[]).filter(b=>b.status==='confirmed'&&b.day<=d&&b.day>=from&&!_vendorFbOf(b.id)).length;}
+function _vendorFbWaiting(){const W=_vendor(),d=todayStr(),from=_vendorAdd(d,-14);return(W.bk||[]).filter(b=>b.status==='confirmed'&&b.day<=d&&b.day>=from&&!_vendorFbOf(b.id)&&!_vendorOff(b.day)).length;}
 function _vendorFbListHtml(){
   const W=_vendor(),rows=_vendorFbRows(),wait=_vendorFbWaiting();
   const hint=wait?`<div class="vendor-fb-wait">${esc(t('vndFbWaiting').replace('{0}',wait))}</div>`:'';

@@ -102,7 +102,7 @@ function _inbDraw() {
     body.innerHTML = h && h.signin
       ? `<div class="inb-card" role="status"><strong>${esc(_iT('signin'))}</strong></div>`
       : h && h.fail
-      ? `<div class="inb-card" role="status"><strong>${esc(t('mbErr'))}</strong><button type="button" class="btn-primary" data-on-click="${_on('_inbRetry')}">${esc(t('mbRetry'))}</button></div>`
+      ? `<div class="inb-card" role="alert"><strong>${esc(t('mbErr'))}</strong><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_inbRetry')}">${esc(t('mbRetry'))}</button></div>`
       : _skelHtml(3, 'inb-skel');
     return;
   }

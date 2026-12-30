@@ -60,6 +60,7 @@ test.describe('@staff:bookings Booking details', () => {
     expect(writes.map((w) => w.id)).toEqual(['r1', 'r2']);
     expect(writes[0].body).toMatchObject({ vl_ticket: 'have' });
     expect(writes[1].body).toMatchObject({ vl_ticket: 'have' });
+    await expect(box).toHaveCount(0); // closed by its own save, which would take the next pop-up with it
     // Race details asks the same thing in place of the first edition's ticket, and has no receipt to upload
     await page.evaluate(`_vlAthleteEdit('r3')`);
     const ae = page.locator('#vl-staff-host .vl-ae-box');

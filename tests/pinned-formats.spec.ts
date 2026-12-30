@@ -36,7 +36,8 @@ for (const locale of ['ar', 'ar-SA', 'bn', 'ne', 'hi', 'ur']) {
       ]`)) as string[];
       for (const s of out) expect(s, s).not.toMatch(OTHER_DIGITS);
       for (const i of [0, 1, 2, 3, 4]) { expect(out[i], out[i]).toContain('2026'); expect(out[i], out[i]).not.toContain('1448'); }
-      for (const i of [1, 2, 3, 4]) expect(out[i], out[i]).toMatch(/(^|\D)0?6:00/); // 06:00 in Riyadh, not 19:00 on the phone's own clock
+      for (const i of [1, 2, 3]) expect(out[i], out[i]).toMatch(/(^|\D)0?6:00/); // 06:00 in Riyadh, not 19:00 on the phone's own clock
+      expect(out[4], out[4]).toMatch(/(^|\D)6(:00)?(?![\d:])/); // a rider's stamp is said as the booking's clock is: 6 AM (2026-12-30)
       expect(out[5]).toMatch(/12.?345/);
       expect(out[6]).toContain('57.50');
       expect(out[7]).toBe('SAR 12,450');

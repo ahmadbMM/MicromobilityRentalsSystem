@@ -162,7 +162,7 @@ function _sfrPaint(fk) {
   if (!M.d) {
     h.innerHTML = M.busy ? (_sfrDep().skel ? _sfrDep().skel() : '') : M.err === 'gone' ? `<p class="tst-note">${esc(_sfrT('noDb'))}</p>`
       : M.err === 'signin' ? `<p class="tst-note">${esc(_sfrT('errSignin'))}</p>`
-      : `<div class="tst-note">${esc(_sfrT('errLoad'))} <button type="button" class="btn-secondary tst-retry" data-on-click="${_on('_sfrReload')}">${esc(_sfrT('retry'))}</button></div>`;
+      : `<section class="form-section acc-pg-card"><div class="empty-state es-err" role="alert">${esc(_sfrT('errLoad'))}<div class="es-act"><button type="button" class="btn-sm btn-secondary tst-retry" data-on-click="${_on('_sfrReload')}">${esc(_sfrT('retry'))}</button></div></div></section>`;
     return;
   }
   const d = M.d, eid = String(S._sfyEntry || ''), items = d.items || [], entries = d.entries || [];
@@ -304,7 +304,7 @@ function _sfrMoveSent(c, F) {
 function _sfrSentHtml(F, d) {
   const it = (d.items || []).find((x) => String(x.entry_id) === F.eid);
   return `<section class="form-section acc-pg-card sfy-card" id="sfy-card">
-    <p class="tst-sent" id="sfy-sent" tabindex="-1" role="status">${_sfrIc('check', 18)}<span>${esc(_sfrT('sent'))}</span></p>
+    <p class="tst-sent" id="sfy-sent" tabindex="-1" role="status">${_sfrIc('tick', 18)}<span>${esc(_sfrT('sent'))}</span></p>
     ${it ? _sfrItemHtml(it, false) : ''}</section>${_sfrAnotherHtml(d, it ? it.session_id : null)}`;
 }
 function _sfrItemHtml(x, card) {

@@ -449,7 +449,7 @@ function _catEditorHtml(){
   const sel=(id,opts,cur,on,extra)=>`<select id="${id}" data-on-change="${_on(...on)}"${extra||''}>${opts.map(o=>`<option value="${esc(o.v)}"${o.v===(cur==null?'':String(cur))?' selected':''}>${esc(o.l)}</option>`).join('')}</select>`;
   const catOpts=top.map(c=>({v:c.id,l:_catBi(c.name_en,c.name_ar)}));
   const subOpts=[{v:'',l:t('catNoSubtype')}].concat(subs.map(c=>({v:c.id,l:_catBi(c.name_en,c.name_ar)})));
-  const rideOpts=[{v:'',l:t('catRideNone')}].concat(CAT_RIDE_TYPES.map(x=>({v:x,l:x})));
+  const rideOpts=[{v:'',l:t('catRideNone')}].concat(CAT_RIDE_TYPES.map(x=>({v:x,l:typeLabel(x)})));
   // The specification fields, by group, in their order.
   const groups=[];C.fields.forEach(f=>{const g=_catBi(f.group_en,f.group_ar);let G=groups.find(x=>x.name===g);if(!G){G={name:g,fields:[]};groups.push(G);}G.fields.push(f);});
   const specs=groups.map(G=>`${G.name?`<div class="cat-spec-group">${esc(G.name)}</div>`:''}${G.fields.map(f=>{const v=d.specs[f.key]||{};const unit=_catBi(f.unit_en,f.unit_ar);
@@ -524,7 +524,7 @@ function _catCsv(){
   const C=_cat(),L=_catShown();if(!L.length)return;
   const nm=id=>{const c=id&&_catById(id);return c?_catBi(c.name_en,c.name_ar):'';};
   _downloadCsv('catalogue.csv',[[t('catColModel'),t('catColCategory'),t('catColRide'),t('catColPhotos'),t('catColPublished'),t('catColUpdated')],
-    ...L.map(m=>[(m.brand?m.brand+' ':'')+m.name,[nm(m.category_id),nm(m.subtype_id)].filter(Boolean).join(' › '),m.ride_type,C.photos.filter(p=>p.model_id===m.id).length,t(m.published?'catPublishedShort':'catDraft'),fmtStamp(m.updated_at)])],t('tabCatalog'));
+    ...L.map(m=>[(m.brand?m.brand+' ':'')+m.name,[nm(m.category_id),nm(m.subtype_id)].filter(Boolean).join(' › '),m.ride_type?typeLabel(m.ride_type):'',C.photos.filter(p=>p.model_id===m.id).length,t(m.published?'catPublishedShort':'catDraft'),fmtStamp(m.updated_at)])],t('tabCatalog'));
 }
 function _catModelsListHtml(){
   const C=_cat();
@@ -534,7 +534,7 @@ function _catModelsListHtml(){
       return`<tr data-model="${esc(m.slug)}"><td>${cover?`<img class="cat-thumb" src="${_catImg(cover.url,640)}" alt="" loading="lazy">`:'<span class="cat-thumb-empty" aria-hidden="true"></span>'}</td>
       <td data-sort="${esc((m.brand+' '+m.name).trim())}"><strong>${esc((m.brand?m.brand+' ':'')+m.name)}</strong><div class="cat-slug">${esc(_catPath(m))}</div></td>
       <td>${esc(c?_catBi(c.name_en,c.name_ar):'—')}${s?` › ${esc(_catBi(s.name_en,s.name_ar))}`:''}</td>
-      <td>${esc(m.ride_type||'—')}</td><td class="num">${ph.length}</td>
+      <td>${m.ride_type?typeLabel(m.ride_type):'—'}</td><td class="num">${ph.length}</td>
       <td data-sort="${m.published?1:0}"><button type="button" class="cat-pub${m.published?' on':''}" aria-pressed="${!!m.published}" data-on-click="${_on("_catTogglePub",m.id)}">${m.published?t('catPublishedShort'):t('catDraft')}</button></td>
       <td class="num">${esc(fmtStamp(m.updated_at))}</td>
       <td><span class="cat-tools"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_catEdit",m.id)}">${t('editBtn')}</button>${m.published?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_webPreview",_catPath(m))}">${t('catPreview')}</button>`:''}</span></td></tr>`;}).join('')}
@@ -570,7 +570,7 @@ function _catCatsHtml(){
   const C=_cat(),E=C.ced;
   const row=(c,sib,i)=>{const nM=_catModelsIn(c.id).length,nS=c.parent_id?0:_catSubs(c.id).length;
     return`<li class="${c.parent_id?'sub':''}" data-cat="${esc(c.slug)}"><strong>${esc(_catBi(c.name_en,c.name_ar))}</strong><span class="cat-slug">/${esc(c.slug)}</span>
-      <span class="web-muted">${t('catCatModels').replace('{0}',nM)}${nS?' · '+t('catCatSubs').replace('{0}',nS):''}</span>
+      <span class="web-muted">${_tn('catCatModels',nM)}${nS?' · '+_tn('catCatSubs',nS):''}</span>
       <button type="button" class="cat-pub${c.published?' on':''}" aria-pressed="${!!c.published}" data-on-click="${_on("_catCatTogglePub",c.id)}">${c.published?t('catPublishedShort'):t('catHidden')}</button>
       <span class="cat-tools">
         <button type="button" class="btn-sm btn-secondary" aria-label="${esc(t('webEdUp'))}" ${i===0?'disabled':''} data-on-click="${_on("_catCatMove",c.id,-1)}">↑</button>

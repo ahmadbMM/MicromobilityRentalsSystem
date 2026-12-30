@@ -65,7 +65,7 @@ test.describe('@staff:community fix5 rc2 badges', () => {
     expect(await page.evaluate(`_bdgRideOn('c1').has('complete_profile')`)).toBe(true);
     expect(await page.evaluate(`_bdgRideOn('c2').has('complete_profile')`)).toBe(false); // half a profile is not ready
     expect(await page.evaluate(`[..._bdgAutoHolders().get('complete_profile')||[]]`)).toEqual(['c1']);
-    await expect(page.locator('.bdg-row[data-badge="bd_complete_profile"]')).toContainText('1 holders');
+    await expect(page.locator('.bdg-row[data-badge="bd_complete_profile"]')).toContainText(/\b1 holder\b/);
     // The rider's page holds the photo column: one without a photo is not at 100 there.
     expect(await page.evaluate(`_profPct({..._custById('c1'),photo:null})`)).toBeLessThan(100);
     expect(await page.evaluate(`_profPct({..._custById('c1'),photo:'https://example.com/p.webp'})`)).toBe(100);

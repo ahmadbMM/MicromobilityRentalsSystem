@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, unlockStaff, waitForSb, captureBookingRows } from './helpers/supabase';
+import { onIphone } from './helpers/iphone';
 
 // The Arena Heros Hybrid Race (the owner, 2026-10-28): Victory Lap's machinery for a second race kind, 'arena'.
 // Community members only, teams of two (two men or two women) and nothing else, Open or Elite, 140 SAR per
@@ -92,7 +93,7 @@ test.describe('@customer:arena Arena Heros Hybrid Race', () => {
       .toEqual([true, true, null, false, true, 140]);
   });
 
-  test('the flow wears the poster (2026-10-29): black and red on <body> from the date to the booked page, a banner on every step; it goes with Reserve', async ({ page }) => {
+  test('the flow wears the poster (2026-10-29): black and red on <body> from the date to the booked page, a banner on every step; it goes with Reserve', async ({ page }, info) => {
     await custBoot(page);
     const rows = await captureBookingRows(page);
     const skin = () => page.evaluate('document.body.classList.contains("ar-skin")');
@@ -121,6 +122,8 @@ test.describe('@customer:arena Arena Heros Hybrid Race', () => {
     expect(await skin()).toBe(false);
     await page.evaluate('goLanding()');
     expect(await skin()).toBe(false);
+    const add = page.locator('#fbp-x'); // an iPhone's Home asks once, after the first booking, whether the app may sit on the Home Screen
+    if (onIphone(info)) { await expect(add).toBeVisible(); await add.click(); }
     await page.locator('#land-events :is(.hx-x.ev-jcc,#osd-hero)').click();
     await expect.poll(() => page.evaluate('S.custTab')).toBe('register');
     expect(await skin()).toBe(false);

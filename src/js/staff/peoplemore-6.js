@@ -109,7 +109,7 @@ function _on__bdgEdit_1(event,el){S._bdgEdit=null;renderCommunity();}
 // icons by their place in the set. Both said the code names ('wflag', 'calcheck', 'n96'), in English.
 const BDG_COLOR_KEY={green:'bdgClrGreen',gold:'bdgClrGold',blue:'bdgClrBlue',red:'bdgClrRed',purple:'bdgClrPurple',orange:'bdgClrOrange',teal:'bdgClrTeal',silver:'bdgClrSilver'};
 function _bdgEditForm(){
-  const e=S._bdgEdit||{},f=(k,lbl,max,rtl)=>`<div class="form-group"><label for="bdg-f-${k}">${t(lbl)}</label><input id="bdg-f-${k}" type="text" maxlength="${max}" value="${esc(e[k]||'')}"${rtl?' dir="rtl"':''}></div>`;
+  const e=S._bdgEdit||{},f=(k,lbl,max,rtl)=>`<div class="form-group"><label for="bdg-f-${k}">${t(lbl)}</label><input id="bdg-f-${k}" type="text" maxlength="${max}" value="${esc(e[k]||'')}"${rtl?' dir="rtl"':' dir="ltr"'}></div>`;
   const r=e.rule,ph='YYYY-MM-DD';
   const dates=`<div class="form-group bdg-rule"><label>${t('bdgRuleTitle')}${e.system?'':` <span class="label-hint">(${t('optionalLabel')})</span>`}</label>
       ${r?r.windows.map((w,i)=>`<div class="bdg-win"><input id="bdg-w-f-${i}" type="text" maxlength="10" inputmode="numeric" placeholder="${ph}" value="${esc(w.from||'')}" aria-label="${esc(t('bdgRuleFrom'))}"><span aria-hidden="true">–</span><input id="bdg-w-t-${i}" type="text" maxlength="10" inputmode="numeric" placeholder="${ph}" value="${esc(w.to||'')}" aria-label="${esc(t('bdgRuleTo'))}"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_bdgWinDel",i)}">${t('removeBtn')}</button></div>`).join(''):''}

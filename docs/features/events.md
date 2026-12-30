@@ -198,6 +198,8 @@ kind** (`ride_kind 'vlap'`), the same card, ticket, colours and machinery as the
   (`VL_DIV_KM2`) and the stations their own, Wall Balls last (`VL_WORK2`). `_vlDivTxt(d, x)`, `_vlKmTxt(d, x)` and
   `_vlWorkTxt(d, g, x)` take the session or the booking; without one they answer as the first edition.
 - **One time**: a date whose `_time` is one time says it alone, and its Details read `infoDtVl1` ("The event starts at ...").
+  The session form keeps it as one time (`_esOneTime`): the second box may stay empty, and nothing writes an end nobody gave.
+  Such a date is over with its day, not at its doors (`_endOr`, `_session_window`; the website's `sessionEnded`).
 - **Badge** `victory_lap_2`: `BDG_GLYPH.lapring2` (the lap ring with a 2) on the same black and white medal, earned by a `done`
   row on a date with the mark, hidden until earned, popped once (`cq_bdg_vl2_`); `victory_lap` is now the unmarked dates' alone.
   `customer_race_news` gives the edition's own medal after the race (the migration rebuilds it and `customer_race_seen` from
@@ -336,7 +338,8 @@ ONE_PER_SESSION), ownPrice. `_isAl(s)`, `_alRow(e)` (by the id). Featured as mad
 - **A stay, not a time of day**: `session_date` is the check-in; the check-out is `bike_slots._out`, else `AL_NIGHTS` (2)
   nights later (`_alIn`, `_alOut`; the editor carries `_out`). `sessionTime` says "Check-in 21 Jan · Check-out 23 Jan"
   (`_alTimeTxt`), the home's Experiences card the two days (`_hxWhen`), and a booking is ahead until its check-out
-  (`_bookingAhead`). The calendar feed still writes one day.
+  (`_bookingAhead`). The calendar feed and "Add to calendar" write the whole days, check-in to check-out (`calendar_feed` gives
+  the check-out as `out` and keeps the booking until it, 20261230210000).
 - **Men's villas, women's villas**: two dates, the pool sessions' rule (`SG_KINDS` takes the kind; `_gender_entry_guard`
   refuses the other gender, both dates show to everyone with their chip). `_alVillaWord(s)` names whose villas. Staff put
   each member in a villa by name: the row menu's Villa (`_alStEdit`, `staff_set_al_villa`, queue_entries.villa; the villas

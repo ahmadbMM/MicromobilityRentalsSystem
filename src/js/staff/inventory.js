@@ -309,7 +309,7 @@ function renderInventory(){
         ${_itemThumb(i.id,32)||`<span class="sl-thi" aria-hidden="true" data-cssv="${_cssv({'--sl-th':'32px'})}"></span>`}
         <div class="iv-ro-main"><div class="iv-ro-name">${esc(i.name)}</div>
           <div class="iv-ro-sub"><span class="iv-ro-st iv-${q<=0?'out':'low'}">${q<=0?t('invOutStock'):t('invLowStock')}</span> · ${t('invQty')}: ${q}${s>0?` · ${s} ${t('reorderSold')}`:''}</div></div>
-        <div class="iv-ro-end"><div class="iv-ro-sug">${t('reorderSuggest')}</div><div class="iv-ro-need">+${need}</div></div>
+        <div class="iv-ro-end"><div class="iv-ro-sug">${t('reorderSuggest')}</div><div class="iv-ro-need"><bdi dir="ltr">+${need}</bdi></div></div>
       </div>`).join('')}
     </div>`;
   };

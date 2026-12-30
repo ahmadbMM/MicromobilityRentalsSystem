@@ -130,15 +130,15 @@ function _stoPeDraw(){
       <button type="button" data-on-click="${_on('_stoPeClose')}" aria-label="${esc(t('closeBtn'))}" class="chrome-xt x-close"${P.busy?' disabled':''}>&times;</button></div>
     <div class="chrome-dbody sto-pe-body">
       ${P.err?`<div class="sto-err" role="alert">${esc(P.err)}</div>`:''}
-      <div class="sto-grid2">${inp('name_en','stoNameEn',80)}${inp('name_ar','stoNameAr',80,{dir:'rtl'})}</div>
+      <div class="sto-grid2">${inp('name_en','stoNameEn',80,{dir:'ltr'})}${inp('name_ar','stoNameAr',80,{dir:'rtl'})}</div>
       <div class="sto-grid3">${inp('slug','stoSlug',61,{dir:'ltr'})}
         <div class="form-group"><label for="sto-pe-category">${esc(t('stoCategory'))}</label><select id="sto-pe-category" data-on-change="${_on("_stoPeIn","category",_P("value"))}">${cats}</select></div>
         ${inp('brand','stoBrand',40)}</div>${_spsPeTpl(P)}
       <div class="sto-grid3">${sel('kind','stoKind',[['item',t('stoKindItem')],['gift_card',t('stoCatGift')]])}${sel('condition','stoCond',[['new',t('stoCondNew')],['certified',t('stoCondCert')]])}${inp('warranty','stoWarranty',3,{type:'number',step:'1',ph:f.condition==='certified'?'12':'24'})}</div>
       ${_spsCatRoot(f.category)==='bikes'||f.catalog_model?sel('catalog_model','stoCatModel',cmOpts):''}
       ${f.condition==='certified'&&_stoFleetCol()?sel('fleet','stoFleetBike',_stoFleetOpts(f)):''}
-      <div class="sto-grid2">${inp('tagline_en','stoTaglineEn',140)}${inp('tagline_ar','stoTaglineAr',140,{dir:'rtl'})}</div>
-      <div class="sto-grid2">${area('description_en','stoDescEn',4000)}${area('description_ar','stoDescAr',4000,'rtl')}</div>
+      <div class="sto-grid2">${inp('tagline_en','stoTaglineEn',140,{dir:'ltr'})}${inp('tagline_ar','stoTaglineAr',140,{dir:'rtl'})}</div>
+      <div class="sto-grid2">${area('description_en','stoDescEn',4000,'ltr')}${area('description_ar','stoDescAr',4000,'rtl')}</div>
       <div class="sto-h">${esc(t('stoImages'))}</div>
       <div class="sto-imgs">${imgs||`<div class="sto-muted">${esc(t('stoImagesNone'))}</div>`}</div>
       <button type="button" class="btn-secondary btn-sm" data-on-click="${_on("_stoPeUpload")}"${P.up?' disabled aria-busy="true"':''}>${esc(P.up?t('stoUploading'):t('stoUpload'))}</button>
@@ -804,7 +804,7 @@ function _paySetHtml(){
       <div class="pay-set-row">${num('ps-tmin','tmin','paySetTopupMin',1,5000,'')}${num('ps-tmax','tmax','paySetTopupMax',1,10000,'')}</div>
     </section>
     <section class="pay-set-sec" aria-labelledby="ps-h5"><h2 id="ps-h5">${esc(t('paySetLegal'))}</h2>
-      <div class="pay-set-row">${txt('ps-lgen','lgEn','paySetLegalEn',120,'')}${txt('ps-lgar','lgAr','paySetLegalAr',120,'','rtl')}</div>
+      <div class="pay-set-row">${txt('ps-lgen','lgEn','paySetLegalEn',120,'','ltr')}${txt('ps-lgar','lgAr','paySetLegalAr',120,'','rtl')}</div>
       <div class="pay-set-row">${txt('ps-cr','cr','paySetCr',40,'','ltr')}${txt('ps-ecr','ecr','paySetEcr',40,'','ltr')}</div>
       <div class="pay-set-row">${txt('ps-vat','vat','paySetVat',15,'','ltr')}${txt('ps-sbc','sbc','paySetSbc',300,'https://','ltr')}</div>
     </section>
@@ -2196,7 +2196,7 @@ function _spsDupOpen(pid){
   _spsDlgOpen({k:'dup',pid,name:(p.name_en+' '+t('stoCopyWord')).slice(0,80),slug},'sps-dup-name');
 }
 function _spsDupBody(D){
-  return{t:t('stoDuplicate'),body:`<div class="form-group"><label for="sps-dup-name">${esc(t('stoNameEn'))}</label><input id="sps-dup-name" type="text" maxlength="80" autocomplete="off" value="${esc(D.name)}" data-on-input="${_on("_spsDIn","name",_P("value"))}"></div>
+  return{t:t('stoDuplicate'),body:`<div class="form-group"><label for="sps-dup-name">${esc(t('stoNameEn'))}</label><input id="sps-dup-name" type="text" dir="ltr" maxlength="80" autocomplete="off" value="${esc(D.name)}" data-on-input="${_on("_spsDIn","name",_P("value"))}"></div>
     <div class="form-group"><label for="sps-dup-slug">${esc(t('stoSlug'))}</label><input id="sps-dup-slug" type="text" maxlength="61" dir="ltr" spellcheck="false" autocomplete="off" value="${esc(D.slug)}" data-on-input="${_on("_spsDIn","slug",_P("value"))}"></div>`,
     acts:`<button type="button" class="btn-primary" data-on-click="${_on("_spsDupGo")}"${_spsBusyAttr(D)}>${esc(t('stoDuplicate'))}</button>`};
 }
@@ -2360,8 +2360,8 @@ function _spsPeSecs(P){
   const bOpts=[['',t('stoCatNone')],...Object.keys(SPS_BADGE).map(k=>[k,t(SPS_BADGE[k])])].map(([v,l])=>`<option value="${v}"${x.badge===v?' selected':''}>${esc(l)}</option>`).join('');
   const badge=()=>`<div class="sto-grid3"><div class="form-group"><label for="sps-pe-badge">${esc(t('spsBadge'))}</label><select id="sps-pe-badge" data-on-change="${_on("_spsPeIn","badge",_P("value"))}">${bOpts}</select></div>
       ${x.badge?inp('badge_until','spsBadgeUntil',{type:'date',dir:'ltr'}):''}</div>
-    ${x.badge==='custom'?`<div class="sto-grid2">${inp('badge_en','spsBadgeEn',{max:24})}${inp('badge_ar','spsBadgeAr',{max:24,dir:'rtl'})}</div>`:''}`;
-  const seo=()=>`<div class="sto-grid2">${cnt('seo_title_en','spsSeoTitleEn',70)}${cnt('seo_title_ar','spsSeoTitleAr',70,'rtl')}${cnt('seo_desc_en','spsSeoDescEn',170,'',1)}${cnt('seo_desc_ar','spsSeoDescAr',170,'rtl',1)}</div>`;
+    ${x.badge==='custom'?`<div class="sto-grid2">${inp('badge_en','spsBadgeEn',{max:24,dir:'ltr'})}${inp('badge_ar','spsBadgeAr',{max:24,dir:'rtl'})}</div>`:''}`;
+  const seo=()=>`<div class="sto-grid2">${cnt('seo_title_en','spsSeoTitleEn',70,'ltr')}${cnt('seo_title_ar','spsSeoTitleAr',70,'rtl')}${cnt('seo_desc_en','spsSeoDescEn',170,'ltr',1)}${cnt('seo_desc_ar','spsSeoDescAr',170,'rtl',1)}</div>`;
   const roS=P.isNew?null:_stoRoSuggest(P.id);
   const ord=()=>`<div class="sto-grid3">${inp('max_per_order','spsMaxPer',{type:'number',min:1})}${inp('low_stock_at','spsLowAt',{type:'number',ph:String(_stoLowAt())})}${X.roOk?inp('reorder_at','stoRoAt',{type:'number',ph:roS!=null?t('stoRoSuggest').replace('{0}',roS):''}):''}</div>
     <label class="sto-chk" for="sps-pe-preorder"><input type="checkbox" id="sps-pe-preorder"${x.preorder?' checked':''} data-on-change="${_on("_spsPeIn","preorder",_P("checked"))}"> <span>${esc(t('spsPreorderQ'))}</span></label>

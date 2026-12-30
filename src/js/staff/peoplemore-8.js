@@ -47,7 +47,7 @@ async function _hpSet(cid,step){
   const msg=`${t('hpLogStep')}: ${t(HP_STEP_KEYS[n])}`;toast(msg);logAction(msg,{k:'title',e:'customer',id:cid});renderCommunity();_hpFocus(cid);
 }
 function _ttEditForm(){
-  const e=S._ttEd,f=(k,lbl,rtl)=>`<div class="form-group"><label for="tt-f-${k}">${t(lbl)}</label><input id="tt-f-${k}" type="text" maxlength="40" value="${esc(e[k]||'')}"${rtl?' dir="rtl"':''}></div>`;
+  const e=S._ttEd,f=(k,lbl,rtl)=>`<div class="form-group"><label for="tt-f-${k}">${t(lbl)}</label><input id="tt-f-${k}" type="text" maxlength="40" value="${esc(e[k]||'')}"${rtl?' dir="rtl"':' dir="ltr"'}></div>`;
   return`<div class="inline-form bdg-form tt-form"><h2 class="form-title">${t(e.id?'editBtn':'ttNew')}</h2>
     <div class="form-row">${f('name','bdgNameEn')}${f('name_ar','bdgNameAr',1)}</div>
     <div class="form-group"><label>${t('amTagColor')}</label><div class="bdg-colors" role="group" aria-label="${esc(t('amTagColor'))}">${BDG_COLORS.map(c=>`<button type="button" class="bdg-sw bdc-${c}${(e.color||'green')===c?' on':''}" aria-label="${esc(c)}" aria-pressed="${(e.color||'green')===c}" data-on-click="${_on('_ttColor',c)}"></button>`).join('')}</div></div>
@@ -122,7 +122,7 @@ function _ttHoldersHtml(x){
     if(!a)return`<div class="tg-holders"><div class="am-meta">${t('mbLoading')}</div></div>`;
     if(!a.rows)return`<div class="tg-holders">${_emptyState(t('ttLoadErr'))}</div>`;
     const rows=a.rows.map(r=>({r,c:byId.get(String(r.customer_id))})).filter(o=>o.c);
-    return`<div class="tg-holders"><div class="tg-sub">${t('amHolders').replace('{0}',String(rows.length))}</div>
+    return`<div class="tg-holders"><div class="tg-sub">${_tn('amHolders',String(rows.length))}</div>
       ${rows.map(({r,c})=>`<div class="tg-row">${who(c,esc(t('ttNights').replace('{0}',r.nights)))}</div>`).join('')||_emptyState(t('tgNoHolders'))}</div>`;
   }
   const q=(S._ttQ||'').trim().toLowerCase();
@@ -136,7 +136,7 @@ function _ttHoldersHtml(x){
     ${x.retired?'':`<div class="form-row"><div class="form-group"><label for="tt-q">${t('ttSearch')}</label><div class="search-wrap">${_artIcon('search',13)}<input id="tt-q" type="text" class="search-input" autocomplete="off" placeholder="${esc(t('ttSearch'))}" value="${esc(S._ttQ||'')}" data-on-input="${_on('_ttQInput',_P('value'))}"></div></div>
     ${x.path_step||!can?'':`<div class="form-group"><label for="tt-until">${t('ttLastDay')}</label><input id="tt-until" type="date" min="${todayStr()}" value="${esc(S._ttUntil||'')}" data-on-input="${_on('_ttUntilInput',_P('value'))}"></div>`}</div>`}
     ${give?`<div class="tg-sub">${t('tgGiveTo')}</div>${give}`:''}
-    <div class="tg-sub">${t('amHolders').replace('{0}',String(held.length))}</div>
+    <div class="tg-sub">${_tn('amHolders',String(held.length))}</div>
     ${held.filter(o=>hit(o.c)).map(({ct,c})=>`<div class="tg-row">${who(c,ct.expires_on?esc(t('ttUntil').replace('{0}',shortDate(String(ct.expires_on).slice(0,10)))):esc(ct.given_by||''))}
       ${can?`<button type="button" class="btn-sm btn-red" data-on-click="${_on('_ttTake',c.id,x.id)}">${t('removeBtn')}</button>`:''}</div>`).join('')||_emptyState(t('tgNoHolders'))}
   </div>`;

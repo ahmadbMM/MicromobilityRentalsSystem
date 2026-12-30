@@ -336,7 +336,8 @@ test.describe('@customer:testimonials the old comment', () => {
     await expect(ask.locator('.tst-nm')).toHaveText(['Sara Ahmed Ali', 'Sara A.', 'Anonymous']);
     const box = (await ask.boundingBox())!, vp = page.viewportSize()!;
     expect(Math.abs(box.x + box.width / 2 - vp.width / 2)).toBeLessThan(2);
-    expect(Math.abs(box.y + box.height / 2 - vp.height / 2)).toBeLessThan(5);
+    if (box.height + 40 <= vp.height) expect(Math.abs(box.y + box.height / 2 - vp.height / 2)).toBeLessThan(5);
+    else expect(box.y).toBeCloseTo(20, 0); // taller than a small iPhone's screen: from the top, and it scrolls
     await expect(page.locator('body')).toHaveClass(/fix-open/);
     // no close: Escape leaves it
     await page.keyboard.press('Escape');

@@ -564,6 +564,44 @@ test.describe('@customer:account the calendar\'s events', () => {
     expect(blocks[0]).toContain('DESCRIPTION:Your MicroMobility booking. Arrive 10 minutes early and show your ticket when you arrive.');
   });
 
+  test('one time alone is the start of a two-hour entry: no invented evening, and no end nobody gave (full hunt 2026-12-30)', async () => {
+    const feedBody = await load();
+    const ics = feedBody([
+      { id: 'v1', date: '2099-01-02', time: '16:00', ek: 'community', rk: 'vlap', appr: false, title: 'The Victory Lap', loc: 'JCC' },
+      { id: 'j1', date: '2099-01-10', time: '21:00', ek: null, rk: null, loc: 'JCC' },
+    ], 'en', 'https://site.test', NOW);
+    expect(field(ics, 'DTSTART')).toEqual(['20990102T130000Z', '20990110T180000Z']);
+    expect(field(ics, 'DTEND')).toEqual(['20990102T150000Z', '20990110T200000Z']);
+    const blocks = ics.split('BEGIN:VEVENT').slice(1);
+    expect(blocks[0]).not.toMatch(/Doors|First heat/); // the second of those two times was never given
+    expect(blocks[0]).toContain('4 PM');
+  });
+
+  test('the AlUla trip is whole days, from its check-in to its check-out, and its alarm is the evening before (full hunt 2026-12-30)', async () => {
+    const feedBody = await load();
+    const trip = { date: '2099-01-21', time: '15:00 - 12:00', ek: 'community', rk: 'alula', appr: true, title: null, loc: null };
+    const ics = feedBody([{ id: 'al1', ...trip, out: '2099-01-24' }, { id: 'al2', ...trip }, { id: 'al3', ...trip, out: '2099-01-20' }], 'en', 'https://site.test', NOW);
+    const rows = lines(ics);
+    expect(rows.filter((l) => l.startsWith('DTSTART'))).toEqual(Array(3).fill('DTSTART;VALUE=DATE:20990121'));
+    // the day after the last night, as RFC 5545 writes a whole-day end; with no check-out sent (an older database), or a wrong one, two nights
+    expect(rows.filter((l) => l.startsWith('DTEND'))).toEqual(['DTEND;VALUE=DATE:20990125', 'DTEND;VALUE=DATE:20990124', 'DTEND;VALUE=DATE:20990124']);
+    expect(rows.filter((l) => l.startsWith('TRIGGER'))).toEqual(Array(3).fill('TRIGGER:-PT4H'));
+    expect(field(ics, 'LOCATION')).toEqual(Array(3).fill('AlUla'));
+    expect(field(ics, 'DESCRIPTION')[1]).not.toMatch(/\d (AM|PM)/); // the reminder names the day, not a time
+    // still in the calendar on its second day, gone once it is over
+    const during = (at: string) => uids(feedBody([{ id: 'al1', ...trip, out: '2099-01-23' }], 'en', 'https://site.test', Date.parse(at)));
+    expect(during('2099-01-22T20:00:00+03:00')).toEqual(['al1']);
+    expect(during('2099-01-24T09:00:00+03:00')).toEqual([]);
+  });
+
+  test('a place the app knows by name is written in the rider\'s language (full hunt 2026-12-30)', async () => {
+    const feedBody = await load();
+    const at = (loc: string, lang: string) => field(feedBody([{ id: 'p1', date: '2099-01-10', time: '17:00 - 19:00', ek: 'community', rk: 'event', appr: false, title: 'Night', loc }], lang, 'https://site.test', NOW), 'LOCATION')[0];
+    expect(['Jeddah Promenade', 'Jeddah', 'AlUla', 'KAUST Urban Beach', 'JYC'].map((v) => at(v, 'ar'))).toEqual(['بروميناد جدة', 'جدة', 'العلا', 'الشاطئ الحضري في كاوست', 'نادي جدة لليخوت']);
+    expect(['Jeddah Promenade', 'Jeddah', 'AlUla', 'KAUST Urban Beach'].map((v) => at(v, 'en'))).toEqual(['Jeddah Promenade', 'Jeddah', 'AlUla', 'KAUST Urban Beach']);
+    expect(at('Obhur', 'ar')).toBe('Obhur'); // staff's own words stay as typed
+  });
+
   test('the feed\'s kind tables follow the page: no-bike kinds are KIND_TRAITS\' bike:false, the KAUST transport meets at its point, the Friday Ride is no bike ride', async () => {
     const m = await freshModule('functions/api/ics.js');
     const src = appSrc();
@@ -641,7 +679,7 @@ test.describe('@customer:account the calendar\'s events', () => {
     const m = await freshModule('functions/api/ics.js');
     const langs = m.FEED_LANGS as string[], words = m.FEED_WORDS as Record<string, string[]>;
     expect(langs).toEqual(['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh']);
-    const KEY: Record<string, string> = { ride: 'icsRideTitle', t100r: 'evT1Name', petromin: 'evPetroName', swim: 'evSwimName', workshop: 'evWorkshopName', snd96: 'evSnd96Name', event: 'evEventName', runher: 'evRunHerName', vlap: 'evVlapName', arena: 'evArenaName', defe5k: 'evDefeName', rm10k: 'evBuName', blood: 'evBloodName', yoga: 'evYogaName', farm: 'evFarmName', ktri: 'evKtriName', paint: 'evPaintName', alula: 'evAlName', wed: 'evWedName', fri: 'evFriName', tyouth: 'evTyName', ktbus: 'evKtbusName', testride: 'evTestName', saturday: 'evSatName', jcc: 'evJccName', jyc: 'venueJyc', gym: 'venueGymnation', meet: 'meetPointLbl', gather: 'commGatherShort', start: 'commStartShort', doors: 'vlDoorsShort', heat: 'vlHeatShort', arrive: 'fhArrive', dinner: 'fhDinner', dRide: 'icsDescRide', dMeet: 'icsDescMeet', dBike: 'icsDescBike', dVisit: 'icsDescVisit', gMale: 'sgMale', gFemale: 'sgFemale', gMixed: 'sgMixed', alarm: 'icsAlarm', rgBeg: 'rgBeg', rgInt: 'rgInt', km: 'rtKm' };
+    const KEY: Record<string, string> = { ride: 'icsRideTitle', t100r: 'evT1Name', petromin: 'evPetroName', swim: 'evSwimName', workshop: 'evWorkshopName', snd96: 'evSnd96Name', event: 'evEventName', runher: 'evRunHerName', vlap: 'evVlapName', arena: 'evArenaName', defe5k: 'evDefeName', rm10k: 'evBuName', blood: 'evBloodName', yoga: 'evYogaName', farm: 'evFarmName', ktri: 'evKtriName', paint: 'evPaintName', alula: 'evAlName', wed: 'evWedName', fri: 'evFriName', tyouth: 'evTyName', ktbus: 'evKtbusName', testride: 'evTestName', saturday: 'evSatName', jcc: 'evJccName', jyc: 'venueJyc', gym: 'venueGymnation', prom: 'venueProm', jed: 'venueJed', alu: 'venueAlu', kub: 'venueKub', meet: 'meetPointLbl', gather: 'commGatherShort', start: 'commStartShort', doors: 'vlDoorsShort', heat: 'vlHeatShort', arrive: 'fhArrive', dinner: 'fhDinner', dRide: 'icsDescRide', dMeet: 'icsDescMeet', dBike: 'icsDescBike', dVisit: 'icsDescVisit', gMale: 'sgMale', gFemale: 'sgFemale', gMixed: 'sgMixed', alarm: 'icsAlarm', rgBeg: 'rgBeg', rgInt: 'rgInt', km: 'rtKm' };
     expect(Object.keys(words).sort()).toEqual(Object.keys(KEY).sort());
     for (const [k, row] of Object.entries(words)) {
       expect(row, k).toHaveLength(16);

@@ -320,7 +320,7 @@ function _bookingPass(b, cfg, lang) {
   const triStart = triRace ? hm(_pmMin(triRace[1])) : "";
   // The Victory Lap (2026-12-25): the athlete's race and division (queue_entries.vl) on the front, the team's code on the back.
   const vl = ride === "vlap" && b.vl && typeof b.vl === "object" ? b.vl : null;
-  const vlRace = vl && VL_RACES[vl.race] ? [VL_RACES[vl.race], VL_DIVS[vl.div]].filter(Boolean).map((x) => T(x)).join(" \u00b7 ") : "";
+  const vlRace = vl && VL_RACES[vl.race] ? [VL_RACES[vl.race], _vlDivName(vl.div, sess)].filter(Boolean).map((x) => T(x)).join(" \u00b7 ") : "";
   const vlTeam = vl && ["wd", "md", "xd"].includes(vl.race) && vl.team ? String(vl.team).slice(0, 20) : "";
   // The number leads: it is what the desk asks for. QUEUE is the bike desk's word; a session with no bike has a booking
   // number, a run a runner's, a race an athlete's.
@@ -1087,7 +1087,8 @@ function _sessTimes(sess) {
   // all: the app's ticket shows none (_needsBike), and the pass printed BIKE COLLECTION 45 minutes before a
   // swim.
   const set = toMin(_sessSlot(sess, "_collect"));
-  const collectMin = approval ? toMin(parts[0]) : !_needsBike(_rideOf(sess)) ? null : (set != null ? set : Math.max(0, startMin - COLLECT_BEFORE_MIN));
+  const collectMin = approval ? (parts[1] ? toMin(parts[0]) : null) : // one time alone is not a gathering and a start: it stood on the pass as both
+     !_needsBike(_rideOf(sess)) ? null : (set != null ? set : Math.max(0, startMin - COLLECT_BEFORE_MIN));
   // Gathering before midnight for a ride that leaves after it: the ride leaves the next day.
   if (approval && collectMin != null && startMin < collectMin) startMin += 1440;
   let endMin = approval ? null : toMin(parts[1] || "");
@@ -1120,6 +1121,8 @@ const KTRI_RACES = { oly: ["Olympic", "06:30"], spr: ["Sprint", "07:30"], oly_te
 // The Victory Lap's races and divisions (the app's vlRace_ and vlDiv_ words).
 const VL_RACES = { ws: "Women’s Singles", ms: "Men’s Singles", wd: "Women’s Doubles", md: "Men’s Doubles", xd: "Mixed Doubles" };
 const VL_DIVS = { so: "Sprint Open", se: "Sprint Elite", op: "Open", el: "Elite" };
+// The second edition (2 January 2027) calls its short race Sprint (the app's _vlDivTxt).
+const _vlDivName = (d, s) => d === "so" && (Number(s && s.vl && s.vl.ed) === 2 || String(s && s.id || "") === "2027-01-02-vl") ? "Sprint" : VL_DIVS[d];
 const KTRI_REG_URL = "https://rec.coastline-fm.com/events/kaust-triathlon-2026/register";
 const GATHERS = { saturday: true, snd96: true, runher: true, vlap: true, petromin: false, swim: false, workshop: false, jcc: false, defe5k: false, yoga: false, farm: true, ktri: false, testride: false, paint: false, wed: true, fri: true };
 // The kinds that hand out no bike (the app's KIND_TRAITS bike:false).

@@ -192,7 +192,7 @@ test.describe('@staff:bookings bkx layout, phone and tablet', () => {
     await bookings(page);
     const h = async (id: string) => Math.round((await page.locator(`#q-results .q-card[data-id="${id}"]`).boundingBox())!.height);
     expect(await h('t01')).toBeLessThanOrEqual(215); // 291 before
-    expect(await h('t02')).toBeLessThanOrEqual(220); // a two-line name
+    expect(await h('t02')).toBeLessThanOrEqual(226); // a two-line name (216 until the Add-ons pill had a finger's room of its own, 2026-12-30)
     await expect(page.locator('#q-results .q-card[data-id="t01"] .rq-cad')).toHaveCount(0);
     await expect(page.locator('#q-results .q-card[data-id="t03"] .rq-cad')).toHaveCount(1); // the booking with a gel
     await expect(page.locator('#q-results .q-card[data-id="t03"] .rq-cad')).toContainText('Energy Gel');
@@ -203,6 +203,8 @@ test.describe('@staff:bookings bkx layout, phone and tablet', () => {
     expect(line.n).toBeGreaterThanOrEqual(line.pt - 2); expect(line.nb).toBeLessThanOrEqual(line.pb + 2);
     const add = page.locator('#q-results .q-card[data-id="t01"] .rq-cadd');
     await expect(add).toBeVisible();
+    // the payment pill right above it keeps its whole face: its lower edge used to open the Add-ons picker (2026-12-30)
+    expect(await page.evaluate(() => { const p = document.querySelector('#q-results .q-card[data-id="t01"] .pay-toggle')!, r = p.getBoundingClientRect(); return [3, r.height / 2, r.height - 3].map((y) => p.contains(document.elementFromPoint(r.left + r.width / 2, r.top + y))); })).toEqual([true, true, true]);
     await add.click();
     await expect(page.locator('.modal-box, [role="dialog"]').filter({ hasText: 'Energy Gel' }).first()).toBeVisible();
   });

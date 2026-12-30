@@ -20,7 +20,7 @@
 // A legacy key is a token and goes in Authorization too; a publishable or secret key (sb_...) goes in apikey alone (2026-12-26).
 const keyAuth = (k) => (String(k).startsWith('eyJ') ? { Authorization: `Bearer ${k}` } : {});
 const LIVE = new Set(['waiting', 'waitlist', 'active']);
-const STAMP = /^\d{8}T\d{6}Z$/;
+const STAMP = /^\d{8}(?:T\d{6}Z)?$/; // a moment in UTC, or a day: the AlUla trip is whole days
 const PT = /^-?\d{1,2}(\.\d{1,17})?,-?\d{1,3}(\.\d{1,17})?$/; // a point on the map, "lat,lng"
 const JCC_PT = '21.624565,39.106812'; // the circuit's booth: the app's own pin (_BOOTH_PINS.JCC, src/js/ticket-calendar.js)
 // The link in a booking's entry opens that ticket, at its "I'm coming / Can't come" (_stcSeek in app.src.html).
@@ -46,7 +46,7 @@ export async function onRequestPost(context) {
   const f = (k, max) => String(form.get(k) || '').slice(0, max);
   const c = f('c', 64), k = f('k', 256), b = f('b', 64);
   const st = f('st', 16), en = f('en', 16);
-  if (!c || !k || !/^[\w-]{1,64}$/.test(b) || !STAMP.test(st) || !STAMP.test(en) || en <= st) return text('Bad request', 400);
+  if (!c || !k || !/^[\w-]{1,64}$/.test(b) || !STAMP.test(st) || !STAMP.test(en) || st.length !== en.length || en <= st) return text('Bad request', 400);
 
   const SUPA = env.SUPABASE_URL || 'https://qpffkzmsfyilicwcsszz.supabase.co';
   const ANON = env.SUPABASE_ANON_KEY;
@@ -66,7 +66,8 @@ export async function onRequestPost(context) {
   // The event starts on the booking's day in Jeddah (UTC+3, no clock changes): a start written in UTC can be the
   // evening before, and a night past midnight ends the next day.
   const day = String(row.session_date || row.session_id || '').slice(0, 10);
-  const startMs = Date.UTC(+st.slice(0, 4), +st.slice(4, 6) - 1, +st.slice(6, 8), +st.slice(9, 11), +st.slice(11, 13)) + 3 * 36e5;
+  const whole = st.length === 8;
+  const startMs = Date.UTC(+st.slice(0, 4), +st.slice(4, 6) - 1, +st.slice(6, 8), +st.slice(9, 11), +st.slice(11, 13)) + (whole ? 0 : 3 * 36e5);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || new Date(startMs).toISOString().slice(0, 10) !== day) return text('Bad request', 400);
 
   const origin = new URL(request.url).origin;
@@ -74,7 +75,7 @@ export async function onRequestPost(context) {
     uid: `booking-${b}@micromobility.sa`, st, en,
     ti: f('ti', 200) || 'MicroMobility', lo: f('lo', 300), de: f('de', 600), al: f('al', 300),
     pt: PT.test(f('pt', 60)) ? f('pt', 60) : '',
-    url: ticketUrl(origin, b), alarms: rideAlarms(startMs - 3 * 36e5, Date.now()),
+    url: ticketUrl(origin, b), alarms: whole ? ['-PT4H'] : rideAlarms(startMs - 3 * 36e5, Date.now()),
   });
   return new Response(body, {
     headers: {
@@ -108,7 +109,7 @@ function icsEvent(ev, seq, now) {
     .replace(/[\\,;]/g, (x) => '\\' + x).replace(/\n/g, '\\n');
   return ['BEGIN:VEVENT',
     `UID:${ev.uid}`, `SEQUENCE:${seq}`, `DTSTAMP:${now}`,
-    `DTSTART:${ev.st}`, `DTEND:${ev.en}`,
+    `DTSTART${ev.st.length === 8 ? ';VALUE=DATE' : ''}:${ev.st}`, `DTEND${ev.en.length === 8 ? ';VALUE=DATE' : ''}:${ev.en}`,
     `SUMMARY:${esc(ev.ti)}`,
     ...(ev.lo ? [`LOCATION:${esc(ev.lo)}`] : []),
     // the map an iPhone or a Mac draws
@@ -243,6 +244,10 @@ export const FEED_WORDS = {
   jcc: ['Jeddah Corniche Circuit', 'حلبة كورنيش جدة', 'Circuit de la Corniche de Djeddah', 'Circuito de la Corniche de Yeda', 'Circuito da Corniche de Jeddah', 'جدہ کورنیش سرکٹ', 'जेद्दाह कॉर्निश सर्किट', 'Jeddah Corniche Circuit', 'जेद्दा कोर्निश सर्किट', 'জেদ্দা কর্নিশ সার্কিট', 'Litar Corniche Jeddah', 'Jeddah Corniche Circuit', 'Sirkuit Jeddah Corniche', 'ジェッダ・コーニッシュ・サーキット', 'Трасса Джидда-Корниш', '吉达滨海赛道'],
   jyc: ['Jeddah Yacht Club', 'نادي جدة لليخوت', 'Jeddah Yacht Club', 'Jeddah Yacht Club', 'Jeddah Yacht Club', 'جدہ یاٹ کلب', 'जेद्दाह यॉट क्लब', 'Jeddah Yacht Club', 'जेद्दा याट क्लब', 'জেদ্দা ইয়ট ক্লাব', 'Jeddah Yacht Club', 'Jeddah Yacht Club', 'Jeddah Yacht Club', 'ジェッダ・ヨットクラブ', 'Яхт-клуб Джидды', '吉达游艇俱乐部'],
   gym: ['Gymnation, Tahlia Street', 'Gymnation، شارع التحلية', 'Gymnation, rue Tahlia', 'Gymnation, calle Tahlia', 'Gymnation, rua Tahlia', 'Gymnation، تحلیہ اسٹریٹ', 'Gymnation, तहलिया स्ट्रीट', 'Gymnation, Tahlia Street', 'Gymnation, तहलिया स्ट्रिट', 'Gymnation, তাহলিয়া স্ট্রিট', 'Gymnation, Jalan Tahlia', 'Gymnation, Tahlia Street', 'Gymnation, Jalan Tahlia', 'Gymnation（タハリア通り）', 'Gymnation, улица Тахлия', 'Gymnation（Tahlia 街）'],
+  prom: ['Jeddah Promenade', 'بروميناد جدة', 'Jeddah Promenade', 'Jeddah Promenade', 'Jeddah Promenade', 'جدہ پرومینیڈ', 'जेद्दा प्रोमेनेड', 'Jeddah Promenade', 'जेद्दा प्रोमेनेड', 'জেদ্দা প্রমেনেড', 'Jeddah Promenade', 'Jeddah Promenade', 'Jeddah Promenade', 'ジェッダ・プロムナード', 'Джидда-Променад', '吉达滨海步道'],
+  jed: ['Jeddah', 'جدة', 'Djeddah', 'Yeda', 'Jeddah', 'جدہ', 'जेद्दाह', 'Jeddah', 'जेद्दा', 'জেদ্দা', 'Jeddah', 'Jeddah', 'Jeddah', 'ジェッダ', 'Джидда', '吉达'],
+  alu: ['AlUla', 'العلا', 'AlUla', 'AlUla', 'AlUla', 'العلا', 'अलउला', 'AlUla', 'अलउला', 'আলউলা', 'AlUla', 'AlUla', 'AlUla', 'アルウラ', 'Эль-Ула', '埃尔奥拉'],
+  kub: ['KAUST Urban Beach', 'الشاطئ الحضري في كاوست', 'KAUST Urban Beach', 'KAUST Urban Beach', 'KAUST Urban Beach', 'KAUST اربن بیچ', 'KAUST अर्बन बीच', 'KAUST Urban Beach', 'KAUST अर्बन बिच', 'KAUST আরবান বিচ', 'KAUST Urban Beach', 'KAUST Urban Beach', 'KAUST Urban Beach', 'KAUSTアーバンビーチ', 'KAUST Urban Beach', 'KAUST 城市海滩'],
   meet: ['Meeting point', 'نقطة التجمع', 'Point de rendez-vous', 'Punto de encuentro', 'Ponto de encontro', 'ملاقات کی جگہ', 'मिलने की जगह', 'Tagpuan', 'भेट्ने ठाउँ', 'মিলনস্থল', 'Tempat berkumpul', 'Treffpunkt', 'Titik kumpul', '集合場所', 'Место сбора', '集合地点'],
   gather: ['Gathering', 'التجمع', 'Rassemblement', 'Encuentro', 'Encontro', 'اجتماع', 'एकत्रण', 'Pagtitipon', 'भेला', 'জড়ো হওয়া', 'Berkumpul', 'Treffen', 'Kumpul', '集合', 'Сбор', '集合'],
   start: ['Start', 'الانطلاق', 'Départ', 'Salida', 'Saída', 'آغاز', 'शुरू', 'Simula', 'सुरु', 'শুরু', 'Mula', 'Start', 'Mulai', '開始', 'Старт', '开始'],
@@ -268,7 +273,7 @@ const FEED_KINDS = ['petromin', 'swim', 'workshop', 'runher', 'vlap', 'arena', '
 // (full review 2026-12-22: it got the bike-ride words the booking's own file does not write).
 export const FEED_NO_BIKE = new Set(['swim', 'workshop', 'event', 'runher', 'vlap', 'arena', 'defe5k', 'rm10k', 'blood', 'yoga', 'farm', 'ktri', 't100r', 'paint', 'alula', 'ktbus', 'fri']);
 const FEED_GATHERS = new Set(['saturday', 'snd96', 'runher', 'vlap', 'farm', 'wed', 'fri', 'rm10k']); // their times are "gathering, then start" (the Farm House Night: arrival, then dinner)
-const FEED_VENUE = { JCC: 'jcc', JYC: 'jyc', 'Gymnation, Tahlia Street': 'gym' };
+const FEED_VENUE = { JCC: 'jcc', JYC: 'jyc', 'Gymnation, Tahlia Street': 'gym', 'Jeddah Promenade': 'prom', Jeddah: 'jed', AlUla: 'alu', 'KAUST Urban Beach': 'kub' };
 
 // The calendar: one event per row the database answered with, less what has already ended.
 export function feedBody(items, lang, origin, nowMs) {
@@ -324,9 +329,12 @@ function feedEvent(r, w, lang, origin, nowMs) {
   // The times as the booking's own file writes them (downloadBookingICS): a session that gathers stores "gathering,
   // then start", so it begins at the gathering and ends two hours after the start; every other stores "start, end".
   // An end at or before the start is the next day's. Written in UTC from Jeddah's clock (UTC+3, no clock changes).
-  const m = String(r.time || '').match(/(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})/);
+  // One time alone is the start, and the entry is two hours long. The AlUla trip is whole days, from its check-in to its
+  // check-out (r.out; an older calendar_feed sends none: two nights), its alarm at 20:00 the evening before.
+  const m = String(r.time || '').match(/(\d{1,2}):(\d{2})(?:\s*[-–]\s*(\d{1,2}):(\d{2}))?/), whole = kind === 'alula';
   let s = 540, e = 660;
-  if (m) { s = +m[1] * 60 + +m[2]; e = (+m[3] + (gathers ? 2 : 0)) * 60 + +m[4]; if (e <= s) e += 1440; }
+  if (m) { s = +m[1] * 60 + +m[2]; e = m[3] ? (+m[3] + (gathers ? 2 : 0)) * 60 + +m[4] : s + 120; if (e <= s) e += 1440; }
+  if (whole) { s = 0; e = 1440 * (1 + Math.round(((/^\d{4}-\d{2}-\d{2}$/.test(r.out || '') && r.out > day ? Date.parse(r.out) : Date.parse(day) + 2 * 864e5) - Date.parse(day)) / 864e5)); }
   const base = Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)) - 3 * 36e5;
   // The name staff gave it (its Arabic one on an Arabic calendar), else the kind's own; a circuit night has none.
   const name = kind === 'jcc' ? w('ride') : (lang === 'ar' && feedText(r.title_ar)) || feedText(r.title) || w(kind);
@@ -337,12 +345,12 @@ function feedEvent(r, w, lang, origin, nowMs) {
   const link = club && r.held ? '' : feedUrl(r.meet), meet = (meetsAt || kind === 'yoga' || kind === 'farm' || kind === 'ktri' || kind === 'paint') && link ? link : '';
   let lo = meet, pt = '';
   if (!lo && !r.held) {
-    const loc = feedText(r.loc) || (kind === 'runher' ? 'JYC' : kind === 'rm10k' ? 'Jeddah Promenade' : kind === 'ktri' ? 'KAUST Urban Beach' : kind === 't100r' ? 'Jeddah' : kind === 'vlap' || kind === 'defe5k' || kind === 'blood' ? 'JCC' : '');
+    const loc = feedText(r.loc) || (kind === 'runher' ? 'JYC' : kind === 'rm10k' ? 'Jeddah Promenade' : kind === 'ktri' ? 'KAUST Urban Beach' : kind === 't100r' ? 'Jeddah' : kind === 'alula' ? 'AlUla' : kind === 'vlap' || kind === 'defe5k' || kind === 'blood' ? 'JCC' : '');
     lo = Object.prototype.hasOwnProperty.call(FEED_VENUE, loc) ? w(FEED_VENUE[loc]) : loc || w('jcc');
     if (loc === 'JCC' || (!loc && !meetsAt)) pt = JCC_PT; // the circuit's booth; a meeting point staff set is known here by its link alone
   }
   const de = club ? [page] : [];
-  if (gathers && m) de.push(`${w(kind === 'vlap' ? 'doors' : kind === 'farm' ? 'arrive' : 'gather')} ${feedTime(m[1], m[2], lang)} · ${w(kind === 'vlap' ? 'heat' : kind === 'farm' ? 'dinner' : 'start')} ${feedTime(m[3], m[4], lang)}`);
+  if (gathers && m && m[3]) de.push(`${w(kind === 'vlap' ? 'doors' : kind === 'farm' ? 'arrive' : 'gather')} ${feedTime(m[1], m[2], lang)} · ${w(kind === 'vlap' ? 'heat' : kind === 'farm' ? 'dinner' : 'start')} ${feedTime(m[3], m[4], lang)}`);
   if (!club) de.push(w(gathers ? (bike ? 'dRide' : 'dMeet') : bike ? 'dBike' : 'dVisit'));
   // The group booked, as the booking's own file says it: a Friday option goes by its distance. An older calendar_feed (before
   // 20261227165000) sends none.
@@ -360,10 +368,10 @@ function feedEvent(r, w, lang, origin, nowMs) {
   if (meet) de.push(`${w('meet')}: ${meet}`);
   const endMs = base + e * 6e4;
   return {
-    uid: `${club ? 'club' : 'booking'}-${id}@micromobility.sa`, st: icsStamp(base + s * 6e4), en: icsStamp(endMs), endMs,
-    ti: name, lo, pt, de: de.join('\n'), url: page || ticketUrl(origin, id), alarm: !club, alarms: rideAlarms(base + s * 6e4, nowMs),
+    uid: `${club ? 'club' : 'booking'}-${id}@micromobility.sa`, st: whole ? day.replace(/-/g, '') : icsStamp(base + s * 6e4), en: whole ? icsStamp(endMs + 3 * 36e5).slice(0, 8) : icsStamp(endMs), endMs,
+    ti: name, lo, pt, de: de.join('\n'), url: page || ticketUrl(origin, id), alarm: !club, alarms: whole ? ['-PT4H'] : rideAlarms(base + s * 6e4, nowMs),
     // the alert says the day, the time and the place (2026-12-25)
-    al: w('alarm').replace('{0}', () => [name, feedDay(day, lang), feedTime(String(Math.floor(s / 60)), String(s % 60).padStart(2, '0'), lang), meet ? w('meet') : lo].filter(Boolean).join(' · ')),
+    al: w('alarm').replace('{0}', () => [name, feedDay(day, lang), whole ? '' : feedTime(String(Math.floor(s / 60)), String(s % 60).padStart(2, '0'), lang), meet ? w('meet') : lo].filter(Boolean).join(' · ')),
   };
 }
 

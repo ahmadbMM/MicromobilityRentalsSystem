@@ -33,6 +33,8 @@ test('the copy holds this rider\'s waiting bookings only, and goes with the sign
 test('a page that is open is asked and sends it itself; the worker sends nothing', async ({ page }) => {
   const sw = await start(page);
   await page.evaluate(`window.__n=0;_bookOutboxFlush=()=>{window.__n++}`).catch(() => {});
+  // a page still busy opening answers late, and the worker waits four seconds for it: asked until it is free to answer
+  await expect.poll(() => sw.evaluate(() => (self as unknown as { askPages(): Promise<boolean> }).askPages()), { timeout: 25000 }).toBe(true);
   const got = await sw.evaluate(async () => {
     const w = self as unknown as { fetch: unknown; __c: number; sendWaiting(): Promise<void>; askPages(): Promise<boolean> }; w.__c = 0;
     w.fetch = async () => { w.__c++; return new Response('[]'); };

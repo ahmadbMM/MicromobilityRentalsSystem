@@ -181,8 +181,10 @@ test.describe('@customer:account log out of all devices', () => {
       return r.fulfill({ status: 400, headers: head, body: JSON.stringify({ code: 'P0001', message: 'BAD_TOKEN', details: null, hint: null }) });
     }));
     await page.locator('#acc-pwd-btn').click();
+    await expect(page.locator('#ap-cur')).toBeFocused(); // the dialog's own focus comes a moment later
     await page.fill('#ap-cur', 'Oldpass1');
     await page.fill('#ap-new', 'Newpass12');
+    await expect(page.locator('#ap-new')).toHaveValue('Newpass12');
     await page.locator('#ap-save').click();
     await expect(page.locator('#ap-err')).toHaveText('Connection error. Check your network.');
     expect(await tokens(page)).toEqual([NEW, NEW, '']);

@@ -279,7 +279,7 @@ function _vlCfTog(k,x){const c=S._vlCf;if(!c||c.busy)return;const a=c[k];const i
 function _vlCfSet(k,v){const c=S._vlCf;if(!c||c.busy)return;c[k]=v;if(k==='pair')_vlCfPaint();}
 function _vlCfBack(){S._vlCf=null;if(S._vlSt)_vlStaffPaint();else _vlClose();}
 function _vlCfPaint(){
-  const c=S._vlCf;if(!c)return;const s=_sessGet(c.sid);if(!s){_vlCfBack();return;}const K=_rk(s),ar=_isArena(s);
+  const c=S._vlCf;if(!c)return;const s=_sessGet(c.sid);if(!s){_vlCfBack();return;}const K=_rk(s),ar=_isArena(s),kam=_vlKamin(s),pw=kam?'vkPay':ar?'arPayLater':'vlPayLater'; // kam: paid on the organiser's website, so no price of ours, and its own payment words
   const chk=(k,x,l)=>`<label class="vl-cf-chk"><input type="checkbox"${c[k].includes(x)?' checked':''}${c.busy?' disabled':''} data-on-change="${_on("_vlCfTog",k,x)}"> ${esc(l)}</label>`;
   const ta=(id,k,ph)=>`<textarea id="${id}" rows="3" maxlength="1500" placeholder="${esc(ph)}" data-on-input="${_on("_vlCfSet",k,_P("value"))}">${esc(c[k])}</textarea>`;
   const h=_vlHost();h.style.display='block';
@@ -289,10 +289,10 @@ function _vlCfPaint(){
     <fieldset class="vl-cf-set"><legend>${t('vlCfRaces')}</legend>${K.races.map(r=>chk('races',r,_vlRaceTxt(r))).join('')}</fieldset>
     <fieldset class="vl-cf-set"><legend>${t('vlCfDivs')}</legend>${K.divs.map(d=>chk('divs',d,_vlDivKm(d,s))).join('')}</fieldset>
     <label class="vl-cf-chk vl-cf-one"><input type="checkbox"${c.pair?' checked':''} data-on-change="${_on("_vlCfSet","pair",_P("checked"))}"> ${t('vlCfPair')}</label>
-    <div class="form-group"><label for="vl-cf-price">${t('sessPriceLabel')} <span class="label-hint">${t(ar?'arPerAthlete':'vlPerAthlete')}</span></label>
-      <input type="text" data-num id="vl-cf-price" inputmode="decimal" min="0" max="5000" step="0.5" value="${esc(c.price)}" data-on-input="${_on("_vlCfSet","price",_P("value"))}"></div>
-    <div class="form-group"><label for="vl-cf-pay-en">${t('vlCfPay')} · English</label>${ta('vl-cf-pay-en','payEn',LANG.en[ar?'arPayLater':'vlPayLater'])}</div>
-    <div class="form-group"><label for="vl-cf-pay-ar">${t('vlCfPay')} · العربية</label>${ta('vl-cf-pay-ar','payAr',(LANG.ar||{})[ar?'arPayLater':'vlPayLater']||'')}</div>
+    ${kam?'':`<div class="form-group"><label for="vl-cf-price">${t('sessPriceLabel')} <span class="label-hint">${t(ar?'arPerAthlete':'vlPerAthlete')}</span></label>
+      <input type="text" data-num id="vl-cf-price" inputmode="decimal" min="0" max="5000" step="0.5" value="${esc(c.price)}" data-on-input="${_on("_vlCfSet","price",_P("value"))}"></div>`}
+    <div class="form-group"><label for="vl-cf-pay-en">${t('vlCfPay')} · English</label>${ta('vl-cf-pay-en','payEn',LANG.en[pw]||'')}</div>
+    <div class="form-group"><label for="vl-cf-pay-ar">${t('vlCfPay')} · العربية</label>${ta('vl-cf-pay-ar','payAr',(LANG.ar||{})[pw]||'')}</div>
     <p class="vl-st-hint">${t(ar?'arCfShareHint':'vlCfShareHint')}</p>
     <div class="form-group"><label for="vl-cf-sh-en">${t(ar?'arCfShare':'vlCfShare')} · English</label>${ta('vl-cf-sh-en','shEn','Full name\nEmail address\n…')}</div>
     <div class="form-group"><label for="vl-cf-sh-ar">${t(ar?'arCfShare':'vlCfShare')} · العربية</label>${ta('vl-cf-sh-ar','shAr','الاسم الكامل\nالبريد الإلكتروني\n…')}</div>

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, unlockStaff, loginCustomer, waitForSb } from './helpers/supabase';
+import { onIphone, otherPhone } from './helpers/iphone';
 
 // The member card for Wallet in the app (2026-12-25, migration 20261228130000): its tile on the account page, and its code on
 // the staff scanners. Invented people; the Functions are stubbed.
@@ -32,7 +33,8 @@ test.describe('@customer the tile on the account page', () => {
   for (const [ua, name, url] of [[IPHONE, 'Apple', '/api/wallet-pass'], [ANDROID, 'Google', '/api/google-wallet']] as const) {
     test.describe(name, () => {
       test.use({ userAgent: ua, viewport: { width: 390, height: 844 } });
-      test('a member is offered the card once the database has it, and a tap asks for it', async ({ page }) => {
+      test('a member is offered the card once the database has it, and a tap asks for it', async ({ page }, info) => {
+        test.skip(name === 'Google' && onIphone(info), 'the way out to Google Wallet is not a page WebKit lets the test stand in for, and no iPhone takes it');
         await page.route('**/api/google-wallet?ready', (r) => r.fulfill({ json: { ok: true } }));
         let sent: Record<string, unknown> | null = null;
         await page.route(`**${url}`, (r) => { sent = r.request().postDataJSON(); return r.fulfill(name === 'Apple' ? { contentType: 'application/vnd.apple.pkpass', body: 'x' } : { json: { ok: true, url: 'http://localhost:9/save' } }); });
@@ -74,7 +76,8 @@ test.describe('@customer the tile on the account page', () => {
       await expect(tile(page)).toHaveText('إضافة بطاقة العضوية إلى Wallet');
     });
   });
-  test('no Apple Wallet and Google Wallet not set up: no tile', async ({ page }) => {
+  test('no Apple Wallet and Google Wallet not set up: no tile', async ({ page }, info) => {
+    await otherPhone(page, info);
     await page.route('**/api/google-wallet?ready', (r) => r.fulfill({ status: 501, json: { ok: false } }));
     await account(page, { ok: true, member: true });
     await page.waitForFunction('_gwReady===false');

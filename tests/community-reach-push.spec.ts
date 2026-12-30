@@ -75,6 +75,7 @@ const booked = (page: Page) => page.evaluate(`S.lastTickets=[{id:'t1',queueNum:3
 const win = (page: Page, k: string) => page.evaluate(`window.${k}`);
 
 test.describe('@customer:push signing out on a shared phone', () => {
+  test.skip(({ browserName }) => browserName === 'webkit', 'Safari has push in the installed app alone, and WebKit has none for the test to stand in for');
   test('the browser stops its notifications even when the server never gave the page its key', async ({ page }) => {
     const ep = 'https://fcm.googleapis.com/fcm/send/first';
     const calls = await open(page, { key: false, perm: 'granted', sub: ep, mark: { id: 'c1', ep } }); // subscribed on an earlier visit
@@ -86,6 +87,7 @@ test.describe('@customer:push signing out on a shared phone', () => {
 });
 
 test.describe('@customer:push "Remind me" on You\'re booked', () => {
+  test.skip(({ browserName }) => browserName === 'webkit', 'Safari has push in the installed app alone, and WebKit has none for the test to stand in for');
   test('in a browser that can push: the question from the tap, then My rides on with its consent record; never on load', async ({ page }) => {
     const calls = await open(page);
     await booked(page);
@@ -191,7 +193,8 @@ test.describe('@customer:push "Remind me" on an iPhone', () => {
     await expect(page.locator('#bk-rm')).toBeHidden(); // shown once a session
   });
 
-  test('the installed app asks straight from the tap, and names the device', async ({ page }) => {
+  test('the installed app asks straight from the tap, and names the device', async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'Safari has push in the installed app alone, and WebKit has none for the test to stand in for');
     const calls = await open(page, { standalone: true });
     await booked(page);
     await page.locator('#bk-rm button').click();
@@ -203,6 +206,7 @@ test.describe('@customer:push "Remind me" on an iPhone', () => {
 });
 
 test.describe('@customer:push Account > Notifications', () => {
+  test.skip(({ browserName }) => browserName === 'webkit', 'Safari has push in the installed app alone, and WebKit has none for the test to stand in for');
   const openPage = (page: Page) => page.evaluate(`setCustTab('account');_accOpen('notifications')`);
 
   test('two switches, each one tap on and one tap off; both off unsubscribes; every change is recorded', async ({ page }) => {
@@ -297,6 +301,7 @@ test.describe('@customer:push the privacy notice', () => {
 });
 
 test.describe('@customer:push every open of the app', () => {
+  test.skip(({ browserName }) => browserName === 'webkit', 'Safari has push in the installed app alone, and WebKit has none for the test to stand in for');
   test('a subscription that went missing is made again; the old address leaves the server', async ({ page }) => {
     const old = 'https://web.push.apple.com/old';
     const calls = await open(page, { perm: 'granted', sub: null, mark: { id: 'c1', ep: old } });

@@ -132,7 +132,7 @@ test.describe('give my place', () => {
     await rpc(page, 'customer_given_places', () => ({ body: { ok: true, items: [] } }));
     await openMine(page); await more(page); await page.locator('.tk-act-give').click();
     await page.locator('#gvp-num').fill('12'); await page.locator('#gvp-go').click();
-    await expect(page.locator('.gvp-pop .mt-say')).toHaveText('Enter a phone number of at least 8 digits.'); expect(calls).toHaveLength(1);
+    await expect(page.locator('.gvp-pop .mt-say')).toHaveText('Enter a phone number of at least 7 digits.'); expect(calls).toHaveLength(1);
     await inside(page, '.gvp-pop');
     await page.screenshot({ path: `test-results/web26-give-${page.viewportSize()!.width}.png` });
     await page.locator('#gvp-num').fill('٠٥٠١٢٣٤٥٦٧'); await page.locator('#gvp-go').click();

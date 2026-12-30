@@ -130,6 +130,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+          cache: npm
+      - run: npm ci # the check reads which staff parts load which library through scripts/split-staff.mjs, and that reads the code with acorn
       - env:
           GITHUB_TOKEN: ${{ github.token }} # a higher rate limit, no more
         run: node scripts/check-vendor.mjs --advisories

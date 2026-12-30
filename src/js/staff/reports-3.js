@@ -89,6 +89,23 @@ function _srrBody(d,mode){
 }
 
 function _rpi(){return S._rep||(S._rep={rows:null,err:false,missing:false,busy:false,at:0,open:null});}
+// The newest 60, and 60 older ones with each press on Load older: a report is written after every ride day, so a month's
+// report or a company's bill from two months back was kept in the database and could not be opened (2026-12-30).
+const RPI_PAGE=60;
+function _rpiRead(to){ // to: from that moment back, itself with it, so two written in the same moment are not split
+  let q=sb.from('report_snapshots').select('id,kind,period_from,period_to,data,created_at');if(to)q=q.lte('created_at',to);
+  return q.order('created_at',{ascending:false}).limit(RPI_PAGE+(to?1:0));
+}
+async function _rpiOlder(){
+  const R=_rpi();if(!sb||R.busy||!R.rows||!R.rows.length)return;
+  R.busy=true;R.older=true;_rp2Paint();
+  let r;try{r=await _rpiRead(R.rows[R.rows.length-1].created_at);}catch(e){r={error:e};}
+  R.busy=false;R.older=false;
+  if(r.error)toast(t('errConnection'),'error');
+  else{const got=r.data||[],have=new Set(R.rows.map(x=>String(x.id)));R.rows=R.rows.concat(got.filter(x=>!have.has(String(x.id))));R.more=got.length>RPI_PAGE;}
+  if(R.again){R.again=false;return _rpiLoad(true);}
+  if(S.view==='staff'&&S.staffTab==='reports')_rp2Paint();
+}
 async function _rpiLoad(force){
   // A forced read (Write now) while one is in flight runs again after it: that read reached the server before
   // the new close-out and would have kept the list without it for two minutes (bug hunt 2026-10-28).
@@ -98,9 +115,14 @@ async function _rpiLoad(force){
   if(!force&&(R.rows||R.err||R.missing)&&Date.now()-R.at<(R.rows?120000:30000))return;
   R.busy=true;
   try{
-    const r=await sb.from('report_snapshots').select('id,kind,period_from,period_to,data,created_at').order('created_at',{ascending:false}).limit(60);
+    const r=await _rpiRead('');
     if(r.error){const c=String(r.error.code||'');R.missing=c==='PGRST205'||c==='42P01';R.err=!R.missing;}
-    else{R.rows=r.data||[];R.err=false;R.missing=false;}
+    else{
+      const got=r.data||[],ids=new Set(got.map(x=>String(x.id))),low=got.length?String(got[got.length-1].created_at):'';
+      const older=got.length<RPI_PAGE?[]:(R.rows||[]).filter(x=>!ids.has(String(x.id))&&String(x.created_at)<=low); // the older ones already opened stay
+      if(!older.length)R.more=got.length>=RPI_PAGE;
+      R.rows=got.concat(older);R.err=false;R.missing=false;
+    }
   }catch(_){R.err=true;}
   R.at=Date.now();R.busy=false;
   if(R.again){R.again=false;return _rpiLoad(true);}
@@ -245,5 +267,5 @@ function _rpiInboxHtml(){
   return head+`<div class="rpi-list">${R.rows.map(x=>{const on=String(R.open)===String(x.id);return`<div class="chart-card rpi-item">
     <div class="rpi-row"><button type="button" class="rpi-open" aria-expanded="${on}" data-on-click="${_on("_rpiToggle",x.id)}"><span class="rpi-kind">${esc(_rpiKind(x))}</span><span class="rpi-title">${esc(_rpiTitle(x))}</span><span class="an-c-muted">${esc(fmtStamp(x.created_at))}</span></button>
     <span class="rpi-acts"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_rpiPrint",x.id)}">${_artIcon('print',12)} ${t('repPrintBtn')}</button><button type="button" class="btn-sm btn-green" data-on-click="${_on("_rpiShare",x.id)}">${_artIcon('share',12)} WhatsApp</button></span></div>
-    ${on?_rpiDetailHtml(x):''}</div>`;}).join('')}</div>`;
+    ${on?_rpiDetailHtml(x):''}</div>`;}).join('')}</div>${R.more?`<div class="hist-more"><button type="button" class="btn-secondary" data-on-click="${_on("_rpiOlder")}"${R.older?' disabled':''}>${t('cactMore')}</button></div>`:''}`;
 }

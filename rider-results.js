@@ -948,7 +948,7 @@ async function _rsbFetch(key, off) {
   const d = r && !r.error ? r.data : null;
   if (d && d.ok) { P.bad = false; P.total = _rsbN(d.total) || 0; P.nn = typeof d.nn === 'number' ? d.nn : null; if (off === P.rows.length) P.rows.push(..._rsbAdd(d.rows).filter((x) => !P.rows.includes(x))); }
   else P.bad = true;
-  _rsbList();
+  _rsbList(true);
 }
 // A page of a big race that failed: asked again (the first page: the view starts over).
 function _rsbRowsAgain() {
@@ -972,7 +972,9 @@ function _rsbStatsHtml(c, st) {
   return `<div class="rsb-stats">${st.win ? card(_rsfT('fastest'), st.win.t, c.pair && st.win.w ? `${st.win.n} & ${st.win.w}` : st.win.n) : ''}${st.avg ? card(_rsfT('avg'), _rsbHms(st.avg), '') : ''}
     ${_rsbColKs(st).map((k) => (st.legs[k] ? card(`${_rsbLegName(k)} · ${_rsfT('fastest')}`, st.legs[k].best.L.t, st.legs[k].best.r.n) : '')).join('')}</div>`;
 }
-function _rsbList() {
+// ans: an answer has arrived. The filters are not drawn again while the rider is in one of them: what is typed and not yet left
+// was wiped, and an iPhone's keyboard went down (2026-12-30). Nothing in them comes from the answer.
+function _rsbList(ans) {
   const B = S._rsb, host = document.getElementById('rsb-list'), ctl = document.getElementById('rsb-ctl'), sts = document.getElementById('rsb-stats'); if (!host || !B || !B.d) return;
   const c = B.d.contests.find((x) => x.k === B.k), st = B.d.stats[B.k], V = _rsbView();
   const nav = document.getElementById('rsb-nav');
@@ -980,7 +982,7 @@ function _rsbList() {
   document.querySelectorAll('.rsb-tabs,.rsb-grps').forEach((el) => el.classList.toggle('rsb-dim', V.q));
   document.querySelectorAll('.rsb-tab').forEach((el) => el.setAttribute('aria-selected', String(el.dataset.k === B.k)));
   if (sts) { const h = V.q ? '' : _rsbStatsHtml(c, st); if (sts.dataset.k !== (V.q ? '' : B.k)) { sts.innerHTML = h; sts.dataset.k = V.q ? '' : B.k; } }
-  if (ctl) {
+  if (ctl && !(ans && ctl.contains(document.activeElement))) {
     const ags = Object.keys(st.ag).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
     const nats = c.team ? [] : Object.keys(st.nat).map((k) => ({ k, n: _rsbNat(k) })).sort((a, b) => a.n.localeCompare(b.n, S.lang || 'en'));
     const chip = (key, v, label) => `<button type="button" id="rsb-p-${key}-${v || 'all'}" class="rsb-pill" aria-pressed="${B[key] === v}" data-on-click="${_on('_rsbSet', key, v)}">${esc(label)}</button>`;

@@ -91,7 +91,7 @@ function _commTags(){
       tg.locked||(!isAdmin()&&_tgAdminOnly(tg))?null:{label:esc(t('deleteBtn')),act:()=>deleteTag(tg.id),danger:true,cls:'tg-del'}],tg.name,tg.name);
     return `<div class="am-tag-row tg-rowbtn${open?' tg-open':''}">
       <button type="button" class="tg-main" aria-expanded="${open?'true':'false'}" aria-label="${esc(t('tgHoldersBtn')+' · '+(tg.name||''))}" data-on-click="${_on("_tgOpen",tg.id)}">${_tagChip(tg)}
-      <span class="am-meta">${tg.auto_grant?t('amAutoTag')+' · ':''}${hidLine}${t('amHolders').replace('{0}',cnt)}${_tgShow(tg,'rep')?'':' · '+t('tgcNotInRep')}${_tgFree(tg.id)?' · '+t(_tgFree(tg.id)==='all'?'tgcFreeAllRow':'tgcFreeBikesRow'):''}${_tgAdminOnly(tg)?' · '+t('tgcAdminGives'):''}</span></button>
+      <span class="am-meta">${tg.auto_grant?t('amAutoTag')+' · ':''}${hidLine}${_tn('amHolders',cnt)}${_tgShow(tg,'rep')?'':' · '+t('tgcNotInRep')}${_tgFree(tg.id)?' · '+t(_tgFree(tg.id)==='all'?'tgcFreeAllRow':'tgcFreeBikesRow'):''}${_tgAdminOnly(tg)?' · '+t('tgcAdminGives'):''}</span></button>
       <div class="cmy-am-tacts">${more}</div>
     </div>${open?_tgHoldersHtml(tg):''}`;
   };

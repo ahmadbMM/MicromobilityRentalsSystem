@@ -86,7 +86,7 @@ test.describe('@customer:parts the rider parts', () => {
     await page.evaluate('goLanding()');
     // the card is the core's: it shows with no part
     await expect(page.locator('.bld-card')).toBeVisible();
-    const mine = () => asked.filter((x) => !/\/(riders|locked|info|badges)\.(js|css)$/.test(x)).sort(); // Home's own card and the steps' rows fetch theirs, and the pop-ups likely next come when the page is quiet
+    const mine = () => asked.filter((x) => !/\/(riders|locked|info|badges|place)\.(js|css)$/.test(x)).sort(); // Home's own card and the steps' rows fetch theirs, and the pop-ups likely next come when the page is quiet
     expect(mine()).toEqual([]);
     await page.locator('.bld-card').click();
     await expect(page.locator('body')).toHaveClass(/bld-skin/);

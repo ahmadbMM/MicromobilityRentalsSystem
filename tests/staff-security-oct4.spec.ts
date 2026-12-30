@@ -188,7 +188,7 @@ test.describe('@staff:security work kept by an automatic lock', () => {
     // asked: Later leaves it, Send now sends it under this account
     await page.evaluate(`window.__ans=undefined;_unsentAsk().then(v=>{window.__ans=v;});0`);
     const dlg = page.locator('#confirm-modal');
-    await expect(dlg).toContainText('1 changes not sent yet');
+    await expect(dlg).toContainText('1 change not sent yet');
     await dlg.getByRole('button', { name: 'Later' }).click();
     await expect.poll(() => page.evaluate(`window.__ans`)).toBe(false);
     expect(sent.length).toBe(1);
@@ -295,7 +295,7 @@ test.describe('@staff:security work kept by an automatic lock', () => {
     expect(await left()).toEqual({ ops: [...receipt, ['rb', 'Other', 'paid', 12]], marked: [['u-a', 3]] });
     await page.evaluate(`window.__out=undefined;_staffOutboxSettle(true).then(v=>{window.__out=v;});0`);
     const dlg = page.locator('#confirm-modal');
-    await expect(dlg).toContainText('1 changes not sent yet'); // the sale it rang up itself
+    await expect(dlg).toContainText('1 change not sent yet'); // the sale it rang up itself
     await dlg.getByRole('button', { name: 'Sign out anyway' }).click();
     await expect.poll(() => page.evaluate(`window.__out`)).toBe('drop');
     expect(back).toEqual([]);

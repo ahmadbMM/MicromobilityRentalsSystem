@@ -42,7 +42,7 @@ function renderCashier(){
   const _ctCats=[...new Set(invItems.map(it=>it.category||'Other'))].sort((a,b)=>_invCatLabel(a).localeCompare(_invCatLabel(b)));
   let _ctItemPicker;
   // A tappable card in the picker: a leaf category, a sub-category, or a parent group. artCat drives the _salesArt icon.
-  const _ctCatCard=(dataKey,artCat,label,n)=>`<button type="button" data-cat="${esc(dataKey)}" data-on-click="${_on("_on_renderCashier_1",_EV,_EL)}" class="sl-card">${_salesArt(artCat)}<div class="sl-tile-b"><div class="sl-tile-nm">${esc(label)}</div><div class="sl-tile-n">${n} ${t('cashItemsWord')}</div></div></button>`;
+  const _ctCatCard=(dataKey,artCat,label,n)=>`<button type="button" data-cat="${esc(dataKey)}" data-on-click="${_on("_on_renderCashier_1",_EV,_EL)}" class="sl-card">${_salesArt(artCat)}<div class="sl-tile-b"><div class="sl-tile-nm">${esc(label)}</div><div class="sl-tile-n">${_tn('stoItemsN',n)}</div></div></button>`;
   // Back button: a clip-art back-arrow (with shaft) + "Back", pinned to the start (left in EN,
   // right in AR — the arrow flips). Shown at every drill-in level of the item picker. The
   // destination stays as a tooltip so context isn't lost.
@@ -76,7 +76,7 @@ function renderCashier(){
   }else{
     // Top level: All items, then the two departments as tappable cards (drill in like Protein Snacks).
     const suppN=invItems.filter(it=>_isSuppCat(it.category||'Other')).length,equipN=invItems.length-suppN;
-    const _allCard=invItems.length?`<button type="button" data-cat="__all__" data-on-click="${_on("_on_renderCashier_2",_EV,_EL)}" class="sl-card"><div class="sl-all-art">★</div><div class="sl-tile-b"><div class="sl-all-nm">${t('cashAllItems')}</div><div class="sl-tile-n">${invItems.length} ${t('cashItemsWord')}</div></div></button>`:'';
+    const _allCard=invItems.length?`<button type="button" data-cat="__all__" data-on-click="${_on("_on_renderCashier_2",_EV,_EL)}" class="sl-card"><div class="sl-all-art">★</div><div class="sl-tile-b"><div class="sl-all-nm">${t('cashAllItems')}</div><div class="sl-tile-n">${_tn('stoItemsN',invItems.length)}</div></div></button>`:'';
     const _suppCard=suppN?_ctCatCard('__sec__supp','nutrition',t('invSecSupplements'),suppN):'';
     const _equipCard=equipN?_ctCatCard('__sec__equip','equipment',t('invSecEquipment'),equipN):'';
     _ctItemPicker=_ctGrid(_allCard+_suppCard+_equipCard+_ctCustomBtn);
@@ -135,7 +135,7 @@ function renderCashier(){
         <button class="btn-secondary sl-nowrap" data-on-click="${_on("recordDrawerCount")}">${t('tillBtn')}</button>
       </div>
     </div>
-    ${lowItems.length?`<div class="sl-low">${t('invLowAlert').replace('{0}',lowItems.length)}</div>`:''}
+    ${lowItems.length?`<div class="sl-low">${_tn('invLowAlert',lowItems.length)}</div>`:''}
     <div class="cashier-grid sl-cgrid">
       <div class="card sl-p16">
         <div class="sl-new-h">${t('cashNewSale')}</div>

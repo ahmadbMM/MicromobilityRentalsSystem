@@ -1,12 +1,13 @@
 import { test, expect, type Page } from '@playwright/test';
 import { freshModule } from './helpers/fresh-module';
 import { stubSupabase, waitForSb } from './helpers/supabase';
+import { onIphone } from './helpers/iphone';
 
 // A ride's link sent to a friend (2026-12-27): with nobody signed in it opens the same ride on the main website (mmGo in the
 // page's head), a chat's preview is answered with that page's own card (functions/_middleware.js), and the trip by the old
 // address says in one word what it brought back (_hopTell).
 
-const APP = 'https://experiences.micromobility.sa', WEB = 'https://micromobility.sa', OLD = 'https://micromobilityrentals.pages.dev';
+const APP = 'https://experiences.micromobility.sa', STAFF = 'https://staff.micromobility.sa', WEB = 'https://micromobility.sa', OLD = 'https://micromobilityrentals.pages.dev';
 const RIDER = { id: 'c1', name: 'Spec Rider', email: 'spec@example.com', phone: '0500000001', session_token: 'tok-spec' };
 type Fn = (ctx: { request: Request; env?: Record<string, string>; next?: () => Response }) => Promise<Response>;
 const HERE: [string, string][] = [['jcc', '2027-01-03'], ['community', '2027-01-02'], ['community', '2027-01-02-yg'], ['community', '2027-01-02-df'], ['community', '2027-01-02-kt'], ['event', '2027-01-02-ev'], ['runher', '2027-01-02-rh-2'], ['workshop', '2027-01-02-tw'], ['snd96', '2027-09-23-nd']];
@@ -15,7 +16,8 @@ const STAY: [string, string][] = [['community', '2027-01-02-fr'], ['community', 
 
 async function serve(page: Page, baseURL: string) {
   await stubSupabase(page, { sessions: [], bikes: [], queue_entries: [], 'rpc:customer_token_ok': true });
-  await page.route(`${APP}/**`, async (route) => { const u = new URL(route.request().url()); await route.fulfill({ response: await route.fetch({ url: baseURL + u.pathname + u.search }) }); });
+  // the staff's address too: ?staff goes on to it, and it must not be the live one
+  await page.route((u) => u.origin === APP || u.origin === STAFF, async (route) => { const u = new URL(route.request().url()); await route.fulfill({ response: await route.fetch({ url: baseURL + u.pathname + u.search }) }); });
   const seen: string[] = [];
   await page.route(`${WEB}/**`, (r) => { if (r.request().isNavigationRequest()) seen.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'text/html', body: '<title>website</title><p>ride</p>' }); });
   return seen;
@@ -64,6 +66,7 @@ test.describe('@customer a ride\'s link', () => {
   });
 
   test('signed in, known to one of our servers, sent by the website, or carrying a question of its own: it opens here', async ({ page, context, baseURL }) => {
+    test.slow(); // nine whole loads of the app, one of them the staff's
     const seen = await serve(page, baseURL!);
     const link = `${APP}/reserve?ev=jcc&session=2027-01-03`;
     await page.goto(link, { referer: `${WEB}/experiences` });
@@ -126,11 +129,11 @@ test.describe('@customer the trip by the old address', () => {
     return { trips, words };
   }
   for (const [found, word] of [[true, 'hop_found'], [false, 'hop_empty']] as const) {
-    test(`it says ${word}, once, and no more`, async ({ page, baseURL }) => {
+    test(`it says ${word}, once, and no more`, async ({ page, baseURL }, info) => {
       await serve(page, baseURL!);
       const o = await old(page, found);
       await page.goto(`${APP}/?lang=en`).catch(() => {});
-      await expect.poll(() => o.words, { timeout: 15000 }).toEqual([expect.objectContaining({ ev: word, d: 'other' })]);
+      await expect.poll(() => o.words, { timeout: 15000 }).toEqual([expect.objectContaining({ ev: word, d: onIphone(info) ? 'ios' : 'other' })]);
       expect(o.trips.length).toBe(1);
       await page.reload(); await waitForSb(page);
       await page.waitForTimeout(500);

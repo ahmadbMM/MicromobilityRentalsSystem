@@ -97,7 +97,7 @@ test.describe('@customer:paint Tee Painting Workshop', () => {
     await expect.poll(() => page.evaluate('S.regStep')).toBe(3);
     await expect(page.locator('body')).toHaveClass(/\bpaint-skin\b/);
     await expect(page.locator('#tab-register .tp-flow-head')).toContainText('Tee Painting Workshop');
-    await expect(page.locator('#reg-side-sum')).toContainText('130');
+    await expect(page.locator('#reg-sum')).toContainText('130');
     await expect(page.locator('#tab-register')).not.toContainText('Bike Type');
     await page.locator('#reg-waiver-cb').check();
     await page.locator('#tab-register .mm-reg-foot .btn-primary').click();

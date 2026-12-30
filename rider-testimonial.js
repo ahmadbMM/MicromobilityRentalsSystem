@@ -231,7 +231,7 @@ function _tstPaint() {
   if (!h || !M) return;
   if (!M.d) {
     h.innerHTML = M.busy ? (_tstDep().skel ? _tstDep().skel() : '') : M.err === 'gone' ? `<p class="tst-note">${_tstT('noDb')}</p>`
-      : `<div class="tst-note">${_tstT('errLoad')} <button type="button" class="btn-secondary tst-retry" data-on-click="${_on('_tstReload')}">${_tstT('retry')}</button></div>`;
+      : `<section class="form-section acc-pg-card"><div class="empty-state es-err" role="alert">${_tstT('errLoad')}<div class="es-act"><button type="button" class="btn-sm btn-secondary tst-retry" data-on-click="${_on('_tstReload')}">${_tstT('retry')}</button></div></div></section>`;
     return;
   }
   const F = _tstForm(c, M.d);

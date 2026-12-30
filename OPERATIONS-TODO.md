@@ -155,6 +155,11 @@ they live in a private bucket only, encrypted for a key that is not on GitHub.
    last drill ______, ______ minutes. Delete the project afterwards.
 Pictures and transfer proofs (Supabase Storage) are not in the copy.
 
+## 6c. The website's visitors counted one by one (10 min, once)
+The database limits sign-in tries per visitor as well as per account. For the website to name its visitors, its three Workers and
+the database share a key (the booking app needs none). The steps are in the website's repository, DEPLOY.md, "Each visitor counted on their own by the database": a row in `site_keys`,
+then the same key as the secret `MM_SITE_KEY` of three Workers.
+
 ## 7. Accessibility backlog
 CI now prints axe-core findings for the landing page (EN and AR/RTL) in the test job
 log, report-only. Work the list down; when clean, set `STRICT = true` in

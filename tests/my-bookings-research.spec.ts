@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
+import { otherPhone } from './helpers/iphone';
 import { freshModule } from './helpers/fresh-module';
 
 // The Bookings page after the research round (2026-11-10, reports/Rider Bookings page enhancements; the user: "do
@@ -149,7 +150,8 @@ test.describe('@customer:bookings the ticket\'s parts', () => {
     await page.context().setOffline(false);
   });
 
-  test('the calendar event keeps the booking\'s UID however often it is added', async ({ page }) => {
+  test('the calendar event keeps the booking\'s UID however often it is added', async ({ page }, info) => {
+    await otherPhone(page, info);
     await open(page, [jcc('u5', off(5))], [bk('u5', off(5))]);
     const id = await page.evaluate(`getQueue().find(e=>e.sessionId==='u5').id`) as string;
     const ics = () => page.evaluate(`new Promise(res=>{const o=URL.createObjectURL;URL.createObjectURL=b=>{URL.createObjectURL=o;b.text().then(res);return o.call(URL,b);};downloadBookingICS('u5','${id}');})`) as Promise<string>;
@@ -161,7 +163,8 @@ test.describe('@customer:bookings the ticket\'s parts', () => {
     expect(a).toContain('URL:');
   });
 
-  test('Directions open the booth\'s pin; on an iPhone a centred choice offers Apple Maps and Google Maps', async ({ page }) => {
+  test('Directions open the booth\'s pin; on an iPhone a centred choice offers Apple Maps and Google Maps', async ({ page }, info) => {
+    await otherPhone(page, info);
     await open(page, [jcc('u5', off(5))], [bk('u5', off(5))]);
     await expect(page.locator('#tab-myrides .cu-tk-dir')).toHaveAttribute('href', 'https://www.google.com/maps/dir/?api=1&destination=21.624565%2C39.106812');
     await page.evaluate(`Object.defineProperty(navigator,'userAgent',{configurable:true,get:()=>'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'});renderMyRides();`);

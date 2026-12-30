@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, captureBookingRows, waitForSb, unlockStaff, type Fixtures } from './helpers/supabase';
+import { otherPhone } from './helpers/iphone';
 
 // After the ride (the owner's picks of 2026-12-25; migration 20261227180000): a low score ends on one button that opens a
 // WhatsApp chat with the message typed; one pop-up for those who raced (their place and time, their medal, the next race) and
@@ -188,7 +189,8 @@ test.describe('@customer:rating a low score', () => {
 
 test.describe('@customer:account Add to Home Screen', () => {
   const offer = `(()=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>{window.__asked=(window.__asked||0)+1;};window.dispatchEvent(e);})()`;
-  test('a row of Account only while the browser can; it opens the same pop-up, any time, and is gone once asked', async ({ page }) => {
+  test('a row of Account only while the browser can; it opens the same pop-up, any time, and is gone once asked', async ({ page, browserName }, info) => {
+    await otherPhone(page, info); // on an iPhone the row is always there
     await boot(page);
     await page.evaluate(`setCustTab('account')`);
     const row = page.locator('#acc-r-home');
@@ -202,7 +204,7 @@ test.describe('@customer:account Add to Home Screen', () => {
       await expect(page.locator('.fbp-dlg .btn-wallet')).toHaveCount(0);
       await page.keyboard.press('Escape');
       await expect(page.locator('.fbp-dlg')).toHaveCount(0);
-      await expect(row).toBeFocused();
+      if (browserName !== 'webkit') await expect(row).toBeFocused(); // Safari gives a tapped button no focus: there is none to hand back
     }
     await row.click();
     await page.locator('#fbp-add').click();

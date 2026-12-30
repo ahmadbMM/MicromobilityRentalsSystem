@@ -2,9 +2,9 @@
 function _n6qNeedsHtml(){
   const cs=_custLiveRows(S.customers),now=Date.now(),rows=[],day=864e5;
   cs.filter(c=>c.deletion_requested_at).map(c=>({c,left:30-Math.floor((now-Date.parse(c.deletion_requested_at))/day)})).sort((a,b)=>a.left-b.left).slice(0,4)
-    .forEach(({c,left})=>rows.push(_pplRow(c.name||'—',t('n6qNeedDel'),t(left<0?'amDelOverN':'n6qDaysLeft').replace('{0}',String(Math.abs(left))),['_amGo','amDelReq'])));
+    .forEach(({c,left})=>rows.push(_pplRow(c.name||'—',t('n6qNeedDel'),left<0?_tn('amDelOverN',-left):_tn('n6qDaysLeft',left),['_amGo','amDelReq'])));
   if(Array.isArray(S._caApps))_caPending().slice().sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||''))).slice(0,4)
-    .forEach(a=>rows.push(_pplRow(String(a.name||a.email||'—'),t('commTabApplications'),t('n6qWaited').replace('{0}',String(Math.max(0,Math.floor((now-Date.parse(a.created_at||now))/day)))),['_pplGo','community','applications'])));
+    .forEach(a=>rows.push(_pplRow(String(a.name||a.email||'—'),t('commTabApplications'),_tn('n6qWaited',String(Math.max(0,Math.floor((now-Date.parse(a.created_at||now))/day)))),['_pplGo','community','applications'])));
   if(Array.isArray(S._flags)){const byId=new Map(cs.map(c=>[String(c.id),c]));
     S._flags.filter(r=>r.status==='answered'&&r.answered_at&&now-Date.parse(r.answered_at)<3*day).slice(0,4)
       .forEach(r=>{const c=byId.get(String(r.customer_id))||{};rows.push(_pplRow(c.name||'—',t('n6qNeedFix'),_n6qAgo(r.answered_at),['_pplGo','community','flagged','answered']));});}
@@ -465,7 +465,7 @@ function _arList(){
     return`<tr data-cust="${esc(x.cid)}"><td>${P.on?_pbBox('ar',x.cid,x.c.name):''}<button type="button" class="ar-who" data-on-click="${_on('openAccountHistory',x.cid)}">${esc(x.c.name||x.c.email||'—')}</button>${x.member?` <span class="ppl-mem">${esc(t('pplMember'))}</span>`:''}</td>
       <td>${x.rides}</td><td>${x.usual?esc(t('arEvery').replace('{0}',String(x.usual))):'—'}</td>
       <td>${esc(shortDate(x.last))} <span class="am-meta${x.why==='quiet'?' ar-hot':''}">${esc(t('arAgo').replace('{0}',String(x.since)))}</span></td>
-      <td><span class="ar-over">${esc(t('arOverN').replace('{0}',String(x.over)))}</span></td>
+      <td><span class="ar-over">${esc(_tn('amDelOverN',x.over))}</span></td>
       <td class="ar-acts">${act}</td></tr>`;};
   const thead=`<thead><tr><th scope="col">${esc(t('nameLabel'))}</th><th scope="col">${esc(t('custTotalRides'))}</th><th scope="col">${esc(t('arUsual'))}</th><th scope="col">${esc(t('acrColLastRide'))}</th><th scope="col">${esc(t('arOver'))}</th><th scope="col">${esc(t('afuTab'))}</th></tr></thead>`;
   return head+`<div class="ar-wrap">${groups.map(G=>`${G.g>=0?`<h3 class="ar-gh">${esc(t(AR_GROUPS[G.g][1]))} <span class="ar-gn">${todo.filter(x=>x.g===G.g).length}</span></h3>`:''}<table class="t-cards ar-tbl">${thead}<tbody>${G.l.map(row).join('')}</tbody></table>`).join('')}</div>${_nOfM(page.length,L.length,_on('_arMore'),300)}`;

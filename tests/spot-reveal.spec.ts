@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, unlockStaff, waitForSb, serverHas } from './helpers/supabase';
+import { otherPhone } from './helpers/iphone';
 
 // The Saturday ride's breakfast spot, told at a time staff choose (the owner, 2026-10-06: "add an option for saturday
 // social ride to announce/make the spot and location visible at the time the staff chooses", then "show the meeting
@@ -54,7 +55,8 @@ test.describe('@customer:reveal the breakfast spot told at staff’s time, the m
     await expect(page.locator('#tab-register .sess-card-bf')).toHaveText('Breakfast at Harbour Cafe');
   });
 
-  test('the ticket opens the meeting point and says when the breakfast spot is told; the calendar has the place', async ({ page }) => {
+  test('the ticket opens the meeting point and says when the breakfast spot is told; the calendar has the place', async ({ page }, info) => {
+    await otherPhone(page, info);
     await member(page, [held], [rode]);
     await page.evaluate(`S.view='customer';setCustTab('myrides')`);
     const tk = page.locator('#tab-myrides');

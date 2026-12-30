@@ -82,6 +82,7 @@ test.describe('@customer:members Community chat', () => {
     // another member: the full name over the first of a run, not again over the second
     await expect(rowsEl(page).nth(0).locator('.cht-who')).toHaveText('Omar Saleh');
     await expect(rowsEl(page).nth(0).locator('.cht-body')).toHaveText('Who is riding on Saturday?');
+    await expect(rowsEl(page).nth(0).locator('.cht-at')).toHaveText(/^\d{1,2}(:\d{2})? (AM|PM)$/); // the clock the rides are written in (2026-12-30: English said 18:00)
     await expect(rowsEl(page).nth(1)).toHaveClass(/\bcht-run\b/);
     await expect(rowsEl(page).nth(1).locator('.cht-who')).toHaveCount(0);
     // the member's own: the other side, no name
@@ -304,7 +305,7 @@ test.describe('@customer:members Community chat', () => {
     expect(calls(log, 'chat_send')).toHaveLength(0);
     await page.locator('#cht-text').fill('Half a thought');
     await page.keyboard.press('Enter');
-    if (info.project.name === 'mobile') {
+    if (info.project.use.isMobile) {
       expect(calls(log, 'chat_send')).toHaveLength(0); // on a phone Enter is a new line; Send is the button
     } else {
       await expect.poll(() => calls(log, 'chat_send').length).toBe(1);
@@ -364,8 +365,8 @@ test.describe('@customer:members Community chat', () => {
     let b = (await fab(page).boundingBox())!;
     expect(b.width).toBeGreaterThanOrEqual(44); // a thumb's size
     expect(vp.width - (b.x + b.width)).toBeLessThan(24); // at the end edge
-    expect(vp.height - (b.y + b.height)).toBeLessThan(info.project.name === 'mobile' ? 160 : 40); // at the bottom
-    if (info.project.name === 'mobile') {
+    expect(vp.height - (b.y + b.height)).toBeLessThan(info.project.use.isMobile ? 160 : 40); // at the bottom
+    if (info.project.use.isMobile) {
       const nav = (await page.locator('#cust-bottom-nav').boundingBox())!;
       expect(b.y + b.height).toBeLessThanOrEqual(nav.y); // above the floating tab bar, not on it
     }

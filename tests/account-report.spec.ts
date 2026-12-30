@@ -607,6 +607,7 @@ test('a saved setup picked while editing the default goes into the default, not 
 test('Print default with a ride filter stops when the ride figures were never read', async ({ page }) => {
   await staff(page);
   await page.route(/\/rest\/v1\/rpc\/staff_customer_stats/, (r) => r.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: 'XX000', message: 'boom' }) }));
+  await page.waitForFunction('!S._n6pCsBusy'); // the read the page made as it opened has landed: it answered well
   await page.evaluate(`S._n6pCs=null;S._n6pCsOk=false;S._n6pCsOff=false;S.staffOptions={...(S.staffOptions||{}),acc_report_default:[{..._accDefaults(),fRides:'never'}]};window.__rep=0;_openReport=()=>{window.__rep++;return true;};window.__pin=0;_pinApprove=async()=>{window.__pin++;return true;}`);
   await page.evaluate(`printDefaultAccountReport()`);
   await expect(page.locator('#toast-container')).toContainText(await page.evaluate(`t('acrStatsErr')`) as string);

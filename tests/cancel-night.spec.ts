@@ -43,6 +43,24 @@ test('the modal carries the message, the links and the roll', async ({ page }) =
   const href = await m.locator('a[href^="https://wa.me/"]').last().getAttribute('href');
   expect(href).toContain('966551234567');
   expect(decodeURIComponent(href!)).toContain('cancelled');            // the message rides in the link
+  await expect(m.locator('#cn-ven')).toBeEmpty();                      // no breakfast spot is asked for but a Saturday ride's
+});
+
+test('calling a Saturday ride off names the breakfast spot booked for it, with its message ready', async ({ page }) => {
+  await stubSupabase(page, { sessions: [{ ...sessions[0], event_kind: 'community', ride_kind: 'saturday', needs_approval: true, hide_queue: true }], bikes: [],
+    queue_entries: [e('a', 'waiting', { approval: 'approved' })],
+    vendor_bookings: [{ id: 5, day: FUT, status: 'confirmed', vendor_venues: { name: 'Bean Box', name_ar: '', contact_phone: '0551234567' } }] });
+  await unlockStaff(page);
+  await page.goto('/');
+  await waitForSb(page);
+  await page.waitForFunction(`getQueue().length>0`);
+  await page.evaluate(`showCancelNight('${FUT}')`);
+  const spot = page.locator('#cancel-night-modal #cn-ven');
+  await expect(spot).toContainText('Bean Box');
+  const href = decodeURIComponent((await spot.locator('a').getAttribute('href')) || '');
+  expect(href).toContain('https://wa.me/966551234567?text=MicroMobility: our ride on Saturday');
+  expect(href).toContain('is called off, so no riders will come for breakfast that day.');
+  expect(href).toContain('لن يأتي أحد للإفطار');
 });
 
 test('confirming cancels the live rows guarded, stamps staff, closes the session', async ({ page }) => {

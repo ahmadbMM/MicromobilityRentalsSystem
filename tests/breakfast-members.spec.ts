@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, unlockStaff, waitForSb, serverHas } from './helpers/supabase';
+import { otherPhone } from './helpers/iphone';
 
 // Who sees the Saturday ride's breakfast spot (the owner, 2026-11-13: "add a switch on the breakfast spot to choose to
 // show it to all booking cards or only members booking cards"). bike_slots._bfm 1 = community members only: a rider
@@ -43,7 +44,8 @@ test.describe('@customer:bfmem the breakfast spot for members only', () => {
     await expect(page.locator('#bike-info-modal .ev-info-facts')).toContainText('Breakfast at Harbour Cafe');
   });
 
-  test('a rider who is not a member sees nothing of it, and still has the meeting point', async ({ page }) => {
+  test('a rider who is not a member sees nothing of it, and still has the meeting point', async ({ page }, info) => {
+    await otherPhone(page, info);
     await rider(page, [sat({ bike_slots: MEM_SLOTS })], false);
     await page.evaluate(`S.view='customer';setCustTab('myrides')`);
     const tk = page.locator('#tab-myrides');

@@ -391,7 +391,7 @@ test.describe('@customer:rm10k Riyadh Marathon Build Up Race', () => {
       await expect(page.locator('#bu-hero')).toBeVisible();
       expect(await route('#bu-hero > .k-art'), lang).toEqual({ line: true, turned: 'none' });
       await openRace(page);
-      expect(await route('#tab-register .bu-flow-head > .k-art'), lang).toEqual({ line: true, turned: 'none' });
+      await expect.poll(() => route('#tab-register .bu-flow-head > .k-art'), { message: lang }).toEqual({ line: true, turned: 'none' });
       await page.locator('#tab-register .mm-reg-foot .btn-secondary').click(); // back to the dates
       await expect(card(page)).toBeVisible();
       expect(await route('#tab-register .sess-card.ev-rm10k > .k-art.sess-band'), lang).toEqual({ line: true, turned: 'none' });

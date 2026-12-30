@@ -34,7 +34,7 @@ function startEditSession(id){
   const slots=parseSlots(sess.bike_slots);
   const existingTime=(slots&&slots._time)||'21:00 - 23:00';
   S.editSessStartTime=existingTime.split(/\s*-\s*/)[0]||'21:00';
-  S.editSessEndTime=existingTime.split(/\s*-\s*/)[1]||'23:00';
+  S.editSessEndTime=existingTime.split(/\s*-\s*/)[1]||''; // one time stays one: Victory Lap 2nd Edition, stored "16:00", was saved with a first heat at 23:00 nobody typed (2026-12-30)
   const _wl=waitlistRule(sess);
   S.editSessWlMode=_wl?_wl.m:'count';
   S.editSessWlVal=_wl?_wl.v:'';

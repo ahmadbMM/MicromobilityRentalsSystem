@@ -60,7 +60,7 @@ test('the chip is black and wears the white mark struck through in a red ring, a
   // The tag manager (Community > Tags since 2026-10-07) lists it as a locked tag: Edit, no Delete.
   await page.evaluate(`setStaffTab('community');setCommTab('tags')`);
   const row = page.locator('.am-tag-row', { has: page.locator('.am-chip.tag-ban') });
-  await expect(row).toContainText('1 holders');
+  await expect(row).toContainText(/\b1 holder\b/);
   await expect(row.locator('button', { hasText: 'Delete' })).toHaveCount(0);
 });
 

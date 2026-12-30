@@ -103,11 +103,11 @@ function _commBoard(){
         <span class="cmy-sp-av">${esc(tInit)}</span>
         <div class="cmy-f1m0">
           <div class="cmy-sp-name">${esc(top.name)}</div>
-          <div class="cmy-sp-sub">${_riderTier(topAll)} · ${topAll} ${t('commRides')}</div>
+          <div class="cmy-sp-sub">${_riderTier(topAll)} · ${_tn('n6qRidesN',topAll)}</div>
         </div>
         <div class="cmy-valw"><span class="cmy-sp-val">${fmtVal(top)}</span></div>
       </div>
-      ${tp?`<div class="cmy-sp-next">${t('commToNext').replace('{0}',tp.away).replace('{1}',t(tp.k))}</div>
+      ${tp?`<div class="cmy-sp-next">${_tn('commToNext',tp.away).replace('{1}',t(tp.k))}</div>
         <div class="cmy-sp-track"><div class="cmy-sp-fill" data-cssv="${_cssv({'--cmy-w':prog+'%'})}"></div></div>`
       :`<div class="cmy-sp-max">${t('commMaxTier')}</div>`}
     </div>`;
@@ -122,7 +122,7 @@ function _commBoard(){
     ${_watch.map(o=>{const mi=(o.m.name||'?').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();return`<div class="cmy-ms-row">
       <span class="cmy-ms-av">${esc(mi)}</span>
       <div class="cmy-ms-name">${esc(o.m.name)}</div>
-      <div class="cmy-valw"><span class="cmy-ms-away">${t('commMileAway').replace('{0}',o.away)}</span><div class="cmy-lb-unit">${o.next} ${t('commRides')}</div></div>
+      <div class="cmy-valw"><span class="cmy-ms-away">${t('commMileAway').replace('{0}',o.away)}</span><div class="cmy-lb-unit">${_tn('n6qRidesN',o.next)}</div></div>
     </div>`;}).join('')}
   </div>`:'';
   const leaderboardView=`

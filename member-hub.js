@@ -26,7 +26,7 @@
    _mrBadgeList, _mrBadgeInfo, _bdgHere, _rideKind, _skelHtml, _cuDlg, _bdgMedal, toast, selectEvent, _nightPick, _bookingAhead, _ptnAll,
    _arHold, _isApprovalRide, _commPublished, _needsBike, _typeClosed, _mfMarkHtml, todayStr,
    NATIONALITIES, nationalityLabel, _natFor, _selOnce, askConfirm, closeConfirm, _EL, _EV, _sbCooling, _chtFabPaint, goLanding,
-   _gateSignedOut, _loadErr, _qGet, _wlKey */
+   _gateSignedOut, _loadErr, _qGet, _wlKey, _tkHm, _commaJoin */
 const HUB_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const HUB_T = {
   err: ['We could not do that. Please try again.', 'تعذّر ذلك. يُرجى المحاولة مرة أخرى.', 'Action impossible. Veuillez réessayer.', 'No se pudo hacer. Inténtalo de nuevo.', 'Não foi possível. Tente novamente.', 'یہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔', 'यह नहीं हो सका। फिर कोशिश करें।', 'Hindi ito nagawa. Pakisubukang muli.', 'यो हुन सकेन। फेरि प्रयास गर्नुहोस्।', 'এটি করা যায়নি। আবার চেষ্টা করুন।', 'Kami tidak dapat melakukannya. Sila cuba lagi.'],
@@ -1489,7 +1489,7 @@ async function _akListFetch(force) {
 function _akCardHtml() {
   const c = _hCust(), l = S._akList;
   if (!c || !l || l.forId !== c.id || l.off || !l.pages.length) return '';
-  const when = (iso) => { const t = Date.parse(iso || ''); if (Number.isNaN(t)) return ''; try { return _dtf(_locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Riyadh' }).format(t); } catch (_) { return ''; } };
+  const when = (iso) => { const t = Date.parse(iso || ''); if (Number.isNaN(t)) return ''; try { return _commaJoin([_dtf(_locale(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Riyadh' }).format(t), _tkHm(iso)]); } catch (_) { return ''; } };
   // Every open page, the ones still waiting for the member's answers first (bug hunt 2026-12-22 mod5-7: a cap of six hid
   // unanswered pages behind finished ones).
   const fin = (p) => { const all = Number(p.questions) || 0; return all > 0 && Math.min(all, Number(p.answered) || 0) >= all; };
@@ -2004,13 +2004,7 @@ function _chtPageHtml(key) {
         <textarea id="cht-text" class="cht-text" rows="1" maxlength="500" dir="auto" placeholder="${esc(_hT('chtLabel'))}" data-on-input="${_on('_chtInput', _EL)}" data-on-keydown="${_on('_chtKey', _EV)}"></textarea>
         <button type="button" id="cht-go" class="btn-primary cht-go" aria-label="${esc(_hT('rsgSend'))}" data-on-click="${_on('_chtSend')}">${_cuIc('go', 20, true)}</button></div></div></div>`;
 }
-function _chtTime(at) {
-  try {
-    const l = _locale();
-    if (!S._chtFmt || S._chtFmt.l !== l) S._chtFmt = { l, f: _dtf(l, { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Riyadh' }) };
-    return S._chtFmt.f.format(new Date(at));
-  } catch (_) { return ''; }
-}
+function _chtTime(at) { return _tkHm(at); } // as the rides' own hours read: 6:10 PM (2026-12-30; English alone said 18:10)
 function _chtLogHtml(g) {
   if (g.rows === null) return g.fail ? _loadErr(esc(_hT('err')), _on('_chtRetry')) : _skelHtml(2, 'hub-skel');
   if (!g.rows.length) return `<p class="cht-empty">${_hT('chtEmpty')}</p>`;

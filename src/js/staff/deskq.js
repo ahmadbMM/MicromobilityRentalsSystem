@@ -241,6 +241,7 @@ async function _dqAfter(op,res){
   }else if(op.kind==='return'){
     if(d.noop===true&&!d.replayed)return;
     if((op.bikeIds||[]).length)try{await _fleetAfterReturn(op.bid,op.bikeIds,op.cond||'ok',op.photo||null,d,{notes:op.args&&op.args.p_notes,oos:op.oos});}catch(_){}
+    else if(op.cond&&op.cond!=='ok')await _retTicket(op.bid,[],op.args&&op.args.p_notes,op.photo,op.cond); // a bike with no number: its report, as at the desk
     if(op.dep)await _depSettle(op.dep.id,op.dep.kept,op.dep.why); // the deposit settled on the Return sheet (bug hunt 2026-11-11)
     try{localStorage.removeItem('cq_ct_'+op.bid);}catch(_){}
     logAction(`${t('retTitle')}: ${op.label||''}${op.cond&&op.cond!=='ok'?' · '+op.cond:''}`);

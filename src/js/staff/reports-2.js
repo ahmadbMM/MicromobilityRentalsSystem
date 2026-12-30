@@ -39,7 +39,7 @@ function _rp2Cat(){
     ['acc','people',()=>t('acrTitle'),'community','',()=>showAccountReportOptions()],
     ['rate','people',()=>t('rrKind'),'analytics','',()=>{S.anView='ratings';setStaffTab('analytics');}],
     ['bf','people',()=>t('bfRepKind'),'analytics','',()=>{S.anView='ratings';setStaffTab('analytics');}],
-    ['height','people',()=>t('anHeightReport'),'analytics','',()=>setStaffTab('analytics')],
+    ['height','people',()=>t('anHeightReport'),'analytics','',()=>{S.anView='ridership';setStaffTab('analytics');}], // the view with the riders' heights: it opened on whichever view was used last (2026-12-30)
     ['bday','people',()=>t('bdWkKind'),'community','',()=>_pplGo('community','birthdays')],
     ['vol','people',()=>t('zbTitle'),'volunteers','',()=>setStaffTab('volunteers')],
     ['vl','events',()=>t('vrbTitle'),'queue','race',sid=>sess(sid,()=>_vrbOpen(sid))],

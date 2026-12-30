@@ -374,6 +374,8 @@ function _on_renderSessions_23(event,el){const was=S.editSessDate;S.editSessDate
 function _on_renderSessions_24(event,el,a0){S.editSessStatus=a0;renderSessions()}
 function _on_renderSessions_25(event,el){S.editSessStartTime=el.value;_ssVsfWhen()}
 function _on_renderSessions_26(event,el){S.editSessEndTime=el.value;_ssVsfWhen()}
+// May this session's second time stay empty? Victory Lap's first heat, and any session stored with one time alone (2026-12-30).
+function _esOneTime(s){return _rideKind(s)==='vlap'||!/-/.test(String((parseSlots(s&&s.bike_slots)||{})._time||'-'));}
 function _on_renderSessions_27(event,el){S.editSessMapUrl=el.value}
 function _on_renderSessions_28(event,el){S.editSessStartTime=el.value;_collectFollow('es-collect',el.value,S.editSessCollect);const _es=S.editSessionId?_sessDisp(S.editSessionId):null;_wlCollectFollow('es-wlcollect',el.value,S.editSessWlCollect,_es?_rideKind(_es):'jcc');_ssVsfWhen()}
 function _on_renderSessions_29(event,el){S.editSessEndTime=el.value;_ssVsfWhen()}
@@ -443,7 +445,7 @@ function renderSessions(){
     const topBtn=allSelectable.length?`<div class="ss-mb14"><button type="button" class="btn-secondary ss-fs12" data-on-click="${_on("selectAllNewSessAll")}">${allSelAll?t('nsClear'):t('nsSelectAllBikes')}</button></div>`:'';
     return topBtn+types.map(ty=>{
       const typeBikes=allBikes.filter(b=>_bkSlotType(b)===ty&&!_bkOut(b));
-      if(!typeBikes.length)return`<div class="ss-nobikes">${typeLabel(ty)}: ${t('noBikes')}</div>`;
+      if(!typeBikes.length)return`<div class="ss-nobikes">${typeLabel(ty)}: ${_nBikes(0)}</div>`;
       const selectableTy=typeBikes.filter(b=>!busyIds.has(b.id)||nsAssigned.includes(b.id));
       const allSelTy=selectableTy.length&&selectableTy.every(b=>nsAssigned.includes(b.id));
       return`<div class="ss-mb18">
@@ -647,7 +649,7 @@ function renderSessions(){
     esSvc.forEach(id=>busyIds.add(id));
     return types.map(ty=>{
       const typeBikes=allBikes.filter(b=>_bkSlotType(b)===ty&&!_bkOut(b));
-      if(!typeBikes.length)return`<div class="ss-nobikes">${typeLabel(ty)}: ${t('noBikes')}</div>`;
+      if(!typeBikes.length)return`<div class="ss-nobikes">${typeLabel(ty)}: ${_nBikes(0)}</div>`;
       return`<div class="ss-mb18">
         <div class="ss-type-mb">${typeLabel(ty)} (${typeBikes.filter(b=>esAssigned.includes(b.id)).length} ${t('anOf')} ${typeBikes.length})</div>
         <div class="bike-assign-grid">
@@ -690,12 +692,12 @@ function renderSessions(){
         </div>
         ${_twoTimesSess(editSess)?`
         <div class="form-group">
-          <label for="es-start">${_isFarm(editSess)?t('fhArrive'):_gathers(editSess)?t('sessGatherTime'):t('sessStartTime')}</label>
+          <label for="es-start">${_isFarm(editSess)?t('fhArrive'):_rideKind(editSess)==='vlap'?t('vlDoorsShort'):_gathers(editSess)?t('sessGatherTime'):t('sessStartTime')}</label>
           <input type="time" id="es-start" value="${esc(S.editSessStartTime||'06:30')}" data-on-input="${_on("_on_renderSessions_25",_EV,_EL)}" class="ss-time2">${_ssIftarHtml('es')}
         </div>
         <div class="form-group">
-          <label for="es-end">${_isFarm(editSess)?t('fhDinner'):_gathers(editSess)?t('sessStartTime'):t('sessEndTime')}</label>
-          <input type="time" id="es-end" value="${esc(S.editSessEndTime||'07:00')}" data-on-input="${_on("_on_renderSessions_26",_EV,_EL)}" class="ss-time2">${!_isFarm(editSess)&&_gathers(editSess)?_ssIftarHtml('es',1):''}
+          <label for="es-end">${_isFarm(editSess)?t('fhDinner'):_rideKind(editSess)==='vlap'?t('vlHeatShort'):_gathers(editSess)?t('sessStartTime'):t('sessEndTime')}${_esOneTime(editSess)?` <span class="label-hint">${t('optionalLabel')}</span>`:''}</label>
+          <input type="time" id="es-end" value="${esc(S.editSessEndTime)}" data-on-input="${_on("_on_renderSessions_26",_EV,_EL)}" class="ss-time2">${!_isFarm(editSess)&&_gathers(editSess)?_ssIftarHtml('es',1):''}
         </div>
         ${_rideKind(editSess)==='snd96'||S.editSessPlace?'':`<div class="form-group"><label for="es-map">${t('sessMapLabel')}</label>
           <input type="url" id="es-map" inputmode="url" value="${esc(S.editSessMapUrl||'')}" placeholder="${esc(t('sessMapPh'))}" data-on-input="${_on("_on_renderSessions_27",_EV,_EL)}"></div>`}
@@ -707,7 +709,7 @@ function renderSessions(){
           <div class="ss-times">
             <input type="time" id="es-start" value="${esc(S.editSessStartTime||'21:00')}" data-on-input="${_on("_on_renderSessions_28",_EV,_EL)}" class="ss-time">
             <span class="ss-dash">-</span>
-            <input aria-label="${esc(t('sessEndTime'))}" type="time" id="es-end" value="${esc(S.editSessEndTime||'23:00')}" data-on-input="${_on("_on_renderSessions_29",_EV,_EL)}" class="ss-time">
+            <input aria-label="${esc(t('sessEndTime'))}" type="time" id="es-end" value="${esc(S.editSessEndTime)}" data-on-input="${_on("_on_renderSessions_29",_EV,_EL)}" class="ss-time">
           </div>${_ssIftarHtml('es')}
         </div>
         <div class="form-group">
@@ -760,14 +762,8 @@ function renderSessions(){
         <button class="toggle-btn${S.editSessMode==='fleet'?' active':''}" aria-pressed="${(S.editSessMode==='fleet')?'true':'false'}" data-on-click="${_on("_on_renderSessions_35",_EV,_EL)}">${t('sessModeFleet')}</button>
       </div>
       <label class="ss-fleet-lbl">
-        ${t('bikeFleetComp')}${S.editSessMode==='fleet'?` &nbsp;·&nbsp; <span class="ss-c-green"><bdi>${esTotal} ${t('bikesWord')}</bdi> ${t('assignBikeTitle').toLowerCase()}</span>`:''}
+        ${t('bikeFleetComp')}${S.editSessMode==='fleet'?` &nbsp;·&nbsp; <span class="ss-c-green"><bdi>${_nBikes(esTotal)}</bdi> ${t('assignBikeTitle').toLowerCase()}</span>`:''}
       </label>`}
-      ${_wlCapFieldHtml('es')}
-      ${(_needsBike(editSess)||_isFri(editSess))&&!_esGrp(editSess)&&!_isWed(editSess)?_rideKmField('editSessKm'):''}
-      ${_isFri(editSess)?_friOneField('editSessOne',!_esGrp(editSess)):''}
-      ${_lvlFields('editSessLvl',_esGrp(editSess)?_rgList(editSess):['all'])}
-      ${_moreFields('editSessMore',_rideKind(editSess))}
-      ${_rideKind(editSess)==='petromin'?_pmInvField('editSessInv'):''}
       ${_editSeats(editSess)?'':S.editSessMode==='counts'?`
         <div class="ss-counts-wrap">
           <table class="ss-counts">
@@ -799,6 +795,12 @@ function renderSessions(){
           <label for="es-total">${t('totalBikesSession')}</label>
           <input type="text" data-num inputmode="numeric" id="es-total" min="1" max="500" value="${esc(String(S.editSessTotal||10))}" data-on-input="${_on("_on_renderSessions_37",_EV,_EL)}" class="ss-mw140">
         </div>${_needsBike(editSess)?_tcapHtml('es',editSess):''}`:bikePicker()}
+      ${_wlCapFieldHtml('es')}
+      ${(_needsBike(editSess)||_isFri(editSess))&&!_esGrp(editSess)&&!_isWed(editSess)?_rideKmField('editSessKm'):''}
+      ${_isFri(editSess)?_friOneField('editSessOne',!_esGrp(editSess)):''}
+      ${_lvlFields('editSessLvl',_esGrp(editSess)?_rgList(editSess):['all'])}
+      ${_moreFields('editSessMore',_rideKind(editSess))}
+      ${_rideKind(editSess)==='petromin'?_pmInvField('editSessInv'):''}
       ${(()=>{
         if(_isFreeRide(editSess))return''; // a complimentary ride sells nothing - no add-ons
         const items=(S.inventory||[]).filter(it=>(Number(it.qty)||0)>0);

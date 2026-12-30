@@ -62,8 +62,18 @@ function _lkMsgWhen(r,ar){
   const time=String(LK_TIMES[r.period]||'').replace(/(\d{1,2}):(\d{2})/g,(_,h,m)=>{const hr=parseInt(h,10);return`${hr%12||12}${m==='00'?'':':'+m} ${hr>=12?(ar?'م':'PM'):(ar?'ص':'AM')}`;});
   return{day,time};
 }
+// The key still out asks for the key; one handed back or cancelled opens the chat with nothing written (the hunt, 2026-12-30:
+// a rider with a late key was told their locker is booked and to come and collect it).
 function _lkEdMsg(r){
+  if(!_lkLive(r))return'';
   const code=_lkCodeOf(r),en=_lkMsgWhen(r,false),ar=_lkMsgWhen(r,true);
+  if(r.status==='in_use'){
+    const till=x=>x.time.split(' - ').pop();
+    return _lkOverdue(r)?`MicroMobility: your time with locker${code?' '+code:''} is over. Please bring the key back to the desk.\n`
+        +`MicroMobility: انتهى وقت خزانتك${code?' '+code:''}. يُرجى إعادة المفتاح إلى الكشك.`
+      :`MicroMobility: your locker${code?' '+code:''} is yours until ${till(en)}. Please bring the key back to the desk by then.\n`
+        +`MicroMobility: خزانتك${code?' '+code:''} لك حتى ${till(ar)}. يُرجى إعادة المفتاح إلى الكشك قبل ذلك.`;
+  }
   return`MicroMobility: your locker${code?' '+code:''} is booked for ${en.day}, ${en.time}. Show your QR or say your name at the desk for the key.\n`
     +`MicroMobility: خزانتك${code?' '+code:''} محجوزة ليوم ${ar.day}، ${ar.time}. يُرجى إظهار رمز QR أو ذكر الاسم عند الكشك لاستلام المفتاح.`;
 }
@@ -87,7 +97,7 @@ function _lkEdDraw(){
   const pb=p=>`<button type="button" class="toggle-btn${P.p===p?' active':''}" aria-pressed="${P.p===p}" data-on-click="${_on("_lkEdP",p)}"><bdi>${esc(_lkPeriodTxt(p))}</bdi> · ${esc(_money(fee(p),_NOISO))}</button>`;
   const cur=_lkNorm(P.code);
   const door=l=>{const on=cur===l.code,free=_lkEdFree(l,P);return`<button type="button" class="lk-ed-door${on?' on':''}${l.status==='out'?' out':''}" aria-pressed="${on}" aria-label="${esc(t('lkTitle')+' '+l.code+(free||on?'':' · '+t('statusFull')))}"${!free&&!on?' disabled':''} data-on-click="${_on("_lkEdCode",on?'':l.code)}">${esc(l.code)}</button>`;};
-  const booked=!!r.booking_id,wa=_lkEdPhone(r),admin=isAdmin();
+  const booked=!!r.booking_id,wa=_lkEdPhone(r),waTxt=wa?_lkEdMsg(r):'',admin=isAdmin();
   const cust=booked?`<div class="lk-muted">${esc(t('lkErrOnBooking'))}</div>`
     :P.custId?`<div class="lk-rent-picked"><b>${esc(P.custName||P.name)}</b> <button type="button" class="btn-sm btn-muted" data-on-click="${_on("_lkEdPick",'')}">${t('lkChange')}</button></div>`
     :`<input id="lk-ed-q" type="text" autocomplete="off" value="${esc(P.q)}" placeholder="${esc(t('lkWhoPh'))}" aria-label="${esc(t('lkPerson'))}" data-on-input="${_on("_lkEdQ",_P("value"))}"><div id="lk-ed-sug">${_lkEdCustSug()}</div>`;
@@ -111,7 +121,7 @@ function _lkEdDraw(){
           :`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_lkEdHouse",true)}">${t('lkHouseOn')}</button>`):''}
         ${admin&&r.status!=='cancelled'?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_lkEdRefund",true)}">${t('lkRefundKeep')}</button>
           <button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_lkEdRefund",false)}">${t('lkRefundCancel')}</button>`:''}
-        ${wa?`<a class="btn-sm btn-secondary lk-ed-wa" data-wa-t="lkTitle" href="https://wa.me/${esc(wa)}?text=${esc(encodeURIComponent(_lkEdMsg(r)))}" target="_blank" rel="noopener noreferrer">${t('lkWa')}</a>`:''}
+        ${wa?`<a class="btn-sm btn-secondary lk-ed-wa"${waTxt?' data-wa-t="lkTitle"':''} href="https://wa.me/${esc(wa)}${waTxt?'?text='+esc(encodeURIComponent(waTxt)):''}" target="_blank" rel="noopener noreferrer">${t('lkWa')}</a>`:''}
         ${live?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on("_lkEdCancel")}">${t('lkCancel')}</button>`:''}
       </div>
     </div>
@@ -550,7 +560,7 @@ function _lkUnitsHtml(){
     </div>${S._lkUH===l.id?`<div class="lk-ev-wrap">${_lkUnitHistHtml(l.id)}</div>`:''}</div>`;
   const live=units.filter(l=>l.status!=='retired'),ret=units.filter(l=>l.status==='retired');
   return`${add}
-    ${live.length?`<div class="lk-units-h"><span>${esc(t('lkUnitsCount').replace('{0}',String(live.length)))}</span><span class="lk-sh-acts"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_lkPageQr")}">${t('lkPageQr')}</button><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_lkQrAll")}">${t('lkAllQr')}</button></span></div><div class="lk-res">${live.map(row).join('')}</div>`:_emptyState(t('lkNone'))}
+    ${live.length?`<div class="lk-units-h"><span>${esc(_tn('lkUnitsCount',String(live.length)))}</span><span class="lk-sh-acts"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_lkPageQr")}">${t('lkPageQr')}</button><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_lkQrAll")}">${t('lkAllQr')}</button></span></div><div class="lk-res">${live.map(row).join('')}</div>`:_emptyState(t('lkNone'))}
     ${ret.length?`<details class="lk-ret-d"><summary>${t('lkRetired')} (${ret.length})</summary><div class="lk-res">${ret.map(row).join('')}</div></details>`:''}`;
 }
 async function _lkAddUnits(){
@@ -563,7 +573,7 @@ async function _lkAddUnits(){
   for(let i=a;i<=b;i++){const c=pre+i;if(!have.has(c))rows.push({code:c});}
   if(!rows.length){toast(t('lkAddNone'));renderLockers();return;}
   if(await _wr(sb.from('lockers').insert(rows),'add lockers'))return;
-  toast(t('lkUnitsAdded').replace('{0}',String(rows.length)));
+  toast(_tn('lkUnitsAdded',String(rows.length)));
   logAction(`${t('lkAddUnits')}: ${rows[0].code}${rows.length>1?'–'+rows[rows.length-1].code:''}`,{k:'locker',e:'locker',id:rows[0].code});
   S._lkAdd={from:'',to:''};
   await _lkLoad(true,S.lkDay||todayStr());
@@ -624,13 +634,16 @@ function _lkHistShown(){
   const H=S._lkH,q=(S._lkHq||'').trim().toLowerCase(),st=S._lkHst||'',pd=S._lkHpd||'';
   return((H&&H.rows)||[]).filter(r=>(!st||r.status===st)&&(!pd||r.period===pd)&&(!q||_sxHit(r.name,q)||_lkCodeOf(r).toLowerCase().includes(q)));
 }
+// Who moved it last, in words: the database writes 'rider' for one made or called off in the booking app, 'page' for one from the
+// lockers page and 'staff' for a login without a name; the rest is a staff member's own name.
+function _lkHistBy(r){const w=r.returned_by||r.cancelled_by||r.assigned_by||r.created_by||'';return w==='rider'||w==='page'?t('colRider'):w==='staff'?t('scStaff'):w;}
 function _lkHistSt(r){return r.status==='cancelled'?_lkCxTxt(r):t(r.status==='returned'?'lkReturned':r.status==='in_use'?'lkInUse':'lkReservedS');}
 // The rentals shown, a line each with what its row says (design-staff-10).
 function _lkHistCsv(){
   if(!_can('export')){toast(t('capNoExport'),'error');return;}
   const L=_lkHistShown();if(!L.length){toast(t('catNoMatch'),'warning');return;}
   _downloadCsv('locker_history.csv',[[t('colDate'),t('lkPeriod'),t('lkTitle'),t('nameLabel'),t('colBookingNum'),t('colPrice'),t('colPayment'),t('colStatus'),t('logsColBy')],
-    ...L.map(r=>{const e=r.booking_id&&_qGet(r.booking_id);return[r.day,_lkPeriodTxt(r.period),_lkCodeOf(r),r.name,e?e.queueNum:r.booking_id?'':t('lkWalkup'),Number(r.price)||0,_lkPayTxt(r),_lkHistSt(r),r.returned_by||r.cancelled_by||r.assigned_by||r.created_by||''];})],t('tabLockers'));
+    ...L.map(r=>{const e=r.booking_id&&_qGet(r.booking_id);return[r.day,_lkPeriodTxt(r.period),_lkCodeOf(r),r.name,e?e.queueNum:r.booking_id?'':t('lkWalkup'),Number(r.price)||0,_lkPayTxt(r),_lkHistSt(r),_lkHistBy(r)];})],t('tabLockers'));
 }
 function _lkHistList(){
   const list=_lkHistShown();
@@ -638,7 +651,7 @@ function _lkHistList(){
   return`<div class="lk-res">${list.slice(0,_capN('lkh',300)).map(r=>`<div class="lk-res-row">
     <div class="lk-res-code">${esc(_lkCodeOf(r)||'—')}</div>
     <div class="lk-res-who">${_lkWho(r)}<div class="lk-muted">${esc(shortDate(String(r.day)))} · <bdi>${esc(_lkPeriodTxt(r.period))}</bdi> · ${esc(_money(r.price,_NOISO))} · ${esc(_lkPayTxt(r))}</div></div>
-    <div class="lk-res-st">${esc(_lkHistSt(r))}<div class="lk-muted">${esc(r.returned_by||r.cancelled_by||r.assigned_by||r.created_by||'')}</div></div>
+    <div class="lk-res-st">${esc(_lkHistSt(r))}<div class="lk-muted">${esc(_lkHistBy(r))}</div></div>
   </div>`).join('')}</div>${_nOfM(Math.min(list.length,_capN('lkh',300)),list.length,_on('_lkHistMore'),300)}`;
 }
 function _lkHistHtml(){

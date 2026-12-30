@@ -418,14 +418,14 @@ async function _saveSessionEdit(){
   const _prevDate=String(sess.session_date||oldId).slice(0,10);
   let newId=newDate===_prevDate?oldId:newDate+_sessIdSuffix(_rideKind(sess),sess);
   // A cleared time is refused, as the add form does (bug hunt 2026-10-28): it was saved as 21:00 / 23:00 unsaid.
-  for(const el of [document.getElementById('es-start'),document.getElementById('es-end')])if(el&&!el.value){_fieldErr(el,t('errFieldRequired'));el.focus();return;}
+  for(const el of [document.getElementById('es-start'),_esOneTime(sess)?null:document.getElementById('es-end')])if(el&&!el.value){_fieldErr(el,t('errFieldRequired'));el.focus();return;}
   if(_rideKind(sess)==='saturday'){if(typeof S.editSessCiwF!=='string')_ciwOpen(sess);if(_ciwBad('es'))return;} // the self check-in window (2026-12-25)
   // A coordinate that cannot be read is refused before anything is written (R11); an empty box clears both.
   const _mtOn=_esMeetShow(sess)&&!S.editSessPlace,_mt=_mtOn?_meetCoordParse(S.editSessMeetCoord):null;
   if(_mt===false){const me=document.getElementById('es-mcoord');if(me){_fieldErr(me,t('esMeetCoordBad'));me.focus();}else toast(t('esMeetCoordBad'),'error');return;}
   const esStart=S.editSessStartTime||document.getElementById('es-start')?.value||'21:00';
-  const esEnd=S.editSessEndTime||document.getElementById('es-end')?.value||'23:00';
-  const timeVal=`${esStart} - ${esEnd}`;
+  const esEnd=S.editSessEndTime||document.getElementById('es-end')?.value||(_esOneTime(sess)?'':'23:00');
+  const timeVal=esStart+(esEnd?' - '+esEnd:'');
   const esCollect=S.editSessCollect||''; // only a time staff typed or the ride had (_collectAuto, 2026-10-05)
   if(esCollect&&!_twoTimesSess(sess)&&_collectLate(esCollect,esStart)){const ce=document.getElementById('es-collect');if(ce){_fieldErr(ce,t('errCollectLate'));ce.focus();}else toast(t('errCollectLate'),'error');return;}
   const esWlCollect=_twoTimesSess(sess)?undefined:_wlCollectSlot(S.editSessWlCollect,esStart,_rideKind(sess));

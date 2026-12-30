@@ -146,7 +146,7 @@ test.describe('@staff:community badges', () => {
     const tab = page.locator('#tab-community');
     await expect(tab.locator('.bdg-row')).toHaveCount(4);
     const champ = tab.locator('.bdg-row[data-badge="bd_champion"]');
-    await expect(champ).toContainText('1 holders');
+    await expect(champ).toContainText(/\b1 holder\b/);
     await champ.getByRole('button', { name: 'Holders' }).click();
     await expect(champ.locator('.bdg-hold')).toContainText('Omar Saleh');
     await expect(champ.locator('.bdg-hold')).toContainText('Won the sprint');
@@ -1138,7 +1138,7 @@ test('a badge earned by riding counts and lists the riders who earned it', async
   await page.waitForFunction(`getQueue().some(e=>e.id==='q6')`);
   await community(page, 'badges');
   const row_ = page.locator('#tab-community .bdg-row[data-badge="bd_carbon"]');
-  await expect(row_).toContainText('1 holders');
+  await expect(row_).toContainText(/\b1 holder\b/);
   await row_.getByRole('button', { name: 'Holders' }).click();
   await expect(row_.locator('.bdg-hold')).toHaveText([/Lina Haddad\s*Earned by riding/]);
   // First Lap: everyone who has ridden and paid (Lina, Omar, and Sara on the older ride), none of them stored

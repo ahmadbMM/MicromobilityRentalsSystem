@@ -468,12 +468,12 @@ function _spcF(D){
     area:(k,l,max,o)=>{o=o||{};return`<div class="form-group">${lbl(k,l,max,o.cnt)}<textarea id="spc-${k}" rows="${o.rows||3}" maxlength="${max}"${o.dir?` dir="${o.dir}"`:''} data-on-input="${_on('_spcIn',k,_P('value'))}">${esc(f[k])}</textarea></div>`;},
     chk:(k,l)=>`<label class="sto-chk" for="spc-${k}"><input type="checkbox" id="spc-${k}"${f[k]?' checked':''} data-on-change="${_on('_spcIn',k,_P('checked'))}"> <span>${esc(t(l))}</span></label>`,
     sel:(k,l,opts)=>`<div class="form-group"><label for="spc-${k}">${esc(t(l))}</label><select id="spc-${k}" data-on-change="${_on('_spcIn',k,_P('value'))}">${opts.map(([v,w])=>`<option value="${esc(v)}"${String(f[k])===String(v)?' selected':''}>${esc(w)}</option>`).join('')}</select></div>`,
-    names:()=>`<div class="sto-grid2">${_spcF(D).inp('name_en','stoNameEn',60)}${_spcF(D).inp('name_ar','stoNameAr',60,{dir:'rtl'})}</div>`,
+    names:()=>`<div class="sto-grid2">${_spcF(D).inp('name_en','stoNameEn',60,{dir:'ltr'})}${_spcF(D).inp('name_ar','stoNameAr',60,{dir:'rtl'})}</div>`,
     slug:()=>`${_spcF(D).inp('slug','stoSlug',41,{dir:'ltr',off:SPC_FIXED.includes(D.slug0)})}<div class="spc-warn" id="spc-slugw" role="note"${D.isNew||String(f.slug||'').trim().toLowerCase()===D.slug0?' hidden':''}>${esc(t('spcSlugWarn'))}</div>`,
-    blurb:()=>`<div class="sto-grid2">${_spcF(D).area('blurb_en','spcBlurbEn',400)}${_spcF(D).area('blurb_ar','spcBlurbAr',400,{dir:'rtl'})}</div>`,
+    blurb:()=>`<div class="sto-grid2">${_spcF(D).area('blurb_en','spcBlurbEn',400,{dir:'ltr'})}${_spcF(D).area('blurb_ar','spcBlurbAr',400,{dir:'rtl'})}</div>`,
     img:()=>`<div class="sto-h" id="spc-img-h">${esc(t('spcImg'))}</div><div class="spc-img" role="group" aria-labelledby="spc-img-h">${D.image?`<img src="${esc(_payImgSrc(D.image,640))}" alt="">`:`<span class="sto-muted">${esc(t('spcImgNone'))}</span>`}
       <span class="spc-img-acts"><button type="button" class="btn-secondary btn-sm" data-on-click="${_on('_spcImgUp')}"${D.up?' disabled aria-busy="true"':''}>${esc(t(D.up?'stoUploading':D.image?'spcImgChange':'spcImgAdd'))}</button>${D.image&&!D.up?`<button type="button" class="btn-muted btn-sm" data-on-click="${_on('_spcImgDel')}">${esc(t('stoImgRemove'))}</button>`:''}</span></div>`,
-    seo:()=>{const F=_spcF(D);return`<div class="sto-h">${esc(t('spcSeoH'))}</div><div class="sto-grid2">${F.inp('seo_title_en','spcSeoTitleEn',70,{cnt:1})}${F.inp('seo_title_ar','spcSeoTitleAr',70,{cnt:1,dir:'rtl'})}${F.area('seo_desc_en','spcSeoDescEn',170,{cnt:1,rows:2})}${F.area('seo_desc_ar','spcSeoDescAr',170,{cnt:1,rows:2,dir:'rtl'})}</div>`;}
+    seo:()=>{const F=_spcF(D);return`<div class="sto-h">${esc(t('spcSeoH'))}</div><div class="sto-grid2">${F.inp('seo_title_en','spcSeoTitleEn',70,{cnt:1,dir:'ltr'})}${F.inp('seo_title_ar','spcSeoTitleAr',70,{cnt:1,dir:'rtl'})}${F.area('seo_desc_en','spcSeoDescEn',170,{cnt:1,rows:2,dir:'ltr'})}${F.area('seo_desc_ar','spcSeoDescAr',170,{cnt:1,rows:2,dir:'rtl'})}</div>`;}
   };
 }
 function _spcImgUp(){
@@ -776,17 +776,17 @@ function _spcSetHtml(){
   return`<div class="pay-set spc-set">
     ${sec(1,'spcSetPage',`${full?chk('ps-open','open','paySetStoreOpen'):''}
       <h3>${esc(t('spcHeading'))}</h3>
-      <div class="pay-set-row">${txt('ss-hte','hTe','spcTitleEn',60)}${txt('ss-hta','hTa','spcTitleAr',60,'','rtl')}</div>
-      <div class="pay-set-row">${area('ss-hie','hIe','spcIntroEn',300)}${area('ss-hia','hIa','spcIntroAr',300,'rtl')}</div>
+      <div class="pay-set-row">${txt('ss-hte','hTe','spcTitleEn',60,'','ltr')}${txt('ss-hta','hTa','spcTitleAr',60,'','rtl')}</div>
+      <div class="pay-set-row">${area('ss-hie','hIe','spcIntroEn',300,'ltr')}${area('ss-hia','hIa','spcIntroAr',300,'rtl')}</div>
       <h3>${esc(t('spcBanner'))}</h3>
       ${chk('ss-bn','bnOn','spcBannerOn')}
-      <div class="pay-set-row">${txt('ss-bne','bnEn','spcBannerEn',140)}${txt('ss-bna','bnAr','spcBannerAr',140,'','rtl')}</div>
+      <div class="pay-set-row">${txt('ss-bne','bnEn','spcBannerEn',140,'','ltr')}${txt('ss-bna','bnAr','spcBannerAr',140,'','rtl')}</div>
       <div class="pay-set-row">${txt('ss-bnl','bnLink','spcBannerLink',300,'/store/…','ltr')}${sel('ss-bnt','bnTone','spcBannerTone',SPC_TONES)}</div>
       <div class="pay-set-row">${date('ss-bnf','bnFrom','spcFrom')}${date('ss-bnt2','bnTo','spcTo')}</div>
       <div class="spc-bn spc-bn-${esc(D.bnTone)}" id="spc-bnprev" role="img" aria-label="${esc(t('spcBannerPrev'))}"><span dir="auto">${esc((S.lang==='ar'&&D.bnAr?D.bnAr:D.bnEn)||t('spcBannerPrev'))}</span></div>
       <h3>${esc(t('spcSeoH'))}</h3>
-      <div class="pay-set-row">${txt('ss-ste','seoTe','spcSeoTitleEn',70,'','',1)}${txt('ss-sta','seoTa','spcSeoTitleAr',70,'','rtl',1)}</div>
-      <div class="pay-set-row">${area('ss-sde','seoDe','spcSeoDescEn',170,'',1)}${area('ss-sda','seoDa','spcSeoDescAr',170,'rtl',1)}</div>
+      <div class="pay-set-row">${txt('ss-ste','seoTe','spcSeoTitleEn',70,'','ltr',1)}${txt('ss-sta','seoTa','spcSeoTitleAr',70,'','rtl',1)}</div>
+      <div class="pay-set-row">${area('ss-sde','seoDe','spcSeoDescEn',170,'ltr',1)}${area('ss-sda','seoDa','spcSeoDescAr',170,'rtl',1)}</div>
       <h3>${esc(t('spcListing'))}</h3>
       <div class="pay-set-row">${sel('ss-sort','sort','spcSort',SPC_SORTS)}</div>
       ${chk('ss-ss','ssOn','spcShowStock')}<div class="pay-set-row">${num('ss-ssu','ssUnder','spcShowUnder',1,50,'')}</div>
@@ -817,7 +817,7 @@ function _spcSetHtml(){
       <div class="lk-ci-lbl" id="ps-rmt-l">${esc(t('paySetRmTimes'))}</div><div class="pay-set-list" role="group" aria-labelledby="ps-rmt-l">${tms('rmTimes')}</div>${addRow('rmTimes','paySetSlAdd',4)}
       <div class="lk-ci-lbl" id="ps-rmh-l">${esc(t('paySetRmHrs'))}</div><div class="pay-set-list" role="group" aria-labelledby="ps-rmh-l">${tms('rmHrs')}</div>${addRow('rmHrs','paySetSlAdd',4)}
       <h3>${esc(t('paySetOb'))}</h3>
-      <div class="pay-set-row">${txt('ps-obe','obEn','paySetObEn',40,'')}${txt('ps-oba','obAr','paySetObAr',40,'','rtl')}${date('ps-obd','obDay','paySetObDay')}</div>
+      <div class="pay-set-row">${txt('ps-obe','obEn','paySetObEn',40,'','ltr')}${txt('ps-oba','obAr','paySetObAr',40,'','rtl')}${date('ps-obd','obDay','paySetObDay')}</div>
       <div class="pay-set-row">${date('ps-obp','obPu','paySetObPu')}${date('ps-obj','obJ','paySetObJ')}${date('ps-obk','obK','paySetObK')}</div>
       ${ro||!['obEn','obAr','obDay','obPu','obJ','obK'].some(k=>D[k])?'':`<button type="button" class="btn-secondary btn-sm pay-set-add" data-on-click="${_on('_spcSetObClear')}">${esc(t('clearWord'))}</button>`}
       <h3>${esc(t('spcChanges'))}</h3>

@@ -32,7 +32,7 @@ function _esMeetOut(v){
 function _esMeetHtml(s){
   if(!_esMeetShow(s))return'';
   return`<div class="form-row ss-mb16 ss-meet">
-    <div class="form-group"><label for="es-mname">${t('esMeetNameEn')}</label><input type="text" id="es-mname" maxlength="80" value="${esc(S.editSessMeetName||'')}" data-on-input="${_on('_esMeetSet','editSessMeetName',_P('value'))}"></div>
+    <div class="form-group"><label for="es-mname">${t('esMeetNameEn')}</label><input type="text" id="es-mname" maxlength="80" dir="ltr" value="${esc(S.editSessMeetName||'')}" data-on-input="${_on('_esMeetSet','editSessMeetName',_P('value'))}"></div>
     <div class="form-group"><label for="es-mname-ar">${t('esMeetNameAr')}</label><input type="text" id="es-mname-ar" maxlength="80" dir="rtl" lang="ar" value="${esc(S.editSessMeetNameAr||'')}" data-on-input="${_on('_esMeetSet','editSessMeetNameAr',_P('value'))}"></div>
     <div class="form-group"><label for="es-mcoord">${t('esMeetCoord')} <span class="label-hint">${t('esMeetCoordHint')}</span></label>
       <input type="text" id="es-mcoord" maxlength="2000" dir="ltr" autocomplete="off" spellcheck="false" aria-describedby="es-mcoord-out" value="${esc(S.editSessMeetCoord||'')}" data-on-input="${_on('_esMeetCoordIn',_P('value'))}">

@@ -167,7 +167,7 @@ async function _n6sInsertAll(rows,ctx){
 const N6S_COPY_KEEP=['capacity','bike_slots','addons','title','spots','price','meet_url','meet_name','meet_name_ar','meet_lat','meet_lng','breakfast_name','breakfast_url','event_kind','needs_approval','ride_kind','paid_ride','open_to_all','required_tag_id','description','gender_only','member_cap','member_wl','title_ar','vl','location','template_id','route_slug','hide_queue','lockers']; // the meeting point's name and coordinate go with its link; a ride's status stays with its date
 function _n6sCopyRow(s,days){
   const o={};N6S_COPY_KEEP.forEach(k=>{if(k in s)o[k]=s[k];});
-  const d=_ssPlus(_ssDay(s),days),sl={...(parseSlots(s.bike_slots)||{})};delete sl._inv;delete sl._fbk;delete sl._few;delete sl._mfh;delete sl._bup;delete sl._pt;delete sl._rain; // what staff confirmed for a women's or men's date is that date's alone
+  const d=_ssPlus(_ssDay(s),days),sl={...(parseSlots(s.bike_slots)||{})};delete sl._inv;delete sl._fbk;delete sl._few;delete sl._mfh;delete sl._bup;delete sl._pt;delete sl._rain;if(sl._out)sl._out=_ssPlus(String(sl._out),days); // the AlUla trip's check-out moves as far as its check-in; what staff confirmed for a women's or men's date is that date's alone
   if(_newRt(s)){delete sl._nrt;delete sl._km;o.route_slug=null;} // a new route, and its distances, are one date's too (card 52)
   // One ride is one date's (_friOne; the user, 2026-12-21: "for this date only"): a copy offers the 60 km / 80 km options again, as a
   // clone does (_nsCopy), so the mark and the one ride's own distance and level stay behind (full review 2026-12-22).
@@ -772,6 +772,7 @@ async function _n6rMoveDo(id,iso){
   // Left on the old date, a Saturday ride dragged earlier never showed riders its breakfast spot, and a timed opening
   // after the new night never opened it. Undo puts them back.
   const tm={};['reveal_at','opens_at','go_decide_at'].forEach(k=>{if(s[k]){const v=_revealMove(s[k],from,iso);if(v)tm[k]=v;}});
+  {const sl=parseSlots(s.bike_slots);if(sl&&sl._out)tm.bike_slots=JSON.stringify({...sl,_out:_ssPlus(String(sl._out),Math.round((Date.parse(iso)-Date.parse(from))/864e5))});} // the AlUla trip keeps its nights
   let r;try{r=await sb.rpc('staff_move_session',{p_from:id,p_to_id:iso+_sessIdSuffix(_rideKind(s),s),p_date:iso,p_exact:false});}catch(e){r={error:e};}
   if(r&&r.error&&_rpcAbsent(r.error)){toast(t('dbPending'),'error');return;}
   if(_writeErr(r,'move session'))return;

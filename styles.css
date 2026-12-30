@@ -425,6 +425,7 @@
     .auth-box{background:var(--s1);border:1px solid var(--border);border-radius:var(--r-tag,7px);padding:36px 32px;width:100%;max-width:420px;max-height:92vh;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-shadow:var(--sh-sm,0 1px 3px rgba(16,19,18,.06));margin:auto;}
     .auth-logo{height:80px;width:auto;object-fit:contain;margin-bottom:20px;display:block;margin-left:auto;margin-right:auto;}
     .auth-title{margin-bottom:4px;}
+    .auth-err.ae-at{height:18px;overflow:hidden;opacity:0;} /* said at its box: this line is a screen reader's alone (2026-12-30) */
     .auth-sub{font-size:var(--fs-13,13px);color:var(--muted);margin-bottom:28px;line-height:1.5;}
     /* v2: underline tabs on a hairline rule (no pill toggle) */
     /* Sign in and Create account are two pages (2026-09-28): one plain line above the Google and Apple buttons is for the
@@ -507,6 +508,8 @@
     #auth-modal .cu-w100-mt14{width:100%;margin-top:14px;}
     #rn-ask .cu-w100-mt6{width:100%;margin-top:6px;}
     #auth-modal .cu-rm-on{border-color:var(--green);background:var(--green);}
+    :is(.cu-rm-box,.cu-tick-box){color:var(--acink);} /* the tick, drawn in currentColor */
+    body.snd96 :is(.cu-rm-box,.cu-tick-box){color:#04150c;} /* National Day's boxes fill with a light lime */
     /* Remember me is a native checkbox (2026-12-08): it lies unseen over the drawn box, which follows :checked. */
     #auth-modal .cu-rm-row{position:relative;min-height:44px;color:var(--muted-l);}
     #auth-modal .cu-rm-cb{position:absolute;inset-inline-start:0;top:50%;width:20px;height:20px;margin:-10px 0 0;padding:0;opacity:0;cursor:pointer;}
@@ -3137,7 +3140,7 @@
     #tab-history .hist-sub{font-size:var(--staff-fs-sm,12px);color:var(--muted);font-weight:600;}
     #tab-history .hist-sub3{font-size:var(--staff-fs-sm,12px);color:var(--muted);font-weight:600;margin-top:3px;}
     #tab-history .hist-name{cursor:pointer;text-decoration:underline;text-decoration-color:rgba(var(--tint-rgb),.2);text-underline-offset:2px;}
-    body.view-staff #tab-history .hist-name{padding-block:3px;margin-block:-3px;} /* 24x24 hit area (WCAG 2.5.8, staff round s10): padding grows it, the negative margin gives the room back, so nothing moves */
+    body.view-staff #tab-history .hist-name{padding-block:4px;margin-block:-4px;} /* 24x24 hit area (WCAG 2.5.8, staff round s10): padding grows it, the negative margin gives the room back, so nothing moves */
     #tab-history .hist-noemail{font-style:italic;color:var(--muted);}
     #tab-history .hist-ht{font-size:var(--sf-fs-xs);font-weight:600;color:var(--green);white-space:nowrap;}
     #tab-history .hist-day{font-weight:600;font-size:var(--sf-fs-sm);}
@@ -3153,7 +3156,7 @@
     #tab-history .hist-pen{background:transparent none;border:none;color:var(--muted);cursor:pointer;font-size:var(--sf-fs-xs);padding:6px;min-width:24px;min-height:24px;line-height:1;}
     #tab-history .hist-dur{font-size:var(--sf-fs-xs);font-weight:600;color:var(--blue);white-space:nowrap;}
     #tab-history .hist-acts{display:flex;gap:5px;flex-wrap:nowrap;align-items:center;}
-    :is(#tab-history,#cact-host) .hist-more{margin-top:12px;text-align:center;}
+    :is(#tab-history,#cact-host,#tab-reports) .hist-more{margin-top:12px;text-align:center;}
     #receipt-modal .hist-rc-box{max-width:520px;}
     #receipt-modal .hist-rc-mail{text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
     /* the Log view (renderLogs, in #hist-log-host); a chip's ink is one of three */
@@ -4287,7 +4290,7 @@
     body.view-staff #staff-tab-nav .tab-btn:hover{background:rgba(255,255,255,.08);color:#c3ccd2;border-bottom-color:transparent;}
     body.view-staff #staff-tab-nav .tab-btn.active{background:var(--sf-rail-on);color:var(--sf-rail-on-ink);font-weight:600;border-bottom-color:transparent;}
     body.view-staff #staff-tab-nav .tab-btn .tab-badge{
-      background:var(--sf-card);color:var(--text);border-radius:var(--sf-r-pill);min-width:18px;height:18px;font-size:var(--staff-fs-sm,12px);font-weight:600; /* a count in a pill: the one place 11px stays */
+      background:var(--sf-card);color:var(--text);border-radius:var(--sf-r-pill);min-width:18px;height:18px;margin-inline-start:4px;font-size:var(--staff-fs-sm,12px);font-weight:600; /* a count in a pill: the one place 11px stays */
     }
     /* The sections menu bar. Desktop keeps the rail and never shows this. */
     .snav-burger,#snav-scrim{display:none;}
@@ -6080,7 +6083,7 @@ body.view-staff .queue-table tbody tr.row-toreserve{background:rgba(109,40,217,.
 .q-card.row-toreserve{background:rgba(109,40,217,.04);border-color:rgba(109,40,217,.3);}
 body.view-staff .q-card.row-toreserve{background:rgba(109,40,217,.04);border-color:rgba(109,40,217,.3);}
 /* the ✎ beside a list-backed field opens its list editor */
-.opt-edit{background:none;border:1px solid var(--border);border-radius:var(--sf-r-xs);padding:1px 6px;margin-inline-start:6px;font-size:var(--staff-fs-sm,12px);line-height:1.4;color:var(--muted);cursor:pointer;vertical-align:middle;}
+.opt-edit{min-width:24px;min-height:24px;background:none;border:1px solid var(--border);border-radius:var(--sf-r-xs);padding:1px 6px;margin-inline-start:6px;font-size:var(--staff-fs-sm,12px);line-height:1.4;color:var(--muted);cursor:pointer;vertical-align:middle;}
 .opt-edit:hover{color:var(--green);border-color:var(--green);}
 .type-kids{background:rgba(var(--green-rgb),.1);color:var(--green);border:1px solid rgba(var(--green-rgb),.22);}
 /* a row with four or more actions (approval rides: chip, Approve, Reject, Waitlist, ⋯) wraps
@@ -6529,6 +6532,7 @@ html[dir="rtl"] .dob-row select{background-position:left 8px center;}
       position:absolute;inset:0;width:100%;height:100%;min-height:0!important;
       margin:0;padding:0!important;border:0;background:none;opacity:0;cursor:pointer;
       max-width:none;font-size:var(--fs-17,16px);                  /* 16px: iOS must not zoom on focus */
+      font-family:system-ui,-apple-system,"Segoe UI",sans-serif;   /* the phone's own letters: it is invisible, yet an iPhone measures its names and fetched the Arabic font for two of them (2026-12-30) */
     }
     body.view-staff #topbar select.lang-toggle{font-size:var(--fs-17,16px);}   /* the staff header's smaller size (above) must not reach the invisible select */
     #topbar .lang-wrap:focus-within{outline:2px solid var(--green);outline-offset:2px;}
@@ -7252,7 +7256,7 @@ button.tsz-edb:focus-visible{outline:2px solid var(--green);outline-offset:1px;}
 /* the rider's two groups: one per row, so 'Intermediates’ group · 40 km' is read whole on a phone */
 #reg-group-wrap .rg-grid{grid-template-columns:1fr}
 .ca-pwd-box{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:var(--sf-r-card,var(--sf-r-card));border:1px dashed rgba(var(--green-rgb),.5);background:rgba(var(--green-rgb),.06);margin-bottom:12px}
-.ca-pwd-box span{font-size:var(--staff-fs-sm,12px);font-weight:600;letter-spacing:0;text-transform:uppercase;color:var(--muted)}
+.ca-pwd-box span{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--muted)} /* no capitals: the line names a login as it is typed */
 .ca-pwd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--sf-fs-xl);letter-spacing:0}
 .ca-msg-lang{display:flex;align-items:center;gap:10px;font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);margin-bottom:8px}
 .ca-msg-lang select{background:var(--s3);border:1px solid var(--border);border-radius:var(--sf-r-ctl);color:var(--text);padding:6px 8px;font:inherit;font-weight:600}
@@ -7374,7 +7378,7 @@ body .ca-msg-box textarea.sm-reply{min-height:200px;height:200px}
 .amb-red-btns{display:inline-flex;gap:6px;margin-inline-start:auto}
 /* Vendors (renderVendors, 2026-10-03): the calendar, the competing requests, the venue and date
    dialogs and the tier editor. The cards are the Applications card (ca-*); these add the rest. */
-#tab-vendors .vendor-n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 6px;border-radius:var(--sf-r-ctl,var(--sf-r-ctl));background:var(--orange);color:#fff;font-size:var(--staff-fs-sm,12px);font-weight:600;box-sizing:border-box}
+#tab-vendors .vendor-n{margin-inline-start:6px;display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 6px;border-radius:var(--sf-r-ctl,var(--sf-r-ctl));background:var(--orange);color:#fff;font-size:var(--staff-fs-sm,12px);font-weight:600;box-sizing:border-box}
 /* the dark desk's --orange is a light amber: white on it read 1.85:1 (bug hunt 2026-10-28) */
 html[data-staff-theme="dark"] body.view-staff .apps-kind-n,html[data-staff-theme="dark"] body.view-staff #tab-vendors .vendor-n{color:#1a1200;}
 #tab-vendors .vendor-body{margin-top:14px}
@@ -7413,7 +7417,7 @@ html[data-staff-theme="dark"] body.view-staff .apps-kind-n,html[data-staff-theme
 .vendor-dlg.vendor-ven-dlg,.vendor-dlg.vendor-day-dlg{max-width:680px}
 .vendor-dlg input[type="date"]{background:var(--s3);border:1px solid var(--border);border-radius:var(--sf-r-xs);padding:11px 14px;color:var(--text);font-family:var(--font-body);font-size:var(--sf-fs-md);width:100%;box-sizing:border-box}
 .vendor-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 12px}
-.vendor-lbl{font-size:var(--staff-fs-sm,12px);font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:10px 0 6px}
+.vendor-lbl{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--muted);margin:10px 0 6px}
 .vendor-mt6{margin-top:6px}
 .vendor-sec-h{font-weight:600;font-size:var(--sf-fs-md);margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--border)}
 .vendor-ride{margin:4px 0 0;padding:8px 12px;border-radius:var(--sf-r-ctl,var(--sf-r-ctl));background:rgba(var(--green-rgb),.07);font-size:var(--sf-fs-sm);line-height:1.5}
@@ -7448,6 +7452,8 @@ body .vendor-dlg textarea.vendor-pw-msg{width:100%;min-height:170px;box-sizing:b
 #tab-vendors .vendor-ben-btn{min-width:32px;padding-inline:8px;display:inline-flex;align-items:center;justify-content:center}
 #tab-vendors .vendor-ben-btn:disabled{opacity:.4;cursor:default}
 #tab-vendors .vendor-tier{padding:16px 4px}
+#tab-vendors .vendor-tier .vendor-form{gap:12px;margin-top:12px}
+.ws-dlg>.ca-msg-head+:not(.ca-msg-sub){margin-top:12px} /* the first field stood against the title */
 @media(max-width:600px){#tab-vendors .vendor-day{min-height:54px;padding:4px;font-size:var(--staff-fs-sm,12px)}#tab-vendors .vendor-dv,#tab-vendors .vendor-dp{display:none}}
 /* Vendors feedback (2026-10-03): the venues' rating as drawn stars, the turnout, what went well and what could be better */
 .vendor-stars{display:inline-flex;align-items:center;gap:1px;flex:none;vertical-align:middle}
@@ -7490,18 +7496,19 @@ body .vendor-dlg textarea.vendor-pw-msg{width:100%;min-height:170px;box-sizing:b
 .vendor-rg-shared{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}
 /* Workshop, Messages and Ambassadors without inline styles (2026-09-28, pass 2 of moving the
    style="..." attributes into classes, so the policy can drop style-src 'unsafe-inline'). The three
-   lists share one card, so they share these; each rule is scoped by the section's id (or by
+   lists share one card, so they share these, and Vendors the same card: its statuses had neither ink nor
+   dot (2026-12-30); each rule is scoped by the section's id (or by
    #confirm-modal for their dialogs) and so outranks every class rule, as the inline style did.
    A stage colour is one of three (WS_ST_CLS in app.src.html): the word's ink and its dot. */
-:is(#tab-workshop,#tab-messages,#tab-ambassadors) .ws-grow{flex:1;min-width:0;}
-:is(#tab-workshop,#tab-messages,#tab-ambassadors) .ws-mt0{margin-top:0;}
-:is(#tab-workshop,#tab-messages,#tab-ambassadors) .ws-mt10{margin-top:10px;}
-:is(#tab-workshop,#tab-messages,#tab-ambassadors) .ws-c-orange{color:var(--orange);}
-:is(#tab-workshop,#tab-messages,#tab-ambassadors) .ws-c-green{color:var(--green);}
-:is(#tab-workshop,#tab-messages,#tab-ambassadors) .ws-c-muted{color:var(--muted);}
-:is(#tab-workshop,#tab-messages,#tab-ambassadors) .ws-bg-orange{background:var(--orange);}
-:is(#tab-workshop,#tab-messages,#tab-ambassadors) .ws-bg-green{background:var(--green);}
-:is(#tab-workshop,#tab-messages,#tab-ambassadors) .ws-bg-muted{background:var(--muted);}
+:is(#tab-workshop,#tab-messages,#tab-ambassadors,#tab-vendors,.vendor-dlg) .ws-grow{flex:1;min-width:0;}
+:is(#tab-workshop,#tab-messages,#tab-ambassadors,#tab-vendors,.vendor-dlg) .ws-mt0{margin-top:0;}
+:is(#tab-workshop,#tab-messages,#tab-ambassadors,#tab-vendors,.vendor-dlg) .ws-mt10{margin-top:10px;}
+:is(#tab-workshop,#tab-messages,#tab-ambassadors,#tab-vendors,.vendor-dlg) .ws-c-orange{color:var(--orange);}
+:is(#tab-workshop,#tab-messages,#tab-ambassadors,#tab-vendors,.vendor-dlg) .ws-c-green{color:var(--green);}
+:is(#tab-workshop,#tab-messages,#tab-ambassadors,#tab-vendors,.vendor-dlg) .ws-c-muted{color:var(--muted);}
+:is(#tab-workshop,#tab-messages,#tab-ambassadors,#tab-vendors,.vendor-dlg) .ws-bg-orange{background:var(--orange);}
+:is(#tab-workshop,#tab-messages,#tab-ambassadors,#tab-vendors,.vendor-dlg) .ws-bg-green{background:var(--green);}
+:is(#tab-workshop,#tab-messages,#tab-ambassadors,#tab-vendors,.vendor-dlg) .ws-bg-muted{background:var(--muted);}
 #confirm-modal .ws-m0{margin:0;}
 #confirm-modal .ws-flex1{flex:1;}
 
@@ -7521,6 +7528,7 @@ body .vendor-dlg textarea.vendor-pw-msg{width:100%;min-height:170px;box-sizing:b
 /* Show/hide on a rider's password box (_pwEyeBtn, 2026-11-11): My Account, the forced change, sign-up and the
    check-up. The button sits inside the box's end, centred on any box height; :is(#_x,*) lifts each rule over the boxes' own (.auth-field input, .pg-field input) and the rider buttons'. */
 .pw-wrap{position:relative;}
+html[dir="rtl"] .pw-wrap input{unicode-bidi:plaintext;text-align:right;} /* a shown password reads as it was typed: "Ride-2026!" stood as "!Ride-2026" (2026-12-30) */
 .pw-wrap input[type]:is(#_x,*){padding-inline-end:52px;}
 .pw-wrap .pw-eye:is(#_x,*){position:absolute;top:0;bottom:0;margin:auto 0;inset-inline-end:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent none;border:0;border-radius:var(--r-chip,8px);color:var(--muted);cursor:pointer;padding:0;min-height:0;box-shadow:none;}
 #acc-pwd-modal .ap-hint{margin-top:8px;font-size:var(--fs-13,12.5px);color:#4f565c;}
@@ -8715,6 +8723,7 @@ body.view-staff #natnew-reset[hidden]{display:none;}
 /* New nationalities' details to show, in its Filters' Advanced (ui30) */
 body.view-staff .filter-more .natnew-cust{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;}
 body.view-staff .nn-sec>.nn-sub{margin:0 0 12px;}
+body.view-staff .nn-sec>.nn-bulk{margin-bottom:10px;} /* the search row stood against its buttons (2026-12-30) */
 body.view-staff .natnew-count{margin-top:12px;font-size:var(--sf-fs-sm);color:var(--muted);}
 body.view-staff .natnew-count+.natnew-list,body.view-staff .natnew-count+.natnew-grp{margin-top:6px;}
 body.view-staff .natnew-grp{margin-top:12px;}
@@ -9108,7 +9117,7 @@ body.view-staff .live-share{display:flex;align-items:center;gap:8px;flex-wrap:wr
 .bk-page-info{flex:1 1 220px;min-width:0}
 .bk-page-h{font-weight:600;font-size:var(--sf-fs-md)}
 .bk-page-sub{font-size:var(--sf-fs-sm);color:var(--muted);line-height:1.45;margin:2px 0 6px}
-.bk-page-url{display:inline-block;font-weight:600;color:var(--green);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.bk-page-url{display:inline-block;padding-block:3px;font-weight:600;color:var(--green);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .bk-page-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .bk-priv{margin:0 0 16px;padding:12px 14px;border:1px dashed var(--border);border-radius:var(--sf-r-ctl,var(--sf-r-ctl))}
 .bk-priv-h{font-weight:600;font-size:var(--sf-fs-sm);margin-bottom:8px}
@@ -9185,7 +9194,7 @@ body:not(.view-staff){
   /* the older layers read these names: point them at the system */
   --bg:var(--paper); --s1:var(--card); --s2:var(--card-2); --s3:var(--card-3); --in-bg:var(--card);
   --text:var(--ink); --muted:var(--ink-2); --muted-l:var(--ink-3); --border:var(--line); --line2:var(--line-2);
-  --green:var(--go); --green-h:var(--go-2); --green-d:var(--go-2); --ac-fill:var(--go); --ac-fill-h:var(--go-2);
+  --green:var(--go); --green-h:var(--go-2); --green-d:var(--go-2); --ac-fill:var(--go); --ac-fill-h:var(--go-2); --acink:var(--paper); /* the ink on that green: the dark one read 3.5:1 there */
   --orange:var(--amber); --acsoft:var(--go-wash); --accent2:rgba(7,122,75,.4);
   background:var(--paper); color:var(--ink);
 }
@@ -9435,7 +9444,7 @@ body:not(.view-staff) #tab-register .reg-hd:has(.rstp-c){margin-bottom:12px;}
 body:not(.view-staff) .reg-hd>.reg-hd-t{grid-area:1/1;opacity:0;pointer-events:none;} /* the Experiences heading's height, so a tap on a date never moves the rows */
 body:not(.view-staff) .reg-hd>.rstp{grid-area:1/1;}
 body:not(.view-staff) .reg-hd>.page-sub{margin-top:12px;}
-body:not(.view-staff) .rstp{position:relative;isolation:isolate;overflow:hidden;min-width:0;display:grid;align-content:center;gap:2px;width:100%;max-width:720px;min-height:76px;padding:11px 16px 15px;
+body:not(.view-staff) .rstp{position:relative;isolation:isolate;overflow:hidden;min-width:0;display:grid;align-content:center;gap:2px;width:100%;max-width:720px;min-height:76px;padding:11px 16px 18px;
   border-radius:var(--r-ctl);box-shadow:var(--pl-1);background:var(--kb,var(--ev,var(--go)));color:var(--ko,var(--paper));}
 body:not(.view-staff) .rstp>.k-art{position:absolute;z-index:-1;inset:0;background:var(--k-art);pointer-events:none;}
 body:not(.view-staff) .rstp::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--kb) 94%,transparent) 0,color-mix(in srgb,var(--kb) 80%,transparent) 46%,transparent 82%);}
@@ -9444,10 +9453,10 @@ body:not(.view-staff) .rstp-h{display:flex;align-items:flex-start;gap:10px;}
 body:not(.view-staff) .rstp-h b{flex:1;min-width:0;font-size:var(--fs-17);font-weight:700;line-height:1.25;overflow-wrap:anywhere;}
 body:not(.view-staff) .rstp-p{flex:none;padding:2px 9px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--kb,var(--ev,var(--go))) 82%,transparent);font-size:var(--fs-13);font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums;}
 body:not(.view-staff) .rstp-w{font-size:var(--fs-13);font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
-body:not(.view-staff) .rstp-c{justify-self:start;min-height:44px;margin:-13px 0 -15px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:var(--fs-13);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+body:not(.view-staff) .rstp-c{justify-self:start;min-width:44px;min-height:44px;text-align:start;margin:-13px 0 -15px;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:var(--fs-13);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
 body:not(.view-staff) .rstp-c:focus-visible{outline:2px solid currentColor;outline-offset:-6px;border-radius:var(--r-chip);}
-body:not(.view-staff) .rstp-b{position:absolute;inset:auto 0 0;display:flex;gap:4px;height:4px;}
-body:not(.view-staff) .rstp-b i{flex:1;background:currentColor;opacity:.35;}
+body:not(.view-staff) .rstp-b{position:absolute;inset:auto 16px 8px;display:flex;gap:4px;height:4px;} /* inside the strip, as on the website: on its very edge the finished marks, light as the page, melted into it (2026-12-30) */
+body:not(.view-staff) .rstp-b i{flex:1;border-radius:var(--r-pill);background:currentColor;opacity:.35;}
 body:not(.view-staff) .rstp-b i.on{opacity:1;}
 /* one kind's dates (card 10, 2026-12-27): the drawing taller, the name larger, the map and the score beside the place; the same
    height before and after a date is picked */
@@ -9456,6 +9465,7 @@ body:not(.view-staff) .rstp-t .rstp-h b{font-size:var(--fs-20);line-height:1.2;}
 body:not(.view-staff) .rstp-t .rstp-p{align-self:flex-start;}
 body:not(.view-staff) .rstp-l{display:flex;align-items:center;gap:12px;min-height:22px;}
 body:not(.view-staff) .rstp-m{flex:none;display:inline-flex;align-items:center;min-height:44px;margin:-11px 0;padding:0 2px;border:0;background:none;color:inherit;font:inherit;font-size:var(--fs-13);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+body:not(.view-staff) a.rstp-m:active{transform:scale(.97);}
 body:not(.view-staff) .rstp-m:focus-visible{outline:2px solid currentColor;outline-offset:-6px;border-radius:var(--r-chip);}
 body:not(.view-staff) .rstp-r{flex:none;margin-inline-start:auto;font-size:var(--fs-15,15px);font-weight:700;font-variant-numeric:tabular-nums;}
 body:not(.view-staff) .rstp-r span{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--kb,var(--ev,var(--go))) 82%,transparent);}
@@ -9604,7 +9614,7 @@ body:not(.view-staff) .land-today.wl .land-today-v{color:var(--ink-2);}
    rules above that reach every element (the one family, sentence case, the ride-kind colours) pass
    them by, and the names those layers read are held on the tiles at their earlier values. */
 body:not(.view-staff) .landing-event-card{
-  --s2:#ffffff; --s3:#f2efe8; --ac-fill:#00b467; --ac-fill-h:#00a25d;
+  --s2:#ffffff; --s3:#f2efe8; --ac-fill:#00b467; --ac-fill-h:#00a25d; --acink:#04140c;
   --muted:#4f565c; --muted-l:#6f6d63; --border:rgba(26,25,25,.14); --line2:rgba(26,25,25,.16);
 }
 /* ── Account: the season in sentences ───────────────────────────────────────────────────────────── */
@@ -9639,6 +9649,8 @@ body:not(.view-staff) .reg-side{display:none;}
   body:not(.view-staff) #tab-register .reg-main>.reg-hd:not(:has(.page-sub)){margin:0;}
   body:not(.view-staff) .reg-side:has(>.rstp){padding-top:0;overflow:hidden;}
   body:not(.view-staff) .reg-side>.rstp{width:auto;margin:0 -20px 12px;border-radius:0;box-shadow:none;}
+  body:not(.view-staff) .reg-side:has(>.rstp:only-child){padding-bottom:0;}
+  body:not(.view-staff) .reg-side>.rstp:only-child{margin-bottom:0;}
   body:not(.view-staff) .reg-side-h{font-size:var(--fs-13);font-weight:600;color:var(--ink-2);margin:0 0 4px;}
   body:not(.view-staff) .reg-side-k{font-size:var(--fs-15);font-weight:700;color:var(--ink);}
   body:not(.view-staff) .reg-side-when{font-size:var(--fs-15);color:var(--ink-2);}
@@ -9649,6 +9661,7 @@ body:not(.view-staff) .reg-side{display:none;}
   body:not(.view-staff) .reg-side-total{display:flex;justify-content:space-between;gap:12px;font-size:var(--fs-15);color:var(--ink-2);padding-top:10px;border-top:1px solid var(--line);margin-top:6px;}
   body:not(.view-staff) .reg-side-total bdi{font-size:var(--fs-20);font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
   /* one readable column, not rows 1100px wide */
+  body:not(.view-staff) #tab-register .reg-tools, /* the List / Calendar switch stands at the end of that column too, not of the page */
   body:not(.view-staff) #tab-register .session-picker-wrap,
   body:not(.view-staff) #tab-register .cu-usual{max-width:720px;}
   body:not(.view-staff) #tab-register .mm-reg-foot:not(.cu-foot){max-width:720px;}
@@ -10109,6 +10122,7 @@ body:not(.view-staff) .hub-slide-nav button{flex:1;min-height:48px;}
 /* Mentorship (2026-11-13): the feed's card, its page (S._hubView 'mentor') and its two forms in the dialog host */
 body:not(.view-staff) .mt-alert{margin-top:8px;padding:10px 12px;border-radius:var(--r-ctl);background:var(--go-wash);color:var(--go-2);font-weight:600;font-size:var(--fs-15);}
 body:not(.view-staff) .mt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+body:not(.view-staff) .hub-card.mt-head{margin-top:14px;} /* clear of the page's title above it */
 body:not(.view-staff) .mt-h1{margin:0;font-size:var(--fs-20);font-weight:700;color:var(--ink);}
 body:not(.view-staff) .mt-h2{margin:18px 4px 8px;font-size:var(--fs-15);font-weight:700;color:var(--ink-2);}
 body:not(.view-staff) .mt-line{font-size:var(--fs-15);color:var(--ink-2);}
@@ -10919,10 +10933,10 @@ body:not(.view-staff) .rh-talk>a{display:flex;align-items:center;justify-content
 /* ── Safety feedback (2026-11-21, rider-safety.js): Account > Safety feedback, opened from a past booking. It wears the
    testimonial form's pieces (tst-f, tst-pill, tst-sb, tst-ta, tst-err, tst-item); these are its own ── */
 body:not(.view-staff) .sfy-for{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:var(--ink);}
-body:not(.view-staff) .sfy-intro{margin:0 0 16px;}
-body:not(.view-staff) .sfy-q{margin:20px 0 10px;padding-top:14px;border-top:1px solid var(--line-2);}
+body:not(.view-staff) .tst-note.sfy-intro{margin:0 0 16px;} /* two classes: the .tst- rules below took the gaps away */
+body:not(.view-staff) .tst-h.sfy-q{margin:20px 0 10px;padding-top:14px;border-top:1px solid var(--line-2);}
 body:not(.view-staff) .sfy-stars{display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
-body:not(.view-staff) .sfy-ta{min-height:84px;}
+body:not(.view-staff) .tst-ta.sfy-ta{min-height:84px;}
 body:not(.view-staff) .sfy-late{margin:0 0 12px;color:var(--amber);}
 body:not(.view-staff) .sfy-item{display:grid;gap:6px;}
 body:not(.view-staff) .sfy-st-followed{background:var(--go-wash);color:var(--go-2);}
@@ -11144,6 +11158,8 @@ body:not(.view-staff) #tab-account .acc-pg-solo :is(.form-title,.cw-mine-t,.ref-
 body:not(.view-staff) #tab-account .acc-pg-solo .cw-mine-top{justify-content:flex-start;}
 body:not(.view-staff) #tab-account .acc-pg-card :is(.form-group,.form-row,.acc-wa){margin:0 0 16px;}
 body:not(.view-staff) #tab-account .acc-pg-card .form-row>.form-group{margin:0;}
+body:not(.view-staff) #tab-account :is([id="acc-em"],.acc-em2)>.form-group{margin:0 0 16px;} /* the name's box, as far from the next as the row's are */
+@media(max-width:640px){body:not(.view-staff) #tab-account :is([id="acc-em"],.acc-em2)>.form-group{margin-bottom:10px;}}
 body:not(.view-staff) #tab-account .acc-pg-card .cu-type-hint{margin-top:8px;}
 body:not(.view-staff) #tab-account .acc-pg-card .cu-acc-err:empty{min-height:0;margin:0;}
 body:not(.view-staff) #tab-account .acc-wa-k{margin:0 0 6px;font-size:var(--fs-13);font-weight:600;color:var(--ink-2);}
@@ -11381,7 +11397,8 @@ body:not(.view-staff) #tab-myrides .mr-up-strip .tk-logo{flex:none;line-height:0
 body:not(.view-staff) #tab-myrides .mr-up-strip .tk-logo img{height:28px;max-width:96px;}
 body:not(.view-staff) #tab-myrides .mr-up-tx{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1;}
 body:not(.view-staff) #tab-myrides .mr-up-l1{display:flex;align-items:center;gap:8px;min-width:0;}
-body:not(.view-staff) #tab-myrides .mr-up-n{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-15);font-weight:700;}
+@media (max-width:480px){body:not(.view-staff) #tab-myrides .mr-up-l1{flex-wrap:wrap;gap:4px 8px;}body:not(.view-staff) #tab-myrides .mr-up-l1>.mr-up-n{flex:1 1 auto;max-width:100%;}}
+body:not(.view-staff) #tab-myrides .mr-up-n{min-width:0;flex:1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.25;font-size:var(--fs-15);font-weight:700;}
 body:not(.view-staff) #tab-myrides :is(.mr-up-l2,.mr-up-l3){font-size:var(--fs-13);line-height:1.35;opacity:.86;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
 body:not(.view-staff) #tab-myrides .mr-up-num{font-weight:700;white-space:nowrap;}
 body:not(.view-staff) #tab-myrides .mr-up-chip{flex:none;padding:3px 10px;border-radius:var(--r-pill);font-size:var(--fs-12);font-weight:600;background:var(--card);color:var(--ink-2);border:1px solid var(--line-2);}
@@ -12075,7 +12092,7 @@ body .landing-event-card.ev-runher .rf-route{display:block;width:100%;max-width:
 .run-em-n{font-weight:700;overflow-wrap:anywhere;}
 .run-em-m{font-size:var(--fs-13,13px);color:var(--muted);margin-top:2px;overflow-wrap:anywhere;}
 .run-em-who{font-weight:700;margin-bottom:10px;}
-.run-km-chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:var(--r-pill,999px);font-size:var(--fs-12,12px);font-weight:700;line-height:1.5;white-space:nowrap;color:var(--rf-pink-dk);background:rgba(var(--rf-wash),.16);}
+.run-km-chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:var(--r-pill,999px);font-size:var(--fs-12,12px);font-weight:700;line-height:1.5;white-space:nowrap;color:color-mix(in srgb,var(--rf-pink-dk) 84%,#000);background:rgba(var(--rf-wash),.16);}
 .run-km-chip.rk-5{color:#fff;background:var(--rf-pink-dk);}
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -13017,7 +13034,7 @@ body:not(.view-staff) .mch-x:is(#_x,*){margin:-10px;}
   body.view-staff table.t-cards:is(#_x,*) :is(tbody,tfoot) tr{background:var(--sf-card);border:1px solid var(--sf-line2);border-radius:var(--sf-r-card);margin-bottom:10px;padding:8px 12px;}
   body.view-staff table.t-cards:is(#_x,*) td{border:none;padding:5px 0;text-align:start;overflow-wrap:anywhere;background:none;white-space:normal;}
   body.view-staff table.t-cards:is(#_x,*) td[data-label]:not([data-label=""]){display:flex;align-items:center;justify-content:space-between;gap:12px;}
-  body.view-staff table.t-cards:is(#_x,*) td[data-label]:not([data-label=""])::before{content:attr(data-label);flex:0 1 auto;max-width:45%;
+  body.view-staff table.t-cards:is(#_x,*) td[data-label]:not([data-label=""])::before{content:attr(data-label);flex:0 1 auto;max-width:45%;overflow-wrap:break-word;
     font-size:var(--staff-fs-sm);font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted);}
   :is(html[lang="ar"],html[lang="ur"]) body.view-staff table.t-cards:is(#_x,*) td[data-label]::before{letter-spacing:0;text-transform:none;}
   /* a cell carrying the "Not on the rota" chip keeps its short label whole (no "Ri" / "de") */
@@ -14058,6 +14075,8 @@ html[data-staff-theme="dark"] body.view-staff .ev-alula{--ev:#E0A77C;--ev-rgb:22
 body.alula-skin:not(.view-staff){--go:#8A4A22;--go-2:#6E3A1A;--go-wash:rgba(138,74,34,.12);--neon:#E9C79C;--green-rgb:138,74,34;--accent2:rgba(138,74,34,.45);}
 body.alula-skin:not(.view-staff) .toggle-btn.active{background:var(--al-rock);border-color:var(--al-rock);color:#fff;}
 .al-know{display:grid;gap:6px;margin:10px 0;padding:10px 12px;background:var(--al-wash);border:1px solid rgba(138,74,34,.2);border-inline-start:3px solid var(--al-clay);color:var(--al-ink);font-size:var(--fs-13,13px);text-align:start;}
+.al-late{display:grid;gap:6px;margin:10px 0;font-weight:700;text-align:start;}
+.al-late select{width:100%;min-height:48px;}
 .al-know-row{display:flex;gap:10px;align-items:baseline;min-width:0;}
 .al-know-k{font-weight:800;color:var(--al-rock-dk);min-width:84px;flex:none;}
 .al-know-v{min-width:0;overflow-wrap:anywhere;font-weight:600;}
@@ -14661,6 +14680,10 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .sess-bar-desktop .sess-chip-date 
 @media(max-width:767px){
   /* in the phone's two-cell search rows (Customers, Community) the saved views take a row of their own */
   #tab-community .filter-row>.sv-bar,#tab-customers .filter-row>.sv-bar{grid-column:1/-1;width:100%;}
+  /* a filter on: its Clear stands beside Filters, not alone on a row under it */
+  :is(#tab-community,#tab-customers) .form-section .filter-row:has(>.f-clr){grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;}
+  :is(#tab-community,#tab-customers) .form-section .filter-row:has(>.f-clr)>.lt-csv{grid-column:2/-1;}
+  :is(#tab-community,#tab-customers) .form-section .filter-row:has(>.f-clr):has(>.srch-fold.open)>.f-show{grid-column:1/3;}
   #tab-community .filter-row>.sv-bar .sv-lbl,#tab-customers .filter-row>.sv-bar .sv-lbl{flex:1 1 auto;min-width:0;}
   #tab-community .filter-row>.sv-bar .sv-pick,#tab-customers .filter-row>.sv-bar .sv-pick{max-width:none;width:100%;}
 }
@@ -15403,6 +15426,7 @@ html[data-staff-theme="dark"] body.view-staff .vx-tab-n{color:#0e1013;} /* white
 #tab-volunteers .vx-sess-main{min-width:0;}
 #tab-volunteers .vx-sess-t{margin:0;font-size:var(--sf-fs-xl);font-weight:600;line-height:1.3;color:var(--text);}
 #tab-volunteers .vx-sess-d{font-size:var(--sf-fs-md);font-weight:500;color:var(--muted);}
+#tab-volunteers .vx-sess-d>bdi{white-space:nowrap;} /* the two times stay on one line */
 #tab-volunteers .vx-sess-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;}
 #tab-volunteers .vx-sess-links{display:flex;flex-wrap:wrap;gap:8px;}
 #tab-volunteers .vx-other{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;}
@@ -15857,7 +15881,7 @@ body.view-staff :is(#tab-queue,#tab-waitlist) .q-card .lr-mk::after{content:"";p
 .n6p-st-views .btn-secondary{border-radius:0;}
 .n6p-pin{display:flex;align-items:center;gap:4px;margin-top:3px;max-width:26ch;padding:1px 6px;border:1px solid var(--orange);background:transparent none;color:var(--orange);font:inherit;font-size:var(--staff-fs-sm,12px);font-weight:600;cursor:pointer;border-radius:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start;}
 .ci-drawer-bg .n6p-pin{max-width:none;white-space:normal;margin:6px 0;}
-#tab-community .n6p-name{display:block;max-width:100%;padding:0;border:0;background:transparent none;color:inherit;font:inherit;font-weight:600;text-align:start;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#tab-community .n6p-name{display:block;max-width:100%;padding:3px 0;margin-block:-3px;border:0;background:transparent none;color:inherit;font:inherit;font-weight:600;text-align:start;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 #tab-community .n6p-name:hover{text-decoration:underline;}
 #tab-community .mg-why{display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
 #tab-community .n6p-notsame{margin-inline-start:auto;border-radius:0;}
@@ -16675,7 +16699,8 @@ html[dir="rtl"] #tab-safety .sfs-row.sfs-hot.sfs-new{box-shadow:inset -3px 0 0 v
 @media(max-width:767px){
   #tab-lockers .lk-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
   #tab-lockers .lk-res-st{min-width:0;}
-  #tab-lockers .lk-rent-btn{margin-inline-start:0;}
+  body.view-staff #tab-lockers .sec-tabs>.lk-day{margin-top:8px;text-align:start;}
+  body.view-staff #tab-lockers .sec-tabs>.lk-rent-btn{margin:4px 0 0;}
 }
 
 /* ══ TELLING SESSIONS APART (2026-11-10, the user's picks on the decision page): one mark, one name and one line of
@@ -17020,10 +17045,12 @@ body.view-staff.view-staff #sps-dlg .confirm-box.sps-wide{width:min(var(--sf-dlg
 #tab-payments .pay-row.pay-rf-failed .pay-r-when{color:var(--red);}
 #tab-payments .pay-set{display:flex;flex-direction:column;gap:16px;max-width:760px;}
 #tab-payments .pay-set-sec{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--border);}
+#tab-payments .pay-set-sec:first-child,#tab-store .pay-set-sec:first-child{padding-top:0;border-top:0;}
 #tab-payments .pay-set-sec h2{font-size:var(--sf-fs-lg);font-weight:600;margin:0;}
 #tab-payments .pay-set-sec h3{font-size:var(--sf-fs-md);font-weight:600;margin:8px 0 0;}
 #tab-payments .pay-set-row{display:flex;gap:12px;flex-wrap:wrap;}
 #tab-payments .pay-set-n{flex:1 1 200px;margin:0;}
+#tab-payments .pay-set-sec>.pay-set-n{flex:none;} /* 200px is its width in a row; in the column it was its height */
 #tab-payments .pay-set-n input,#tab-payments .pay-set-n select{width:100%;}
 #tab-payments .pay-set-warn{padding:8px 12px;border-radius:var(--sf-r-ctl);border:1px solid var(--orange);color:var(--orange);font-size:var(--sf-fs-sm);font-weight:600;}
 #tab-payments .pay-set-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}
@@ -17096,6 +17123,7 @@ body.view-staff.view-staff #spc-dlg .confirm-box{width:min(var(--sf-dlg-l),calc(
 #tab-store .pay-set-sec h3{font-size:var(--sf-fs-md);font-weight:600;margin:8px 0 0;}
 #tab-store .pay-set-row{display:flex;gap:12px;flex-wrap:wrap;}
 #tab-store .pay-set-n{flex:1 1 200px;margin:0;}
+#tab-store .pay-set-sec>.pay-set-n{flex:none;}
 #tab-store .pay-set-n :is(input,select,textarea){width:100%;}
 #tab-store .pay-set-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;}
 #tab-store .pay-set-days{display:flex;gap:12px;flex-wrap:wrap;}
@@ -17302,7 +17330,7 @@ html[data-staff-theme="dark"] body.view-staff .dash-st.st-full{color:#25d184;}
 body.view-staff :is(.ssx-row,#spk-pop .spk-r-sub) .badge-full{color:var(--sf-green-ink,var(--green));}
 html[data-staff-theme="dark"] body.view-staff :is(.ssx-row,#spk-pop .spk-r-sub) .badge-full{color:#25d184;}
 /* the rider's Move booking: the night's times beside its date, quieter */
-#reschedule-modal .dk-rs-time{font-weight:400;}
+#reschedule-modal .dk-rs-time{display:block;font-weight:400;}
 /* the picker's rows and headings keep their height in its scrolling list (a flex column shrank them below their words once
    the list ran long, seen in Safari's engine at iPhone size) */
 #spk-pop .spk-list>*{flex:none;}
@@ -18346,6 +18374,7 @@ body.ktri-skin:not(.view-staff) .toggle-btn.active{background:var(--kt-blue);bor
 .kt-race{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:start;padding:12px 14px;background:#fff;border:1px solid rgba(15,37,64,.16);border-radius:var(--r-md,12px);color:var(--kt-navy);cursor:pointer;font:inherit;min-height:44px;}
 .kt-race:hover{border-color:rgba(21,101,180,.5);}
 .kt-race:focus-visible{outline:2px solid var(--kt-blue);outline-offset:2px;}
+.kt-race:disabled{opacity:.5;cursor:default;}
 .kt-race.active{border-color:var(--kt-blue);box-shadow:inset 0 0 0 1.5px var(--kt-blue);background:var(--kt-sky-2);}
 .kt-race-dot{flex:none;width:18px;height:18px;margin-top:2px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(15,37,64,.35);}
 .kt-race.active .kt-race-dot{box-shadow:inset 0 0 0 5px var(--kt-blue);}
@@ -19022,7 +19051,7 @@ body:not(.view-staff) #tab-register :is(.cu-rv-k,.cu-rv-sec){font-size:var(--fs-
 /* 8: "Pick your event" has no count beside it (markup). 9: on a phone the top bar's ticket leaves while the tab bar's
    Bookings is on screen; it stays on the booking steps, where the tab bar steps aside, and on a wide screen. */
 @media (max-width:767px){
-  body:not(.view-staff).view-customer:not(:has(#tab-register.active .mm-reg-foot)) #topbar .chrome-rides{display:none;}
+  body:not(.view-staff):is(.view-customer,.view-picker):not(:has(#tab-register.active .mm-reg-foot)) #topbar .chrome-rides{display:none;} /* Home too: it was missed (2026-12-30) */
 }
 /* 10: the Community tab's "could not load" card keeps the page's gap under its title and says what failed (member-hub.js). */
 body:not(.view-staff) #tab-members #hub-body>.hub-load-err{margin-top:14px;}
@@ -19665,7 +19694,7 @@ body:not(.view-staff) .svy-head .svy-x:focus-visible{outline:2px solid var(--go)
 .svy-q{min-width:0;}
 .svy-q-l{margin:0 0 6px;font-size:var(--fs-20,19px);font-weight:800;line-height:1.3;outline:none;}
 .svy-qs-page .svy-q-l{font-size:var(--fs-17,17px);}
-.svy-req{display:inline-block;margin-inline-start:4px;padding:1px 8px;border-radius:var(--r-pill,999px);background:var(--card-2);font-size:var(--fs-12,12px);font-weight:700;color:var(--ink-2);vertical-align:middle;white-space:nowrap;}
+.svy-req{display:inline-block;padding:1px 8px;border-radius:var(--r-pill,999px);background:var(--card-3,var(--card-2));font-size:var(--fs-12,12px);font-weight:700;color:var(--ink-2);vertical-align:middle;white-space:nowrap;}
 .svy-q-h{margin:0 0 10px;font-size:var(--fs-15,14px);line-height:1.45;color:var(--ink-2);white-space:pre-line;}
 .svy-note .svy-q-h{font-size:var(--fs-17,16px);color:var(--ink);}
 .svy-opts{display:grid;gap:8px;margin-top:10px;}
@@ -20344,8 +20373,8 @@ body.view-staff #tab-queue .q-live-count .q-lc-rest .n6c-pace{margin:0;}
   body.view-staff #tab-queue .q-card .rq-crow .rq-cr .rq-st1{justify-content:flex-end;flex-wrap:wrap;}
   body.view-staff #tab-queue .q-card .rq-crow .rq-cr .rq-st2{max-width:150px;margin-inline-start:auto;}
   body.view-staff #tab-queue .q-card .rq-csub{margin-top:0;line-height:26px;}
-  body.view-staff #tab-queue .q-card .rq-csub .rq-cadd{position:relative;float:inline-end;display:inline-flex;align-items:center;height:26px;min-height:26px!important;margin:0;margin-inline-start:8px;padding:0 10px;border-radius:var(--sf-r-pill,999px);line-height:1;white-space:nowrap;}
-  body.view-staff #tab-queue .q-card .rq-csub .rq-cadd::after{content:'';position:absolute;inset:-10px -4px;} /* a 44px target on the pill (24px inside its border box) */
+  body.view-staff #tab-queue .q-card .rq-csub .rq-cadd{position:relative;float:inline-end;display:inline-flex;align-items:center;height:26px;min-height:26px!important;margin:4px 0 14px;margin-inline-start:8px;padding:0 10px;border-radius:var(--sf-r-pill,999px);line-height:1;white-space:nowrap;}
+  body.view-staff #tab-queue .q-card .rq-csub .rq-cadd::after{content:'';position:absolute;inset:-5px -4px -15px;} /* a 44px target in its own margins (24px inside its border): it lay over the payment pill's lower edge before (2026-12-30) */
   body.view-staff #tab-queue .q-card .rq-cad{margin-top:6px;padding-top:6px;clear:both;}
   body.view-staff #tab-queue .q-card .rq-cacts{margin-top:8px;clear:both;}
   body.view-staff #tab-queue .q-card .rq-acts>.rq-cc{flex:none;display:flex;align-items:center;gap:6px;height:auto;min-height:0;}
@@ -20584,6 +20613,7 @@ body:not(.view-staff) .hx-x{position:relative;isolation:isolate;overflow:hidden;
 body:not(.view-staff) .hx-x>.k-art{position:absolute;z-index:-1;inset:0;background:var(--k-art);pointer-events:none;}
 body:not(.view-staff) .hx-x>.k-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--kb) 94%,transparent) 0,color-mix(in srgb,var(--kb) 80%,transparent) 46%,transparent 78%);}
 html[dir="rtl"] body:not(.view-staff) .hx-x.ev-workshop>.k-art::after{transform:scaleX(-1);}
+body:not(.view-staff) .hx-x.ev-fri>.k-art::after{background:linear-gradient(90deg,var(--kb) 0,color-mix(in srgb,var(--kb) 94%,transparent) 62%,transparent 88%);} /* its streaks ran behind the second line's words (2026-12-30) */
 body:not(.view-staff) .hx-x-c{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:74%;}
 body:not(.view-staff) .hx-x-t{font-size:var(--fs-17);font-weight:700;line-height:1.2;overflow-wrap:anywhere;transform:skewX(var(--k-lean,0deg));transform-origin:0 100%;}
 :is(html[lang="ar"],html[lang="ur"]) body:not(.view-staff) .hx-x-t{transform:none;line-height:1.45;}
@@ -20597,7 +20627,6 @@ body:not(.view-staff) .osd-hero{min-width:0;display:flex;flex-direction:column;a
 body:not(.view-staff) .osd-hero::after{content:"";position:absolute;inset:0;border-radius:var(--r-ctl);}
 body:not(.view-staff) .osd-hero-w>.k-art{position:absolute;z-index:-1;inset:0;background:var(--k-art);pointer-events:none;}
 body:not(.view-staff) .osd-hero-w>.k-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--kb) 94%,transparent) 0,color-mix(in srgb,var(--kb) 78%,transparent) 50%,transparent 85%);}
-html[dir="rtl"] body:not(.view-staff) .osd-hero-w>.k-art::after{transform:scaleX(-1);}
 body:not(.view-staff) .osd-hero-t{font-size:var(--fs-26);font-weight:800;line-height:1.15;overflow-wrap:anywhere;}
 body:not(.view-staff) .osd-hero-s{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:var(--fs-15);font-weight:600;font-variant-numeric:tabular-nums;}
 body:not(.view-staff) .osd-hero-st{padding:3px 10px;border-radius:var(--r-pill);background:var(--night-amber);color:var(--night);font-size:var(--fs-13);font-weight:700;}
@@ -21356,7 +21385,11 @@ body.view-staff #tab-community .tg-open{background:rgba(var(--green-rgb),.06);}
 .cpk{background:var(--s2);color:var(--text);border:1px solid rgba(var(--tint-rgb),.1);border-radius:var(--r-tag,6px);width:min(92vw,400px);height:min(540px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.35);}
 .cpk-head{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid rgba(var(--tint-rgb),.08);}
 .cpk-field{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--s3);border:1px solid rgba(var(--tint-rgb),.12);border-radius:var(--r-mark,3px);padding:0 10px;color:var(--muted);cursor:text;}
-.cpk-field:focus-within{border-color:var(--green);}
+.cpk-field:focus-within{border-color:var(--green);box-shadow:0 0 0 1px var(--green);}
+body .cpk .cpk-q:is(#_x,*):focus{border:0;outline:none;box-shadow:none;background:transparent;} /* the ring is its box's (2026-12-30) */
+.cpk-q{text-overflow:ellipsis;}
+.cpk-q::placeholder{font-size:var(--fs-14,14px);}
+.auth-box input:placeholder-shown{text-overflow:ellipsis;}
 .cpk-q{flex:1;min-width:0;border:0;background:transparent;color:var(--text);font:inherit;font-size:var(--fs-17,17px);padding:10px 0;outline:none;box-shadow:none;}
 .cpk-x{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:var(--muted);font-size:var(--fs-26,26px);line-height:1;cursor:pointer;}
 .cpk-x:hover{color:var(--text);}
@@ -21389,6 +21422,7 @@ body:not(.view-staff) .osd-hero-l{margin-top:4px;font-size:var(--fs-14);opacity:
 .lvl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px;}
 .lvl-chips .toggle-btn{display:inline-flex;align-items:center;}
 .lvl-cards{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;}
+.lvl-cards>input{flex:none;}
 .ss-nrt{min-height:44px;margin-top:4px;}
 .ss-nrt[hidden]{display:none;}
 

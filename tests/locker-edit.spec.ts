@@ -161,6 +161,25 @@ test.describe('@staff:lockers staff edit a reservation', () => {
     expect(text).toContain('خزانتك 2');
   });
 
+  // A rider with a late key was told their locker is booked and to come and collect the key (the hunt, 2026-12-30).
+  test('WhatsApp asks for a key that is still out, and writes nothing about a locker handed back', async ({ page }) => {
+    await staff(page);
+    await expect(row(page, 'Omar Other')).toBeVisible(); // the lockers are read: a message names its door
+    const say = (o: Record<string, unknown>) => page.evaluate((r) => {
+      // @ts-expect-error app globals
+      return _lkEdMsg(r) as string;
+    }, { id: 'X', day: TODAY, period: 'both', locker_id: 'L2', ...o });
+    const late = await say({ status: 'in_use', day: ksaDay(-1) });
+    expect(late).toContain('your time with locker 2 is over. Please bring the key back to the desk.');
+    expect(late).toContain('انتهى وقت خزانتك 2. يُرجى إعادة المفتاح إلى الكشك.');
+    const out = await say({ status: 'in_use', day: LATER });
+    expect(out).toContain('your locker 2 is yours until 11 PM.');
+    expect(out).toContain('خزانتك 2 لك حتى 11 م.');
+    expect(await say({ status: 'reserved' })).toContain('your locker 2 is booked');
+    expect(await say({ status: 'returned' })).toBe('');
+    expect(await say({ status: 'cancelled' })).toBe('');
+  });
+
   test('a locker line rung up at the till is named to the database once the sale is stored', async ({ page }) => {
     const seen = calls(page);
     await staff(page, { 'rpc:staff_locker_paid': { ok: true, linked: 1 }, cashier_sales: [] });

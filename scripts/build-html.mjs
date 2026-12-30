@@ -500,6 +500,7 @@ let out = await minify(src, {
   collapseWhitespace: true,
   conservativeCollapse: true, // keep a single space where text nodes need it (layout-safe)
   removeComments: true, // HTML comments
+  ignoreCustomComments: [/^!/, /^\s*#/, /^\/?email_off$/], // email_off: Cloudflare leaves the address between the two as it is written
   minifyCSS: true, // inline <style>
   minifyJS: {
     // terser options: strip comments + whitespace. compress stays OFF (its dead-code

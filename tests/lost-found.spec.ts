@@ -99,6 +99,7 @@ test.describe('@staff:bookings Lost and found', () => {
     await expect(sheet.locator('#lnf-this .lnf-row')).toContainText('Rack 2');
     // a booking of this night by its number
     await addBtn(page).click();
+    await expect(sheet.getByLabel('What was found')).toBeFocused(); // the form's own focus comes a moment after it is drawn
     await sheet.getByLabel('What was found').fill('Sunglasses');
     await sheet.getByLabel('Belongs to').fill('2');
     await sheet.locator('.lnf-sug-b', { hasText: 'Badr Road' }).click();

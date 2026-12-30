@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, waitForSb, type Fixtures } from './helpers/supabase';
+import { otherPhone } from './helpers/iphone';
 
 // The Community tab after launch (2026-11-13, reports/Community tab reach after launch.md): each open of the tab tells the read
 // where it came from, once (R3); the next session's card gives its two times and where it meets with one map button (R9) and
@@ -135,7 +136,8 @@ test.describe('@customer:members R9 R10 the next session', () => {
     await expect(h).not.toContainText('Breakfast');
   });
 
-  test('a pool session keeps its own words; a circuit night gives bike collection and the circuit\'s directions', async ({ page }) => {
+  test('a pool session keeps its own words; a circuit night gives bike collection and the circuit\'s directions', async ({ page }, info) => {
+    await otherPhone(page, info); // an iPhone's Directions is a button: it asks which maps
     const pool = sess('sw-1', '2099-01-05', { ride_kind: 'swim', day: 'Monday', bike_slots: '{"_time":"19:00 - 20:30","_total":20}' });
     await member(page, { sessions: [...open, pool], queue_entries: [booking('q1', 'sw-1', { session_date: '2099-01-05', session_day: 'Monday' })], 'rpc:my_bookings': [booking('q1', 'sw-1', { session_date: '2099-01-05', session_day: 'Monday' })] });
     const h = hero(page);

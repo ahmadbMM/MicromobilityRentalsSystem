@@ -54,6 +54,22 @@ const dialog = (page: Page) => page.locator('#confirm-modal');
 const toMay = (page: Page) => page.evaluate(`S._vendor.month='2099-05';renderVendors()`);
 
 test.describe('@staff:vendors Vendors', () => {
+  // The calendar, the venue's card and the venue's own page went on saying Confirmed (the hunt, 2026-12-30).
+  test('a Saturday ride that is called off says so on its date, on the venue and in the message to it', async ({ page }) => {
+    await open(page, { sessions: sessions.map((s) => (s.id === '2099-05-09-s' ? { ...s, status: 'closed', cancelled_at: '2099-05-01T09:00:00Z' } : s)) });
+    await toMay(page);
+    const day = panel(page).locator('.vendor-day[data-vendor-day="2099-05-09"]');
+    await expect(day).toHaveClass(/st-closed/);
+    await expect(day).toContainText('Called off');
+    await expect(day).toContainText('Bean Box');
+    await expect(panel(page).locator('.vendor-day[data-vendor-day="2099-05-02"]')).toHaveClass(/st-open/); // no ride of ours that day yet: as it was
+    await day.click();
+    const card = dialog(page).locator('[data-vendor-bk="12"]');
+    await expect(card.locator('.ca-status')).toHaveText('Called off');
+    await card.getByRole('button', { name: 'Tell the venue' }).click();
+    await expect(dialog(page).locator('textarea').first()).toHaveValue(/Our ride on Saturday,? 9 May 2099 is called off, so no riders will come for breakfast that day\./);
+  });
+
   test('the calendar paints the dates: open with requests waiting, confirmed with the venue, closed with the reason', async ({ page }) => {
     await open(page);
     const item = page.locator('#staff-tab-nav .tab-btn[data-stab="vendors"]');

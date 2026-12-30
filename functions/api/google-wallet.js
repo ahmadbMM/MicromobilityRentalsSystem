@@ -57,6 +57,7 @@ const WORDS = {
   "vlRace_md": ["Men’s Doubles", "زوجي الرجال", "مردوں کے ڈبلز", "पुरुष डबल्स", "পুরুষ ডাবলস", "पुरुष डबल्स", "Lalaki, Dalawahan", "Double hommes", "Dobles masculino", "Duplas masculinas", "Beregu lelaki", "Herren-Doppel", "Ganda putra", "男子ダブルス", "Мужской парный разряд", "男子双人"],
   "vlRace_xd": ["Mixed Doubles", "زوجي مختلط", "مکسڈ ڈبلز", "मिक्स्ड डबल्स", "মিক্সড ডাবলস", "मिश्रित डबल्स", "Halo, Dalawahan", "Double mixte", "Dobles mixto", "Duplas mistas", "Beregu campuran", "Mixed-Doppel", "Ganda campuran", "ミックスダブルス", "Смешанный парный разряд", "混合双人"],
   "vlDiv_so": ["Sprint Open", "سبرنت مفتوح", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open", "Sprint Open"],
+  "vlDiv_sp": ["Sprint", "سبرنت", "Sprint", "Sprint", "Sprint", "Sprint", "Sprint", "Sprint", "Sprint", "Sprint", "Sprint", "Sprint", "Sprint", "Sprint", "Sprint", "Sprint"], // the second edition's name for the short race
   "vlDiv_se": ["Sprint Elite", "سبرنت النخبة", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite", "Sprint Elite"],
   "vlDiv_op": ["Open", "مفتوح", "Open", "Open", "Open", "Open", "Open", "Open", "Open", "Open", "Open", "Offen", "Buka", "開く", "Открыть", "打开"],
   "vlDiv_el": ["Elite", "النخبة", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elite", "Elit", "精鋭", "Элита", "精英"],
@@ -274,7 +275,8 @@ function passPayload(env, b, group, sess, approvalRide, origin, lockers = [], la
   if (kind === "blood") modules.push(text("role", "role", (l) => word(l, b.blood_role === "visitor" ? "Visitor" : "Donor"))); // donor or visitor (20261105140000)
   // The Victory Lap: the athlete's race and division, and the team's code (2026-12-25)
   const vl = kind === "vlap" && b.vl && typeof b.vl === "object" ? b.vl : null;
-  if (vl && WORDS["vlRace_" + vl.race]) modules.push(text("race", "race", (l) => [word(l, "vlRace_" + vl.race), WORDS["vlDiv_" + vl.div] ? word(l, "vlDiv_" + vl.div) : ""].filter(Boolean).join(" \u00b7 ")));
+  const vlDiv = vl && "vlDiv_" + (vl.div === "so" && (Number(sess && sess.vl && sess.vl.ed) === 2 || String(sess && sess.id || "") === "2027-01-02-vl") ? "sp" : vl.div); // the second edition's Sprint (the app's _vlDivTxt)
+  if (vl && WORDS["vlRace_" + vl.race]) modules.push(text("race", "race", (l) => [word(l, "vlRace_" + vl.race), WORDS[vlDiv] ? word(l, vlDiv) : ""].filter(Boolean).join(" \u00b7 ")));
   if (vl && ["wd", "md", "xd"].includes(vl.race) && vl.team) modules.push(text("team", "vlTeamCode", clean(vl.team, 20)));
   if (bikes) modules.push(text("bikes", "bike", bikes));
   if (lockers.length) modules.push(text("lockers", lockers.length > 1 ? "Lockers" : "Locker", (l) => lockers.map((x) => _lockerLine(x, l)).join("\n")));

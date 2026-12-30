@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'fs';
 import { stubSupabase, loginCustomer, captureBookingRows, waitForSb, unlockStaff } from './helpers/supabase';
+import { otherPhone } from './helpers/iphone';
 
 // "You're booked", the calendar entry and the outline of a place still waiting (the owner's picks, 2026-12-25; cards 17, 26, 37).
 const NOW = Date.parse('2026-12-25T14:30:00Z'); // Friday 25 December 2026, 17:30 in Riyadh
@@ -78,7 +79,8 @@ test.describe('@customer:booked you are booked', () => {
     await expect(page.locator('#tab-register')).not.toContainText('W2');
   });
 
-  test('a later ride: the calendar comes before the Wallet and the way there, then the ticket with its code', async ({ page }) => {
+  test('a later ride: the calendar comes before the Wallet and the way there, then the ticket with its code', async ({ page }, info) => {
+    await otherPhone(page, info); // an iPhone's Directions is a button
     await open(page, [bk('l1aaaaaa', LATER, 4)]);
     await page.evaluate(`window._hasWallet=()=>true`);
     await done(page, 'l1aaaaaa');
@@ -178,7 +180,8 @@ test.describe('@customer:booked the calendar', () => {
     expect(await page.evaluate(`window.__f`)).toEqual([[LATER, 'l1aaaaaa']]);
   });
 
-  test('the file rings the evening before a morning ride and two hours before any other, names the day and place, and opens that ticket', async ({ page }) => {
+  test('the file rings the evening before a morning ride and two hours before any other, names the day and place, and opens that ticket', async ({ page }, info) => {
+    await otherPhone(page, info);
     await open(page, [bk('l1aaaaaa', LATER, 4), bk('s1aaaaaa', SAT, 7, { price: 0, approval: 'approved' })]);
     const night = await icsOf(page, LATER, 'l1aaaaaa');
     expect(night.match(/TRIGGER[^\r\n]*/g)).toEqual(['TRIGGER:-PT2H']);
@@ -195,7 +198,8 @@ test.describe('@customer:booked the calendar', () => {
     expect((await icsOf(page, SAT, 's1aaaaaa')).match(/TRIGGER[^\r\n]*/g)).toEqual(['TRIGGER:-PT1H']);
   });
 
-  test('a meeting point staff hold back is not in the file', async ({ page }) => {
+  test('a meeting point staff hold back is not in the file', async ({ page }, info) => {
+    await otherPhone(page, info);
     const held = { ...satRide, meet_url: null, meet_held: true, reveal_at: '2026-12-26T00:00:00Z' };
     await open(page, [bk('s1aaaaaa', SAT, 7, { price: 0, approval: 'approved' })], { sessions: [held] });
     expect(await page.evaluate(`_meetHeld(_sessDisp('${SAT}'))`)).toBe(true);
@@ -204,7 +208,8 @@ test.describe('@customer:booked the calendar', () => {
     expect(t).not.toMatch(/GEO:|X-APPLE-STRUCTURED/);
   });
 
-  test('both files keep to 75 bytes a line, never cut a letter, and end on a line', async ({ page }) => {
+  test('both files keep to 75 bytes a line, never cut a letter, and end on a line', async ({ page }, info) => {
+    await otherPhone(page, info);
     const bytes = (l: string) => Buffer.byteLength(l, 'utf8');
     const check = (t: string, what: string) => {
       expect(t.endsWith('END:VCALENDAR\r\n'), what).toBe(true);
@@ -225,7 +230,8 @@ test.describe('@customer:booked the calendar', () => {
     check(m.icsBody({ uid: 'u', st: '20261227T180000Z', en: '20261227T200000Z', ti: 'a, b; c\\d', lo: 'x "y"', pt: '21.6,39.1', de: 'ن'.repeat(300), al: 'z', url: 'https://x.test' }), 'the iPhone’s file');
   });
 
-  test('a party’s entry is the seated rider’s, whoever the ticket is named by', async ({ page }) => {
+  test('a party’s entry is the seated rider’s, whoever the ticket is named by', async ({ page }, info) => {
+    await otherPhone(page, info);
     await open(page, [bk('p1aaaaaa', LATER, 4, { status: 'waitlist', waitlist_num: 1 }), bk('p2aaaaaa', LATER, 5, { name: 'Ali Haddad' })]);
     expect(await icsOf(page, LATER, 'p1aaaaaa')).toContain('UID:booking-p2aaaaaa@');
   });

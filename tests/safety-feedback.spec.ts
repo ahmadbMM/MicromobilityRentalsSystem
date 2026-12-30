@@ -84,6 +84,9 @@ test.describe('@customer:account safety feedback, the rider', () => {
     expect(new URL(page.url()).pathname).toBe('/account/safety');
     await expect(page.locator('#acc-pg-safety-h')).toHaveText('Safety feedback');
     const p = pg(page), err = p.locator('.tst-err');
+    // the shield is drawn, and the first question stands clear of the lines above it (2026-12-30: an empty space, and no gap)
+    await expect(p.locator('.sfy-for svg path')).toHaveCount(1);
+    expect(await page.evaluate(`(()=>{const a=document.querySelector('#sfy-page .sfy-intro').getBoundingClientRect(),b=document.querySelector('#sfy-page .tst-lbl').getBoundingClientRect();return b.top-a.bottom})()`)).toBeGreaterThanOrEqual(12);
     // the riders of that booking, the one tapped first
     await expect(p.locator('[data-fk^="who-"]')).toHaveText(['Spec Rider', 'Lina Rider']);
     await expect(p.locator('[data-fk="who-q1"]')).toHaveAttribute('aria-pressed', 'true');

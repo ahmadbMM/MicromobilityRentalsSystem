@@ -122,7 +122,7 @@ test('the categories view shows the tree; a sub-type is saved under its category
   const writes = await open(page);
   await panel(page).getByRole('button', { name: /^Categories/ }).click();
   await expect(panel(page).locator('.cat-tree li[data-cat="carbon"]')).toHaveClass(/sub/);
-  await expect(panel(page).locator('.cat-tree li[data-cat="road"]')).toContainText('1 models');
+  await expect(panel(page).locator('.cat-tree li[data-cat="road"]')).toContainText(/\b1 model\b/);
   // Road cannot be deleted while it holds Carbon and a model; Kids can.
   await expect(panel(page).locator('.cat-tree li[data-cat="road"]').getByRole('button', { name: 'Delete' })).toBeDisabled();
   await expect(panel(page).locator('.cat-tree li[data-cat="kids"]').getByRole('button', { name: 'Delete' })).toBeEnabled();

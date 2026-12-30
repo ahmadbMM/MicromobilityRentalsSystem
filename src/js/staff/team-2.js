@@ -85,7 +85,7 @@ async function _ptSavePerson(id){
   const own=cat==='volunteer'||rv===''?null:Math.round(rn*100)/100;
   const r=await sb.from('part_timers').update(S._jvDb===false?{name}:{name,category:cat,place_id:pl,...(S._pckDb?{kind_id:_pckKindIn(_ptDr('ed-kind',p.kind_id==null?'':String(p.kind_id)),cat),own_rate:own}:{})}).eq('user_id',id).select(_jvSel()).single();
   if(_writeErr(r,'part-timer save'))return;
-  Object.assign(p,r.data);P.editPerson=null;
+  Object.assign(p,r.data);P.editPerson=null;if(P.f.who===p.user_id)_ptRateSync();
   const msg=t('ptSaved').replace('{0}',p.name),now=_ptOwn(p);logAction(S._pckDb&&now!==was?`${msg} · ${t('ptOwnRate')}: ${now==null?'—':_money(now,_NOISO)}`:msg);toast(`${msg}`);renderTeam();
 }
 async function _ptToggleActive(id){
@@ -239,7 +239,7 @@ async function _ptSaveKind(id){
   const v=_ptKindFields('pt-ek-name','pt-ek-rate',id);if(!v)return;
   const r=await sb.from('part_timer_kinds').update(v).eq('id',id).select('id,name,rate,active').single();
   if(_writeErr(r,'part-timer kind save'))return;
-  Object.assign(k,r.data);P.editKind=null;
+  Object.assign(k,r.data);P.editKind=null;if(P.f.kind===String(k.id))_ptRateSync();
   const msg=t('ptKindSaved').replace('{0}',k.name);logAction(`${msg} · ${_money(k.rate,_NOISO)}`);toast(`${msg}`);renderTeam();
 }
 async function _ptToggleKind(id){
@@ -286,6 +286,7 @@ function _ptF(k,v){
   if(k==='date')P.f.dateAuto=false;
   if((k==='hours'||k==='rate')&&!_jvVol(_ptPerson(P.f.who))){const el=document.getElementById('pt-amt');if(el)el.textContent=new DOMParser().parseFromString(_ptAmtText(P.f)||'<p></p>','text/html').body.textContent;}
 }
+function _ptRateSync(){const P=_pt(),k=_ptKind(Number(P.f.kind));if(k&&!P.editId)P.f.rate=String(_ptRateOf(_ptPerson(P.f.who),k));} // the person or the kind in the form got another rate
 function _ptPickWho(v){const P=_pt(),k=_ptKind(Number(P.f.kind));P.f.who=v||'';if(k&&!P.editId)P.f.rate=String(_ptRateOf(_ptPerson(P.f.who),k));renderTeam();} // the rate follows the person: their own, else the kind's
 function _ptPickKind(v){const P=_pt(),k=_ptKind(Number(v));P.f.kind=k?String(k.id):'';if(k)P.f.rate=String(_ptRateOf(_ptPerson(P.f.who),k));renderTeam();} // the person's own rate or the kind's, changeable for this entry
 function _ptPickRide(v){const P=_pt(),s=v?_sessGet(v):null;P.f.sid=s?s.id:'';if(s)P.f.date=_ptDay(s);renderTeam();}
@@ -1239,7 +1240,7 @@ function _sdy(){return S._sdy||(S._sdy={mo:todayStr().slice(0,7),n:1,d:null,got:
 function _sdySee(){
   const A=_sdy(),u=String(S._pckUid||'');
   if(A.uid!==u){A.uid=u;A.d=null;A.got='';A.err=false;}
-  if(!A.d&&!A.busy&&!A.err)_sdyLoad();
+  if(!A.d&&!A.busy&&(!A.err||Date.now()-(A.errAt||0)>15000))_sdyLoad(); // a read that failed is asked again by a later drawing
   return!!(A.d&&A.d.see);
 }
 function _sdyKey(){const A=_sdy();return A.mo+'|'+A.n;}
@@ -1249,7 +1250,7 @@ async function _sdyLoad(){
   let r;try{r=await sb.rpc('staff_sday_book',{p_from:iso(new Date(Date.UTC(p[0],p[1]-A.n,1))),p_to:iso(new Date(Date.UTC(p[0],p[1],0)))});}catch(e){r={error:e};}
   A.busy=false;
   if(A.uid!==u||_sdyKey()!==k){_sdyLoad();return;} // another account or period was asked for meanwhile
-  if(r&&r.error){A.err=true;if(!_rpcAbsent(r.error))console.error('sports days load',r.error);}
+  if(r&&r.error){A.err=true;A.errAt=Date.now();if(!_rpcAbsent(r.error))console.error('sports days load',r.error);}
   else{A.d=(r&&r.data)||{};A.got=k;}
   if(S.view==='staff'&&S.staffTab==='team'&&A.d&&A.d.see)renderTeam();
 }
@@ -1261,10 +1262,11 @@ function _sdySet(k,v){
 }
 function _sdyRow(day,id){return((_sdy().d||{}).rows||[]).find(x=>x.day===day&&x.id===id)||null;}
 function _sdyMin(v){if(!v)return null;const p=v.split(':').map(Number),m=p[0]*60+p[1];return m<360?m+1440:m;} // before 06:00 is after midnight
+function _sdyIn(x){const m=_sdyMin(x.in),o=_sdyMin(x.out);return m!==null&&o!==null&&m>o?m-1440:m;} // but an arrival at 05:30 with a departure at 08:00 is that morning's
 // One person's figures: only days with an entry count, and an average only the days that carry its times.
 function _sdyStat(id){
   const L=((_sdy().d||{}).rows||[]).filter(x=>x.id===id),Y=L.filter(x=>x.yes),avg=a=>{a=a.filter(x=>x!==null);return a.length?Math.round(a.reduce((n,x)=>n+x,0)/a.length):null;};
-  return{n:L.length,yes:Y.length,pct:L.length?Math.round(Y.length*100/L.length):null,in:avg(Y.map(x=>_sdyMin(x.in))),out:avg(Y.map(x=>_sdyMin(x.out))),stay:avg(Y.map(x=>x.in&&x.out?_sdyMin(x.out)-_sdyMin(x.in):null))};
+  return{n:L.length,yes:Y.length,pct:L.length?Math.round(Y.length*100/L.length):null,in:avg(Y.map(_sdyIn)),out:avg(Y.map(x=>_sdyMin(x.out))),stay:avg(Y.map(x=>x.in&&x.out?_sdyMin(x.out)-_sdyIn(x):null))};
 }
 function _sdyHtml(){
   const A=_sdy(),d=A.d,hm=m=>m===null?'–':`<bdi dir="ltr">${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}</bdi>`;

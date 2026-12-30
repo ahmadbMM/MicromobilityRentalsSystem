@@ -1,9 +1,9 @@
 // When a session ends on the KSA clock, read as _sessEnded reads it: a window that cannot be read is 09:00 - 11:00, an
-// end that cannot be read is the start.
+// end that cannot be read is the start (a Victory Lap's: its day's end, _endOr).
 function _coXEnd(s){
   const raw=String((parseSlots(s&&s.bike_slots)||{})._time||'').trim()||'09:00 - 11:00',p=raw.split('-');
   const hm=x=>/^\d{1,2}:\d{2}$/.test(x)?(x.length<5?'0'+x:x):'',st=hm(String(p[0]||'').trim())||'09:00';
-  return hm(String(p[1]||'').trim())||st;
+  return hm(String(p[1]||'').trim())||_endOr(s,st);
 }
 // Has this booking's session begun? A day before today has; a day after has not; today, from its start (as _notHere).
 function _coXStarted(e){

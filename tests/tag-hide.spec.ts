@@ -45,7 +45,7 @@ test('Archive moves a tag under Archived with its holders; Restore brings it bac
   const hidBtn = page.getByRole('button', { name: 'Archived (1)' });
   await expect(hidBtn).toHaveAttribute('aria-expanded', 'false');
   await hidBtn.click();
-  await expect(old).toContainText('1 holders'); // every holder kept
+  await expect(old).toContainText(/\b1 holder\b/); // every holder kept
   await expect(old).toContainText('Hidden');
   expect(await menuHas(page, 'tag:tag_old', 'tg-edit')).toBe(false);
   expect(await page.evaluate(`S.customerTags.filter(ct=>ct.tag_id==='tag_old').length`)).toBe(1);

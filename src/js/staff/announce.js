@@ -1138,7 +1138,7 @@ function _annPlace(s,L){
   if(loc==='JCC'||(!loc&&_annCirc(s)))return(ANN_NAME[L]||ANN_NAME.en).jcc;
   // The venue in the message's language, not the desk's (bug hunt 2026-11-18, as _waRiderMsg): t() reads the desk's.
   const Lp=LANG[L]||LANG.en;
-  return loc&&_own(VENUE_KEY,loc)?(Lp[VENUE_KEY[loc]]||LANG.en[VENUE_KEY[loc]]||loc):loc;
+  return loc&&_own(VENUE_WORD,loc)?(Lp[VENUE_WORD[loc]]||LANG.en[VENUE_WORD[loc]]||loc):loc;
 }
 function _annLink(s){
   const u=_safeUrl(s.meet_url);if(u)return u;

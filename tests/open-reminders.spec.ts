@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, expect, type Page, type Request as PwRequest } from '@playwright/test';
 import { stubSupabase, loginCustomer, waitForSb, type Fixtures } from './helpers/supabase';
+import { otherPhone } from './helpers/iphone';
 import { freshModule } from './helpers/fresh-module';
 import { appSrc } from './helpers/app-src';
 
@@ -126,7 +127,8 @@ test.describe('@customer:reserve Remind me when booking opens', () => {
     await expect(btn(page, FAR)).toHaveText('Remind me');
   });
 
-  test('the pop-up names the opening in Saudi time, and the calendar file is one event at it with two alarms', async ({ page }) => {
+  test('the pop-up names the opening in Saudi time, and the calendar file is one event at it with two alarms', async ({ page }, info) => {
+    await otherPhone(page, info);
     await boot(page);
     await btn(page, FAR).click();
     await expect(pop(page)).toHaveAttribute('aria-labelledby', 'dlgt-orm');
@@ -199,7 +201,8 @@ test.describe('@customer:reserve Remind me when booking opens', () => {
     expect(Object.fromEntries(new URLSearchParams(req.postData() || ''))).toEqual({ o: FAR, w: 'a', l: 'en' });
   });
 
-  test('Arabic: the button, the opening in Arabic with Western digits, the two offers', async ({ page }) => {
+  test('Arabic: the button, the opening in Arabic with Western digits, the two offers', async ({ page }, info) => {
+    await otherPhone(page, info);
     await boot(page, { lang: 'ar' });
     await expect(btn(page, FAR)).toHaveText('تذكير');
     await btn(page, FAR).click();

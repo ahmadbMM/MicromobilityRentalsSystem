@@ -260,8 +260,8 @@ function renderBikes(_resultsOnly){
     return`<th class="flt-sh${d?' flt-sh-on':''}"${d?` aria-sort="${d===1?'ascending':'descending'}"`:''}><button type="button" class="q-sort-btn" data-on-click="${_on("_on_renderBikes_13",_EV,_EL,col,col)}">${label}${arrow?`<span aria-hidden="true">${arrow}</span>`:''}</button></th>`;
   }
 
-  function renderBikeGrid(typeBikes){
-    if(!typeBikes.length)return _emptyState(t('noBikes'));
+  function renderBikeGrid(typeBikes,ty){
+    if(!typeBikes.length)return _emptyState(noneOf(ty));
     return`<div class="bike-grid">${typeBikes.map(b=>{
       const isMaintG=b.status==='maintenance'||b.status==='check';
       const dot=b.status==='available'?'dot-green':b.status==='in-use'?'dot-blue':isMaintG?'dot-orange':'dot-red';
@@ -313,6 +313,10 @@ function renderBikes(_resultsOnly){
     }
     return l;
   }
+  // What a type with no row says: nothing matches the search and filters, or its bikes are all out of service. Both read
+  // "Add your first bike above" (2026-12-30).
+  const bkFiltered=!!bkSearch||S.bkStatus!=='all'||S.bkSize!=='all'||_bkBrand!=='all'||_bkModel!=='all';
+  function noneOf(ty){const out=bikes.filter(b=>b.type===ty&&_bkOut(b)).length;return bkFiltered?t('noResultsLabel'):out?`${t('lkOutSvc')}: ${out}`:t('noBikes');}
   function renderTypeSection(ty,color){
     if(S.bkTypeFilter!=='all'&&S.bkTypeFilter!==ty) return '';
     // A type with zero bikes ever added gets a compact one-line prompt instead of a full
@@ -361,7 +365,7 @@ function renderBikes(_resultsOnly){
     const _allSel=_vis.length>0&&_vis.every(id=>(S.bkSelected||[]).includes(id));
     const _selHdr=`<th class="flt-selth"><input type="checkbox" aria-label="${t('bkSelectAll')}" title="${t('bkSelectAll')}" ${_allSel?'checked':''} data-on-click="${_on("_bkSelectMany",_vis,_P("checked"))}"></th>`;
     const typeContent=S.bkView==='grid'
-      ?renderBikeGrid(typeBikes)
+      ?renderBikeGrid(typeBikes,ty)
       :`<div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="table-wrapper flt-tw"><table class="queue-table bk-table flt-tmin"><caption class="sr-only">${t('bikesTitle')}</caption>
         <thead><tr>
           ${_selHdr}
@@ -374,7 +378,7 @@ function renderBikes(_resultsOnly){
           ${sortHdr('rider',t('colRider'))}
           <th>${t('colManageBike')}</th>
         </tr></thead>
-        <tbody>${typeBikes.length?typeBikes.map(renderBikeRow).join(''):`<tr><td colspan="9" class="flt-tnone">${emptyIllustration(ILLUS_BIKE_OK,t('noBikes'))}</td></tr>`}</tbody>
+        <tbody>${typeBikes.length?typeBikes.map(renderBikeRow).join(''):`<tr><td colspan="9" class="flt-tnone">${emptyIllustration(ILLUS_BIKE_OK,noneOf(ty))}</td></tr>`}</tbody>
       </table></div>`;
     return`<div class="flt-sec">
       <div class="flt-sechead">
@@ -383,7 +387,7 @@ function renderBikes(_resultsOnly){
           <div>
             <div class="flt-secname">${typeLabel(ty)}</div>
             <div class="flt-secsub">
-              <bdi>${all.length} ${all.length===1?t('bikeWordOne'):t('bikesWord')}</bdi> &nbsp;·&nbsp;
+              <bdi>${_nBikes(all.length)}</bdi> &nbsp;·&nbsp;
               <bdi class="flt-gr">${tyAvail} ${t('availLabel').toLowerCase()}</bdi>
               ${tyUse>0?` &nbsp;·&nbsp; <bdi class="flt-ml">${tyUse} ${t('inUseLabel').toLowerCase()}</bdi>`:''}
               ${tyGravel?` &nbsp;·&nbsp; <bdi>${esc(t('bkInclGravel').replace('{0}',String(tyGravel)))}</bdi>`:''}

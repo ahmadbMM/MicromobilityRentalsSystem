@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
+import { otherPhone } from './helpers/iphone';
 
 // The UX round of 2026-12-08, the rider's home slice: the home in a fixed capped order, the empty list of dates with
 // its one action, Back inside flows only, thumbnails as real buttons, the first booking's pop-up, the footer's hours
@@ -74,7 +75,8 @@ test.describe('@customer:landing the first booking\'s pop-up', () => {
   const row = { id: 'q1', name: 'Spec Rider', customer_id: 'c1', session_id: 's1', session_date: '2099-01-09', session_day: 'Friday', status: 'waiting', queue_num: 4, price: 75, type_preference: 'Hybrid', registered_at: '2098-12-01T10:00:00Z' };
   const prompt = `(()=>{const e=new Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>{window.__asked=(window.__asked||0)+1;};window.dispatchEvent(e);})()`;
 
-  test('once, with the install offer and the pass; never again on this device', async ({ page }) => {
+  test('once, with the install offer and the pass; never again on this device', async ({ page }, info) => {
+    await otherPhone(page, info); // an iPhone is shown Safari's own steps at once: it gives no offer to wait for
     await open(page, { sessions: [jcc], queue_entries: [row] });
     await page.evaluate(`setCustTab('myrides')`);
     // no install offer from the browser: nothing to show
@@ -100,7 +102,8 @@ test.describe('@customer:landing the first booking\'s pop-up', () => {
     expect(await page.evaluate(`localStorage.getItem('mm_first_bk_pop:c1')`)).toBe('1');
   });
 
-  test('its button asks the browser to install; not armed when the account has another booking, nor inside the steps', async ({ page }) => {
+  test('its button asks the browser to install; not armed when the account has another booking, nor inside the steps', async ({ page }, info) => {
+    await otherPhone(page, info);
     await open(page, { sessions: [jcc], queue_entries: [row, { ...row, id: 'q0', status: 'done', session_id: 'old', session_date: '2024-01-05' }] });
     await page.evaluate(prompt);
     await page.evaluate(`setCustTab('myrides')`);
@@ -113,6 +116,21 @@ test.describe('@customer:landing the first booking\'s pop-up', () => {
     await page.locator('#fbp-add').click();
     await expect(page.locator('.fbp-dlg')).toHaveCount(0);
     expect(await page.evaluate('window.__asked')).toBe(1);
+  });
+
+  // On an iPhone it opened on top of "Have you registered for the race?" right after the booking, and the question behind
+  // it could not be tapped (2026-12-30).
+  test('never over another pop-up: Home asks again once that one is closed', async ({ page }) => {
+    await open(page, { sessions: [jcc], queue_entries: [row] });
+    await page.evaluate(prompt);
+    await page.evaluate(`setCustTab('myrides');_defeRegAsk('q1')`);
+    await expect(page.locator('#race-gate .rr-box')).toBeVisible();
+    await page.evaluate(`(()=>{const f=_fbpMaybe;window.__asks=0;window._fbpMaybe=function(){f();window.__asks++;};_fbpArm([_qGet('q1')]);_fbpMaybe();})()`);
+    await expect.poll(() => page.evaluate('__asks')).toBe(2); // its own timer has asked too
+    await expect(page.locator('.fbp-dlg')).toHaveCount(0);
+    expect(await page.evaluate(`localStorage.getItem('mm_first_bk_pop:c1')`)).toBe(null); // not counted as shown
+    await page.evaluate(`S._xg=null;renderRaceGate();goLanding()`);
+    await expect(page.locator('.fbp-dlg')).toBeVisible();
   });
 
   test('never in the installed app', async ({ page }) => {

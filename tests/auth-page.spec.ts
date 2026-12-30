@@ -346,7 +346,7 @@ test.describe('round 4: invisible characters & post-login flow', () => {
     expect(loginCalls[0].p_identifier).toBe('x@y.com'); // was "x@y.com\u200F" → invalid credentials forever
   });
 
-  test('email login lands the customer on the event picker with the sections bar', async ({ page }) => {
+  test('email login lands the customer on the event picker with the sections bar', async ({ page, isMobile }) => {
     await boot(page, { 'rpc:customer_login': [customer] });
     expect(await page.evaluate('S.view')).toBe('landing');
     await page.fill('#a-identifier', 'x@y.com');
@@ -364,8 +364,10 @@ test.describe('round 4: invisible characters & post-login flow', () => {
       return vis(bn) || vis(tn);
     });
     expect(nav).toBe(true);
-    // Bike shortcut to Bookings sits in the topbar beside the customer avatar.
-    await expect(page.locator('#topbar-right').getByRole('button', { name: 'Bookings' })).toBeVisible();
+    // The shortcut to Bookings sits in the top bar beside the customer's picture; on a phone the bottom bar has it, and the
+    // top bar does not say it twice on Home either (2026-12-30).
+    await expect(page.locator('#topbar-right .chrome-rides')).toBeVisible({ visible: !isMobile });
+    if (isMobile) await expect(page.locator('.cust-bnav-btn', { hasText: 'Bookings' })).toBeVisible();
   });
 
   test('signup with a bidi-marked email stores the clean address', async ({ page }) => {

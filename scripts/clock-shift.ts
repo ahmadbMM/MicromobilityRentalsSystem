@@ -16,14 +16,17 @@ export function shiftFor(want: string, now: number): number {
 }
 
 // Runs as it is in the page too, so it may use nothing from outside itself.
+// The moved clock is Date.now itself, not an answer given in its place: a spec that puts its own there (Date.now = () => t0 + 2000)
+// or builds one on the one it found (const n = Date.now; Date.now = () => n() + 31000) gets what it wrote. Until 2026-12-30 the
+// first was moved once more and the second called itself for ever: twelve specs were red every night for no fault of the app.
 export function moveDate(ms: number) {
   const g = globalThis as { Date: DateConstructor };
-  const Real = g.Date;
-  const now = () => Real.now() + ms;
+  const Real = g.Date, tick = Real.now.bind(Real);
+  const now = () => tick() + ms;
+  Real.now = now;
   g.Date = new Proxy(Real, {
     construct: (t, args, self) => Reflect.construct(t, args.length ? args : [now()], self === g.Date ? t : self),
     apply: () => new Real(now()).toString(),
-    get: (t, key) => (key === 'now' ? now : Reflect.get(t, key)),
   });
 }
 
