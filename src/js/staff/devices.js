@@ -1,0 +1,68 @@
+// ── Where an account is signed in (2026-12-31, migration 20261231171300; staff-parts/access.js) ──
+// Settings > My account lists the person's own devices, a person's window in Team that person's (admins), and a rider's window
+// the rider's (admins only; the rider sees none of it). A staff device is signed out one by one: each has a sign-in of its own.
+// A rider's devices share one, so there the one button is Sign out everywhere.
+const DV_PHONE='<path opacity=".35" d="M8 2h8a2.2 2.2 0 0 1 2.2 2.2v15.6A2.2 2.2 0 0 1 16 22H8a2.2 2.2 0 0 1-2.2-2.2V4.2A2.2 2.2 0 0 1 8 2Z"/><path d="M8 5h8v11.4H8zM10.6 18.2h2.8v1.7h-2.8z"/>';
+const DV_PC='<path opacity=".35" d="M5.6 4h12.8A1.6 1.6 0 0 1 20 5.6v9.8H4V5.6A1.6 1.6 0 0 1 5.6 4Z"/><path d="M6.4 6.4h11.2V13H6.4zM1.8 16.8h20.4v.9a1.9 1.9 0 0 1-1.9 1.9H3.7a1.9 1.9 0 0 1-1.9-1.9v-.9Z"/>';
+function _dvIc(os){return`<svg class="dv-ic" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">${/^(windows|mac|linux)$/.test(os)?DV_PC:DV_PHONE}</svg>`;}
+function _dvRowHtml(r,btn){
+  const n=_commaJoin([_dvOs(r.os),DV_BR[r.br]].filter(Boolean)),nm=n.charAt(0).toUpperCase()+n.slice(1);
+  return`<li class="dv-row">${_dvIc(r.os)}<span class="dv-main"><b><bdi>${esc(nm)}</bdi>${r.nw&&!r.me?` <span class="dv-new">${esc(t('wsFNew'))}</span>`:''}</b><small>${esc(r.me?t('dvNow'):t(r.nw?'dvFirst':'dvLast').replace('{0}',_dvAtTxt(r.nw?r.first:r.last)))}</small></span>${btn||''}</li>`;
+}
+function _dvBtn(h,l,c,id,say){return`<button type="button" class="btn-sm ${c}"${id?` id="${id}"`:''}${say?` aria-label="${esc(say)}"`:''} data-on-click="${h}">${esc(l)}</button>`;}
+// One person's list, in Settings (uid '': their own) or in their Team window.
+async function _dvFill(id,uid){
+  const h=document.getElementById(id);if(!h)return;
+  const C=S._dvL||(S._dvL={}),k=uid||'me',had=C[k];
+  if(had)_dvDraw(h,uid,had.rows);else h.innerHTML=_ldg();
+  if(had&&Date.now()-had.at<5000)return;
+  let r;try{if(!uid)await _dvBeat(!S._dvN);r=await sb.rpc('staff_devices',{p_user:uid||null});}catch(e){r={error:e};}
+  const at=document.getElementById(id);if(!at||(uid&&at.closest('.tmx-win')&&at.closest('.tmx-win').getAttribute('data-win')!==uid))return;
+  if(r&&r.error&&_rpcAbsent(r.error)){const sec=at.closest('section');if(sec)sec.remove();return;}
+  const d=r&&!r.error&&r.data;
+  if(!d||!Array.isArray(d.rows)){if(!had)at.innerHTML=_loadErr(t('errConnection'),_on(uid?'_dvPerson':'_dvCard',uid||null));return;}
+  C[k]={rows:d.rows,at:Date.now()};_dvDraw(at,uid,d.rows);
+}
+function _dvDraw(h,uid,rows){
+  const oth=rows.filter(r=>!r.me).length,ae=document.activeElement,fid=ae&&h.contains(ae)?ae.id:'';
+  h.innerHTML=(rows.length?`<ul class="dv-list">${rows.map((r,i)=>{const nm=_dvOs(r.os);return _dvRowHtml(r,r.me?'':r.nw?_dvBtn(_on('_dvNotMe',r.sid,uid,r.os,r.br),t(uid?'dvNotThem':'dvNotMe'),'btn-red','dv-b'+i,t(uid?'dvNotThem':'dvNotMe')+': '+nm)
+    :_dvBtn(_on('_dvEnd',r.sid,uid,r.os,r.br),t('zgOut'),'btn-muted','dv-b'+i,t('zgOut')+': '+nm));}).join('')}</ul>`:`<p class="dv-none">${t('dvNone')}</p>`)
+    +(oth>1||(uid&&oth&&rows.length===oth)?`<button type="button" class="btn-secondary dv-all" id="dv-all" data-on-click="${_on('_dvEndAll',uid)}">${t(rows.length>oth?'dvAll':'dvAllO')}</button>`:'');
+  if(fid){const f=document.getElementById(fid);if(f)f.focus({preventScroll:true});}
+}
+function _dvCard(){return _dvFill('set-dv','');}
+function _dvPerson(uid){return _dvFill('tmx-dv',uid);}
+function _dvAgain(uid){if(S._dvL)delete S._dvL[uid||'me'];return uid?_dvPerson(uid):_dvCard();}
+async function _dvEnd(sid,uid,os,br){
+  if(!await askConfirm({title:t('zgOut'),body:esc(t('dvEndQ').replace('{0}',_commaJoin([_dvOs(os),DV_BR[br]].filter(Boolean)))),confirmLabel:t('zgOut'),confirmClass:'btn-red'}))return;
+  await _dvEndRpc({p_session:sid,p_user:uid||null,p_not_me:false});_dvAgain(uid);
+}
+async function _dvEndAll(uid){
+  const a=uid&&_tmxAcct(uid),me=!uid||!!(a&&a.is_me);
+  if(!await askConfirm({title:t(me?'dvAll':'dvAllO'),body:esc(me?t('dvAllQ'):t('dvAllOQ').replace('{0}',a?_tmxWho(a):'')),confirmLabel:t('zgOut'),confirmClass:'btn-red'}))return;
+  if(!me&&!await _pinApprove(t('dvAllO')))return;
+  await _dvEndRpc({p_session:null,p_user:uid||null,p_not_me:false});_dvAgain(uid);
+}
+// A rider's window, admins only.
+async function _dvRider(cid,repaint){
+  let A=S._dvR;if(!A||A.cid!==cid||!repaint)A=S._dvR={cid,d:null};
+  _dvRiderPaint();if(A.d||A.busy||!sb||!isAdmin())return;
+  A.busy=true;let r;try{r=await sb.rpc('staff_customer_devices',{p_customer:cid});}catch(e){r={error:e};}
+  A.busy=false;A.no=!!(r&&r.error&&_rpcAbsent(r.error));A.err=!!(r&&r.error);A.d=(r&&!r.error&&r.data)||{rows:[]};
+  if(S._dvR===A)_dvRiderPaint();
+}
+function _dvRiderPaint(){
+  const A=S._dvR,h=document.getElementById('ah-dv');if(!A||!h)return;
+  const L=(A.d&&A.d.rows)||[];
+  h.innerHTML=!A.d?_ldg():A.no?`<div class="ah-empty">${t('dbPending')}</div>`:A.err?_loadErr(t('errConnection'),_on('_dvRider',A.cid))
+    :(L.length?`<ul class="dv-list">${L.map(r=>_dvRowHtml(r)).join('')}</ul>`:`<div class="ah-empty">${t(A.d.any?'dvNoneYet':'dvNone')}</div>`)
+      +(A.d.any?`<button type="button" class="btn-sm btn-secondary dv-all" id="ah-dv-out" data-on-click="${_on('_dvRiderOut',A.cid)}">${t('dvAllO')}</button>`:'');
+}
+async function _dvRiderOut(cid){
+  const c=_custById(cid);
+  if(!await askConfirm({title:t('dvAllO'),body:esc(t('dvAllOQ').replace('{0}',(c&&c.name)||'—')),confirmLabel:t('zgOut'),confirmClass:'btn-red'}))return;
+  if(!await _pinApprove(t('dvAllO')))return;
+  let r;try{r=await sb.rpc('staff_customer_sign_out',{p_customer:cid});}catch(e){r={error:e};}
+  if(r&&r.error){toast(_rpcAbsent(r.error)?t('dbPending'):_rpcSay(r.error),'error');return;}
+  _dvRider(cid);
+}

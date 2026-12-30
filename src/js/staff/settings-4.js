@@ -228,6 +228,7 @@ function renderSettings(){
         <button type="button" class="btn-secondary" id="set-pwd-save" data-on-click="${_on('_setPwdSave')}">${t('setPwdBtn')}</button>
       </section>
       ${_mfaOffer()?`<section class="form-section set-card" aria-labelledby="set-h-mfa"><h2 class="form-title" id="set-h-mfa">${t('acsTitle')}</h2><div class="ca-sub">${t('acsSub')}</div><div id="set-mfa"></div></section>`:''}
+      ${S._dvGone?'':`<section class="form-section set-card" aria-labelledby="set-h-dv"><h2 class="form-title" id="set-h-dv">${t('dvTitle')}</h2><div id="set-dv" class="dv-box"></div></section>`}
 ${S._piiMin?'':`      <section class="form-section set-card jv-my" aria-labelledby="set-h-jv"><h2 class="form-title" id="set-h-jv">${t('jvMyTitle')}</h2>
         <div class="ca-sub">${t('jvMySub')}</div><div id="jv-my-box">${_jvMyHtml()}</div>
       </section>`}
@@ -254,6 +255,7 @@ ${S._piiMin?'':`      <section class="form-section set-card jv-my" aria-labelled
       ${_simpleOn()?'':_tplSection()}
     </div>`;
   if(_mfaOffer())_mfaCard();
+  if(!S._dvGone)_dvCard();
   _setStoreRead();
 }
 // What the browser answered to _keepStore, and how full it is: a desk device that may lose queued sales can be told apart.

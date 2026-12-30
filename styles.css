@@ -8664,6 +8664,19 @@ html[dir="rtl"] #tab-team .pt-tile span{letter-spacing:0;}
 .mfa-key{font-size:var(--fs-12,12px);color:var(--muted);margin-bottom:12px;}
 .mfa-key bdi{display:block;color:var(--text);font-weight:600;overflow-wrap:anywhere;user-select:all;}
 .acs-rule{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;}
+/* where an account is signed in (2026-12-31): Settings, a person's window in Team, a rider's window */
+.dv-list{list-style:none;margin:0;padding:0;}
+.dv-row{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-bottom:1px solid var(--sf-line2,var(--border));}
+.dv-row:last-child{border-bottom:0;}
+.dv-ic{flex:none;color:var(--muted);}
+.dv-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.dv-main b{font-size:var(--sf-fs-md);font-weight:600;color:var(--text);overflow-wrap:anywhere;}
+.dv-main small{font-size:var(--sf-fs-sm);color:var(--muted);}
+.dv-new{display:inline-block;margin-inline-start:4px;padding:1px 8px;border-radius:var(--sf-r-xs);background:var(--amber-wash);color:var(--amber);font-size:var(--sf-fs-xs);font-weight:600;}
+.dv-row .btn-sm{flex:none;min-height:44px;}
+.dv-all{width:100%;min-height:44px;margin-top:10px;}
+.dv-none{margin:0;color:var(--muted);font-size:var(--sf-fs-sm);}
+#nt-panel .nt-act{flex:none;align-self:center;min-height:44px;margin-inline-start:4px;}
 .am-deldue.is-late{color:var(--red);}
 :is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-hint{font-size:var(--fs-12,12px);color:var(--muted);font-weight:600;margin:-4px 0 14px;}
 :is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-in8{width:100%;margin-bottom:8px;}
@@ -11193,6 +11206,7 @@ body:not(.view-staff) #tab-account :is(button,a).inb-row:active{background:var(-
 body:not(.view-staff) #tab-account .inb-row:focus-visible{outline-offset:-2px;}
 body:not(.view-staff) #tab-account .inb-ic{display:inline-flex;flex:none;width:24px;justify-content:center;padding-top:1px;color:var(--ink-2);}
 body:not(.view-staff) #tab-account .inb-row>.cu-ic:last-child{flex:none;align-self:center;color:var(--ink-3);}
+body:not(.view-staff) #tab-account .inb-row .inb-no{flex:none;align-self:center;min-height:44px;}
 body:not(.view-staff) #tab-account .inb-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px;}
 body:not(.view-staff) #tab-account .inb-t{font-weight:600;line-height:1.3;overflow-wrap:anywhere;}
 body:not(.view-staff) #tab-account .inb-b{line-height:1.4;overflow-wrap:anywhere;}

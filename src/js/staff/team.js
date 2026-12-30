@@ -281,9 +281,10 @@ function _tmxPaint(){
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_tmxBg',_EV,_EL)}"><div class="modal-box tmx-win" role="dialog" aria-modal="true" aria-labelledby="tmx-h" data-win="${esc(uid)}">
     <div class="tmx-wh"><div class="tmx-wt"><div class="modal-title" id="tmx-h">${esc(who)}</div><div class="tmx-flags">${_tmxFlags(a)}</div></div>
       <button type="button" id="tmx-x" class="chrome-xt x-close" aria-label="${esc(t('closeBtn'))}" data-on-click="${_on('_tmxClose')}">&times;</button></div>
-    ${_tmxSecHtml('p',t('setProfile'),prof)}${_tmxSecHtml('a',t('tmxAccess'),acc)}${_tmxSecHtml('w',t('tmxWork'),work)}${B.missing?'':_tmxSecHtml('b',t('ibgCard'),badge)}${_tmxSecHtml('l',t('tmxActivity'),_tmxActHtml())}${acts}
+    ${_tmxSecHtml('p',t('setProfile'),prof)}${_tmxSecHtml('a',t('tmxAccess'),acc)}${adm&&!S._dvGone?_tmxSecHtml('d',t('dvDevs'),'<div id="tmx-dv" class="dv-box"></div>'):''}${_tmxSecHtml('w',t('tmxWork'),work)}${B.missing?'':_tmxSecHtml('b',t('ibgCard'),badge)}${_tmxSecHtml('l',t('tmxActivity'),_tmxActHtml())}${acts}
   </div></div>`;
   const nb=m.querySelector('.tmx-win');if(nb)nb.scrollTop=top;if(fid){const f=document.getElementById(fid);if(f)f.focus();}
+  if(adm&&!S._dvGone)_dvPerson(uid);
 }
 // ── Leave the team: one confirmed run of the steps that apply; never deletes the account ──
 function _tmxFuture(){const d=todayStr();return allSessions().filter(s=>s&&s.status!=='deleted'&&String(s.session_date||'').slice(0,10)>=d).map(s=>s.id);}
