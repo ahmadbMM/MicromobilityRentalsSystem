@@ -11,6 +11,7 @@
 -- Why:  parents could not see or correct whom they had signed up, and a mother had to answer nine questions about herself.
 -- Back: every change adds a key or an answer; the live pages read the same functions as before. To roll back, drop
 --       customer_learn_child and run the earlier text of the other three. Runs twice without harm; no row is changed.
+-- number below main: applied on staging on 2026-12-31 before 20261231180000 (friend_links) reached main
 begin;
 set local lock_timeout = '5s';
 

@@ -17,6 +17,7 @@
 --
 -- Nothing here sends a message, runs on a timer or changes a table that exists. Runs twice without harm.
 -- Roll back: drop the functions and the five tables named above; the pages say "not ready yet" without them.
+-- number below main: applied on staging on 2026-12-31 before 20261231180000 (friend_links) reached main
 begin;
 set local lock_timeout = '5s';
 

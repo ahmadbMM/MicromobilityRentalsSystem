@@ -22,6 +22,7 @@
 -- No table, column or row is dropped or changed. This file stands alone: nothing in the apps needs it.
 -- Roll back, rules: drop the rules named here and create the old pair again (the text is in the block "before" below).
 -- Roll back, indexes: drop index public.<name>; nothing refers to them.
+-- number below main: applied on staging on 2026-12-31 before 20261231180000 (friend_links) reached main
 begin;
 set local lock_timeout = '5s';
 

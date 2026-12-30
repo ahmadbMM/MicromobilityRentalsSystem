@@ -6131,11 +6131,12 @@ body.view-staff .q-card.row-toreserve{background:rgba(109,40,217,.04);border-col
 /* walk-in name: the "use as typed" row reads as an action, not an account */
 .wi-sug-new .mw-sug-tag{background:rgba(var(--green-rgb),.12);color:var(--green);}
 #walkin-modal .mw-suggest{margin-top:6px;}
-#booking-edit-modal .dk-be-rrow .mw-suggest{flex:1 0 100%;min-width:0;max-width:none;max-height:240px;margin-top:0;}
-#booking-edit-modal .dk-be-rrow .mw-suggest:empty{display:none;}
-#booking-edit-modal .dk-be-rrow .mw-sug{flex-wrap:wrap;gap:2px 10px;}
-#booking-edit-modal .dk-be-rrow .mw-sug-name{flex:1;}
-#booking-edit-modal .dk-be-rrow .mw-sug-meta{flex:1 0 100%;margin-inline-start:0;}
+#booking-edit-modal .mw-suggest{flex:1 0 100%;min-width:0;max-width:none;max-height:240px;margin-top:0;}
+#booking-edit-modal .form-group>.mw-suggest{max-width:none;max-height:240px;}
+#booking-edit-modal .mw-suggest:empty{display:none;}
+#booking-edit-modal .mw-sug{flex-wrap:wrap;gap:2px 10px;}
+#booking-edit-modal .mw-sug-name{flex:1;}
+#booking-edit-modal .mw-sug-meta{flex:1 0 100%;margin-inline-start:0;}
 /* ── The desk's dialogs without inline styles (2026-09-28, moving style="..." into classes so the
    policy can drop style-src 'unsafe-inline'): the walk-in form (#walkin-modal), the booking editor
    (#booking-edit-modal), calling off a night (#cancel-night-modal), the rider's cancel reason
@@ -11775,6 +11776,11 @@ body:not(.view-staff) #tab-account .abf-list .abf-x:focus-visible{outline:2px so
 body:not(.view-staff) #tab-account .abf-list .abf-x:disabled{color:var(--ink-3);cursor:default;}
 body:not(.view-staff) #tab-account .abf-list .abf-none{margin:0;padding:20px 16px;border-radius:var(--r-card);background:var(--card);box-shadow:var(--pl-1);font-size:var(--fs-15);line-height:1.45;color:var(--ink-2);}
 body:not(.view-staff) #tab-account .abf-list .abf-again{min-height:48px;margin:12px 0 0;}
+/* Friends (Account > Friends; the same part): the code's card, then the lists */
+body:not(.view-staff) #tab-account .abf-list .pal-new{margin:4px 0 0 -10px;color:var(--go);}
+[dir=rtl] body:not(.view-staff) #tab-account .abf-list .pal-new{margin:4px -10px 0 0;}
+body:not(.view-staff) #tab-account .abf-list .pal-h{margin:20px 0 8px;font-size:var(--fs-17);font-weight:var(--fw-title);color:var(--ink);}
+body:not(.view-staff) .rd-p>.cu-ic,body:not(.view-staff) .rd-p>svg{margin-inline-end:6px;vertical-align:-3px;}
 /* Text size (Account > Settings; the same part): three choices as the cancel pop-up's, the one in use washed green */
 body:not(.view-staff) #tab-account .ats-opts{border-radius:var(--r-card);background:var(--card);box-shadow:var(--pl-1);overflow:hidden;}
 body:not(.view-staff) #tab-account .ats-opts .ats-opt{position:relative;display:flex;align-items:center;gap:12px;min-height:56px;margin:0;padding:10px 16px;font-size:var(--fs-15);font-weight:var(--fw-body);line-height:1.3;color:var(--ink);cursor:pointer;}
@@ -19458,16 +19464,21 @@ html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-hero .t1-t
    the t100 logo for the countdown"). Archivo ships upright only, so the browser slants it; the real face is Transducer. */
 html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-cd .t1-cd-c b{font-style:oblique 14deg;font-synthesis:style;}
 .t1-cd .t1-cd-c span{font-size:var(--fs-12,12px);white-space:nowrap;padding-right:8px;}
-/* opened once and not registered (_t1Fold): the card as one slim row - the name, the dates, the days left */
+/* opened once and not registered (_t1Fold): the card as one slim row - the name, the dates, the countdown (under them on a phone) */
 .t1-hero.t1-row{grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;min-height:64px;padding:10px 16px;border-block-width:2px;}
 .t1-row-c{display:grid;gap:2px;min-width:0;}
 .t1-row .t1-hero-h{font-size:var(--fs-15,15px);line-height:1.2;}
 .t1-row-d{font-size:var(--fs-12,12px);font-weight:600;color:rgba(255,255,255,.82);}
-.t1-row-n{display:grid;justify-items:center;min-width:0;}
+.t1-row-cd{display:flex;gap:18px;}
+.t1-row-n{display:grid;justify-items:center;min-width:0;white-space:nowrap;}
+@media(max-width:640px){.t1-row-cd{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:4px;}.t1-hero.t1-row{row-gap:8px;}}
 .t1-row-n b{font-size:var(--fs-20,20px);font-weight:900;line-height:1.1;color:var(--t1-aqua);font-variant-numeric:tabular-nums;}
 .t1-row-n span{font-size:var(--fs-12,12px);font-weight:700;color:rgba(255,255,255,.82);}
 .t1-row>.cu-ic{flex:none;color:var(--t1-aqua);}
-html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-row :is(.t1-row-d,.t1-row-n span){font-family:var(--t1-ff);font-stretch:125%;letter-spacing:0;text-transform:uppercase;}
+html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-row :is(.t1-row-d,.t1-row-n span){font-family:var(--t1-ff);font-stretch:125%;letter-spacing:0;}
+html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-row .t1-row-d{text-transform:uppercase;}
+/* the smallest phones: the words in the face's normal width, or German's four ("Minuten", "Sekunden") all but touch */
+@media(max-width:380px){html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-row .t1-row-n span{font-stretch:100%;}}
 html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-row .t1-row-n b{font-family:var(--t1-ff);font-stretch:125%;font-style:oblique 14deg;font-synthesis:style;letter-spacing:-.03em;}
 .t1-hero .t1-hero-cta{text-align:start;line-height:1.2;min-width:0;overflow-wrap:anywhere;}
 /* ════════════════════════════════════════════════════════════════════════

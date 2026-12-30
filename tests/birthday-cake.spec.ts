@@ -184,6 +184,25 @@ test.describe('People > Birthdays: the cake', () => {
     await expect(row(page, 'Amal Picture').locator('.bd-ck-no')).toHaveText('Not answered');
   });
 
+  // The user, 2026-12-31: "no instagram or email or phone number are printed with the PDF".
+  test('the PDF of everyone carries the ticked contacts on a page after the cake page', async ({ page }) => {
+    await staff(page);
+    await page.evaluate(`S.customers=S.customers.map(c=>c.id==='m1'?{...c,phone:'0551112220',email:'amal@example.com',socials:{instagram:'amal.pic'}}:{...c,phone:null,email:null,socials:{}})`);
+    await page.click('#bd-wk-btn');
+    const pdf = async () => {
+      const dl = page.waitForEvent('download');
+      await page.locator('.bd-ck-all').getByRole('button', { name: 'PDF' }).click();
+      const s = (await import('node:fs')).readFileSync((await (await dl).path())!).toString('latin1');
+      await expect.poll(() => page.evaluate(`!!S._bdCkBusy`)).toBe(false);
+      return { pages: (s.match(/\/Type \/Page\b/g) || []).length, urls: [...s.matchAll(/\/URI \(([^)]*)\)/g)].map((m) => m[1]!.replace(/\/$/, '')) };
+    };
+    expect(await pdf()).toEqual({ pages: 2, urls: ['https://wa.me/966551112220', 'mailto:amal@example.com', 'https://www.instagram.com/amal.pic'] });
+    await page.locator('#bd-wk-ph').uncheck(); await page.locator('#bd-wk-ig').uncheck();
+    expect((await pdf()).urls).toEqual(['mailto:amal@example.com']);
+    await page.locator('#bd-wk-em').uncheck();
+    expect(await pdf()).toEqual({ pages: 1, urls: [] }); // nothing ticked: the cake page alone
+  });
+
   test('Print a week lists the week with its files; the sheet carries the picture or the name', async ({ page }) => {
     await staff(page);
     await page.click('#bd-wk-btn');

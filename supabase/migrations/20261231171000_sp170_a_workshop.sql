@@ -18,6 +18,7 @@
 -- Undo: take 'bikecrew_sync' out of _bikecrew_rpcs and 'staff_locker_key' out of _pii_min_rpcs, drop the two functions and put
 -- back the old _bike_report_stamp; the two columns and the time in bikecrew_return can stay.
 -- ============================================================================
+-- number below main: applied on staging on 2026-12-31 before 20261231180000 (friend_links) reached main
 begin;
 set local lock_timeout = '5s';
 

@@ -19,6 +19,7 @@
 --
 -- To undo: take the text added below out of vendor_calendar, vendor_me and staff_vendor_decide, unschedule
 -- mm-vendor-expect and drop the new functions. The column and the three tables can stay: nothing else reads them.
+-- number below main: applied on staging on 2026-12-31 before 20261231180000 (friend_links) reached main
 begin;
 set local lock_timeout = '5s';
 

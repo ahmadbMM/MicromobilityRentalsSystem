@@ -13,6 +13,7 @@
 -- Rollback: select cron.unschedule('mm-announce'); drop function public_races(), announce_ask_set(text,text,text,boolean),
 --   announce_asks_mine(text,text), _announce_ok(sessions,text), _announce_tick(), site_draft_put(jsonb), site_draft_get();
 --   drop table announce_asks, site_drafts;
+-- number below main: applied on staging on 2026-12-31 before 20261231180000 (friend_links) reached main
 
 begin;
 set local lock_timeout = '5s';

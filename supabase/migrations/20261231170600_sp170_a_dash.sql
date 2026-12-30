@@ -17,6 +17,7 @@
 -- Rollback: put back staff_set_biz (20261227145000 and after) and staff_set_ride_price (20261009161000) as they were, and the
 -- trigger's two keys ('biz', 'views'); drop the five new functions. Keep the three tables: they hold what admins wrote.
 -- ============================================================================
+-- number below main: applied on staging on 2026-12-31 before 20261231180000 (friend_links) reached main
 begin;
 set local lock_timeout = '5s';
 

@@ -36,6 +36,7 @@
 --   the tables event_tasks, event_villas and screen_message may stay: nothing reads them then.
 -- Runs twice without harm.
 -- ============================================================================
+-- number below main: applied on staging on 2026-12-31 before 20261231180000 (friend_links) reached main
 
 begin;
 set local lock_timeout = '5s';

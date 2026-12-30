@@ -5,6 +5,7 @@
 --   backup   that the night's copy was opened and counted (opened, tables, rows), or at which step it stopped (why).
 -- Nothing else changes: the same key, the same limits, and still only what the card shows is kept. It needs
 -- 20261231171400 first, and stops without it.
+-- number below main: applied on staging on 2026-12-31 before 20261231180000 (friend_links) reached main
 begin;
 set local lock_timeout = '5s';
 

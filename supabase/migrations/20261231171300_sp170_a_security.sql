@@ -21,6 +21,7 @@
 --
 -- Roll back: put back the bodies of the functions patched below (each insertion is marked sp170), set reauth_on to false.
 -- The new tables, the bucket and the new functions harm nothing if they stay.
+-- number below main: applied on staging on 2026-12-31 before 20261231180000 (friend_links) reached main
 
 begin;
 set local lock_timeout = '5s';

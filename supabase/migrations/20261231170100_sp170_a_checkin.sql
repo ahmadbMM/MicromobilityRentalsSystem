@@ -17,6 +17,7 @@
 -- Rollback: drop function staff_rider_height, staff_rider_fits, staff_rider_fit, bikecrew_fit, _rider_fit_set, _rider_fit_of
 -- after taking their calls out of bikecrew_board, _pii_min_rpcs and _bikecrew_rpcs; the table can stay.
 -- ============================================================================
+-- number below main: applied on staging on 2026-12-31 before 20261231180000 (friend_links) reached main
 begin;
 set local lock_timeout = '5s';
 

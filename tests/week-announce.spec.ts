@@ -319,10 +319,10 @@ https://maps.app.goo.gl/zJLjmiaJgfJDKQwY7
     await expect(dlg(page).locator('#ann-text')).toHaveValue(/^ليلة بترومين في الحلبة مع مايكروموبيليتي \*16 نوفمبر\*/);
     await dlg(page).locator('[data-ann-lang="en"]').click();
     const one = (id: string, l = 'en') => page.evaluate(`JSON.stringify(_annOne(_sessGet('${id}'),'${l}'))`).then((x) => JSON.parse(x as string));
-    expect((await one('2099-11-21-2')).txt).toBe(await page.evaluate(`_rmRideText(_sessGet('2099-11-21-2'),'en')`));
+    expect((await one('2099-11-21-2')).txt).toBe(await page.evaluate(`_rmRideText(_sessGet('2099-11-21-2'),'en',_sessLink(_sessGet('2099-11-21-2'),'en'))`)); // with its own link, whose headline WhatsApp shows (2026-12-31)
     const farm = (await one('2099-11-19-fh')).txt as string;
     expect(farm.startsWith('The Farmhouse Night *Thursday, 19th of November*\n\nArrival time: *4:30 PM*\nDinner time: *8:30 PM*')).toBe(true);
-    expect(farm).toContain('Booking:\nhttps://experiences.micromobility.sa/\n\nLocation: Farmhouse, Dhahban\nhttps://maps.app.goo.gl/BYteRL5JCueWZUEs6');
+    expect(farm).toContain('Booking:\nhttps://experiences.micromobility.sa/s/farm-night/2099-11-19-fh\n\nLocation: Farmhouse, Dhahban\nhttps://maps.app.goo.gl/BYteRL5JCueWZUEs6');
     expect(farm).toContain('Instagram: https://www.instagram.com/thefarmhouse.jed/');
     // a place the session lacks takes its lines with it
     const swimF = (await one('2099-11-21', 'ar')).txt as string;

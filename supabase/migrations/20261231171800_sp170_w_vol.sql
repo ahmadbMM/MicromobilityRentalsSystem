@@ -12,6 +12,7 @@
 --
 -- To undo: put back volunteer_me, volunteer_opportunities(), volunteer_team and _vol_shift_reset without the text added below and drop the
 -- functions below. The columns and the table can stay: nothing else reads them.
+-- number below main: applied on staging on 2026-12-31 before 20261231180000 (friend_links) reached main
 begin;
 set local lock_timeout = '5s';
 

@@ -27,6 +27,7 @@
 --           functions named above and _desk_waiver_*, _incident_save. The table and the two columns may stay.
 -- Idempotent: safe to re-run.
 -- ============================================================================
+-- number below main: applied on staging on 2026-12-31 before 20261231180000 (friend_links) reached main
 
 begin;
 set local lock_timeout = '5s';

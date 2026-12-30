@@ -21,6 +21,7 @@
 --   and take 'staff_my_shifts', 'staff_away_set' out of _pii_min_rpcs and _bikecrew_rpcs and the 'phone' branch out of
 --   staff_team_set_profile;
 --   delete from supabase_migrations.schema_migrations where version = '20261231170900';
+-- number below main: applied on staging on 2026-12-31 before 20261231180000 (friend_links) reached main
 
 begin;
 set local lock_timeout = '5s';

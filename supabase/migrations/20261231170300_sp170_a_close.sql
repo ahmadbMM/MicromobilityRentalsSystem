@@ -8,6 +8,7 @@
 -- completed whichever of the first two is pressed; a booking still on a bike is never cancelled. Nothing calls it by itself.
 -- staff_night_put_back: only what the decision changed, each only while it is still what the decision made it.
 -- Runs twice; touches no booking.
+-- number below main: applied on staging on 2026-12-31 before 20261231180000 (friend_links) reached main
 begin;
 
 create table if not exists public.night_settles (
