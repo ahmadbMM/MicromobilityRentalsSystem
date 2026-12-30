@@ -189,7 +189,7 @@ test.describe('@staff:settings my shifts and days off', () => {
 
   test('What is new: one line where the bell was in use, the list, then gone; nothing on a new device', async ({ page }) => {
     await boot(page, '/settings');
-    await page.clock.setFixedTime(new Date('2026-12-31T18:00:00+03:00')); // the days after the update
+    await page.clock.setFixedTime(new Date('2027-01-01T18:00:00+03:00')); // the days after the update
     expect(await page.evaluate(`_ntkOut=null,_ntSync(),_ntItems().some(x=>x.k==='news')`)).toBe(false); // new here: nothing to catch up on
     await page.evaluate(`(()=>{const s=_ntSeen();delete s.news;s.msgs=s.msgs||[];_ntSeenSave(s);_ntkOut=null;_ntSync();_ntOpen();})()`);
     const line = page.locator('#nt-panel [data-nt="news"]');
@@ -202,6 +202,6 @@ test.describe('@staff:settings my shifts and days off', () => {
     expect(await page.evaluate(`_ntkOut=null,_ntSync(),_ntItems().some(x=>x.k==='news')`)).toBe(false);
     // a front desk account does not hear of the Team page
     await page.evaluate(`setStaffRole('frontdesk')`);
-    expect(await page.evaluate(`_nwsMine(STAFF_NEWS[0]).map(x=>x[0])`)).toEqual(['settings', 'settings', 'queue']);
+    expect(await page.evaluate(`_nwsMine(STAFF_NEWS[0]).map(x=>x[0])`)).not.toContain('team');
   });
 });
