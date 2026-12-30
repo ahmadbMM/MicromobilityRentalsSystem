@@ -134,6 +134,7 @@ test.describe('@customer:shell a new version and an open app', () => {
     await told(page, 1); // the page runs 0
     await expect(page.locator('#upd-bar')).toBeVisible();
     await expect(page.locator('#upd-bar button')).toHaveText('Refresh');
+    await expect(page.locator('#upd-bar button')).toHaveCSS('color', 'rgb(255, 255, 255)'); // white on a rider's dark green
     expect(await marked(page)).toBe(true); // offered, never taken from under a hand
   });
 
