@@ -102,6 +102,26 @@ test.describe('@customer:offline the band with no signal', () => {
     expect(at.pane).toBeGreaterThanOrEqual(at.bar);
   });
 
+  test('the reminder\'s link opens the ticket under the top bar, band or no band', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 664 });
+    const dates = ['2099-07-07', '2099-07-14', '2099-07-21'];
+    await stubSupabase(page, { sessions: dates.map((d) => ({ ...sessions[0], id: d, session_date: d })), queue_entries: dates.map((d, i) => booking({ id: `q${i + 1}`, session_id: d, session_date: d })), bikes: [] });
+    await loginCustomer(page, { id: 'c1', name: 'Spec Rider' });
+    await page.goto('/my-bookings');
+    await waitForSb(page);
+    await expect(page.locator('#tab-myrides .ticket-card').first()).toBeVisible();
+    // how far under the end of the top bar the second booking's ticket starts once the link's own function has landed on it
+    const gap = async () => {
+      await page.evaluate(`(()=>{window.scrollTo(0,0);_stcSeek('q2',0);})()`);
+      await expect.poll(() => page.evaluate('window.scrollY')).toBeGreaterThan(0);
+      return page.evaluate(`[...document.querySelectorAll('#tab-myrides .ticket-card')].find(x=>x.querySelector('.cu-tk-more[data-on-click*="q2"]')).getBoundingClientRect().top-document.getElementById('topbar').getBoundingClientRect().bottom`) as Promise<number>;
+    };
+    expect(Math.abs(await gap() - 12)).toBeLessThan(1.5);
+    await down(page);
+    await expect(band(page)).toBeVisible();
+    expect(Math.abs(await gap() - 12)).toBeLessThan(1.5);
+  });
+
   test('a person who is not signed in reads the short line', async ({ page }) => {
     await stubSupabase(page, { sessions, queue_entries: [booking()], bikes: [] });
     await page.goto('/');

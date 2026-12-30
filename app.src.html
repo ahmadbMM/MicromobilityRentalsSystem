@@ -25845,7 +25845,7 @@ function _stcSeek(id,n,no){
   {const r=e&&S.view==='customer'&&S.custTab==='myrides'&&document.getElementById('up-'+_wlKey(e));if(r&&!r.classList.contains('wl-open'))_upToggle(_wlKey(e),true);} // a later booking's row opens first (bk9 #15)
   const k=S.view==='customer'&&S.custTab==='myrides'&&S.dataLoaded?[...document.querySelectorAll('#tab-myrides .ticket-card')].find(x=>[...x.querySelectorAll('[data-on-click]')].some(b=>{try{const v=JSON.parse(b.getAttribute('data-on-click'));return v[0]==='_tkActsOpen'&&mine(v[1]);}catch(_){return false;}})):null;
   if(k){
-    const bar=document.getElementById('topbar'),top=k.getBoundingClientRect().top+window.scrollY-((bar&&bar.getBoundingClientRect().height)||0)-12;
+    const bar=document.getElementById('topbar'),top=k.getBoundingClientRect().top+window.scrollY-((bar&&bar.getBoundingClientRect().height)||0)-(document.body.classList.contains('cb-on')?parseFloat(getComputedStyle(document.body).getPropertyValue('--cb-h'))||0:0)-12; // the no-signal band moves the bar down
     // the ticket's top, unless that leaves its "Still coming?" row below the screen (the ride day's code, reference and
     // clock make the top taller, bk9): then far enough down to show the row
     const st=k.querySelector('.stc-row'),sb=st?st.getBoundingClientRect().bottom+window.scrollY-window.innerHeight+24:0;
