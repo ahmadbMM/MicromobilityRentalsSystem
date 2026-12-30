@@ -105,3 +105,90 @@ async function _ackKeyAsk(ids){
   _dkSheet(t('ackKeyT'),`<div id="ack-keys" class="ack-owed">${out.map(e=>`<div class="ack-kr"><b><bdi dir="ltr">#${esc(String(e.queueNum??''))}</bdi> <bdi>${esc(e.name||'')}</bdi></b>${_ackKeyLine(e)}</div>`).join('')}</div>`);
   S._ackKeySeen=null;
 }
+// What a walk-in pays, on its form (option 3): To collect, for every rider on it, by the prices the booking itself takes
+// (_wiInsertRiders), and the amount can be changed there (the owner: "and allow to edit the amount"). A changed amount goes
+// through the price editor's own door once the riders are in (staff_set_price: the PIN, an approver over the limit), shared
+// over the group by what each one pays. Paid asks cash, card or transfer, as the check-in does.
+function _ackWiRows(){
+  const sess=_sessDisp(document.getElementById('wi-sess')?.value);if(!sess||_isFreeRide(sess)||S._wiBnw)return null;
+  _wiSync();
+  const ok=_wiTypes(sess),bk=_wiBikeOn(sess),kt=_isKtri(sess),off=kt&&!bk?((_wiKt()||{}).race==='visitor'?'Own':'None'):'';
+  const name=(document.getElementById('wi-name')?.value||'').trim(),phone=_asciiDigits(document.getElementById('wi-phone')?.value||'').trim();
+  const c=_custById(S._wiCustId)||((name||phone)?_linkCustomer(name,phone,null):null),n=s=>String(s||'').trim().toLowerCase();
+  const cost=(ty,own)=>!ty?null:own&&_custHouseFor(own,ty,sess)?0:Number(_evSeatPrice(sess)??priceForType(ty))||0;
+  const ty0=bk?_dkXWiType(name,phone,ok):off||S._wiType||'Any';
+  return[cost(ty0,c&&n(c.name)===n(name)?c:null),...(S._wiRiders||[]).map(r=>cost(bk?_xType(r,ok):off||(ok.includes(r.type)?r.type:'Any')))];
+}
+function _ackR2(n){return Math.round(n*100)/100;}
+function _ackWiPaint(){
+  const box=document.getElementById('wi-amt');if(!box)return;
+  const rows=_ackWiRows(),base=rows?_ackR2(rows.reduce((s,x)=>s+(x||0),0)):0,set=!!rows&&rows.some(x=>x!=null);
+  if(S._wiAmt&&S._wiAmt.base!==base)S._wiAmt=null; // another type or rider: the price by the rules again
+  const v=S._wiAmt?S._wiAmt.v:set?String(base):'',house=S._wiPay==='house';
+  let i=document.getElementById('wi-amt-in');
+  if(!i){box.innerHTML=`<label for="wi-amt-in">${esc(t('ackCollect'))}</label><span class="ack-amt" dir="ltr"><span>SAR</span><input id="wi-amt-in" type="text" inputmode="decimal" autocomplete="off" data-on-input="${_on('_ackWiType',_P('value'))}" data-on-blur="${_on('_ackWiPaint')}"></span>`;i=document.getElementById('wi-amt-in');}
+  box.classList.toggle('ack-off',house);i.disabled=house||!set;
+  const want=house?'0':v;if(i.value!==want&&!(document.activeElement===i&&S._wiAmt))i.value=want;
+  const how=document.getElementById('wi-how');if(how)how.innerHTML=S._wiPay==='card'?_payHowChips(S._wiHow||null,'_ackWiHow'):'';
+}
+function _ackWiType(v){
+  const rows=_ackWiRows();if(!rows)return;
+  const base=_ackR2(rows.reduce((s,x)=>s+(x||0),0)),s=_asciiDigits(v).replace(/[٫,]/g,'.').trim(),i=document.getElementById('wi-amt-in');
+  if(i)_fieldOk(i);
+  S._wiAmt=s===''||Number(s)===base?null:{v:s,base};
+}
+function _ackWiHow(m){S._wiHow=S._wiHow===m?null:m;S._wiPayPk=true;_ackWiPaint();const b=document.querySelector(`#wi-how [data-how="${m}"]`);if(b)b.focus();}
+// What the form says, read before the riders are added: false when the amount cannot be one (said on it) or the approval was
+// not given; null on a ride that takes no payment here.
+async function _ackWiRead(){
+  if(!document.getElementById('wi-amt'))return null;
+  const rows=_ackWiRows();if(!rows)return null;
+  const base=_ackR2(rows.reduce((s,x)=>s+(x||0),0)),A=S._wiAmt&&S._wiAmt.base===base&&S._wiPay!=='house'?S._wiAmt:null;
+  const o={pay:S._wiPay,how:S._wiPay==='card'?S._wiHow||null:null,picked:!!S._wiPayPk,amt:null};
+  if(A){
+    const n=/^\d+(\.\d{1,2})?$/.test(A.v)?Number(A.v):NaN,i=document.getElementById('wi-amt-in');
+    if(!(n>0)||n>5000*rows.length){_fieldErr(i,t('errValidPrice'));if(i)i.focus();return false;}
+    if(_offlineStop())return false;
+    const cut=Math.max(0,...rows.map((p,k)=>_ackR2((p||0)-_ackWiSplit(rows,n)[k])));
+    if(!await _pinApprove(t('pinWhatPrice'),{kind:'price',amount:cut}))return false;
+    o.amt=n;
+  }
+  return o;
+}
+// A total shared over the riders by what each one pays; the last one takes the halalas left over.
+function _ackWiSplit(ps,total){
+  const base=ps.reduce((s,x)=>s+(x||0),0);
+  if(!(base>0))return ps.map((x,i)=>i?0:total);
+  let left=total;const last=ps.reduce((l,x,i)=>x>0?i:l,0);
+  return ps.map((x,i)=>{if(!(x>0))return 0;const v=i===last?_ackR2(left):_ackR2(total*x/base);left-=v;return v;});
+}
+// The riders are in: the changed amount, then the payment the form was told, for a party and for a walk-in only added. One
+// rider checked in from the form takes theirs with the check-in (_wiCiOne); a payment nobody tapped is left to the check-in.
+async function _ackWiAfter(o,es,thenCi,one){
+  if(!o||!es.length)return;
+  if(o.amt!=null){
+    await _reloadRows(es.map(e=>e.id));
+    const rows=es.map(e=>_qGet(e.id)||e),was=rows.map(e=>e.paid?0:Number(e.price)||0),to=_ackWiSplit(was,o.amt);
+    for(let i=0;i<rows.length;i++){
+      const e=rows[i];if(to[i]===was[i])continue;
+      const r=await _priceWrite(e.id,to[i],t('pinWhatPrice'),{kind:'price',amount:Math.max(0,_ackR2(was[i]-to[i]))});
+      if(r===null||_writeErr(r,'walk-in price'))break;
+      const x=_qGet(e.id)||e;x.price=to[i];es[i].price=to[i];
+      logAction(`${t('editPriceBtn')}: #${e.queueNum} ${e.name} · ${_money(was[i],_NOISO)} → ${_money(to[i],_NOISO)}`,{k:'price',e:'booking',id:e.id,amt:to[i]});
+    }
+  }
+  if(one||!o.picked)return;
+  const live=es.map(e=>_qGet(e.id)||e).filter(e=>!e.paid);
+  if(o.pay!=='card'){
+    if(thenCi)live.forEach(e=>{(S._ciDrafts=S._ciDrafts||{})[e.id]={type:resolvedType(e)||'Any',paid:o.pay,how:null,picked:true};});
+    else if(o.pay==='house')for(const e of live)if(await _houseSet(e.id,Number(e.price)||0)==='ok')Object.assign(e,{paid:true,price:0,pay_method:null});else break;
+    return;
+  }
+  await _saveLane(live,async e=>{
+    const a={paid:true,price:e.price??DEFAULT_PRICE,pay_method:o.how||'card',card_amount:null};
+    const q=await _dqTry(e.id,()=>sb.from('queue_entries').update(a).eq('id',e.id),{kind:'pay',args:a,label:_dqLabel(e),sid:e.sessionId,local:{...a}}); // fire-and-forget: the answer is read below
+    if(!q.queued&&_writeErr(q.r,'payment'))return;
+    Object.assign(e,a);const x=_qGet(e.id);if(x)Object.assign(x,a);
+    if(!q.queued)logAction(`${t('colPayment')}: ${_dqLabel(e)}`,{k:'pay',e:'booking',id:e.id,amt:a.price});
+  });
+}

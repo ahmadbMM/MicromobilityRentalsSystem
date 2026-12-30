@@ -18283,6 +18283,14 @@ body.view-staff .ivt-box .ivt-add:disabled{opacity:.5;cursor:default;}
 .ack-key:empty{display:none;}
 .ack-kr{display:flex;flex-direction:column;gap:6px;}
 .dk-rp-box .ack-key,#return-modal .ack-key{margin:10px 0;text-align:start;}
+/* What a walk-in pays, on its form (2026-12-30) */
+#walkin-modal .ack-amtg{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;}
+#walkin-modal .ack-amtg:empty{display:none;}
+#walkin-modal .ack-amtg label{margin:0;}
+#walkin-modal .ack-amt{display:inline-flex;align-items:center;gap:8px;font-size:var(--sf-fs-xl);font-weight:600;color:var(--text);}
+#walkin-modal .ack-amt input{width:112px;min-height:44px;margin:0;text-align:center;font-size:var(--sf-fs-xl);font-weight:600;}
+#walkin-modal .ack-off{opacity:.55;}
+#walkin-modal #wi-how .pm-m.toggle-btn{min-height:44px;}
 /* The height, corrected inside the check-in (2026-12-30) */
 #checkin-modal .ack-hb{min-height:44px;cursor:pointer;font-family:inherit;gap:8px;}
 #checkin-modal .ack-hb0{background:none;border-style:dashed;}
