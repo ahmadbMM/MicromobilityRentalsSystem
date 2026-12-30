@@ -98,6 +98,26 @@ test.describe('the customer address, once staff has its own', () => {
     expect((await mw(live + '/')).status).toBe(200);
     expect((await mw(live + '/?lang=ar')).status).toBe(200);
   });
+  test("a bike's tag on a phone a rider is signed in on opens the rider's page; a phone staff marked still goes to staff", async ({ page }) => {
+    const mod = await import(pathToFileURL(resolve(__dirname, '..', 'functions/_middleware.js')).href + '?t=' + Math.random());
+    const to = async (path: string, cookie: string) =>
+      ((await mod.onRequest({ request: new Request('https://experiences.micromobility.sa' + path, { headers: { cookie } }), next: () => new Response('asset') })) as Response).headers.get('location');
+    const rider = 'https://experiences.micromobility.sa/my-bookings?bikeproblem=42', staff = 'https://staff.micromobility.sa/?bike=42';
+    expect(await to('/?bike=42', 'a=1; mm_in=b')).toBe(rider);
+    expect(await to('/?bike=42', 'mm_in=bw')).toBe(rider);
+    expect(await to('/?bike=42', 'mm_in=w')).toBe(staff); // signed in on the website alone
+    expect(await to('/?bike=42', 'mm_in=b; mm_staff_tap=1')).toBe(staff);
+    expect(await to('/?bike=04A1B2C3D4', 'mm_in=b')).toBe('https://staff.micromobility.sa/?bike=04A1B2C3D4');
+    expect(await to('/?staff', 'mm_in=b')).toBe('https://staff.micromobility.sa/');
+    // the page's own copy of the rule
+    await stubSupabase(page, { sessions, queue_entries: [], bikes: [] });
+    await page.goto('/');
+    await waitForSb(page);
+    const at = (c: string) => page.evaluate(`(()=>{Object.defineProperty(document,'cookie',{configurable:true,get:()=>${JSON.stringify(c)}});try{return _staffRedirectFor('experiences.micromobility.sa','?bike=42',false);}finally{delete document.cookie;}})()`);
+    expect(await at('mm_in=b')).toBe(rider);
+    expect(await at('mm_in=w')).toBe(staff);
+    expect(await at('mm_in=b; mm_staff_tap=1')).toBe(staff);
+  });
   test('previews and other hosts keep the old entrances', async () => {
     expect((await mw('https://abc123.micromobilityrentals.pages.dev/staff/')).status).toBe(200);
     expect((await mw('https://staff.micromobility.sa/?bike=042')).status).toBe(200);

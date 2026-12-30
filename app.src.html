@@ -10204,7 +10204,8 @@ function _isStaffHost(){try{return /^staff\./i.test(location.hostname);}catch(e)
 // The live customer address keeps no way into staff: no Staff Access button, a device once
 // signed in as staff opens the customer site like anyone's, and a staff link (/?staff, the
 // /staff/ stub, an NFC tag's /?bike=) is sent on to the staff address. The middleware does the
-// same on the server; this covers a page the service worker answered from its cache. Previews,
+// same on the server; this covers a page the service worker answered from its cache. A tag's number on a phone a rider is
+// signed in on (mm_in has a b) and that staff never marked (mm_staff_tap) opens the rider's page (_btgLink, 2026-12-30). Previews,
 // local runs and the suite keep the old entrances. The live hosts are the site's own and the ones
 // it has had (site.config.json, written in by the build; experiences.micromobility.sa since 2026-11-09).
 const STAFF_ORIGIN='https://staff.micromobility.sa';
@@ -10213,7 +10214,7 @@ function _isLiveCustomerHost(h){return LIVE_HOSTS.includes((h||location.hostname
 function _staffRedirectFor(h,search,staffEntry,pathname){
   if(!_isLiveCustomerHost(h))return'';
   const q=new URLSearchParams(search||'');
-  if(q.has('bike')){const b=String(q.get('bike')||'').trim();return STAFF_ORIGIN+'/'+(/^[0-9A-Za-z-]{1,40}$/.test(b)?'?bike='+b:'');}
+  if(q.has('bike')){const b=String(q.get('bike')||'').trim();if(/^\d{1,6}$/.test(b)&&mmIn().includes('b')&&!/(?:^|; *)mm_staff_tap=1/.test(document.cookie))return'https://'+h.toLowerCase()+'/my-bookings?bikeproblem='+b;return STAFF_ORIGIN+'/'+(/^[0-9A-Za-z-]{1,40}$/.test(b)?'?bike='+b:'');}
   const pn=_parsePath(pathname||'/');
   if(pn&&pn.view==='staff')return STAFF_ORIGIN+_pathFor(pn)+(search||''); // a staff section's own address (2026-09-27)
   return q.has('staff')||staffEntry?STAFF_ORIGIN+'/':'';
@@ -24806,18 +24807,20 @@ function _satLinkSay(ttl,k,ok){if(_sr3mBox('',ttl))_sr3mSay(k,ok||1);}
 // of its own keeps it. Anybody else sees Bookings as it is and nothing is said: signed out it is the sign-in page, and the
 // pop-up comes after the sign-in. It waits for the first read, then for a page that must come first; a rider it has a pop-up
 // for, who is not on Bookings (a reload on the way opened Home), is taken there once: the ticket is under the pop-up.
+// A phone that arrived signed in and has nobody on a bike today gets what the tag opens for everybody, the bike's page on the
+// website, marked ?from=app so that the website never sends it here twice.
 function _btgLink(n,miss,went){
   n=n||0;miss=miss||0;
-  let code='';try{const v=String(sessionStorage.getItem(BTG_KEY)||'').split('.');if(/^\d{1,6}$/.test(v[0])&&Date.now()-(+v[1]||0)<9e5)code=v[0];}catch(_){}
+  let code='',site=false;try{const v=String(sessionStorage.getItem(BTG_KEY)||'').split('.');if(/^\d{1,6}$/.test(v[0])&&Date.now()-(+v[1]||0)<9e5){code=v[0];site=v[2]==='s';}}catch(_){}
   const drop=()=>{try{sessionStorage.removeItem(BTG_KEY);}catch(_){}};
   if(!code||S.view==='staff'||_isStaffHost()||n>850){drop();return;}
   const again=(m,w)=>{setTimeout(()=>_btgLink(n+1,m,w||went),700);};
   const c=S.loggedIn||getSession();
-  if(!c||!c.session_token||!S.loggedIn||!S.dataLoaded||S.view!=='customer'||(S.custTab==='register'&&S.selSession)||S._wg||S._pg||S._rg||document.getElementById('pwd-gate')||_visibleModals().length){again(0);return;} // never over the booking steps
+  if(!c||!c.session_token||!S.loggedIn||!S.dataLoaded||(S.view!=='customer'&&S.view!=='landing')||(S.view==='customer'&&S.custTab==='register'&&(S.regStep>1||S.modifyEntryId))||S._wg||S._pg||S._rg||document.getElementById('pwd-gate')||_visibleModals().length){again(0);return;} // Home is the view 'landing'; never over the booking steps
   const mine=getQueue().filter(e=>e.customerId===c.id),end=e=>_brpEnd(_sessDisp(e.sessionId))||0;
   const L=[...new Set(mine.map(e=>e.sessionId))].map(sid=>_brpRows(_sessDisp(sid),mine.filter(e=>e.sessionId===sid))).filter(g=>g.length).sort((a,b)=>end(b[0])-end(a[0]))[0];
-  if(!L){if(miss<6)again(miss+1);else drop();return;}
-  if(S.custTab!=='myrides'){if(!went)setCustTab('myrides');again(0,1);return;}
+  if(!L){if(miss<6)again(miss+1);else{drop();if(site&&S.view==='customer'&&S.custTab==='myrides')_dkrOut('/bikes/'+code);}return;}
+  if(S.view!=='customer'||S.custTab!=='myrides'){if(!went)setCustTab('myrides');again(0,1);return;}
   drop();
   const b=getBikes().find(x=>x.bike_number!=null&&String(x.bike_number)===code&&x.status!=='retired'),id=L[0].id;
   _brpLoad(ok=>{if(ok)window._brpShow(id,b?{id:b.id,n:code}:null);else _rhOpen(id);});
@@ -24828,9 +24831,9 @@ function _btgLink(n,miss,went){
 // night closed by staff or not: the page itself is the one every rating uses. A ride rated already says so. Signed out, or
 // with no such ride, the phone goes back to the feedback page for people with no account, marked ?from=app so that the
 // website never sends it here twice.
-function _dkrOut(){
+function _dkrOut(p){
   if(_isOffline())return; // no signal: the page stays where it is
-  try{location.replace(SITE_URL+'/feedback?from=app'+(/^[a-z]{2}$/.test(S.lang||'')?'&lang='+S.lang:''));}catch(_){}
+  try{location.replace(SITE_URL+(p||'/feedback')+'?from=app'+(/^[a-z]{2}$/.test(S.lang||'')?'&lang='+S.lang:''));}catch(_){}
 }
 function _dkrLink(n,miss){
   n=n||0;miss=miss||0;
@@ -25432,14 +25435,15 @@ function _readSatLink(pn){
 }
 // A bike's own tag opened by its rider, and the return desk's code (2026-12-30): /my-bookings?bikeproblem=<bike number> and
 // /my-bookings?rate=tonight come off the address; the rider part answers (_btgLink, _dkrLink). The bike's number is kept for
-// this tab for 15 minutes (BTG_KEY), so a sign-in or a reload on the way still ends on its pop-up. A tag's own /?bike= stays
-// the staff address it is (_readBikeParam): a rider's phone is sent here by the bike's page on the website.
+// this tab for 15 minutes (BTG_KEY; .s: signed in on arrival), so a sign-in or a reload on the way still ends on its pop-up. A
+// tag's own /?bike= stays the staff address it is (_readBikeParam); a phone a rider is signed in on is sent here from it
+// (_staffRedirectFor, functions/_middleware.js) and from the bike's page on the website.
 const BTG_KEY='cq_bike_tag';
 function _readCareLink(pn){
   try{
     const u=new URL(location.href),b=u.searchParams.get('bikeproblem'),r=u.searchParams.get('rate')==='tonight',my=!!pn&&pn.view==='customer'&&pn.ctab==='myrides';
     if(b!==null||r){u.searchParams.delete('bikeproblem');if(r)u.searchParams.delete('rate');history.replaceState(history.state,'',u.pathname+u.search+u.hash);}
-    if(my&&b!==null&&/^\d{1,6}$/.test(b))sessionStorage.setItem(BTG_KEY,Number(b)+'.'+Date.now());
+    if(my&&b!==null&&/^\d{1,6}$/.test(b))sessionStorage.setItem(BTG_KEY,Number(b)+'.'+Date.now()+((getSession()||{}).session_token?'.s':''));
     if(my&&r)setTimeout(()=>_dkrLink(),400);
     else if(sessionStorage.getItem(BTG_KEY))setTimeout(()=>_btgLink(),400); // a number kept from before a reload too, whatever page that opens on
   }catch(e){}
