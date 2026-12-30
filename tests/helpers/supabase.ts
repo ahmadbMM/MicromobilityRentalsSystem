@@ -23,6 +23,8 @@ const NOT_YET_IN_DB = new Set(['customer_set_height', 'customer_set_birth_nat',
   'customer_waiver_link', 'waiver_open', 'waiver_accept', 'staff_waiver_accepts', 'customer_give_place', 'customer_given_places', 'customer_take_place',
   // a waitlist reorder in one call (full review 2026-12-22): the page writes row by row without these
   'staff_desk_wl_reorder', 'staff_wl_reorder',
+  // the waiver's code at the desk, an incident with its place, the bike crew's ticks (20261231170200): tests/prep-*.spec.ts answer them by name
+  'staff_waiver_code', 'staff_incident_save', 'bikecrew_incident_save', 'bikecrew_prep',
   // The learn-to-ride ladder (20261114082100): without it the staff can tick nothing; tests/learn-ladder.spec.ts stubs
   // it by name (learn_ladder, read on every Account open, is answered null below instead: no 404 in the console).
   'staff_learn_progress_set',
