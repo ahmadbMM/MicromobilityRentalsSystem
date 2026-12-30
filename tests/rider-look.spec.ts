@@ -80,15 +80,16 @@ test.describe('@customer:look one empty list', () => {
     expect(await look(page, '#rsec-host .empty-state')).toEqual({ ...BLOCK, buttons: 0 });
   });
 
+  // Arabic's small text is one step larger (2026-12-30)
   test('Past rides with none, and a search no race matches, in Arabic', async ({ page }) => {
     await open(page, { lang: 'ar', fx: { queue_entries: [booked()], 'rpc:my_bookings': [booked()] } });
     await page.evaluate(`setCustTab('myrides')`);
     await expect(page.locator('#tab-myrides .es-msg')).toHaveText('لا توجد جولات مكتملة بعد.');
-    expect(await look(page, '#tab-myrides .empty-state')).toEqual({ ...BLOCK, buttons: 0 });
+    expect(await look(page, '#tab-myrides .empty-state')).toEqual({ ...BLOCK, size: '16px', buttons: 0 });
     await page.evaluate(`setCustTab('rsec','races')`);
     await page.locator('#rsr-q').fill('zzzz');
     await expect(page.locator('#rsr-list .es-msg')).toHaveText('لا يوجد سباق يطابق بحثك.');
-    expect(await look(page, '#rsr-list .empty-state')).toEqual({ ...BLOCK, buttons: 0 });
+    expect(await look(page, '#rsr-list .empty-state')).toEqual({ ...BLOCK, size: '16px', buttons: 0 });
   });
 
   test('nothing ahead after an earlier booking: Reserve under the line; an account with a session without bikes sees no bike', async ({ page }) => {
