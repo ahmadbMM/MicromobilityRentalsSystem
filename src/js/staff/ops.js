@@ -149,7 +149,7 @@ function _erpHtml(){
   const head=['erpCWhat','erpCWhere','erpCPpl','erpCFirst','erpCLast','erpCVer'].map(k=>`<th scope="col">${esc(t(k))}</th>`).join('')+'<th></th>',td=(k,h)=>`<td data-label="${esc(t(k))}">${h}</td>`;
   return`<div class="filter-row">${pill(false,'erpOpen')}${pill(true,'erpDone')}</div>${x.old?`<div class="set-hint" role="status">${esc(t('errConnection'))}</div>`:''}
     ${rows.length?`<div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="table-wrap"><table class="queue-table t-cards erp-table"><thead><tr>${head}</tr></thead><tbody>${rows.map(r=>`<tr data-err="${esc(r.key)}">
-      <td data-label="${esc(t('erpCWhat'))}"><strong>${esc(t(_erpLabel(r)))}</strong>${r.back&&!done?` <span class="erp-back">${esc(t('erpBack'))}</span>`:''}<small class="erp-msg" dir="ltr">${esc(r.msg||'')}</small><small>${esc(t('erpTimes').replace('{0}',r.n))}</small></td>
+      <td data-label="${esc(t('erpCWhat'))}"><div><strong>${esc(t(_erpLabel(r)))}</strong>${r.back&&!done?` <span class="erp-back">${esc(t('erpBack'))}</span>`:''}<small class="erp-msg" dir="ltr">${esc(r.msg||'')}</small><small>${esc(t('erpTimes').replace('{0}',r.n))}</small></div></td>
       ${td('erpCWhere',esc(_erpWhere(r)))}${td('erpCPpl',r.people)}${td('erpCFirst',esc(_svcHm(r.first)))}${td('erpCLast',esc(_svcHm(r.last)))}${td('erpCVer',r.build?`${esc(t(r.build===mine?'erpVerNow':'erpVerOld'))}`:'—')}
       <td><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_erpSolve',r.key,!done)}">${esc(t(done?'erpAgain':'erpSolve'))}</button></td></tr>`).join('')}</tbody></table></div>`:_emptyState(t(done?'erpNoneDone':'erpNone'))}`;
 }

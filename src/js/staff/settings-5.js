@@ -30,7 +30,7 @@ function _downHtml(){
 }
 // For the desk drawer: whom to call, the steps, tonight's list with room to write, and empty lines for walk-ins.
 function _downPrint(){
-  const c=_downCalls(),h=(k,b)=>`<section><h2>${esc(t(k))}</h2>${b}</section>`,wc=['colRider','colPhone','colBike','dwnOut','dwnBack','filterPay'];
+  const c=_downCalls(),h=(k,b)=>`<section><h2>${esc(t(k))}</h2>${b}</section>`,wc=['colRider','repColPhone','colBike','dwnOut','dwnBack','filterPay'];
   const body=h('dwnCall',`<table><tbody>${(c.length?c:[{},{},{}]).map(x=>`<tr><td class="rp-name">${esc(x.n||'')||'&nbsp;'}</td><td>${esc(x.r||'')}</td><td><bdi dir="ltr">${esc(x.p||'')}</bdi></td></tr>`).join('')}</tbody></table>`)
     +h('dwnPaper',_downOl(DOWN_PAPER))+_downSess().map(s=>`<section><h2>${esc(_sessLabel(s))}</h2>${_downTbl(s,1)}</section>`).join('')
     +h('dwnWalk',`<table><thead><tr>${wc.map(k=>`<th>${esc(t(k))}</th>`).join('')}</tr></thead><tbody>${'<tr>'.concat('<td>&nbsp;</td>'.repeat(wc.length),'</tr>').repeat(12)}</tbody></table>`)+h('dwnAfter',_downOl(DOWN_AFTER));
@@ -50,7 +50,7 @@ function _downEdRender(){
   host.style.display='block';
   host.innerHTML=`<div class="modal-backdrop"><div class="modal-box ca-msg-box pl-ed" role="dialog" aria-modal="true" aria-labelledby="dwn-t">
     <div class="ca-msg-head"><div class="modal-title cmy-m0" id="dwn-t">${esc(t('dwnCall'))}</div><button type="button" class="ca-x x-close" data-on-click="${_on('_downClose')}" aria-label="${esc(t('closeBtn'))}">&times;</button></div>
-    ${E.l.map((x,i)=>`<div class="dwn-row">${f(i,'n','rbName','text',60)}${f(i,'r','dwnFor','text',60)}${f(i,'p','colPhone','tel',24,' dir="ltr"')}</div>`).join('')}
+    ${E.l.map((x,i)=>`<div class="dwn-row">${f(i,'n','rbName','text',60)}${f(i,'r','dwnFor','text',60)}${f(i,'p','repColPhone','tel',24,' dir="ltr"')}</div>`).join('')}
     ${E.l.length<DOWN_MAX?`<button type="button" class="btn-sm btn-secondary" id="dwn-more"${dis} data-on-click="${_on('_downMore')}">${esc(t('dwnMore'))}</button>`:''}
     <div class="ca-actions"><button type="button" class="btn-primary" id="dwn-save"${dis} data-on-click="${_on('_downSave')}">${esc(t('saveBtn'))}</button><button type="button" class="btn-secondary"${dis} data-on-click="${_on('_downClose')}">${esc(t('cancelBtn'))}</button></div></div></div>`;
 }

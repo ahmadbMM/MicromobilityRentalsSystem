@@ -140,13 +140,14 @@ test.describe('@staff:settings if the site is down', () => {
     await expect(page.locator('[data-down="list"]')).toContainText('Sara Ali');
     await expect(page.locator('[data-down="paper"] li')).toHaveCount(5);
     const html = await page.evaluate(`new Promise(ok=>{S._rxTap=h=>{ok(h);return true;};_downPrint();})`) as string;
-    expect(html).toContain('Whom to call'); expect(html).toContain('Sara Ali');
+    expect(html).toContain('Whom to call'); expect(html).toContain('Sara Ali'); expect(html).toContain('<th>Phone</th>');
   });
 
   test('admins write whom to call; a wrong number is refused; the numbers stay on the device and leave with the sign-out', async ({ page }) => {
     const calls = await staff(page, { 'rpc:staff_set_biz': { down_call: [{ n: 'Example person', r: 'The site', p: '0500000000' }] } });
     await settings(page, 'down');
     await page.locator('#dwn-edit').click();
+    await expect(page.getByRole('dialog').getByLabel('Phone')).toHaveCount(3);
     await page.locator('#dwn-n-0').fill('Example person'); await page.locator('#dwn-r-0').fill('The site');
     await page.locator('#dwn-save').click();
     await expect(page.locator('#dwn-err-0')).toHaveText('Enter a phone number.');
