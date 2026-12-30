@@ -57574,11 +57574,12 @@ function _cbStaff(){
   // payments are written at once and fail offline; only till sales (and riders' bookings) are kept.
   b.innerHTML=esc(_isUnreachable()?t('unreachableBanner'):t('offlineBannerStaff'))+(_isUnreachable()?` ${_syncBtnHtml()}`:'');
 }
-// The signed-in rider holds a ticket this phone can show with its code: a booked or checked-in place ahead, sent, and not
-// one that waits for an approval or a transfer (those draw no code). Anything else is told "No internet." alone.
+// The signed-in rider holds a ticket this phone can show with its code: a booked or checked-in place ahead, sent, on a ride
+// that is not called off, by the ticket's own rule for its code (_stcReady: on a ride staff approve, an approved place once
+// the list is published; none while an approval or a transfer is pending). Anything else is told "No internet." alone.
 function _cbTicket(){
   const c=S.loggedIn;if(!c)return false;
-  try{return getQueue().some(e=>e.customerId===c.id&&(e.status==='waiting'||e.status==='active')&&_bookingAhead(e)&&!_tkPending(e)&&(s=>!!s&&!_isApprovalRide(s)&&!_arHold(s,e))(_sessGet(e.sessionId)));}catch(_){return false;}
+  try{return getQueue().some(e=>e.customerId===c.id&&(e.status==='waiting'||e.status==='active')&&_bookingAhead(e)&&!_tkPending(e)&&(s=>!!s&&!s.cancelled_at&&s.ride_status!=='cancelled'&&_stcReady(s,[e]))(_sessGet(e.sessionId)));}catch(_){return false;}
 }
 // "Connection lost" in the dark box: never on a rider's screen while the band above already says it (cx30 52).
 function _connStaleSay(){if(S.view!=='staff'&&!_isStaffHost()&&_isOffline())return;toast(t('toastConnStale'),'error');}

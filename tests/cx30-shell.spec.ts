@@ -64,6 +64,44 @@ test.describe('@customer:offline the band with no signal', () => {
     await expect(band(page)).toHaveText('No internet.');
   });
 
+  test('a ride staff approve: the ticket is promised once the list is published and the place approved', async ({ page }) => {
+    const id = '2099-07-11-s';
+    await stubSupabase(page, {
+      sessions: [{ id, session_date: '2099-07-11', day: 'Saturday', status: 'open', capacity: 20, created_at: 1, event_kind: 'community', ride_kind: 'saturday', paid_ride: false, needs_approval: true, hide_queue: false, bike_slots: '{"_time":"06:30 - 07:00"}' }],
+      queue_entries: [booking({ session_id: id, session_date: '2099-07-11', session_day: 'Saturday', price: 0, approval: 'approved' })], bikes: [], 'rpc:community_member': true,
+    });
+    await loginCustomer(page, { id: 'c1', name: 'Spec Rider' });
+    await page.goto('/');
+    await waitForSb(page);
+    await expect(page.locator('#loading-screen')).toBeHidden();
+    await down(page);
+    const LONG = 'No internet. Your ticket and code still work.';
+    await expect(band(page)).toHaveText(LONG);
+    const set = (js: string) => page.evaluate(`(()=>{const s=_sessGet('${id}'),e=S.queue.find(x=>x.id==='q1');${js};_updateConnUI();})()`);
+    await set(`e.status='active'`); // checked in: the same ticket
+    await expect(band(page)).toHaveText(LONG);
+    await set(`e.status='waiting';e.approval='pending'`);
+    await expect(band(page)).toHaveText('No internet.');
+    await set(`e.approval='approved';s.hide_queue=true`); // approved, and the rider not told yet: the ticket draws no code
+    await expect(band(page)).toHaveText('No internet.');
+    await set(`s.hide_queue=false;s.cancelled_at='2099-07-01T10:00:00Z'`); // called off: no ticket works
+    await expect(band(page)).toHaveText('No internet.');
+  });
+
+  test('the race results page and what sticks under the top bar start under the band', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 700 });
+    await rider(page, [booking()]);
+    await down(page);
+    await expect(band(page)).toBeVisible();
+    // the three blocks alone, in the places their rules name: what is asked here is where the band puts them
+    const at = await page.evaluate(`(()=>{const h=document.getElementById('conn-banner').getBoundingClientRect().height,bar=document.getElementById('topbar').getBoundingClientRect().bottom;
+      const top=(cls,host)=>{const d=document.createElement('div');d.className=cls;host.appendChild(d);const t=parseFloat(getComputedStyle(d).top);d.remove();return t;};
+      return{h,bar,page:top('rsl-pg',document.body),side:top('reg-side',document.body),pane:top('mr2-pane',document.getElementById('tab-myrides'))};})()`) as { h: number; bar: number; page: number; side: number; pane: number };
+    expect(Math.abs(at.page - at.h)).toBeLessThan(0.6);
+    expect(at.side).toBeGreaterThanOrEqual(at.bar);
+    expect(at.pane).toBeGreaterThanOrEqual(at.bar);
+  });
+
   test('a person who is not signed in reads the short line', async ({ page }) => {
     await stubSupabase(page, { sessions, queue_entries: [booking()], bikes: [] });
     await page.goto('/');

@@ -13161,6 +13161,12 @@ body.cb-on:not(.view-staff){padding-top:var(--cb-h,0px);}
 body.cb-on:not(.view-staff) #topbar{top:var(--cb-h,0px);}
 body.cb-on:not(.view-staff) .auth-backdrop{top:var(--cb-h,0px);} /* the full pages (the rating, the waiver...) start under it too */
 body.cb-on:not(.view-staff) :is(#auth-modal.as-page,#profile-gate) .auth-backdrop{top:calc(var(--topbar-h,56px) + var(--cb-h,0px));} /* and the two that sit under the top bar */
+body.cb-on:not(.view-staff) .rsl-pg{top:var(--cb-h,0px);} /* the race results page */
+/* what sticks under the top bar on a computer: the booking's side card, and the open ticket beside the list */
+@media(min-width:1024px){body.cb-on:not(.view-staff) .reg-side{top:calc(var(--topbar-h,64px) + 24px + var(--cb-h,0px));}}
+@media(min-width:1024px) and (min-height:600px){
+  body.cb-on:not(.view-staff) #tab-myrides .mr2-pane{top:calc(var(--topbar-h,64px) + 12px + var(--cb-h,0px));max-height:calc(100 * var(--dvh) - var(--topbar-h,64px) - 12px - var(--cb-h,0px));}
+}
 /* bkx 21 (2026-12-08): the staff side never draws it over the top bar: it sits under it, and on Bookings the header's
    own Live spot says Offline instead (.cb-hdr, _updateConnBanner) */
 body.view-staff #conn-banner{top:var(--staff-top,var(--topbar-h,56px));z-index:70;padding:4px 10px;font-weight:600;letter-spacing:0;}
