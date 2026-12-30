@@ -482,6 +482,9 @@ export async function unlockStaff(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem('cq_staff', '1');
     localStorage.setItem('cq_op_name', 'Spec Staff');
+    // The new session form's groups open, as the specs written before they folded reach their fields (sessions-form.spec.ts
+    // covers a device that has opened none).
+    if (localStorage.getItem('cq_ns_open') == null) localStorage.setItem('cq_ns_open', 'kind,rep,see,bikes,place,wl,ext');
     // Bookings' week grid open, as the specs written before it folded read its cards (bookings round, 2026-12-08: a
     // device comes with the week as one line; bkx-layout.spec.ts covers that and the Week button that opens it).
     // On tonight's ride too (cq_wk_night, the sc round's C08: a device folds it on the night until staff open it there).

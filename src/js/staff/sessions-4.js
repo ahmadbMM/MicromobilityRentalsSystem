@@ -73,7 +73,9 @@ function _nsCopy(s,T){
   if(slots._wl&&typeof slots._wl==='object'){T.newSessWlMode=slots._wl.m==='pct'?'pct':'count';T.newSessWlVal=slots._wl.v!=null?String(slots._wl.v):'';}
   else{T.newSessWlMode='count';T.newSessWlVal='';}
   const m=String((slots._time)||'09:00 - 11:00').match(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})/);
+  T.newSessT1=false;
   if(m){T.newSessStartTime=m[1];T.newSessEndTime=m[2];}
+  else{const m1=_timeText(slots._time||'').match(/^\s*(\d{1,2}:\d{2})\s*$/);if(m1){T.newSessStartTime=m1[1].padStart(5,'0');T.newSessEndTime='';T.newSessT1=true;}} // one start time stays one time: its end may stay empty
   // The bike collection time is a field of the form too; a clone used to fall back to 45
   // minutes before the start whatever the original said.
   // A Petromin clone takes tonight's rule, not the time an older night was stored with (2026-11-02).
@@ -175,7 +177,7 @@ async function _fcDo(id,date,st){
 // used to start as "gather 21:00, start 23:00". Not typed = still what the form opened with or what the last pick put there. The
 // bikes go as one: their mode and counts mean nothing apart. A template's form, or a clone's, has been filled already.
 const NS_FILL_BIKES=['newSessMode','newSessTotal','newSessTypeSizes','newSessAssignedIds','newSessTypeCaps'];
-function _nsFillBlank(){return{newSessLockers:true,newSessBfMem:false,newSessBfRate:'',newSessCiwF:'',newSessCiwT:'',newSessStartTime:'21:00',newSessEndTime:'23:00',newSessSpots:'',newSessMapUrl:'',newSessPlace:'',newSessBfName:'',newSessBfUrl:'',newSessBfSel:'',newSessRoute:'',newSessGender:'',newSessCollect:'',newSessWlCollect:null,newSessWlMode:'count',newSessWlVal:'',newSessAddons:[],
+function _nsFillBlank(){return{newSessLockers:true,newSessBfMem:false,newSessBfRate:'',newSessCiwF:'',newSessCiwT:'',newSessStartTime:'21:00',newSessEndTime:'23:00',newSessT1:false,newSessSpots:'',newSessMapUrl:'',newSessPlace:'',newSessBfName:'',newSessBfUrl:'',newSessBfSel:'',newSessRoute:'',newSessGender:'',newSessCollect:'',newSessWlCollect:null,newSessWlMode:'count',newSessWlVal:'',newSessAddons:[],
   newSessMode:'counts',newSessTotal:S._nsTotal0,newSessTypeCaps:{},newSessTypeSizes:{Road:_emptySizes(),Hybrid:_emptySizes(),Mountain:_emptySizes(),Kids:_emptySizes()},newSessAssignedIds:[]};}
 // A new circuit night opens with the fleet's own numbers, whatever the last night was given (the user, 2026-12-15: "make these
 // numbers the default for new sessions"). A clone and a template keep theirs, and staff may type others.

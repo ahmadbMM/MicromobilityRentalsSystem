@@ -402,16 +402,19 @@ async function _n6sFollowApply(sess,slots,total,patch){
 // The new-session form's repeat (every week or every 2 weeks, until a date) and when riders can book (SS09, SS10).
 function _n6sSet(k,v){S[k]=v;_nsFillSync();}
 function _n6sPubSet(v){S.n6sPub=v;renderSessions();}
-function _n6sFormReset(){S.newSessNrt=false;S._nsDone=null;S.newSessLocation='';S.n6sEvery='1';S.n6sUntil='';S.n6sPub='draft';S.n6sOpensAt='';S.newSessFeat=null;S.newSessFew=false;S.newSessFewAt='';S.newSessHost='';S.newSessMf=false;S.newSessMfH=6;S.newSessBup=false;S.newSessPlace='';S.newSessPt=[];} // and the Featured switch follows the kind again (2026-11-13)
-function _n6sFormHtml(){
-  const ev=String(S.n6sEvery||'1'),pub=S.n6sPub||'draft',can=_n6sCol('opens_at');
+function _n6sFormReset(){S.newSessT1=false;S.newSessNrt=false;S._nsDone=null;S.newSessLocation='';S.n6sEvery='1';S.n6sUntil='';S.n6sPub='draft';S.n6sOpensAt='';S.newSessFeat=null;S.newSessFew=false;S.newSessFewAt='';S.newSessHost='';S.newSessMf=false;S.newSessMfH=6;S.newSessBup=false;S.newSessPlace='';S.newSessPt=[];} // and the Featured switch follows the kind again (2026-11-13)
+function _n6sRepHtml(){
+  const ev=String(S.n6sEvery||'1');
   return`<div class="form-row ss-mb16 n6s-rep">
       <div class="form-group"><label for="n6s-every">${t('n6sEvery')}</label>
         <select id="n6s-every" class="ss-mw240" data-on-change="${_on('_n6sSet','n6sEvery',_P('value'))}"><option value="1"${ev==='1'?' selected':''}>${t('n6sEvery1')}</option><option value="2"${ev==='2'?' selected':''}>${t('n6sEvery2')}</option></select></div>
       <div class="form-group"><label for="n6s-until">${t('n6sUntil')} <span class="label-hint">${t('n6sUntilHint')}</span></label>
         <input type="date" id="n6s-until" class="ss-mw240" min="${todayStr()}" value="${esc(S.n6sUntil||'')}" data-on-input="${_on('_n6sSet','n6sUntil',_P('value'))}"></div>
-    </div>
-    <div class="form-group ss-mb16 n6s-pub"><label id="n6s-pub-l">${t('n6sPubLabel')}</label>
+    </div>`;
+}
+function _n6sPubHtml(){
+  const pub=S.n6sPub||'draft',can=_n6sCol('opens_at');
+  return`<div class="form-group ss-mb16 n6s-pub"><label id="n6s-pub-l">${t('n6sPubLabel')}</label>
       <div class="toggle-group" role="group" aria-labelledby="n6s-pub-l">${[['draft','n6sPubDraft'],['open','n6sPubOpen'],['at','n6sPubAt']].map(([k,l])=>`<button type="button" class="toggle-btn${pub===k?' active':''}" aria-pressed="${pub===k}"${k==='at'&&!can?' disabled':''} data-on-click="${_on('_n6sPubSet',k)}">${t(l)}</button>`).join('')}</div>
       ${pub==='at'&&can?`<input type="datetime-local" id="n6s-opens" class="ss-mw240 ss-mt6" aria-label="${esc(t('n6sPubAt'))}" value="${esc(S.n6sOpensAt||'')}" data-on-input="${_on('_n6sSet','n6sOpensAt',_P('value'))}">`:''}
       <div class="ss-hint">${t(can?(pub==='open'?'n6sPubOpenHint':pub==='at'?'n6sPubAtHint':'n6sPubDraftHint'):'n6sNeedDb')}</div></div>`;

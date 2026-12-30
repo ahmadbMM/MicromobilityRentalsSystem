@@ -76,7 +76,7 @@ test.describe('@staff:sessions planning ahead', () => {
     });
     return asked;
   };
-  const limits = (page: Page, o: object) => page.evaluate(`S.staffOptions={...(S.staffOptions||{}),biz:${JSON.stringify(o)}};renderSessions()`);
+  const limits = (page: Page, o: object) => page.evaluate(`S.staffOptions={...(S.staffOptions||{}),biz:${JSON.stringify(o)}};selectSessionDetail('2027-01-05')`); // the session open, as a phone shows its line only then
 
   test('no limit set: no forecast is asked for and no warning is offered', async ({ page }) => {
     let asked: string[] = [];

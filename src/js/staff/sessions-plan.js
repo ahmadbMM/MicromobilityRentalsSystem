@@ -58,7 +58,7 @@ const SPL_WHY={draft:['splDraft','splOpenIt'],crew:['splNoCrew','splAddCrew'],pl
 function _splWhyTx(s,w){return t(SPL_WHY[w][0]).replace('{0}',_splDayTx(s));}
 function _splAlertsHtml(){
   if(!_editOk('sessions'))return'';
-  const h=_splDue().map(({s,why})=>`<div class="n6r-al n6r-al-amber"><strong>${esc(_splDayTx(s)+' · '+_evName(s))}</strong>${why.map(w=>`<span class="spl-why">${esc(_splWhyTx(s,w))} <button type="button" class="btn-sm btn-muted" aria-label="${esc(t(SPL_WHY[w][1])+': '+_evName(s)+' '+_splDayTx(s))}" data-on-click="${_on('_splFix',s.id,w)}">${t(SPL_WHY[w][1])}</button></span>`).join('')}</div>`).join('');
+  const h=_splDue().map(({s,why})=>`<div class="n6r-al n6r-al-amber"><strong>${esc((why.includes('draft')?'':_splDayTx(s)+' · ')+_evName(s))}</strong>${why.map(w=>`<span class="spl-why">${esc(_splWhyTx(s,w))} <button type="button" class="btn-sm btn-muted" aria-label="${esc(t(SPL_WHY[w][1])+': '+_evName(s)+' '+_splDayTx(s))}" data-on-click="${_on('_splFix',s.id,w)}">${t(SPL_WHY[w][1])}</button></span>`).join('')}</div>`).join('');
   return h+_splWxAlerts();
 }
 function _splFix(id,w){
