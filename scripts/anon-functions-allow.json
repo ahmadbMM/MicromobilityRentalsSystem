@@ -721,5 +721,12 @@
  "vendor_arrival_save",
  "vendor_count_say",
  "vendor_move",
- "vendor_team_off"
+ "vendor_team_off",
+ "customer_learn_child",
+ "public_races",
+ "announce_ask_set",
+ "announce_asks_mine",
+ "volunteer_late",
+ "volunteer_arrive_kept",
+ "volunteer_ticket_day"
 ]
