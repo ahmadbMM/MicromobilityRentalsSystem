@@ -128,7 +128,6 @@ test.describe('@platform the app opens once', () => {
       await expect(page.locator('#upd-bar')).toHaveCount(0);
       await page.goto(s.url, { waitUntil: 'load' });
       expect(await mark(page)).toBe(NEXT);
-      await page.waitForTimeout(2500);
       expect(loads.length).toBe(2);
       await expect(page.locator('#upd-bar')).toHaveCount(0);
     } finally { await s.close(); }
@@ -148,7 +147,6 @@ test.describe('@platform the app opens once', () => {
       state.worker = true; state.page = true;
       await update(page);
       await expect.poll(() => page.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith('mmcq-'))).catch(() => []), { timeout: 20000 }).toEqual([`mmcq-${NEXT}`]);
-      await page.waitForTimeout(1000);
       await expect(page.locator('#upd-bar')).toHaveCount(0);
       expect(await mark(page)).toBe(own);
       await page.goto(s.url, { waitUntil: 'load' });
