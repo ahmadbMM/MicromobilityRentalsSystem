@@ -106,7 +106,7 @@ function renderDashboard(){
     return`<button type="button" class="dash-row"${okQ?` data-on-click="${_on("_on_renderDashboard_1",_EV,_EL,x.id)}"`:okSs?` data-on-click="${_on("_gsGo","sess",x.id)}"`:' disabled'}>${_sessMk(x,16)}
       <span class="dash-row-main"><strong>${esc(_evName(x))}${_sgChip(x)?' '+_sgChip(x):''}</strong><small>${esc(_sessAt(x))} · <span class="dash-st st-${esc(x.status||'')}">${esc(t(_own(SESS_STATUS_KEY,x.status)?SESS_STATUS_KEY[x.status]:'statusClosed'))}</span></small></span>
       <em>${n}/${_placesCap(x)}</em></button>${_n6uJumps(x)}`;}).join(''):`<div class="empty-state">${t('daySheetNone')}${newSs?`<div class="dash-empty-go"><button type="button" class="btn-secondary" data-on-click="${_on("_on_renderDashboard_2",_EV,_EL)}">${t('newSession')}</button></div>`:''}</div>`;
-  const alerts=_ntRows();
+  const alerts=_ntRows().filter(x=>x.k!=='news'); // an update to read is the bell's alone
   // an alert: its mark, what it is and how many, as a count badge in its tone (the bell's sentence without its number)
   const alertHtml=alerts.length?alerts.map(r=>{const lbl=t(r.key).replace(/\s*[:\uFF1A]\s*\{0\}\s*$/,'');
     return`<button type="button" class="dash-row dash-alert"${_n6tDashOk(r.go)?` data-on-click="${_on(...r.go)}"`:' disabled'}>${_artIcon(_own(DASH_AL_IC,r.k)?DASH_AL_IC[r.k]:'bell',16)}<span class="dash-row-main">${esc(lbl.includes('{0}')?r.txt:lbl)}</span><span class="dash-n ${r.c}">${r.n}</span></button>`;}).join(''):_emptyState(t('dashAllClear'));
