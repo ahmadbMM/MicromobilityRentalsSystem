@@ -7846,8 +7846,9 @@ html[data-staff-theme="dark"] #checkin-modal .ci-out.active{background:color-mix
    To staff list / Add a booking row still shows above the sticky footer (axe target-size) */
 @media(max-width:767px){body.view-staff #checkin-modal .bkm-cbf{margin:6px 0 4px;}}
 .ack-fit{display:flex;flex-wrap:wrap;gap:8px;margin-block:10px;}
-.ack-fit .toggle-btn{min-width:52px;min-height:44px;}
-.ack-fit .ack-sug{border-color:var(--text);font-weight:700;}
+.ack-fit .toggle-btn{flex:1 1 44px;min-width:44px;min-height:44px;padding-inline:4px;}
+#zk-fit .toggle-btn{min-width:52px;}
+#bcw-page .zk-act:disabled{opacity:.45;cursor:not-allowed;}
 .ack-fit-who{margin:0;}
 .ack-fit-msg{margin:0;color:var(--red);font-weight:600;}
 #checkin-modal .ci-bk-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;}
@@ -7923,7 +7924,7 @@ html[data-staff-theme="dark"] #checkin-modal .ci-out.active{background:color-mix
 /* The mode bar (S04): one of four, a segmented control; Keep scanning and Sound small icon toggles; Close a real button.
    On a phone the foot (modes, toggles, Close) stays pinned at the bottom of the sheet (S13). */
 #scan-modal .scan-modes{display:flex;gap:0;margin-top:8px;padding:3px;border-radius:var(--sf-r-ctl);background:var(--s3);border:1px solid var(--border);}
-#scan-modal .scan-seg{flex:1 1 0;min-width:0;min-height:40px;margin:0;padding:6px 4px;border:0;border-radius:var(--sf-r-ctl);background:transparent;color:var(--text);font:inherit;font-size:var(--sf-fs-xs);font-weight:600;line-height:1.15;white-space:normal;cursor:pointer;}
+#scan-modal .scan-seg{flex:1 1 0;min-width:min-content;min-height:40px;margin:0;padding:6px 2px;border:0;border-radius:var(--sf-r-ctl);background:transparent;color:var(--text);font:inherit;font-size:var(--sf-fs-xs);font-weight:600;line-height:1.15;white-space:normal;cursor:pointer;}
 #scan-modal .scan-seg.active{background:var(--ac-fill);color:#ffffff;}
 #scan-modal .scan-ft{position:sticky;bottom:0;z-index:var(--z-lift-2);background:inherit;padding-bottom:4px;}
 #scan-modal .scan-ftr{display:flex;align-items:center;gap:6px;margin-top:8px;}
@@ -8228,7 +8229,7 @@ body.view-staff.ci-top #checkin-modal .modal-backdrop{z-index:var(--z-side-dialo
 /* Paid with (optional): Cash / Card / Bank transfer under a Paid choice - the check-in, the return sheets, the pay menu. */
 .pm-how{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;}
 .pm-how-l{font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);margin-inline-end:2px;}
-.pm-how .pm-m.toggle-btn{flex:1 1 0;min-width:0;min-height:36px;padding:6px 8px;font-size:var(--sf-fs-xs);}
+.pm-how .pm-m.toggle-btn{flex:1 1 0;min-width:max-content;min-height:36px;padding:6px 8px;font-size:var(--sf-fs-xs);}
 .modal-backdrop.row-sheet-bg.pay-menu-c{align-items:center;justify-content:center;padding:12px;}
 .pay-menu-c .row-sheet,html[dir="rtl"] .pay-menu-c .row-sheet{width:min(360px,100%);height:auto;max-height:calc(85svh / var(--sf-z,1));border-radius:var(--sf-r-sheet);border:1px solid var(--border);animation-name:rowSheetUp;}
 .pay-menu-c .row-sheet-list{flex:none;}

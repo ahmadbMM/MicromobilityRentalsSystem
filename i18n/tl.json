@@ -1647,8 +1647,6 @@
   "ciBikeMaint": "Nasa maintenance",
   "ciBikeRetired": "Retirado",
   "ciBikeLooking": "Hinahanap…",
-  "ciLinkTag": "I-link ang tag na ito sa bisikleta {0}",
-  "ciTagLinked": "Na-link ang tag sa bisikleta {0}",
   "nfcRcptMatch": "Tugma sa booking",
   "nfcRcptMismatch": "Naka-book ang {0} - ang bisikletang ito ay {1}",
   "nfcRcptUndone": "Inalis ang bisikleta sa check-in",

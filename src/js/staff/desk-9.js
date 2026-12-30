@@ -34,9 +34,9 @@ function _ackFitPaint(){
   const cur=F.ty?_fitKept(e,F.ty):'',ch=(v,l,on,fn,x)=>`<button type="button" class="toggle-btn${on?' active':''}${x||''}" aria-pressed="${!!on}"${F.busy||fn==='_ackFitPick'&&!F.ty?' disabled':''} data-on-click="${_on(fn,v)}">${esc(l)}</button>`;
   _dkSheet(t('ackFitT'),`<p class="ack-fit-who"><b><bdi dir="ltr">#${esc(String(e.queueNum??''))}</bdi> <bdi>${esc(e.name||'')}</bdi></b>${F.ty?' · '+esc(typeLabel(F.ty)):''}${e.height?` · <bdi>${esc(e.height+' '+t('cmUnit'))}</bdi>`:''}</p>
     ${F.any?`<div class="ack-fit" role="group" aria-label="${esc(t('bikeTypeLabel'))}">${['Road','Hybrid','Mountain'].map(v=>ch(v,typeLabel(v),F.ty===v,'_ackFitType')).join('')}</div>`:''}
-    <div class="ack-fit" id="ack-fit" role="group" aria-label="${esc(t('ackFitT'))}">${ACK_SIZES.map(z=>ch(z,z,cur===z,'_ackFitPick',z===F.sug?' ack-sug':'')).join('')}</div>
+    <div class="ack-fit" id="ack-fit" role="group" aria-label="${esc(t('ackFitT'))}">${ACK_SIZES.map(z=>ch(z,z,z===(F.sug||cur),'_ackFitPick')).join('')}</div>
     <p id="ack-fit-msg" class="ack-fit-msg" role="alert">${esc(F.msg)}</p>`);
-  const f=document.querySelector('#ack-fit .ack-sug')||document.querySelector('#ack-fit .active')||document.querySelector('#ack-fit button:not([disabled])');if(f)f.focus();
+  const f=document.querySelector('#ack-fit .active')||document.querySelector('#ack-fit button:not([disabled])');if(f)f.focus();
 }
 function _ackFitType(v){const F=S._ackFit;if(F&&!F.busy){F.ty=v;F.msg='';_ackFitPaint();}}
 async function _ackFitPick(z){

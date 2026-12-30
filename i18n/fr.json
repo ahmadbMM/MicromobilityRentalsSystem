@@ -1647,8 +1647,6 @@
   "ciBikeMaint": "En maintenance",
   "ciBikeRetired": "Retiré",
   "ciBikeLooking": "Recherche…",
-  "ciLinkTag": "Associer ce tag au vélo {0}",
-  "ciTagLinked": "Tag associé au vélo {0}",
   "nfcRcptMatch": "Correspond à la réservation",
   "nfcRcptMismatch": "Réservé : {0} - ce vélo : {1}",
   "nfcRcptUndone": "Vélo retiré de l'enregistrement",

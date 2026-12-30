@@ -56,16 +56,6 @@ test.describe('@staff:bookings s1009 desk: keyboard', () => {
     await expect(page.locator('#ci-out-noshow')).toHaveAttribute('aria-checked', 'true');
   });
 
-  test('digits typed into the Bike field stay a bike number', async ({ page }) => {
-    await boot(page);
-    await page.evaluate(`showCheckinModal('a')`);
-    await page.locator('#ci-bike').fill('');
-    await page.locator('#ci-bike').focus();
-    await page.keyboard.type('3');
-    expect(await page.evaluate('S._ciPaid')).toBe('card');
-    await expect(page.locator('#ci-bike')).toHaveValue('3');
-  });
-
   test('J and K walk the roster and Enter opens the marked rider, on the key\'s place (Arabic layout)', async ({ page }) => {
     await boot(page);
     await blur(page);

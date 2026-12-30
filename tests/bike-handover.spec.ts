@@ -254,14 +254,6 @@ test.describe('the quick check-in', () => {
     await expect(page.locator('#ci-confirm')).toBeEnabled();
   });
 
-  test('"Link this tag" offers only the number just keyed in for this rider', async ({ page }) => {
-    await boot(page, fx({ 'rpc:staff_resolve_bike': { found: false } }));
-    const offer = (last: string) => page.evaluate(`(async()=>{showCheckinModal('e1');S._ciLastNumber=${last};S._ciBikeCode='04A1B2C3D4E5';await _ciResolve('04A1B2C3D4E5');return !!S._ciLinkOffer;})()`);
-    expect(await offer(`{bike:getBikes()[0],ci:'e1',at:Date.now()}`)).toBe(true);
-    expect(await offer(`{bike:getBikes()[0],ci:'e1',at:Date.now()-20*60000}`)).toBe(false); // twenty minutes ago
-    expect(await offer(`{bike:getBikes()[0],ci:'e9',at:Date.now()}`)).toBe(false); // for another rider
-  });
-
   test('a bike sticker scanned from inside a check-in keeps Keep scanning going', async ({ page }) => {
     await boot(page, fx());
     const after = (ciOpen: boolean) => page.evaluate(`(()=>{S._ciId=${ciOpen ? "'e1'" : 'null'};_scanResume=true;_scanCount=3;closeScanModal(false);const r=[_scanResume,_scanCount];S._ciId=null;return r;})()`);

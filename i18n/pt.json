@@ -1647,8 +1647,6 @@
   "ciBikeMaint": "Em manutenção",
   "ciBikeRetired": "Desativada",
   "ciBikeLooking": "Procurando…",
-  "ciLinkTag": "Vincular esta etiqueta à bicicleta {0}",
-  "ciTagLinked": "Etiqueta vinculada à bicicleta {0}",
   "nfcRcptMatch": "Corresponde à reserva",
   "nfcRcptMismatch": "Reservado: {0} - esta bicicleta: {1}",
   "nfcRcptUndone": "Bicicleta retirada do check-in",

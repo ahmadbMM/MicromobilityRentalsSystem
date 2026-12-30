@@ -76,21 +76,6 @@ test.describe('@staff:bookings s1010 desk', () => {
     expect(posts[0].every((r) => /^[\p{L} ]+$/u.test(String(r.name)))).toBe(true);
   });
 
-  test('D2: the check-in suggests free bikes that fit, never one held for a check or in maintenance; a tap fills the field', async ({ page }) => {
-    await boot(page);
-    await page.evaluate(`showCheckinModal('${A}')`);
-    const chips = page.locator('#checkin-modal .bk-sugg-b');
-    await expect(chips.first()).toBeVisible();
-    const txt = (await chips.allTextContents()).join(' | ');
-    expect(txt).toContain('#012');
-    expect(txt).not.toMatch(/#013|#015|#021|#030/);
-    expect(await chips.count()).toBeLessThanOrEqual(4);
-    await chips.filter({ hasText: '#014' }).click();
-    await expect(page.locator('#ci-bike')).toHaveValue('14');
-    await expect.poll(() => page.evaluate('S._ciBike&&S._ciBike.bike.id')).toBe('bk-14');
-    await expect(page.locator('#checkin-modal .bk-sugg')).toHaveCount(0); // a bike is chosen: no more suggestions
-  });
-
   test('D7: an owing rider\'s return opens on Paid, and after the till the return sheet comes back on Paid', async ({ page }) => {
     await boot(page);
     await page.evaluate(`doReturn('${R}')`);

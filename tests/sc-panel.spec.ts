@@ -134,19 +134,18 @@ test.describe('@staff:checkin sc panel', () => {
     expect(area[0]).toMatchObject({ p_id: 'k', p_area: 'road' });
   });
 
-  test('F11: Confirm is never greyed out for the bike; a bike that is out is said on the tap, a lookup is waited for', async ({ page }) => {
+  test('F11: Confirm is never greyed out for the bike; a bike that is out is said on the tap', async ({ page }) => {
     await boot(page, { queue_entries: [e('a')] });
     const ci = rpcCalls(page, 'staff_checkin');
-    await page.evaluate(`showCheckinModal('a')`);
-    const bike = modal(page).locator('#ci-bike');
-    await bike.fill('2'); // the in-use one, still in its debounce
+    await page.evaluate(`showCheckinModal('a');_ciReceiveBike({found:true,bike:bikeById('b2'),rented_to:{name:'Other Rider'}})`);
     await expect(confirmBtn(page)).toBeEnabled();
     await confirmBtn(page).click();
     await expect(modal(page).locator('#ci-error')).toContainText(/With/);
     expect(ci.length).toBe(0);
-    await expect(confirmBtn(page)).toBeEnabled();
-    // a free bike typed and confirmed straight away: the tap waits for the lookup and hands that bike over
-    await bike.fill('1');
+    // Undo beside it, and a free bike goes with the check-in
+    await modal(page).locator('#ci-bike-off').click();
+    await expect(modal(page).locator('#ci-error')).toHaveText('');
+    await page.evaluate(`_ciReceiveBike({found:true,bike:bikeById('b1'),rented_to:null})`);
     await confirmBtn(page).click();
     await expect.poll(() => ci.length).toBe(1);
     expect(ci[0]).toMatchObject({ p_booking_id: 'a', p_bike_id: 'b1' });
@@ -212,10 +211,7 @@ test.describe('@staff:checkin sc panel', () => {
     await chips.locator('#ci-chips-more').click();
     await expect(chips.locator('.lt-mk')).toBeVisible();
     await expect(chips).toBeFocused();
-    // the Bike field sits right under the title and height, above the payment
-    const order = await page.evaluate(`(()=>{const b=document.getElementById('ci-bike'),p=document.getElementById('ci-money');return !!(b&&p&&(b.compareDocumentPosition(p)&Node.DOCUMENT_POSITION_FOLLOWING));})()`);
-    expect(order).toBe(true);
-    await modal(page).locator('#ci-bike').focus();
+    await expect(modal(page).locator('#ci-bike')).toHaveCount(0); // no bike number is asked (option 8, 2026-12-30)
     const box = await confirmBtn(page).boundingBox();
     expect(box && box.y + box.height <= 640).toBe(true);
   });

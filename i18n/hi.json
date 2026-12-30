@@ -1647,8 +1647,6 @@
   "ciBikeMaint": "रखरखाव में",
   "ciBikeRetired": "सेवानिवृत्त",
   "ciBikeLooking": "खोज रहे हैं…",
-  "ciLinkTag": "यह टैग साइकिल {0} से जोड़ें",
-  "ciTagLinked": "टैग साइकिल {0} से जुड़ा",
   "nfcRcptMatch": "बुकिंग से मेल खाती है",
   "nfcRcptMismatch": "बुक किया {0} - यह साइकिल {1}",
   "nfcRcptUndone": "साइकिल चेक-इन से हटा दी गई",

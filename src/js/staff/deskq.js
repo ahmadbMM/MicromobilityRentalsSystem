@@ -145,9 +145,9 @@ async function _ackHWrite(a){
   const r=await sb.rpc('staff_rider_height',a);
   if(!r||!r.error||!_rpcAbsent(r.error))return r;
   const w=await sb.from('queue_entries').update({height:a.p_height,size:a.p_size||null}).eq('id',a.p_booking).select('id'); // fire-and-forget: the caller reads the answer
-  if(w&&w.error)return w;
+  if(w&&w.error)return{error:w.error};
   const e=_qGet(a.p_booking),c=e&&e.customerId?_custById(e.customerId):null,n=s=>String(s||'').trim().toLowerCase();
-  if(c&&n(c.name)===n(e.name)){const u=await sb.from('customers').update({height:a.p_height}).eq('id',c.id);if(u&&u.error)return u;}
+  if(c&&n(c.name)===n(e.name)){const u=await sb.from('customers').update({height:a.p_height}).eq('id',c.id);if(u&&u.error)return{error:u.error};}
   return{data:{ok:_landed(w)}};
 }
 // One change sent: {ok,data}, {net} (no answer: tried again later) or {why} (refused: needs attention).
