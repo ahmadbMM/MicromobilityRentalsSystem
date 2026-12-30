@@ -11411,6 +11411,28 @@ body:not(.view-staff) .pl-pop .pl-acts>.btn-primary{flex-basis:100%;}
 body:not(.view-staff) .pl-pop .pl-acts svg{flex:none;}
 /* Help when I arrive (card 64): its row under the Riding form, and the pop-up with the ticks and the yes */
 body:not(.view-staff) #tab-account .har-list{margin-top:16px;}
+/* Riders I book for (Account > Your details; rider part 'arrive'): one card, a rider to a row, Remove at its end */
+body:not(.view-staff) #tab-account .abf-list ul{margin:0;padding:0;list-style:none;border-radius:var(--r-card);background:var(--card);box-shadow:var(--pl-1);overflow:hidden;}
+body:not(.view-staff) #tab-account .abf-list li{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px;}
+body:not(.view-staff) #tab-account .abf-list li+li{box-shadow:inset 0 1px 0 var(--line);}
+body:not(.view-staff) #tab-account .abf-list .abf-w{flex:1 1 auto;min-width:0;}
+body:not(.view-staff) #tab-account .abf-list .abf-n{display:block;font-size:var(--fs-15);font-weight:500;line-height:1.3;color:var(--ink);overflow-wrap:anywhere;}
+body:not(.view-staff) #tab-account .abf-list .abf-d{display:block;margin-top:2px;font-size:var(--fs-13);line-height:1.4;color:var(--ink-2);}
+body:not(.view-staff) #tab-account .abf-list .abf-x{flex:none;min-height:44px;margin:0;margin-inline-end:-10px;padding:0 10px;border:0;border-radius:var(--r-ctl);background:none;color:var(--red);font:inherit;font-size:var(--fs-15);font-weight:600;cursor:pointer;}
+body:not(.view-staff) #tab-account .abf-list .abf-x:hover{background:var(--card-2);}
+body:not(.view-staff) #tab-account .abf-list .abf-x:focus-visible{outline:2px solid var(--go);outline-offset:-2px;}
+body:not(.view-staff) #tab-account .abf-list .abf-x:disabled{color:var(--ink-3);cursor:default;}
+body:not(.view-staff) #tab-account .abf-list .abf-none{margin:0;padding:20px 16px;border-radius:var(--r-card);background:var(--card);box-shadow:var(--pl-1);font-size:var(--fs-15);line-height:1.45;color:var(--ink-2);}
+body:not(.view-staff) #tab-account .abf-list .abf-again{min-height:48px;margin:12px 0 0;}
+/* Text size (Account > Settings; the same part): three choices as the cancel pop-up's, the one in use washed green */
+body:not(.view-staff) #tab-account .ats-opts{border-radius:var(--r-card);background:var(--card);box-shadow:var(--pl-1);overflow:hidden;}
+body:not(.view-staff) #tab-account .ats-opts .ats-opt{position:relative;display:flex;align-items:center;gap:12px;min-height:56px;margin:0;padding:10px 16px;font-size:var(--fs-15);font-weight:500;line-height:1.3;color:var(--ink);cursor:pointer;}
+body:not(.view-staff) #tab-account .ats-opts .ats-opt+.ats-opt{box-shadow:inset 0 1px 0 var(--line);}
+body:not(.view-staff) #tab-account .ats-opts .ats-opt input{position:absolute;inset-inline-start:16px;width:20px;height:20px;margin:0;opacity:0;}
+body:not(.view-staff) #tab-account .ats-opts .ats-dot{flex:none;width:20px;height:20px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line-3);}
+body:not(.view-staff) #tab-account .ats-opts input:checked+.ats-dot{box-shadow:inset 0 0 0 6px var(--go);}
+body:not(.view-staff) #tab-account .ats-opts .ats-opt:has(input:checked){background:var(--go-wash);font-weight:600;}
+body:not(.view-staff) #tab-account .ats-opts input:focus-visible+.ats-dot{outline:2px solid var(--go);outline-offset:2px;}
 /* A rider's own ticket (card 51): the button on their row, and its pop-up (rider part 'mates') */
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .cu-tr-row .mt-send{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;padding:8px 14px;font-size:var(--fs-13);font-weight:600;}
 body:not(.view-staff) .mt-pop{position:relative;width:min(380px,calc(100vw - 32px));max-height:calc(100 * var(--dvh,1vh) - 40px);padding:20px;overflow:hidden auto;text-align:start;}
@@ -19154,6 +19176,45 @@ body:not(.view-staff) .landing-events-grid .landing-event-card.ev-community>.lec
    smaller) up to 135% (the largest accessibility sizes would break the cards). Staff pages and inputs keep their own sizes. */
 html.ios-dt:has(> body:not(.view-staff)){font:-apple-system-body;}
 html.ios-dt body:not(.view-staff){--fs-u:clamp(1px, calc(1rem / 17), 1.35px);}
+/* The rider's own text size (Account > Settings > Text size: html[data-rfs], set by the head script before the first paint):
+   Large is 115% and Larger 130% of the same unit, on rider screens only. An iPhone or iPad starts from the phone's own size
+   and stops where it already did, at 135%. */
+html[data-rfs="115"] body:not(.view-staff){--fs-u:calc(.0625rem * 1.15);}
+html[data-rfs="130"] body:not(.view-staff){--fs-u:calc(.0625rem * 1.3);}
+html.ios-dt[data-rfs="115"] body:not(.view-staff){--fs-u:clamp(1.15px, calc(1rem / 17 * 1.15), 1.35px);}
+html.ios-dt[data-rfs="130"] body:not(.view-staff){--fs-u:clamp(1.3px, calc(1rem / 17 * 1.3), 1.35px);}
+/* What Large and Larger need on a phone, so that no word is cut, broken in two or drawn over another (every rider screen
+   and pop-up seen at 320 to 390px in English, Arabic, Malay and Portuguese): Account's rows put the value under the name
+   (the empty ::after keeps a row without a value centred); its three-part switch and the Community page's take one step
+   less on the narrowest phones; the T-shirt sizes' "Not set", each bike on the riders step and Help's two buttons take a row of their own; a
+   ticket's date may break; a mobile number's box gives way to its digits; a date card's name takes two lines; the long titles and the T100 card's words take a step less on the narrowest; the count beside "Badges to earn" goes under it; the tab bar's names stop at 12px (13px with
+   four tabs), where they still fit side by side. */
+@media (max-width:480px){
+  html[data-rfs] body:not(.view-staff) #tab-account .acc-menu .acc-row:not([hidden]){display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:0 12px;align-content:center;}
+  html[data-rfs] body:not(.view-staff) #tab-account .acc-menu .acc-row-ic{grid-row:1 / span 2;}
+  html[data-rfs] body:not(.view-staff) #tab-account .acc-menu .acc-row-t{grid-column:2;white-space:normal;overflow-wrap:anywhere;}
+  html[data-rfs] body:not(.view-staff) #tab-account .acc-menu .acc-row-v{grid-column:2;grid-row:2;max-width:none;text-align:start;white-space:normal;overflow-wrap:anywhere;}
+  html[data-rfs] body:not(.view-staff) #tab-account .acc-menu .acc-row>.cu-ic{grid-column:3;grid-row:1 / span 2;}
+  html[data-rfs] body:not(.view-staff) #tab-account .acc-menu .acc-row:not([hidden])::after{content:'';grid-column:2;grid-row:2;}
+  html[data-rfs] body:not(.view-staff) .tsz-grid.tsz-none>.tsz-b:first-child{grid-column:1 / -1;}
+  html[data-rfs] body:not(.view-staff) .bk-tiles .bk-tile{grid-column:1 / -1;flex-direction:row;gap:10px;padding:8px 10px;text-align:start;}
+  html[data-rfs] body:not(.view-staff) .bk-tiles .bk-tile .bk-pic{width:80px;}
+  html[data-rfs] body:not(.view-staff) .bk-tiles .bk-tile .bk-t{flex:1;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;}
+  html[data-rfs] body:not(.view-staff) .rh-talk{grid-template-columns:1fr;}
+  html[data-rfs] body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when :is(.tk-seg,.tk-collect){white-space:normal;}
+  html[data-rfs] body:not(.view-staff) .sess-card:has(>.sess-band)>.sess-card-kicker .sess-comm-chip.has-ic{flex:0 1 auto;white-space:normal;font-size:var(--fs-17);}
+  html[data-rfs] body:not(.view-staff) .mr-bm-t{flex-wrap:wrap;row-gap:4px;}
+  html[data-rfs] body:not(.view-staff) .cust-bnav-btn{font-size:min(var(--fs-12), .8125rem);}
+  html[data-rfs] body:not(.view-staff) .cust-bnav-grid.bnav-5>.cust-bnav-btn span{font-size:min(calc(10 * var(--fs-u)), .75rem);}
+}
+@media (max-width:380px){
+  html[data-rfs] body:not(.view-staff) :is(#tab-account .acc-view,#tab-members .hub-sec){flex:1 1 auto;padding:0 6px;font-size:var(--fs-13);}
+  html[data-rfs] body:not(.view-staff) .phone-row .phone-num{min-width:0;padding-inline:8px;} /* a mobile number whole, beside its code */
+  html[data-rfs] body:not(.view-staff) .phone-row .phone-cc{width:96px!important;padding-inline:8px 28px;}
+  html[data-rfs] body:not(.view-staff) .pg-title{font-size:var(--fs-20);}
+  html[data-rfs] body:not(.view-staff) .t1-flow-head{flex-direction:column;align-items:flex-start;}
+  html[data-rfs] body:not(.view-staff) .t1-hero .t1-hero-cta{font-size:var(--fs-12);}
+}
 
 /* ── Race results (2026-12-01, rider-results.js): the post's pop-up, Account > Results, the Community card ── */
 .rsl-box{max-width:560px;width:calc(100% - 24px);}
