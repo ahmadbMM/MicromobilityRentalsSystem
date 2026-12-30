@@ -140,13 +140,13 @@ function _incSheet(name,w){
 function _incPress(g,k){document.querySelectorAll(`#desk-sheet .inc-k[data-g="${g}"]`).forEach(b=>b.setAttribute('aria-pressed',String(b.getAttribute('data-k')===k)));const er=document.getElementById('inc-err');if(er)er.textContent='';}
 function _incKind(k){S._incKind=k;_incPress('k',k);}
 function _incSevSet(k){S._incSev=S._incSev===k?'':k;_incPress('s',S._incSev);}
-function _incPhHtml(){const u=S._incPh,b=S._incPhB;return`${u?`<img src="${esc(u)}" alt="${esc(t('incdPhoto'))}" class="flx-rt-thumb">`:''}<label class="btn-secondary btn-sm flx-rt-pbtn">${t(b?'retPhotoBusy':u?'retPhotoAgain':'retPhotoAdd')}<input type="file" accept="image/*" capture="environment" class="flx-file-in" aria-labelledby="inc-ph-l" data-on-change="${_on('_incPhPick',_EL)}"${b?' disabled':''}></label>`;}
+function _incPhHtml(){const u=S._incPh,b=S._incPhB;return`${u?`<img ${_sphA(u,'src')} alt="${esc(t('incdPhoto'))}" class="flx-rt-thumb">`:''}<label class="btn-secondary btn-sm flx-rt-pbtn">${t(b?'retPhotoBusy':u?'retPhotoAgain':'retPhotoAdd')}<input type="file" accept="image/*" capture="environment" class="flx-file-in" aria-labelledby="inc-ph-l" data-on-change="${_on('_incPhPick',_EL)}"${b?' disabled':''}></label>`;}
 // A picture belongs to the sheet it was picked on: one still going when that sheet closed is left out of the next.
 function _incPhPick(el){
   if(!(el.files&&el.files[0]))return;
   const n=S._incPhN,draw=()=>{const h=document.getElementById('inc-ph');if(h)h.innerHTML=_incPhHtml();};
   const done=u=>{if(S._incPhN!==n)return;S._incPhB=false;if(/^https:\/\//.test(u||''))S._incPh=u;else{const er=document.getElementById('inc-err');if(er)er.textContent=t('retPhotoFail');}draw();};
-  S._incPhB=true;pickImage(el,done,1280,false,()=>done(''));draw();
+  S._incPhB=true;pickImage(el,done,1280,false,()=>done(''),_sphOut);draw();
 }
 async function _incSave(){
   const bid=S._incBid,sid=S._incSid,k=S._incKind,er=document.getElementById('inc-err');if(!(bid||sid)||S._incBusy||S._incPhB)return;
@@ -195,7 +195,7 @@ function _incHList(){
   const H=_incH(),L=_incHShown();if(!L.length)return _emptyState(t((H.rows||[]).length?'sfsNoMatch':'incdNone'));
   return`<ul class="inc-list inc-hist">${L.slice(0,H.n).map(x=>{
     const v2='status' in x,st=_own(INC_ST,x.status)?x.status:'closed',li=_incLi(x,`${v2?`<span class="inc-st inc-st-${st}">${esc(t(INC_ST[st]))}</span>`:''}<b>${esc(x.rider_name||'—')}</b> · `);
-    return v2?li.replace(/<\/li>$/,()=>`${x.photo&&/^https:\/\//.test(x.photo)?`<a href="${esc(x.photo)}" target="_blank" rel="noopener" class="flx-inc-ph"><img loading="lazy" decoding="async" src="${esc(x.photo)}" alt="${esc(t('incdPhoto'))}"></a>`:''}${x.action_taken?`<div class="inc-act"><b>${esc(t('incdAction'))}</b> · ${esc(x.reviewed_name||'—')}<div class="inc-note">${esc(x.action_taken)}</div></div>`:''}<div class="inc-acts"><button type="button" class="btn-sm ${st==='closed'?'btn-muted':'btn-secondary'}" data-on-click="${_on('_incRev',String(x.id))}">${esc(t(st==='closed'?'editBtn':'mkReview'))}</button></div></li>`):li;}).join('')}</ul>
+    return v2?li.replace(/<\/li>$/,()=>`${x.photo&&/^https:\/\//.test(x.photo)?`<a ${_sphA(x.photo,'href')} target="_blank" rel="noopener" class="flx-inc-ph"><img loading="lazy" decoding="async" ${_sphA(x.photo,'src')} alt="${esc(t('incdPhoto'))}"></a>`:''}${x.action_taken?`<div class="inc-act"><b>${esc(t('incdAction'))}</b> · ${esc(x.reviewed_name||'—')}<div class="inc-note">${esc(x.action_taken)}</div></div>`:''}<div class="inc-acts"><button type="button" class="btn-sm ${st==='closed'?'btn-muted':'btn-secondary'}" data-on-click="${_on('_incRev',String(x.id))}">${esc(t(st==='closed'?'editBtn':'mkReview'))}</button></div></li>`):li;}).join('')}</ul>
     ${_nOfM(Math.min(H.n,L.length),L.length,_on('_incHMore'),40,'inc-more')}`;
 }
 function _incHDraw(){

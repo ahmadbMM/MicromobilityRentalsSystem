@@ -1186,7 +1186,7 @@ async function _tmSave(uid){
   if(!await askConfirm({title:what,body:_scYAccBody(a,d),confirmLabel:t('saveBtn'),confirmClass:d.role==='admin'&&a.role!=='admin'?'btn-red':'btn-primary'}))return;
   if(!await _pinApprove(what))return;
   const lv=_tmLists(d);
-  const r=await sb.rpc('staff_set_access',{p_user:uid,p_role:d.role,p_view:_modSend(lv.view,_roleTabs(d.role)),p_edit:_modSend(lv.edit,_roleTabs(d.role))}); // the sections _modIds derives stay off the wire
+  const r=await _rauRpc(()=>sb.rpc('staff_set_access',{p_user:uid,p_role:d.role,p_view:_modSend(lv.view,_roleTabs(d.role)),p_edit:_modSend(lv.edit,_roleTabs(d.role))}));if(r===null)return; // the sections _modIds derives stay off the wire
   if(_writeErr(r,'staff access'))return;
   const pc=_tmCapsOut(uid,d);
   if(pc){ // what the account may do besides its sections (2026-10-09)

@@ -576,7 +576,8 @@ function _vrbHtml(d,o,b){
 }
 // The workbook: one sheet per table, each a stored (uncompressed) zip part. Styles: 0 plain, 1 the heading row,
 // 2 the waitlist, 3 and 4 a team's two tints (every other team), 5 a bold line (a total).
-function _vrbXlsx(sheets,fname){
+function _vrbXlsx(sheets,fname,ok){
+  if(ok!==1&&_biz('reauth_on',false)===true&&(sheets||[]).some(x=>_piiCols(x&&x.head).length)){_reauth().then(y=>{if(y)_vrbXlsx(sheets,fname,1);});return;} // as _downloadCsv
   const X=v=>String(v).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F￾￿]/g,'').replace(/[<>&"]/g,c=>'&#'+c.charCodeAt(0)+';');
   const col=i=>(i>=26?String.fromCharCode(64+Math.floor(i/26)):'')+String.fromCharCode(65+i%26);
   const O='http://schemas.openxmlformats.org/',M=O+'spreadsheetml/2006/main',R=O+'officeDocument/2006/relationships',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';

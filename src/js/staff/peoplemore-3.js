@@ -274,7 +274,7 @@ async function printAccountReport(){
   if(!await _acrSpReady(_accOpts()))return;
   const n=_accRows().length; // every account read once here, not once more for the log line
   if(!n){toast(t('toastNoExport'),'warning');return;}
-  if(!await _pinApprove(t('acrTitle')))return;
+  if(!await _pinApprove(t('acrTitle'))||!await _reauth())return;
   // the keypad's tap may no longer count as the one that opens a window: say so, the PIN holds for the next tap
   if(!_openReport(_accReportHtml(),1200,800)){toast(t('repPopupBlocked'),'info');return;}
   logAction(t('logPrintedReport'));_piiExport(t('acrTitle'),n,_piiCols(_accSelCols().map(c=>t(c.key))),'print');
@@ -287,7 +287,7 @@ async function exportAccountsCsv(){
   if(!await _acrSpReady(_accOpts()))return;
   const rows=_accRows();
   if(!rows.length){toast(t('toastNoExport'),'warning');return;}
-  if(!await _pinApprove(t('acrTitle')))return;
+  if(!await _pinApprove(t('acrTitle'))||!await _reauth())return;
   const cols=_accSelCols();
   const o=_accOpts();
   // the chosen summaries follow the accounts as blocks: title row, then label / count / share

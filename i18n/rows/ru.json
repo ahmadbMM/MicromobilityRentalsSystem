@@ -1,4 +1,8 @@
 {
+  "Signed in on a new phone": "Вход с нового телефона",
+  "Signed in on a new computer": "Вход с нового компьютера",
+  "Not me": "Это не я",
+  "Every other device is signed out, then a new password is asked for.": "На всех других устройствах будет выполнен выход, затем потребуется новый пароль.",
   "Open until {0}": "Открыто до {0}",
   "Opens {0}": "Откроется {0}",
   "Please try again in a moment.": "Пожалуйста, повторите попытку чуть позже.",

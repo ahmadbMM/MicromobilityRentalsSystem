@@ -1,4 +1,8 @@
 {
+  "Signed in on a new phone": "Anmeldung auf einem neuen Handy",
+  "Signed in on a new computer": "Anmeldung auf einem neuen Computer",
+  "Not me": "Das war ich nicht",
+  "Every other device is signed out, then a new password is asked for.": "Alle anderen Geräte werden abgemeldet, danach wird ein neues Passwort verlangt.",
   "Open until {0}": "Offen bis {0}",
   "Opens {0}": "Ab {0}",
   "Please try again in a moment.": "Bitte versuche es gleich noch einmal.",

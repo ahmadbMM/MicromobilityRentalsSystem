@@ -1,4 +1,8 @@
 {
+  "Signed in on a new phone": "新しいスマートフォンでサインイン",
+  "Signed in on a new computer": "新しいパソコンでサインイン",
+  "Not me": "心当たりがない",
+  "Every other device is signed out, then a new password is asked for.": "ほかのすべての端末からサインアウトし、新しいパスワードの設定に進みます。",
   "Open until {0}": "{0}まで受付中",
   "Opens {0}": "{0}開始",
   "Please try again in a moment.": "しばらくしてからもう一度お試しください。",

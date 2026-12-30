@@ -8665,17 +8665,49 @@ html[dir="rtl"] #tab-team .pt-tile span{letter-spacing:0;}
 #team-mgr-modal .tm-p16{padding:16px;}
 #team-mgr-modal .tm-addrow{width:100%;margin-top:10px;}
 #team-mgr-modal .tm-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:12px;}
-#mfa-modal .pin-box{margin:auto;}
+:is(#mfa-modal,#rau-modal) .pin-box{margin:auto;}
 .mfa-qr{display:block;width:180px;height:180px;margin:0 auto 10px;padding:8px;background:#fff;border-radius:var(--r-tag,7px);box-sizing:border-box;}
 .mfa-key{font-size:var(--fs-12,12px);color:var(--muted);margin-bottom:12px;}
 .mfa-key bdi{display:block;color:var(--text);font-weight:600;overflow-wrap:anywhere;user-select:all;}
 .acs-rule{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;}
+/* where an account is signed in (2026-12-31): Settings, a person's window in Team, a rider's window */
+#tmx-modal .tmx-pm{display:flex;align-items:center;gap:10px;min-height:44px;margin:8px 0 0;font-size:var(--sf-fs-md);font-weight:600;color:var(--text);cursor:pointer;}
+#tmx-modal .tmx-pm input{width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:var(--green);}
+.pdr-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:0 0 12px;font-size:var(--sf-fs-sm);color:var(--muted);}
+.pdr-line .btn-sm{min-height:44px;}
+.pdr-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.pdr-tbl{width:100%;border-collapse:collapse;font-size:var(--sf-fs-sm);}
+.pdr-tbl :is(th,td){padding:10px 12px 10px 0;text-align:start;vertical-align:top;border-bottom:1px solid var(--sf-line2,var(--border));overflow-wrap:anywhere;}
+.pdr-tbl[dir="rtl"] :is(th,td),[dir="rtl"] .pdr-tbl :is(th,td){padding:10px 0 10px 12px;}
+.pdr-tbl thead th{color:var(--muted);font-weight:600;}
+.pdr-tbl tbody th{font-weight:600;color:var(--text);width:20%;}
+@media (max-width:767px){
+  .pdr-tbl thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+  .pdr-tbl :is(tbody,tr,th,td){display:block;width:auto;border:0;padding:0;}
+  .pdr-tbl tbody tr{padding:12px 0;border-bottom:1px solid var(--sf-line2,var(--border));}
+  .pdr-tbl tbody th{width:auto;margin-bottom:4px;font-size:var(--sf-fs-md);}
+  .pdr-tbl td{display:grid;grid-template-columns:minmax(96px,34%) 1fr;gap:10px;padding:3px 0;}
+  .pdr-tbl td::before{content:attr(data-l);color:var(--muted);}
+}
+.dv-list{list-style:none;margin:0;padding:0;}
+.dv-row{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-bottom:1px solid var(--sf-line2,var(--border));}
+.dv-row:last-child{border-bottom:0;}
+.dv-ic{flex:none;color:var(--muted);}
+.dv-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.dv-main b{font-size:var(--sf-fs-md);font-weight:600;color:var(--text);overflow-wrap:anywhere;}
+.dv-main small{font-size:var(--sf-fs-sm);color:var(--muted);}
+.dv-new{display:inline-block;margin-inline-start:4px;padding:1px 8px;border-radius:var(--sf-r-xs);background:var(--amber-wash);color:var(--amber);font-size:var(--sf-fs-xs);font-weight:600;}
+.dv-row .btn-sm{flex:none;min-height:44px;}
+.dv-all{width:100%;min-height:44px;margin-top:10px;}
+.dv-none{margin:0;color:var(--muted);font-size:var(--sf-fs-sm);}
+#nt-panel .nt-it:has(> .nt-act) .nt-row{flex-basis:calc(100% - 44px);}
+#nt-panel .nt-act{flex:none;min-height:44px;margin-inline-start:34px;margin-block-end:10px;}
 .am-deldue.is-late{color:var(--red);}
 :is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-hint{font-size:var(--fs-12,12px);color:var(--muted);font-weight:600;margin:-4px 0 14px;}
 :is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-in8{width:100%;margin-bottom:8px;}
-:is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-in10{width:100%;margin-bottom:10px;}
+:is(#pin-modal,#staff-pwd-modal,#mfa-modal,#rau-modal) .pin-in10{width:100%;margin-bottom:10px;}
 #pin-box .pw-wrap #staff-auth-pwd{width:100%;margin:0;}
-:is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-err{color:var(--red);font-size:var(--fs-12,12px);font-weight:700;min-height:16px;margin-bottom:6px;}
+:is(#pin-modal,#staff-pwd-modal,#mfa-modal,#rau-modal) .pin-err{color:var(--red);font-size:var(--fs-12,12px);font-weight:700;min-height:16px;margin-bottom:6px;}
 :is(#pin-modal,#staff-pwd-modal,#mfa-modal) .pin-w100{width:100%;}
 #op-gate-modal .opg-z290{z-index:var(--z-gate);}
 #op-gate-modal .opg-z290.opg-ztop{z-index:var(--z-gate-top);} /* an approval keypad: above the money dialogs (400), row sheets (9001) and the 9500/9600 inline overlays (cancel session) that ask for it, under the toasts (9700); at 9050 the cancel dialog's keypad opened under it (bug hunt 2026-11-18) */
@@ -11199,6 +11231,7 @@ body:not(.view-staff) #tab-account :is(button,a).inb-row:active{background:var(-
 body:not(.view-staff) #tab-account .inb-row:focus-visible{outline-offset:-2px;}
 body:not(.view-staff) #tab-account .inb-ic{display:inline-flex;flex:none;width:24px;justify-content:center;padding-top:1px;color:var(--ink-2);}
 body:not(.view-staff) #tab-account .inb-row>.cu-ic:last-child{flex:none;align-self:center;color:var(--ink-3);}
+body:not(.view-staff) #tab-account .inb-row .inb-no{flex:none;align-self:center;min-height:44px;}
 body:not(.view-staff) #tab-account .inb-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px;}
 body:not(.view-staff) #tab-account .inb-t{font-weight:600;line-height:1.3;overflow-wrap:anywhere;}
 body:not(.view-staff) #tab-account .inb-b{line-height:1.4;overflow-wrap:anywhere;}

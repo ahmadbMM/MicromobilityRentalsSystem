@@ -193,12 +193,13 @@ function renderSettings(){
   const el=document.getElementById('tab-settings');if(!el)return;
   _jvMyStale();_acsRead();
   if(S.view==='staff'&&S.staffTab==='settings')_pushNav(); // the address follows the page (/settings, /settings/business, /settings/pricing)
-  const sv=_simpleOn()||(S.setView==='places'&&!_plCan())?'account':(S.setView||'account'); // the simple phone view: the account page alone
+  const sv=_simpleOn()||(S.setView==='places'&&!_plCan())||(S.setView==='personal'&&!_pdrCan())?'account':(S.setView||'account'); // the simple phone view: the account page alone
+  if(sv==='personal'){el.innerHTML=`<h1 class="page-title">${t('tabSettings')}</h1><div class="page-sub">${t('pdrSub')}</div>${_setTabs(sv)}<div id="pdr-box"></div>`;_pdrFill();return;}
   if(sv!=='account'){el.innerHTML=`<h1 class="page-title">${t('tabSettings')}</h1><div class="page-sub">${t(sv==='places'?'plPageSub':sv==='pricing'?'prPageSub':'bizPageSub')}</div>${_setTabs(sv)}${sv==='places'?_plSetHtml():sv==='pricing'?_prHtml():_bizHtml()}`;return;}
   const st=_set(),adm=isAdmin(),off=_ntOff();
   if(st.email===null){st.email='';try{sb.auth.getSession().then(({data})=>{st.email=(data&&data.session&&data.session.user&&data.session.user.email)||'';const v=document.getElementById('set-email-now');if(v)v.textContent=st.email;},()=>{});}catch(_){}}
   const name=S._meName||_opName()||'',ph=S._mePhoto;
-  const kinds=[...NT_KINDS,...NT_KINDS_OFF].filter(([k,,sec])=>_deskTabOk(sec)&&(!['incopen','acsidle','acsrev'].includes(k)||isAdmin())),inG=NT_GROUPS.map(g=>g[1]).join(' ').split(' ');
+  const kinds=[...NT_KINDS,...NT_KINDS_OFF].filter(([k,,sec])=>_deskTabOk(sec)&&(!['incopen','acsidle','acsrev','seeing'].includes(k)||isAdmin())),inG=NT_GROUPS.map(g=>g[1]).join(' ').split(' ');
   el.innerHTML=`<h1 class="page-title">${t('tabSettings')}</h1><div class="page-sub">${t('setSub')}</div>${_setTabs('account')}
     <div class="set-grid">
       <section class="form-section set-card" aria-labelledby="set-h-prof"><h2 class="form-title" id="set-h-prof">${t('setProfile')}</h2>
@@ -228,6 +229,7 @@ function renderSettings(){
         <button type="button" class="btn-secondary" id="set-pwd-save" data-on-click="${_on('_setPwdSave')}">${t('setPwdBtn')}</button>
       </section>
       ${_mfaOffer()?`<section class="form-section set-card" aria-labelledby="set-h-mfa"><h2 class="form-title" id="set-h-mfa">${t('acsTitle')}</h2><div class="ca-sub">${t('acsSub')}</div><div id="set-mfa"></div></section>`:''}
+      ${S._dvGone?'':`<section class="form-section set-card" aria-labelledby="set-h-dv"><h2 class="form-title" id="set-h-dv">${t('dvTitle')}</h2><div id="set-dv" class="dv-box"></div></section>`}
 ${S._piiMin?'':`      <section class="form-section set-card jv-my" aria-labelledby="set-h-jv"><h2 class="form-title" id="set-h-jv">${t('jvMyTitle')}</h2>
         <div class="ca-sub">${t('jvMySub')}</div><div id="jv-my-box">${_jvMyHtml()}</div>
       </section>`}
@@ -254,6 +256,7 @@ ${S._piiMin?'':`      <section class="form-section set-card jv-my" aria-labelled
       ${_simpleOn()?'':_tplSection()}
     </div>`;
   if(_mfaOffer())_mfaCard();
+  if(!S._dvGone)_dvCard();
   _setStoreRead();
 }
 // What the browser answered to _keepStore, and how full it is: a desk device that may lose queued sales can be told apart.
@@ -272,9 +275,10 @@ function _mfaOffer(){return S._mfaNeed!==undefined&&['admin','manager','owner'].
 // Every staffer reads them; admins change them. Each card saves its own fields through
 // staff_set_biz (_bizSave), which merges them into staff_options 'biz', logs the change and keeps
 // the public copy. A field left empty goes back to the built-in value (shown as its placeholder).
+function _pdrCan(){return isAdmin()||S.staffRole==='owner';} // Personal data (2026-12-31): admins, and the Owner to read
 function _setTabs(v){
   const b=(k,l)=>`<button type="button" class="filter-pill${v===k?' active':''}" aria-pressed="${v===k}" data-set-view="${k}" data-on-click="${_on('setSettingsView',k)}">${t(l)}</button>`;
-  return`<div class="filter-row set-views">${b('account','setTabAccount')}${b('business','setTabBusiness')}${b('pricing','setTabPricing')}${_plCan()?b('places','setTabPlaces'):''}</div>`;
+  return`<div class="filter-row set-views">${b('account','setTabAccount')}${b('business','setTabBusiness')}${b('pricing','setTabPricing')}${_plCan()?b('places','setTabPlaces'):''}${_pdrCan()?b('personal','pdrTab'):''}</div>`;
 }
 // ── Settings > Places (cards 28 and 60, 2026-12-27): admins and who edits sessions ──────────────────────────────────────
 // One row per place: its name in both languages, the pin, where to park, a photo from the side a first-timer arrives, a note and
@@ -423,7 +427,7 @@ function _setAgain(){
   typed.forEach(([id,v,c])=>{const x=document.getElementById(id);if(x){x.value=v;x.checked=c;}});
   const f=at&&document.getElementById(at);if(f)f.focus({preventScroll:true});
 }
-function setSettingsView(v){if(v==='places'&&S._plSt==='ok')S._plSt='';S.setView=['business','pricing','places'].includes(v)?v:'account';renderSettings();}
+function setSettingsView(v){if(v==='places'&&S._plSt==='ok')S._plSt='';S.setView=['business','pricing','places','personal'].includes(v)?v:'account';renderSettings();}
 function _bizDefOf(k){
   if(!Object.prototype.hasOwnProperty.call(_BIZ_DEF,k)){try{_bizApplyStaff();}catch(_){}}
   return _BIZ_DEF[k];
@@ -467,7 +471,7 @@ const BIZ_CARDS=[
     ['work_full_h','wpBizH2','int',[1,500]],['work_full_pct','wpBizP2','int',[1,100]],['work_days','wpBizDays','int',[1,365]],['work_from','wpBizFrom','date']]],
   ['referral','refBizCard','refBizCardSub',[['ref_on','refBizOn','boolOn']]],
   // Staff sign-ins (2026-12-26): one nobody uses is suspended after so many days (empty: never), and the admins' second step.
-  ['signins','acsCard','acsCardSub',[['suspend_days','bizSuspend','int',[14,730]],['mfa_rule','','mfarule']]],
+  ['signins','acsCard','acsCardSub',[['suspend_days','bizSuspend','int',[14,730]],['mfa_rule','','mfarule'],['reauth_on','bizReauth','bool'],['see_max_h','bizSeeMax','int',[5,5000]],['exp_from','bizExpFrom','time0'],['exp_to','bizExpTo','time0']]],
 ];
 const GV_KINDS=['jcc','snd96','workshop','event','yoga','swim','paint','wed']; // _give_ok's own list: nothing with a tag, an approval or a race entry
 const DEP_TYPES=['Road Carbon','Road','Hybrid','Mountain','Kids'];
@@ -490,6 +494,7 @@ function _bizFieldHtml(card,[k,l,kind,ex],ro){
   if(kind==='vat')return`<div class="form-group">${lab}<input id="${id}" type="text" inputmode="numeric" maxlength="15" dir="ltr" value="${esc(cur||'')}"${ph('312555068900003')}${dis}></div>`;
   if(kind==='date')return`<div class="form-group">${lab}<input id="${id}" type="date" value="${esc(/^\d{4}-\d\d-\d\d$/.test(cur||'')?cur:'2026-12-29')}"${dis}></div>`; // Work points' first day, the rule's own when unset
   if(kind==='time')return`<div class="form-group">${lab}<input id="${id}" type="time" step="900" value="${esc(_hhmmToMin(cur)!=null?cur:'21:45')}"${dis}></div>`;
+  if(kind==='time0')return`<div class="form-group">${lab}<input id="${id}" type="time" step="900" value="${esc(_hhmmToMin(cur)!=null?cur:'')}"${dis}></div>`; // empty until set
   if(kind==='askmin'){const v=cur&&typeof cur==='object'?cur:{};return`<fieldset class="biz-checks"><legend>${t(l)}</legend><div class="biz-kpi">${Object.keys(SS_KIND_KEY).map(kk=>`<div class="form-group"><label for="${id}-${kk}">${esc(_ssKindName(kk))}</label><input id="${id}-${kk}" type="text" data-num inputmode="numeric" min="${ASK_MIN_LO}" max="${ASK_MIN_HI}" step="1" value="${v[kk]!=null?esc(String(v[kk])):''}"${ph(kk==='saturday'||kk==='fri'?1080:180)}${dis}></div>`).join('')}</div></fieldset>`;}
   if(kind==='int'||kind==='num'){const d=k==='vat_pct'?15:k==='reorder_mult'?2:k==='reorder_min'?4:k==='mgr_over'||k==='till_tol'?'':k==='pin_hold_s'?(def!=null?def:270):k==='wl_cutoff_min'?180:k==='quiet_from_h'?22:k==='quiet_to_h'?7:k==='come_keep_min'?15:_BIZ_W26D[k]??def;
     return`<div class="form-group">${lab}<input id="${id}" type="text" data-num inputmode="${kind==='int'?'numeric':'decimal'}" min="${ex[0]}" max="${ex[1]}" step="${kind==='int'?1:0.1}" value="${cur==null?'':esc(String(cur))}"${ph(d)}${dis}></div>`;}
@@ -548,6 +553,7 @@ function _bizRead(id){
     if(kind==='text'){patch[k]=val(fid).slice(0,160)||null;}
     else if(kind==='vat'){const v=_asciiDigits(val(fid));if(v&&!/^\d{15}$/.test(v))return{err:[fid,t('bizVatErr')]};patch[k]=v||null;}
     else if(kind==='date'){const v=_asciiDigits(val(fid));patch[k]=/^\d{4}-\d\d-\d\d$/.test(v)?v:null;}
+    else if(kind==='time0'){const v=_asciiDigits(val(fid)).slice(0,5);patch[k]=/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?v:null;}
     else if(kind==='time'){const v=_asciiDigits(val(fid)).slice(0,5);patch[k]=/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?v:null;}
     else if(kind==='askmin'){const o={};for(const kk of Object.keys(SS_KIND_KEY)){const raw=_asciiDigits(val(`${fid}-${kk}`));if(!raw)continue;const n=Number(raw);
       if(!Number.isInteger(n)||n<ASK_MIN_LO||n>ASK_MIN_HI)return{err:[`${fid}-${kk}`,t('bizRangeErr').replace('{0}',ASK_MIN_LO).replace('{1}',ASK_MIN_HI)]};o[kk]=n;}patch[k]=Object.keys(o).length?o:null;}
@@ -593,6 +599,7 @@ async function _bizCardSave(id){
   const er=document.getElementById('biz-err-'+id);if(er)er.textContent='';
   const r=_bizRead(id);
   if(r.err){const f=document.getElementById(r.err[0]);if(er)er.textContent=r.err[1];if(f){try{_fieldErr(f,r.err[1]);}catch(_){}f.focus();}return;}
+  if(id==='signins'&&!r.patch.exp_from!==!r.patch.exp_to){if(er)er.textContent=t('bizExpBoth');return;}
   if(id==='approvals'&&r.patch.mgr_over>0&&!(r.patch.approvers||[]).length){if(er)er.textContent=t('bizApvNeeded');return;}
   const b=document.getElementById('biz-save-'+id);if(b)b.disabled=true;
   const card=BIZ_CARDS.find(c=>c[0]===id);

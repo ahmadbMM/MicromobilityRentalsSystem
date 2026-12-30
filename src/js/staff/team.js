@@ -268,8 +268,12 @@ function _tmxPaint(){
   const prof=`<dl class="tmx-dl">${_tmxDl(t('setName'),who)}${_tmxDl(t('setEmailLbl'),a.email||'',true)}${b&&b.name_ar?_tmxDl(t('tmxNameAr'),b.name_ar):''}</dl>
     ${adm&&!a.is_me&&!off?`<div class="tmx-acts">${btn(_on('_tmInfoOpen',uid),t('tmInfoEdit'),'btn-muted')}</div>`:''}${_tmxProfHtml(a)}`;
   const hrs=T.hours&&a.role!=='admin'?_axhCall('Summary',T.hours[uid]||null):null;
+  // First names only (2026-12-31, staff_set_pii_min): admins turn it on or off here; an admin and the Owner see everything and
+  // a Bike crew account always sees first names, so theirs has no switch.
+  const pmOn=!!(T.pm&&T.pm.has(String(uid))),pmSw=adm&&!a.is_me&&!S._dvGone&&!['admin','owner','bikecrew','volunteer'].includes(a.role)
+    ?`<label class="set-tog tmx-pm"><input type="checkbox" id="tmx-pm"${pmOn?' checked':''} data-on-change="${_on('_tmxPm',uid,_P('checked'))}"><span>${t('pmSw')}</span></label>`:'';
   const acc=`<dl class="tmx-dl">${_tmxDl(t('tmInviteRole'),_roleLabel(a.role,!!(T.pm&&T.pm.has(String(uid)))))}${off?'':_tmxDl(t('tmLastSignIn'),mo.last_sign_in_at?fmtStamp(mo.last_sign_in_at):t('tmNever'))}${ac?_tmxDl(t('acsTitle'),t(ac.mfa?'acsOn':'acsOff')):''}${hrs!=null?_tmxDl(t('axhRowLbl'),hrs,true):''}${df.length?_tmxDl(t('tmxCustom'),df.join(', ')):''}</dl>
-    ${a.role==='door'||a.role==='bikecrew'?`<p class="tmx-muted">${esc(t(a.role==='door'?'tmDoorNote':'tmBikeCrewNote'))}</p>`:_n6uCanHtml(a,d)}`;
+    ${a.role==='door'||a.role==='bikecrew'?`<p class="tmx-muted">${esc(t(a.role==='door'?'tmDoorNote':'tmBikeCrewNote'))}</p>`:_n6uCanHtml(a,d)}${pmSw}`;
   const ln=p?_jvLink(uid):null;
   const work=`<dl class="tmx-dl">${_tmxDl(t('tmxStatus'),p?_jvLabel(p)+(p.active===false?' · '+t('tmxEnded'):''):t('tmxNoWork'))}${p?_tmxDl(t('tmxRider'),ln?(ln.rider_name||t('jvLinked')):t('jvNoRider')):''}</dl>
     <div class="tmx-acts">${btn(_on('_tmxToPt'),esc(t('ptTab')),'btn-muted','tmx-to-pt')}</div>`;
@@ -281,9 +285,18 @@ function _tmxPaint(){
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_tmxBg',_EV,_EL)}"><div class="modal-box tmx-win" role="dialog" aria-modal="true" aria-labelledby="tmx-h" data-win="${esc(uid)}">
     <div class="tmx-wh"><div class="tmx-wt"><div class="modal-title" id="tmx-h">${esc(who)}</div><div class="tmx-flags">${_tmxFlags(a)}</div></div>
       <button type="button" id="tmx-x" class="chrome-xt x-close" aria-label="${esc(t('closeBtn'))}" data-on-click="${_on('_tmxClose')}">&times;</button></div>
-    ${_tmxSecHtml('p',t('setProfile'),prof)}${_tmxSecHtml('a',t('tmxAccess'),acc)}${_tmxSecHtml('w',t('tmxWork'),work)}${B.missing?'':_tmxSecHtml('b',t('ibgCard'),badge)}${_tmxSecHtml('l',t('tmxActivity'),_tmxActHtml())}${acts}
+    ${_tmxSecHtml('p',t('setProfile'),prof)}${_tmxSecHtml('a',t('tmxAccess'),acc)}${adm&&!S._dvGone?_tmxSecHtml('d',t('dvDevs'),'<div id="tmx-dv" class="dv-box"></div>'):''}${_tmxSecHtml('w',t('tmxWork'),work)}${B.missing?'':_tmxSecHtml('b',t('ibgCard'),badge)}${_tmxSecHtml('l',t('tmxActivity'),_tmxActHtml())}${acts}
   </div></div>`;
   const nb=m.querySelector('.tmx-win');if(nb)nb.scrollTop=top;if(fid){const f=document.getElementById(fid);if(f)f.focus();}
+  if(adm&&!S._dvGone)_dvPerson(uid);
+}
+async function _tmxPm(uid,on){
+  on=on===true||on==='true';const a=_tmxAcct(uid),T=_tm();if(!a||!isAdmin())return;
+  if(!await askConfirm({title:t('pmSw'),body:esc(t(on?'pmOnQ':'pmOffQ').replace('{0}',_tmxWho(a))),confirmLabel:t('saveBtn'),confirmClass:'btn-primary'})||!await _pinApprove(t('pmSw'))){_tmxPaint();return;}
+  let r;try{r=await sb.rpc('staff_set_pii_min',{p_user:uid,p_on:on});}catch(e){r={error:e};}
+  if(r&&r.error)toast(_rpcAbsent(r.error)?t('dbPending'):_rpcSay(r.error),'error');
+  else{(T.pm=T.pm||new Set())[on?'add':'delete'](String(uid));logAction(t('pmSw')+': '+_tmxWho(a)+' · '+t(on?'acsOn':'acsOff'));if(S._dvL)delete S._dvL[uid];}
+  _tmxPaint();
 }
 // ── Leave the team: one confirmed run of the steps that apply; never deletes the account ──
 function _tmxFuture(){const d=todayStr();return allSessions().filter(s=>s&&s.status!=='deleted'&&String(s.session_date||'').slice(0,10)>=d).map(s=>s.id);}
@@ -425,7 +438,7 @@ async function _tmInvite(){
   let r;const pwd=_genTempPwd(),role=_roleNorm(I.role,'frontdesk');
   try{
     if(!await _pinApprove(t('tmInvite')))return;
-    try{r=await sb.rpc('staff_invite',{p_email:email,p_name:name,p_role:role,p_password:pwd});}catch(e){r={error:e};}
+    r=await _rauRpc(()=>sb.rpc('staff_invite',{p_email:email,p_name:name,p_role:role,p_password:pwd}));if(r===null)return;
   }finally{T.invBusy=false;const g2=document.getElementById('tm-inv-go');if(g2)g2.disabled=false;}
   if(r&&r.error){toast(_rpcAbsent(r.error)?t('dbPending'):/NO_VOLUNTEER_SESSION/.test(String(r.error.message||''))?t('volNoWindow'):_rpcSay(r.error),'error');return;}
   T.inv={email:'',name:'',role:'frontdesk'};

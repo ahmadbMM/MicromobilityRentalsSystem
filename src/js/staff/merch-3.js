@@ -509,7 +509,7 @@ function _mrlCsv(id){
   const R=_mrlGet(id);if(!R)return;
   if(!_can('export')){toast(t('adminOnlyMsg'),'error');return;}
   const L=_mrlRepRows(R);if(!L.length){toast(t('mrlNoTakes'),'warning');return;}
-  const csv=[_mrlRepHead(),...L].map(r=>r.map(_csvCell).join(',')).join('\n'),url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
+  const csv=[_mrlRepHead(),...L,[_takenBy(L.length)]].map(r=>r.map(_csvCell).join(',')).join('\n'),url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
   const a=document.createElement('a');a.href=url;a.download=_mrlFile(R,'csv');a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},4000);
   _mrlRepDone(R,L.length,'export');
 }

@@ -163,7 +163,7 @@ function _rxPdfMake(d,lib){
   const land=d.documentElement.classList.contains('rx-land'),rtl=d.documentElement.dir==='rtl',look=(d.documentElement.className.match(/lk-([abc])/)||[])[1]||'a';
   const P=new window.jspdf.jsPDF({orientation:land?'landscape':'portrait',unit:'pt',format:'a4',compress:true});
   P.addFileToVFS('rxr.ttf',lib.reg);P.addFont('rxr.ttf','Plex','normal');P.addFileToVFS('rxb.ttf',lib.semi);P.addFont('rxb.ttf','Plex','bold');
-  const W=P.internal.pageSize.getWidth(),H=P.internal.pageSize.getHeight(),M=40,FOOT=34,x0=M,x1=W-M,CW=x1-x0;
+  const W=P.internal.pageSize.getWidth(),H=P.internal.pageSize.getHeight(),M=40,FOOT=44,x0=M,x1=W-M,CW=x1-x0;
   const INK=[20,24,21],MUT=[90,99,92],LINE=[217,220,213],GRN=[12,122,61],SOFT=[233,245,238];
   let y=M;
   const tx=e=>e?_rpCellTxt(e):'';
@@ -262,8 +262,8 @@ function _rxPdfMake(d,lib){
   const main=d.querySelector('.rx-main');if(main)walk(main);
   d.querySelectorAll('.mm-chip,.mm-note').forEach(e=>para(tx(e),e.classList.contains('mm-chip'),9,INK,'right'));
   // the foot of every page
-  const pages=P.getNumberOfPages(),foot='MicroMobility · '+kind+(noTxt?' · '+noTxt:'');
-  for(let i=1;i<=pages;i++){P.setPage(i);rule(H-FOOT+6,LINE,.5);font(false,7,MUT);put(foot,x0,H-FOOT+18);put(t('repPageOf').replace('{0}',i).replace('{1}',pages),x1-x0+M,H-FOOT+18,'right');}
+  const pages=P.getNumberOfPages(),foot='MicroMobility · '+kind+(noTxt?' · '+noTxt:''),by=tx(d.querySelector('.rx-by')); // who took it, when, how many rows (2026-12-31)
+  for(let i=1;i<=pages;i++){P.setPage(i);rule(H-FOOT+6,LINE,.5);font(false,7,MUT);put(foot,x0,H-FOOT+18);put(t('repPageOf').replace('{0}',i).replace('{1}',pages),x1-x0+M,H-FOOT+18,'right');if(by)put(by,x0,H-FOOT+29);}
   return P.output('blob');
 }
 // ── A report as cells: the Excel workbook and the CSV read the drawn report, so every report exports the same way ──

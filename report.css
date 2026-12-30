@@ -125,7 +125,9 @@ th[aria-sort="descending"] .rp-sbtn::after{content:"\25BC"}
 .mm-note{text-align:end;margin-top:10px;font-size:11px;color:#5a635c;break-inside:avoid}
 .mm-note strong{color:#141815}
 /* the foot: the report's name and number (pages 2 on also carry them in the margin, with the page) */
-.rx-foot{display:flex;justify-content:space-between;gap:16px;margin-top:28px;padding-top:8px;border-top:1px solid #d9dcd5;font-size:9.5px;color:#5a635c;break-inside:avoid}
+.rx-by{flex-basis:100%}
+.pdr-rep + p{margin-block-start:12px}
+.rx-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin-top:28px;padding-top:8px;border-top:1px solid #d9dcd5;font-size:9.5px;color:#5a635c;break-inside:avoid}
 /* clone: the inset repeats on every page; a sliced body padded only the first page's top and the last one's bottom */
 @media print{html{background:#fff}body{margin:0 auto;padding:9mm 12mm;border-radius:0;box-shadow:none;box-decoration-break:clone;-webkit-box-decoration-break:clone}
   html.rx-land body{max-width:none}

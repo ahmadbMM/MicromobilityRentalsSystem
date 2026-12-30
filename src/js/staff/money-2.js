@@ -351,7 +351,7 @@ async function _paReviewed(){
 function _paDraw(noLoad){
   const h=document.getElementById('mny-host');if(!h)return;
   if(!(isAdmin()||S.staffRole==='owner')){h.innerHTML=`<div class="mny-empty">${t('adminOnlyMsg')}</div>`;return;}
-  const A=_paS();
+  const A=_paS(),w=S._paWant;if(w){S._paWant=null;A.who=w.who;A.cust=A.via='';if(w.day)A.from=A.to=w.day;A.loaded=noLoad=false;A.busy=false;} // the bell's line: that person, that day
   if(!noLoad&&!A.loaded&&!A.busy){_staffPeopleLoad().then(()=>_paDraw(true));_paRun(true);return;}
   const ppl=Object.values(S._people||{});
   h.innerHTML=`<div class="mny-wrap">

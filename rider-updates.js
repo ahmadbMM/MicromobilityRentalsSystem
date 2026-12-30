@@ -8,16 +8,20 @@
 // languages; the words it shares with the page (the tabs' names, Try again) are the page's own, which rider code names
 // already. Hand-written, not generated; the build stamps its address (INB_V).
 /* global S, sb, esc, t, _on, getSession, shortDate, _cuIc, _dayWord, _ksaYmd, _skelHtml, _rpcAbsent, setCustTab, _parsePath,
-   _wlcOk, _wlcOpen, _commNavOn, _hubGo, VOL_PORTAL, _inbMark, _featOpen, _stcSeek */
+   _wlcOk, _wlcOpen, _commNavOn, _hubGo, VOL_PORTAL, _inbMark, _featOpen, _stcSeek, _dvId, _tkHm, _commaJoin, askConfirm, _accOutAll, _accPwdOpen */
 const INB_LANGS = ['en', 'ar', 'fr', 'es', 'pt', 'ur', 'hi', 'tl', 'ne', 'bn', 'ms', 'de', 'id', 'ja', 'ru', 'zh'];
 const INB_T = {
   empty: ['No updates yet', 'لا توجد تحديثات بعد', 'Aucune nouveauté pour le moment', 'Aún no hay novedades', 'Ainda não há novidades', 'ابھی کوئی اپ ڈیٹ نہیں', 'अभी कोई अपडेट नहीं', 'Wala pang update', 'अहिलेसम्म कुनै अपडेट छैन', 'এখনও কোনো আপডেট নেই', 'Belum ada kemas kini'],
   isNew: ['New', 'جديد', 'Nouveau', 'Nuevo', 'Novo', 'نیا', 'नया', 'Bago', 'नयाँ', 'নতুন', 'Baharu'],
   signin: ['Please sign in again.', 'يُرجى تسجيل الدخول مرة أخرى.', 'Veuillez vous reconnecter.', 'Vuelve a iniciar sesión.', 'Inicie sessão novamente.', 'براہ کرم دوبارہ سائن ان کریں۔', 'कृपया फिर से साइन इन करें।', 'Pakimag-sign in muli.', 'कृपया फेरि साइन इन गर्नुहोस्।', 'অনুগ্রহ করে আবার সাইন ইন করুন।', 'Sila log masuk semula.'],
+  newPhone: ['Signed in on a new phone', 'تسجيل دخول من هاتف جديد', 'Connexion sur un nouveau téléphone', 'Inicio de sesión en un teléfono nuevo', 'Sessão iniciada num telemóvel novo', 'نئے فون پر سائن اِن', 'नए फ़ोन पर साइन इन', 'Nag-sign in sa bagong phone', 'नयाँ फोनमा साइन इन', 'নতুন ফোনে সাইন ইন', 'Log masuk pada telefon baharu'],
+  newPc: ['Signed in on a new computer', 'تسجيل دخول من حاسوب جديد', 'Connexion sur un nouvel ordinateur', 'Inicio de sesión en un ordenador nuevo', 'Sessão iniciada num computador novo', 'نئے کمپیوٹر پر سائن اِن', 'नए कंप्यूटर पर साइन इन', 'Nag-sign in sa bagong computer', 'नयाँ कम्प्युटरमा साइन इन', 'নতুন কম্পিউটারে সাইন ইন', 'Log masuk pada komputer baharu'],
+  notMe: ['Not me', 'دخول لا يخصني', 'Ce n’est pas moi', 'No he sido yo', 'Não fui eu', 'یہ میں نہیں', 'यह मैं नहीं', 'Hindi ako ito', 'म होइन', 'আমি নই', 'Bukan saya'],
+  notMeQ: ['Every other device is signed out, then a new password is asked for.', 'سيُسجَّل الخروج من كل الأجهزة الأخرى، ثم تُطلب كلمة مرور جديدة.', 'Tous les autres appareils sont déconnectés, puis un nouveau mot de passe est demandé.', 'Se cierra la sesión en los demás dispositivos y después se pide una contraseña nueva.', 'A sessão termina nos outros dispositivos e depois é pedida uma nova palavra-passe.', 'باقی سب آلات سائن آؤٹ ہوں گے، پھر نیا پاس ورڈ مانگا جائے گا۔', 'बाकी सब डिवाइस साइन आउट होंगे, फिर नया पासवर्ड माँगा जाएगा।', 'Masa-sign out ang lahat ng ibang device, saka hihingi ng bagong password.', 'अरू सबै उपकरण साइन आउट हुन्छन्, अनि नयाँ पासवर्ड मागिन्छ।', 'অন্য সব ডিভাইস সাইন আউট হবে, তারপর নতুন পাসওয়ার্ড চাওয়া হবে।', 'Semua peranti lain dilog keluar, kemudian kata laluan baharu diminta.'],
   claim: ['Take your place', 'تأكيد مكانك', 'Prendre votre place', 'Toma tu plaza', 'Garantir a sua vaga', 'اپنی جگہ لیں', 'अपनी जगह लें', 'Kunin ang puwesto mo', 'आफ्नो ठाउँ लिनुहोस्', 'আপনার জায়গা নিন', 'Ambil tempat anda'],
 };
 // Each kind of message wears a drawn glyph (the app's own icons).
-const INB_IC = { reminder: 'clock', change: 'again', waitlist: 'ticket', challenge: 'flag', recap: 'people', note: 'chat', info: 'bell' }; // each a name in the rider set, _CU
+const INB_IC = { reminder: 'clock', change: 'again', waitlist: 'ticket', challenge: 'flag', recap: 'people', note: 'chat', info: 'bell', signin: 'lock' }; // each a name in the rider set, _CU
 function _iT(k) {
   const row = INB_T[k] || [''], i = INB_LANGS.indexOf(S.lang);
   return row[i < 0 ? 0 : i] || row[0];
@@ -68,12 +72,14 @@ async function _inbFetch() {
   if (!sb) return;
   const lang = S.lang || 'en';
   S._inbBusy = true;
+  const dev = _inbNews(c); // sign-ins on a new device (2026-12-31), beside the messages
   let r; try { r = await sb.rpc('customer_updates', { p_id: c.id, p_token: c.session_token, p_lang: lang }); } catch (e) { r = { error: e }; }
+  const news = await dev;
   S._inbBusy = false;
   const now = _inbCust(); if (!now || now.id !== c.id) { if (now && document.getElementById('inb-body')) _inbFetch(); return; } // signed out, or another account, meanwhile: not theirs (the one signed in now gets its own read)
   const d = r && !r.error && r.data, had = _inbMine();
   if (d && d.ok === true && Array.isArray(d.rows)) {
-    S._inbList = { id: c.id, lang, at: Date.now(), rows: d.rows };
+    S._inbList = { id: c.id, lang, at: Date.now(), rows: [...news, ...d.rows].sort((a, b) => (Date.parse(b && b.at) || 0) - (Date.parse(a && a.at) || 0)) };
     _inbSeen(c);
   } else if (d && d.ok === false && d.error === 'denied') {
     S._inbList = { id: c.id, lang, at: Date.now(), rows: null, signin: true }; // a token the database refused: Try again cannot help (mod13-6)
@@ -84,6 +90,25 @@ async function _inbFetch() {
   }
   _inbDraw();
   if ((S.lang || 'en') !== lang && document.getElementById('inb-body')) _inbFetch(); // the language changed while this read was out (mod13-5)
+}
+// The account's sign-ins on a device it was never used on (customer_signin_news marks them read): a line each, with Not me.
+async function _inbNews(c, notMe) {
+  let r; try { r = await sb.rpc('customer_signin_news', { p_id: c.id, p_token: c.session_token, p_device: _dvId(), p_not_me: notMe || null }); } catch (_) {}
+  const l = r && !r.error && r.data && r.data.ok === true && Array.isArray(r.data.rows) ? r.data.rows : [];
+  return l.map((x) => ({ dv: x.id, kind: 'signin', at: x.at, unread: x.unread, title: _iT(x.k === 'computer' ? 'newPc' : 'newPhone') }));
+}
+// Not me: that sign-in is marked, every other device is signed out, and the account's own new-password box opens.
+async function _inbNotMe(id) {
+  const c = _inbCust(); if (!c || !c.session_token || !sb || S._inbNo) return;
+  if (!await askConfirm({ title: _iT('notMe'), body: esc(_iT('notMeQ')), confirmLabel: t('logOut'), confirmClass: 'btn-red' })) return;
+  S._inbNo = true;
+  try {
+    if (await _accOutAll(1) !== true) return; // it has said why; the line stays
+    const now = _inbCust(); if (!now || now.id !== c.id) return;
+    await _inbNews(now, id);
+    const h = _inbMine(); if (h && h.rows) h.rows = h.rows.filter((m) => m.dv !== id);
+    _inbDraw(); _accPwdOpen();
+  } finally { S._inbNo = false; }
 }
 function _inbRetry() { const h = _inbMine(); if (h) h.fail = false; _inbDraw(); _inbFetch(); }
 
@@ -117,14 +142,14 @@ function _inbDraw() {
 function _inbRowHtml(m, i) {
   m = m || {};
   const where = _inbWhere(m.url);
-  const day = m.at ? _ksaYmd(m.at) : '', date = /^\d{4}-\d\d-\d\d$/.test(day) ? (_dayWord(day) || shortDate(day)) : '';
+  const day = m.at ? _ksaYmd(m.at) : '', dd = /^\d{4}-\d\d-\d\d$/.test(day) ? (_dayWord(day) || shortDate(day)) : '', date = m.dv ? _commaJoin([dd, _tkHm(m.at)]) : dd;
   const to = where === 'claim' ? _iT('claim') : where ? t(INB_TO[where]) : '';
   const cls = `inb-row${m.unread ? ' inb-unread' : ''}`;
   const inner = `<span class="inb-ic">${_cuIc(INB_IC[m.kind] || 'bell', 20)}</span>
     <span class="inb-main"><strong class="inb-t"><bdi>${esc(m.title || '')}</bdi>${m.unread ? `<span class="inb-new"><span class="sr-only">${esc(_iT('isNew'))}</span></span>` : ''}</strong>
       ${m.body ? `<span class="inb-b"><bdi>${esc(m.body)}</bdi></span>` : ''}
       <span class="inb-m">${date ? `<bdi>${esc(date)}</bdi>` : ''}${date && to ? ' · ' : ''}${esc(to)}${where === 'vol' ? `<span class="sr-only"> ${esc(t('opensNewTab'))}</span>` : ''}</span></span>
-    ${where ? _cuIc('go', 16, 1) : ''}`;
+    ${where ? _cuIc('go', 16, 1) : m.dv ? `<button type="button" class="btn-sm btn-secondary inb-no" data-on-click="${_on('_inbNotMe', m.dv)}">${esc(_iT('notMe'))}</button>` : ''}`;
   if (where === 'vol') return `<li><a class="${cls}" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${inner}</a></li>`;
   return where ? `<li><button type="button" class="${cls}" data-on-click="${_on('_inbGo', i)}">${inner}</button></li>` : `<li><div class="${cls}">${inner}</div></li>`;
 }

@@ -767,7 +767,7 @@ function _svsTxCsv(){
   const C=_svs().cur,l=_svsL(),anon=_svsAnon(),{L}=_svsTxList();if(!L.length){toast(t('svsNoResp'),'warning');return;}
   const head=[t('svsQLabel'),t('svsAnswer'),...(anon?[]:[t('svsXName'),t('svsXPhone')]),t('svsFVer'),t('colStatus'),t('svsXSent'),t('svsXId')];
   const body=L.map(x=>[(x.qi+1)+'. '+(_svsTx(x.q.label,l)||x.qid)+(x.o?' ('+t('svsOtherL')+')':''),x.txt,...(anon?[]:[x.r.name||'',x.r.phone||'']),t(x.r.version==='member'?'svsVerMember':'svsVerOther'),t(x.r.status==='done'?'svsStDone':'svsStPartial'),x.at?fmtStamp(x.at):'',x.r.id]);
-  const csv=[head,...body].map(r=>r.map(_csvCell).join(',')).join('\n'),url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));S._svsCsvLast=csv;
+  const csv=[head,...body,[_takenBy(body.length)]].map(r=>r.map(_csvCell).join(',')).join('\n'),url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));S._svsCsvLast=csv;
   const a=document.createElement('a');a.href=url;a.download=`survey-${C.id}-written_${_ksaDayOf(Date.now())}.csv`;a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},4000);
   _svsExpDone({body,anon},'export');
 }
@@ -973,7 +973,7 @@ function _svsExpDone(X,via){const what=t('svsTitle')+': '+_svsTitle(_svs().cur.r
 function _svsCsv(){
   if(!_can('export'))return;
   const X=_svsExp();if(!X.body.length){toast(t('svsNoResp'),'warning');return;}
-  const csv=[X.head,...X.body].map(r=>r.map(_csvCell).join(',')).join('\n'),url=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));S._svsCsvLast=csv;
+  const csv=[X.head,...X.body,[_takenBy(X.body.length)]].map(r=>r.map(_csvCell).join(',')).join('\n'),url=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));S._svsCsvLast=csv;
   const a=document.createElement('a');a.href=url;a.download=_svsFile('csv');a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},4000);
   _svsExpDone(X,'export');
 }

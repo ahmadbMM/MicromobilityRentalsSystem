@@ -1,4 +1,8 @@
 {
+  "Signed in on a new phone": "在新手机上登录",
+  "Signed in on a new computer": "在新电脑上登录",
+  "Not me": "不是我",
+  "Every other device is signed out, then a new password is asked for.": "其他所有设备都会退出登录，然后需要设置新密码。",
   "Open until {0}": "开放至 {0}",
   "Opens {0}": "{0} 开启",
   "Please try again in a moment.": "请稍后重试。",

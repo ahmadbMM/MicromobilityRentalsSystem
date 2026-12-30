@@ -316,7 +316,8 @@ test.describe('@staff:security exports', () => {
     const dl = page.waitForEvent('download');
     await page.evaluate(`S.view='staff';_downloadCsv('x.csv',[['a','b'],['=1+1','2'],['3','4']],'test kind')`);
     const text = await (await import('node:fs/promises')).readFile(await (await dl).path() as string, 'utf8');
-    expect(text).toBe("﻿a,b\n'=1+1,2\n3,4"); // a formula is defused
+    expect(text.split('\n').slice(0, -1).join('\n')).toBe("﻿a,b\n'=1+1,2\n3,4"); // a formula is defused
+    expect(text.split('\n').at(-1)).toMatch(/^"Taken by .+, 2 rows, MicroMobility internal"$/); // the last line: who, when, how many (2026-12-31)
     await expect.poll(() => logged.filter((l) => l.method === 'POST').length).toBe(1);
     expect(String(logged[0].body.action)).toBe('Exported test kind as CSV (2 rows)');
   });

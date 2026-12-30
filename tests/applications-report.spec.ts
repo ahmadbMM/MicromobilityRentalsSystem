@@ -76,6 +76,7 @@ async function stats(page: Page) {
   const L = await stat(page).evaluateAll((els) => els.map((e) => [e.querySelector('span')!.textContent, e.querySelector('b')!.textContent]));
   return Object.fromEntries(L as [string, string][]);
 }
+const rowsOf = (csv: string) => { const l = csv.split('\n'); expect(l.pop()).toMatch(/^"?Taken by /); return l; }; // the sheet's last line says who took it (2026-12-31)
 const csvOf = async (page: Page, click: () => Promise<unknown>) => {
   const [dl] = await Promise.all([page.waitForEvent('download'), click()]);
   return { name: dl.suggestedFilename(), text: readFileSync((await dl.path())!).toString('utf8').replace(/^\ufeff/, '') };
@@ -169,7 +170,7 @@ test.describe('@staff:community Applications: volunteers, report and CSV', () =>
     await expect(page.locator('#ca-list .ca-row')).toHaveCount(1);
     let c = await csvOf(page, () => menuPick(page, page.locator('#tab-community .filter-row:has(.apps-srch)'), 'ca-csv')); // Community's CSV is in the page's ⋯
     expect(c.name).toBe('applications-community-2099-06-30.csv');
-    let lines = c.text.split('\n');
+    let lines = rowsOf(c.text);
     expect(lines).toHaveLength(2);
     expect(lines[0]).toContain('Name,Status,Times sent');
     expect(lines[0]).toContain('Invited ride');
@@ -182,7 +183,7 @@ test.describe('@staff:community Applications: volunteers, report and CSV', () =>
     await page.evaluate(`S._caFilter='pending';S._caQ='wait';(S._apF=S._apF||{}).ca={gender:'male'};renderCommunity()`);
     await expect(page.locator('#ca-list .ca-row')).toHaveCount(1);
     c = await csvOf(page, () => menuPick(page, page.locator('#tab-community .filter-row:has(.apps-srch)'), 'ca-csv')); // Community's CSV is in the page's ⋯
-    lines = c.text.split('\n');
+    lines = rowsOf(c.text);
     expect(lines).toHaveLength(2);
     expect(lines[1]).toContain('Dana Wait');
     // learn to ride: one row per sign-up, the learners joined, the lesson and its place
@@ -190,7 +191,7 @@ test.describe('@staff:community Applications: volunteers, report and CSV', () =>
     await expect(page.locator('#la-list .la-row')).toHaveCount(2);
     c = await csvOf(page, () => page.locator('.ap-csv').first().click());
     expect(c.name).toBe('applications-learn-2099-06-30.csv');
-    lines = c.text.split('\n');
+    lines = rowsOf(c.text);
     expect(lines).toHaveLength(3);
     expect(lines[0]).toContain('Learners');
     const lina = lines.find((l) => l.includes('Lina Learn'))!;
@@ -202,7 +203,7 @@ test.describe('@staff:community Applications: volunteers, report and CSV', () =>
     await expect(page.locator('#vapps-host .vx-app')).toHaveCount(2);
     c = await csvOf(page, () => page.locator('#vapps-host .lt-csv').click());
     expect(c.name).toBe('applications-volunteers-2099-06-30.csv');
-    lines = c.text.split('\n');
+    lines = rowsOf(c.text);
     expect(lines).toHaveLength(3);
     expect(lines[0]).toContain('T-shirt size');
     expect(c.text).toContain('First aid');
