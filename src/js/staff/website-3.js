@@ -36,7 +36,7 @@ function _webFindOut(){
     +(L.length>WEB_FIND_N?`<div class="web-muted" role="status">${esc(t('webFindMore').replace('{0}',String(L.length-WEB_FIND_N)))}</div>`:'');
 }
 function _webFind(v){_webEd().find=v;const el=document.getElementById('web-find-out');if(el)el.innerHTML=_webFindOut();}
-function _webFindHtml(){return`<div class="web-find"><label for="web-find">${esc(t('webFind'))}</label><input id="web-find" type="search" autocomplete="off" value="${esc(_webEd().find||'')}" placeholder="${esc(t('webFindPh'))}" data-on-input="${_on('_webFind',_P('value'))}"><div id="web-find-out" class="web-find-out">${_webFindOut()}</div></div>`;}
+function _webFindHtml(){return`<div class="web-find"><label for="web-find">${esc(t('webFind'))}</label><input id="web-find" type="text" autocomplete="off" value="${esc(_webEd().find||'')}" placeholder="${esc(t('webFindPh'))}" data-on-input="${_on('_webFind',_P('value'))}"><div id="web-find-out" class="web-find-out">${_webFindOut()}</div></div>`;}
 // Opens a field: its page, its section, its other languages if it is one of them, and the box itself.
 function _webGo(k,i,fid,lang,cs){
   const E=_webEd();let el;

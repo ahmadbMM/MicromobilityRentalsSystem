@@ -26,7 +26,7 @@ function _invLossSum(rows,key){
 function _invLossBody(){
   const X=S._invLoss,M=_monList(),mOf=x=>_ksaDayOf(x.at).slice(0,7),rows=X.m?X.rows.filter(x=>mOf(x)===X.m):X.rows,cost=_can('costs');
   const money=o=>!(o.unk>=o.q)?`<b>${_money(Math.round(o.sar*100)/100)}</b>${o.unk?`<div class="flx-dim">${esc(t('costUnknownN').replace('{0}',o.unk))}</div>`:''}`:`<span class="flx-dim">${esc(t('costUnknown'))}</span>`;
-  const tbl=(h,L,name)=>`<div class="flt-phhist">${esc(h)}</div><div class="table-wrapper flx-rep"><table class="t-cards queue-table"><thead><tr><th>${esc(h)}</th><th>${esc(t('invLossPcs'))}</th>${cost?`<th>${esc(t('invLossCost'))}</th>`:''}</tr></thead><tbody>${L.map(o=>`<tr><td>${name(o)}</td><td>${o.q}</td>${cost?`<td>${money(o)}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
+  const tbl=(h,c,L,name)=>`<div class="flt-phhist">${esc(h)}</div><div class="table-wrapper flx-rep"><table class="t-cards queue-table"><thead><tr><th>${esc(c)}</th><th>${esc(t('invLossPcs'))}</th>${cost?`<th>${esc(t('invLossCost'))}</th>`:''}</tr></thead><tbody>${L.map(o=>`<tr><td>${name(o)}</td><td>${o.q}</td>${cost?`<td>${money(o)}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
   // The same netting for all three tables: an item within a month and a reason.
   const base=new Map();rows.forEach(x=>{const k=mOf(x)+'|'+x.reason+'|'+x.item_id,b=base.get(k)||{...x,delta:0,m:mOf(x)};b.delta+=x.delta;base.set(k,b);});
   const net=[...base.values()].filter(b=>b.delta<0),sumBy=f=>_invLossSum(net,f),all=sumBy(()=>'')[0];
@@ -35,9 +35,9 @@ function _invLossBody(){
   return`<div class="wsm-head"><label for="inv-loss-m">${esc(t('wsmMonth'))}</label><select id="inv-loss-m" class="filter-select" data-on-change="${_on('_invLossSet',_P('value'))}"><option value="">${esc(t('invLossAll'))}</option>${M.map(k=>`<option value="${k}"${k===X.m?' selected':''}>${esc(_monName(k))}</option>`).join('')}</select></div>
     ${!all?`<div class="flx-none">${esc(t('invLossNone'))}</div>`:`<div class="flx-sum"><span>${esc(t('invLossPcs'))}: <b>${all.q}</b></span>${cost?`<span>${esc(t('invLossTot'))}: ${money(all)}</span>`:''}</div>
     ${cost&&all.sar?`<div class="ca-msg-sub">${esc(t('costToday'))}</div>`:''}
-    ${tbl(t('mvReason'),reas,o=>esc(t('mv_'+o.g)))}
-    ${X.m?'':tbl(t('invLossMon'),mon,o=>`<button type="button" class="flt-namebtn" data-on-click="${_on('_invLossSet',o.g)}">${esc(_monName(o.g))}</button>`)}
-    ${tbl(cost?t('invLossTop'):t('invItemName'),items,o=>`<bdi>${esc(o.it?o.it.name:'—')}</bdi>`)}`}`;
+    ${tbl(t('mvReason'),t('mvReason'),reas,o=>esc(t('mv_'+o.g)))}
+    ${X.m?'':tbl(t('invLossMon'),t('wsmMonth'),mon,o=>`<button type="button" class="flt-namebtn" data-on-click="${_on('_invLossSet',o.g)}">${esc(_monName(o.g))}</button>`)}
+    ${tbl(cost?t('invLossTop'):t('invItemName'),t('invItemName'),items,o=>`<bdi>${esc(o.it?o.it.name:'—')}</bdi>`)}`}`;
 }
 // ── Ordered, and on its way (2026-12-30, migration 20261231171100) ────────────────────────────
 // The reorder list still opens in WhatsApp; nothing is sent by the app. Afterwards staff say whether they sent it: List sent
