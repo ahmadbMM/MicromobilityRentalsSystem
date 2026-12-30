@@ -138,15 +138,21 @@ async function _wsMechSave(id){
 }
 function _wsPartOpen(id){
   const j=_wsFind(id);if(!j)return;
-  const items=[...(S.inventory||[])].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
   _wsDlg(t('wsPartTitle').replace('{0}',_wsRef(j)),esc(t('wsPartSub')),`
+    <div class="form-group"><label for="ws-pf">${t('svcFindPart')}</label><input id="ws-pf" type="text" inputmode="search" autocomplete="off" maxlength="60" data-on-input="${_on('_wsPartFind',_P('value'))}"></div>
     <div class="form-row ws-dlg-row">
-      <div class="form-group"><label for="ws-pi">${t('svcPart')}</label><select id="ws-pi"><option value="">${esc(t('svcPickPart'))}</option>${items.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}${i.brand?' · '+esc(i.brand):''} (${esc(Number(i.qty)||0)})</option>`).join('')}</select></div>
+      <div class="form-group"><label for="ws-pi">${t('svcPart')}</label><select id="ws-pi">${_wsPartOpts('','')}</select></div>
       <div class="form-group"><label for="ws-pq">${t('svcQty')}</label><input id="ws-pq" type="text" data-num min="1" max="999" step="1" inputmode="numeric" value="1"></div>
     </div>
     ${j.price_final!=null?`<label class="flx-chk"><input type="checkbox" id="ws-padd" checked> ${t('wsPartAddPrice')}</label>`:''}`,
     `<button type="button" class="btn-secondary" data-on-click="${_on("closeConfirm")}">${t('cancelBtn')}</button><button type="button" class="btn-primary ws-dlg-save" data-on-click="${_on("_wsPartSave",j.id)}">${t('wsAddPartBtn')}</button>`);
 }
+// The parts found, the workshop's own first; the one already chosen stays chosen while it is among them, and the only one found is.
+function _wsPartOpts(q,sel){
+  const L=_wsParts(q);if(q&&L.length===1)sel=L[0].id;
+  return`<option value="">${esc(t('svcPickPart'))}</option>`+L.map(i=>`<option value="${esc(i.id)}"${i.id===sel?' selected':''}>${esc(_wsPartL(i))}</option>`).join('');
+}
+function _wsPartFind(q){const s=document.getElementById('ws-pi');if(s)s.innerHTML=_wsPartOpts(q.trim(),s.value);}
 async function _wsPartSave(id){
   const j=_wsFind(id);if(!j||S._wsPartBusy)return;
   const it=(S.inventory||[]).find(x=>x.id===_wsVal('ws-pi')),q=Math.round(_flxNum(_wsVal('ws-pq')));

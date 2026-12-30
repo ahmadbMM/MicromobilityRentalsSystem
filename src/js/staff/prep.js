@@ -56,7 +56,7 @@ function _prpHtml(sid){
   const rows=[];
   D.types.forEach(ty=>{if(D.noH[ty])rows.push({k:ty+'|',ty,z:'',n:D.noH[ty]});N6C_PREP_SIZES.forEach(z=>{const k=ty+'|'+z,n=D.need[k];if(!n)return;const h=D.have[k]||0;
     // The Road Carbon riders take Road bikes too: the Road bikes of a size must cover both rows.
-    rows.push({k,ty,z,n,h,short:D.fleet&&ty!=='Any'&&h<n+(ty===PREMIUM_TIERS['Road Carbon']?(D.need['Road Carbon|'+z]||0):0),fl:D.fleet&&ty!=='Any',t:T.get(k)});});});
+    rows.push({k,ty,z,n,h,short:_n6cShort(D,ty,z),fl:D.fleet&&ty!=='Any',t:T.get(k)});});});
   const out=rows.filter(r=>r.t&&r.t.n>=r.n),left=rows.filter(r=>!out.includes(r)).sort((a,b)=>(a.z?1:0)-(b.z?1:0)),nOut=rows.reduce((a,r)=>a+(r.t?Math.min(r.t.n,r.n):0),0);
   const tn=ty=>N6C_PREP_SIZES.reduce((a,z)=>a+(D.need[ty+'|'+z]||0),0)+(D.noH[ty]||0);
   const li=r=>{const on=out.includes(r),nm=typeLabel(r.ty)+' · '+(r.z?sizeName(r.z):t('n6cPrepNoH')),op=P.open===r.k,id='prp-'+r.k.replace(/[^a-z0-9]/gi,'_');

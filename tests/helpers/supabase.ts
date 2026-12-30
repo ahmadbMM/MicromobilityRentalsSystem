@@ -28,6 +28,7 @@ const NOT_YET_IN_DB = new Set(['customer_set_height', 'customer_set_birth_nat',
   // The learn-to-ride ladder (20261114082100): without it the staff can tick nothing; tests/learn-ladder.spec.ts stubs
   // it by name (learn_ladder, read on every Account open, is answered null below instead: no 404 in the console).
   'staff_learn_progress_set',
+  'bikecrew_sync', 'bikecrew_conf', 'staff_locker_key', // the crew's taps and a locker's key by the outbox (20261231171000): tests/offline-crew-lockers.spec.ts answers them by name
   'bike_report', // Report a bike problem (20261114081500): tests/bike-report.spec.ts answers it by name
   'staff_wallet_fee', 'staff_wallet_fees', // wallet fees (20261107121000): tests/people-review2.spec.ts stubs them
   'staff_sat_marks', // the Saturday roster's marks (20261114080400): tests/saturday-roster-marks.spec.ts stubs it

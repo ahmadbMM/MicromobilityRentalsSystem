@@ -466,7 +466,7 @@ const BIZ_CARDS=[
   ['fees','n6qCardFees','n6qCardFeesSub',[['late_fee_on','n6qFeeOnL','bool'],['late_fee_hours','n6qFeeHoursL','int',[1,72]],['late_fee_cancel','n6qFeeCancelL','int',[0,1000]],['late_fee_noshow','n6qFeeNoshowL','int',[0,1000]]]],
   // The bikes (2026-12-26): the collection wait's colours (_coTone), a repeat problem (_bkAttnRows), the picture asked at hand-out
   // (_outNeed), when a bike costs more than it is worth (_fleetReport) and the room between two sessions (_n6sClashOf).
-  ['bikes','auT_bikes','bizCardTimesSub',[['co_warn_min','coWarnBiz','int',[1,240]],['co_late_min','coLateBiz','int',[1,240]],['rep_n','repNBiz','int',[2,20]],['bike_gap_min','gapBiz','int',[0,240]],['sell_pct','sellPctBiz','int',[10,500]],['hand_photo_types','outTypesBiz','types']]],
+  ['bikes','auT_bikes','bizCardTimesSub',[['co_warn_min','coWarnBiz','int',[1,240]],['co_late_min','coLateBiz','int',[1,240]],['rep_n','repNBiz','int',[2,20]],['bike_gap_min','gapBiz','int',[0,240]],['sell_pct','sellPctBiz','int',[10,500]],['hand_photo_types','outTypesBiz','types'],['work_quick','svcCommon','list']]],
   // Referrals (the owner, 2026-11-08; read by the database, 20261108160000): on unless an admin turns them off, how long a
   // free ride lasts and how many one account can earn in a year.
   // Lockers (the owner, 2026-11-09; read by the database, _lk_price): one period, both periods.
@@ -508,7 +508,7 @@ function _bizFieldHtml(card,[k,l,kind,ex],ro){
   if(kind==='pair'){const v=cur&&typeof cur==='object'?cur:{};return`<fieldset class="biz-pair"><legend>${t(l)}</legend>
     <input id="${id}-en" type="text" maxlength="160" dir="ltr" aria-label="${esc(t(l)+' · '+t('tplEnglish'))}" value="${esc(v.en||'')}" placeholder="${esc(LANG.en[k==='addr'?'footAddr':'footHours']||'')}"${dis}>
     <input id="${id}-ar" type="text" maxlength="160" dir="rtl" aria-label="${esc(t(l)+' · '+t('tplArabic'))}" value="${esc(v.ar||'')}"${dis}></fieldset>`;}
-  if(kind==='list'){const v=Array.isArray(cur)?cur:def||[];return`<div class="form-group">${lab}<textarea id="${id}" rows="2" maxlength="2000"${dis}>${esc(v.join(', '))}</textarea></div>`;}
+  if(kind==='list'){const v=Array.isArray(cur)?cur:def||[];return`<div class="form-group">${lab}<textarea id="${id}" rows="2" maxlength="2000"${k==='work_quick'?ph(_svcQuickDef().join(', ')):''}${dis}>${esc(v.join(', '))}</textarea></div>`;}
   if(kind==='nums'){const v=Array.isArray(cur)?cur:def||[];return`<div class="form-group">${lab}<input id="${id}" type="text" inputmode="numeric" dir="ltr" maxlength="60" value="${esc(v.join(', '))}"${dis}></div>`;}
   if(kind==='bring')return Object.keys(SS_KIND_KEY).map(kk=>{const on=_brUsual(kk);return`<details class="lvl-fld biz-br"><summary><b>${esc(_ssKindName(kk))}</b><span data-biz-br-n>${esc(_commaJoin(on.map(x=>t('brT_'+x))))}</span></summary>
       <div class="biz-br-l" role="group" aria-label="${esc(_ssKindName(kk))}">${_brOf(kk).map(x=>`<label class="set-tog"><input type="checkbox" data-biz-br="${kk}:${x}"${on.includes(x)?' checked':''}${dis}><span>${esc(t('brT_'+x))}</span></label>`).join('')}</div></details>`;}).join('');

@@ -106,36 +106,98 @@ function _svcHours(h){return h>=48?t('svcDays').replace('{0}',Math.round(h/24*10
 // The add-an-entry dialog. Parts are picked from the stock (any item) with a quantity; their cost is the
 // item's cost now. A service stamps the bike serviced; "Back in service" frees a bike in maintenance or
 // on check.
-function _svcOpen(id){
+// The bike's open reports are listed in it, ticked, and closed by the same save (2026-12-31): from a report's Fixed (rep, that
+// report) as from the bike's own page. With one ticked it is a repair, off the road from the first report until now. A
+// complaint about the size is listed unticked: a repair does not answer it.
+function _svcOpen(id,rep){
   const b=getBikes().find(x=>x.id===id);if(!b||!_bpFleetCan())return;
   const now=_wsLocal(new Date().toISOString())||{date:todayStr(),time:''};
-  S._svc={bike:id,kind:'service',work:'',parts:[],labour:'',mech:_opName()||'',from:'',to:'',back:b.status==='maintenance'||b.status==='check',at:now.date+'T'+now.time,busy:false};
-  _svcRender();
+  S._svc={bike:id,kind:'service',work:'',parts:[],labour:'',mech:_opName()||'',from:'',to:'',back:b.status==='maintenance'||b.status==='check',at:now.date+'T'+now.time,busy:false,reps:[],rep:rep==null?null:String(rep),q:''};
+  _svcRepsIn((_ws().br||[]).filter(r=>r.status==='open'&&r.bike_id===id));
+  _svcRender();_svcRepsRead(id);
   _opList().then(o=>{S._svcOps=(o&&o.list||[]).map(x=>x&&(x.name||x.display_name)).filter(Boolean);const dl=document.getElementById('svc-mech-list');if(dl)dl.innerHTML=S._svcOps.map(n=>`<option value="${esc(n)}"></option>`).join('');}).catch(()=>{});
 }
+// Reports put into the dialog. The kind and the hours off the road follow them only while the mechanic has typed neither.
+function _svcRepsIn(L){
+  const v=S._svc,add=L.filter(r=>!v.reps.some(x=>String(x.id)===String(r.id)));if(!add.length)return false;
+  const fresh=!v.reps.length;
+  v.reps.push(...add.map(r=>({id:r.id,at:r.created_at,fault:r.fault,note:r.note||'',on:v.rep!=null&&String(r.id)===v.rep||r.fault!=='small'&&r.fault!=='big'})));
+  v.reps.sort((a,b)=>(Date.parse(a.at)||0)-(Date.parse(b.at)||0));
+  const on=v.reps.filter(r=>r.on);if(!on.length)return true;
+  if(fresh&&v.kind==='service')v.kind='repair';
+  if(!v.from&&!v.to||v.auto&&v.from===v.auto){const w=_wsLocal(on[0].at),x=w&&w.date+'T'+w.time;if(x&&x<=v.at){v.from=v.auto=x;v.to=v.to||v.at;}}
+  return true;
+}
+// Read again from the server: another desk's report, or a bike opened from Inventory, where the Workshop's list is not read.
+async function _svcRepsRead(id){
+  if(!sb||_ws().brOff)return;const v=S._svc;
+  let r;try{r=await sb.from('bike_reports').select('id,created_at,fault,note').eq('bike_id',id).eq('status','open').order('created_at').limit(20);}catch(e){r={error:e};}
+  if(r.error||S._svc!==v||v.busy||!document.getElementById('svc-work'))return;
+  _svcRead();if(!_svcRepsIn(r.data||[]))return;
+  const h=document.getElementById('svc-reps');if(h)h.innerHTML=_svcRepsHtml();
+  ['kind','from','to'].forEach(k=>{const e=document.getElementById('svc-'+k);if(e&&e!==document.activeElement)e.value=v[k];});
+}
+function _svcRepsHtml(){
+  const v=S._svc;if(!v.reps.length)return'';
+  return`<fieldset class="svc-reps"><legend class="flx-lbl">${t('svcCloseReps')}</legend>${v.reps.map((r,i)=>`<label class="flx-chk"><input type="checkbox" id="svc-r-${i}"${r.on?' checked':''}><span><b>${esc(t(BR_FAULT_KEY[r.fault]||'brFOther'))}</b> · ${esc(fmtStamp(r.at))}${r.note?`<br><bdi>${esc(r.note.replace(/^Rating: /,''))}</bdi>`:''}</span></label>`).join('')}</fieldset>`;
+}
+// The common work, a tap each (2026-12-31): the owner's list in Settings > Business > Bikes, else these five. A tap writes the
+// word into What was done, a second tap takes it out again.
+function _svcQuickDef(){return['brFTyre','brFBrakes','brFGears','brFChain','svcWash'].map(k=>t(k));}
+function _svcQuick(){const l=_biz('work_quick');return Array.isArray(l)&&l.length?l.map(String).slice(0,12):_svcQuickDef();}
+function _svcWords(s){return String(s||'').split(/\s*[,،]\s*/).map(x=>x.trim()).filter(Boolean);}
+function _svcQuickHtml(){
+  const has=_svcWords(S._svc.work).map(x=>x.toLowerCase());
+  return _svcQuick().map(w=>`<button type="button" class="flx-chip" aria-pressed="${has.includes(w.toLowerCase())}" data-on-click="${_on('_svcTap',w)}">${esc(w)}</button>`).join('');
+}
+function _svcTap(w){
+  const e=document.getElementById('svc-work');if(!e||!S._svc)return;
+  const L=_svcWords(e.value),lw=w.toLowerCase(),i=L.findIndex(x=>x.toLowerCase()===lw);
+  if(i>=0)L.splice(i,1);else L.push(w);
+  e.value=L.join(', ').slice(0,1000);_svcTyped();
+}
+function _svcTyped(){
+  const v=S._svc,e=document.getElementById('svc-work');if(!v||!e)return;v.work=e.value;
+  const has=_svcWords(v.work).map(x=>x.toLowerCase());
+  document.querySelectorAll('#svc-quick .flx-chip').forEach(b=>b.setAttribute('aria-pressed',has.includes(b.textContent.toLowerCase())));
+}
+// The stock as the workshop looks for it: its own parts first, then the helmets, the snacks and drinks last; by name in each.
+function _wsParts(q){
+  const rk=i=>_isSuppCat(i.category)?2:EQUIP_CATS.includes(i.category)?1:0,s=String(q||'').trim().toLowerCase();
+  return(S.inventory||[]).filter(i=>!s||_sxHit([i.name,i.brand,i.category],s)).map(i=>[rk(i),i]).sort((a,b)=>a[0]-b[0]||String(a[1].name||'').localeCompare(String(b[1].name||''))).map(x=>x[1]);
+}
+function _wsPartL(i){return`${i.name||''}${i.brand?' · '+i.brand:''} (${Number(i.qty)||0})`;}
+function _svcTapsHtml(){
+  const v=S._svc,L=_wsParts(v.q).filter(i=>v.q||!_isSuppCat(i.category)).slice(0,8);
+  return L.map(i=>`<button type="button" class="flx-chip" data-part="${esc(i.id)}" data-on-click="${_on('_svcPartAdd',i.id)}"><bdi>${esc(_wsPartL(i))}</bdi></button>`).join('')||(v.q?`<div class="flx-none">${t('wsNoMatch')}</div>`:'');
+}
+function _svcPartsHtml(){
+  const v=S._svc;
+  return v.parts.map((p,i)=>{const it=(S.inventory||[]).find(x=>x.id===p.id);return`<div class="flx-prow" data-part="${esc(p.id)}"><bdi class="svc-pn">${esc(it?_wsPartL(it):p.id)}</bdi>
+      <input id="svc-pq-${i}" type="text" data-num min="1" max="999" step="1" inputmode="numeric" value="${esc(p.qty)}" aria-label="${esc(t('svcQty')+' · '+(it?it.name:''))}">
+      <button type="button" class="btn-sm btn-muted" aria-label="${esc(t('removeBtn')+' · '+(it?it.name:''))}" data-on-click="${_on("_svcPartDel",i)}">${_artIcon('close',11)}</button></div>`;}).join('')+
+    ((S.inventory||[]).length?`<input id="svc-pf" type="text" inputmode="search" autocomplete="off" maxlength="60" placeholder="${esc(t('svcFindPart'))}" aria-label="${esc(t('svcFindPart'))}" value="${esc(v.q)}" data-on-input="${_on('_svcFind',_P('value'))}"><div class="svc-taps" id="svc-pl">${_svcTapsHtml()}</div>`:'');
+}
+function _svcFind(q){if(!S._svc)return;S._svc.q=q;const l=document.getElementById('svc-pl');if(l)l.innerHTML=_svcTapsHtml();}
+function _svcPartsDraw(){const h=document.getElementById('svc-parts');if(h)h.innerHTML=_svcPartsHtml();}
 function _svcRead(){
   const v=S._svc;if(!v)return;const g=id=>{const e=document.getElementById(id);return e?e.value:null;};
   ['kind','work','labour','mech','from','to','at'].forEach(k=>{const x=g('svc-'+k);if(x!=null)v[k]=x;});
-  v.parts.forEach((p,i)=>{const it=g('svc-pi-'+i),q=g('svc-pq-'+i);if(it!=null)p.id=it;if(q!=null)p.qty=q;});
+  v.parts.forEach((p,i)=>{const q=g('svc-pq-'+i);if(q!=null)p.qty=q;});
+  v.reps.forEach((r,i)=>{const e=document.getElementById('svc-r-'+i);if(e)r.on=e.checked;});
   const bk=document.getElementById('svc-back');if(bk)v.back=bk.checked;
 }
-function _svcItems(){return[...(S.inventory||[])].sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));}
 function _svcRender(){
   const v=S._svc;if(!v)return;const b=getBikes().find(x=>x.id===v.bike);if(!b)return;
-  const items=_svcItems();
-  const opt=(sel)=>`<option value="">${esc(t('svcPickPart'))}</option>`+items.map(i=>`<option value="${esc(i.id)}"${i.id===sel?' selected':''}>${esc(i.name)}${i.brand?' · '+esc(i.brand):''} (${esc(Number(i.qty)||0)})</option>`).join('');
-  const parts=v.parts.map((p,i)=>`<div class="flx-prow">
-      <select id="svc-pi-${i}" aria-label="${esc(t('svcPart'))} ${i+1}">${opt(p.id)}</select>
-      <input id="svc-pq-${i}" type="text" data-num min="1" max="999" step="1" inputmode="numeric" value="${esc(p.qty)}" aria-label="${esc(t('svcQty'))} ${i+1}">
-      <button type="button" class="btn-sm btn-muted" aria-label="${esc(t('removeBtn'))}" data-on-click="${_on("_svcPartDel",i)}">${_artIcon('close',11)}</button></div>`).join('');
   _wsDlg(t('svcAddTitle').replace('{0}',b.name),'',`
+    <div id="svc-reps">${_svcRepsHtml()}</div>
     <div class="form-row ws-dlg-row">
       <div class="form-group"><label for="svc-kind">${t('svcKind')}</label><select id="svc-kind">${SVC_KINDS.map(k=>`<option value="${k}"${v.kind===k?' selected':''}>${esc(t({service:'svcKService',repair:'svcKRepair',inspection:'svcKInspect'}[k]))}</option>`).join('')}</select></div>
       <div class="form-group"><label for="svc-at">${t('svcWhen')}</label><input id="svc-at" type="datetime-local" value="${esc(v.at)}"></div>
     </div>
-    <div class="form-group"><label for="svc-work">${t('svcWork')}</label><textarea id="svc-work" rows="3" maxlength="1000">${esc(v.work)}</textarea></div>
-    <div class="form-group"><span class="flx-lbl" id="svc-parts-lbl">${t('svcParts')}</span><div role="group" aria-labelledby="svc-parts-lbl">${parts}</div>
-      <button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_svcPartAdd")}">+ ${t('svcAddPart')}</button>
+    <div class="form-group"><label for="svc-work">${t('svcWork')}</label><div class="svc-taps" id="svc-quick" role="group" aria-label="${esc(t('svcCommon'))}">${_svcQuickHtml()}</div>
+      <textarea id="svc-work" rows="2" maxlength="1000" data-on-input="${_on('_svcTyped')}">${esc(v.work)}</textarea></div>
+    <div class="form-group"><span class="flx-lbl" id="svc-parts-lbl">${t('svcParts')}</span><div role="group" aria-labelledby="svc-parts-lbl" id="svc-parts">${_svcPartsHtml()}</div>
       <div class="label-hint">${t('svcPartsHint')}</div></div>
     <div class="form-row ws-dlg-row">
       <div class="form-group"><label for="svc-labour">${t('svcLabour')}</label><input id="svc-labour" type="text" data-num min="0" max="100000" step="0.5" inputmode="decimal" value="${esc(v.labour)}"></div>
@@ -148,8 +210,27 @@ function _svcRender(){
     ${b.status==='maintenance'||b.status==='check'?`<label class="flx-chk"><input type="checkbox" id="svc-back"${v.back?' checked':''}> ${t('svcBackIn')}</label>`:''}`,
     `<button type="button" class="btn-secondary" data-on-click="${_on("closeConfirm")}">${t('cancelBtn')}</button><button type="button" class="btn-primary ws-dlg-save" data-on-click="${_on("_svcSave")}"${v.busy?' disabled':''}>${t('saveBtn')}</button>`);
 }
-function _svcPartAdd(){_svcRead();S._svc.parts.push({id:'',qty:'1'});_svcRender();}
-function _svcPartDel(i){_svcRead();S._svc.parts.splice(i,1);_svcRender();}
+// A tap on a part takes one; another tap one more.
+function _svcPartAdd(id){
+  const v=S._svc;if(!v||v.busy)return;_svcRead();
+  const p=v.parts.find(x=>x.id===id);
+  if(p)p.qty=String(Math.min(999,(Math.round(_flxNum(p.qty))||0)+1));else v.parts.push({id,qty:'1'});
+  v.q='';_svcPartsDraw();
+}
+function _svcPartDel(i){const v=S._svc;if(!v||v.busy)return;_svcRead();v.parts.splice(i,1);_svcPartsDraw();}
+// The reports the repair answers, closed on the ones still open: one another desk has closed meanwhile is as it should be.
+async function _svcRepsClose(b,L,back){
+  const ids=L.map(r=>r.id),by=_opName()||null,W=_ws();
+  if(_writeErr(await sb.from('bike_reports').update({status:'resolved',resolved_by:by}).in('id',ids).eq('status','open').select('id').then(x=>x,e=>({error:e})),'bike report',()=>_svcRepsClose(b,L,back)))return;
+  (W.br||[]).forEach(r=>{if(ids.includes(r.id)&&r.status==='open'){r.status='resolved';r.resolved_by=by;r.resolved_at=new Date().toISOString();}});
+  logAction(t('wsMovedToast').replace('{0}',t('brTitle')+' · '+b.name).replace('{1}',t('brResolved')));
+  // The check asked for by a low rating goes with it, once the bike is back.
+  if(back&&(L.some(r=>/^Rating: /.test(r.note))||(W.cxk||[]).some(x=>String(x.id)===b.id))){
+    const c=await sb.rpc('staff_bike_check_clear',{p_bike:b.id}).then(x=>x,e=>({error:e}));
+    if(!(c.error&&_rpcAbsent(c.error))&&!_writeErr(c,'bike check'))W.cxk=(W.cxk||[]).filter(x=>String(x.id)!==b.id);
+  }
+  _brCount();_wsTabLabelSync();if(S.staffTab==='workshop')renderWorkshop();
+}
 function _svcIso(v){return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v||'')?v+':00+03:00':null;} // Riyadh keeps no summer time
 async function _svcSave(){
   _svcRead();const v=S._svc;if(!v||v.busy||!_bpFleetCan())return;const b=getBikes().find(x=>x.id===v.bike);if(!b)return;
@@ -187,8 +268,9 @@ async function _svcSave(){
     }
   }
   if(v.back&&(cur.status==='maintenance'||cur.status==='check')){const sp={status:'available',retired_date:null};if(await _bkStatusWrite(b.id,sp,cur.status,'bike after service'))Object.assign(cur,sp);}
+  const reps=v.reps.filter(r=>r.on);if(reps.length)await _svcRepsClose(b,reps,!['maintenance','check','missing','retired'].includes(cur.status));
   const msg=t('svcSaved').replace('{0}',b.name);logAction(`${msg} · ${row.work||parts.map(p=>p.name).join(', ')}`);toast(msg);
-  renderBikes();openBikeProfile(b.id);
+  renderBikes();if(v.rep==null)openBikeProfile(b.id);else if(S.staffTab==='workshop')renderWorkshop();
 }
 // Fleet report, a row a bike over the last 12 months: its rides and what they took, the maintenance log's cost and downtime, repairs
 // per 100 rides and the cost of a ride. Admins also see what the bike cost; a bike whose repairs (all of the log) passed the share of

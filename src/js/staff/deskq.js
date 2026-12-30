@@ -54,6 +54,8 @@ function _dqChanged(){
   try{_updateConnUI();}catch(_){}
   try{if(S.view==='staff'&&S.staffTab==='queue')renderStaffQueue();}catch(_){}
   try{const f=globalThis['render'+'Volunteers'];if(S.view==='staff'&&S.staffTab==='volunteers'&&typeof f==='function')f(true);}catch(_){}
+  try{const f=globalThis['_bcw'+'Lay'];if(S.staffRole==='bikecrew'&&typeof f==='function')f(true);}catch(_){}
+  try{_lkRepaint();}catch(_){}
   try{const m=document.getElementById('dq-modal');if(m&&m.innerHTML)_dqRender();}catch(_){}
 }
 async function _dqEnqueue(op){
@@ -95,19 +97,22 @@ function _dqFlush(){
 function _dqArm(){
   clearTimeout(_dqTm);_dqTm=null;
   // blocked as _dqRun blocks: a walk-in holds back every rider of its party (o.ids), not only its first (full review 2026-12-22, app58-4)
-  const held=new Set(),_uh=_unsentHeld(),w=[];_DQ.forEach(o=>{if(held.has(o.bid))return;if(o.st!=='attention'&&!(_uh&&_uh.dq.indexOf(String(o.oid))>=0))w.push(o);(o.ids||[o.bid]).forEach(i=>held.add(i));});
+  const held=new Set(),_uh=_unsentHeld(),w=[];_DQ.forEach(o=>{const wt=_dqKeys(o).some(k=>held.has(k));if(!wt&&o.st!=='attention'&&!(_uh&&_uh.dq.indexOf(String(o.oid))>=0))w.push(o);_dqKeys(o).forEach(i=>held.add(i));});
   if(!w.length)return; // a held change (_unsentHeld) arms nothing
   const due=Math.max(1000,Math.min(...w.map(o=>o.next||0))-Date.now());
   _dqTm=setTimeout(()=>{if(!document.hidden)_dqFlush();},Math.min(due,300000));
 }
+// What a change moves: its booking, or a walk-in's riders; a bike or a locker too (locks). One of them waiting, the next waits.
+function _dqKeys(o){return[o.bid,...(o.ids||o.locks||[])];}
+const _DQ_OWN=['vtimes','crew','locker']; // not a booking's row: nothing of the roster to read again
 async function _dqRun(){
   const was=_DQ.length,list=await _dqRead();_DQ=list;
   const done=[],touched=new Set(),blocked=new Set();let attn=0;
-  const blk=o=>(o.ids||[o.bid]).forEach(i=>blocked.add(i)); // a walk-in's riders wait behind it (round s10)
+  const blk=o=>_dqKeys(o).forEach(i=>blocked.add(i)); // a walk-in's riders wait behind it (round s10)
   const held=_unsentHeld(); // another account's changes, kept by an idle lock: they wait for it, or for this account's say (_unsentAsk)
   for(const op of list){
     if(!_dqCanSend())break;
-    if(blocked.has(op.bid))continue;
+    if(_dqKeys(op).some(k=>blocked.has(k))){blk(op);continue;} // and what it moves waits behind it too
     if(held&&held.dq.indexOf(String(op.oid))>=0){blk(op);continue;}
     if(op.st==='attention'||(op.next&&op.next>Date.now())){blk(op);continue;}
     let res;try{res=await _dqSend(op);}catch(e){res={net:true};}
@@ -122,7 +127,7 @@ async function _dqRun(){
       await _dqEdit(l=>{const o=l.find(x=>x.oid===op.oid);if(o){o.tries=(o.tries||0)+1;o.next=Date.now()+Math.min(300000,5000*2**Math.min(o.tries,6));}},true);
       break; // the network again: the rest waits for the next try
     }
-    if(op.kind!=='vtimes')(op.ids||[op.bid]).forEach(i=>touched.add(i)); // a volunteer's shift is not a booking (ST14)
+    if(!_DQ_OWN.includes(op.kind))(op.ids||[op.bid]).forEach(i=>touched.add(i)); // a volunteer's shift is not a booking (ST14)
     if(res.ok){
       await _dqEdit(l=>{const i=l.findIndex(x=>x.oid===op.oid);if(i>=0)l.splice(i,1);},true);
       done.push(op);
@@ -240,7 +245,20 @@ async function _dqSend(op){
     if(aw>0){let w;try{w=await _roFree(()=>sb.rpc('staff_volunteer_award',{p_session:a.p_session,p_rows:[{customer_id:a.p_customer,hours:aw}]}));}catch(e){w={error:e};}if(w&&w.error)return fail(w);}
     return{ok:true};
   }
+  if(op.kind==='crew'||op.kind==='locker'){ // the Bike crew's taps, a locker's key (2026-12-31)
+    const r=await(op.kind==='crew'?_crwSync(op):_lkSync(op));
+    if(r&&r.error){const f=fail(r);if(f.why)f.why=op.kind==='crew'?_dqCrwSay(r.error):_lkSay(r.error);return f;}
+    return{ok:true,data:(r&&r.data)||{}};
+  }
   return{why:t('errSomethingWrong')};
+}
+// The crew's own words for a refusal, on their screen (the desk may hold the list of a phone they shared).
+function _dqCrwSay(e){const f=globalThis['_bcw'+'Err'];return typeof f==='function'?f(e):_rpcMessage(e);}
+// A volunteer's shift, the crew's screen, the lockers: each read again once its change has landed or been discarded.
+function _dqOwnDone(op,landed){
+  if(op.kind==='vtimes')_n6wVolSynced();
+  else if(op.kind==='crew'){const f=globalThis['_bcw'+'Synced'];if(typeof f==='function'&&S.staffRole==='bikecrew')f(landed?op:null);}
+  else if(op.kind==='locker'){const D=_lkState().days;if(landed&&D[op.day])D[op.day]=D[op.day].map(r=>_lkLay(r,op));_lkRepaint();_lkLoad(true,op.day);}
 }
 // What the action does around the write once it has landed: the stock, the other
 // reservations of the bike, the fleet's check after a return, the waitlist, and the log line.
@@ -286,7 +304,14 @@ async function _dqAfter(op,res){
     const x=_qGet(op.bid);if(x)Object.assign(x,{paid:true,price:0,pay_method:null});
     logAction(`${t('colPayment')}: ${op.label||''} · ${t('onTheHouseLabel')}`,{k:'pay',e:'booking',id:op.bid,amt:0});
   }else if(op.kind==='vtimes'){
-    _n6wVolSynced();
+    _dqOwnDone(op);
+  }else if(op.kind==='crew'){ // the database writes its own line; the picture taken as the bike went out follows it
+    if(op.pic){let w;try{w=await _roFree(()=>sb.rpc('bikecrew_hand_photo',{p_booking:op.bid,p_photo:op.pic}));}catch(e){w={error:e};}if(w&&w.error)toast(t('zkFailed'),'warning');}
+    _dqOwnDone(op,!d.noop);
+  }else if(op.kind==='locker'){
+    if(d.booking_id&&'addons' in d)_lkRowsApply([{id:d.booking_id,addons:d.addons}]);
+    if(!d.noop||d.replayed)logAction(`${t(op.lk)}: ${op.label||''}`,{k:'locker',e:'locker_rental',id:op.args.p_rental});
+    _dqOwnDone(op,!d.noop);
   }
 }
 // The Volunteers section reads its rows again once a queued shift has landed or been discarded (by a built name: the desk's outbox does not carry that section).
@@ -350,7 +375,7 @@ async function _dqDiscard(oid){
   await _dqLock('mm-outbox',()=>_dqEdit(l=>{const i=l.findIndex(x=>x.oid===oid);if(i>=0){l.splice(i,1);if(o.kind==='checkin')for(let j=l.length-1;j>=0;j--)if(l[j].kind==='house'&&l[j].bid===o.bid)hs.push(l.splice(j,1)[0]);}else sent=true;},true));
   if(sent){
     toast(t('dqDiscardLate').replace('{0}',what),'warning');_dqChanged();
-    if(o.kind==='vtimes'){_n6wVolSynced();return;}
+    if(_DQ_OWN.includes(o.kind)){_dqOwnDone(o);return;}
     await Promise.resolve(_reloadRows(o.wids||[o.bid])).catch(()=>{});return;
   }
   const e=_qGet(o.bid);if(e){hs.forEach(h=>{if(h.prev)Object.assign(e,h.prev);});if(o.prev)Object.assign(e,o.prev);}
@@ -358,6 +383,6 @@ async function _dqDiscard(oid){
   if(o.ids)S.queue=getQueue().filter(x=>!o.ids.includes(x.id)); // a walk-in never sent: its riders off the roster
   if(o.bikesPrev)for(const id in o.bikesPrev){const b=bikeById(id);if(b&&o.bikesPrev[id])b.status=o.bikesPrev[id];}
   _dqChanged();
-  if(o.kind==='vtimes'){if(!_isOffline())_n6wVolSynced();return;}
+  if(_DQ_OWN.includes(o.kind)){if(!_isOffline())_dqOwnDone(o);return;}
   if(!_isOffline())await Promise.resolve(_reloadRows(o.wids||[o.bid])).catch(()=>{});
 }

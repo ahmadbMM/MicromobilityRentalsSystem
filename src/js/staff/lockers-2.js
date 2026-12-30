@@ -4,6 +4,7 @@
 const LK_VIEWS=['board','reservations','units','items','report','history'];
 function renderLockers(){
   const el=document.getElementById('tab-lockers');if(!el)return;
+  _dqInit(); // the desk outbox: a key given without signal reads as given
   const L=_lkState(),day=S.lkDay||todayStr(),v=LK_VIEWS.includes(S.lkView)?S.lkView:'board';
   if(v==='history')_lkHistLoad();else _lkLoad(false,v==='items'||v==='report'?todayStr():day);
   if(v==='items')_lkItemsLoad();else if(v==='report')_lkRpLoad();
@@ -19,7 +20,7 @@ function renderLockers(){
   const dayPick=v==='units'||v==='history'||v==='items'||v==='report'?'':`<label class="filter-field lk-day"><span class="filter-field-lbl">${t('lkDay')}</span><input type="date" id="lk-day" value="${esc(day)}" data-on-change="${_on("_lkSetDay",_P("value"))}"></label>`;
   el.innerHTML=`${_secHead(t('tabLockers'),t('lkSub'))}
     <div class="filter-bar"><div class="filter-row sec-tabs">${tab('board','lkViewBoard')}${tab('reservations','lkViewRes')}${tab('units','lkViewUnits')}${tab('items','lkItems')}${tab('report','lkViewReport')}${tab('history','lkViewHist')}${dayPick}
-      ${v==='units'||v==='items'||v==='report'||L.gone||!_editOk('lockers')?'':`<button type="button" class="btn-primary btn-sm lk-rent-btn" data-on-click="${_on("_lkRentOpen",'',day)}">${t('lkRent')}</button>`}</div></div>
+      ${v==='units'||v==='items'||v==='report'||L.gone||!_editOk('lockers')?'':`<button type="button" class="btn-primary btn-sm lk-rent-btn" data-on-click="${_on("_lkRentOpen",'',day)}">${t('lkRent')}</button>`}${_dqChipHtml()}</div></div>
     <div class="form-section ws-mt0">${body}</div>`;
   const f=fid&&document.getElementById(fid);if(f){try{f.focus({preventScroll:true});if(pos!=null)f.setSelectionRange(pos[0],pos[1]);}catch(_){}}
 }
@@ -241,7 +242,7 @@ function _lkBoardHtml(day){
   const tile=l=>{
     const hs=live.filter(r=>r.locker_id===l.id),od=hs.some(_lkOverdue),out=l.status!=='available';
     const cls=out?'lk-t-out':od?'lk-t-over':hs.some(r=>r.status==='in_use')?'lk-t-use':hs.length?'lk-t-res':'lk-t-free';
-    const sub=out?esc(t('lkOutSvc')):hs.length?hs.map(r=>`<bdi>${esc(r.name||'')}</bdi> · <bdi>${esc(_lkPeriodTxt(r.period))}</bdi>${_lkKeyDue(r)?' · <bdi>'+esc(t('lkKeyNot'))+'</bdi>':''}`).join(' / '):esc(t('lkFree')); // each part isolated: an English name made the line LTR and reordered the Arabic time
+    const sub=out?esc(t('lkOutSvc')):hs.length?hs.map(r=>`<bdi>${esc(r.name||'')}</bdi> · <bdi>${esc(_lkPeriodTxt(r.period))}</bdi>${_lkKeyDue(r)?' · <bdi>'+esc(t('lkKeyNot'))+'</bdi>':''}${_lkMark(r)}`).join(' / '):rows.filter(r=>r.locker_id===l.id).map(_lkMark).find(Boolean)||esc(t('lkFree')); // each part isolated: an English name made the line LTR and reordered the Arabic time
     return`<button type="button" class="lk-tile ${cls}" dir="auto" data-on-click="${_on("_lkSheetOpen",l.code,day)}"><span class="lk-t-code">${esc(l.code)}</span><span class="lk-t-sub" dir="${_isRtl()?'rtl':'ltr'}">${sub}</span>${od?`<span class="lk-t-flag">${esc(t('lkOverdue'))}</span>`:''}</button>`;};
   const sweep=day<=todayStr()&&!_lkSweepCounts(day).ahead&&(rows.some(r=>r.status==='reserved'&&!r.booking_id)||inUse)?`<div class="lk-sweep"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_lkSweepAsk",day)}">${t('lkSweep')}</button></div>`:'';
   return`<div class="lk-stats">${stat(free,'lkFree')}${stat(waiting.length,'lkReservedS',waiting.length?'lk-st-warn':'')}${stat(inUse,'lkInUse')}${stat(over,'lkOverdue',over?'lk-st-bad':'')}</div>
@@ -270,7 +271,7 @@ function _lkResRow(r,day){
     :r.status==='returned'&&r.locker_id?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on("_lkUndoBack",r.id,day)}">${t('undoBtn')}</button><button type="button" class="btn-sm btn-muted" data-on-click="${_on("_lkEdOpen",r.id,day)}">${t('lkEdit')}</button>`:r.status==='returned'?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on("_lkEdOpen",r.id,day)}">${t('lkEdit')}</button>`:'';
   return`<div class="lk-res-row${od?' lk-over':''}">
     <div class="lk-res-code">${code?esc(code):'—'}</div>
-    <div class="lk-res-who">${_lkWho(r)}<div class="lk-muted"><bdi>${esc(_lkPeriodTxt(r.period))}</bdi> · ${esc(_money(r.price,_NOISO))} · ${esc(_lkPayTxt(r))}</div></div>${_lkLive(r)?_lkCc(r,day):''}
+    <div class="lk-res-who">${_lkWho(r)}<div class="lk-muted"><bdi>${esc(_lkPeriodTxt(r.period))}</bdi> · ${esc(_money(r.price,_NOISO))} · ${esc(_lkPayTxt(r))}</div>${_lkMark(r)}</div>${_lkLive(r)?_lkCc(r,day):''}
     <div class="lk-res-st">${esc(st)}</div>
     <div class="lk-res-acts">${acts}${!giving&&(r.status==='in_use'||r.status==='returned')?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on("_lkItemOpen",r.id,day)}">${t('lkItems')}</button>`:''}</div>
   </div>`;
