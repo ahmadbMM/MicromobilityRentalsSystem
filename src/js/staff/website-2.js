@@ -89,7 +89,7 @@ function _webEdSyncSave(secKey){
   const E=_webEd();const [page,sid]=secKey.split('.');
   const pg=(E.schema||[]).find(p=>p.page===page),sec=pg&&(pg.sections||[]).find(s=>s.id===sid);if(!sec)return;
   const dirty=_webEdDirty(page,sec),busy=!!E.busy[secKey],held=busy||_webEdUploading(page,sec);
-  document.querySelectorAll(`[data-web-save="${secKey}"]`).forEach(b=>{b.disabled=!dirty||held;b.textContent=busy?t('webSaving'):t('saveBtn');});
+  document.querySelectorAll(`[data-web-save="${secKey}"]`).forEach(b=>{b.disabled=!dirty||held;b.textContent=busy?t('webSaving'):t('publishBtn');});
   document.querySelectorAll(`[data-web-discard="${secKey}"]`).forEach(b=>{b.disabled=!dirty||held;});
 }
 function _webEdDiscard(secKey){
@@ -113,6 +113,7 @@ function _webEdCheck(f,v){
       if((f.min!==undefined&&v<f.min)||(f.max!==undefined&&v>f.max))return t('webEdBadNumber').replace('{0}',_webLbl(f.label));
       return '';
     case 'toggle':return typeof v==='boolean'?'':t('webEdBad');
+    case 'date':return v===''||/^\d{4}-\d\d-\d\d$/.test(String(v))?'':t('webEdBad');
     case 'list':{
       if(!Array.isArray(v)||v.length>f.maxItems)return t('webEdBad');
       for(const it of v)for(const x of (f.item||[])){const m=_webEdCheck(x,it[x.id]!==undefined?it[x.id]:_webDefStored(x));if(m)return m;}
@@ -223,14 +224,28 @@ async function _webEdUpload(file,k,i,fid){
   }catch(e){toast(t('webEdUploadErr'),'error');try{_logError('website upload: '+((e&&e.message)||e),'website',true);}catch(_){}}
   finally{E.busy[k]=Math.max(0,(E.busy[k]||0)-1);_webEdSyncSave(sk);}
 }
+// The words typed and not published yet, kept for this admin's own preview (site_draft_put, 20261231171700): the website lays
+// them over the live ones there alone. '' = the preview shows the live words (nothing typed, or a database without it).
+async function _webDraftPut(){
+  const E=_webEd(),p={};
+  Object.keys(E.edits||{}).forEach(k=>{const f=(E.fields||{})[k],v=E.edits[k];if(f&&v!==undefined&&(v===null||!_webEdCheck(f,v)))p[k]=v;});
+  if(!Object.keys(p).length)return'';
+  let r;try{r=await sb.rpc('site_draft_put',{p});}catch(e){r={error:e};}
+  if(r&&r.error&&!_rpcAbsent(r.error))toast(t('errConnection'),'error');
+  return r&&!r.error&&r.data&&r.data.ok===true?'&draft=1':'';
+}
+const _webTyped=()=>Object.keys(_webEd().edits||{}).length>0;
 // Opens the website as staff see it before visitors do; `to` ('/club') opens that page instead
 // of Home (the website accepts only a plain page path there).
 async function _webPreview(to){
+  // with words to send first, the tab opens on the tap itself: Safari refuses one opened after a wait
+  let w=null;if(_webTyped()){w=window.open('','_blank');if(w)try{w.opener=null;}catch(_){}}
   try{
     const r=await sb.auth.getSession();const tok=r&&r.data&&r.data.session&&r.data.session.access_token;
-    if(!tok){toast(t('webPreviewNoSession'),'error');return;}
-    window.open(_webPreviewUrl(tok,to),'_blank','noopener');
-  }catch(e){toast(t('webPreviewNoSession'),'error');}
+    if(!tok){if(w)w.close();toast(t('webPreviewNoSession'),'error');return;}
+    const u=_webPreviewUrl(tok,to)+await _webDraftPut();
+    if(w)w.location.replace(u);else window.open(u,'_blank','noopener');
+  }catch(e){if(w)w.close();toast(t('webPreviewNoSession'),'error');}
 }
 function _webPreviewUrl(tok,to){return SITE_URL+'/'+(S.lang==='ar'?'ar':'en')+'/preview#t='+encodeURIComponent(tok)+(to?'&to='+encodeURIComponent(to):'');}
 // The same preview on an iPhone's screen (390 x 844 CSS pixels, an iPhone 14/15/16): the website
@@ -243,7 +258,7 @@ async function _webPhonePreview(to){
   let tok='';
   try{const r=await sb.auth.getSession();tok=r&&r.data&&r.data.session&&r.data.session.access_token;}catch(_){}
   if(!tok){toast(t('webPreviewNoSession'),'error');return;}
-  const m=document.getElementById('confirm-modal');if(!m)return;
+  const dr=await _webDraftPut(),m=document.getElementById('confirm-modal');if(!m)return;
   m.style.display='block';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on("_on__webPhonePreview_1",_EV,_EL)}">
     <div class="confirm-box web-phone-box" role="dialog" aria-modal="true" aria-labelledby="dlgt-webphone">
@@ -258,7 +273,7 @@ async function _webPhonePreview(to){
       </div>
     </div>
   </div>`;
-  const fr=m.querySelector('.web-phone-screen');if(fr)fr.src=_webPreviewUrl(tok,to);
+  const fr=m.querySelector('.web-phone-screen');if(fr)fr.src=_webPreviewUrl(tok,to)+dr;
   _webPhoneFit();
   if(!_webPhonePreview._rs){_webPhonePreview._rs=true;window.addEventListener('resize',_webPhoneFit);}
 }
@@ -307,6 +322,7 @@ function _webFieldHtml(k,f,v,i,fid){
     }
     case 'link':return`<div class="web-ed-field">${lbl}<input id="${id}" type="text" dir="ltr" inputmode="url" value="${esc((v&&v.href)||'')}" placeholder="https://" data-on-input="${_on(...call('','value'))}"></div>`;
     case 'number':return`<div class="web-ed-field">${lbl}<input id="${id}" type="text" data-num inputmode="decimal" dir="ltr" value="${v===null||v===undefined||Number.isNaN(v)?'':esc(String(v))}"${f.min!==undefined?` min="${f.min}"`:''}${f.max!==undefined?` max="${f.max}"`:''}${f.step!==undefined?` step="${f.step}"`:''} data-on-input="${_on(...call('','value'))}"></div>`;
+    case 'date':return`<div class="web-ed-field">${lbl}<input id="${id}" type="date" value="${esc(typeof v==='string'?v:'')}" data-on-input="${_on(...call('','value'))}"></div>`;
     case 'toggle':return`<div class="web-ed-field"><label class="web-switch"><input id="${id}" type="checkbox" class="web-toggle" role="switch" ${v?'checked':''} data-on-change="${_on(...call('','checked'))}"><span>${esc(_webLbl(f.label))}</span></label></div>`;
     case 'image':{
       const u=(v&&v.url)||'';
@@ -316,6 +332,8 @@ function _webFieldHtml(k,f,v,i,fid){
   }
   return'';
 }
+// An item of a list whose last day has passed (the field's `over` names its dates, the first one filled says the day).
+function _webEdOver(f,it){const d=(f.over||[]).map(x=>it&&it[x]).find(x=>/^\d{4}-\d\d-\d\d$/.test(String(x||'')));return!!d&&d<todayStr();}
 function _webEdFieldBlock(k,f){
   const E=_webEd(),v=_webEdCur(k),changed=E.edits[k]!==undefined,saved=!!_web().rows[k];
   const orig=(saved||changed)&&E.edits[k]!==null?`<button type="button" class="web-ed-orig" data-on-click="${_on("_webEdOriginal",k)}">${t('webEdOriginal')}</button>`:'';
@@ -324,13 +342,13 @@ function _webEdFieldBlock(k,f){
   return`<div class="web-ed-row web-ed-list${changed?' web-ed-changed':''}">
     <div class="web-ed-lbl">${esc(_webLbl(f.label))} <span class="web-muted num">${items.length} / ${f.maxItems}</span></div>
     ${f.hint?`<div class="web-hint">${esc(_webLbl(f.hint))}</div>`:''}${_webPhFoot(k,f,items.length)}
-    ${items.length?items.map((it,i)=>`<div class="web-ed-item">
-      <div class="web-ed-item-head"><strong>${t('webEdItem').replace('{0}',String(i+1))}</strong>
+    ${items.length?items.map((it,i)=>{const ov=_webEdOver(f,it);return`<div class="web-ed-item${ov?' web-ed-over':''}">
+      <div class="web-ed-item-head"><strong>${t('webEdItem').replace('{0}',String(i+1))}${ov?` · ${esc(t('zvSwEnded'))}`:''}</strong>
         <span>${_webPhF(f)?`<button type="button" class="btn-sm btn-secondary" ${i===0?'disabled':''} data-on-click="${_on("_webEdList",k,"top",i)}">${esc(t('webPhTop'))}</button>`:''}<button type="button" class="btn-sm btn-secondary" aria-label="${esc(t('webEdUp'))}" ${i===0?'disabled':''} data-on-click="${_on("_webEdList",k,"up",i)}">↑</button>
         <button type="button" class="btn-sm btn-secondary" aria-label="${esc(t('webEdDown'))}" ${i===items.length-1?'disabled':''} data-on-click="${_on("_webEdList",k,"down",i)}">↓</button>
         <button type="button" class="btn-sm btn-red" data-on-click="${_on("_webEdList",k,"del",i)}">${t('webEdRemove')}</button></span></div>
       ${(f.item||[]).map(x=>_webFieldHtml(k,x,it[x.id]!==undefined?it[x.id]:_webDefStored(x),i,x.id)).join('')}
-    </div>`).join(''):`<div class="web-muted">${t('webEdEmptyList')}</div>`}
+    </div>`;}).join(''):`<div class="web-muted">${t('webEdEmptyList')}</div>`}
     <div class="web-ed-list-foot"><button type="button" class="btn-sm btn-secondary" ${items.length>=f.maxItems?'disabled':''} data-on-click="${_on("_webEdList",k,"add")}">+ ${t('webEdAdd')}</button>${orig}</div>
   </div>`;
 }
@@ -354,7 +372,7 @@ function _webEditorHtml(){
       ${open?`<div class="web-ed-sec-body">${s.hint?`<div class="web-hint">${esc(_webLbl(s.hint))}</div>`:''}
         ${(s.fields||[]).map(f=>_webEdFieldBlock(sk+'.'+f.id,f)).join('')}
         <div class="web-actions"><button type="button" class="btn-secondary" data-web-discard="${esc(sk)}" data-on-click="${_on("_webEdDiscard",sk)}" ${dirty&&!held?'':'disabled'}>${t('webDiscard')}</button>
-          <button type="button" class="btn-primary" data-web-save="${esc(sk)}" data-on-click="${_on("_webEdSave",sk)}" ${dirty&&!held?'':'disabled'}>${saving?t('webSaving'):t('saveBtn')}</button></div>
+          <button type="button" class="btn-primary" data-web-save="${esc(sk)}" data-on-click="${_on("_webEdSave",sk)}" ${dirty&&!held?'':'disabled'}>${saving?t('webSaving'):t('publishBtn')}</button></div>
       </div>`:''}
     </div>`;
   }).join('');

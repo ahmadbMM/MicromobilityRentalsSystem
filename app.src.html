@@ -10917,6 +10917,20 @@ function _sessFull(s){return !!s&&s.status==='full';}
 // No column, no migration. A night called off, a draft or one waiting on its timer is never shown this way.
 function _sessFb(s){return !!s&&s.status==='closed'&&!s.cancelled_at&&!s.draft&&!s.opens_at&&!!(parseSlots(s.bike_slots)||{})._fbk;}
 function _sessShown(s){return _sessLive(s)||_sessFb(s);}
+// Called off (the owner's pick 101, 2026-12-30): the date keeps its place in the riders' lists until it was to start, grey,
+// with the reason staff gave and the next date with places. Not one of a night made twice whose other session is on, nor a
+// kind this rider is not shown. f narrows the list.
+const OFF_SAY={wind:'offWind',dust:'offDust',rain:'offRain',heat:'offHeat',venue:'offVenue'};
+function _sessOff(s){return !!s&&(!!s.cancelled_at||s.ride_status==='cancelled')&&s.status!=='deleted'&&!s.draft;}
+function _sessOffs(f){
+  const k=s=>_rideKind(s)+' '+String(s.session_date||s.id).slice(0,10)+' '+String((parseSlots(s.bike_slots)||{})._time||'').split('-')[0].trim();
+  const off=allSessions().filter(s=>{if(!_sessOff(s)||_sessPastDay(s)||_isT1(s)||(HX_MEM.includes(_rideKind(s))&&!_infoMember())||!f(s))return false;const tm=_stcTm(s);return!tm||tm.st>Date.now();});
+  if(!off.length)return off;
+  const on=new Set(allSessions().filter(s=>!_sessOff(s)&&s.status!=='deleted'&&!s.draft).map(k));
+  return off.filter(s=>!on.has(k(s))).sort(_sessOrder);
+}
+function _offSay(s){return[t('newsOff'),_own(OFF_SAY,s.off_reason)?t(OFF_SAY[s.off_reason]):''].filter(Boolean).join(' \u00b7 ');}
+function _offNextHtml(s){const n=_nextFree(s);return n?`<button type="button" class="orm-btn sess-fbk-go" data-on-click="${_on('_dateGo',n.id)}">${_cuIc('cal',16)}<span>${esc(_bookOnTxt(n))}</span></button>`:'';}
 function _fbkSlots(s,on){const o={...(parseSlots(s&&s.bike_slots)||{})};if(on)o._fbk=1;else delete o._fbk;return o;}
 function _fbkNextTxt(s){return t(_rideKind(s)==='saturday'?'sessFbkSat':'sessFbkNext');}
 // Few spots left (the user, 2026-11-15: "in the farmhouse session show everywhere that there are few spots remaining on
@@ -17752,7 +17766,7 @@ function _hxNight(cust){
 // date whose booking has not opened yet instead (its Remind me bell).
 function _nextFree(s,soon,any){ // any: from today on, not only after s. Never a men's or women's date to an account it is not for
   const c=S.loggedIn||getSession()||{},held=_hxHeld(S.loggedIn||getSession()),k=_rideKind(s),mo=_moMark(s);
-  return allSessions().filter(x=>x.status==='open'&&_rideKind(x)===k&&x.id!==s.id&&(any||_sessPastDay(s)||_sessOrder(s,x)<0)&&(c.gender===undefined||_sgOk(x,c))&&!_sessPastDay(x)&&!_sessEnded(x)&&!held.has(x.id)&&(mo||!_moMark(x))
+  return allSessions().filter(x=>x.status==='open'&&!_sessOff(x)&&_rideKind(x)===k&&x.id!==s.id&&(any||_sessPastDay(s)||_sessOrder(s,x)<0)&&(c.gender===undefined||_sgOk(x,c))&&!_sessPastDay(x)&&!_sessEnded(x)&&!held.has(x.id)&&(mo||!_moMark(x))
     &&(soon?!_bwOpen(x):_bwOpen(x)&&!_sessWl(x)&&(_isApprovalRide(x)||spotsLeft(x.id)>0)&&!_wasRejectedFor(x.id))).sort(_sessOrder)[0]||null;
 }
 function _hxDate(d){ // Sun 3 Jan: the year only on a date half a year away or more
@@ -17925,11 +17939,13 @@ function _hxUpHtml(cust,rows,said,bu){
     if(_evMatch(s,'jcc'))return true;
     if(_evMatch(s,'community'))return !_isT1(s)&&ks.has(k)&&(mem||!_moMark(s));
     return k==='petromin'?_pmMember():k==='runher'?mem:k==='arena'?(mem||_openToAll(s)):(k==='snd96'||k==='event'||k==='blood'||k==='vlap');};
-  const l=allSessions().filter(s=>s.status==='open'&&!_sessPastDay(s)&&!_sessEnded(s)&&_bwOpen(s)&&!held.has(s.id)&&!said.some(x=>x&&x.id===s.id)&&!(bu&&bu.id===s.id)&&mine(s)).sort(_sessOrder).slice(0,3);
+  const l=allSessions().filter(s=>s.status==='open'&&!_sessPastDay(s)&&!_sessEnded(s)&&_bwOpen(s)&&!held.has(s.id)&&!said.some(x=>x&&x.id===s.id)&&!(bu&&bu.id===s.id)&&!_sessOff(s)&&mine(s)).sort(_sessOrder).slice(0,3);
+  {const z=l[l.length-1];l.push(..._sessOffs(s=>(!z||_sessOrder(s,z)<0)&&mine(s)).slice(0,3));l.sort(_sessOrder);} // the dates called off among them, in their place
   if(!l.length)return'';
   return`<h2 class="landing-events-title" id="hx-up-h">${t('landUp')}</h2><div class="hx-up" role="list" aria-labelledby="hx-up-h">${l.map(s=>{
     const ds=String(s.session_date||s.id).slice(0,10);let wd='',dn=ds.slice(8);
     try{const d=new Date(ds+'T12:00:00+03:00'),f=o=>_fmtD(d,{...o,timeZone:KSA_TZ});wd=f({weekday:'short'});dn=f({day:'numeric'}).replace('日','');}catch(e){}
+    if(_sessOff(s))return`<div role="listitem" class="hx-d-cx"><div class="hx-d ${_evClass(s)}" data-hx-off="${esc(s.id)}"><span class="hx-d-day"><span>${esc(wd)}</span><b>${esc(dn)}</b></span><span class="hx-d-c"><span class="hx-d-t">${esc(_evMatch(s,'jcc')?t('landJccCardTitle'):_evName(s))}</span><span class="hx-d-s">${_ltrH(sessionTimeZ(s))} ${esc(_offSay(s))}</span></span></div>${_offNextHtml(s)}</div>`;
     return`<div role="listitem"><button type="button" class="hx-d ${_evClass(s)}" data-hx-d="${esc(s.id)}" data-on-click="${_on('_featOpen',s.id)}">
       <span class="hx-d-day"><span>${esc(wd)}</span><b>${esc(dn)}</b></span>
       <span class="hx-d-c"><span class="hx-d-t">${esc(_evMatch(s,'jcc')?t('landJccCardTitle'):_evName(s))}</span><span class="hx-d-s">${_ltrH(sessionTimeZ(s))} ${_sgChip(s)}</span></span>
@@ -21029,7 +21045,7 @@ function renderRegister(){
   if(!S.modifyEntryId)S.regBikeTypes=S.regBikeTypes.map(ty=>_regTyBarred(ty,_selSessObj)?undefined:ty);
   S.regBikeTypes=S.regBikeTypes.map((ty,i)=>_regTypeShut(_selSessObj,ty,i)?undefined:ty); // so does a type closed on this ride
   if(S._bw===undefined)_bwLoad(); // the booking window, once; the list repaints when it lands
-  let available=allSessions().filter(s=>_sessShown(s)&&!_sessPastDay(s)&&!_sessEnded(s)&&_evMatch(s,_ev)&&!(S._evOpenOnly&&_ev==='community'&&!_openToAll(s)&&!_isT1(s)&&!_isFri(s))) // one staff closed as full stays on the list, not bookable (_sessFb) // men or women only too: everyone sees it, that gender alone books it (_sgPick, 2026-10-28); a ride that ended earlier today is gone, as the server refuses it (bug hunt 2026-10-28)
+  let available=allSessions().filter(s=>_sessShown(s)&&!_sessOff(s)&&!_sessPastDay(s)&&!_sessEnded(s)&&_evMatch(s,_ev)&&!(S._evOpenOnly&&_ev==='community'&&!_openToAll(s)&&!_isT1(s)&&!_isFri(s))) // one staff closed as full stays on the list, not bookable (_sessFb) // men or women only too: everyone sees it, that gender alone books it (_sgPick, 2026-10-28); a ride that ended earlier today is gone, as the server refuses it (bug hunt 2026-10-28)
     .sort((a,b)=>new Date(a.session_date||a.id)-new Date(b.session_date||b.id));
   // A list holding two or more kinds offers All and each kind (B5, 2026-11-13); the pick narrows the rows only, so a date
   // already picked stays picked. A kind no longer on the list reads as All.
@@ -21039,10 +21055,11 @@ function renderRegister(){
   const _rcMany=new Set(available.map(_rcDay)).size>1; // the calendar is offered for two dates or more, counted before the kind narrows them
   if(_kf)available=available.filter(x=>_rideKind(x)===_kf);
   if(S.selSession&&!_bwOpen(_sessDisp(S.selSession)))S.selSession=null; // not open yet: nothing to book on
+  const _offs=_sessOffs(s=>_evMatch(s,_ev)&&(!_kf||_rideKind(s)===_kf)&&!(S._evOpenOnly&&_ev==='community'&&!_openToAll(s))),_wOff=l=>_offs.length?l.concat(_offs).sort(_sessOrder):l; // drawn among the rows, never counted among the dates to book
   // Featured dates lead the list under a heading of their own; the rest follow in date order (_featured, 2026-11-13).
   const _feat=available.filter(_featIn),_rest=_feat.length?available.filter(s=>!_featIn(s)):available;
-  const _rc=_rcMany&&available.length&&_rcOn()?_rcPlan(available):null; // the calendar view: its month, and the day whose sessions show under it
-  const _first=((_rc?_rc.list:_feat.concat(_rest)).find(x=>!_sessFb(x)&&!_bwOpensText(x)&&!_isDefe(x))||{}).id; // the row that holds the tab stop while none is picked (row 11): the first one on the page
+  const _rc=_rcMany&&available.length&&_rcOn()?_rcPlan(_wOff(available)):null; // the calendar view: its month, and the day whose sessions show under it
+  const _first=((_rc?_rc.list:_feat.concat(_rest)).find(x=>!_sessOff(x)&&!_sessFb(x)&&!_bwOpensText(x)&&!_isDefe(x))||{}).id; // the row that holds the tab stop while none is picked (row 11): the first one on the page
   // Several dates (item 7, 2026-11-19): offered on the circuit's list when two dates or more can be booked now; on, the rows
   // are checkboxes. The first ticked (else the first that can be) holds the tab stop.
   const _mdC=_ev==='jcc'&&!_soleSessionFor(_ev)&&available.filter(_mdtOk).length>1;
@@ -21070,6 +21087,10 @@ function renderRegister(){
         // Over the hours: a named ride wears its accent and says its name; a circuit night, the only unnamed one, whose date is
         // the tile at its row's start (_sessDays), says today or tomorrow (once a date), and who it is for when not everyone.
         const _c=_evNamed(s),_dw=_dayWord(s.session_date||s.id),_nd=_c?'':(!i&&_dw?`<strong class="sess-card-dw" aria-hidden="true">${esc(_dw)}</strong>`:'')+_sgChip(s);
+        if(_sessOff(s)){const _go=_offNextHtml(s);return`<div class="sess-wrap${_go?' has-about has-orm':''}"><div class="sess-card sess-card-cx ${_evClass(s)}" aria-disabled="true" data-session="${esc(s.id)}">
+          ${_c?`<span class="sess-card-kicker">${_sessKick(s)}${_sgChip(s)}</span>`:_nd&&`<span class="sess-card-top">${_nd}</span>`}
+          <span class="sess-card-head"><span class="sess-card-time">${_cardTime(s)}</span></span>
+          <span class="sess-card-sub"><span class="sess-card-meta">${_heldHtml(s)}</span><span class="sess-card-spots spots-soon">${esc(_offSay(s))}</span></span></div>${_go}</div>`;}
         const _kick=x=>_c?`<span class="sess-card-kicker">${_sessKick(s)}${_sgChip(s)}${x||''}</span>`:_nd&&`<span class="sess-card-top">${_nd}</span>`;
         // Full, no waitlist (_sessFb): the date stays where riders look for it, said full, and the next one is where to go.
         // A rider holding a place on it sees that place instead.
@@ -21130,9 +21151,9 @@ function renderRegister(){
           ${_kindArt(s,'sess-motif')}
         </button>${_dt}</div>`;
       };
-  const sessCards=available.length
+  const sessCards=available.length||_offs.length
     ? _rc?_sessDays(_rc.list,_row,_ev==='jcc') // the calendar's day: its sessions alone, as the list draws them
-    : (_feat.length?`<section class="sess-feat" aria-labelledby="sess-feat-h"><h2 class="sess-sec-h" id="sess-feat-h">${_cuIc('star',16)}<span>${t('featTitle')}</span></h2>${_sessDays(_feat,_row,_ev==='jcc')}</section>${_rest.length?`<h2 class="sess-sec-h sess-sec-rest">${t('featRest')}</h2>`:''}`:'')+_sessDays(_rest,_row,_ev==='jcc')
+    : (_feat.length?`<section class="sess-feat" aria-labelledby="sess-feat-h"><h2 class="sess-sec-h" id="sess-feat-h">${_cuIc('star',16)}<span>${t('featTitle')}</span></h2>${_sessDays(_feat,_row,_ev==='jcc')}</section>${_rest.length?`<h2 class="sess-sec-h sess-sec-rest">${t('featRest')}</h2>`:''}`:'')+_sessDays(_wOff(_rest),_row,_ev==='jcc')
     : _sessLoadFailed()
     ? _loadErr(t('errConnection'),_on("_sessRetry"),{cls:'sess-load-err'})
     : !S.dataLoaded

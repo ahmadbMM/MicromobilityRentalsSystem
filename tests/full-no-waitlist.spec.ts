@@ -76,7 +76,7 @@ test.describe('@customer:full-no-waitlist a session closed as full stays on the 
     expect(await page.evaluate(`_soleSessionFor('event')`)).toBe(null);
   });
 
-  test('a plain close, a night called off, a draft and a past date are not shown', async ({ page }) => {
+  test('a plain close, a draft and a past date are not shown; a night called off is, and cannot be picked', async ({ page }) => {
     const plain = { ...sat2, id: '2099-11-28-2', session_date: '2099-11-28', status: 'closed' };
     const off = { ...sat, id: '2099-12-05-2', session_date: '2099-12-05', cancelled_at: '2099-11-09T10:00:00Z' };
     const draft = { ...sat, id: '2099-12-12-2', session_date: '2099-12-12', draft: true };
@@ -84,8 +84,10 @@ test.describe('@customer:full-no-waitlist a session closed as full stays on the 
     await custBoot(page, [sat, plain, off, draft, past]);
     await page.evaluate(`selectEvent('community')`);
     await expect(card(page, SAT)).toBeVisible();
-    for (const s of [plain, off, draft, past]) await expect(page.locator(`#tab-register [data-session="${s.id}"],#tab-register [id="sc-${s.id}"]`)).toHaveCount(0);
-    // only full dates: nothing to continue with
+    for (const s of [plain, draft, past]) await expect(page.locator(`#tab-register [data-session="${s.id}"],#tab-register [id="sc-${s.id}"]`)).toHaveCount(0);
+    await expect(page.locator(`#tab-register [data-session="${off.id}"]`)).toHaveClass(/sess-card-cx/);
+    await expect(page.locator(`#tab-register [id="sc-${off.id}"]`)).toHaveCount(0);
+    // only full and called off dates: nothing to continue with
     await expect(page.locator('#tab-register .mm-reg-foot')).toHaveCount(0);
     // the Experiences card keeps the Saturday mark
     await page.evaluate('goLanding()');
