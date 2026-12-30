@@ -13,8 +13,8 @@ async function _dmoLoad(force){
     if(D['no_'+k])return;
     let r;try{r=await mk();}catch(e){r={error:e};}
     if(!r||r.error){if(r&&_absent(r.error))D['no_'+k]=true;return;}
-    const L=Array.isArray(r.data)?r.data:[],sig=JSON.stringify(L);if(!put&&D['s_'+k]===sig)return;
-    D['s_'+k]=sig;if(put)put(L);else D[k]=L;moved=true;
+    const L=Array.isArray(r.data)?r.data:[],sig=put?'':JSON.stringify(L);if(!put&&D['s_'+k]===sig)return;
+    D['s_'+k]=sig;if(put)put(L);else{D[k]=L;moved=true;}
   };
   const jobs=[];
   // every refund still to hand back, and those of the last months with who gave them
@@ -78,4 +78,68 @@ async function _dmoRfInto(sid){
   await _dmoLoad(true);
   const h=document.querySelector('#mny-modal .cn-res-hand');if(!h||h.dataset.sid!==sid||!_dmoRfRows(sid).length)return;
   const d=document.createElement('div');d.setAttribute('data-dmo-rf',sid);d.innerHTML=_dmoRfHtml(sid);h.replaceWith(d);
+}
+
+// ── The reference of a transfer: the last digits, or the sender's name ──
+// One optional box after Transfer is chosen on the pay pill or for several riders; the check-in and return sheets carry the box
+// under the choice itself (_payHowChips). One transfer for a party is written on each of its bookings at once.
+function _dmoRefAsk(kind,ids){
+  ids=[].concat(ids||[]).map(String);if(!ids.length||!_payRefOn(kind))return;
+  const cur=ids.length===1?_payRefOf(kind,ids[0]):'';
+  S._dmoAsk={kind,ids};
+  _mnyOpen(_mnyFrame('dmo-ref-t',esc(t('amRefT')),`<label class="mny-lbl" for="dmo-ref">${esc(t('amRefL'))}</label>
+    <input id="dmo-ref" class="mny-in" type="text" maxlength="60" autocomplete="off" value="${esc(cur)}" data-on-keydown="${_on('_on_dmoRef',_EV)}">`,
+    `<button type="button" class="btn-secondary" data-on-click="${_on('_mnyClose')}">${esc(t(cur?'closeBtn':'annSkip'))}</button><button type="button" class="btn-primary" data-on-click="${_on('_dmoRefSave')}">${esc(t('saveBtn'))}</button>`),'#dmo-ref');
+}
+function _on_dmoRef(event){if(event.key==='Enter'&&!event.isComposing){event.preventDefault();_dmoRefSave();}}
+async function _dmoRefSave(){
+  const A=S._dmoAsk,el=document.getElementById('dmo-ref');if(!A||!el)return;
+  const v=el.value.trim(),cur=A.ids.length===1?_payRefOf(A.kind,A.ids[0]):'';
+  if(v===cur){_mnyClose();return;}
+  const b=document.querySelector('#mny-modal .mny-foot .btn-primary');if(b)b.disabled=true;
+  const ok=await _dmoRefPut(A.kind,A.ids,v);
+  if(ok){if(S._dmoAsk===A&&document.getElementById('dmo-ref'))_mnyClose();}else if(b)b.disabled=false; // refused: the box stays with what was typed
+}
+async function _dmoRefPut(kind,ids,ref){
+  let r;try{r=await sb.rpc('staff_pay_ref',{p_kind:kind,p_ids:ids,p_ref:ref,p_by:_opName()||null});}catch(e){r={error:e};}
+  if(r&&r.error&&_rpcAbsent(r.error)){(S._dmo||(S._dmo={})).no_refs=true;toast(t('dbPending'),'error');return false;}
+  if(_writeErr(r,'transfer reference'))return false;
+  if(!r.data||r.data.ok!==true){toast(t('errSomethingWrong'),'error');return false;}
+  const m=S._payRefs||(S._payRefs=new Map());ids.forEach(id=>m.set(kind+':'+id,{id:kind+':'+id,ref:r.data.ref||''}));
+  if(S.staffTab==='queue')renderStaffQueue();else if(S.staffTab==='history')renderHistory();
+  const tw=document.querySelector('[data-dmo-tw]');if(tw)_dmoTwins(tw.getAttribute('data-dmo-tw'),tw.getAttribute('data-id')); // the receipt open under the box: matched again
+  return true;
+}
+
+// ── A receipt used twice ──
+// Under an open receipt: its reference, and every other booking or merch order with the same picture (the same file, as the
+// site keeps it) or the same reference, with the two pictures side by side.
+async function _dmoTwins(kind,id){
+  const h=document.querySelector(`[data-dmo-tw="${kind}"][data-id="${CSS.escape(String(id))}"]`);if(!h||S._piiMin)return;
+  const ref=_payRefOf(kind,id),on=_payRefOn(kind);
+  const head=on||ref?`<div class="dmo-tw-ref"><span>${esc(t('amRefT'))}${ref?`: <b><bdi>${esc(ref)}</bdi></b>`:''}</span>${on?`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_dmoRefAsk',kind,String(id))}">${esc(t(ref?'editBtn':'accAddShort'))}</button>`:''}</div>`:'';
+  h.innerHTML=head;
+  if(S._dmo&&S._dmo.no_twins)return;
+  let r;try{r=await sb.rpc('staff_receipt_twins',{p_kind:kind,p_id:String(id)});}catch(e){r={error:e};}
+  if(!h.isConnected)return;
+  if(!r||r.error){if(r&&_rpcAbsent(r.error))(S._dmo||(S._dmo={})).no_twins=true;return;}
+  const L=(r.data&&Array.isArray(r.data.rows)?r.data.rows:[]);if(!L.length)return;
+  h.innerHTML=`${head}<div class="dmo-tw" role="alert"><b class="dmo-tw-h">${_artIcon('warn',15)} ${esc(t('amTwT'))}</b><div class="dmo-tw-l">${L.map((x,i)=>`<button type="button" class="dmo-tw-b" aria-pressed="false" data-i="${i}" data-on-click="${_on('_dmoTwinShow',x.kind,String(x.id),!!x.has_pic,i)}"><b>${_dmoTwinName(x)}</b><span>${esc([x.pic&&t('amTwPic'),x.ref&&t('amTwRef'),x.kind==='merch'?t('mrcTitle'):_dmoSess(x.session_id),t(x.paid?'paidLabel':'pendingLabel')].filter(Boolean).join(' · '))}</span></button>`).join('')}</div>
+    <div class="dmo-pair" hidden></div></div>`;
+  const f=L.findIndex(x=>x.has_pic);if(f>=0)_dmoTwinShow(L[f].kind,String(L[f].id),true,f);
+}
+function _dmoTwinName(x){return`<bdi dir="ltr">${x.kind==='merch'?'':'#'}${esc(x.no||'')}</bdi> <bdi>${esc(x.name||'')}</bdi>`;}
+async function _dmoTwinShow(kind,id,pic,i){
+  const h=document.querySelector('[data-dmo-tw]');if(!h)return;
+  h.querySelectorAll('.dmo-tw-b').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.i)===i)));
+  const p=h.querySelector('.dmo-pair'),mine=h.parentElement.querySelector('.vt-rc-img'),tok=S._dmoTw=(S._dmoTw||0)+1;if(!p)return;
+  if(!pic){p.hidden=true;if(mine)mine.hidden=false;return;}
+  let u='';try{
+    const r=kind==='merch'?await sb.rpc('staff_merch_proof',{p_id:Number(id)}):await sb.from('vl_receipts').select('img').eq('entry_id',id).maybeSingle();
+    if(r&&!r.error&&r.data)u=String(r.data.proof||r.data.img||'');}catch(_){}
+  if(tok!==S._dmoTw||!p.isConnected)return;
+  if(!/^data:image\/(jpeg|png|webp);base64,/.test(u)){p.hidden=true;if(mine)mine.hidden=false;return;}
+  const fig=(src,cap)=>`<figure><figcaption>${cap}</figcaption><img src="${esc(src)}" alt=""></figure>`,nm=h.querySelector(`.dmo-tw-b[data-i="${i}"] b`);
+  p.innerHTML=(mine?fig(mine.getAttribute('src'),esc(t('amTwThis'))):'')+fig(u,nm?nm.innerHTML:'');
+  p.hidden=false;if(mine)mine.hidden=true; // shown in the pair
 }

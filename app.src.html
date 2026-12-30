@@ -3849,7 +3849,7 @@ let _sbWritesOut=0;
 // wait in the request lane like any read (2026-10-27: the rider's page reads checked against their
 // migrations - customer_my_badges to petromin_member at the end - and the consents, the deletion request
 // and the last-seen stamp left out, which write).
-const _READ_RPC=new Set(['my_badge_times','staff_merch_releases','staff_sday_book','customer_work_points','customer_vl_code','customer_given_places','staff_waiver_accepts','sessions_public','my_gated_sessions','customer_ride_albums','customer_member_card','staff_member_card','customer_riders_list','customer_race_news','customer_help','staff_help_marks','staff_team_pii_min','session_places','staff_access_state','sat_ride_dates','_till_expected','staff_clock_me','bikecrew_board','bikecrew_fleet','staff_sat_records','merch_public','customer_merch','staff_merch_orders','staff_merch_proof','staff_custom_bike_list','results_list','results_popup','result_rows','staff_result_suggest','staff_results','staff_result_get','my_results','staff_result_links','staff_results_search','staff_result_inbox','staff_result_account','staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_team_profiles','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission','staff_market_checks','staff_vendor_checkins','staff_volunteer_minors','staff_market_serials',
+const _READ_RPC=new Set(['staff_company_bills','staff_receipt_twins','my_badge_times','staff_merch_releases','staff_sday_book','customer_work_points','customer_vl_code','customer_given_places','staff_waiver_accepts','sessions_public','my_gated_sessions','customer_ride_albums','customer_member_card','staff_member_card','customer_riders_list','customer_race_news','customer_help','staff_help_marks','staff_team_pii_min','session_places','staff_access_state','sat_ride_dates','_till_expected','staff_clock_me','bikecrew_board','bikecrew_fleet','staff_sat_records','merch_public','customer_merch','staff_merch_orders','staff_merch_proof','staff_custom_bike_list','results_list','results_popup','result_rows','staff_result_suggest','staff_results','staff_result_get','my_results','staff_result_links','staff_results_search','staff_result_inbox','staff_result_account','staff_id_badge_list','staff_id_badge_lookup','safety_mine','staff_safety_list','staff_owner_choices','staff_customer_export','staff_archived_list','staff_archived_account','staff_customer_stats','hub_overview','hub_photos_list','hub_photo_img','staff_rotm_tally','staff_goal_progress','customer_my_titles','member_directory','staff_title_auto_holders','staff_sync','staff_people','list_sessions','my_bookings','customer_profile','customer_exists','customer_token_ok','customer_pwd_state','customer_fix_fields','community_member','promo_lookup','staff_resolve_bike','staff_phone_accounts','staff_email_for_phone','staff_inventory_costs','staff_inventory_extras','staff_ambassador_stats','staff_team_list','staff_team_more','staff_team_profiles','staff_purge_preview','staff_operator_list','staff_sign_in_methods','staff_last_seen','staff_sign_in_lock','staff_undo_code_state','staff_audit_search','staff_invite_check','customer_my_badges','customer_emergency','customer_about','badge_catalog','badge_seasons','badge_weeks','customer_blood_type','customer_whatsapp','customer_purchases','ambassador_mine','petromin_member','customer_sport','testimonial_mine','staff_testimonials','staff_testimonial_photo','staff_market_mode','staff_market_counts','staff_market_listings','staff_market_listing_get','staff_market_reports','staff_market_thread','staff_market_sellers','staff_market_shops','staff_market_commission','staff_market_checks','staff_vendor_checkins','staff_volunteer_minors','staff_market_serials',
   // 2026-12-11, each STABLE in the database (it cannot save): the rider's page reads that went out as saves, past the lane
   'customer_wallet','customer_updates_unread','customer_lockers','customer_locker_offer','customer_care_mine','volunteer_me','learn_ladder','circuit_mine','customer_my_badge_requests','saturday_link_only','survey_public','xp_kind_ratings','public_rider_score','distance_board','rider_read_batch',
   'customer_booking_state', // what an open ticket asks every 20 seconds (20261227140000), STABLE
@@ -37612,8 +37612,9 @@ async function _vtRcptOpen(id){
   paint(img&&/^data:image\/(jpeg|png|webp);base64,/.test(img)?`<img class="vt-rc-img" src="${esc(img)}" alt="${esc(t('vtRcptLabel'))}">
     ${k==='paid'?`<div class="vt-rc-st">${esc(t('vtColPaid'))}</div>`:''}
     <div class="vt-rc-act" id="vt-rc-act">${can&&k==='sent'&&!gone?`<button type="button" class="btn-primary" data-on-click="${_on("_vtRcptAct",id,true)}">${t('vtRcptOk')}</button>`:''}${can?`<button type="button" class="btn-secondary" data-on-click="${_on("_vtRcptNoAsk")}">${t('vtRcptNo')}</button>`:''}<a class="btn-secondary" href="${esc(img)}" download="receipt-${esc(String(e.queueNum||id))}.jpg">${t('vtRcptSave')}</a>${upBtn('vtUpReplace')}</div>
-    ${can?`<div class="vt-rc-ask" id="vt-rc-ask" hidden><p>${esc(t('vtRcptNoAsk'))}</p><div class="vt-rc-act"><button type="button" class="btn-secondary" data-on-click="${_on("_vtRcptNoKeep")}">${t('cancelBtn')}</button><button type="button" class="btn-primary" data-on-click="${_on("_vtRcptAct",id,false)}">${t('vtRcptNoYes')}</button></div></div>`:''}`
+    ${can?`<div class="vt-rc-ask" id="vt-rc-ask" hidden><p>${esc(t('vtRcptNoAsk'))}</p><div class="vt-rc-act"><button type="button" class="btn-secondary" data-on-click="${_on("_vtRcptNoKeep")}">${t('cancelBtn')}</button><button type="button" class="btn-primary" data-on-click="${_on("_vtRcptAct",id,false)}">${t('vtRcptNoYes')}</button></div></div>`:''}<div data-dmo-tw="booking" data-id="${esc(id)}"></div>`
     :`<div class="vt-rc-wait">${esc(t('vtRcptNone'))}</div>${up?`<p class="vl-st-hint">${esc(t('vtUpHint'))}</p><div class="vt-rc-act">${upBtn('vtUpStaff')}</div>`:''}`);
+  if(img)_dmoTwins('booking',id); // the same receipt on another booking or order
 }
 // Staff upload a booking's receipt (the owner, 2026-10-25): a picture staff were sent (WhatsApp, the desk), made
 // small as the athlete's upload is, kept by staff_vl_receipt_put (20261025150000), which marks the place paid by
@@ -39679,6 +39680,7 @@ async function bulkSfPaid(how){
   if(n){logAction(t('logBulkPaid').replace('{0}',n),{k:'pay',e:'booking',id:done.map(d=>d.id).join(','),amt:_dueOf(rows.filter((e,i)=>res[i]&&!res[i].error&&res[i].data&&res[i].data.length))});if(!fail)toast(`${n} ${t('paidLabel')}`);}
   // a refusal is said on its row (above), not on a bar
   // The rows this device flipped, and only those, go back to unpaid as they were.
+  if(how==='bank'&&done.length)_dmoRefAsk('booking',done.map(d=>d.id)); // one transfer for them all: written once
   if(done.length)pushUndo(`${t('undoPayment')} · ${done.length}`,async()=>{
     const r=await Promise.all(done.map(d=>sb.from('queue_entries').update({paid:false,price:d.price,pay_method:d.pay_method}).eq('id',d.id).eq('paid',true)));
     await _reloadRows(done.map(d=>d.id));renderStaffQueue();renderMyRides();
@@ -40061,7 +40063,14 @@ function _on_showPayMenu_1(event,el,a0){_onExec(a0,el,event);document.querySelec
 // MicroMobility's own account is 'bank': 'transfer' is the money a race's organiser took (_paidToOrg), which no total of ours counts.
 const _PAY_HOW=['cash','card','bank'],_PAY_HOW_T={cash:'cashCash',card:'cashCard',bank:'cwTransfer'};
 // The optional "Paid with" row of a pay question: three toggles, the chosen one pressed; a second tap takes the choice back.
-function _payHowChips(cur,fn,...a){return`<div class="pm-how" role="group" aria-label="${esc(t('payMethod'))}"><span class="pm-how-l">${esc(t('payMethod'))}</span>${_PAY_HOW.map(m=>`<button type="button" class="toggle-btn pm-m${cur===m?' active':''}" aria-pressed="${cur===m}" data-how="${m}" data-on-click="${_on(fn,...a,m)}">${esc(t(_PAY_HOW_T[m]))}</button>`).join('')}</div>`;}
+function _payHowChips(cur,fn,...a){return`<div class="pm-how" role="group" aria-label="${esc(t('payMethod'))}"><span class="pm-how-l">${esc(t('payMethod'))}</span>${_PAY_HOW.map(m=>`<button type="button" class="toggle-btn pm-m${cur===m?' active':''}" aria-pressed="${cur===m}" data-how="${m}" data-on-click="${_on(fn,...a,m)}">${esc(t(_PAY_HOW_T[m]))}</button>`).join('')}</div>${cur==='bank'&&_payRefOn('booking')?`<label class="pm-ref"><span>${esc(t('amRefL'))}</span><input type="text" id="pm-ref" maxlength="60" autocomplete="off" value="${esc(S._pmRef||'')}" data-on-input="${_on('_pmRefSet',_P('value'))}"></label>`:''}`;}
+// The reference of a transfer (the last digits, or the sender's name: 2026-12-30, 20261231170400), optional: S._payRefs, read by
+// money-4.js, never for a first-names-only account. _payRefOn: this account may write one. _pmRef: what a sheet's box holds.
+function _payRefOf(kind,id){const r=!S._piiMin&&S._payRefs?S._payRefs.get(kind+':'+id):null;return(r&&r.ref)||'';}
+function _payRef(e){return e&&e.paid&&(e.pay_method==='bank'||e.pay_method==='transfer')?_payRefOf('booking',e.id):'';}
+function _payRefOn(kind){return!!sb&&!S._piiMin&&!!S._dmo&&!S._dmo.no_refs&&S._dmo.s_refs!==undefined&&_editOk(kind==='merch'?'merch':'queue');}
+function _pmRefSet(v){S._pmRef=String(v||'').slice(0,60);}
+function _pmRefPut(ids,ref){ref=String(ref||'').trim();if(ref&&ids.length&&_payRefOn('booking'))_dmoRefPut('booking',ids,ref);}
 function _payHowTxt(e){return e&&e.paid&&_PAY_HOW_T[e.pay_method]&&(e.price??DEFAULT_PRICE)!==0?t(_PAY_HOW_T[e.pay_method]):'';}
 // The pay menu is a centred pop-up (the owner: all pop-ups centred), the booking named in its head. Still a menu: the state it
 // is in has the focus, the arrows move it, Escape or a tap beside it closes it and the pill has the focus back.
@@ -40098,12 +40107,12 @@ function showPayMenu(id,evt){
     {label:`${_artIcon('check',13)} ${t('paidLabel')}`,mode:'paid',active:entry.paid&&!isHouse}, // one tap, no method asked
     {label:`${t('onTheHouseLabel')} · SAR 0`,mode:'house',active:isHouse},
   ];
-  const act=o=>o.mode==='price'?['showEditPriceModal',id]:o.mode==='wpay'?['_cwDeskPay',id]:o.mode==='wrefund'?['_cwDeskRefund',id]:['togglePayment',id,o.mode];
+  const act=o=>o.mode==='price'?['showEditPriceModal',id]:o.mode==='ref'?['_dmoRefAsk','booking',id]:o.mode==='wpay'?['_cwDeskPay',id]:o.mode==='wrefund'?['_cwDeskRefund',id]:['togglePayment',id,o.mode];
   const btn=(o,cls)=>`<button type="button" class="pay-menu-opt${cls||''}${o.active?' active':''}" aria-pressed="${!!(o.active)}"${o.act?' data-act="1"':''} data-on-click="${_on("_on_showPayMenu_1",_EV,_EL,act(o))}">${o.label}</button>`;
   _payMenuOpen(entry,(_payHeld(entry)?`<div class="pay-menu-note">${esc(t('payHeldNote').replace('{0}',_ksaHm(entry.payHoldUntil)))}</div>`:'')
     +opts.map(o=>btn(o)).join('')
     +`<div class="pm-how" role="group" aria-label="${esc(t('payMethod'))}"><span class="pm-how-l">${esc(t('payMethod'))}</span>${_PAY_HOW.map(m=>btn({label:esc(t(_PAY_HOW_T[m])),mode:m,active:how===m},' pm-m')).join('')}</div>`
-    +[{label:`${_artIcon('pencil',13)} ${esc(t('editPriceBtn'))}…`,mode:'price',act:1},..._cwPayOpts(entry).map(o=>({...o,act:1}))].map(o=>btn(o)).join(''),evt); // the pill is the whole control: price lives here too
+    +[...(entry.paid&&(entry.pay_method==='bank'||entry.pay_method==='transfer')&&_payRefOn('booking')?[{label:`${_artIcon('pencil',13)} ${esc(t('amRefT'))}${_payRef(entry)?`: <bdi>${esc(_payRef(entry))}</bdi>`:''}`,mode:'ref',act:1}]:[]),{label:`${_artIcon('pencil',13)} ${esc(t('editPriceBtn'))}…`,mode:'price',act:1},..._cwPayOpts(entry).map(o=>({...o,act:1}))].map(o=>btn(o)).join(''),evt); // the pill is the whole control: price lives here too
 }
 // The pay menu of a booking paid online (2026-11-10): how it was paid (the card's brand and last four, read once when the
 // menu opens) and Refund, which goes through the website's server (an admin's, with the PIN, as every refund).
@@ -40173,6 +40182,7 @@ async function togglePayment(id,mode){
   entry.paid=newPaid;entry.price=newPrice;entry.pay_method=newMethod;entry.card_amount=null; // cash/card/house/pending clear any prior split
   if(_hs!=='ok')_rowPending(id,true);
   renderStaffQueue();renderHistory();
+  const _toBank=newPaid&&newMethod==='bank'&&!(prevPaid&&prevMethod==='bank');
   const stateLabel=newPaid&&newPrice===0?' '+t('onTheHouseLabel'):newPaid?t('paidLabel'):t('pendingLabel');
   haptic();
   toast(stateLabel);
@@ -40196,6 +40206,7 @@ async function togglePayment(id,mode){
     }
   }
   await _reloadRows([id]);renderHistory(); // only this row moved
+  if(_toBank)_dmoRefAsk('booking',[id]); // which transfer it was, if staff have it
   pushUndo(`${t('undoPayment')} #${entry.queueNum} ${entry.name}`,async()=>{
     // putting a ride back on the house is a house like any other: the server's door when it has one
     if(prevPaid&&prevPrice===0&&!(newPaid&&newPrice===0)){
@@ -43660,7 +43671,7 @@ async function doReturn(id){
 function _dkYNoFleet(e){return !getAssignedBikeIds(e).length&&!_depHeld(e.id);}
 function _dkYRetSheet(id,ask){
   _retPhotoDrop();
-  S._retId=id;S._retHow=null;S._retAsk=!!ask;S._retPaid=S._retAsk;S._retCond='ok';S._retNotes='';S._retPhoto='';S._retDep=null;S._retOut=[];
+  S._retId=id;S._retHow=null;S._pmRef='';S._retAsk=!!ask;S._retPaid=S._retAsk;S._retCond='ok';S._retNotes='';S._retPhoto='';S._retDep=null;S._retOut=[];
   renderReturnModal();_retOutLoad(id);
   if(_depOn())_depLoad(true).then(ch=>{if(ch&&S._retId===id)renderReturnModal();},()=>{}); // a deposit taken on another device, as _execReturn reads it
 }
@@ -43673,7 +43684,7 @@ function _on_showReturnPayModal_3(event,el,a0){closeReturnPayModal();_execReturn
 // What Mark paid at a return writes, so what staff collect (bug hunt 2026-11-11): an incidental price 0 (no code) is
 // charged its fare, as every other Mark paid (togglePayment) does, not saved as on the house.
 function _retFare(e){return e&&e.price===0&&!e.promoCode?{...e,price:_entryFallbackPrice(e)}:e;}
-function _retPayHow(id,m){closeReturnPayModal();S._retHow=m;_execReturn(id,true);}
+function _retPayHow(id,m){closeReturnPayModal();S._pmRef='';S._retHow=m;_execReturn(id,true);}
 function _retHowSet(m){const ta=document.getElementById('ret-notes');if(ta)S._retNotes=ta.value;S._retHow=S._retHow===m?null:m;S._retPaid=true;renderReturnModal();}
 function showReturnPayModal(id){
   const entry=_qGet(id);if(!entry)return;S._retHow=null;
@@ -44202,7 +44213,7 @@ async function _finishReturn(id,markPaid,cond,notes,photo,dep,oos){
   const name=entry.name;const qn=entry.queueNum;
   // The row shows returned at once (2026-10-01), as a payment toggle does: the write leaves first -
   // it reads the row's bikes before this paint changes it - and a refused one puts the row back.
-  const how=markPaid&&_PAY_HOW.includes(S._retHow)?S._retHow:null;S._retHow=null; // how it was paid, when the sheet said (2026-12-08); else a card payment
+  const how=markPaid&&_PAY_HOW.includes(S._retHow)?S._retHow:null,_pmR=S._pmRef||'';S._retHow=null;S._pmRef=''; // how it was paid, when the sheet said (2026-12-08); else a card payment
   const wp=_returnWrite(id,markPaid,cond,notes,photo,{...(dep?{dep}:{}),...(oos?{oos:1}:{}),...(how?{how}:{})});
   const _prev={status:entry.status,paid:entry.paid,pay_method:entry.pay_method};
   entry.status='done';if(markPaid){entry.paid=true;entry.pay_method=how||'card';}
@@ -44221,6 +44232,7 @@ async function _finishReturn(id,markPaid,cond,notes,photo,dep,oos){
   if(w.queued){toast(`${_dqLabel(entry)} · ${t('dqSavedToast')}`);setTimeout(()=>{S._flashId=null;},800);return;} // in the desk outbox: nothing on the server to undo yet
   await _reloadRows([id]);
   toast(markPaid?t('toastBikeReturnedPaid'):t('toastBikeReturned'));
+  if(how==='bank')_pmRefPut([id],_pmR);
   pushUndo(`${t('undoReturn')} - #${qn} ${name}`,async()=>{
     const ok=await _unreturnWrite(id,w.bikeIds,markPaid,undefined,w.bs);
     if(ok&&dep)await _depReopen(dep.id); // the deposit this return settled is held again (app53-2)
@@ -44243,7 +44255,7 @@ function showBulkReturn(ids){
   const es=(ids||[]).map(id=>_qGet(id)).filter(e=>e&&e.status==='active');
   if(!es.length)return;
   if(es.length===1&&!_brOwes(es[0])){_execReturn(es[0].id,false);return;} // one paid rider: the ordinary return
-  S._br={ids:es.map(e=>e.id),cond:{},notes:'',pay:es.some(_brOwes)?null:'none',how:null,busy:false};
+  S._br={ids:es.map(e=>e.id),cond:{},notes:'',pay:es.some(_brOwes)?null:'none',how:null,busy:false};S._pmRef='';
   renderBulkReturn();
 }
 function _brRows(){const b=S._br;return b?b.ids.map(id=>_qGet(id)).filter(e=>e&&e.status==='active'):[];}
@@ -44300,8 +44312,10 @@ async function _brGo(){
   const plan=es.map(e=>{const cond=b.cond[e.id]||'ok';return{id:e.id,qn:e.queueNum,name:e.name,cond,how,
     notes:cond!=='ok'?notes:null, // the notes are about the bikes that need looking at, not every bike
     paid:b.pay==='paid'&&_brOwes(e)};});
+  const _pmR=how==='bank'?S._pmRef||'':'';S._pmRef='';
   closeBulkReturn();
   await _bulkReturnRun(plan);
+  if(_pmR)_pmRefPut(plan.filter(p=>p.paid&&(_qGet(p.id)||{}).pay_method==='bank').map(p=>p.id),_pmR);
 }
 async function _bulkReturnRun(plan){
   // the rows answer at once (round two): each reads returned, pending, while its write is out; a refusal puts it back
@@ -47760,7 +47774,7 @@ function showCheckinModal(id){
   // A rider who has not paid yet opens on Paid: at the desk, that is what happens next (2026-09-24).
   S._ciPaid=e.paid?((e.price??DEFAULT_PRICE)===0?'house':'card'):'card'; // card is the only paid state; older cash/split rows read as paid by card
   S._ciPayPicked=null; // which rider's payment the staffer tapped here: only that one goes on to the bike picker (_ciCarryPay)
-  S._ciHow=null;S._ciMore=false; // how it is paid (optional) and the More details fold: neither is carried from the rider before
+  S._ciHow=null;S._pmRef='';S._ciMore=false; // how it is paid (optional) and the More details fold: neither is carried from the rider before
   // The Bike field: a bike that arrived with this modal (NFC tab, scanner, the other tab)
   // is kept; anything else starts empty. The open check-in is published for the tab iOS
   // opens when a tag is tapped, and every open tab listens for the answer.
@@ -48983,6 +48997,7 @@ async function _confirmCheckinRun(_bikeId,_applyOnly){
     _bikeId=S._ciBike.bike.id;
   }
   if(!comm&&_method!==undefined){patch.pay_method=_method;patch.card_amount=null;}
+  const _pmR=patch.pay_method==='bank'?S._pmRef||'':''; // the transfer's reference, written once the payment is
   // Confirm: save and stand back. The bike is written as a reservation (no claim, no arrival
   // stamp), exactly as Reserve bike does, so the rider can still be checked in later.
   if(_applyOnly){
@@ -49008,6 +49023,7 @@ async function _confirmCheckinRun(_bikeId,_applyOnly){
     await _ciAreaCommit(e);
     _ciDropDraft(e.id);closeCheckinModal();
     await _reloadRows([e.id]);renderStaffQueue();
+    _pmRefPut([e.id],_pmR);
     return;
   }
   const _ciArgs={p_booking_id:e.id,p_bike_id:_bikeId||null};
@@ -49059,6 +49075,7 @@ async function _confirmCheckinRun(_bikeId,_applyOnly){
     _ciNextOrDone(e);
     return;
   }
+  _pmRefPut([e.id],_pmR);
   const _gotBikes=Array.isArray(_ciD.bikes)?_ciD.bikes.map(String):(_bikeId?[_bikeId]:[]); // the bikes this rider now has, whose other reservations go
   if(_ciD.reservation_dropped===true){const _rb=getBikes().find(b=>getAssignedBikeIds(e).includes(b.id));toast(`${_rb?_rb.name+': ':''}${t('errBikeUnavailable')}`,'warning');}
   if(_scanResume)_scanCount++;
@@ -56914,7 +56931,7 @@ function _payOnl(e){return !!e&&!!e.paid&&e.pay_method==='online';}
 // A place held while the rider pays online (pay_hold_until ahead and nothing paid yet): released by the database when unpaid.
 function _payHeld(e){return !!e&&!e.paid&&!!e.payHoldUntil&&Date.parse(e.payHoldUntil)>Date.now();}
 function _payPillCls(e){return e.paid&&(e.price??DEFAULT_PRICE)===0?'house':e.paid?'paid':_payHeld(e)?'pending pay-held':'pending';}
-function _payPillTxt(e){return e.paid&&(e.price??DEFAULT_PRICE)===0?' '+t('onTheHouseLabel'):_payOnl(e)?_artIcon('check',12)+' '+t('payOnline'):e.paid?_artIcon('check',12)+' '+t('paidLabel')+(e.pay_method!=='card'&&_payHowTxt(e)?`<span class="pay-how-t">· ${esc(_payHowTxt(e))}</span>`:''):_payHeld(e)?' '+t('payNow'):' '+t('pendingLabel');}
+function _payPillTxt(e){return e.paid&&(e.price??DEFAULT_PRICE)===0?' '+t('onTheHouseLabel'):_payOnl(e)?_artIcon('check',12)+' '+t('payOnline'):e.paid?_artIcon('check',12)+' '+t('paidLabel')+(e.pay_method!=='card'&&(_payHowTxt(e)||_payRef(e))?`<span class="pay-how-t">· ${[_payHowTxt(e)&&esc(_payHowTxt(e)),_payRef(e)&&`<bdi>${esc(_payRef(e))}</bdi>`].filter(Boolean).join(' · ')}</span>`:''):_payHeld(e)?' '+t('payNow'):' '+t('pendingLabel');}
 // The website's server holds Moyasar's secret key, so a card refund goes through it (POST /api/pay/refund with the staff
 // session's token); production's website, or staging's when this page runs against the staging database.
 const PAY_WEB=/jkfhiszcnuvoftvkzaye/.test(SUPABASE_URL)?'https://staging.micromobility.sa':'https://micromobility.sa';

@@ -6195,6 +6195,24 @@ body.view-staff .dmo-sess.dmo-open{border-inline-start-color:var(--red);}
 body.view-staff .dmo-sess b{font-weight:600;}
 body.view-staff .dmo-sess span{color:var(--muted);}
 body.view-staff .dmo-sess:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+/* A transfer's reference, and a receipt used twice */
+body.view-staff .pm-ref{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:var(--sf-fs-sm);}
+body.view-staff .pm-ref input{width:100%;min-height:44px;}
+.dmo-tw-ref{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-top:12px;font-size:var(--sf-fs-sm);}
+.dmo-tw-ref .btn-sm{min-height:44px;}
+.dmo-tw{margin-top:12px;padding:12px;border:1px solid var(--orange);border-radius:var(--sf-r-ctl);}
+.dmo-tw-h{display:flex;align-items:center;gap:6px;margin-bottom:8px;color:var(--orange);font-weight:600;}
+.dmo-tw-l{display:flex;flex-direction:column;gap:6px;}
+.dmo-tw-b{display:flex;flex-direction:column;gap:2px;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--sf-r-ctl);background:var(--s1);color:var(--text);font-size:var(--sf-fs-sm);text-align:start;cursor:pointer;}
+.dmo-tw-b[aria-pressed="true"]{border-color:var(--green);}
+.dmo-tw-b b{font-weight:600;}
+.dmo-tw-b span{color:var(--muted);font-size:var(--sf-fs-xs);}
+.dmo-tw-b:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+.dmo-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.dmo-pair[hidden]{display:none;}
+.dmo-pair figure{margin:0;min-width:0;}
+.dmo-pair figcaption{margin-bottom:4px;color:var(--muted);font-size:var(--sf-fs-xs);overflow-wrap:anywhere;}
+.dmo-pair img{display:block;width:100%;max-height:60vh;object-fit:contain;border:1px solid var(--border);border-radius:var(--sf-r-ctl);}
 body.view-staff #tab-history .dmo-ago{color:var(--orange);white-space:nowrap;}
 .badge-closed.ss-cancelled{color:var(--red);}
 /* the rider's cancel reason and reschedule */
