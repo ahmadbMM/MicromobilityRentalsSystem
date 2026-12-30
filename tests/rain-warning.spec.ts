@@ -7,6 +7,8 @@ import { stubSupabase, loginCustomer, unlockStaff, waitForSb } from './helpers/s
 // end time and date"). Staff set it on a session in Sessions: bike_slots._rain = {f,u}, two moments. Between them a rider
 // sees a band over every page, a block on the sign-in box and a block on that session's booking cards; before and
 // after, nothing. What is drawn is a rider part (rain), fetched the first time a warning is on.
+// Since 2026-12-30 (the owner's pick) Bookings says it once: the block stands on the ticket under the code and the time,
+// and the band over the page is left out while a ticket on that page carries the block. Every other page keeps the band.
 // Every time here is counted from now, so the file reads the same at any hour and on CI's UTC clock.
 
 const H = 36e5;
@@ -37,21 +39,39 @@ async function rider(page: Page, sessions: Record<string, unknown>[], lang = 'en
 }
 
 test.describe('@customer:bookings the rain warning a rider sees', () => {
-  test('while a session\'s warning is on: the band over the page, and a block on that session\'s booking card alone', async ({ page }) => {
+  test('while a session\'s warning is on: a block on that session\'s booking card alone, under its code and time, and the band on every other page', async ({ page }) => {
     await rider(page, [night(A, win(-H, H)), night(B)]);
+    await expect(blocks(page)).toHaveCount(1);
+    await expect(blocks(page)).toHaveAttribute('data-rain', A);
+    await expect(blocks(page)).toHaveAttribute('role', 'note');
+    await expect(blocks(page).locator('.rain-warn-t')).toHaveText(TITLE);
+    await expect(blocks(page).locator('.rain-warn-b')).toHaveText(BODY);
+    await expect(blocks(page).locator('svg')).toHaveCount(1); // a drawn triangle, never an emoji
+    // under the date and place lines, never the first thing on the ticket
+    expect(await blocks(page).evaluate((el) => [el.previousElementSibling && el.previousElementSibling.classList.contains('tk-when'), el.parentElement!.firstElementChild === el])).toEqual([true, false]);
+    // said once here: the band over the page is left out while the ticket carries the block
+    await expect(band(page)).toBeHidden();
+    // the band stands on the other rider pages
+    await page.evaluate(`setCustTab('account')`);
     await expect(band(page)).toBeVisible();
     await expect(band(page)).toHaveAttribute('role', 'status');
     await expect(band(page).locator('.rain-warn-t')).toHaveText(TITLE);
     await expect(band(page).locator('.rain-warn-b')).toHaveText(BODY);
-    await expect(band(page).locator('svg')).toHaveCount(1); // a drawn triangle, never an emoji
-    await expect(blocks(page)).toHaveCount(1);
-    await expect(blocks(page)).toHaveAttribute('data-rain', A);
-    await expect(blocks(page)).toContainText(TITLE);
-    // the band stands on the other rider pages too
-    await page.evaluate(`setCustTab('account')`);
-    await expect(band(page)).toBeVisible();
+    await expect(band(page).locator('svg')).toHaveCount(1);
     await page.evaluate(`custHome()`);
     await expect(band(page)).toBeVisible();
+    // and back on Bookings it steps aside again
+    await page.evaluate(`setCustTab('myrides')`);
+    await expect(blocks(page)).toHaveCount(1);
+    await expect(band(page)).toBeHidden();
+  });
+
+  test('Bookings keeps the band while no ticket on it carries the block: the warning is on a session this rider has not booked', async ({ page }) => {
+    const C = '2099-03-17';
+    await rider(page, [night(A), night(B), night(C, win(-H, H))]);
+    await expect(blocks(page)).toHaveCount(0);
+    await expect(band(page)).toBeVisible();
+    await expect(band(page).locator('.rain-warn-t')).toHaveText(TITLE);
   });
 
   for (const [name, sessions] of [
@@ -75,10 +95,15 @@ test.describe('@customer:bookings the rain warning a rider sees', () => {
     // the start arrives (the page asks every 20 seconds; here it is asked at once)
     const set = (f: number, u: number) => page.evaluate(`(()=>{const s=S.sessions.find(x=>x.id==='${A}');s.bike_slots=JSON.stringify({...JSON.parse(s.bike_slots),_rain:${JSON.stringify(win(f, u))}});_rainSync();})()`);
     await set(-H, H);
-    await expect(band(page)).toBeVisible();
     await expect(blocks(page)).toHaveCount(1);
+    await expect(band(page)).toBeHidden(); // the ticket says it
+    await page.evaluate(`setCustTab('account')`);
+    await expect(band(page)).toBeVisible();
     // and the end
     await set(-2 * H, -H);
+    await expect(band(page)).toBeHidden();
+    await expect(page.locator('.rain-warn-tk')).toHaveCount(0);
+    await page.evaluate(`setCustTab('myrides')`);
     await expect(band(page)).toBeHidden();
     await expect(page.locator('.rain-warn-tk')).toHaveCount(0);
   });
@@ -87,10 +112,19 @@ test.describe('@customer:bookings the rain warning a rider sees', () => {
     await rider(page, [night(A, win(-H, H)), night(B, win(-H, 3 * H))]);
     await expect(band(page)).toHaveCount(1);
     await expect(blocks(page)).toHaveCount(2);
+    await expect(band(page)).toBeHidden();
+    // the first one ends: its block goes, the other ticket still says it, so the band stays out
+    await page.evaluate(`(()=>{const s=S.sessions.find(x=>x.id==='${A}');s.bike_slots=JSON.stringify({...JSON.parse(s.bike_slots),_rain:${JSON.stringify(win(-2 * H, -H))}});_rainSync();})()`);
+    await expect(blocks(page)).toHaveCount(1);
+    await expect(blocks(page)).toHaveAttribute('data-rain', B);
+    await expect(band(page)).toBeHidden();
   });
 
   test('Arabic: the words speak to women and men alike, from the right', async ({ page }) => {
     await rider(page, [night(A, win(-H, H)), night(B)], 'ar');
+    await expect(blocks(page).locator('.rain-warn-t')).toHaveText('تنبيه أمطار: يُرجى تخفيف السرعة اليوم');
+    await expect(blocks(page).locator('.rain-warn-b')).toContainText('يُرجى عدم الإسراع اليوم');
+    await page.evaluate(`setCustTab('account')`);
     await expect(band(page).locator('.rain-warn-t')).toHaveText('تنبيه أمطار: يُرجى تخفيف السرعة اليوم');
     await expect(band(page).locator('.rain-warn-b')).toContainText('يُرجى عدم الإسراع اليوم');
     expect(await band(page).evaluate((el) => getComputedStyle(el).direction)).toBe('rtl');
@@ -98,11 +132,13 @@ test.describe('@customer:bookings the rain warning a rider sees', () => {
 
   test('a change of language is followed by the band and the card, though its words arrive a moment later', async ({ page }) => {
     await rider(page, [night(A, win(-H, H)), night(B)]);
-    await expect(band(page).locator('.rain-warn-t')).toHaveText(TITLE);
+    await expect(blocks(page).locator('.rain-warn-t')).toHaveText(TITLE);
     await page.evaluate(`setLang('ar')`); // the Arabic pack is fetched now: the page draws in English first, then again
-    await expect(band(page).locator('.rain-warn-t')).toHaveText('تنبيه أمطار: يُرجى تخفيف السرعة اليوم');
     await expect(blocks(page).locator('.rain-warn-t')).toHaveText('تنبيه أمطار: يُرجى تخفيف السرعة اليوم');
     await expect(blocks(page)).toHaveCount(1);
+    await expect(band(page)).toBeHidden();
+    await page.evaluate(`setCustTab('account')`);
+    await expect(band(page).locator('.rain-warn-t')).toHaveText('تنبيه أمطار: يُرجى تخفيف السرعة اليوم');
   });
 
   test('a visitor who has not signed in reads it on the sign-in box', async ({ page }) => {
@@ -133,9 +169,11 @@ test.describe('@customer:bookings the rain warning a rider sees', () => {
     await expect(page.locator('#tab-myrides .ticket-card')).toHaveCount(1);
     expect(asked).not.toContain('/rider-parts/rain.js'); // a day without rain: not fetched
     await page.evaluate(`(()=>{const s=S.sessions.find(x=>x.id==='${A}');s.bike_slots=JSON.stringify({...JSON.parse(s.bike_slots),_rain:${JSON.stringify(win(-H, H))}});_rainSync();})()`);
-    await expect(band(page)).toBeVisible();
     await expect(blocks(page)).toHaveCount(1);
+    await expect(band(page)).toBeHidden(); // Bookings: the ticket says it
     expect(asked.filter((p) => p === '/rider-parts/rain.js')).toHaveLength(1);
+    await page.evaluate(`setCustTab('account')`);
+    await expect(band(page)).toBeVisible();
   });
 });
 

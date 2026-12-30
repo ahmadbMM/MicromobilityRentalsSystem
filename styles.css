@@ -1172,6 +1172,9 @@
     .rain-warn-top{max-width:880px;margin:12px auto 4px;width:calc(100% - 28px);box-sizing:border-box;}
     .rain-warn-tk{margin:10px 10px 4px;}
     .auth-box>.rain-warn-tk{margin:0 0 18px;}
+    /* On a ticket it stands under the code and the time (2026-12-30), in line with the ticket's own text. */
+    #tab-myrides .ticket-card>.rain-warn-tk{margin:14px 18px 10px;}
+    #tab-register .ticket-card>.rain-warn-tk{margin:0 24px 18px;}
     .ticket-card{
       background:var(--bg);
       border:1px solid var(--line2);
@@ -1237,6 +1240,7 @@
     #tab-myrides .cu-tk-total-k{font-size:var(--fs-12,11px);font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;}
     #tab-myrides .cu-tk-total-v{font-weight:900;font-size:var(--fs-17,18px);color:var(--green);}
     #tab-myrides .cu-tk-wal{padding:0 18px 14px;}
+    #tab-myrides .cu-tk-wal:has(+.cu-tk-btns){padding-bottom:8px;} /* before the ride's day the Wallet button leads the row of buttons: one group, the row's own gap */
     #tab-myrides .cu-tk-when{font-size:calc(10 * var(--fs-u,1px));color:var(--muted);font-weight:700;text-align:end;line-height:1.4;}
     #tab-myrides .cu-tr-dur{font-size:var(--fs-12,11px);color:var(--blue);font-weight:700;margin-top:3px;}
     #tab-myrides .cu-tr-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
@@ -11312,6 +11316,9 @@ body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-sep{opacity:.
 /* the dot before the collection time, or before the hours, is cut away where they go to a line of their own */
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when :is(.tk-when-d,.tk-when-p):has(>.tk-cw){overflow-x:clip;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when :is(.tk-venue,.tk-seg):has(+.tk-cw){margin-inline-end:13px;}
+/* The place's name is the way there (2026-12-30): the name as it stood, underlined; its tap area is 44px high and takes no room. */
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-venue-a{position:relative;min-width:0;min-height:0;padding:0;white-space:normal;overflow-wrap:anywhere;border:0;border-radius:0;background:none;box-shadow:none;font:inherit;font-weight:600;text-align:start;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;}
+body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-venue-a::after{content:"";position:absolute;inset-inline:0;inset-block:-18px -8px;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-cw{display:inline-flex;align-items:baseline;margin-inline-start:-13px;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-cw .tk-sep{flex:none;width:13px;}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .tk-when .tk-cw :is(.tk-collect,.tk-seg){min-width:0;white-space:normal;}
