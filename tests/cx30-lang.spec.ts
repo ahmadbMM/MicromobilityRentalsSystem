@@ -87,6 +87,9 @@ test.describe('@customer:lang Arabic counts, dates and words', () => {
     expect(await say(page, 'en', `[45,60,135].map(_cdDur)`)).toEqual(['45 min', '1 h', '2 h 15 min']);
     await expect(card.locator('.tk-cd')).toHaveText('Starts in 30 min');
     expect(await say(page, 'fr', `[45,135].map(_cdDur)`)).toEqual(['45 min', '2 h 15 min']);
+    // Hindi and Urdu put में / میں after the time, so one hour is said in the form that goes before it
+    expect(await say(page, 'hi', `t('bwOpensIn').replace('{0}',_cdDur(90))`)).toBe('बुकिंग 1 घंटे 30 मिनट में खुलेगी');
+    expect(await say(page, 'ur', `t('bwOpensIn').replace('{0}',_cdDur(90))`)).toBe('بکنگ 1 گھنٹے 30 منٹ میں کھلے گی');
   });
 
   test('Account says one ride and two rides in words', async ({ page }) => {
