@@ -12880,6 +12880,18 @@ body.view-staff .flx-none{font-size:var(--sf-fs-xs);color:var(--muted);padding:4
 body.view-staff .flx-prow{display:flex;gap:6px;align-items:center;margin-bottom:6px;}
 body.view-staff .flx-prow select{flex:1;min-width:0;}
 body.view-staff .flx-prow input{width:72px;}
+body.view-staff .flx-prow .svc-pn{flex:1;min-width:0;overflow-wrap:anywhere;font-size:var(--sf-fs-sm);}
+body.view-staff .flx-prow .btn-sm{min-width:44px;min-height:44px;}
+/* the repair log's taps (2026-12-31): the common work, and the parts found */
+body.view-staff .svc-taps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;}
+body.view-staff #svc-pf+.svc-taps{margin-top:8px;}
+body.view-staff .svc-taps .flx-chip{max-width:100%;overflow-wrap:anywhere;text-align:start;}
+body.view-staff .svc-taps .flx-chip[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--s1);}
+body.view-staff .svc-reps{border:1px solid var(--border);border-radius:var(--sf-r-ctl);padding:8px 12px;margin:0 0 12px;min-width:0;}
+body.view-staff .svc-reps .flx-lbl{margin:0;padding:0 4px;}
+body.view-staff .svc-reps .flx-chk{font-weight:400;letter-spacing:0;text-transform:none;color:var(--text);cursor:pointer;}
+body.view-staff .svc-reps .flx-chk span{min-width:0;overflow-wrap:anywhere;}
+#tab-workshop .brn-need{background:var(--orange);color:var(--s1);border-radius:var(--sf-r-ctl);padding:4px 8px;font-size:var(--sf-fs-xs);font-weight:600;white-space:nowrap;}
 body.view-staff .flx-chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:var(--sf-fs-sm);}
 body.view-staff .flx-rep{max-height:50vh;overflow:auto;}
 @media(min-width:768px){body.view-staff.view-staff .ws-dlg.modal-box:has(.flx-rep .flt-namebtn){max-width:min(1200px,calc(100vw / var(--sf-z,1) - 32px));}}

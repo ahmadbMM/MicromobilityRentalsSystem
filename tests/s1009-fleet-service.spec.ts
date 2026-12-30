@@ -51,8 +51,8 @@ test.describe('@staff:bikes maintenance log', () => {
     const d = page.locator('#confirm-modal .ws-dlg');
     await expect(d).toHaveAttribute('role', 'dialog');
     await d.locator('#svc-work').fill('Two new tubes, trued the rear wheel');
-    await d.getByRole('button', { name: /Add part/ }).click();
-    await d.locator('#svc-pi-0').selectOption('tube');
+    await d.locator('#svc-pl').getByRole('button', { name: /Inner tube 700c/ }).click(); // a tap takes one (2026-12-31)
+    await expect(d.locator('#svc-pq-0')).toHaveValue('1');
     await d.locator('#svc-pq-0').fill('2');
     await d.locator('#svc-labour').fill('35');
     await d.locator('#svc-mech').fill('Omar Al-Saud');

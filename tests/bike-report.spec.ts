@@ -281,7 +281,7 @@ test.describe('@staff:workshop Bike reports in the Workshop list', () => {
     await expect(r.locator('.ca-kv').filter({ hasText: 'Rider' }).locator('b')).toHaveText('Lina Haddad');
     await expect(r.locator('.ca-kv').filter({ hasText: 'Booking' }).locator('b')).toContainText('#4');
     await expect(r.locator('.ws-line')).toHaveText('Rider’s noteThe rear brake does not bite');
-    await expect(r.locator('.br-set')).toHaveText('Mark resolved');
+    await expect(r.locator('.br-set')).toHaveText('Fixed'); // 2026-12-31: the repair log, and the report closed with it (tests/workshop-round.spec.ts)
     if (process.env.SHOT_DIR) await page.locator('#tab-workshop').screenshot({ path: `${process.env.SHOT_DIR}/brp-staff-${test.info().project.name}.png` });
     // a resolved one whose booking and account are gone: the bike and the fault still stand
     const done = row(page, 3);
@@ -301,9 +301,10 @@ test.describe('@staff:workshop Bike reports in the Workshop list', () => {
     await expect(page.locator('#ws-list')).toContainText('No request matches your search.');
   });
 
-  test('Mark resolved writes the status signed with the operator, and Reopen opens it again', async ({ page }) => {
-    const writes = await workshop(page, { bike_reports: [report()] });
+  test('Mark resolved (a complaint about the size, nothing to repair) writes the status signed with the operator, and Reopen opens it again', async ({ page }) => {
+    const writes = await workshop(page, { bike_reports: [report({ fault: 'small' })] });
     await pill(page).click();
+    await expect(row(page, 5).locator('.br-set')).toHaveText('Mark resolved');
     await row(page, 5).locator('.br-set').click();
     await expect.poll(() => writes.length).toBe(1);
     expect(writes[0].method).toBe('PATCH');

@@ -105,7 +105,7 @@ function _wsListHtml(){const W=_ws();if(W.filter==='reports')return _brListHtml(
 // requests. Before the migration the table is not there: no pill, and it is not asked again until the page is opened anew.
 // _brLoad is an entry point of the staff half (STAFF_ENTRY): _wsLoad and _wsPoll, which every rider's page carries, call it.
 const BR_COLS='id,created_at,bike_id,booking_id,customer_id,session_id,fault,note,status,resolved_at,resolved_by,updated_at';
-function _brCols(){const W=_ws();return BR_COLS+(W.brNoTy?'':',bike_type,bike_size');} // the bike's type and size, kept when it has no number (20261227160000)
+function _brCols(){const W=_ws();return BR_COLS+(W.brNoTy?'':',bike_type,bike_size')+(W.brNoCl?'':',claimed_by,claimed_at');} // the bike's type and size, kept when it has no number (20261227160000), and who is on it (20261231171000)
 const BR_FAULT_KEY={brakes:'brFBrakes',gears:'brFGears',tyre:'brFTyre',chain:'brFChain',saddle:'brFSaddle',lights:'brFLights',small:'brFSmall',big:'brFBig',other:'brFOther'};
 // The open ones, kept with their words for the rail's badge (_wsTabLabel is in every rider's page: it only reads them).
 function _brCount(){const W=_ws(),n=(W.br||[]).filter(r=>r.status==='open').length;W.brN=n;W.brT=n?t('brOpenN').replace('{0}',n):'';return n;}
@@ -114,6 +114,7 @@ async function _brLoad(){
   const W=_ws();if(W.brBusy||W.brOff||!sb)return;W.brBusy=true;
   const sig=()=>W.br?W.br.map(r=>r.id+'@'+r.updated_at).join():null,was=sig();
   let r;try{r=await _pagedAll(()=>sb.from('bike_reports').select(_brCols()+(W.brNoPh?'':',photo')).or('status.eq.open,created_at.gte.'+new Date(Date.now()-7776e6).toISOString()).order('created_at',{ascending:false}).order('id'));}catch(e){r={error:e};}
+  if(r.error&&String(r.error.code)==='42703'&&!W.brNoCl){W.brNoCl=true;W.brBusy=false;return _brLoad();} // nobody's name on a report yet (before 20261231171000)
   if(r.error&&String(r.error.code)==='42703'&&!W.brNoTy){W.brNoTy=true;W.brBusy=false;return _brLoad();} // no type and size yet (before 20261227160000)
   if(r.error&&String(r.error.code)==='42703'&&!W.brNoPh){W.brNoPh=true;W.brBusy=false;return _brLoad();} // no photo column yet (before 20261208237000)
   W.brBusy=false;
@@ -147,21 +148,41 @@ function _brSumHtml(){
 // The rider: the booking's, else the account's.
 function _brWho(r){const e=r.booking_id?_qGet(r.booking_id):null;if(e)return e.name||'';const c=r.customer_id?(S.customers||[]).find(x=>x.id===r.customer_id):null;return c?c.name||'':'';}
 function _brPill(){const W=_ws(),on=W.filter==='reports';return W.br?`<button type="button" class="filter-pill${on?' active':''}" aria-pressed="${on}" data-ws-filter="reports" data-on-click="${_on("_wsSetFilter",'reports')}">${t('brTitle')}${_cnt(_brCount())}</button>`:'';}
+// The order (2026-12-31): the open ones whose type and size the next ride is short of, then the other open ones, the oldest
+// first in both; the resolved ones follow, the latest first.
 function _brShown(){
-  const W=_ws(),s=String(W.q||'').trim().toLowerCase();
-  return(W.br||[]).filter(r=>!s||_sxHit([_brBike(r),_brWho(r),_brFault(r),r.note],s))
-    .sort((a,b)=>(a.status==='open'?0:1)-(b.status==='open'?0:1)||(a.created_at<b.created_at?1:a.created_at>b.created_at?-1:b.id-a.id));
+  const W=_ws(),s=String(W.q||'').trim().toLowerCase(),N=W.brNx=_brNext(),rk=r=>r.status!=='open'?2:_brNeeded(r,N)?0:1,ms=r=>Date.parse(r.created_at)||0;
+  return(W.br||[]).filter(r=>!s||_sxHit([_brBike(r),_brWho(r),_brFault(r),r.note,r.status==='open'?r.claimed_by:''],s)).map(r=>[rk(r),ms(r),r])
+    .sort((a,b)=>a[0]-b[0]||(a[0]===2?b[1]-a[1]||b[2].id-a[2].id:a[1]-b[1]||a[2].id-b[2].id)).map(x=>x[2]);
 }
+// The next ride with riders on it, and the types and sizes it is short of: the bike prep sheet's own count (_n6cPrepData).
+function _brNext(){
+  const L=(S.sessions||[]).filter(s=>_sessLive(s)&&_needsBike(s)&&!_sessEnded(s)).sort(_sessOrder).slice(0,6);
+  for(const s of L){const D=_n6cPrepData(s.id);if(!D.n)continue;
+    const short=new Set(Object.keys(D.need).filter(k=>{const i=k.lastIndexOf('|');return _n6cShort(D,k.slice(0,i),k.slice(i+1));}));
+    return{s,short};}
+  return null;
+}
+// A complaint about the size is not a repair: mending it brings no bike back. A carbon Road bike also stands for Road Carbon,
+// a gravel bike for Gravel, as on the prep sheet.
+function _brNeeded(r,N){
+  if(!N||!N.short.size||r.status!=='open'||r.fault==='small'||r.fault==='big')return false;
+  const b=bikeById(r.bike_id);if(b&&b.status==='retired')return false;
+  const ty=b?_bkSlotType(b):r.bike_type,z=ty==='Kids'?'Kids':b?b.size:r.bike_size;if(!ty||!z)return false;
+  return N.short.has(ty+'|'+z)||(!!b&&(b.type==='Gravel'&&N.short.has('Gravel|'+z)||ty===PREMIUM_TIERS['Road Carbon']&&/carbon/i.test(b.frame_type||'')&&N.short.has('Road Carbon|'+z)));
+}
+function _brNeedL(N){const d=String(N.s.session_date||N.s.id).slice(0,10);return d===todayStr()&&_soStart(N.s)>='16:00'?t('brNeedTonight'):t('brNeedOn').replace('{0}',_dayWord(d)||shortDate(d));}
 function _brListHtml(){const W=_ws();_brOutLoad();return(W.q&&W.q.trim()?'':_brSumHtml())+(_brShown().map(_brRow).join('')||_emptyState(t(W.q&&W.q.trim()?'wsNoMatch':'brEmpty')));}
 function _brRow(r){
   const open=r.status==='open',e=r.booking_id?_qGet(r.booking_id):null,s=_sessGet(e?e.sessionId:r.session_id),who=_brWho(r),cid=(e&&e.customerId)||r.customer_id;
   const kv=(k,v)=>v?`<div class="ca-kv"><span>${k}</span><b>${v}</b></div>`:'';
-  const day=e?e.sessionDate:s?(s.session_date||s.id):'';
+  const day=e?e.sessionDate:s?(s.session_date||s.id):'',N=_ws().brNx,mine=open&&!!r.claimed_by&&r.claimed_by===_opName();
   const when=[esc(t('wsSentOn').replace('{0}',fmtStamp(r.created_at)))];
   if(!open&&r.resolved_at)when.push(esc(t('brResolvedOn').replace('{0}',fmtStamp(r.resolved_at)))+(r.resolved_by?' '+esc(t('flgBy').replace('{0}',r.resolved_by)):''));
   return`<div class="ca-row ws-row wsr-row" data-br-id="${esc(r.id)}" data-status="${esc(r.status)}">
     <div class="ca-head">
       <div class="ws-grow"><div class="ca-name"><bdi>${esc(_brBike(r))}</bdi> · ${esc(_brFault(r))}</div><div class="ca-when">${when.join(' · ')}</div></div>
+      ${open&&_brNeeded(r,N)?`<span class="brn-need">${esc(_brNeedL(N))}</span>`:''}
       <span class="ca-status ${open?'ws-c-orange':'ws-c-muted'}"><span class="ca-dot ${open?'ws-bg-orange':'ws-bg-muted'}"></span>${t(open?'brOpen':'brResolved')}</span>
     </div>
     <div class="ca-grid">
@@ -169,9 +190,33 @@ function _brRow(r){
       ${kv(t('brLblBooking'),[e&&e.queueNum?`<bdi dir="ltr">#${esc(e.queueNum)}</bdi>`:'',day?esc(shortDate(String(day).slice(0,10))):''].filter(Boolean).join(' · '))}
     </div>
     ${r.note?`<div class="ws-line"><span>${t('brLblNote')}</span>${esc(r.note)}</div>`:''}
+    ${open&&r.claimed_by?`<div class="ws-line brn-on"><b>${esc(t('brOnIt')).replace('{0}',()=>`<bdi>${esc(r.claimed_by)}</bdi>`).replace('{1}',()=>esc(fmtStamp(r.claimed_at)))}</b></div>`:''}
     ${_brOut(r)}${/^https:\/\//.test(r.photo||'')?`<a class="wsr-ph" href="${esc(r.photo)}" target="_blank" rel="noopener noreferrer"><img src="${esc(r.photo)}" alt="${esc(t('retPhotoAlt'))}" class="flx-rt-thumb" loading="lazy"></a>`:''}
-    ${_editOk('workshop')?`<div class="ca-actions"><button type="button" class="${open?'btn-primary':'btn-secondary'} btn-sm br-set" data-on-click="${_on("_brSet",r.id,open?'resolved':'open')}">${t(open?'brResolveBtn':'wsReopenBtn')}</button></div>`:''}
+    ${_editOk('workshop')?`<div class="ca-actions"><button type="button" class="${open?'btn-primary':'btn-secondary'} btn-sm br-set" data-on-click="${open?_on("_brFix",r.id):_on("_brSet",r.id,'open')}">${t(!open?'wsReopenBtn':_brMends(r)?'brFixedBtn':'brResolveBtn')}</button>${open&&!_ws().brNoCl&&_opName()?`<button type="button" class="btn-secondary btn-sm brn-claim" data-on-click="${_on("_brClaim",r.id,!mine)}">${t(mine?'brLetGo':'brClaimBtn')}</button>`:''}</div>`:''}
   </div>`;
+}
+// Fixed (2026-12-31): a fault on a bike of the fleet opens the bike's repair log, which writes the repair, puts the bike back
+// and closes the report in one save (_svcOpen). A complaint about the size, and a report whose bike is not known, is closed here.
+function _brMends(r){return r.fault!=='small'&&r.fault!=='big'&&getBikes().some(b=>b.id===r.bike_id);}
+function _brFix(id){const r=(_ws().br||[]).find(x=>String(x.id)===String(id));if(!r)return;return _brMends(r)?_svcOpen(r.bike_id,r.id):_brSet(id,'resolved');}
+// "I'm on it": the operator's name on the report, the time put on it by the database, for everyone to see. It lands only on
+// the report as this device last saw it: with another name on it meanwhile, that name is shown and nothing is written over.
+// It never touches the bike.
+async function _brClaim(id,on){
+  const W=_ws(),r=(W.br||[]).find(x=>String(x.id)===String(id)),me=_opName();if(!r||r.status!=='open'||W.brSaving||!me)return;
+  const was=r.claimed_by||null;if(on===(was===me))return;
+  if(on&&was&&!await askConfirm({title:t('brTakeOver').replace('{0}',was),body:esc(_brBike(r)+' · '+_brFault(r)),confirmLabel:t('brClaimBtn'),confirmClass:'btn-primary'}))return;
+  if(W.brSaving)return;W.brSaving=true;
+  let res;try{let q=sb.from('bike_reports').update({claimed_by:on?me:null}).eq('id',r.id).eq('status','open');q=was?q.eq('claimed_by',was):q.is('claimed_by',null);res=await q.select(_brCols());}catch(e){res={error:e};}
+  W.brSaving=false;
+  if(_writeErr(res,'bike report',()=>_brClaim(id,on)))return;
+  const row=Array.isArray(res.data)?res.data[0]:null;
+  if(!row){
+    let f;try{f=await sb.from('bike_reports').select(_brCols()).eq('id',r.id).limit(1);}catch(e){f={error:e};}
+    const now=f&&!f.error&&f.data&&f.data[0];if(now)Object.assign(r,now);else _brLoad();
+    toast(now&&now.status==='open'&&now.claimed_by?t('brOnIt').replace('{0}',now.claimed_by).replace('{1}',fmtStamp(now.claimed_at)):t('wsSaveErr'),'warning');
+  }else{Object.assign(r,row);logAction((on?t('brOnIt').replace('{0}',me).replace('{1}',_brBike(r)):t('brLetGo')+' · '+_brBike(r))+' · '+_brFault(r));}
+  _brCount();_wsTabLabelSync();renderWorkshop();
 }
 // Resolved, or open again: signed with the operator's name, dated by the database, read back.
 async function _brSet(id,st){
