@@ -240,7 +240,7 @@ function _dmoAcSheets(d){
 // Everybody who booked with it (a cancelled booking gave its use back, as the code's own count reads it): a first-timer when
 // this device holds no ride of theirs before, what they paid on those bookings, and whether they came again without a code.
 function _dmoPcData(code){
-  const lc=String(code||'').toLowerCase(),who=e=>e.customerId?'c'+e.customerId:e.phone?'p'+_waDigits(e.phone):'e'+e.id,at=e=>String(e.sessionDate||e.sessionId||'').slice(0,10);
+  const lc=String(code||'').toLowerCase(),who=e=>e.customerId?'c:'+e.customerId:e.phone?'p:'+_waDigits(e.phone):'e:'+e.id,at=e=>String(e.sessionDate||e.sessionId||'').slice(0,10);
   const P=new Map(),came=new Map();
   getQueue().forEach(e=>{
     const k=who(e);

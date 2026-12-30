@@ -56939,8 +56939,8 @@ function _stoTabLabelSync(){['store','payments'].forEach(k=>{const l=document.qu
 function _payOnl(e){return !!e&&!!e.paid&&e.pay_method==='online';}
 // A place held while the rider pays online (pay_hold_until ahead and nothing paid yet): released by the database when unpaid.
 function _payHeld(e){return !!e&&!e.paid&&!!e.payHoldUntil&&Date.parse(e.payHoldUntil)>Date.now();}
-function _payPillCls(e){return e.paid&&(e.price??DEFAULT_PRICE)===0?'house':e.paid?'paid':_payHeld(e)?'pending pay-held':'pending';}
-function _payPillTxt(e){return e.paid&&(e.price??DEFAULT_PRICE)===0?' '+t('onTheHouseLabel'):_payOnl(e)?_artIcon('check',12)+' '+t('payOnline'):e.paid?_artIcon('check',12)+' '+t('paidLabel')+(e.pay_method!=='card'&&(_payHowTxt(e)||_payRef(e))?`<span class="pay-how-t">· ${[_payHowTxt(e)&&esc(_payHowTxt(e)),_payRef(e)&&`<bdi>${esc(_payRef(e))}</bdi>`].filter(Boolean).join(' · ')}</span>`:''):_payHeld(e)?' '+t('payNow'):' '+t('pendingLabel');}
+function _payPillCls(e){return e.paid&&(e.price??DEFAULT_PRICE)===0?'house':e.paid?(_payRef(e)&&!_payOnl(e)&&e.pay_method!=='card'?'paid has-ref':'paid'):_payHeld(e)?'pending pay-held':'pending';}
+function _payPillTxt(e){return e.paid&&(e.price??DEFAULT_PRICE)===0?' '+t('onTheHouseLabel'):_payOnl(e)?_artIcon('check',12)+' '+t('payOnline'):e.paid?_artIcon('check',12)+' '+t('paidLabel')+(e.pay_method!=='card'&&(_payHowTxt(e)||_payRef(e))?`<span class="pay-how-t">${_payRef(e)?'':'· '}${_payHowTxt(e)?esc(_payHowTxt(e)):''}${_payRef(e)?`<bdi class="pay-ref">${esc(_payRef(e))}</bdi>`:''}</span>`:''):_payHeld(e)?' '+t('payNow'):' '+t('pendingLabel');}
 // The website's server holds Moyasar's secret key, so a card refund goes through it (POST /api/pay/refund with the staff
 // session's token); production's website, or staging's when this page runs against the staging database.
 const PAY_WEB=/jkfhiszcnuvoftvkzaye/.test(SUPABASE_URL)?'https://staging.micromobility.sa':'https://micromobility.sa';

@@ -48,13 +48,16 @@ async function isPdf(path: string | null) {
 }
 
 test.describe('@staff:reports PDF beside Open', () => {
-  test('every card has PDF beside Open, and it is off where Open is off', async ({ page }) => {
+  test('every card but the Excel-only one has PDF beside Open, and it is off where Open is off', async ({ page }) => {
     await boot(page);
     const cards = page.locator('#tab-reports .rp2-card');
     await expect(cards.first()).toBeVisible();
     const n = await cards.count();
     expect(n).toBeGreaterThan(10);
-    await expect(page.locator('#tab-reports .rp2-card .rp2-acts .rp2-go + .rp2-pdf')).toHaveCount(n);
+    // the accountant's month is an Excel file only (2026-12-30): its card alone has no PDF
+    await expect(card(page, 'acct')).toHaveCount(1);
+    await expect(card(page, 'acct').locator('.rp2-pdf')).toHaveCount(0);
+    await expect(page.locator('#tab-reports .rp2-card .rp2-acts .rp2-go + .rp2-pdf')).toHaveCount(n - 1);
     await expect(card(page, 'satride').locator('.rp2-pdf')).toHaveText('PDF');
     // a card with no session to pick (no Victory Lap race here): both off
     await expect(card(page, 'vl').locator('.rp2-go')).toBeDisabled();

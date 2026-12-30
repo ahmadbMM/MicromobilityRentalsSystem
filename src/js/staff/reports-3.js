@@ -189,12 +189,14 @@ function _rpiDaysHtml(x){
 // ── A company's bill, sent and paid (2026-12-30, 20261231170400) ──
 // Each company's line of a month's bill says when it was sent and paid, by whom, and how many days it has waited: from the day
 // it was sent, else from the day the bill was made. Not paid after BILL_LATE_DAYS it is late, here and on the Dashboard.
+// Inside a month's report an unpaid bill has no buttons: they are in the Company bills card above it. A paid one has left that
+// card, so its marks and Undo are here.
 function _rpiBillHtml(L,month){
   return`<ul class="dmo-bills">${L.map(b=>{
     const k=b.month+'|'+b.company,busy=S._dmo.blOn===k,n=_billDays(b);
     const mark=(w,l)=>{const at=b[w+'_at'],by=b[w+'_by_name'];return at?`<span class="dmo-bl-m"><b>${_artIcon('check',12)} ${esc(t(l))}</b> <bdi>${esc(fmtStamp(at))}</bdi> · <bdi>${esc(by||'')}</bdi> <button type="button" class="btn-sm btn-muted" aria-label="${esc(t('undoBtn')+': '+t(l)+' · '+b.company)}" data-on-click="${_on('_rpiBillMark',b.month,b.company,w,false)}"${busy?' disabled':''}>${esc(t('undoBtn'))}</button></span>`
       :`<button type="button" class="btn-sm ${w==='paid'?'btn-green':'btn-secondary'}" aria-label="${esc(t(l)+' · '+b.company)}" data-on-click="${_on('_rpiBillMark',b.month,b.company,w,true)}"${busy?' disabled':''}>${esc(t(l))}</button>`;};
-    return`<li><span class="dmo-bl-n"><b>${esc(b.company)}</b><span>${month?esc(_rpiMonth(b.month))+' · ':''}${Number(b.rides)||0} ${esc(t('anRidesLabel'))}${b.paid_at?'':` · <span class="${_billLate(b)?'dmo-late':''}">${esc(_tn('n6qWaited',n))}</span>`}</span></span><b class="dmo-bl-a">${_money(Number(b.total)||0)}</b><span class="dmo-bl-x">${mark('sent','amBlSent')}${mark('paid','amBlPaid')}</span></li>`;}).join('')}</ul>`;
+    return`<li><span class="dmo-bl-n"><b>${esc(b.company)}</b><span>${month?esc(_rpiMonth(b.month))+' · ':''}${Number(b.rides)||0} ${esc(t('anRidesLabel'))}${b.paid_at?'':` · <span class="${_billLate(b)?'dmo-late':''}">${esc(_tn('n6qWaited',n))}</span>`}</span></span><b class="dmo-bl-a">${_money(Number(b.total)||0)}</b>${month||b.paid_at?`<span class="dmo-bl-x">${mark('sent','amBlSent')}${mark('paid','amBlPaid')}</span>`:''}</li>`;}).join('')}</ul>`;
 }
 async function _rpiBillMark(month,company,what,on){
   const D=S._dmo;if(!D||D.blOn)return;D.blOn=month+'|'+company;_rp2Paint();

@@ -35,7 +35,7 @@ async function boot(page: Page, fx: Record<string, unknown> = {}, o: { ar?: bool
   await page.goto('/');
   await waitForSb(page);
   await page.waitForFunction('getQueue().length>0');
-  await page.evaluate(`S._staffAuthed=true;_qWholeAt=_qWholeAt||Date.now();S._dmo=undefined;${o.init || ''}`);
+  await page.evaluate(`S._staffAuthed=true;_listOk.opts=true;_qWholeAt=_qWholeAt||Date.now();S._dmo=undefined;${o.init || ''}`);
   await page.evaluate('_dmoLoad(true)');
 }
 
@@ -51,7 +51,7 @@ test.describe('@staff:money owed, handed back and matched', () => {
     expect(await page.evaluate(`(()=>{const L=_histRows().sessionFiltered.filter(_histOwes);return[L.length,_dueOf(L)]})()`)).toEqual([2, 125]);
     const badr = page.locator('#tab-history tr', { hasText: 'Badr Test' });
     await expect(badr.locator('.dmo-ago')).toHaveText('10 days ago');
-    const wa = decodeURIComponent((await badr.locator('a[href^="https://wa.me/"]').getAttribute('href'))!);
+    const wa = decodeURIComponent((await badr.locator('a[href^="https://wa.me/"]').getAttribute('href'))!).replace(/[\u2066-\u2069]/g, '');
     expect(wa).toContain('Hi Badr! This is MicroMobility. SAR 75 is still open for your booking on 08/11/2026.');
     expect(wa).toContain('مرحباً');
   });
@@ -80,6 +80,8 @@ test.describe('@staff:money owed, handed back and matched', () => {
     await expect(m.locator('.dmo-sum')).toContainText('SAR 40');
     await expect(tile).toContainText('SAR 40');
     // the session itself keeps both, with who and when
+    const now = RF.map((r) => (r.id === 1 ? { ...r, given_at: TD + 'T15:00:00Z', given_by_name: 'Spec Staff' } : r));
+    await page.route(/rest\/v1\/session_refunds/, (r) => r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify(now) }));
     await page.evaluate(`_mnyClose();setStaffTab('sessions');selectSessionDetail('${D2}')`);
     const b = page.locator('.dmo-sess');
     await expect(b).toContainText('1 of 2 given back');
@@ -117,8 +119,9 @@ test.describe('@staff:money owed, handed back and matched', () => {
     expect(asked[0]).toMatchObject({ p_kind: 'booking', p_ids: ['p6'], p_ref: 'FT 4471' });
     await expect.poll(() => page.evaluate(`_payPillTxt({..._qGet('p6'),paid:true,pay_method:'bank'})`)).toContain('FT 4471');
     // card or cash: no box, and Skip writes nothing
+    const paid = page.waitForRequest((r) => r.method() !== 'GET' && /queue_entries/.test(r.url()) && /"pay_method":"cash"/.test(r.postData() || ''));
     await page.evaluate(`togglePayment('p2','cash')`);
-    await page.waitForTimeout(200);
+    await paid;
     await expect(page.locator('#dmo-ref')).toHaveCount(0);
     await page.evaluate(`_dmoRefAsk('booking',['p5'])`);
     await page.locator('#mny-modal').getByRole('button', { name: 'Skip' }).click();

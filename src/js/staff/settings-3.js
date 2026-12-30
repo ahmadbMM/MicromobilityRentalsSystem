@@ -175,7 +175,7 @@ function _dnaRows(q){
     ids.forEach(k=>{const x=_sessGet(k),m=out.length;r('queue',key,by.get(k),['_dnaQ',st,pay,k,od?1:0],tone);if(out.length>m&&ids.length>1&&x)out[m].sub=_sessShortG(x)+(_sessStart(x)?' '+_sessStart(x):'');});
   };
   rq('dnaOwed',q.filter(e=>_n6bOwing(e)),'owing','all','bad');
-  const amt=(L,f)=>_money(Math.round(L.reduce((a,x)=>a+f(x),0)*100)/100,_NOISO),sub=(m,v)=>{if(out.length>m)out[m].sub=v;};
+  const amt=(L,f)=>_money(Math.round(L.reduce((a,x)=>a+f(x),0)*100)/100,_NOISO),sub=(m,v)=>{if(out.length>m)out[m].sub=v.replace(/ /g,'\u00a0');};
   {const L=_deskTabOk('history')?_dnaEarlier():[],m=out.length;r('history','dnaEarlier',L.length,['_dnaGoEarlier'],'bad');sub(m,L.length?_money(_dueOf(L),_NOISO):'');}
   {const L=((S._dmo&&S._dmo.rf)||[]).filter(x=>!x.given_at),m=out.length;r('queue','dnaRefund',L.length,['_dmoRfOpen',''],'bad');sub(m,amt(L,x=>Number(x.amount)||0));}
   if(isAdmin()){const L=((S._dmo&&S._dmo.bl)||[]).filter(_billLate),m=out.length;r('reports','dnaBillLate',L.length,['_dnaGoBills'],'bad');sub(m,amt(L,x=>Number(x.total)||0));}

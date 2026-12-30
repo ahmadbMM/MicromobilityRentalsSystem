@@ -3276,20 +3276,20 @@
     .an-delta{display:inline-flex;align-items:center;gap:2px;font-size:var(--staff-fs-sm,12px);font-weight:600;letter-spacing:0;margin-inline-start:5px;padding:1px 6px;border-radius:var(--sf-r-xs);background:rgba(var(--tint-rgb),.06);vertical-align:middle;text-transform:none;white-space:nowrap;}
     /* 2026-10-09 (M14/M15): against the target, the Reports inbox */
     .an-delta.an-tgt{color:var(--blue);}
-    #tab-analytics .rpi-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
-    #tab-analytics .rpi-list{display:flex;flex-direction:column;gap:8px;}
-    #tab-analytics .rpi-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-    #tab-analytics .rpi-open{flex:1;min-width:220px;min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;background:transparent none;border:none;color:var(--text);font:inherit;text-align:start;cursor:pointer;padding:4px 0;}
-    #tab-analytics .rpi-open:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
-    #tab-analytics .rpi-kind{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;}
-    #tab-analytics .rpi-title{font-weight:600;}
-    #tab-analytics .rpi-acts{display:flex;gap:6px;flex-wrap:wrap;}
-    #tab-analytics .rpi-acts .btn-sm{min-height:44px;}
-    #tab-analytics .rpi-lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 16px;margin:10px 0;}
-    #tab-analytics .rpi-line{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--border);font-size:var(--sf-fs-sm);}
-    #tab-analytics .rpi-days-h{margin:14px 0 6px;font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;}
-    #tab-analytics .rpi-days{font-variant-numeric:tabular-nums;}
-    #tab-analytics .rpi-warn{color:var(--orange);} /* fares with no method recorded (2026-10-28) */
+    :is(#tab-analytics,#tab-reports) .rpi-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+    :is(#tab-analytics,#tab-reports) .rpi-list{display:flex;flex-direction:column;gap:8px;}
+    :is(#tab-analytics,#tab-reports) .rpi-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+    :is(#tab-analytics,#tab-reports) .rpi-open{flex:1;min-width:220px;min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;background:transparent none;border:none;color:var(--text);font:inherit;text-align:start;cursor:pointer;padding:4px 0;}
+    :is(#tab-analytics,#tab-reports) .rpi-open:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+    :is(#tab-analytics,#tab-reports) .rpi-kind{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;}
+    :is(#tab-analytics,#tab-reports) .rpi-title{font-weight:600;}
+    :is(#tab-analytics,#tab-reports) .rpi-acts{display:flex;gap:6px;flex-wrap:wrap;}
+    :is(#tab-analytics,#tab-reports) .rpi-acts .btn-sm{min-height:44px;}
+    :is(#tab-analytics,#tab-reports) .rpi-lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 16px;margin:10px 0;}
+    :is(#tab-analytics,#tab-reports) .rpi-line{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--border);font-size:var(--sf-fs-sm);}
+    :is(#tab-analytics,#tab-reports) .rpi-days-h{margin:14px 0 6px;font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;}
+    :is(#tab-analytics,#tab-reports) .rpi-days{font-variant-numeric:tabular-nums;}
+    :is(#tab-analytics,#tab-reports) .rpi-warn{color:var(--orange);} /* fares with no method recorded (2026-10-28) */
     /* Chart hover targets get a pointer + subtle highlight so tooltips feel interactive */
     .an-hit{cursor:pointer;transition:opacity var(--t-fast) ease,filter var(--t-fast) ease;}
     svg:hover .an-hit{opacity:.45;}
@@ -6196,6 +6196,10 @@ body.view-staff .dmo-sess b{font-weight:600;}
 body.view-staff .dmo-sess span{color:var(--muted);}
 body.view-staff .dmo-sess:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
 /* A transfer's reference, and a receipt used twice */
+/* a transfer with its reference: the pill grows down, never over the rider's name or the status beside it */
+body.view-staff .pay-toggle.has-ref{flex-wrap:wrap;justify-content:center;white-space:normal;width:auto;max-width:min(100%,8.5rem);border-radius:var(--sf-r-ctl);text-align:center;}
+body.view-staff .pay-toggle.has-ref .pay-how-t{flex:0 0 100%;min-width:0;margin:0;}
+body.view-staff .pay-toggle.has-ref .pay-ref{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 body.view-staff .pm-ref{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:var(--sf-fs-sm);}
 body.view-staff .pm-ref input{width:100%;min-height:44px;}
 .dmo-tw-ref{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-top:12px;font-size:var(--sf-fs-sm);}
