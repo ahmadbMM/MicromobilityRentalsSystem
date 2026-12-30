@@ -177,7 +177,7 @@ async function _wsPartSave(id){
       ok=await _wsSave(j,patch,msg,j.updated_at||null);
       if(ok!=='stale')break;
     }
-    if(ok==='stale'){toast(t('wsSaveErr'),'error');_wsLoad();}
+    if(ok==='stale'){toast(t('lnfGone'),'error');_wsLoad();}
     // The job did not take the part: the stock goes back, or the part was gone from stock and from the job, and a retry took it twice (bug hunt 2026-10-28)
     if(ok!==true)await _invMove(it.id,q,'workshop_part',{ref:'ws:'+j.id,note:_wsRef(j)});
   }finally{S._wsPartBusy=false;}

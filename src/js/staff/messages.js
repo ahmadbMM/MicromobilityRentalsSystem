@@ -189,7 +189,7 @@ async function _smSave(m,patch,okMsg,quiet){ // quiet: one of several (_smBulkCl
   if(_writeErr(res,'messages save')){_smLoad();return false;}
   const row=Array.isArray(res.data)?res.data[0]:null;
   if(!row){
-    toast(t('wsSaveErr'),'error');
+    toast(t('lnfGone'),'error');
     try{_logError('messages save: no row','messages',true);}catch(_){}
     _smLoad();return false;
   }
@@ -290,7 +290,7 @@ async function _smDelete(id){
   if(!ok)return;
   let res;try{res=await sb.from('site_messages').delete().eq('id',m.id).select('id');}catch(e){res={error:e};}
   if(_writeErr(res,'messages delete')){_smLoad();return;}
-  if(!Array.isArray(res.data)||!res.data.length){toast(t('wsSaveErr'),'error');_smLoad();return;}
+  if(!Array.isArray(res.data)||!res.data.length){toast(t('lnfGone'),'error');_smLoad();return;}
   const W=_sm();W.rows=W.rows.filter(x=>x.id!==m.id);
   logAction(_lgw(()=>t('smDeletedToast').replace('{0}',_smRef(m))));toast(t('smDeletedToast').replace('{0}',_smRef(m)));
   _smTabLabelSync();renderMessages();

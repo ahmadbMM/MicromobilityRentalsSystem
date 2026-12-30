@@ -54,7 +54,7 @@ test.describe('@staff:security approvals', () => {
   test('an operator list that cannot be read refuses the approval instead of waving it through', async ({ page }) => {
     await boot(page, { 'rpc:staff_operator_list': { __rpcError: { status: 500, code: 'XX000', message: 'boom' } } });
     expect(await page.evaluate(`S._opPins=null;_pinApprove('Refund')`)).toBe(false);
-    await expect(page.locator('#toast-container')).toContainText(/connection|connect/i);
+    await expect(page.locator('#toast-container')).toContainText('Something went wrong on our side. Try again in a minute.');
   });
 
   test('merge and account delete carry the operator and the approval to the server', async ({ page }) => {

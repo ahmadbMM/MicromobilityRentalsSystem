@@ -157,7 +157,7 @@ test('a failed read of the recent merges is said once, not retried in a loop; op
   let n = 0;
   await page.route(/\/rest\/v1\/customer_merges/, (r) => { n++; return r.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: JSON.stringify({ code: '57014', message: 'canceling statement due to statement timeout' }) }); });
   await page.evaluate(`S._mgRows=null;setStaffTab('customers');setCustomersTab('duplicates')`);
-  await expect(page.locator('#tab-community .tm-note')).toContainText(/connection|connect/i);
+  await expect(page.locator('#tab-community .tm-note')).toContainText('Something went wrong on our side. Try again in a minute.');
   await page.waitForTimeout(600);
   expect(n).toBe(1);
   await page.evaluate(`setCustomersTab('duplicates')`);

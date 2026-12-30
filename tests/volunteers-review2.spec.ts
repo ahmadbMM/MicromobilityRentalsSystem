@@ -402,7 +402,7 @@ test.describe('@staff:volunteers Volunteers, review part 2', () => {
     page.on('download', () => { files++; });
     await page.route(/\/rest\/v1\/volunteer_log/, (r) => r.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*', 'content-type': 'application/json' }, body: '{"message":"down"}' }));
     await page.evaluate('_vmLogExport()');
-    await expect(page.locator('#toast-container')).toContainText(/connection/i);
+    await expect(page.locator('#toast-container')).toContainText('Something went wrong on our side');
     expect(await page.evaluate('[_vm().log.length,_vm().logCut]')).toEqual([1000, true]);
     expect(files).toBe(0);
   });

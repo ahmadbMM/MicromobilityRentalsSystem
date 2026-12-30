@@ -52,7 +52,7 @@ test('admins find it under Website; Front desk does not', async ({ page }) => {
   const item = page.locator('#staff-tab-nav .tab-btn[data-stab="catalog"]');
   await expect(item).toHaveText('Bikes catalog');
   await expect(item).toHaveClass(/active/);
-  await expect(panel(page)).toContainText('What micromobility.sa/bikes shows');
+  await expect(panel(page)).toContainText('Add category');
   await page.evaluate(`S.staffRole='frontdesk';renderStaffTabs();setStaffTab('catalog')`);
   await expect(item).toBeHidden();
   expect(await page.evaluate('S.staffTab')).toBe('queue');

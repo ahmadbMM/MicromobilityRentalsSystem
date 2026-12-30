@@ -188,7 +188,7 @@ test.describe('@customer:signin the sign-in form at first paint', () => {
     await page.fill('#a-identifier', '0501234567');
     await page.fill('#a-pwd', 'Zq8xTselah');
     await page.locator('.auth-submit').click();
-    await expect(page.locator('#auth-err')).toHaveText('Connection error. Check your network.');
+    await expect(page.locator('#auth-err')).toHaveText('Something went wrong on our side. Try again in a minute.');
     await expect(page.locator('.auth-submit')).toBeEnabled();
     expect(new URL(page.url()).search).toBe('');
   });
@@ -210,11 +210,11 @@ test.describe('@customer:signin the sign-in form at first paint', () => {
         await expect(page.locator('.auth-submit')).toBeDisabled();
       }
       await page.clock.fastForward(11000);
-      if (how === 'broken') await expect(page.locator('#auth-err')).toHaveText('Connection error. Check your network.');
+      if (how === 'broken') await expect(page.locator('#auth-err')).toHaveText('Something went wrong on our side. Try again in a minute.');
       for (const tap of ['.auth-switch', '.auth-submit', '.cu-forgot-link']) {
         await page.evaluate(`document.getElementById('auth-err').textContent=''`);
         await page.locator(tap).click();
-        await expect(page.locator('#auth-err'), how + ' ' + tap).toHaveText('Connection error. Check your network.');
+        await expect(page.locator('#auth-err'), how + ' ' + tap).toHaveText('Something went wrong on our side. Try again in a minute.');
         await expect(page.locator('.auth-submit')).toBeEnabled();
       }
       await page.selectOption('#lang-btn', 'fr');

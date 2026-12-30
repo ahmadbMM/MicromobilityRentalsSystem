@@ -216,7 +216,7 @@ async function _brClaim(id,on){
   if(!row){
     let f;try{f=await sb.from('bike_reports').select(_brCols()).eq('id',r.id).limit(1);}catch(e){f={error:e};}
     const now=f&&!f.error&&f.data&&f.data[0];if(now)Object.assign(r,now);else _brLoad();
-    toast(now&&now.status==='open'&&now.claimed_by?t('brOnIt').replace('{0}',now.claimed_by).replace('{1}',fmtStamp(now.claimed_at)):t('wsSaveErr'),'warning');
+    toast(now&&now.status==='open'&&now.claimed_by?t('brOnIt').replace('{0}',now.claimed_by).replace('{1}',fmtStamp(now.claimed_at)):t('lnfGone'),'warning');
   }else{Object.assign(r,row);logAction(_lgw(()=>(on?t('brOnIt').replace('{0}',me).replace('{1}',_brBike(r)):t('brLetGo')+' · '+_brBike(r))+' · '+_brFault(r)));}
   _brCount();_wsTabLabelSync();renderWorkshop();
 }
@@ -228,7 +228,7 @@ async function _brSet(id,st){
   W.brSaving=false;
   if(_writeErr(res,'bike report'))return;
   const row=Array.isArray(res.data)?res.data[0]:null;
-  if(!row){toast(t('wsSaveErr'),'error');_brLoad();return;}
+  if(!row){toast(t('lnfGone'),'error');_brLoad();return;}
   Object.assign(r,row);_brCount();
   logAction(_lgw(()=>t('wsMovedToast').replace('{0}',t('brTitle')+' · '+_brBike(r)).replace('{1}',t(st==='resolved'?'brResolved':'brOpen'))));
   _wsTabLabelSync();renderWorkshop();
@@ -311,7 +311,7 @@ async function _wsSave(j,patch,okMsg,at,retry){
   const row=Array.isArray(res.data)?res.data[0]:null;
   if(!row&&at)return'stale';
   if(!row){
-    toast(t('wsSaveErr'),'error');
+    toast(t('lnfGone'),'error');
     try{_logError('workshop save: no row','workshop',true);}catch(_){}
     _wsLoad();return false;
   }
@@ -325,7 +325,7 @@ async function _wsSave(j,patch,okMsg,at,retry){
 }
 // A stage worked out from this device's copy lands only on that version (bug hunt 2026-12-09): a copy up to 30 s old
 // brought back a job another device had cancelled or completed. Changed since: said, read again, no message opened.
-function _wsStaleSaid(ok){if(ok!=='stale')return ok;toast(t('wsSaveErr'),'error');_wsLoad();return false;}
+function _wsStaleSaid(ok){if(ok!=='stale')return ok;toast(t('lnfGone'),'error');_wsLoad();return false;}
 async function _wsMove(id,status){
   const j=_wsFind(id);if(!j||j.status===status)return;
   _wsStaleSaid(await _wsSave(j,{status},_lgw(()=>t('wsMovedToast').replace('{0}',_wsRef(j)).replace('{1}',_wsStage(status))),j.updated_at||null));
@@ -417,6 +417,6 @@ async function _wsReadySave(id){
     ok=await _wsSave(j,{status:'ready',price_final:typed?price:own===''?null:Number(own)},msg,j.updated_at||null);
     if(ok!=='stale')break;
   }
-  if(ok==='stale'){toast(t('wsSaveErr'),'error');_wsLoad();}
+  if(ok==='stale'){toast(t('lnfGone'),'error');_wsLoad();}
   if(ok===true)_wsMsgOpen(j.id);
 }

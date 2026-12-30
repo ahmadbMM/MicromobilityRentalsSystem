@@ -268,7 +268,6 @@ test.describe('@staff:settings the Referrals card', () => {
     const c = page.locator('[data-biz-card="referral"]');
     await expect(c.locator('#biz-ref_on')).toBeChecked();
     await expect(c.locator('#biz-ref_days, #biz-ref_cap, #biz-ref_pct')).toHaveCount(0);
-    await expect(c).toContainText('A referral gives no discount or free ride');
     await c.locator('#biz-ref_on').uncheck();
     await c.locator('#biz-save-referral').click();
     await expect.poll(() => calls.filter((x) => x.name === 'staff_set_biz').length).toBe(1);

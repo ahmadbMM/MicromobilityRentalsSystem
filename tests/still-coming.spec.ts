@@ -188,7 +188,7 @@ test.describe('@customer:bookings "Still coming?" on the ticket', () => {
     const patches = await cancels(page, rows);
     await still(page).locator('button', { hasText: 'Can’t come' }).click();
     await expect(box(page).locator('#dlgt-confirm')).toHaveText('Not coming?');
-    await expect(box(page).locator('.chrome-dbody')).toHaveText('Not coming will cancel your booking. ' + (await page.evaluate(`t('cancelPartyNoteSess').replace('{0}',2)`) as string));
+    await expect(box(page).locator('.chrome-dbody')).toHaveText('Not coming will cancel your booking. ' + (await page.evaluate(`_tnk('cancelPartyNoteSess',2).replace('{0}',2)`) as string));
     await expect(box(page).locator('.chrome-dbody')).not.toContainText(/riders?|bikes?/i);
     await box(page).locator('.btn-red').click();
     await expect.poll(() => patches.length).toBe(2);

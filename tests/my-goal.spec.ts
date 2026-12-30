@@ -180,7 +180,7 @@ test.describe('@customer:account My goal on Stats', () => {
     api.next = undefined; api.fail = true;
     await pop(page).locator('#gl-n').fill('9');
     await pop(page).locator('#gl-save').click();
-    await expect(pop(page).locator('.gl-err')).toHaveText('Connection error. Check your network.');
+    await expect(pop(page).locator('.gl-err')).toHaveText('Something went wrong on our side. Try again in a minute.');
     await expect(pop(page).locator('#gl-n')).toHaveValue('9');
     await expect.poll(() => text(card(page))).toBe('My goal 5 of 8 Sessions Until 30 Apr 2099 Change');
     // Close, Escape and a tap beside it all leave without saving
@@ -281,7 +281,7 @@ test.describe('@customer:account My goal on Stats', () => {
 
   test('a read that fails offers Try again; a database without the goal draws no card', async ({ page }) => {
     const api = await open(page, { fail: true });
-    await expect(card(page).locator('.gl-no')).toContainText('Connection error. Check your network.');
+    await expect(card(page).locator('.gl-no')).toContainText('Something went wrong on our side. Try again in a minute.');
     await expect(card(page).locator('#gl-btn')).toHaveCount(0);
     api.fail = false; api.goal = running(2, 3);
     await card(page).getByRole('button', { name: 'Try again' }).click();

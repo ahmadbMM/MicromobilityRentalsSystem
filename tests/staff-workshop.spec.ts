@@ -249,7 +249,7 @@ test('cancelling lands only on the version shown; changed on another device, it 
   await dialog(page).getByRole('button', { name: 'Cancel request' }).click();
   await expect.poll(() => writes.length).toBe(1);
   expect(writes[0].url).toContain('updated_at=eq.2099-05-01T09:30:00Z');
-  await expect(page.locator('.toast.error')).toContainText('Could not save');
+  await expect(page.locator('.toast.error')).toContainText('changed on another device');
   await expect(dialog(page).locator('#ws-msg-text')).toHaveCount(0);
 });
 

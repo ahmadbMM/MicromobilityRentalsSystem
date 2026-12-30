@@ -247,7 +247,7 @@ test.describe('refusals from the server', () => {
     await boot(page, rule('Up to 2 riders per booking on this ride.', 'GROUP_CAP'));
     await page.evaluate(atReview('S.waiverOk=true;'));
     await page.evaluate(`submitReg()`);
-    await expect(page.locator('#err-note')).toContainText(await page.evaluate(`t('errGroupCap').replace('{0}','2')`) as string);
+    await expect(page.locator('#err-note')).toContainText(await page.evaluate(`_tn('errGroupCap',2)`) as string);
   });
 
   test('MEMBERS_ONLY in the detail opens the members dialog', async ({ page }) => {

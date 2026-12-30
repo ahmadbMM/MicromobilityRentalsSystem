@@ -150,7 +150,7 @@ async function _ambRed(rid,status){
   W.working=false;_wpDone();
   if(_writeErr(res,'ambassador gift')){_ambLoad();return;}
   const row=Array.isArray(res.data)?res.data[0]:null;
-  if(!row){toast(t('wsSaveErr'),'error');_ambLoad();return;}
+  if(!row){toast(t('lnfGone'),'error');_ambLoad();return;}
   Object.assign(r,row);
   const a=_ambFind(r.ambassador_id),msg=_lgw(()=>t(status==='given'?'amGivenToast':'amRedCancelToast').replace('{0}',r.item).replace('{1}',a?a.name:''));
   logAction(msg);toast(msg,'success');
@@ -173,7 +173,7 @@ async function _ambNotesSave(id){
   W.working=false;_wpDone();
   if(_writeErr(res,'ambassador notes')){_ambLoad();return;}
   const row=Array.isArray(res.data)?res.data[0]:null;
-  if(!row){toast(t('wsSaveErr'),'error');_ambLoad();return;}
+  if(!row){toast(t('lnfGone'),'error');_ambLoad();return;}
   Object.assign(a,row);toast(t('wsSavedToast').replace('{0}',a.name),'success');renderAmbassadors();
 }
 function _ambMsgText(a,kind,lang){
