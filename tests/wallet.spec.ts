@@ -147,11 +147,12 @@ test.describe('@staff:customers wallet', () => {
     await expect(sw.locator('input')).not.toBeChecked();
     await sw.locator('input').check();
     await expect(page.locator('#ct-split')).toContainText('Wallet');
+    await page.locator('#ct-how-cash').click(); // the rest is taken in cash
     await expect(page.locator('#ct-split')).toContainText('SAR 80');
     await page.evaluate(`S._ctCustId='c2';renderCashier()`); // another account: its own choice
     expect(await page.evaluate('_ctWalletOn()')).toBe(false);
     await page.evaluate(`S._ctCustId='c1';S._ctWallet='c1';renderCashier()`);
-    await page.evaluate(`_ctRecord()`);
+    await page.evaluate(`S._ctHow='cash';_ctRecord()`);
     await expect.poll(() => seen.find((c) => c.name === 'staff_wallet_pay_sale')?.body).toMatchObject({ p_customer: 'c1', p_amount: 200 });
     const cc = await page.evaluate(`(()=>{const lines=(S.cashSales||[]).filter(r=>r.pay==='paid'||r.pay==='wallet');return _salesCC(lines.concat([{receipt_id:lines[0].receipt_id,category:'__cardmeta__',qty:0,price:30,pay:'paid'},{receipt_id:lines[0].receipt_id,category:'__cardmeta__',qty:0,price:120,pay:'wallet'}]))})()`);
     expect(cc).toEqual({ card: 30, cash: 50, wallet: 120 });
@@ -160,7 +161,7 @@ test.describe('@staff:customers wallet', () => {
 
   test('a wallet refusing a sale records nothing, and the cart stays', async ({ page }) => {
     await staff(page, { cashier_sales: [], 'rpc:staff_wallet_pay_sale': { __rpcError: { status: 400, code: 'P0001', message: 'WALLET_SHORT' } } });
-    await page.evaluate(`setStaffTab('cashier');S._ctSession='s1';S._ctCustId='c1';S._ctWallet='c1';S._ctCart=[{item_id:null,name:'Gel',cat:'Food',qty:1,price:200,pay:'paid'}];renderCashier();_ctRecord()`);
+    await page.evaluate(`setStaffTab('cashier');S._ctSession='s1';S._ctCustId='c1';S._ctWallet='c1';S._ctCart=[{item_id:null,name:'Gel',cat:'Food',qty:1,price:200,pay:'paid'}];renderCashier();S._ctHow='cash';_ctRecord()`);
     await expect(page.locator('#toast-container')).toContainText('Not enough in the wallet');
     expect(await page.evaluate(`[S._ctCart.length,(S.cashSales||[]).length]`)).toEqual([1, 0]);
   });
@@ -172,7 +173,7 @@ test.describe('@staff:customers wallet', () => {
     let n = 0;
     await page.route('**/rest/v1/rpc/staff_wallet_pay_sale*', (r) => (n++ % 2 === 0 ? r.abort('failed') : r.fallback()));
     const pays = () => seen.filter((c) => c.name === 'staff_wallet_pay_sale').map((c) => c.body.p_receipt_id);
-    const ring = (price: number) => page.evaluate(`S._netDown=false;setStaffTab('cashier');S._ctSession='s1';S._ctCustId='c1';S._ctCust='Rana Rider';S._ctWallet='c1';S._ctCart=[{item_id:null,name:'Gel',cat:'Food',qty:1,price:${price},pay:'paid'}];renderCashier();_ctRecord()`);
+    const ring = (price: number) => page.evaluate(`S._netDown=false;setStaffTab('cashier');S._ctSession='s1';S._ctCustId='c1';S._ctCust='Rana Rider';S._ctWallet='c1';S._ctCart=[{item_id:null,name:'Gel',cat:'Food',qty:1,price:${price},pay:'paid'}];renderCashier();S._ctHow='cash';_ctRecord()`);
     await ring(200);
     await expect.poll(() => pays().length).toBe(1);
     await expect.poll(() => page.evaluate('!S._ctBusy&&S._ctCart.length')).toBe(1); // lost: nothing recorded, the sale stays

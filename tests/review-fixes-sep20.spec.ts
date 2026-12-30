@@ -111,7 +111,7 @@ test.describe('a device with no room left does not hand out what it cannot store
     await page.evaluate(`setStaffTab('cashier')`);
     await page.evaluate(fillStorage);
     await page.evaluate(`S._ctSession='s0';S._ctCart=[{item_id:'i1',name:'Energy Gel',cat:'Supplements',qty:1,price:12,pay:'paid',team:''}];`);
-    await page.evaluate(`_ctRecord()`);
+    await page.evaluate(`S._ctHow='cash';_ctRecord()`);
     await expect(page.locator('.toast', { hasText: /storage is full/i }).first()).toBeVisible();
     await expect(page.locator('.toast', { hasText: /recorded/i })).toHaveCount(0);
     expect(await page.evaluate(`(S._ctCart||[]).length`)).toBe(1); // the receipt stays to be re-entered
@@ -280,7 +280,7 @@ test.describe('the till and the sheet agree about money', () => {
     expect(await page.evaluate(`_ctChargeableTotal(S._ctCart)`)).toBe(40);
     // Half of the chargeable 40, not half of the whole 100.
     expect(await page.evaluate(`_ctDiscountSAR(_ctChargeableTotal(S._ctCart))`)).toBe(20);
-    await page.evaluate(`_ctRecord()`);
+    await page.evaluate(`S._ctHow='cash';_ctRecord()`);
     const t = await page.evaluate(`_salesTotals(_cashSessionLines('s0'))`) as { collected: number; pending: number; team: number };
     expect(t.collected).toBe(20);   // paid 40 less the 20 that was actually theirs
     expect(t.pending).toBe(0);      // nothing pushed into pending that nobody owes
@@ -301,7 +301,7 @@ test.describe('the till and the sheet agree about money', () => {
     await page.evaluate(`setStaffTab('cashier')`);
     await page.evaluate(`S._ctSession='s0';S._ctDisc='5';S._ctDiscPct=false;S._ctCart=[
       {item_id:null,name:'Water',cat:'Drinks',qty:2,price:10,pay:'paid',team:''}];`);
-    await page.evaluate(`_ctRecord()`);
+    await page.evaluate(`S._ctHow='cash';_ctRecord()`);
     const tot = await page.evaluate(`_salesTotals(_cashSessionLines('s0'))`) as { value: number; discount: number };
     expect(tot.discount).toBe(5);
     expect(tot.value).toBe(15);

@@ -60,7 +60,7 @@ test('a sale with the same item on two lines decrements once by the summed qty',
       {item_id:'gel',name:'Gel',cat:'EnergyGels',qty:3,price:8,pay:'paid'},
     ];
     window.open=()=>({document:{write:()=>{},close:()=>{}},focus:()=>{},print:()=>{}}); // swallow the print popup
-    await _ctRecord();
+    S._ctHow='cash';await _ctRecord();
     await new Promise(r=>setTimeout(r,50));
     return { writes, mem:(S.inventory.find(i=>i.id==='gel')||{}).qty };
   })()`) as { writes: number[]; mem: number };

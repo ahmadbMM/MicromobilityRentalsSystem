@@ -221,7 +221,7 @@ test.describe('@staff:sales money controls at the desk', () => {
     const cs = posts(page, 'cashier_sales');
     await page.evaluate(`setStaffTab('cashier');renderCashier()`);
     await expect(page.locator('#tab-cashier select').first()).toHaveValue('__shop__');
-    await page.evaluate(`S._ctCart=[{name:'Gel',cat:'EnergyGels',qty:1,price:12,pay:'paid',item_id:null}];_ctRecord()`);
+    await page.evaluate(`S._ctCart=[{name:'Gel',cat:'EnergyGels',qty:1,price:12,pay:'paid',item_id:null}];S._ctHow='cash';_ctRecord()`);
     await expect.poll(() => cs.filter((x) => x.method === 'POST').length).toBeGreaterThan(0);
     const body = cs.find((x) => x.method === 'POST')!.body as Record<string, unknown>[];
     const lines = Array.isArray(body) ? body : [body];

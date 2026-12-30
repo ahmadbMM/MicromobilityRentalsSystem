@@ -56,8 +56,41 @@ test('the custom amount and discount act on the TOTAL (rental + add-ons)', async
   // The custom save derives rental = total - add-ons (8), and the discount acts on the total:
   // -10% of 83 = 74.7, minus 8 add-ons = 66.7 saved as the rental.
   const html = await page.evaluate('document.getElementById("edit-price-modal").innerHTML') as string;
-  expect(html).toMatch(/_on_showEditPriceModal_\d+&quot;,\{&quot;@&quot;:&quot;event&quot;\},\{&quot;@&quot;:&quot;this&quot;\},&quot;q1&quot;,8\]/); // the custom save is handed the add-on total to subtract
-  expect(html).toMatch(/&quot;q1&quot;,66\.7\]/);   // -10% discount computed off the total (the id handed over JSON-encoded)
+  expect(html).toMatch(/data-ep="66\.7"/);   // -10% discount computed off the total
+});
+
+// A tap only picks (the owner, 2026-12-30): the new total shows beside the one now, and nothing is written before Save.
+test('a tap picks the price and shows the new total; Save alone writes it', async ({ page }) => {
+  await stubSupabase(page, {
+    sessions: [{ id: 's1', day: 'Friday', session_date: '2099-01-09', capacity: 12, status: 'open', created_at: 1 }],
+    inventory: [{ id: 'g1', name: 'Gel', category: 'EnergyGels', qty: 10, price: 8, low_threshold: 1 }],
+    queue_entries: [{ id: 'q1', name: 'Ahmed', session_id: 's1', session_day: 'Friday', session_date: '2099-01-09',
+      queue_num: 1, status: 'active', paid: false, price: 75, registered_at: '2099-01-09T10:00:00Z',
+      addons: JSON.stringify([{ id: 'g1', qty: 1 }]) }],
+    'rpc:staff_set_price': { ok: true },
+  });
+  const sent: unknown[] = [];
+  page.on('request', (r) => { if (r.method() === 'POST' && r.url().includes('/rpc/staff_set_price')) sent.push(r.postDataJSON()); });
+  await unlockStaff(page);
+  await page.goto('/');
+  await waitForSb(page);
+  await page.evaluate('showEditPriceModal("q1")');
+  const box = page.locator('#edit-price-modal [role="dialog"]');
+  await box.getByRole('button', { name: '-10%' }).click();
+  await expect(box.locator('.dk-ep-now')).toContainText('SAR 83');
+  await expect(box.locator('#ep-new')).toHaveText('SAR 74.7');
+  await expect(box.getByRole('button', { name: '-10%' })).toHaveAttribute('aria-pressed', 'true');
+  expect(sent).toHaveLength(0);
+  await box.locator('#ep-custom').fill('');
+  await expect(box.locator('#ep-new')).toHaveText('—');
+  await box.locator('#ep-save').click();
+  await expect(box.locator('.field-err')).toBeVisible(); // a blank amount is refused, in words
+  expect(sent).toHaveLength(0);
+  await box.locator('#ep-custom').fill('58');
+  await expect(box.locator('#ep-new')).toHaveText('SAR 58');
+  await box.locator('#ep-save').click();
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0]).toMatchObject({ p_booking_id: 'q1', p_price: 50 });
 });
 
 // Full review 2026-12-22 (app35-1, app35-3): a cancelled booking gave its add-ons back to stock when it was cancelled, so its

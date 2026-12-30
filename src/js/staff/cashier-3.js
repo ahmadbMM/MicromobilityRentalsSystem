@@ -14,6 +14,23 @@ function _on_renderCashier_12(event,el){S._ctDisc=el.value;_ctPreview()}
 function _on_renderCashier_13(event,el){S._ctDiscPct=!S._ctDiscPct;renderCashier()}
 function _on_renderCashier_14(event,el){S._ctCard=el.value;_ctPreview()}
 function _on_renderCashier_15(event,el){S._ctCardPct=!S._ctCardPct;renderCashier()}
+// Find an item by typing (the owner, 2026-12-30): the box above the picker leaves the matching items, those that start with what
+// was typed first; Enter adds the first of them. Only the picker is drawn again, so the box keeps its caret and a phone its keyboard.
+let _ctFindDraw=null;
+function _ctFindIn(event,el){S._ctQ=el.value;if(_ctFindDraw)_ctFindDraw();}
+function _ctFindHits(items){
+  const q=_dkXF(S._ctQ).trim();if(!q)return[];
+  const at=it=>{const n=_dkXF(it.name);return n.startsWith(q)?0:n.split(/\s+/).some(w=>w.startsWith(q))?1:n.includes(q)?2:_dkXF(_invCatLabel(it.category||'Other')).startsWith(q)?3:9;};
+  return items.map(it=>[at(it),it]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); // a stable sort: the best sellers stay first
+}
+function _ctFindKey(event,el){
+  if(event.key==='Escape'&&S._ctQ){event.stopPropagation();S._ctQ=el.value='';if(_ctFindDraw)_ctFindDraw();return;}
+  if(event.key!=='Enter'||event.isComposing)return;
+  event.preventDefault();
+  const cnt=_itemSalesCount(),hit=_ctFindHits((S.inventory||[]).slice().sort((a,b)=>((cnt[b.id]||0)-(cnt[a.id]||0))||(a.name||'').localeCompare(b.name||'')))[0];
+  if(!hit)return;
+  S._ctQ='';_ctTile(hit.id);
+}
 function renderCashier(){
   const el=document.getElementById('tab-cashier');if(!el)return;
   if(!S.dataLoaded){el.innerHTML=skeletonList(5);return;}
@@ -34,13 +51,15 @@ function renderCashier(){
   const isCustom=S._ctItem==='__custom__';
   const ar=_isRtl();
   const cart=S._ctCart||[];
-  const{paidNum:cartPaidNum,after:cartAfterDisc,wallet:cartWalSAR,card:cartCardSAR,cash:cartCashSAR}=_ctCartTotals(cart); // the same figures _ctPreview shows and _ctRecord books
+  const{paidNum:cartPaidNum,paidAfter:cartPaidAfter,after:cartAfterDisc,wallet:cartWalSAR,card:cartCardSAR,cash:cartCashSAR}=_ctCartTotals(cart); // the same figures _ctPreview shows and _ctRecord books
+  const cartHow=_ctHowNow(),cartHowOn=cartPaidAfter-cartWalSAR>0; // Card or Cash is asked while money is taken at the desk
   // Category-first item picker for Sales: pick a category, then see the items inside it
   const _ctItemBtn=it=>{const sel=S._ctItem===it.id;const q=Number(it.qty)||0,lo=Number(it.low_threshold)||0;const lowB=(q<=0||(lo>0&&q<=lo));return`<button type="button" data-on-click="${_on("_ctTile",it.id)}" title="${esc(it.name)}" class="sl-tile${sel?' sl-tile-on':''}">${lowB?`<span title="${q<=0?t('invOutStock'):t('invLowStock')}" class="sl-stock ${ar?'sl-stock-l':'sl-stock-r'} ${q<=0?'sl-stock-out':'sl-stock-low'}">${q}</span>`:''}${it.photo?`<img loading="lazy" decoding="async" src="${esc(it.photo)}" alt="" class="sl-tile-img">`:`<div class="sl-tile-ph">${esc(_invCatLabel(it.category))}</div>`}<div class="sl-tile-b"><div class="sl-tile-nm">${esc(it.name)}</div><div class="sl-tile-pr">${_priceLabel(it.price)||'—'}</div></div></button>`;};
   const _ctCustomBtn=`<button type="button" data-on-click="${_on("_ctSet","_ctItem","__custom__")}" class="sl-cust${isCustom?' sl-cust-on':''}"><span class="sl-plus">+</span><span class="sl-cust-lb">${t('cashCustomOpt')}</span></button>`;
   const _ctGrid=inner=>`<div class="sl-grid">${inner}</div>`;
   const _ctCats=[...new Set(invItems.map(it=>it.category||'Other'))].sort((a,b)=>_invCatLabel(a).localeCompare(_invCatLabel(b)));
   let _ctItemPicker;
+  const _qWas=document.activeElement&&document.activeElement.id==='ct-find'?document.activeElement.selectionStart:-1;
   // A tappable card in the picker: a leaf category, a sub-category, or a parent group. artCat drives the _salesArt icon.
   const _ctCatCard=(dataKey,artCat,label,n)=>`<button type="button" data-cat="${esc(dataKey)}" data-on-click="${_on("_on_renderCashier_1",_EV,_EL)}" class="sl-card">${_salesArt(artCat)}<div class="sl-tile-b"><div class="sl-tile-nm">${esc(label)}</div><div class="sl-tile-n">${_tn('stoItemsN',n)}</div></div></button>`;
   // Back button: a clip-art back-arrow (with shaft) + "Back", pinned to the start (left in EN,
@@ -81,6 +100,8 @@ function renderCashier(){
     const _equipCard=equipN?_ctCatCard('__sec__equip','equipment',t('invSecEquipment'),equipN):'';
     _ctItemPicker=_ctGrid(_allCard+_suppCard+_equipCard+_ctCustomBtn);
   }
+  const _ctFound=()=>{const h=_ctFindHits(invItems);return h.length?`<div class="sl-scroll">${_flatGrid(h.map(_ctItemBtn).join(''))}</div>`:_emptyState(t('tcFindNone'),{cls:'sl-p24'});};
+  _ctFindDraw=()=>{const p=document.getElementById('ct-pick');if(p)p.innerHTML=String(S._ctQ||'').trim()?_ctFound():_ctItemPicker;};
   const payBtn=(val,label)=>`<button data-on-click="${_on("_ctSet","_ctPay",val)}" class="sl-pay${S._ctPay===val?' sl-pay-on':''}">${label}</button>`;
   const sessOpts=`<option value="${SHOP_CTX}"${shop?' selected':''}>${t('tillShopCtx')}</option>`+sessions.map(s=>`<option value="${esc(s.id)}"${sessId===s.id?' selected':''}>${esc(_sessLabel(s))}${s.status&&s.status!=='open'?` (${_own(SESS_STATUS_KEY,s.status)?t(SESS_STATUS_KEY[s.status]):esc(s.status)})`:''}</option>`).join('');
   // Ledger: cashier-tab sales grouped into receipts (printable/voidable) + rental add-ons shown individually
@@ -147,7 +168,8 @@ function renderCashier(){
             </div>
             ${S._ctCustId?`<div class="sl-linked">✓ ${t('cashAcctLinked')}<button data-on-click="${_on("_on_renderCashier_7",_EV,_EL)}" aria-label="${esc(t('cashUnlinkAria').replace('{0}',S._ctCust||''))}" class="sl-unlink"><span aria-hidden="true">×</span></button></div>`:''}</div>
           <div><label class="sl-lbl">${t('invItemName')}</label>
-            ${_ctItemPicker}
+            <input id="ct-find" type="search" class="sl-in sl-find" value="${esc(S._ctQ||'')}" placeholder="${esc(t('tcFindPh'))}" aria-label="${esc(t('tcFindPh'))}" autocomplete="off" enterkeyhint="done" data-on-input="${_on('_ctFindIn',_EV,_EL)}" data-on-keydown="${_on('_ctFindKey',_EV,_EL)}">
+            <div id="ct-pick">${String(S._ctQ||'').trim()?_ctFound():_ctItemPicker}</div>
           </div>
           ${isCustom?`<div><label class="sl-lbl">${t('cashNameLabel')}</label><input aria-label="${esc(t('cashNameLabel'))}" type="text" value="${esc(S._ctName)}" data-on-input="${_on("_on_renderCashier_8",_EV,_EL)}" class="sl-in"></div>
           <div><label class="sl-lbl">${t('invCategory')}</label><select aria-label="${esc(t('invCategory'))}" data-on-change="${_on("_ctSet","_ctCat",_P("value"))}" class="sl-in">${INV_CATS.map(c=>`<option value="${esc(c)}"${S._ctCat===c?' selected':''}>${esc(_invCatLabel(c))}</option>`).join('')}</select></div>`:''}
@@ -182,14 +204,16 @@ function renderCashier(){
               <button type="button" data-on-click="${_on("_on_renderCashier_13",_EV,_EL)}" class="sl-tgl">${S._ctDiscPct?'%':'SAR'}</button>
             </div>
             ${cartPaidNum>0&&S._ctCustId&&_cwOk()&&_cwBal(S._ctCustId)>0?`<label class="web-switch sl-wal"><input type="checkbox" class="web-toggle" role="switch"${_ctWalletOn()?' checked':''} data-on-change="${_on("_ctWalletSet",_P("checked"))}"><span>${t('cwTitle')} · ${_money(_cwBal(S._ctCustId))}</span></label>`:''}
-            ${cartPaidNum>0?`<div class="sl-card7">
+            ${cartHowOn&&cartHow==='split'?`<div class="sl-card7">
               <label class="sl-lbl sl-f1">${t('cashSplitLabel')}</label>
               <input aria-label="${esc(t('cashSplitLabel'))}" type="text" data-num inputmode="decimal" min="0" step="0.5" value="${esc(S._ctCard)}" data-on-input="${_on("_on_renderCashier_14",_EV,_EL)}" placeholder="0" class="sl-in sl-w88">
               <button type="button" data-on-click="${_on("_on_renderCashier_15",_EV,_EL)}" class="sl-tgl">${S._ctCardPct?'%':'SAR'}</button>
             </div>`:''}
             <div class="mm-cart-foot">
+            ${cartHowOn?`<div class="sl-hows" role="group" aria-label="${esc(t('tcHowPick'))}">${['card','cash'].map(h=>`<button type="button" id="ct-how-${h}" class="sl-pay sl-how${cartHow===h?' sl-pay-on':''}" aria-pressed="${cartHow===h}" data-on-click="${_on('_ctHowSet',h)}">${t(h==='card'?'cashCard':'cashCash')}</button>`).join('')}</div>${S._ctHowErr&&!cartHow?`<div class="sl-howerr" role="alert">${esc(t('tcHowPick'))}</div>`:''}`:''}
             <div class="sl-grand"><span>${t('repTotal')}</span><bdi id="ct-grand" class="sl-green">${_money(cartAfterDisc,_NOISO)}</bdi></div>
             <div id="ct-split" class="sl-split">${_ctSplitHtml(cartWalSAR,cartCardSAR,cartCashSAR)}</div>
+            ${cartHowOn?`<button type="button" id="ct-how-split" class="btn-sm btn-muted sl-howsplit" aria-pressed="${cartHow==='split'}" data-on-click="${_on('_ctHowSet','split')}">${esc(t('tcHowSplit'))}</button>`:''}
             <button class="btn-primary sl-full10" data-on-click="${_on("_ctRecord")}">${t('cashRecordReceiptBtn')}</button>
             </div>
           </div>`:''}
@@ -212,4 +236,7 @@ function renderCashier(){
       </div>
     </div>
   </div>`;
+  // On a laptop the cursor is in the item box from the start and comes back to it after each tap; never over a pop-up or a field in use.
+  const f=document.getElementById('ct-find'),a=document.activeElement;
+  if(f&&(_qWas>=0||((!a||a===document.body)&&f.offsetParent&&matchMedia('(min-width:1024px) and (pointer:fine)').matches&&!document.querySelector('.modal-backdrop')))){f.focus({preventScroll:true});if(_qWas>=0)try{f.setSelectionRange(_qWas,_qWas);}catch(_){}}
 }

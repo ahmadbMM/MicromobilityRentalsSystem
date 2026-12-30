@@ -2344,6 +2344,13 @@
     #tab-cashier .sl-x16{background:transparent none;border:none;color:var(--muted);cursor:pointer;font-size:var(--sf-fs-lg);line-height:1;padding:0;min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;border-radius:var(--sf-r-ctl);}
     #tab-cashier .sl-disc{display:flex;align-items:center;gap:8px;margin-top:8px;}
     #tab-cashier .sl-card7{display:flex;align-items:center;gap:8px;margin-top:7px;}
+    #tab-cashier .sl-hows{display:flex;gap:8px;}
+    #tab-cashier .sl-how{min-height:52px;font-size:var(--sf-fs-md);color:var(--text);}
+    #tab-cashier .sl-how.sl-pay-on{color:var(--green-h);}
+    #tab-cashier .sl-howerr{margin-top:6px;color:var(--red);font-size:var(--sf-fs-sm);font-weight:600;}
+    #tab-cashier .sl-howsplit{margin-top:8px;min-height:44px;}
+    #tab-cashier .sl-howsplit[aria-pressed="true"]{border-color:var(--green);color:var(--green);}
+    #tab-cashier .sl-find{min-height:44px;margin:4px 0;}
     #tab-cashier .sl-tgl{padding:8px 10px;border-radius:var(--sf-r-xs);border:1px solid var(--border);background:var(--s2);color:var(--text);font-weight:600;font-size:var(--sf-fs-xs);cursor:pointer;font-family:inherit;flex-shrink:0;min-width:46px;}
     #tab-cashier .sl-grand{display:flex;justify-content:space-between;font-weight:600;border-top:1px solid var(--border);margin-top:8px;padding-top:6px;}
     #tab-cashier .sl-split{display:flex;justify-content:space-between;font-size:var(--staff-fs-sm,12px);color:var(--muted);margin-top:2px;}
@@ -6107,8 +6114,8 @@ body.view-staff .q-card.row-toreserve{background:rgba(109,40,217,.04);border-col
    el.style.display, as before. background:none (and a bare transparent) written in a template is
    background:transparent none here, and outline:none is outline:medium none: the same values,
    which the build's minifier keeps (it writes the short forms as 0 0 and 0). */
-#walkin-modal .dk-mw420,#booking-edit-modal .dk-mw420,#return-modal .dk-mw420{max-width:420px;}
-#edit-price-modal .dk-mw380,#cancel-reason-modal .dk-mw380,#reschedule-modal .dk-mw380{max-width:380px;}
+#walkin-modal .dk-mw420,#booking-edit-modal .dk-mw420,#return-modal .dk-mw420,#edit-price-modal .dk-mw420{max-width:420px;}
+#cancel-reason-modal .dk-mw380,#reschedule-modal .dk-mw380{max-width:380px;}
 #walkin-modal .dk-fg-top,#booking-edit-modal .dk-fg-top,#return-modal .dk-fg-top{margin:14px 0 10px;}
 #walkin-modal .dk-flex10,#booking-edit-modal .dk-flex10{display:flex;gap:10px;}
 #walkin-modal .dk-fg-f1,#booking-edit-modal .dk-fg-f1{flex:1;margin-bottom:10px;}
@@ -6204,12 +6211,14 @@ body:not(.view-staff) #reschedule-modal .dk-rs-head .dk-x{flex:none;min-width:44
 #return-pay-modal .dk-rp-pend{width:100%;padding:10px 16px;border-radius:var(--sf-r-ctl);background:rgba(var(--warn-rgb),.12);border:1.5px solid rgba(var(--warn-rgb),.4);color:var(--orange);font-family:var(--font-body);font-size:var(--sf-fs-sm);font-weight:600;cursor:pointer;}
 #return-pay-modal .dk-link{background:transparent none;border:none;color:var(--muted);font-size:var(--sf-fs-sm);cursor:pointer;font-family:var(--font-body);}
 /* the price editor */
-#edit-price-modal .dk-ep-pre{padding:11px 16px;border-radius:var(--sf-r-ctl);border:1.5px solid rgba(var(--tint-rgb),.12);background:rgba(var(--tint-rgb),.03);color:var(--text);font-family:var(--font-body);font-size:var(--sf-fs-md);font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%;}
-#edit-price-modal .dk-ep-pre-on{padding:11px 16px;border-radius:var(--sf-r-ctl);border:1.5px solid var(--green);background:rgba(var(--green-rgb),.08);color:var(--green);font-family:var(--font-body);font-size:var(--sf-fs-md);font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%;}
+#edit-price-modal .dk-ep-grp{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;}
+#edit-price-modal .dk-ep-pick{flex:1 1 auto;min-height:44px;}
+#edit-price-modal .dk-ep-pick:disabled{opacity:.4;cursor:default;}
+#edit-price-modal .dk-ep-now{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--border);color:var(--muted);font-size:var(--sf-fs-sm);font-weight:600;}
+#edit-price-modal .dk-ep-now b{text-align:end;color:var(--text);}
+#edit-price-modal .dk-ep-now .dk-ep-newv{font-size:var(--sf-fs-xl);color:var(--green);}
 #edit-price-modal .dk-ep-lbl{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--muted);margin-inline-start:8px;}
-#edit-price-modal .dk-fs11{font-size:var(--staff-fs-sm,12px);}
 #edit-price-modal .dk-ep-bd{border:1px solid var(--border);border-radius:var(--sf-r-ctl);padding:12px 12px 10px;margin-bottom:16px;background:var(--s1);}
-#edit-price-modal .dk-ep-tot{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:var(--sf-fs-lg);margin-bottom:8px;}
 #edit-price-modal .dk-ep-rent{display:flex;justify-content:space-between;font-size:var(--sf-fs-sm);padding:3px 0;color:var(--muted);}
 #edit-price-modal .dk-ep-rentv{font-weight:600;color:var(--text);}
 #edit-price-modal .dk-ep-ad{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:var(--sf-fs-sm);}
@@ -6220,18 +6229,6 @@ body:not(.view-staff) #reschedule-modal .dk-rs-head .dk-x{flex:none;min-width:44
 #edit-price-modal .dk-ep-plus{width:26px;height:26px;border-radius:var(--sf-r-xs);border:1px solid var(--green);background:rgba(var(--green-rgb),.12);color:var(--green);font-size:var(--sf-fs-lg);font-weight:600;cursor:pointer;line-height:1;}
 #edit-price-modal .dk-ep-lt{min-width:58px;text-align:end;font-weight:600;color:var(--green);flex-shrink:0;}
 #edit-price-modal .dk-ep-addbtn{width:100%;margin-top:9px;font-size:var(--sf-fs-xs);padding:8px;}
-#edit-price-modal .dk-ep-who{font-size:var(--sf-fs-sm);color:var(--muted);margin-bottom:14px;}
-#edit-price-modal .dk-ep-pres{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;max-height:220px;overflow-y:auto;padding-inline-end:2px;}
-#edit-price-modal .dk-ep-sec14{border-top:1px solid var(--border);padding-top:12px;margin-bottom:14px;}
-#edit-price-modal .dk-ep-sec16{border-top:1px solid var(--border);padding-top:12px;margin-bottom:16px;}
-#edit-price-modal .dk-lbl6{font-size:var(--staff-fs-sm,12px);font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;display:block;margin-bottom:6px;}
-#edit-price-modal .dk-ep-lbln{font-weight:600;text-transform:none;letter-spacing:0;}
-#edit-price-modal .dk-ep-disc{display:flex;gap:6px;flex-wrap:wrap;}
-#edit-price-modal .dk-ep-dbtn{flex:1;min-width:50px;padding:9px 4px;border-radius:var(--sf-r-xs);border:1.5px solid rgba(var(--tint-rgb),.12);background:rgba(var(--tint-rgb),.03);color:var(--text);font-family:var(--font-body);font-size:var(--sf-fs-sm);font-weight:600;cursor:pointer;}
-#edit-price-modal .dk-ep-dbtn:disabled{opacity:.4;cursor:default;}
-#edit-price-modal .dk-ep-in{flex:1;background:var(--s3);border:1px solid rgba(var(--tint-rgb),.12);border-radius:var(--sf-r-xs);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:var(--sf-fs-md);font-weight:600;outline:medium none;}
-#edit-price-modal .dk-ep-ok{padding:10px 16px;}
-#edit-price-modal .dk-link-w{background:transparent none;border:none;color:var(--muted);font-size:var(--sf-fs-sm);cursor:pointer;font-family:var(--font-body);width:100%;}
 /* the booking number */
 #qnum-edit-modal .dk-mw320{max-width:320px;}
 #qnum-edit-modal .dk-qn-who{font-size:var(--sf-fs-sm);color:var(--muted);margin-bottom:20px;}
@@ -16245,7 +16242,7 @@ body.view-staff.view-staff .confirm-box:is(.vm-dlg-w,.n6c-dlg){width:min(var(--s
 body.view-staff.view-staff .modal-box{max-width:min(var(--sf-dlg-l),calc(100vw / var(--sf-z,1) - 32px));}
 body.view-staff.view-staff .modal-box.bike-info-box,
 body.view-staff #walkin-modal .dk-mw420,body.view-staff #booking-edit-modal .dk-mw420,body.view-staff #return-modal .dk-mw420,
-body.view-staff #edit-price-modal .dk-mw380,body.view-staff #rider-modal .iv-mw440,body.view-staff #rider-walkin-modal .iv-mw460,
+body.view-staff #edit-price-modal .dk-mw420,body.view-staff #rider-modal .iv-mw440,body.view-staff #rider-walkin-modal .iv-mw460,
 body.view-staff #cashier-modal .sl-w440,body.view-staff #receipt-edit-modal .sl-w460,
 body.view-staff #team-mgr-modal .tm-w400,body.view-staff #comm-add-modal .cmy-mw460,body.view-staff #new-acct-modal .cmy-cf-box,
 body.view-staff #optlist-modal .flt-obox,body.view-staff #rider-report-modal .rp-box,body.view-staff #addon-picker-backdrop .dk-ap-box,
