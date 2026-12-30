@@ -254,6 +254,19 @@ test.describe('@customer:a11y a screen change, the skip button and doubled text'
           expect(r.right, `${w} px at ${pct}%`).toBeLessThanOrEqual(w);
           expect(r.meet, `${w} px at ${pct}%`).toBe(false);
         }
+        // Account > Text size, which the bars follow without the browser's own size changing
+        await scale(page, 100);
+        for (const pct of ['115', '130']) {
+          await page.evaluate((v) => { document.documentElement.dataset.rfs = v; }, pct);
+          const r = await page.evaluate(() => {
+            const seen = [...document.querySelectorAll('#topbar .topbar-logo,#customer-tab-nav .tab-btn,#lang-sw,#topbar .lang-wrap,#topbar .chrome-rides,#topbar .cust-topbar-link')].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+            return { left: seen[0].left, right: Math.max(...seen.map((x) => x.right)), meet: seen.slice(1).some((x, i) => x.left < seen[i].right - 1) };
+          });
+          expect(r.left, `${w} px, Text size ${pct}`).toBeGreaterThanOrEqual(0);
+          expect(r.right, `${w} px, Text size ${pct}`).toBeLessThanOrEqual(w);
+          expect(r.meet, `${w} px, Text size ${pct}`).toBe(false);
+        }
+        await page.evaluate(() => { delete document.documentElement.dataset.rfs; });
       }
     });
   }
