@@ -669,19 +669,18 @@ function _n6rDetailHtml(s){
 }
 
 // ── SS11 Announce: the words to send, in English and Arabic, with the link that opens the session for booking ──
-const N6R_EV=['jcc','community','snd96','workshop','event','runher','petromin','vlap','arena','blood'];
 // Push to the riders who agreed to ride news is left out: the push sender reaches one rider a call (30 in 10 minutes).
 // Its link is the message's only one, so it is the first link (_bkFirst) where it stands, at the end (the user, 2026-11-18:
 // the booking app's link is the first LINK, not the top line).
 const N6R_ANN={en:'{0} is open for booking: {1}, {2}{3}. {4} places left. Book here: {5}',ar:'الحجز مفتوح الآن في {0}: {1}، {2}{3}. الأماكن المتبقية: {4}. الحجز من هنا: {5}'};
-function _n6rBookLink(s){const k=_nsKindOf(s),ev=N6R_EV.includes(k)||k==='testride'?k:_isCommunity(s)?'community':'jcc',o=_isStaffHost()?'__SITE_ORIGIN__':location.origin;return o+'/?ev='+ev+'&session='+encodeURIComponent(s.id);} // every kind opens its session (bug hunt 2026-12-09: yoga, wed, fri... gave the bare home page)
+function _n6rBookLink(s,L){return _sessLink(s,L);} // every kind opens its session (bug hunt 2026-12-09), and WhatsApp shows its headline (2026-12-31)
 function _n6rAnnText(s,lang){
   const L=LANG[lang]||LANG.en,tt=k=>(L&&L[k])||LANG.en[k]||'';
   const ar=lang==='ar'&&String(s.title_ar||'').trim(); // the Arabic name in Arabic, as _evName (bug hunt 2026-11-18)
   const name=ar||(s.title&&!_stockEvName(s.title)?String(s.title):tt(SS_KIND_KEY[_rideKind(s)]||'evJccName'));
   let date=_ssDay(s);try{date=_fmtD(new Date(date+'T12:00:00Z'),{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'},lang==='ar'?'ar-SA-u-nu-latn-ca-gregory':'en-GB');}catch(_){}
   const tm=_timeText((parseSlots(s.bike_slots)||{})._time||''),place=String(s.location||'').trim();
-  return _bkFirst(N6R_ANN[lang==='ar'?'ar':'en'].replace('{0}',name).replace('{1}',date).replace('{2}',tm).replace('{3}',place?' · '+place:'').replace('{4}',String(_ssS(s).left)).replace('{5}',_n6rBookLink(s)));
+  return _bkFirst(N6R_ANN[lang==='ar'?'ar':'en'].replace('{0}',name).replace('{1}',date).replace('{2}',tm).replace('{3}',place?' · '+place:'').replace('{4}',String(_ssS(s).left)).replace('{5}',_n6rBookLink(s,lang)));
 }
 function _n6rDlg(id,title,body,foot){
   const host=document.getElementById('confirm-modal');if(!host)return null;

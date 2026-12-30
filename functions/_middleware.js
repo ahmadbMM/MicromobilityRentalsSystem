@@ -77,14 +77,81 @@ async function packed(context, path) {
   return context.next();
 }
 
-const WEB_ORIGIN = 'https://micromobility.sa';
 const PREVIEW_BOT = /facebookexternalhit|Facebot|WhatsApp\/|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot|Snap URL Preview|Pinterestbot/i;
-// The rides the main website shows to everyone and books itself, by the event and the mark in the session's id: the same
-// list as mmRide in app.src.html (tests/ride-links.spec.ts checks they agree).
-const RIDE_MARK = { ev: 'event', nd: 'snd96', tw: 'workshop', rh: 'runher', df: 'community', yg: 'community', kt: 'community' };
-export function rideOnWeb(ev, id) {
-  const m = /^\d{4}-\d\d-\d\d(?:-(ev|nd|tw|rh|df|yg|kt))?(?:-\d{1,2})?$/.exec(id || '');
-  return !!m && (m[1] ? ev === RIDE_MARK[m[1]] : ev === 'jcc' || ev === 'community');
+
+// ── A session's own link, and the picture a chat shows for it (2026-12-31) ────
+// The user: "the newly created headlines i want them to appear automatically whenever their session link is typed or pasted
+// in a whatsapp message, create links for all types of sessions". /s/<slug> opens that kind's next date in the app and
+// /s/<slug>/<session id> that very date, signed in or not (the main website has its own, /experiences/<slug>). The answer is
+// a page of its own with the kind's headline picture (assets/share, scripts/share-pictures.mjs) and a script that goes on to
+// the app: the same for a chat and a person, so no fetcher has to be known by name. ?lang=ar gives the Arabic one.
+// [slug, the event card it opens on (?ev=), its kind (?kind=, _rideKind; a pool session by who it is for), English, Arabic,
+//  1: only members or a tag's holders are listed it, so its card says its name and never its day (the user's answer)]
+// The slugs are the main website's (lib/xp/kinds.ts) and the app's SHARE_SLUG; tests/share-links.spec.ts holds them together.
+export const LINKS = [
+  ['open-sports-day', 'jcc', 'jcc', 'Jeddah Corniche Circuit', 'حلبة كورنيش جدة'],
+  ['saturday-ride', 'community', 'saturday', 'Saturday Social Ride', 'جولة السبت الاجتماعية'],
+  ['wednesday-ride', 'community', 'wed', 'Wednesday Community Ride', 'جولة الأربعاء المجتمعية', 1],
+  ['friday-ride', 'community', 'fri', 'Friday Ride', 'جولة الجمعة'],
+  ['pool', 'community', 'swim', 'Triathlon Pool Session', 'جلسة السباحة للترايثلون'],
+  ['pool-men', 'community', 'swim_m', 'Men’s Swimming', 'سباحة الرجال'],
+  ['pool-women', 'community', 'swim_f', 'Women’s Swimming', 'سباحة السيدات'],
+  ['yoga', 'community', 'yoga', 'Hatha Yoga for Cyclists', 'يوغا هاثا لراكبي الدراجات'],
+  ['farm-night', 'community', 'farm', 'The Farmhouse Night', 'ليلة فارم هاوس', 1],
+  ['tee-painting', 'community', 'paint', 'Tee Painting Workshop', 'ورشة الرسم على التيشيرت', 1],
+  ['alula-trip', 'community', 'alula', 'AlUla Trail Race Trip', 'رحلة سباق درب العلا', 1],
+  ['petromin', 'petromin', 'petromin', 'Petromin Night', 'ليلة بترومين', 1],
+  ['events', 'event', 'event', 'Event', 'فعالية'],
+  ['run-for-her', 'runher', 'runher', 'Run for Her', 'نركض لأجلها'],
+  ['victory-lap', 'vlap', 'vlap', 'Victory Lap', 'فيكتوري لاب'],
+  ['arena-heros', 'arena', 'arena', 'Arena Heros Hybrid Race', 'سباق أرينا هيروز الهجين'],
+  ['defe-run', 'community', 'defe5k', 'DEFE 5KM Run', 'سباق دفء 5 كم'],
+  ['build-up-race', 'community', 'rm10k', 'Riyadh Marathon Build Up Race', 'السباق التحضيري لماراثون الرياض', 1],
+  ['blood-donation', 'blood', 'blood', 'Blood Donation', 'التبرع بالدم'],
+  ['t100', 'workshop', 'workshop', 'T100 Triathlon Prep', 'T100 التحضير للترايثلون'],
+  ['national-day', 'snd96', 'snd96', 'Saudi National Day 96 Ride', 'جولة اليوم الوطني 96'],
+  ['kaust-triathlon', 'community', 'ktri', 'KAUST Triathlon', 'ترايثلون كاوست'],
+  ['kaust-transport', 'community', 'ktbus', 'KAUST Triathlon Transport', 'النقل إلى ترايثلون كاوست', 1],
+  ['saudi-arabia-t100', 'community', 't100r', 'Saudi Arabia T100', 'T100 السعودية'],
+  ['triathlon-youth', 'community', 'tyouth', 'Triathlon Youth Session', 'جلسة الترايثلون للناشئين', 1],
+  ['test-ride', 'testride', 'testride', 'Test ride', 'تجربة دراجة'],
+];
+const PIC_V = 1; // raised when the pictures change: a chat app keeps the one it has by its address
+const SESS_ID = /^(\d{4})-(\d\d)-(\d\d)(?:-([a-z][a-z0-9]))?(?:-\d{1,2})?$/;
+// The kind an id's mark names (_sessIdSuffix in app.src.html).
+const MARK = { kt: 'ktri', t1: 't100r', pw: 'petromin', tw: 'workshop', nd: 'snd96', ev: 'event', rh: 'runher', vl: 'vlap', ah: 'arena', df: 'defe5k', rm: 'rm10k', bd: 'blood', yg: 'yoga', fh: 'farm', tp: 'paint', al: 'alula', wc: 'wed', fr: 'fri', ty: 'tyouth', kv: 'ktbus', kb: 'ktbus', tr: 'testride' };
+// The kind of a link as the app has written it since before these (/reserve?ev=&session=): the one it says (&kind=), else its
+// id's mark. Two community kinds have no mark: on a Saturday it is the Saturday ride, on any other day the pool.
+export function linkOf(ev, id, kind) {
+  const said = LINKS.find((l) => l[2] === kind && l[1] === ev), m = SESS_ID.exec(id || '');
+  if (said || !m) return said || null;
+  const k = m[4] ? MARK[m[4]] : ev === 'jcc' ? 'jcc' : ev !== 'community' ? '' : new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay() === 6 ? 'saturday' : 'swim';
+  // a Petromin night is under Experiences for whoever has no Petromin tag
+  return LINKS.find((l) => l[2] === k && (l[1] === ev || (k === 'petromin' && ev === 'community'))) || null;
+}
+// The page itself. Every word in it is from LINKS, or an id and a language that were matched whole.
+function linkCard(req, link, id, lang, own) {
+  const [slug, ev, kind, en, arName, hidden] = link, ar = lang === 'ar', name = ar ? arName : en, m = SESS_ID.exec(id || '');
+  let about = ar ? 'الحجز عبر تجارب مايكروموبيليتي' : 'Book on MicroMobility Experiences';
+  if (m && !hidden) about = new Intl.DateTimeFormat(ar ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])));
+  const pic = `${SITE_ORIGIN}/assets/share/${slug}${ar ? '-ar' : ''}.jpg?v=${PIC_V}`, url = `${SITE_ORIGIN}/s/${slug}${id ? '/' + id : ''}${lang ? '?lang=' + lang : ''}`;
+  const q = `ev=${ev}&kind=${kind}${id ? '&session=' + id : ''}${lang ? '&lang=' + lang : ''}`;
+  // stay=1: this link opens the app for everyone, where an older one sends somebody not signed in to the main website (mmGo)
+  const to = `/reserve?${q}&stay=1`, nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+  const tags = [['og:type', 'website'], ['og:site_name', 'MicroMobility Experiences'], ['og:title', name], ['og:description', about], ['og:url', url], ['og:image', pic], ['og:image:width', '1200'], ['og:image:height', '630'], ['og:image:type', 'image/jpeg'], ['og:image:alt', name]];
+  const html = `<!doctype html>
+<html lang="${ar ? 'ar' : 'en'}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${name}</title><meta name="description" content="${about}"><meta name="color-scheme" content="light dark">
+${tags.map(([p, v]) => `<meta property="${p}" content="${v}">`).join('\n')}
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${name}"><meta name="twitter:image" content="${pic}">
+${own ? `<script nonce="${nonce}">location.replace(${JSON.stringify(to)})</script>` : ''}
+</head><body><noscript><a href="${to.replace(/&/g, '&amp;')}">${name}</a></noscript></body></html>`;
+  return new Response(req.method === 'HEAD' ? null : html, {
+    headers: {
+      'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff', vary: 'User-Agent',
+      'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+    },
+  });
 }
 
 export async function onRequest(context) {
@@ -196,15 +263,21 @@ export async function onRequest(context) {
 
   if (former) return moved(context, reqUrl, path);
 
-  // A chat's preview of a ride's link (2026-12-27): the ride's own page on the main website, which has its name, its day
-  // and its picture. Only these fetchers, by the names they give themselves (a person's browser inside Snapchat or
-  // Pinterest gives others): a person is sent on by the page itself, which alone knows whether they are signed in (mmGo
-  // in app.src.html). Any other link keeps the app's own card, so a hidden or members' kind is never named.
+  // A session's own link. On the staff address it goes on to the riders' one.
+  const own = /^\/s\/([a-z0-9-]{1,40})(?:\/([a-z0-9-]{1,40}))?\/?$/.exec(path);
+  if (own) {
+    const link = LINKS.find((l) => l[0] === own[1]), lang = reqUrl.searchParams.get('lang') || '';
+    if (!link) return new Response(null, { status: 302, headers: { location: '/', 'cache-control': 'no-store' } });
+    if (host === new URL(STAFF_ORIGIN).hostname && host !== SITE_HOST) return new Response(null, { status: 302, headers: { location: SITE_ORIGIN + path + reqUrl.search, 'cache-control': 'no-store' } });
+    return linkCard(context.request, link, SESS_ID.test(own[2] || '') ? own[2] : '', /^[a-z]{2}$/.test(lang) ? lang : '', true);
+  }
+
+  // A chat's preview of a link written the app's older way (/reserve?ev=&session=: an invitation, a rider's Share): the same
+  // card. Only these fetchers, by the names they give themselves (a person's browser inside Snapchat or Pinterest gives
+  // others): a person gets the app, which alone knows whether they are signed in (mmGo in app.src.html).
   if (host === SITE_HOST && (path === '/' || /^\/reserve\/?$/.test(path)) && PREVIEW_BOT.test(context.request.headers.get('user-agent') || '')) {
-    const ev = reqUrl.searchParams.get('ev') || '', id = reqUrl.searchParams.get('session') || '', lang = reqUrl.searchParams.get('lang') || '';
-    if (rideOnWeb(ev, id)) {
-      return new Response(null, { status: 302, headers: { location: `${WEB_ORIGIN}/experiences?ev=${ev}&session=${id}${/^[a-z]{2}$/.test(lang) ? '&lang=' + lang : ''}`, 'cache-control': 'no-store', vary: 'User-Agent' } });
-    }
+    const q = reqUrl.searchParams, id = q.get('session') || '', lang = q.get('lang') || '', link = linkOf(q.get('ev') || '', id, q.get('kind') || '');
+    if (link) return linkCard(context.request, link, SESS_ID.test(id) ? id : '', /^[a-z]{2}$/.test(lang) ? lang : '', false);
   }
 
   // Where a browser or a password manager opens "Change password" (the well-known address for it): the app's own page of it,

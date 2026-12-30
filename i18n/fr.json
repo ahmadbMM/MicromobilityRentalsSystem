@@ -5052,6 +5052,8 @@
   "annUnskip": "Remettre",
   "annPics": "Images de titre",
   "annPicsSub": "Chaque session, en anglais et en arabe",
+  "annLkApp": "Lien de réservation",
+  "annLkWeb": "Lien du site",
   "annPicsAll": "Tout télécharger",
   "annWeekSub": "Toutes les sessions du dimanche au samedi",
   "annMissWk": "L’annonce de la semaine n’a pas encore de bloc en {0} pour :",

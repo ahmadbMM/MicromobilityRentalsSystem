@@ -4,8 +4,8 @@ import { stubSupabase, waitForSb } from './helpers/supabase';
 import { onIphone } from './helpers/iphone';
 
 // A ride's link sent to a friend (2026-12-27): with nobody signed in it opens the same ride on the main website (mmGo in the
-// page's head), a chat's preview is answered with that page's own card (functions/_middleware.js), and the trip by the old
-// address says in one word what it brought back (_hopTell).
+// page's head), and the trip by the old address says in one word what it brought back (_hopTell). What a chat shows for a link
+// is tests/share-links.spec.ts.
 
 const APP = 'https://experiences.micromobility.sa', STAFF = 'https://staff.micromobility.sa', WEB = 'https://micromobility.sa', OLD = 'https://micromobilityrentals.pages.dev';
 const RIDER = { id: 'c1', name: 'Spec Rider', email: 'spec@example.com', phone: '0500000001', session_token: 'tok-spec' };
@@ -22,26 +22,6 @@ async function serve(page: Page, baseURL: string) {
   await page.route(`${WEB}/**`, (r) => { if (r.request().isNavigationRequest()) seen.push(r.request().url()); return r.fulfill({ status: 200, contentType: 'text/html', body: '<title>website</title><p>ride</p>' }); });
   return seen;
 }
-
-test.describe('@build chat previews', () => {
-  const at = async (path: string, ua: string) => {
-    const on = (await freshModule('functions/_middleware.js')).onRequest as Fn;
-    const r = await on({ request: new Request(APP + path, { headers: { 'user-agent': ua } }), next: () => new Response('app') });
-    return [r.status, r.headers.get('location')];
-  };
-  const WA = 'WhatsApp/2.24.1.78 A';
-  test('a preview of a ride everyone sees gets that ride\'s page, in the link\'s language', async () => {
-    for (const ua of [WA, 'facebookexternalhit/1.1', 'Twitterbot/1.0', 'TelegramBot (like TwitterBot)', 'LinkedInBot/1.0', 'Slackbot-LinkExpanding 1.0', 'Mozilla/5.0 (compatible; Discordbot/2.0)', 'Pinterestbot/1.0'])
-      expect(await at('/reserve?ev=community&session=2027-01-02&lang=ar', ua), ua).toEqual([302, `${WEB}/experiences?ev=community&session=2027-01-02&lang=ar`]);
-    for (const [ev, id] of HERE) expect(await at(`/reserve?ev=${ev}&session=${id}`, WA), id).toEqual([302, `${WEB}/experiences?ev=${ev}&session=${id}`]);
-  });
-  test('hidden and members\' kinds, the front page, search engines and people keep the app', async () => {
-    for (const [ev, id] of STAY) expect(await at(`/reserve?ev=${encodeURIComponent(ev)}&session=${encodeURIComponent(id)}`, WA), ev + id).toEqual([200, null]);
-    expect(await at('/', WA)).toEqual([200, null]);
-    for (const ua of ['Mozilla/5.0 (compatible; Googlebot/2.1)', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Snapchat/13.1', 'Mozilla/5.0 (iPhone) AppleWebKit/605 [Pinterest/iOS]'])
-      expect(await at('/reserve?ev=jcc&session=2027-01-03', ua), ua).toEqual([200, null]);
-  });
-});
 
 test.describe('@customer a ride\'s link', () => {
   test.afterEach(async ({ page }) => { await page.unrouteAll({ behavior: 'ignoreErrors' }); });
@@ -89,12 +69,11 @@ test.describe('@customer a ride\'s link', () => {
     expect(seen).toEqual([]);
   });
 
-  test('the page and the middleware hold one list', async ({ page, baseURL }) => {
+  test('the page sends on the rides the main website shows to everyone, and no other', async ({ page, baseURL }) => {
     await serve(page, baseURL!);
     await page.goto(APP + '/'); await waitForSb(page);
-    const on = (await freshModule('functions/_middleware.js')).rideOnWeb as (a: string, b: string) => boolean;
     for (const [list, want] of [[HERE, true], [STAY, false]] as const)
-      for (const [ev, id] of list) expect([await page.evaluate(([a, b]) => (window as unknown as { mmRide: (a: string, b: string) => boolean }).mmRide(a, b), [ev, id]), on(ev, id)], ev + id).toEqual([want, want]);
+      for (const [ev, id] of list) expect(await page.evaluate(([a, b]) => (window as unknown as { mmRide: (a: string, b: string) => boolean }).mmRide(a, b), [ev, id]), ev + id).toBe(want);
   });
 
   test('Share: a Saturday ride\'s link carries its date, a hidden kind\'s is the front page', async ({ page, baseURL }) => {
@@ -105,7 +84,7 @@ test.describe('@customer a ride\'s link', () => {
       S.sessions = [{ id: i, session_date: i.slice(0, 10), event_kind: 'community', ride_kind: k, status: 'open' }];
       return w._tkShareUrl({ sessionId: i });
     }, [id, kind]);
-    expect(await url('2027-01-02', 'saturday')).toBe(`${APP}/reserve?ev=community&session=2027-01-02`);
+    expect(await url('2027-01-02', 'saturday')).toBe(`${APP}/reserve?ev=community&session=2027-01-02&kind=saturday`);
     expect(await url('2027-01-02-fr', 'fri')).toBe(`${APP}/`);
     expect(await url('2027-01-06-pw', 'petromin')).toBe(`${APP}/`);
   });
