@@ -94,7 +94,9 @@ function _mrGo(toWallet){
 const AU_PAGE=30,AU_SEARCH_PAGE=100;
 // customer_tags (20261029150000): who gave or took a tag, row_id the account (the staff review, 2026-10-28, S07-community2-01).
 const AU_TABLES=['queue_entries','cashier_sales','sessions','customers','customer_tags','bikes','inventory','promo_codes','staff','till_sessions'];
-const AU_FIELD={price:'auF_price',paid:'auF_paid',pay_method:'auF_pay_method',card_amount:'auF_card_amount',status:'auF_status',assigned_bike_id:'auF_bike',promo_code:'auF_promo',name:'auF_name',phone:'auF_phone',email:'auF_email',qty:'auF_qty',cost:'auF_cost',pay:'auF_pay',capacity:'auF_capacity',role:'auF_role',notes:'auF_notes',gender:'genderLabel',default_pay:'defaultPayLabel',tag_id:'amTagsTitle',session_id:'sessWord',birth_date:'birthDateLabel',nationality:'nationalityLabel',height:'heightLabel',city:'cityLabel',country:'countryLabel',type_preference:'bikeTypeLabel',size:'sizeWord',group_id:'ridersParty',starts_at:'tagStartDate',expires_at:'tagEndDate'};
+// Settings and prices (2026-12-31): one choice over the tables they are kept in.
+const AU_SETS={settings:['staff_options','ride_prices','places']};
+const AU_FIELD={max_price:'prMax',employee_price:'prEmp',price:'auF_price',paid:'auF_paid',pay_method:'auF_pay_method',card_amount:'auF_card_amount',status:'auF_status',assigned_bike_id:'auF_bike',promo_code:'auF_promo',name:'auF_name',phone:'auF_phone',email:'auF_email',qty:'auF_qty',cost:'auF_cost',pay:'auF_pay',capacity:'auF_capacity',role:'auF_role',notes:'auF_notes',gender:'genderLabel',default_pay:'defaultPayLabel',tag_id:'amTagsTitle',session_id:'sessWord',birth_date:'birthDateLabel',nationality:'nationalityLabel',height:'heightLabel',city:'cityLabel',country:'countryLabel',type_preference:'bikeTypeLabel',size:'sizeWord',group_id:'ridersParty',starts_at:'tagStartDate',expires_at:'tagEndDate'};
 const AU_HIDE=/password|token|pin_hash|secret/i;
 function _auField(k){return AU_FIELD[k]?t(AU_FIELD[k]):String(k).replace(/_/g,' ');}
 function _auVal(tbl,k,v){
@@ -120,6 +122,9 @@ function _auLines(r){
   // An INSERT from _audit_keyed (ride prices, the biz/views options) holds the new row's plain values (bug hunt 2026-11-11, app43-4):
   // read as {old,new}, every field came out as "- -> -". A tag's INSERT (customer_tags) is {old,new}, read as an UPDATE's.
   const pair=c=>!!c&&typeof c==='object'&&!Array.isArray(c)&&('old' in c||'new' in c);
+  if(r.tbl==='staff_options'&&r.row_id==='biz'&&ch.items){const f=globalThis['_stg'+'Diff'],c=pair(ch.items)?ch.items:{new:ch.items};if(typeof f==='function')return f(c.old,c.new);}
+  if(r.tbl==='staff_options'&&/^service_/.test(r.row_id)&&ch.items){const f=globalThis['_stg'+'Diff'],c=pair(ch.items)?ch.items:{new:ch.items};if(typeof f==='function')return f({[r.row_id]:c.old},{[r.row_id]:c.new});}
+  if(r.tbl==='staff_options')return[r.row_id==='views'?t('svViews'):r.row_id==='night_checklists'?t('ckSetTitle'):String(r.row_id||'').replace(/_/g,' ')]; // a list kept as one value: that it changed
   return Object.keys(ch).filter(k=>!AU_HIDE.test(k)&&!(r.tbl==='queue_entries'&&ch.session_id&&(k==='session_date'||k==='session_day'))).map(k=>{if(r.op==='INSERT'&&!pair(ch[k]))return`${_auField(k)}: ${_auVal(r.tbl,k,ch[k])}`;const c=ch[k]||{};return`${_auField(k)}: ${_auVal(r.tbl,k,c.old)} → ${_auVal(r.tbl,k,c.new)}`;});
 }
 function _auWho(r){return _personName(r.actor,r.actor_email)||t('auSys');}
@@ -135,7 +140,7 @@ function _auTblName(tb){const s=t('auT_'+tb);return s==='auT_'+tb?tb:s;}
 function _auOpenRow(tbl,id){const m={queue_entries:'booking',customers:'customer',customer_tags:'customer',bikes:'bike',sessions:'session',till_sessions:'till'};if(m[tbl])_logOpen(m[tbl],id);else openAuditPanel(tbl,[id],id);}
 async function _auQuery(f,older){
   let q=sb.from('audit_log').select('id,at,actor,actor_email,tbl,row_id,op,changed').order('id',{ascending:false});
-  if(f.tbl)q=q.eq('tbl',f.tbl);
+  if(f.tbl)q=AU_SETS[f.tbl]?q.in('tbl',AU_SETS[f.tbl]):q.eq('tbl',f.tbl);
   if(f.ids&&f.ids.length)q=f.ids.length===1?q.eq('row_id',f.ids[0]):q.in('row_id',f.ids.slice(0,200));
   if(f.actor)q=q.eq('actor',f.actor);
   if(f.from)q=q.gte('at',_ksaStartIso(f.from));
@@ -199,6 +204,10 @@ function _auS(){return S._auS||(S._auS={tbl:'',rid:'',actor:'',q:'',from:fmtDate
 // read as before and only those are searched here (A.qLocal says so on the screen).
 function _auHit(r,q){q=String(q||'').toLowerCase();return !q||_sxHit(r.row_id,q)||JSON.stringify(r.changed||{}).toLowerCase().includes(q);}
 async function _auTextQuery(f,q,older){
+  if(AU_SETS[f.tbl]){ // each of its tables, newest first together
+    const l=await Promise.all(AU_SETS[f.tbl].map(tbl=>_auTextQuery({...f,tbl},q,older)));
+    return l.includes(null)?null:l.find(x=>x.error)||{data:l.flatMap(x=>x.data||[]).sort((a,b)=>b.id-a.id).slice(0,f.page||AU_SEARCH_PAGE)};
+  }
   let r;try{r=await sb.rpc('staff_audit_search',{p_q:q,p_tbl:f.tbl||null,p_row:(f.ids&&f.ids[0])||null,p_actor:f.actor||null,
     p_from:f.from?_ksaStartIso(f.from):null,p_to:f.to?_ksaEndIso(f.to):null,p_before:older||null,p_limit:f.page||AU_SEARCH_PAGE});}catch(e){r={error:e};}
   if(r&&r.error&&_rpcAbsent(r.error)){S._auTxtNoDb=true;return null;}
@@ -232,7 +241,7 @@ function _auSearchDraw(noLoad){
     <div class="mny-h"><h3 class="mny-h3">${t('auTitle')}</h3><span class="mny-note">${t('auSub')}</span></div>
     <div class="mny-filters">
       <label class="mny-fld mny-fld-q"><span>${t('auSearch')}</span><input type="search" id="aus-q" class="filter-select" maxlength="100" value="${esc(A.q||'')}" placeholder="${esc(t('auSearchPh'))}" aria-label="${esc(t('auSearch'))}" data-on-change="${_on("_on_aus_set",_EV,_EL,"q")}"></label>
-      ${_fPanel('mnyau',`<label class="mny-fld"><span>${t('auTable')}</span><select class="filter-select" aria-label="${esc(t('auTable'))}" data-on-change="${_on("_on_aus_set",_EV,_EL,"tbl")}"><option value="">${t('filterAll')}</option>${AU_TABLES.map(tb=>`<option value="${tb}"${A.tbl===tb?' selected':''}>${esc(_auTblName(tb))}</option>`).join('')}</select></label>
+      ${_fPanel('mnyau',`<label class="mny-fld"><span>${t('auTable')}</span><select class="filter-select" aria-label="${esc(t('auTable'))}" data-on-change="${_on("_on_aus_set",_EV,_EL,"tbl")}"><option value="">${t('filterAll')}</option><option value="settings"${A.tbl==='settings'?' selected':''}>${esc(t('auSetPrices'))}</option>${AU_TABLES.map(tb=>`<option value="${tb}"${A.tbl===tb?' selected':''}>${esc(_auTblName(tb))}</option>`).join('')}</select></label>
       <label class="mny-fld"><span>${t('auRecord')}</span><input type="text" class="filter-select" maxlength="80" value="${esc(A.rid)}" aria-label="${esc(t('auRecord'))}" data-on-change="${_on("_on_aus_set",_EV,_EL,"rid")}"></label>
       <label class="mny-fld"><span>${t('auWho')}</span><select class="filter-select" aria-label="${esc(t('auWho'))}" data-on-change="${_on("_on_aus_set",_EV,_EL,"actor")}"><option value="">${t('filterAll')}</option>${ppl.map(p=>`<option value="${esc(p.user_id)}"${A.actor===p.user_id?' selected':''}>${esc(p.name||p.email||'')}</option>`).join('')}</select></label>
       ${_rngFields('_auS','_auSearchRun')}`,'',[..._fS(()=>_auS(),'tbl rid actor'),_mnyRngSpec('_auS',6)],()=>_auSearchRun(true))}

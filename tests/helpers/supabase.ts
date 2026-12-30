@@ -246,6 +246,10 @@ export async function stubSupabase(page: Page, fixtures: Fixtures = {}, failWrit
       // the live ticket code's secrets (20261222232000): none unless a spec gives an answer, and no 404 in the console (the
       // scanner asks it when it opens); tests/sc-ticket.spec.ts
       if (body === undefined && rpc[1] === 'staff_ticket_keys') body = {};
+      // what each night cost and where new riders come from (20261231170600): nothing written unless a spec gives an answer
+      // (every admin's session page asks the first); tests/sp170-nights.spec.ts, tests/sp170-sources.spec.ts
+      if (body === undefined && rpc[1] === 'staff_night_costs') body = { ok: true, costs: [], crew: [], loose: { h: 0, pay: 0 } };
+      if (body === undefined && rpc[1] === 'staff_source_links') body = { ok: true, links: [], rows: [] };
       if (body === undefined && rpc[1] === 'list_sessions') body = fixtures['sessions'] || [];
       // The desk's one-call functions (production since 2026-09; the page no longer carries the
       // multi-write fallbacks, 2026-10-04): answered as the server would, from the fixtures.

@@ -245,6 +245,9 @@ function _applyAnView(v){
   if(v==='team')renderTeamReport(); // per staff member (2026-10-09): drawn into its host on its own data
   if(v==='volunteers')_n6wAnPaint();
   if(v==='cx')_cxvPaint(); // Customer experience (Care S09, 2026-12-03): the weeks' numbers and the make-it-right list
+  if(v==='nights')_ncsPaint(); // What each night cost and left (2026-12-31), admins
+  if(v==='sources')_slkPaint(); // Where new riders come from (2026-12-31), admins
+  cont.classList.toggle('an-own',v==='nights'||v==='sources'); // the two have dates of their own
   if(v==='sports')_spAnPaint(); // Sports we have (2026-11-10): drawn into its host on its own data
 }
 // ── Volunteers in Analytics (VL20, 2026-11-06): hours per month, who was active and new, who came back, no-shows ──

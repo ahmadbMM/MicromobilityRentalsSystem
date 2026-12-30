@@ -150,7 +150,7 @@ function renderLogs(){
     if(bi<0)return false;a.splice(bi,1);return true;
   };
   const all=[...(S._dbLog||[]),...(S.fullLog||[]).filter(i=>!_mirrored(i)).map(i=>({ts:i.ts,cid:i.cid||null,label:i.label,by:i.by||'',m:i.m?{kind:i.m.kind,entity:i.m.entity,entity_id:i.m.entity_id,amount:i.m.amount}:null}))]
-    .sort((a,b)=>(b.ts||0)-(a.ts||0));
+    .sort((a,b)=>(b.ts||0)-(a.ts||0)).map(i=>{const f=/^(Business settings:|Fare )/.test(i.label||'')&&globalThis['_stg'+'Line'];return typeof f==='function'?{...i,raw:i.label,label:f(i.label)}:i;}); // a setting or a fare, in the reader's words (settings-5.js)
   // Lines undone from the Log on any device: the undo's own line is 'u:<the line's key>' (D1).
   const _undone=new Set([...all.map(i=>i.cid).filter(c=>c&&c.startsWith('u:')).map(c=>c.slice(2)),...Object.keys(S._luDone||{})]);
   const opBar=`<div class="lg-op">
@@ -161,7 +161,7 @@ function renderLogs(){
   const ops=[...new Set(all.map(i=>i.by).filter(Boolean))].sort();
   const q=(S._logSearch||'').trim().toLowerCase();
   let list=all;
-  if(S._logCat&&S._logCat!=='all')list=list.filter(i=>_logCatOf(i.label,i.m)===S._logCat);
+  if(S._logCat&&S._logCat!=='all')list=list.filter(i=>_logCatOf(i.raw||i.label,i.m)===S._logCat);
   if(S._logOp&&S._logOp!=='all')list=list.filter(i=>i.by===S._logOp);
   {const rg=_logRange();if(rg.from||rg.to){
     const _dayOf=ts=>_ksaYmd(ts);
@@ -190,7 +190,7 @@ function renderLogs(){
     const _lbl=_mm&&_mm.entity&&_mm.entity_id?`<button type="button" class="lg-label lg-open" data-on-click="${_on("_logOpen",_mm.entity,_mm.entity_id)}">${_bdiRuns(i.label)}</button>`:`<span class="lg-label">${_bdiRuns(i.label)}</span>`;
     out+=`<div class="lg-row">
       <span class="lg-time">${fmtT(i.ts||0)}</span>
-      ${catChip(_logCatOf(i.label,i.m))}
+      ${catChip(_logCatOf(i.raw||i.label,i.m))}
       ${_lbl}
       ${_mm&&_mm.amount!=null?`<bdi class="lg-amt">${_money(_mm.amount,_NOISO)}</bdi>`:''}
       <span class="lg-who"><bdi>${esc(_opn)}</bdi>${_acct&&_acct!==_opn?`<span class="lg-acct" title="${esc(t('logAccount'))}"> · <bdi>${esc(_acct)}</bdi></span>`:''}</span>

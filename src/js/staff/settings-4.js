@@ -439,6 +439,7 @@ const BIZ_CARDS=[
   ['stock','bizCardStock','bizCardStockSub',[['reorder_mult','bizReorderMult','num',[0.5,10]],['reorder_min','bizReorderMin','int',[0,1000]]]],
   ['kpi','bizCardKpi','bizCardKpiSub',[['kpi_targets','','kpi']]],
   ['approvals','bizCardApprovals','bizCardApprovalsSub',[['pin_all','bizPinAll','bool'],['mgr_over','bizMgrOver','num',[0,100000]],['mgr_for','bizMgrFor','mgrFor'],['till_tol','tillTolBiz','num',[0,100000]],['approvers','bizApprovers','approvers']]],
+  ['costs','ncsCosts','ncsCardSub',[['cost_kinds','ncsKindsL','list']]], // the kinds of cost a night has besides its crew (2026-12-31): the owner's words, none until written; _ncsKinds
   ['deposits','bizCardDeposits','bizCardDepositsSub',[['deposits','','deps']]], // 2026-10-09: premium bikes leave a deposit at check-in
   // Who a freed waitlist place goes to (2026-10-09, R7): _wlMode, waitlist_offers (20261009225000)
   ['waitlist','bizCardWaitlist','bizCardWaitlistSub',[['wl_offer_mode','bizWlMode','wlmode'],['wl_claim_min','bizWlClaim','int',[5,720]],
@@ -466,6 +467,7 @@ const BIZ_CARDS=[
   ['workpts','wpTitle','wpBizSub',[['work_on','wpBizOn','boolOn'],['work_half_h','wpBizH1','int',[1,500]],['work_half_pct','wpBizP1','int',[1,100]],
     ['work_full_h','wpBizH2','int',[1,500]],['work_full_pct','wpBizP2','int',[1,100]],['work_days','wpBizDays','int',[1,365]],['work_from','wpBizFrom','date']]],
   ['referral','refBizCard','refBizCardSub',[['ref_on','refBizOn','boolOn']]],
+  ['dashroles','tabDashboard','dashRolesSub',[['dash_roles','','roles']]], // who has the Dashboard besides admins, managers and the Owner (2026-12-31): nobody until ticked; _dashGiven
   // Staff sign-ins (2026-12-26): one nobody uses is suspended after so many days (empty: never), and the admins' second step.
   ['signins','acsCard','acsCardSub',[['suspend_days','bizSuspend','int',[14,730]],['mfa_rule','','mfarule']]],
 ];
@@ -520,6 +522,7 @@ function _bizFieldHtml(card,[k,l,kind,ex],ro){
     const v=cur==='staff'||cur==='claim'?cur:'auto',opts=[['auto','bizWlModeAuto'],['staff','bizWlModeStaff'],...(S._wlDbOk||v==='claim'?[['claim','bizWlModeClaim']]:[])];
     return`<div class="form-group">${lab}<select id="${id}" class="filter-select"${dis}>${opts.map(([x,ll])=>`<option value="${x}"${v===x?' selected':''}>${esc(t(ll))}</option>`).join('')}</select>${S._wlDbOk?'':`<div class="set-hint">${t('bizWlClaimLater')}</div>`}</div>`;}
   if(kind==='givekinds')return`<fieldset class="biz-checks"><legend class="sr-only">${t('gvT')}</legend>${GV_KINDS.map(k2=>`<label class="set-tog"><input type="checkbox" data-biz-give="${k2}"${Array.isArray(cur)&&cur.includes(k2)?' checked':''}${dis}><span>${esc(_ssKindName(k2))}</span></label>`).join('')}</fieldset>`;
+  if(kind==='roles')return`<fieldset class="biz-checks"><legend class="sr-only">${t('tabDashboard')}</legend>${DASH_GIVE.map(r=>`<label class="set-tog"><input type="checkbox" data-biz-role="${r}"${Array.isArray(cur)&&cur.includes(r)?' checked':''}${dis}><span>${esc(_roleLabel(r))}</span></label>`).join('')}</fieldset>`;
   if(kind==='helpkinds'){const on=Array.isArray(cur)?cur:null;return`<fieldset class="biz-checks"><legend>${t(l)}</legend>${['bike','walk','hear','with'].map(k2=>`<label class="set-tog"><input type="checkbox" data-biz-help="${k2}"${!on||on.includes(k2)?' checked':''}${dis}><span>${esc(t('harS_'+k2))}</span></label>`).join('')}</fieldset>`;}
   if(kind==='mgrFor'){const v=cur&&typeof cur==='object'?cur:{};return`<fieldset class="biz-checks"><legend>${t(l)}</legend>${[['refund','cashRefund'],['house','onTheHouseLabel'],['price','pinWhatPrice']].map(([kk,ll])=>`<label class="set-tog"><input type="checkbox" data-biz-mgr="${kk}"${v[kk]?' checked':''}${dis}><span>${esc(t(ll))}</span></label>`).join('')}</fieldset>`;}
   if(kind==='approvers'){const v=new Set(Array.isArray(cur)?cur:[]),ops=(S._opPins||[]).map(o=>o.name),names=[...new Set([...ops,...v])].sort();
@@ -527,7 +530,8 @@ function _bizFieldHtml(card,[k,l,kind,ex],ro){
     return`<fieldset class="biz-checks"><legend>${t(l)}</legend>${names.map(n=>{const o=(S._opPins||[]).find(x=>x.name===n);return`<label class="set-tog"><input type="checkbox" data-biz-apv="${esc(n)}"${v.has(n)?' checked':''}${dis}><span><bdi>${esc(n)}</bdi>${o&&!o.has_pin?` <small class="set-hint">${t('opsPinNone')}</small>`:''}</span></label>`;}).join('')||`<div class="set-hint">${t('teamEmpty')}</div>`}</fieldset>`;}
   return'';
 }
-function _bizHtml(){
+// Every card in a row; the page puts them in groups, with a search (_bizHtml, settings-5.js).
+function _bizCardsHtml(){
   const ro=!isAdmin();
   const cards=BIZ_CARDS.filter(c=>c[0]!=='signins'||S._acs).map(([id,tl,sub,fs])=>`<section class="form-section set-card${id==='reasons'||id==='lists'||id==='bring'?' set-wide':''}" aria-labelledby="biz-h-${id}" data-biz-card="${id}">
     <h2 class="form-title" id="biz-h-${id}">${t(tl)}</h2><div class="ca-sub">${t(sub)}</div>
@@ -582,6 +586,7 @@ function _bizRead(id){
     else if(kind==='deps'){const o={};for(let i=0;i<DEP_TYPES.length;i++){const raw=_asciiDigits(val(`${fid}-${i}`));if(!raw)continue;const n=Number(raw);if(!Number.isInteger(n)||n<0||n>100000)return{err:[`${fid}-${i}`,t('bizRangeErr').replace('{0}',0).replace('{1}',100000)]};if(n>0)o[DEP_TYPES[i]]=n;}patch[k]=Object.keys(o).length?o:null;}
     else if(kind==='wlmode'){const v=val(fid);patch[k]=v==='staff'||v==='claim'?v:'auto';}
     else if(kind==='givekinds'){const on=[...document.querySelectorAll('[data-biz-give]:checked')].map(x=>x.getAttribute('data-biz-give'));patch[k]=on.length?on:null;}
+    else if(kind==='roles'){const on=[...document.querySelectorAll('[data-biz-role]:checked')].map(x=>x.getAttribute('data-biz-role'));patch[k]=on.length?on:null;}
     else if(kind==='helpkinds'){const all=[...document.querySelectorAll('[data-biz-help]')],on=all.filter(x=>x.checked);patch[k]=on.length===all.length?null:on.map(x=>x.getAttribute('data-biz-help'));}
     else if(kind==='mgrFor'){const o={};document.querySelectorAll('[data-biz-mgr]').forEach(x=>{if(x.checked)o[x.getAttribute('data-biz-mgr')]=true;});patch[k]=o;}
     else if(kind==='approvers'){patch[k]=[...document.querySelectorAll('[data-biz-apv]')].filter(x=>x.checked).map(x=>x.getAttribute('data-biz-apv'));}
@@ -688,7 +693,8 @@ async function _prSave(ty){
   const row={type:ty,price:p,max_price:m,employee_price:e};
   _pricesApply([...(_PRICE_ROWS||[]).filter(x=>x&&x.type!==ty),row]);
   try{localStorage.setItem('cq_biz_pub',JSON.stringify({b:_bizPubOf(_BIZ),p:_PRICE_ROWS}));}catch(_){}
-  logAction(t('prSavedLog').replace('{0}',typeLabel(ty)).replace('{1}',_money(p,_NOISO)));toast(t('setSaved'),'success');renderSettings();
+  S._dbLogAt=0; // the database writes the Log's line, with what the fare was before
+  toast(t('setSaved'),'success');renderSettings();
 }
 async function _prDefaultSave(){
   if(!isAdmin())return;

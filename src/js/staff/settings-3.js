@@ -29,7 +29,7 @@ function _kpiCard(){
   const keys=[['rides','kpiRides'],['occupancy','kpiOccupancy'],['rating','kpiRating'],['revenue','kpiFares'],['till','kpiTill'],['sales','kpiSales']].filter(([k])=>Number(T[k])>0);
   if(!keys.length)return'';
   const N=_kpiNow(),fmt=(k,v)=>v==null?'—':k==='sales'||k==='revenue'||k==='till'?_money(v,_NOISO):k==='occupancy'?v+'%':String(v); // _NOISO: the text is escaped below, an isolating <bdi> printed as text
-  return`<div class="form-section dash-card kpi-card" aria-labelledby="kpi-h"><h2 class="form-title" id="kpi-h">${t('kpiTitle')}</h2><div class="kpi-rows">${keys.map(([k,l])=>{
+  return`<div class="form-section dash-card kpi-card" data-dash="kpi" aria-labelledby="kpi-h"><h2 class="form-title" id="kpi-h">${t('kpiTitle')}</h2><div class="kpi-rows">${keys.map(([k,l])=>{
     const tg=Number(T[k]),v=N[k],pct=v==null?0:Math.max(0,Math.min(100,Math.round(v/tg*100)));
     return`<div class="kpi-row" data-kpi="${k}"><div class="kpi-top"><span>${t(l)}</span><b>${esc(fmt(k,v))} / ${esc(fmt(k,tg))}</b></div>
       <div class="kpi-bar" role="progressbar" aria-label="${esc(t(l))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span data-cssv="${_cssv({'--kpi-w':pct+'%'})}"></span></div></div>`;}).join('')}</div></div>`;
@@ -114,7 +114,7 @@ function renderDashboard(){
   const seen=new Set(),feed=[...(S._dbLog||[]),...(S.fullLog||[])].filter(i=>i&&i.ts&&tz(i.ts)===today)
     .sort((a,b)=>b.ts-a.ts).filter(i=>{const k=`${i.label}|${i.by}|${Math.round(i.ts/1000)}`;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,8);
   const hhmm=ts=>{try{return _fmtD(new Date(ts),{hour:'2-digit',minute:'2-digit',timeZone:KSA_TZ});}catch(_){return'';}};
-  const feedHtml=feed.length?feed.map(i=>`<div class="dash-feed-row"><span><strong>${esc(i.by||'')}</strong> — ${esc(i.label||'')}</span><small>${esc(hhmm(i.ts))}</small></div>`).join(''):_emptyState(t('dashNoActivity'));
+  const feedHtml=feed.length?feed.map(i=>`<div class="dash-feed-row"><span><strong>${esc(i.by||'')}</strong> — ${esc([_stgLine,_stgDiff][0](i.label))}</span><small>${esc(hhmm(i.ts))}</small></div>`).join(''):_emptyState(t('dashNoActivity'));
   // A figure this account cannot open gives its place to one of its own (s10, item 34), and without Bookings or Sessions the
   // main figure is its own too: a mechanic sees the workshop's queue and the bikes due, not three greyed tiles.
   const kps=[[t('dashCollected'),_money(collected),colSub,['setStaffTab','cashier']],[t('dashAvailBikes'),avail,fleet?esc(t('dashOfFleet').replace('{0}',fleet)):'',['_on_goInventoryBikes']],
@@ -125,22 +125,22 @@ function renderDashboard(){
   el.innerHTML=`<h1 class="page-title">${t('dashTitle')}</h1><div class="page-sub">${t('dashSub')}</div>
     ${_dnaCard(q)}
     <div class="dash-top">${top}<div class="dash-kpis">${kps.map(x=>kpi(...x)).join('')}</div></div>
-    ${_dashWeek()}${_kpiCard()}
+    ${_dashWeek()}${_dashGiven()?'':_kpiCard()}
     <div class="dash-grid">
       ${_s10W('_ck'+'Dash',ids)}
-      <div class="form-section dash-card"><h2 class="form-title">${t('dashSessionsToday')}</h2>${sessHtml}</div>
+      <div class="form-section dash-card" data-dash="sessions"><h2 class="form-title">${t('dashSessionsToday')}</h2>${sessHtml}</div>
       ${_s10W('_snt'+'Dash',ids)}
-      <div class="form-section dash-card"><h2 class="form-title">${t('dashAlerts')}</h2>${alertHtml}</div>
+      <div class="form-section dash-card" data-dash="alerts"><h2 class="form-title">${t('dashAlerts')}</h2>${alertHtml}</div>
       ${_n6uDashCards(ids)}
-      <div class="form-section dash-card"><h2 class="form-title">${t('dashQuick')}</h2><div class="dash-actions">
+      <div class="form-section dash-card" data-dash="quick"><h2 class="form-title">${t('dashQuick')}</h2><div class="dash-actions">
         ${okQ&&_editOk('queue')?`<button type="button" class="btn-primary" data-on-click="${_on("_kbCheckInNext")}">${t('dashCheckinNext')}</button>`:''}
         ${_deskTabOk('cashier')&&_editOk('cashier')?`<button type="button" class="btn-secondary" data-on-click="${_on("setStaffTab","cashier")}">${t('cashNewSale')}</button>`:''}
         ${newSs?`<button type="button" class="btn-secondary" data-on-click="${_on("_on_renderDashboard_2",_EV,_EL)}">${t('newSession')}</button>`:''}
         <button type="button" class="btn-secondary" data-on-click="${_on("printDaySheet")}">${ICON_PRINT} ${t('daySheetBtn')}</button>
       </div></div>
-      <div class="form-section dash-card"><h2 class="form-title">${t('dashActivity')}</h2>${feedHtml}</div>
+      ${_dashGiven()?'':`<div class="form-section dash-card" data-dash="activity"><h2 class="form-title">${t('dashActivity')}</h2>${feedHtml}</div>`}
     </div>`;
-  {const c=el.querySelectorAll('.dash-grid>.dash-card');if(c.length%2)c[c.length-1].classList.add('dash-wide');} // an odd last card takes the row, not half of it (L15)
+  _dashOrder(el); // the same cards in the order this person's job needs (settings-5.js)
   _figFit(el);
 }
 // ── Needs action (staff round ui30, item 29; the user, 2026-11-30: "do them all") ──
@@ -223,8 +223,10 @@ function _dashWeek(){
 // workshop's queue, the bikes due for service, badge requests and store orders where it has them.
 function _dashRole(){
   const ok=_deskTabOk,W=S._ws,out=[],f=(sec,l,v,sub,go)=>{if(ok(sec)&&v!=null)out.push([l,v,sub,go]);};
+  const mech=_dashJob()==='mech';if(mech)f('inventory',t('ntkAttn'),_ntLoaded().year?_bkAttnRows(getBikes()).length:null,'',['_on_goInventoryBikes']); // a mechanic starts with the bikes to fix
   f('workshop',t('dashWsQueue'),W&&W.jobs?_dashWsOpen():null,W&&W.jobs?esc(t('ntWs').replace('{0}',_wsNew().length)):'',['setStaffTab','workshop']);
-  f('inventory',t('ntkAttn'),_ntLoaded().year?_bkAttnRows(getBikes()).length:null,'',['_on_goInventoryBikes']);
+  if(!mech)f('inventory',t('ntkAttn'),_ntLoaded().year?_bkAttnRows(getBikes()).length:null,'',['_on_goInventoryBikes']);
+  else f('inventory',t('dashParts'),_ntLoaded().inv?(S.inventory||[]).filter(it=>{const n=Number(it.qty)||0,lo=Number(it.low_threshold)||0;return n<=0||(lo>0&&n<=lo);}).length:null,'',['setStaffTab','inventory']);
   f('badgereq',t('ntkBdr'),Array.isArray(S._bdrRows)?S._bdrRows.filter(x=>x.status==='pending'&&!x.hidden_at).length:null,'',['setStaffTab','badgereq']);
   if(S._storeReady)f('store',t('ntkStoOrd'),S._stoWaitN,'',['setStaffTab','store']);
   return out;

@@ -861,8 +861,8 @@ function _renderAnalyticsNow(){
           // the business's figures, then its people.
           const b=([v,l])=>`<button class="an-nav-btn${S.anView===v?' active':''}" aria-current="${(S.anView===v)?'page':'false'}" data-anview="${v}" data-on-click="${_on("setAnView",v)}">${l}</button>`;
           const grp=(g,items)=>`<div class="an-navgrp" role="group" aria-label="${esc(g)}"><span class="an-navgrp-lbl" aria-hidden="true">${esc(g)}</span>${items.map(b).join('')}</div>`;
-          return grp(t('setTabBusiness'),[['overview',t('anNavOverview')],['revenue',t('anRevenue')],['ridership',t('anRidership')],['operations',t('anOperations')],['fleet',t('anFleetSection')],['months',t('anNavMonths')],['reports',t('anNavReports')]])
-            +grp(t('snavPeople'),[['ratings',t('anRatingsNav')],...(isAdmin()||_deskTabOk('care')?[['cx',t('anNavCx')]]:[]),['customers',t('anNavCustomers')],['growth',t('anNavGrowth')],['leaderboard',t('commTabLeaderboard')],['distances',t('anNavDistances')],['community',t('anNavCommunity')],['sports',t('anNavSports')],...(_deskTabOk('volunteers')?[['volunteers',t('tabVolunteers')]]:[]),...(isAdmin()?[['team',t('anNavTeam')]]:[])]);
+          return grp(t('setTabBusiness'),[['overview',t('anNavOverview')],['revenue',t('anRevenue')],['ridership',t('anRidership')],['operations',t('anOperations')],['fleet',t('anFleetSection')],['months',t('anNavMonths')],['reports',t('anNavReports')],...(isAdmin()?[['nights',t('ncsTitle')]]:[])])
+            +grp(t('snavPeople'),[['ratings',t('anRatingsNav')],...(isAdmin()||_deskTabOk('care')?[['cx',t('anNavCx')]]:[]),['customers',t('anNavCustomers')],['growth',t('anNavGrowth')],['leaderboard',t('commTabLeaderboard')],['distances',t('anNavDistances')],['community',t('anNavCommunity')],['sports',t('anNavSports')],...(_deskTabOk('volunteers')?[['volunteers',t('tabVolunteers')]]:[]),...(isAdmin()?[['sources',t('slkTitle')],['team',t('anNavTeam')]]:[])]);
         })()}
       </div>
     </div>
@@ -885,6 +885,10 @@ function _renderAnalyticsNow(){
     <div id="an-vl-host"></div>
     <div class="an-anchor" data-anview="sports"></div>
     <div id="an-sp-host"></div>
+    <div class="an-anchor" data-anview="nights"></div>
+    <div id="an-nights-host"></div>
+    <div class="an-anchor" data-anview="sources"></div>
+    <div id="an-sources-host"></div>
     <div class="an-anchor" data-anview="cx"></div>
     <div id="an-cx-host"></div>
     <div class="an-anchor" data-anview="overview"></div>

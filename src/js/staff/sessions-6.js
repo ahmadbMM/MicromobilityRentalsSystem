@@ -956,6 +956,7 @@ function renderSessions(){
         ]})}</div>`;
       })()}
       ${_rnwLine(_selSess)}${_sfpSlot(_selSess)}${_simpleOn()?'':_n6rDetailHtml(_selSess)}<div data-nrc="${esc(_selSess.id)}"></div>
+      ${isAdmin()&&!_simpleOn()?`<div data-ncs="${esc(_selSess.id)}"></div>`:''}
       <div class="sess-detail-rtitle">${t('sessRidersTitle')} <span class="ss-c-muted">(${riders.length})</span></div>
       <div class="sess-detail-riders">${rr}</div>`;
   })():`<div class="sess-detail-empty">${emptyIllustration(ILLUS_CALENDAR,t('sessSelectMsg'))}</div>`;
@@ -1047,5 +1048,5 @@ function renderSessions(){
     ${_ssBlk('promo')?renderPromoManager():''}
   </div>`;
   if(document.getElementById('vsf-host'))_vsfMount(S.editSessionId||'',S.editSessionId?'edit':'new'); // the volunteer switch, drawn by its part
-  if(_sessEl.nodeType){_cssvApply(_sessEl);_figFit(_sessEl);_n6rAfterPaint(sessList);if(_sessEl.querySelector('[data-nrc]'))Promise.resolve(_nrcMount()).catch(()=>{});} // the night report card (Care S07): the cx part's // the bikes' colour dots and the bars' widths (data-cssv); the figures' rows
+  if(_sessEl.nodeType){_cssvApply(_sessEl);_figFit(_sessEl);_n6rAfterPaint(sessList);if(_sessEl.querySelector('[data-nrc]'))Promise.resolve(_nrcMount()).catch(()=>{});if(_sessEl.querySelector('[data-ncs]'))Promise.resolve(_ncsMount()).catch(()=>{});} // the night report card (Care S07): the cx part's // the bikes' colour dots and the bars' widths (data-cssv); the figures' rows
 }
