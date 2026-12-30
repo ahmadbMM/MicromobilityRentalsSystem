@@ -282,7 +282,7 @@ test.describe('@customer:signin the sign-in form at first paint', () => {
     go();
     await ready(page);
     await expect(page.locator('.auth-title')).toHaveText('Create account');
-    await expect(page.locator('#a-pwd')).toHaveAttribute('type', 'password');
+    await expect(page.locator('#a-pwd')).toHaveAttribute('type', 'text'); // a new password shows as typed (37)
     expect(calls).toHaveLength(0);
   });
 
