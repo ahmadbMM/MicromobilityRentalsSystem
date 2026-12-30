@@ -59,14 +59,17 @@ function _sMonth(ymd) { // "2026-11-30" -> "November 2026" in the page's languag
 // streak, a distance, a place in the queue) has no one day the app can name: its picture carries none.
 const SHR_NIGHTS = { first_lap: 1, regular: 5, podium: 10, corniche25: 25 };
 const SHR_SATS = { rolling_start: 1, tailwind: 2, momentum: 3, slipstream: 5, paceline: 10, peloton: 25, grand_tour: 50, hall_of_fame: 100 };
+// The Friday Ride's ladder (First Light to Monument, 2026-12-30), its days counted the same way.
+const SHR_FRIS = { first_light: 1, second_wind: 2, breakaway: 3, tempo: 5, echelon: 10, road_captain: 25, queen_stage: 50, monument: 100 };
 function _shrRodeOn(c, slug) {
-  const sat = SHR_SATS[slug], n = SHR_NIGHTS[slug] || sat;
+  const sat = SHR_SATS[slug], fr = SHR_FRIS[slug], n = SHR_NIGHTS[slug] || sat || fr;
   if (!n) return '';
   try {
     const ses = new Map((S.sessions || []).map((x) => [x.id, x])), by = new Map();
     getQueue().forEach((e) => {
-      if (!e || e.customerId !== c.id || _ncEntry(e) || !_bdgRode(e)) return;
+      if (!e || e.customerId !== c.id || (fr ? _ncRide(e) : _ncEntry(e)) || !_bdgRode(e)) return;
       if (sat) { const x = ses.get(e.sessionId); if (!x || _rideKind(x) !== 'saturday') return; }
+      if (fr && !_isFri(ses.get(e.sessionId))) return;
       const d = String(e.sessionDate || e.sessionId || '').slice(0, 10);
       by.set(e.sessionId, /^\d{4}-\d\d-\d\d$/.test(d) ? d : '');
     });

@@ -327,3 +327,31 @@ test.describe('@customer:badges the Saturday ladder\'s steps at 2 and 3 rides', 
     expect(sql).not.toMatch(/create (table|or replace function)|alter table|drop /i);
   });
 });
+
+test.describe('@customer:badges the Friday Ride ladder', () => {
+  const LADDER = ['first_light', 'second_wind', 'breakaway', 'tempo', 'echelon', 'road_captain', 'queen_stage', 'monument'];
+
+  test('1, 2, 3, 5, 10, 25, 50, 100 Friday Rides, each day once: no-shows and other rides never count', async ({ page }) => {
+    await stubSupabase(page, { sessions: [], queue_entries: [], bikes: [] });
+    await loginCustomer(page, { id: 'c1' });
+    await page.goto('/');
+    await waitForSb(page);
+    expect(await page.evaluate(`BDG_LADDERS.find(L=>L[0]==='first_light')`)).toEqual(LADDER);
+    expect(await page.evaluate(`${JSON.stringify(LADDER)}.every(s=>BD_SYS[s][0]==='sunrise'&&BDG_GLYPH.sunrise)`)).toBeTruthy();
+    // n Friday Rides (a free ride: done, never paid), one of them twice, beside a no-show, a cancelled one and a Saturday ride
+    const got = (n: number, listed: boolean) => page.evaluate(`(()=>{
+      const E=[],SS=[],row=(id,sid,d,status)=>E.push({id,sessionId:sid,sessionDate:d,status,paid:false,typePreference:'None',customerId:'c1',queueNum:1});
+      const fri=(d)=>{if(${listed})SS.push({id:d+'-fr',session_date:d,day:'Friday',event_kind:'community',ride_kind:'fri',paid_ride:false});return d+'-fr';};
+      for(let i=0;i<${n};i++){const d=new Date(Date.UTC(2026,0,2+i*7)).toISOString().slice(0,10);row('e'+i,fri(d),d,'done');if(!i)row('twice',d+'-fr',d,'done');}
+      row('ns',fri('2025-12-05'),'2025-12-05','noshow');row('cx',fri('2025-12-12'),'2025-12-12','cancelled');
+      SS.push({id:'2026-09-05',session_date:'2026-09-05',day:'Saturday',event_kind:'community',ride_kind:'saturday',paid_ride:false});row('sat','2026-09-05','2026-09-05','done');
+      S.sessions=SS;
+      const L=_mrBadges(E,E.filter(_bdgRode),[]);
+      return ${JSON.stringify(LADDER)}.map(s=>{const r=L.find(x=>x.s===s);return[!!r.on,r.p,!!r.hide];});})()`) as Promise<[boolean, string, boolean][]>;
+    const steps = [1, 2, 3, 5, 10, 25, 50, 100];
+    for (const listed of [true, false]) for (const n of [0, 1, 4, 10, 100]) {
+      expect(await got(n, listed), `${n} rides, sessions ${listed ? 'listed' : 'not listed'}`).toEqual(steps.map((of) => [n >= of, `${Math.min(n, of)}/${of}`, false]));
+    }
+    expect(await page.evaluate(`[t('bdgFirstLight'),t('bdgFirstLightD'),t('bdgMonumentD')]`)).toEqual(['First Light', 'Your first Friday Ride', '100 Friday Rides']);
+  });
+});
