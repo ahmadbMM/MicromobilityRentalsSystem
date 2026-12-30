@@ -13271,6 +13271,8 @@ body.kiosk-on{overflow:hidden;}
 #kiosk .ko-ride.ko-full{opacity:.55;cursor:default;}
 #kiosk .ko-types{display:flex;flex-wrap:wrap;gap:10px;padding:4px 0 10px;}
 #kiosk .ko-type{min-height:56px;min-width:120px;padding:8px 18px;border-radius:var(--sf-r-card,var(--sf-r-card));border:2px solid var(--sf-ctl);background:var(--sf-card);color:var(--text);font-size:var(--sf-fs-lg);font-weight:600;cursor:pointer;}
+#kiosk .ko-type{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+#kiosk .ko-type small{font-size:var(--sf-fs-md);font-weight:500;}
 #kiosk .ko-type.on{border-color:var(--green);background:rgba(var(--green-rgb),.12);color:var(--sf-green-ink);}
 #kiosk .ko-fit{font-size:var(--sf-fs-lg);font-weight:600;color:var(--sf-green-ink);margin:4px 0 6px;}
 #kiosk .ko-sess{font-size:var(--sf-fs-lg);margin:0 0 12px;color:var(--muted);}
@@ -13279,8 +13281,14 @@ body.kiosk-on{overflow:hidden;}
 #kiosk .ko-agree input{-webkit-appearance:checkbox;appearance:checkbox;width:28px;height:28px;min-height:0;flex:0 0 28px;margin:0;accent-color:var(--green);} /* the native box: inputs are appearance:none site-wide (the dark theme draws its own) */
 #kiosk .ko-done{text-align:center;padding-top:6vh;color:var(--sf-green-ink);}
 #kiosk .ko-done .ko-h1,#kiosk .ko-done .ko-sub{color:var(--text);}
+#kiosk .ko-done .ko-pay{margin:0 0 10px;font-size:var(--sf-fs-2xl);font-weight:600;color:var(--text);}
 #kiosk .ko-desk{font-size:var(--sf-fs-xl);font-weight:600;margin:18px 0 6px;color:var(--text);}
-#kiosk .ko-foot{display:flex;justify-content:flex-end;padding-top:24px;}
+#kiosk .ko-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding-top:24px;}
+#kiosk .ko-help{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;flex:1 1 240px;min-width:0;font-size:var(--sf-fs-lg);font-weight:600;}
+#kiosk .ko-help-on{display:inline-flex;align-items:center;gap:8px;color:var(--sf-green-ink);}
+#kiosk .ko-help-on svg{flex:none;}
+#kiosk .ko-help-no{color:var(--red);}
+#kiosk .ko-foot>.ko-exit{margin-inline-start:auto;}
 #kiosk .ko-exit{min-height:44px;padding:0 14px;border:none;background:transparent none;color:var(--muted);font-size:var(--sf-fs-md);cursor:pointer;}
 #kiosk .dob-row{display:flex;gap:8px;}
 #kiosk .dob-row select{min-height:56px;font-size:var(--fs-17,18px);}

@@ -307,7 +307,8 @@ async function _crwDel(id){
 // caller's pop-up lists who is on the way. No toast, no bar: the pop-up is the feedback.
 const HLP_MS=600000; // ten minutes (a literal: a computed top-level value would run with the customer half)
 const HLP_AT=['desk','bikes','lockers','door','other'];
-const HLP_K={desk:'hlpAtDesk',bikes:'hlpAtBikes',lockers:'hlpAtLockers',door:'hlpAtDoor',other:'hlpAtOther'};
+const HLP_K={desk:'hlpAtDesk',bikes:'hlpAtBikes',lockers:'hlpAtLockers',door:'hlpAtDoor',other:'hlpAtOther',kiosk:'kioskBadge'}; // kiosk: a walk-in's own call from the tablet (_koHelpGo), never picked here
+function _hlpSay(c){return c.where==='kiosk'?t('kioskHelpAt'):t('hlpNeeds').replace('{0}',c.name).replace('{1}',_hlpWhere(c.where));}
 function _hlpWhere(w){return t(_own(HLP_K,w)?HLP_K[w]:'hlpAtOther');}
 function _hlpLive(c){const a=Date.parse(c&&c.at);return!!(c&&c.id)&&isFinite(a)&&Date.now()-a<HLP_MS;}
 function _hlpHm(at){try{return _dtf(_locale(),{timeZone:KSA_TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(at));}catch(_){return'';}}
@@ -371,6 +372,7 @@ function _hlpSeen(st,me){
   if(add)try{localStorage.setItem('cq_hlp_log',JSON.stringify(L.slice(-30)));}catch(_){}
   const cm=S._hlpMe&&S._hlpMe.coming;if(cm&&!calls.has(String(cm))){const x={...S._hlpMe};delete x.coming;S._hlpMe=Object.keys(x).length?x:null;_n6bPresSet();} // the call I went to ended
   if(S._hlpMe&&S._hlpMe.help&&document.getElementById('hlp-body'))_hlpDraw(); // the caller: who is on the way
+  if(S._koHelp){const f=globalThis['_koHelp'+'Came'];if(typeof f==='function')f();} // the kiosk's own call
   _hlpPop();
   _ntkOut=null;try{_ntSync();}catch(_){}
   return[_hlpBell].length; // rides in this part (_ntKindsNow names it)
@@ -386,6 +388,7 @@ function _hlpLog(){
 // The pop-up on the other devices: the newest open call this device has not closed or answered (want: the one a bell line
 // asks for); a call that ends takes its pop-up with it.
 function _hlpPop(want){
+  if(_kioskOn())return; // a tablet in a rider's hands shows no colleague's call
   const calls=S._hlpCalls||new Map(),done=S._hlpDone||(S._hlpDone=new Set());
   let m=document.getElementById('hlp-pop');const cur=m&&m.getAttribute('data-id');
   if(!want&&cur&&calls.has(cur)&&!done.has(cur))return;
@@ -394,7 +397,7 @@ function _hlpPop(want){
   if(!m){m=document.createElement('div');m.id='hlp-pop';document.body.appendChild(m);}
   m.setAttribute('data-id',c.id);m.style.display='block';
   m.innerHTML=`<div class="modal-backdrop"><div class="confirm-box hlp-box" role="alertdialog" aria-modal="true" aria-labelledby="hlp-pop-t" aria-describedby="hlp-pop-d" tabindex="-1">
-    <h2 class="hlp-t" id="hlp-pop-t">${_artIcon('hand',20)} <span>${esc(t('hlpNeeds').replace('{0}',c.name).replace('{1}',_hlpWhere(c.where)))}</span></h2>
+    <h2 class="hlp-t" id="hlp-pop-t">${_artIcon('hand',20)} <span>${esc(_hlpSay(c))}</span></h2>
     <p class="hlp-d" id="hlp-pop-d">${c.note?`<b>${esc(c.note)}</b> · `:''}${esc(_hlpHm(c.at))}</p>
     <div class="chrome-dact"><button type="button" class="btn-secondary" id="hlp-pop-x" data-on-click="${_on('_hlpClose',c.id)}">${t('closeBtn')}</button><button type="button" class="btn-primary" id="hlp-pop-go" data-on-click="${_on('_hlpOmw',c.id)}">${esc(t('hlpOmw'))}</button></div>
   </div></div>`;
@@ -411,7 +414,7 @@ function _hlpOmw(id){
 function _hlpGo(id){if(id)(S._hlpDone||(S._hlpDone=new Set())).delete(String(id));_hlpPop(id||'');}
 // The bell: one line per call heard today (Settings > Notifications, Calls for help).
 function _hlpBell(add){
-  add('help',_hlpLog().map(c=>({id:c.id,txt:t('hlpNeeds').replace('{0}',c.name).replace('{1}',_hlpWhere(c.where))+' · '+_hlpHm(c.at)+(c.note?' · '+c.note:''),at:c.at,go:['_hlpGo',c.id]})),'hlpNtN','red',['_hlpGo',''],!!S._hlpB);
+  add('help',_hlpLog().map(c=>({id:c.id,txt:_hlpSay(c)+' · '+_hlpHm(c.at)+(c.note?' · '+c.note:''),at:c.at,go:['_hlpGo',c.id]})),'hlpNtN','red',['_hlpGo',''],!!S._hlpB);
 }
 // My shift (D13): what this operator did today (staff_actions, every device), and what is still open on the
 // nights on show - riders who owe, bikes out over the overdue time - for a handover.
