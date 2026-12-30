@@ -10929,7 +10929,9 @@ body:not(.view-staff) .rh-q summary::-webkit-details-marker{display:none;}
 body:not(.view-staff) .rh-q summary::after{content:'+';flex:none;font-weight:600;color:var(--ink-2);}
 body:not(.view-staff) .rh-q[open] summary::after{content:'\2212';}
 body:not(.view-staff) .rh-q summary:focus-visible{outline:2px solid var(--go);outline-offset:2px;border-radius:var(--r-card);}
-body:not(.view-staff) .rh-q p{margin:0;padding:0 16px 14px;color:var(--ink-2);line-height:1.5;}
+body:not(.view-staff) .rh-q p{margin:0;padding:0 16px 14px;color:var(--ink-2);line-height:1.5;white-space:pre-line;}
+/* an address written in an answer, read as a link (_rhAns): a map, a WhatsApp number, a page */
+body:not(.view-staff) .rh-q p a{padding-block:11px;color:var(--go-2);font-weight:700;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;}
 body:not(.view-staff) .rh-ask-h{margin:0 0 10px;font-size:var(--fs-17);font-weight:700;color:var(--ink);}
 body:not(.view-staff) .rh-lbl{display:block;margin:0 0 6px;font-size:var(--fs-13);font-weight:600;color:var(--ink-2);}
 body:not(.view-staff) .rh-ta{display:block;width:100%;min-height:96px;padding:10px 14px;border:1px solid var(--line-3);border-radius:var(--r-ctl);background:var(--card);color:var(--ink);font-family:inherit;font-size:var(--fs-17);font-weight:400;resize:vertical;}
@@ -14098,6 +14100,11 @@ body.alula-skin:not(.view-staff) .toggle-btn.active{background:var(--al-rock);bo
 .al-know-k{font-weight:800;color:var(--al-rock-dk);min-width:84px;flex:none;}
 .al-know-v{min-width:0;overflow-wrap:anywhere;font-weight:600;}
 .al-know-n{display:block;font-weight:500;color:rgba(58,36,22,.8);}
+/* the plan's box under it: a day, Included and Bring, each over its own lines (staff's words, as long as they wrote them) */
+.al-plan{gap:10px;}
+.al-plan .al-know-row{display:block;}
+.al-plan .al-know-k{display:block;min-width:0;}
+.al-know-l{display:block;font-weight:500;white-space:pre-line;}
 .al-step-msg{margin:0 0 12px;color:var(--al-ink);line-height:1.5;}
 .vt-tk.al-pay-wait{display:flex;gap:8px;align-items:flex-start;background:var(--al-wash);border-color:var(--al-line);color:var(--al-ink);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.th-alula,body:not(.view-staff) .land-today.tk-th.th-alula{
