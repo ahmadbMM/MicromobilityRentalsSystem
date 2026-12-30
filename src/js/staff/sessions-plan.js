@@ -121,3 +121,41 @@ function _splWxChip(s){const x=_splWxFor(s);return x?`<span class="spl-wx">${_cu
 function _splWxLine(s){const x=_editOk('sessions')?_splWxFor(s):null;return x?`<div class="n6r-line spl-wx-line"><span>${_cuIc('warn',14)} ${esc(_splWxTx(x))}</span> ${_splWxBtn(s)}</div>`:'';}
 function _splWxAlerts(){return _splWxDue().map(x=>`<div class="n6r-al n6r-al-amber"><strong>${esc(_splDayTx(x.s)+' · '+_evName(x.s))}</strong><span class="spl-why">${esc(_splWxTx(x))} ${_splWxBtn(x.s)}</span></div>`).join('');}
 function _splWxShow(id){const s=_sessGet(id),x=s&&_splWxFor(s);if(s)_rnwOpen(id,x||null);}
+// ── Marked days: holidays and school breaks from the list in Settings > Business, Ramadan from the dates staff keep for it ──
+// The list starts empty and nothing is marked until it is filled. {n, a, k: 'hol' | 'sch', f, u}: name, Arabic name, kind, first and last day.
+function _splDaysOk(l){return(Array.isArray(l)?l:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.f||'')&&/^\d{4}-\d\d-\d\d$/.test(x.u||'')&&x.u>=x.f&&(x.n||x.a));}
+function _splMarks(from,to){
+  const day=v=>String(v||'').slice(0,10);
+  return[..._splDaysOk(_biz('cal_days',[])).map(x=>({k:x.k==='sch'?'sch':'hol',n:(S.lang==='ar'?x.a||x.n:x.n||x.a),f:x.f,u:x.u})),
+    ..._ssRam().map(r=>({k:'ram',n:t('splRamadan'),f:day(r.starts_on),u:day(r.ends_on)}))].filter(x=>x.f<=to&&x.u>=from).sort((a,b)=>a.f.localeCompare(b.f));
+}
+function _splMarksIn(iso){return _splMarks(iso,iso).map(x=>`<span class="spl-day spl-day-${x.k}">${esc(x.n)}</span>`).join('');}
+function _splRamIn(){if(S.view!=='staff')return;if(S.staffTab==='sessions'&&S.sessView==='cal'&&!_nsFormBusy())renderSessions();else document.querySelectorAll('[data-spl-days]').forEach(el=>{el.innerHTML=_splDaysTx(...el.getAttribute('data-spl-days').split(','));});}
+function _splDaysTx(a,b){return _splMarks(a,b).map(x=>`<span class="spl-day spl-day-${x.k}">${esc(x.n)}</span> <bdi>${esc(shortDate(x.f)+(x.u>x.f?' – '+shortDate(x.u):''))}</bdi>`).map(h=>`<span class="spl-days-i">${h}</span>`).join('');}
+// Under a chart of sessions: the marked days between its first session and its last.
+function _splDaysLine(list){const d=(list||[]).map(_ssDay).sort();return d.length?`<div class="spl-days" data-spl-days="${esc(d[0]+','+d[d.length-1])}">${_splDaysTx(d[0],d[d.length-1])}</div>`:'';}
+// The list's own rows in Settings: added and taken off in place, so nothing typed in the other cards is lost.
+function _splDayRow(x,dis){
+  x=x||{};const f=(c,k,type,v,ex)=>`<label class="spl-dr-f"><span>${t(k)}</span><input type="${type}" data-sd="${c}" value="${esc(v||'')}"${ex||''}${dis||''}></label>`;
+  return`<div class="spl-dr" role="group" aria-label="${esc(x.n||t('splDayNew'))}">${f('n','splDayN','text',x.n,' maxlength="60" dir="ltr"')}${f('a','splDayA','text',x.a,' maxlength="60" dir="rtl" lang="ar"')}<label class="spl-dr-f"><span>${t('splDayK')}</span><select data-sd="k"${dis||''}><option value="hol">${t('splHol')}</option><option value="sch"${x.k==='sch'?' selected':''}>${t('splSch')}</option></select></label>${f('f','splDayF','date',x.f)}${f('u','splDayU','date',x.u)}${dis?'':`<button type="button" class="btn-sm btn-muted spl-dr-x" data-on-click="${_on('_splDayDel',_EL)}">${t('removeBtn')}</button>`}</div>`;
+}
+function _splDaysField(id,cur,dis){
+  const ram=_ssRam().filter(r=>String(r.ends_on||'')>=todayStr()).map(r=>shortDate(String(r.starts_on).slice(0,10))+' – '+shortDate(String(r.ends_on).slice(0,10)));
+  return`<div id="${id}" class="spl-drs">${_splDaysOk(cur).map(x=>_splDayRow(x,dis)).join('')}</div>${dis?'':`<button type="button" class="btn-secondary" id="${id}-add" data-on-click="${_on('_splDayAdd',id)}">+ ${t('splDayAdd')}</button>`}
+    ${ram.length?`<div class="set-hint">${t('splRamadan')}: <bdi>${esc(ram.join(', '))}</bdi></div>`:''}`;
+}
+function _splDayAdd(id){const b=document.getElementById(id);if(!b||b.children.length>=60)return;b.insertAdjacentHTML('beforeend',_splDayRow());b.lastElementChild.querySelector('input').focus();}
+function _splDayDel(el){const r=el.closest('.spl-dr'),b=r&&r.parentElement;if(!r)return;r.remove();const a=document.getElementById(b.id+'-add');if(a)a.focus();}
+// Read back for the card's Save: {v} the list by first day, or {bad: the field, the message}. A row left whole empty is no row.
+function _splDaysRead(id){
+  const out=[];let i=0;
+  for(const r of document.querySelectorAll('#'+id+' .spl-dr')){
+    const g=c=>r.querySelector(`[data-sd="${c}"]`),v=c=>String(g(c).value||'').trim(),bad=(c,k)=>{const e=g(c);e.id=e.id||`${id}-${c}-${i}`;return{bad:[e.id,t(k)]};};i++;
+    if(!v('n')&&!v('a')&&!v('f')&&!v('u'))continue;
+    if(!v('n')&&!v('a'))return bad('n','splErrName');
+    if(!/^\d{4}-\d\d-\d\d$/.test(v('f')))return bad('f','errPickDate');
+    const u=v('u')||v('f');if(u<v('f'))return bad('u','splErrOrder');
+    out.push({n:v('n').slice(0,60),a:v('a').slice(0,60),k:v('k'),f:v('f'),u});
+  }
+  return{v:out.length?out.sort((a,b)=>a.f.localeCompare(b.f)):null};
+}

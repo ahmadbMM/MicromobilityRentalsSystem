@@ -300,7 +300,7 @@ function _n6rPrintLead(sid){
 // The dates are the ones staff keep (hub_ramadan); the sun is Riyadh's for a place there, else Jeddah's.
 function _ssRam(){
   if(S._ac&&S._ac.ramadan)return S._ac.ramadan; // as changed on this device a moment ago
-  if(!S._ssRam&&sb){S._ssRam=[];const no=()=>setTimeout(()=>{S._ssRam=null;},15000);Promise.resolve(sb.from('hub_ramadan').select('year,starts_on,ends_on')).then(r=>{if(r&&!r.error&&Array.isArray(r.data)){S._ssRam=r.data;_ssIftar();}else no();},no);}
+  if(!S._ssRam&&sb){S._ssRam=[];const no=()=>setTimeout(()=>{S._ssRam=null;},15000);Promise.resolve(sb.from('hub_ramadan').select('year,starts_on,ends_on')).then(r=>{if(r&&!r.error&&Array.isArray(r.data)){S._ssRam=r.data;_ssIftar();_splRamIn();}else no();},no);}
   return S._ssRam||[];
 }
 function _ssInRiyadh(p){

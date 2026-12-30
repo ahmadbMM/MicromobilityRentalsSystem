@@ -783,7 +783,7 @@ function _renderAnalyticsNow(){
     const sRides=chron.map(s=>_dn(s.id).length);
     const sOcc=chron.map(s=>_anYOccOne(s,_qs(s.id)));
     const _spark=(label,series,fmt,color)=>`<div class="an-spark"><div class="an-spark-lbl">${label}</div><div class="an-spark-val">${series.length?fmt(series[series.length-1]):'—'}</div>${_anSparkline(series,color)}</div>`;
-    const trends=chron.length>=2?`<div class="chart-card"><div class="chart-card-title">${t('anTrendsTitle')}</div><div class="chart-card-sub">${t('anTrendsSub')}</div><div class="an-spark-row">${_spark(t('anRevCollected'),sRev,v=>_money(v),'var(--green)')}${_spark(t('anRidership'),sRides,v=>String(v),'var(--blue)')}${_spark(t('anAvgOccupancy'),sOcc,v=>v+'%','var(--orange)')}</div></div>`:'';
+    const trends=chron.length>=2?`<div class="chart-card"><div class="chart-card-title">${t('anTrendsTitle')}</div><div class="chart-card-sub">${t('anTrendsSub')}</div><div class="an-spark-row">${_spark(t('anRevCollected'),sRev,v=>_money(v),'var(--green)')}${_spark(t('anRidership'),sRides,v=>String(v),'var(--blue)')}${_spark(t('anAvgOccupancy'),sOcc,v=>v+'%','var(--orange)')}</div>${_splDaysLine(chron)}</div>`:'';
     // Retail attach + this-month forecast
     const at=_anAttachStats(done),fc=_anMonthForecast(_anYKindOn()?allSess.filter(s=>_anYKind(s)===S.anKind):allSess,allQ); // the product picked (S08-analytics-05)
     const kpis=`<div class="analytics-kpi-grid">
@@ -930,12 +930,12 @@ function _renderAnalyticsNow(){
       <div class="chart-card">
         <div class="chart-card-title">${t('anChartRevPerSession')}</div>
         <div class="chart-card-sub">${t('anChartRevSub')}</div>
-        ${revenueChart}
+        ${revenueChart}${_splDaysLine(trendData.map(d=>d.s))}
       </div>
       <div class="chart-card">
         <div class="chart-card-title">${t('anChartCumRev')}</div>
         <div class="chart-card-sub">${t('anChartCumSub')}</div>
-        ${cumChart}
+        ${cumChart}${_splDaysLine(trendData.map(d=>d.s))}
       </div>
     </div>
     <div class="chart-grid-wide">
@@ -1000,7 +1000,7 @@ function _renderAnalyticsNow(){
       <div class="chart-card">
         <div class="chart-card-title">${t('anChartRidersPerSession')}</div>
         <div class="chart-card-sub">${t('anChartRidersSub')}</div>
-        ${ridersChart}
+        ${ridersChart}${_splDaysLine(trendData.map(d=>d.s))}
       </div>
       <div class="chart-card">
         <div class="chart-card-title">${t('anChartTypeDistrib')}</div>
@@ -1044,7 +1044,7 @@ function _renderAnalyticsNow(){
       <div class="chart-card">
         <div class="chart-card-title">${t('anChartOccupancy')}</div>
         <div class="chart-card-sub">${t('anChartOccSub')}</div>
-        ${occChart}
+        ${occChart}${_splDaysLine(trendData.map(d=>d.s))}
       </div>
       <div class="chart-card an-gauge-card">
         ${occGauge(avgOccupancy)}

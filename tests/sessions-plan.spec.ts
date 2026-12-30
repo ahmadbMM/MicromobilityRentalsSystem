@@ -111,4 +111,36 @@ test.describe('@staff:sessions planning ahead', () => {
     await page.locator('#tab-sessions .spl-wx-line button').click();
     await expect(page.locator('#confirm-modal')).toContainText('The forecast is wind, not rain');
   });
+
+  test('marked days: nothing until the list is filled, then the name on the calendar', async ({ page }) => {
+    await open(page, [night('2027-01-05')]);
+    await page.evaluate(`S.sessView='cal';S._n6rCalMode='month';renderSessions()`);
+    await expect(page.locator('.cal-cell[data-day="2027-01-05"]')).toBeVisible();
+    await expect(page.locator('#tab-sessions .spl-day')).toHaveCount(0);
+    await limits(page, { cal_days: [{ n: 'Test Break', a: 'إجازة تجريبية', k: 'sch', f: '2027-01-10', u: '2027-01-12' }] });
+    await expect(page.locator('#tab-sessions .spl-day')).toHaveCount(3);
+    await expect(page.locator('.cal-cell[data-day="2027-01-11"] .spl-day')).toHaveText('Test Break');
+    await page.evaluate(`setLang('ar')`);
+    await expect(page.locator('.cal-cell[data-day="2027-01-11"] .spl-day')).toHaveText('إجازة تجريبية');
+  });
+
+  test('the list in Settings starts empty, refuses a last day before the first, and saves by date', async ({ page }) => {
+    const sent: string[] = [];
+    page.on('request', (r) => { if (/rpc\/staff_set_biz/.test(r.url())) sent.push(r.postData() || ''); });
+    await open(page, [night('2027-01-05')]);
+    await page.evaluate(`setStaffTab('settings');setSettingsView('business')`);
+    const card = page.locator('[data-biz-card="caldays"]');
+    await expect(card.locator('.spl-dr')).toHaveCount(0);
+    await card.locator('#biz-cal_days-add').click();
+    await card.locator('[data-sd="n"]').fill('Test Day');
+    await card.locator('[data-sd="f"]').fill('2027-02-22');
+    await card.locator('[data-sd="u"]').fill('2027-02-20');
+    await card.locator('#biz-save-caldays').click();
+    await expect(card.locator('#biz-err-caldays')).toContainText('before the first');
+    expect(sent).toHaveLength(0);
+    await card.locator('[data-sd="u"]').fill('2027-02-23');
+    await card.locator('#biz-save-caldays').click();
+    await expect.poll(() => sent.length).toBe(1);
+    expect(JSON.parse(sent[0]).p_patch.cal_days).toEqual([{ n: 'Test Day', a: '', k: 'hol', f: '2027-02-22', u: '2027-02-23' }]);
+  });
 });

@@ -723,7 +723,7 @@ function _n6rCalWeekHtml(list){
   let rows='';const usual=_editOk('sessions')&&_splPlain()?_splDays():null;
   for(let i=0;i<7;i++){const iso=_ssPlus(w0,i),ss=(byDay[iso]||[]).sort((a,b)=>_sessStart(a).localeCompare(_sessStart(b)));
     rows+=`<div class="n6r-wk-day${iso===today?' today':''}${iso<today?' past':''}" data-day="${iso}"${_n6rCalDrop(iso,today)}>
-      <div class="n6r-wk-h"><strong>${esc(dayLabel(DAY_NAMES[i]))}</strong> <span>${esc(shortDate(iso))}</span>${_n6rWx(iso)}${_n6rCalAdd(iso,today)}</div>
+      <div class="n6r-wk-h"><strong>${esc(dayLabel(DAY_NAMES[i]))}</strong> <span>${esc(shortDate(iso))}</span>${_n6rWx(iso)}${_splMarksIn(iso)}${_n6rCalAdd(iso,today)}</div>
       <div class="n6r-wk-list">${ss.map(_n6rCalEntry).join('')+_splGhosts(iso,usual)||`<span class="ss-c-muted">—</span>`}</div></div>`;}
   return`<div class="sess-cal n6r-wk">
     <div class="cal-head">

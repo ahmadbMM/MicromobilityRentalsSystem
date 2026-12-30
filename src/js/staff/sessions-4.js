@@ -20,7 +20,7 @@ function _sessCalHtml(list){
     // Each session opens a pop-up over the month, wears its fill as a colour, and drags to another day ahead; every day
     // ahead has its + (it had one only while empty), and the coming week its heat and wind (2026-11-06, SS14/SS15).
     cells+=`<div class="cal-cell${iso===today?' today':''}${iso<today?' past':''}" data-day="${iso}"${_n6rCalDrop(iso,today)}>
-      <div class="cal-dnum">${d}${_n6rWx(iso)}</div>
+      <div class="cal-dnum">${d}${_n6rWx(iso)}</div>${_splMarksIn(iso)}
       ${ss.map(_n6rCalEntry).join('')}
       ${jn?`<div class="cal-ws">${esc(t('calWs').replace('{0}',jn))}</div>`:''}
       ${_n6rCalAdd(iso,today)}
