@@ -338,6 +338,16 @@ test.describe('@customer:account purchases', () => {
     expect(asked[0]).toMatchObject({ p_id: 'c1', p_token: 'tok-spec' });
   });
 
+  test('something taken from a merch release reads To pay while it is owed, with the total to pay', async ({ page }) => {
+    const row = (id: string, name: string, price: number, o = {}) => ({ id, at: '2026-10-02T18:00:00Z', name, category: 'merch', qty: 1, price, pay: null, receipt_id: null, session_date: null, session_title: 'Winter jersey', voided: false, refunded: false, ...o });
+    await account(page, { 'rpc:customer_purchases': [row('mrl1', 'Jersey', 150, { pay: 'pending', due: true }), row('mrl2', 'Cap', 60)] });
+    const box = page.locator('#acc-purch');
+    await expect(box.locator('.cu-purch-due')).toContainText('To pay');
+    await expect(box.locator('.cu-purch-due')).toContainText('150');
+    await expect(box.locator('.cu-purch-row').nth(0)).toContainText('To pay');
+    await expect(box.locator('.cu-purch-row').nth(1).locator('.cu-purch-pay')).toHaveCount(0); // no mark: nothing said
+  });
+
   test('says so when there are none', async ({ page }) => {
     await account(page, { 'rpc:customer_purchases': [] });
     await expect(page.locator('#acc-purch')).toContainText('No purchases yet.');

@@ -48,7 +48,7 @@ function _wsmBody(){
   const X=S._wsm,D=_wsmData();
   const tbl=(h,L)=>`<div class="flt-phhist">${esc(h)}</div><div class="table-wrapper flx-rep wsm-t"><table class="t-cards queue-table"><thead><tr><th>${esc(h)}</th><th>${esc(t('wsmJobs'))}</th><th>${esc(t('wsmTaken'))}</th></tr></thead><tbody>${L.map(x=>`<tr><td><bdi>${esc(x.l)}</bdi></td><td>${x.n}</td><td><b>${_money(Math.round(x.sar*100)/100)}</b></td></tr>`).join('')}</tbody></table></div>`;
   return`<div class="wsm-head"><label for="wsm-m">${esc(t('wsmMonth'))}</label><select id="wsm-m" class="filter-select" data-on-change="${_on('_wsmSet',_P('value'))}">${_monList().map(k=>`<option value="${k}"${k===X.m?' selected':''}>${esc(_monName(k))}</option>`).join('')}</select></div>
-    <div class="flx-sum"><span>${esc(t('wsmDone'))}: <b>${D.n}</b></span><span>${esc(t('wsmTaken'))}: <b>${_money(D.taken)}</b></span>${X.moves?`<span>${esc(t('wsmParts'))}: <b>${_money(D.cost)}</b></span>${D.unk?`<span>${esc(t('costUnknownN').replace('{0}',D.unk))}</span>`:''}`:''}</div>
+    <div class="wsm-sum"><span>${esc(t('wsmDone'))}: <b>${D.n}</b></span><span>${esc(t('wsmTaken'))}: <b>${_money(D.taken)}</b></span>${X.moves?`<span>${esc(t('wsmParts'))}: <b>${_money(D.cost)}</b></span>${D.unk?`<span>${esc(t('costUnknownN').replace('{0}',D.unk))}</span>`:''}`:''}</div>
     ${X.moves&&D.cost?`<div class="ca-msg-sub">${esc(t('costToday'))}</div>`:''}
     ${D.n||D.svc.length?tbl(t('wsmBySvc'),D.svc)+tbl(t('wsmByMech'),D.mech):`<div class="flx-none">${esc(t('wsmNone'))}</div>`}
     ${D.n?`<div class="flt-phhist">${esc(t('wsmNoPay'))}</div>
