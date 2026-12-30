@@ -269,7 +269,7 @@ function _n6uDashCards(ids){
       .sort((a,b)=>String(b[0].session_date||b[0].id).localeCompare(String(a[0].session_date||a[0].id)));
     const body=open.length?open.slice(0,8).map(([s,n])=>{const d=String(s.session_date||s.id).slice(0,10);
       return _n6uDashRow(t('ntiCoOpen').replace('{0}',_coXDay(d)+' · '+_evName(s)).replace('{1}',String(n)),null,ed?['_coXGo',s.id]:['_n6uToBk',s.id]);}).join('')
-      +(open.length>8?`<div class="dash-more">${esc(t('dashMoreN').replace('{0}',open.length-8))}</div>`:''):_emptyState(t('dashOpenNone'));
+      +`<button type="button" class="btn-sm btn-muted" id="dash-ong" aria-haspopup="dialog" data-on-click="${_on('_ongOpen')}">${esc(t('ongAll').replace('{0}',open.length))}</button>`:_emptyState(t('dashOpenNone'));
     out+=card('open',t('dashOpenNights'),body);
   }
   return out;
