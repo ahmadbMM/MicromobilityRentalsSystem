@@ -314,6 +314,22 @@ test.describe('Community > Birthdays', () => {
     expect(cells[1]).toEqual([expect.stringMatching(/Mon.*5 Oct/), 'Badr Tomorrow', '0553334444', 'Not answered']);
     // nothing else of theirs is on the sheet: no birth date, age, email or Instagram (the user, 2026-11-11)
     expect(await pop.locator('table').innerText()).not.toMatch(/1995|amal@example\.com|amal\.today/);
+    // The contacts are chosen (the user, 2026-12-30): the email when ticked, a WhatsApp number only when it is another one
+    const again = async (set: () => Promise<void>) => {
+      await page.evaluate(`_rxClose()`); await page.locator('#bd-wk-btn').click(); await set(); await go.click();
+      const f = await viewerFrame(page);
+      return { head: await f.locator('table thead th').allInnerTexts(), text: await f.locator('table tbody').innerText() };
+    };
+    await page.evaluate(`S.customers=S.customers.map(c=>c.name==='Amal Today'?{...c,whatsapp_same:false,whatsapp:'+966557778888'}:c.name==='Badr Tomorrow'?{...c,whatsapp_same:false,whatsapp:'+966553334444'}:c)`);
+    const both = await again(async () => {
+      await expect(page.locator('#bd-wk-ph')).toBeChecked(); await expect(page.locator('#bd-wk-em')).not.toBeChecked();
+      await page.locator('#bd-wk-em').check();
+    });
+    expect(both.head).toHaveLength(5); expect(both.head[3]).toMatch(/^email$/i);
+    expect(both.text).toContain('0551112222'); expect(both.text).toContain('amal@example.com');
+    expect(both.text.match(/WhatsApp/g)).toHaveLength(1); expect(both.text).toMatch(/WhatsApp \+966 55 777 8888/); // Badr's is his mobile, typed another way
+    const none = await again(async () => { await page.locator('#bd-wk-ph').uncheck(); await page.locator('#bd-wk-em').uncheck(); });
+    expect(none.head).toHaveLength(3); expect(none.text).not.toMatch(/055|WhatsApp|@/);
     // A week across New Year, and a leap-day birthday on 28 February when there is no 29th.
     expect(await page.evaluate(`(()=>{S.customers=S.customers.map(c=>c.id==='m6'?{...c,birth_date:'1980-12-31'}:c.id==='m4'?{...c,birth_date:'1990-01-02'}:c);
       return [_bdWkRows('2027-01-02').rows.map(r=>[r.c.name,r.date,r.age]),_bdWkRows('2027-03-06').rows.map(r=>[r.c.name,r.date,r.age])];})()`))

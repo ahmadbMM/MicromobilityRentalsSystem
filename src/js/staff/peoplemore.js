@@ -164,7 +164,9 @@ async function _bdIcs(){
 // saturday"). Their picks: always the Community's members (BD_TAG), whatever the Tag filter shows; a pop-up listing
 // Saturdays, the coming one first picked; one table, Sunday to Saturday, then by name. The sheet holds the day, the name
 // and the mobile number only (the user, the same day: "in birthday report only include day name mobile number only";
-// birth date, age, email, Instagram and LinkedIn came off it). A leap-day birthday falls on 28 February in a year without a
+// birth date, age, email, Instagram and LinkedIn came off it). Since 2026-12-30 two ticks choose the contacts (the user:
+// "add an option to include their phone numbers and email both phone number and whatsapp number if they were different"):
+// the numbers (ticked, as the sheet always had the mobile) and the email (not ticked). A leap-day birthday falls on 28 February in a year without a
 // 29th, as on the tab (_bdOn).
 function _bdWkDow(iso){return new Date(Date.parse(iso+'T00:00:00Z')).getUTCDay();}
 // The coming Saturday, today when today is one (KSA days).
@@ -186,6 +188,7 @@ function _bdWkOpen(){
   S._bdWk=cur;_bdCkLoad();
   _wsDlg(t('bdWkTitle'),esc(t('bdWkSub')),
     `<div class="form-group"><label for="bd-wk-sat">${t('bdWkSat')}</label><select id="bd-wk-sat" data-on-change="${_on("_bdWkPick",_P("value"))}">${sats.map(s=>`<option value="${s}"${s===cur?' selected':''}>${esc(_bdDate(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</option>`).join('')}</select></div>
+    <div class="form-group" role="group" aria-labelledby="bd-wk-inc"><label id="bd-wk-inc">${t('bdWkInc')}</label>${[['ph','bdWkPh'],['em','smLblEmail']].map(([k,l])=>`<label class="natnew-chk"><input type="checkbox" id="bd-wk-${k}"${_bdWkInc()[k]?' checked':''} data-on-change="${_on("_bdWkIncSet",k,_P("checked"))}"> <span>${t(l)}</span></label>`).join('')}</div>
     <div id="bd-wk-info" class="bd-wk-info" aria-live="polite"></div>`,
     `<button type="button" class="btn-secondary" data-on-click="${_on("closeConfirm")}">${t('cancelBtn')}</button><button type="button" class="btn-primary" id="bd-wk-go" data-on-click="${_on("_bdWkPrint")}">${_artIcon('print',13)} ${t('repPrintNow')}</button>`);
   _bdWkPick(cur);
@@ -196,18 +199,27 @@ function _bdWkPick(v){
   const i=document.getElementById('bd-wk-info');if(i)i.innerHTML=_bdWkInfo(v);
   const b=document.getElementById('bd-wk-go');if(b)b.disabled=!_bdWkRows(v).rows.length;
 }
+// What the sheet carries besides the day, the name and the cake; kept while the page is open.
+function _bdWkInc(){return S._bdWkInc||(S._bdWkInc={ph:true,em:false});}
+function _bdWkIncSet(k,on){_bdWkInc()[k]=!!on;}
+// The WhatsApp number only when it is another number than the mobile, however each was typed.
+function _bdWkWa(c){const k=x=>_phoneKey(x)||_waDigits(x||''),w=_waNum(c);return w&&k(w)!==k(c.phone)?w:'';}
+function _bdWkPhones(c){
+  const n=x=>`<bdi dir="ltr">${esc(fmtPhone(x))}</bdi>`,w=_bdWkWa(c);
+  return[c.phone?n(c.phone):'',w?`${esc(t('ibgWa'))} ${n(w)}`:''].filter(Boolean).join('<br>')||'—';
+}
 function _bdWkPrint(){
   const W=_bdWkRows(S._bdWk||_bdWkSat());
   if(!W.rows.length){toast(t('bdWkNone'),'info');return;}
   if(_bdCkWait())return;
-  const range=_bdWkRange(W.sun,W.sat);
+  const range=_bdWkRange(W.sun,W.sat),inc=_bdWkInc();
   const body=`<div class="totals"><div class="total-item"><span class="total-num">${W.rows.length}</span><span class="total-lbl">${esc(t('commTabBirthdays'))}</span></div></div>
-    <table><thead><tr><th>${t('colDay')}</th><th>${t('nameLabel')}</th><th>${t('vlShPhone')}</th><th>${t('ckTitle')}</th></tr></thead>
-    <tbody>${W.rows.map(r=>{const ck=_bdCkOf(r.c.id);return`<tr><td>${esc(_bdDate(r.date,{weekday:'short',day:'numeric',month:'short'}))}</td><td class="rp-name">${esc(r.c.name||'')}</td><td><bdi dir="ltr">${esc(r.c.phone?fmtPhone(r.c.phone):'—')}</bdi></td><td>${!ck?`<span class="bd-ck-none">${esc(t('bdCkNone'))}</span>`:ck.cake_choice==='pic'?`<img class="bd-ck-img" src="${esc(ck.cake_pic)}" alt="${esc(t('ckPicAlt'))}">`:`<span class="bd-ck-name">${esc(r.c.name||'')}</span>`}</td></tr>`;}).join('')}</tbody></table>`;
+    <table><thead><tr><th>${t('colDay')}</th><th>${t('nameLabel')}</th>${inc.ph?`<th>${t('vlShPhone')}</th>`:''}${inc.em?`<th>${t('smLblEmail')}</th>`:''}<th>${t('ckTitle')}</th></tr></thead>
+    <tbody>${W.rows.map(r=>{const ck=_bdCkOf(r.c.id);return`<tr><td>${esc(_bdDate(r.date,{weekday:'short',day:'numeric',month:'short'}))}</td><td class="rp-name">${esc(r.c.name||'')}</td>${inc.ph?`<td>${_bdWkPhones(r.c)}</td>`:''}${inc.em?`<td><bdi dir="ltr">${esc(r.c.email||'—')}</bdi></td>`:''}<td>${!ck?`<span class="bd-ck-none">${esc(t('bdCkNone'))}</span>`:ck.cake_choice==='pic'?`<img class="bd-ck-img" src="${esc(ck.cake_pic)}" alt="${esc(t('ckPicAlt'))}">`:`<span class="bd-ck-name">${esc(r.c.name||'')}</span>`}</td></tr>`;}).join('')}</tbody></table>`;
   const win=_openReport(_reportShell({rid:'bday',kind:esc(t('bdWkKind')),title:esc(range),docTitle:t('bdWkKind')+' '+W.sun+' – '+W.sat,body,maxWidth:'720px'}));
   if(!win){toast(t('repPopupBlocked'),'warning');return;}
   closeConfirm();
-  _piiExport(t('bdWkKind')+' '+W.sun+' – '+W.sat,W.rows.length,['phone'],'print');
+  _piiExport(t('bdWkKind')+' '+W.sun+' – '+W.sat,W.rows.length,[inc.ph&&'phone',inc.ph&&W.rows.some(r=>_bdWkWa(r.c))&&'whatsapp',inc.em&&'email'].filter(Boolean),'print');
 }
 // ── The birthday cake on the staff side (the user, 2026-12-18; migration 20261218190000) ────────────────────────────
 // What each Community member asked to go on the Saturday birthday cake: their picture (customers.cake_pic) or just their

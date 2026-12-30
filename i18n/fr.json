@@ -4449,6 +4449,8 @@
   "bdWkTitle": "Imprimer les anniversaires d’une semaine",
   "bdWkSub": "Les membres de la communauté dont l’anniversaire tombe entre le dimanche qui précède le samedi choisi et ce samedi.",
   "bdWkSat": "Samedi",
+  "bdWkInc": "À inclure sur la feuille",
+  "bdWkPh": "Numéros de téléphone et WhatsApp",
   "bdWkNone": "Aucun anniversaire dans la communauté cette semaine-là.",
   "bdWkOne": "1 anniversaire",
   "bdWkN": "{0} anniversaires",

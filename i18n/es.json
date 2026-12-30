@@ -4449,6 +4449,8 @@
   "bdWkTitle": "Imprimir los cumpleaños de una semana",
   "bdWkSub": "Miembros de la comunidad cuyo cumpleaños cae entre el domingo anterior al sábado que elijas y ese sábado.",
   "bdWkSat": "Sábado",
+  "bdWkInc": "Incluir en la hoja",
+  "bdWkPh": "Números de teléfono y WhatsApp",
   "bdWkNone": "No hay cumpleaños de la comunidad esa semana.",
   "bdWkOne": "1 cumpleaños",
   "bdWkN": "{0} cumpleaños",
