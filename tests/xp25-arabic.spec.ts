@@ -112,15 +112,17 @@ test.describe('@customer:lang the Arabic words', () => {
     await page.goto('/?lang=ar');
     await waitForSb(page);
     await page.evaluate(`_t1PubSet({on:false,cd:true,at:'2099-04-16T00:00:00+03:00'})`);
-    await expect(page.locator('.t1-hero .t1-cd-c')).toHaveCount(2); // days and hours: no seconds since 2026-12-30
+    await expect(page.locator('.t1-hero .t1-cd-c')).toHaveCount(4); // minutes and seconds are back since 2026-12-31
     const xs = () => page.evaluate(`[...document.querySelectorAll('.t1-hero .t1-cd-c')].map(c=>c.getBoundingClientRect().x)`) as Promise<number[]>;
     const ar = await xs();
-    expect(ar).toEqual([...ar].sort((a, b) => b - a));
-    expect(await page.locator('.t1-hero [data-t1cd]').evaluateAll((e) => e.map((b) => getComputedStyle(b).direction))).toEqual(['ltr', 'ltr']);
+    expect(ar[0]).toBeGreaterThan(ar[1]); // two to a row on a phone, four on a wide screen: days before hours, minutes before seconds
+    expect(ar[2]).toBeGreaterThan(ar[3]);
+    expect(await page.locator('.t1-hero [data-t1cd]').evaluateAll((e) => e.map((b) => getComputedStyle(b).direction))).toEqual(['ltr', 'ltr', 'ltr', 'ltr']);
     await page.evaluate(`setLang('en')`);
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
     const en = await xs();
-    expect(en).toEqual([...en].sort((a, b) => a - b));
+    expect(en[0]).toBeLessThan(en[1]);
+    expect(en[2]).toBeLessThan(en[3]);
   });
 
   test('a saved copy of the old Arabic about-text gives way to the new one; a text staff wrote stays', async ({ page }) => {

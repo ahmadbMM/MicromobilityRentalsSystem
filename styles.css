@@ -19440,10 +19440,11 @@ html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-hero :is(.
 /* the card itself too, or its empty line asks for the text cut's file as well (56 KB, fonts/fonts.css); the training row keeps the text cut */
 html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-hero{font-stretch:125%;}
 html:not([lang="ar"],[lang="ur"]) body:not(.view-staff) :is(#cu,*).t1-hero .t1-tr{font-stretch:100%;}
-.t1-cd{container-type:inline-size;grid-template-columns:repeat(2,minmax(0,1fr));}
+.t1-cd{container-type:inline-size;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));}
 .t1-cd.t1-cd-now{container-type:normal;}
 /* a cell's cut takes its top left and its bottom right corner, so the number leans right and the label left, along the slant */
-.t1-cd .t1-cd-c b{font-size:min(var(--fs-34,34px),18cqi);padding-left:6px;}
+.t1-cd .t1-cd-c b{font-size:min(var(--fs-34,34px),9cqi);padding-left:6px;}
+@media(max-width:640px){.t1-cd .t1-cd-c b{font-size:min(var(--fs-34,34px),18cqi);}} /* two to a row there */
 :is(html[lang="ar"],html[lang="ur"]) .t1-cd .t1-cd-c :is(b,span){padding-inline:0;} /* upright letters: nothing to lean along */
 /* the logo's "100" leans forward; the timer's numbers lean the same way (the user, 2026-12-13: "use the font that is used in
    the t100 logo for the countdown"). Archivo ships upright only, so the browser slants it; the real face is Transducer. */

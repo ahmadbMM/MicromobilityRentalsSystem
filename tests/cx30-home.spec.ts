@@ -4,7 +4,7 @@ import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 // Home, the pop-up queue, the Account dot and the Bookings heading (the owner's picks of 30 December 2026):
 //   24 the race card folds to a row once opened      42 the extras wait their turn, never on a ride day, one a visit
 //   43 a dot on Account while an update is unread    50 Bookings says the count once
-//   66 the next booking's two times side by side     77 the countdown without seconds
+//   66 the next booking's two times side by side     77 the countdown (seconds back since 2026-12-31)
 // Invented names; the clock is fixed, so the days and hours below never move.
 
 const NOW = Date.parse('2026-12-11T15:30:00Z'); // Friday 11 December 2026, 18:30 in Riyadh
@@ -64,42 +64,26 @@ const rideOver = (page: Page, row: Row) => { row.status = 'done'; return page.ev
 
 test.use({ timezoneId: 'Asia/Riyadh' }); // elsewhere the hours name their zone
 
-test.describe('@customer:home the T100 countdown without seconds (77)', () => {
-  test('days and hours; no seconds box; the numbers move with the hour, not the second', async ({ page }) => {
+test.describe('@customer:home the T100 countdown with minutes and seconds (the user, 2026-12-31)', () => {
+  test('days, hours, minutes and seconds, moving with the second', async ({ page }) => {
     await rider(page);
-    expect(await cells(page)).toEqual([['132', 'Days'], ['05', 'Hours']]);
+    expect(await cells(page)).toEqual([['132', 'Days'], ['05', 'Hours'], ['30', 'Minutes'], ['00', 'Seconds']]);
     await expect(page.locator('#land-events .t1-cd')).toHaveAttribute('role', 'timer');
-    expect(await page.evaluate(`Object.prototype.hasOwnProperty.call(LANG.en,'t1CdS')`)).toBe(false); // the word for seconds is gone with its box
-    await page.clock.setFixedTime(NOW + 59e3);
-    await page.evaluate(`_t1Tick()`);
-    expect(await cells(page)).toEqual([['132', 'Days'], ['05', 'Hours']]);
-    await page.clock.setFixedTime(NOW + 31 * 60e3);
-    await page.evaluate(`_t1Tick()`);
-    expect(await cells(page)).toEqual([['132', 'Days'], ['04', 'Hours']]);
+    await page.clock.setFixedTime(NOW + 1e3);
+    await expect.poll(() => cells(page)).toEqual([['132', 'Days'], ['05', 'Hours'], ['29', 'Minutes'], ['59', 'Seconds']]); // by its own interval
   });
 
-  test('the last day counts hours and minutes, then says the race weekend is here', async ({ page }) => {
+  test('the last day keeps the four, then says the race weekend is here', async ({ page }) => {
     await rider(page, { at: '2026-12-11T23:45:00+03:00' });
-    expect(await cells(page)).toEqual([['05', 'Hours'], ['15', 'Minutes']]);
-    await page.clock.setFixedTime(NOW + 16 * 60e3);
-    await page.evaluate(`_t1Tick()`);
-    expect(await cells(page)).toEqual([['04', 'Hours'], ['59', 'Minutes']]);
+    expect(await cells(page)).toEqual([['00', 'Days'], ['05', 'Hours'], ['15', 'Minutes'], ['00', 'Seconds']]);
     await page.clock.setFixedTime(NOW + 6 * 3600e3);
     await page.evaluate(`_t1Tick()`);
     await expect(page.locator('#land-events .t1-cd-now')).toHaveText('Race weekend is here');
   });
 
-  test('the day the last 24 hours begin, the two words change with the numbers', async ({ page }) => {
-    await rider(page, { at: '2026-12-12T19:00:00+03:00' }); // 1 day and 30 minutes ahead
-    expect(await cells(page)).toEqual([['01', 'Days'], ['00', 'Hours']]);
-    await page.clock.setFixedTime(NOW + 45 * 60e3);
-    await page.evaluate(`_t1Tick()`);
-    expect(await cells(page)).toEqual([['23', 'Hours'], ['45', 'Minutes']]);
-  });
-
-  test('Arabic: two cells, days first', async ({ page }) => {
+  test('Arabic: four cells, days first', async ({ page }) => {
     await rider(page, { lang: 'ar' });
-    expect(await cells(page)).toEqual([['132', 'يوم'], ['05', 'ساعة']]);
+    expect(await cells(page)).toEqual([['132', 'يوم'], ['05', 'ساعة'], ['30', 'دقيقة'], ['00', 'ثانية']]);
   });
 });
 
@@ -126,7 +110,7 @@ test.describe('@customer:home the race card folds to a row once opened (24)', ()
     expect((await row(page).boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await row(page).click();
     await expect(page.locator('#confirm-modal .t1-info')).toBeVisible();
-    await page.evaluate(`_t1Tick()`); // the minute passes with the pop-up open
+    await page.evaluate(`_t1Tick()`); // the second passes with the pop-up open
     await expect(row(page)).toHaveCount(1);
     await expect(whole(page)).toHaveCount(0);
     await page.evaluate(`closeConfirm();renderLandingAvail()`); // a row that was tapped stays a row
