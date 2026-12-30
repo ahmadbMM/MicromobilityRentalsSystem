@@ -14113,7 +14113,7 @@ function _tpHeadHtml(){
 // has, the account with Copy and the receipt staff confirm (_vtTkHtml, _vtBankHtml, customer_vl_ticket; the owner's pick 48,
 // 2026-12-30). MicroMobility's own account and reference, as the KAUST transport's; no date to pay by is said, none is known.
 // A block for each place with a price still to pay; in a party (staff's booking) each names its participant.
-// The first tap asks the database whether it takes a workshop's receipt (20261231140000, the answer 'buy' with no picture): one
+// The first tap asks the database whether it takes a workshop's receipt (20261231162000, the answer 'buy' with no picture): one
 // that does not yet answers false, and the ticket goes back to what it was (S._tpNo, until the account signs out) with nothing
 // said. False is also a sign-in that has ended and a place no longer open: those are asked for first, and said, as _vtSave does.
 function _tkXferHtml(s,g,state){return!state&&_isPaint(s)&&!S._tpNo?g.filter(e=>Number(e.price)>0).map(e=>_vtTkHtml(e,false,g.length>1?e.name:'')).join(''):'';}
@@ -28977,7 +28977,7 @@ function _recHtml(all){
 // Stats alone, never on Home, nobody else reads it (staff see only the badge), nothing is sent, and a goal whose last day
 // passes unreached is simply gone. The database counts (finished sessions of any kind that are paid, free or on an own bike,
 // as a badge counts a ride, one per session, from the day the goal was set) and gives the badge Goal reached the first time
-// it finds the number reached (customer_goal, customer_goal_set, customer_goal_clear; migration 20261231125000). S._gl = {id, at, busy, err, v: the answer}; a database without the
+// it finds the number reached (customer_goal, customer_goal_set, customer_goal_clear; migration 20261231161000). S._gl = {id, at, busy, err, v: the answer}; a database without the
 // functions draws no card (S._glOff). The badge is the rider's own doing: its pop-up says Earned, never "Given by the
 // MicroMobility team" (_mrBadgeInfo). The card and its pop-up ride in the rider part `goal`; here only the card's place:
 // its height is held while the answer is on its way, the taller one where this phone last saw a goal running (mm_gl, the

@@ -55,7 +55,7 @@ create table if not exists public.customer_goals (
   check (ends_on >= starts_on)
 );
 comment on table public.customer_goals is
-  'A rider''s own goal in Stats (20261231125000): sessions to finish between two days. Read and written only through customer_goal, customer_goal_set and customer_goal_clear; no role reads the table, staff included.';
+  'A rider''s own goal in Stats (20261231161000): sessions to finish between two days. Read and written only through customer_goal, customer_goal_set and customer_goal_clear; no role reads the table, staff included.';
 alter table public.customer_goals enable row level security;
 revoke all on public.customer_goals from public, anon, authenticated;
 
@@ -283,7 +283,7 @@ begin
   end if;
 end $chk$;
 
-insert into supabase_migrations.schema_migrations (version, name) values ('20261231125000', 'cx30_goal') on conflict (version) do nothing;
+insert into supabase_migrations.schema_migrations (version, name) values ('20261231161000', 'cx30_goal') on conflict (version) do nothing;
 commit;
 
 notify pgrst, 'reload schema';
@@ -294,4 +294,4 @@ notify pgrst, 'reload schema';
 --        not has_table_privilege('authenticated', 'public.customer_goals', 'select') as closed,
 --        has_function_privilege('anon', 'public.customer_goal(text,text)', 'execute') as read_open,
 --        exists (select 1 from public.badges where id = 'bd_goal_reached' and held_only) as badge,
---        exists (select 1 from supabase_migrations.schema_migrations where version = '20261231125000') as ledger;
+--        exists (select 1 from supabase_migrations.schema_migrations where version = '20261231161000') as ledger;
