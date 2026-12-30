@@ -221,7 +221,8 @@ async function _rhSend() {
   const c = S.loggedIn || getSession(), M = S._rhM, ta = document.getElementById('rh-msg'), dep = window._rhDeps || {};
   if (!c || !M || M.busy || !ta) return;
   const msg = ta.value.trim().slice(0, 2000);
-  if (!msg) { _rhErr('errEmpty'); try { ta.focus(); } catch (_) {} return; }
+  // M.pre: the ride and its date that Help in a ticket's More wrote into the box (app.src.html): alone they are no message yet
+  if (!msg || msg === String(M.pre || '').trim()) { _rhErr('errEmpty'); try { ta.focus(); } catch (_) {} return; }
   if (dep.offline && dep.offline(() => _rhSend())) return;
   const phone = _rhPhone(c.phone), email = _rhEmail(c.email);
   if (!phone && !email) { _rhErr('errContact'); return; }

@@ -10254,8 +10254,11 @@ function _rainTk(s){return`<div class="rain-warn rain-warn-tk" role="note"${s?` 
 // again when one began.
 function _rainDraw(ids,cards){
   const el=document.getElementById('rain-warn'),on=new Set(ids),h=on.size?_rainHtml():'';
-  if(el&&el._h!==h){el._h=h;el.innerHTML=h;el.hidden=!h;}
+  if(el&&el._h!==h){el._h=h;el.innerHTML=h;}
   document.querySelectorAll('.rain-warn-tk').forEach(x=>{const id=x.getAttribute('data-rain');if(id==null?!on.size:!on.has(id))x.remove();});
+  // Said once on Bookings (the owner's pick, 2026-12-30): while a ticket on that page carries the block, the band over the page is
+  // left out, so the code is on the first screen. Every other page, and Bookings with no such ticket, keeps the band.
+  if(el)el.hidden=!h||(S.view==='customer'&&S.custTab==='myrides'&&!!document.querySelector('#tab-myrides .ticket-card .rain-warn-tk'));
   if(!on.size)return;
   const box=document.querySelector('#auth-modal .auth-box');
   if(box&&!box.querySelector('.rain-warn-tk'))box.insertAdjacentHTML('afterbegin',_rainTk());
@@ -17967,7 +17970,7 @@ function _todayCardHtml(cust){
 const TK_GROW=true;
 function _tkGo(sid){
   if(TK_GROW&&S._lkOn&&typeof document.startViewTransition==='function'&&!document.documentElement.classList.contains('lite')&&_sb()!=='auto')_tkGrow(sid);
-  else setCustTab('myrides',_mr2On()?sid:'');
+  else{setCustTab('myrides',_mr2On()?sid:'');_tkLand(sid,'auto');}
 }
 // The page changes at once under it (html.tk-grow: the root is not part of the movement); a touch anywhere, or Back, ends it
 // there and then. The ticket it grows into, or nothing when a page that must be answered came first or it is not on screen.
@@ -17995,17 +17998,17 @@ function _tkGrowTo(sid,c){
 }
 function _tkGrow(sid){
   const card=document.querySelector('#land-events .land-today'),c=S.loggedIn||getSession(),h=document.documentElement;
-  if(!card||!c||S._tkGr||_pendingWaiver()||_pendingRatingId()){setCustTab('myrides',_mr2On()?sid:'');return;}
+  if(!card||!c||S._tkGr||_pendingWaiver()||_pendingRatingId()){setCustTab('myrides',_mr2On()?sid:'');_tkLand(sid,'auto');return;}
   let tr=null,el=null;S._tkGr=1;
   const skip=()=>{try{if(tr)tr.skipTransition();}catch(_){}};
   // The browser takes no touch on a bar it has a picture of: a tap that went past it is handed to the button under the finger.
   const tap=()=>{skip();const f=x=>{if(!x.isTrusted||(x.target.closest&&x.target.closest('button,a,input,select,label,summary')))return;const u=document.elementFromPoint(x.clientX,x.clientY),b=u&&u.closest('button,a');if(b)b.click();};
     window.addEventListener('click',f,{capture:true,once:true});setTimeout(()=>window.removeEventListener('click',f,true),700);};
   const off=()=>{S._tkGr=0;h.classList.remove('tk-grow');[card,el].forEach(x=>{if(x)x.classList.remove('tk-grow-el');});window.removeEventListener('popstate',skip,true);window.removeEventListener('pointerdown',tap,true);};
-  const go=()=>{card.classList.remove('tk-grow-el');if(S.view!=='landing'){skip();return;}setCustTab('myrides',_mr2On()?sid:'');el=_tkGrowTo(sid,c);if(el)el.classList.add('tk-grow-el');else skip();}; // already elsewhere (a second tap): left there
+  const go=()=>{card.classList.remove('tk-grow-el');if(S.view!=='landing'){skip();return;}setCustTab('myrides',_mr2On()?sid:'');_tkLand(sid,'auto');el=_tkGrowTo(sid,c);if(el)el.classList.add('tk-grow-el');else skip();}; // already elsewhere (a second tap): left there
   h.classList.add('tk-grow');card.classList.add('tk-grow-el');
-  if(getComputedStyle(card).viewTransitionName!=='mm-tk'){off();setCustTab('myrides',_mr2On()?sid:'');return;} // its stylesheet did not come: the browser's own fade of the whole page would hold the taps
-  try{tr=document.startViewTransition(go);}catch(_){off();setCustTab('myrides');return;}
+  if(getComputedStyle(card).viewTransitionName!=='mm-tk'){off();setCustTab('myrides',_mr2On()?sid:'');_tkLand(sid,'auto');return;} // its stylesheet did not come: the browser's own fade of the whole page would hold the taps
+  try{tr=document.startViewTransition(go);}catch(_){off();setCustTab('myrides');_tkLand(sid,'auto');return;}
   window.addEventListener('popstate',skip,true);window.addEventListener('pointerdown',tap,true);
   tr.ready.catch(()=>{});tr.updateCallbackDone.catch(e=>{try{_logError('ticket movement: '+((e&&e.message)||e),'tkgrow');}catch(_){}});
   tr.finished.then(off,off);
@@ -18664,7 +18667,7 @@ function setCustTab(tab,part){if(tab!==S.custTab)_errNoteOff(); // another page:
   _syncYgTheme();_syncFhTheme();_syncKtTheme();_syncTpTheme();_syncBuTheme();_syncAlTheme(); // and yoga's, the farm night's, the KAUST Triathlon's and the tee painting's
   if(typeof _riderPartsSync==='function')_riderPartsSync(); // a skin that is on has its stylesheet and code on the way (rider-parts/)
   renderCustomerTabs();
-  if(tab==='myrides')renderMyRides();
+  if(tab==='myrides'){renderMyRides();const d=todayStr()+(S.loggedIn||{}).id;if(!part&&S._tkDay!==d&&_tkLand('','auto'))S._tkDay=d;} // the first open on a ride's day: at the code (_tkLand)
   else if(tab==='register')renderRegister();
   else if(tab==='account')renderAccount();
   else if(tab==='members')renderMembers();
@@ -21306,7 +21309,6 @@ function renderRegister(){
     const _owe=(!_commT&&!_wl&&!tkt.paid)?_bookingDue(tkt):0;
     return`<div class="ticket-card ${_evClass(_sess)}${idx>0?' cu-mt16':''}${_mod}${_ask?' tk-out':_tkThemeCls(_sess)}">
       ${_tkArt(_sess,_ask)}
-      ${_rainSess(_sess)?_rainTk(_sess):''}
       ${_isBlood(_sess)?_bldPlateHtml()+_bldTkType(tkt):_tkLogo(_sess,false,_ask)}
       ${label?`<div class="cu-tk-label">${label}</div>`:''}
       ${_commT?`
@@ -21345,6 +21347,7 @@ function renderRegister(){
         ${_runKmOk(tkt.runKm)?`<div class="ticket-col"><div class="ticket-label">${t('runKmLabel')}</div><div class="ticket-value">${esc(_runKmTxt(tkt.runKm))}</div></div>`:''}
         ${_vlOf(tkt)?`<div class="ticket-col"><div class="ticket-label">${t('vlRaceLabel')}</div><div class="ticket-value">${esc(_vlRaceTxt(_vlOf(tkt).race))}</div></div>`:''}
       </div>
+      ${_rainSess(_sess)?_rainTk(_sess):''}
       ${_sessIg(_sess)?`<div class="tk-ig-row">${_sessIgLink(_sess,'tk-ig')}</div>`:''}
       ${_vlOf(tkt)?`<div class="vl-tk-wrap">${_vlTkHtml([tkt],_sess,false)}</div>`:''}
       ${_isAl(_sess)?_alTkHtml(tkt,false,true):''}${_isKtbus(_sess)?_ktbTkHtml(tkt,false):''}${_isKaust(_sess)&&tkt.status!=='waitlist'?_ktbOfferHtml():''}
@@ -23961,22 +23964,24 @@ function _tkMoreToggle(k,el){
 // from the circuit used to open the circuit's link.
 const JCC_LL=_BOOTH_PINS.JCC;
 function _gDirUrl(ll){return'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(ll);}
-function _dirBtnHtml(sess){
+// v: the ticket's place line. The place's name is the same way there, as a link that reads as the name (2026-12-30); its
+// own name for a screen reader says what it opens, then the place ("Get directions: <place>", as micromobility.sa names it).
+function _dirBtnHtml(sess,v){
   const meet=_ownMapUrl(sess);
   const lbl=_meetsAt(sess)?t('meetPointLbl'):t('ticketDirections');
-  const inner=`${_cuIc('pin')}${lbl}`,P=_placeOf(sess);
+  const inner=v?esc(v):`${_cuIc('pin')}${lbl}`,P=_placeOf(sess),c=v?'tk-venue tk-venue-a':'btn-secondary cu-tk-dir',al=v&&v!==lbl?esc(lbl+': '+v):lbl,ab=v?` aria-label="${al}"`:'';
   if(_plRich(P)){ // the pop-up with the photo, which is kept on the phone from here on (_plKeep)
     if(P.photo&&_plWarm!==P.photo){_plWarm=P.photo;setTimeout(()=>Promise.resolve(_plKeep(P.photo)).catch(()=>{_plWarm='';}),0);}
-    return`<button type="button" class="btn-secondary cu-tk-dir" aria-haspopup="dialog" data-on-click="${_on("_plOpen",sess.id)}">${inner}</button>`;
+    return`<button type="button" class="${c}" aria-haspopup="dialog"${ab} data-on-click="${_on("_plOpen",sess.id)}">${inner}</button>`;
   }
-  if(meet)return`<a href="${esc(meet)}" target="_blank" rel="noopener" class="btn-secondary cu-tk-dir" aria-label="${lbl}${t('opensNewTab')}">${inner}</a>`;
+  if(meet)return`<a href="${esc(meet)}" target="_blank" rel="noopener" class="${c}" aria-label="${al}${t('opensNewTab')}">${inner}</a>`;
   const loc=_sessLoc(sess);
   if(loc&&loc!=='JCC'){
     const q=_own(VENUE_KEY,loc)?t(VENUE_KEY[loc])+', Jeddah':loc;
-    return`<a href="${esc('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q))}" target="_blank" rel="noopener" class="btn-secondary cu-tk-dir" aria-label="${lbl}${t('opensNewTab')}">${inner}</a>`;
+    return`<a href="${esc('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q))}" target="_blank" rel="noopener" class="${c}" aria-label="${al}${t('opensNewTab')}">${inner}</a>`;
   }
-  if(_isAppleTouch())return`<button type="button" class="btn-secondary cu-tk-dir" data-on-click="${_on("_dirPick",JCC_LL)}">${inner}</button>`;
-  return`<a href="${esc(_gDirUrl(JCC_LL))}" target="_blank" rel="noopener" class="btn-secondary cu-tk-dir" aria-label="${lbl}${t('opensNewTab')}">${inner}</a>`;
+  if(_isAppleTouch())return`<button type="button" class="${c}"${ab} data-on-click="${_on("_dirPick",JCC_LL)}">${inner}</button>`;
+  return`<a href="${esc(_gDirUrl(JCC_LL))}" target="_blank" rel="noopener" class="${c}" aria-label="${al}${t('opensNewTab')}">${inner}</a>`;
 }
 function _on_dirPick_1(event,el){if(event.target===el)closeConfirm();}
 // The link is followed first, then the dialog goes: a link taken out of the page in its own click goes nowhere.
@@ -24264,7 +24269,7 @@ function _tkShareUrl(e){
 // ── A ticket's More (bk9 #4, 2026-12-09) ──────────────────────────────────────────────────────────────────
 // A centred pop-up named after the booking (its event and date), with what used to be three rows of buttons on the ticket.
 // Share stays open and says Copied where there is no share sheet; every other choice closes it and does what its button did.
-const _TK_ACT={give:['gvT','people'],cal:['addToCalendarBtn','cal'],share:['tcShare','share'],plan:['mtPlan','people'],vled:['vlEdBtn','doc'],edit:['editBtn','doc'],fhdrop:['editBtn','doc'],resch:['moveNight','again'],cancel:['cancelBooking','close'],leave:['leaveWlBtn','close']};
+const _TK_ACT={give:['gvT','people'],cal:['addToCalendarBtn','cal'],share:['tcShare','share'],plan:['mtPlan','people'],vled:['vlEdBtn','doc'],edit:['editBtn','doc'],fhdrop:['editBtn','doc'],resch:['moveNight','again'],help:['accPgHelp','help'],cancel:['cancelBooking','close'],leave:['leaveWlBtn','close']};
 function _tkActsOpen(id,acts){
   const e=_qGet(id),m=document.getElementById('confirm-modal');if(!e||!m)return;
   _calfPeek(S.loggedIn||getSession());
@@ -24281,6 +24286,17 @@ function _tkActsOpen(id,acts){
   if((L.includes('plan')||L.includes('give'))&&typeof _loadRiderPart==='function')_loadRiderPart('mates').catch(()=>{}); // here before the tap: a share sheet opens only in the tap itself
 }
 function _on_tkActs_bd(event,el){if(event.target===el)closeConfirm();}
+// Help in More (the owner's pick, 2026-12-30; rider part 'attend'): Account's Help page, whose message box opens on the ride and
+// its date, as the pop-up's title wrote them (S._rhM is the box's own draft, rider-help.js). A message already begun stays under
+// the line; the line another ticket wrote is replaced. The page's Back returns to Bookings.
+function _tkHelpGo(id){
+  const e=_qGet(id),c=S.loggedIn||getSession();if(!e||!c)return;
+  const sess=_sessDisp(e.sessionId),line=[sess?_evName(sess):t('landCommTitle'),`${dayLabel(e.sessionDay)} ${shortDate(e.sessionDate||e.sessionId)}`].join(' · ')+'\n';
+  const M=S._rhM&&S._rhM.id===c.id?S._rhM:(S._rhM={id:c.id,text:'',ref:'',err:'',busy:false});
+  if(!M.busy){const x=String(M.text||'');M.text=line+(M.pre&&x.startsWith(M.pre)?x.slice(M.pre.length):x);M.pre=line;M.ref=M.err='';}
+  setCustTab('account','help');S._accFromMenu=1;
+  try{window.scrollTo(0,0);}catch(_){}
+}
 async function _tkActGo(k,id,el){
   const e=_qGet(id);if(!e)return;
   const sid=e.sessionId,sess=_sessDisp(sid);
@@ -24299,6 +24315,7 @@ async function _tkActGo(k,id,el){
   else if(k==='edit')_on_renderBookingTicket_1(null,null,_evOf(sess),sid);
   else if(k==='fhdrop')_fhDropOpen(sid);
   else if(k==='resch')showRescheduleModal(sid);
+  else if(k==='help')_tkHelpGo(id);
   else if(k==='cancel'||k==='leave')showCancelReasonModal(id);
 }
 // ── A rider's own ticket and the group's plan (card 51, 2026-12-27; rider part 'mates') ───────────────────────
@@ -25987,7 +26004,7 @@ function renderBookingTicket(entries,opts){
     (_isRace(sess)&&g.length===1&&_vlOf(primary))?'vled':'',
     _fixed?'':_isFarm(sess)?(_fhPartyRows(primary.sessionId).length>1?'fhdrop':''):'edit',
     (_fixed||_isFarm(sess)||_rideKind(sess)==='snd96')?'':'resch',n===1&&_gvpOk(sess,primary)?'give':'', // the farm night too: the list holds circuit nights only, and the server moves no approval ride
-    _allWl?'leave':'cancel']:[])].filter(Boolean).join('.');
+    'help',_allWl?'leave':'cancel']:['help'])].filter(Boolean).join('.');
   const actionsHtml=((opts.bookAgain&&!opts.card)?`<div class="cu-tk-actions">
       ${rateBtn}<span class="sfy-slot" data-sfy-g="${esc(String(primary.id))}">${_sfyBtn(g) /* Safety feedback (2026-11-21) */}</span><span class="rsl-slot" data-rsl-s="${esc(String(primary.sessionId||''))}">${_rslBtn(primary.sessionId) /* the session's race results (2026-12-01) */}</span>
       ${(_isRun(sess)||_isRace(sess)||_isBlood(sess))?'':`<button class="btn-sm btn-green cu-act110" data-on-click="${_on("bookAgain",_ids)}">${_cuIc('again')} ${t('bookAgainBtn')}</button>`}
@@ -26016,9 +26033,12 @@ function renderBookingTicket(entries,opts){
   const _srSt=_tkStWord(g,sess,stForBadge),_srNum=_noNum?'':numDisplay;
   const _srTxt=_commaJoin([sess?_evName(sess):t(_nc?'sessWord':'landCommTitle'),_srSt,`${_dw?_dw+' ':''}${dayLabel(primary.sessionDay)} ${shortDate(primary.sessionDate)}${sessTime?' · '+sessTime:''}`,past?'':_venueName(sess),_srNum].filter(Boolean));
   const _pbH=_tkProblemHtml(sess,g,opts.card?'card':past?'past':'');
+  // Before the ride's day Add to Apple Wallet leads the ticket's buttons (2026-12-30): the pass is what brings the booking to the lock
+  // screen. On the day Directions leads, as it did. Google's button stays last on every day: its slot waits for an answer
+  // (_gwWait), and first it would push the row down as it came.
+  const _walH=(_hasWallet()&&isLive)?`<div class="wallet-slot cu-tk-wal"><button type="button" class="btn-wallet" data-on-click="${_on("addBookingToWallet",primary.id,_EL)}" aria-label="${t('addToWallet')}">${WALLET_GLYPH} ${t('addToWallet')}</button></div>`:'';
   return`<div class="ticket-card ${_evClass(sess)} cu-mt0${_mod}${_ask?' tk-out':_tkThemeCls(sess)}${_tg?' wl-open':''}"${_tg?` id="${_tgP}${esc(_tg)}"`:''} role="group" aria-label="${esc(String(_srTxt).replace(/<[^>]*>/g,''))}">
     ${_tkArt(sess,_ask)}
-    ${!past&&_rainSess(sess)?_rainTk(sess):''}
     ${_isBlood(sess)?_bldPlateHtml()+((opts.card&&!_bldVis(primary))?'':_bldTkType(primary)):''}
     <div class="ticket-header${_tg?' wl-head':''}"${_tg?` role="button" tabindex="0" aria-expanded="true" data-on-click="${_on(_tgF,_tg)}" data-on-keydown="${_on("_keyClick",_EV,_EL)}"`:''}>
       <div class="ticket-num-block">
@@ -26034,11 +26054,12 @@ function renderBookingTicket(entries,opts){
         ${(past||_bigQr)?'':_qrReady?_tcdQR(primary,132,_qrTone(sess,g))+_tkRefHtml(primary):_arH?`<div class="qr-hold cu-w132"><span>${t('arHoldNote')}</span></div>`:`<div class="qr-hold tk-appr-hold cu-w132" role="status">${_cuIc('clock',22)}<span>${t('tkAwaitAppr')}</span></div>`}
       </div>
     </div>
-    ${_bigQr?`<div class="tk-qr-big">${_tcdQR(primary,224,_qrTone(sess,g))}${_tkRefHtml(primary)}${opts.card?'':_tkClockHtml()}</div>`:''}
+    ${_bigQr?`<div class="tk-qr-big" data-s="${esc(primary.sessionId)}">${_tcdQR(primary,224,_qrTone(sess,g))}${_tkRefHtml(primary)}${opts.card?'':_tkClockHtml()}</div>`:''}
     <div class="cu-tk-when tk-when">
       <div class="tk-when-d" aria-hidden="true">${_dw?`<strong class="tk-dw">${esc(_dw)}</strong><span class="tk-sep" aria-hidden="true">·</span>`:''}<bdi class="tk-seg">${esc(dayLabel(primary.sessionDay))} ${esc(shortDate(primary.sessionDate))}</bdi><span class="tk-cw"><span class="tk-sep" aria-hidden="true">·</span><bdi class="tk-seg">${sessTime}</bdi></span></div>
-      ${past?'':`<div class="tk-when-p"><span class="tk-venue" aria-hidden="true">${esc(_venueName(sess))}</span>${(_allWl&&_wlCollectTime(sess))?'':(()=>{const c=_needsBike(sess)&&!_gathersTime(sess)&&_rideKind(sess)!=='vlap'&&!_isFarm(sess)?fmt12h(sessionCollectTime(sess)):'';return c?`<span class="tk-cw"><span class="tk-sep" aria-hidden="true">·</span><span class="cu-c-green tk-collect"><bdi>${esc(t('ticketCollectAt').replace('{0}',c))}</bdi></span></span>`:'';})()}${_sgChip(sess)?' '+_sgChip(sess):''}${_rsChip(sess)}${_sr3wTk(sess)}</div>${_sessIg(sess)?`<div class="tk-ig-row">${_sessIgLink(sess,'tk-ig')}</div>`:''}${_sr3wTkRoute(sess)}`}
+      ${past?'':`<div class="tk-when-p">${opts.card||_meetHeld(sess)||(_isAl(sess)&&!_ownMapUrl(sess))?`<span class="tk-venue" aria-hidden="true">${esc(_venueName(sess))}</span>`:_dirBtnHtml(sess,_venueName(sess))}${(_allWl&&_wlCollectTime(sess))?'':(()=>{const c=_needsBike(sess)&&!_gathersTime(sess)&&_rideKind(sess)!=='vlap'&&!_isFarm(sess)?fmt12h(sessionCollectTime(sess)):'';return c?`<span class="tk-cw"><span class="tk-sep" aria-hidden="true">·</span><span class="cu-c-green tk-collect"><bdi>${esc(t('ticketCollectAt').replace('{0}',c))}</bdi></span></span>`:'';})()}${_sgChip(sess)?' '+_sgChip(sess):''}${_rsChip(sess)}${_sr3wTk(sess)}</div>${_sessIg(sess)?`<div class="tk-ig-row">${_sessIgLink(sess,'tk-ig')}</div>`:''}${_sr3wTkRoute(sess)}`}
     </div>
+    ${!past&&_rainSess(sess)?_rainTk(sess):''}
     ${_tg?'<div class="wl-x"><div>':''}
     <div class="cu-tk-body">
       ${(_held&&_today&&stForBadge==='waiting')?_cdHtml(sess,primary.sessionDate||primary.sessionId):''}
@@ -26092,12 +26113,13 @@ function renderBookingTicket(entries,opts){
       ${(!past&&!opts.card&&!_comm&&!_allWl&&!_isBlood(sess))?_cwPaySlot(g,sess):''}
       ${(!past&&!_allWl&&_needsBike(sess))?`<div class="price-note">${t(_comm?'tkHelmetFree':'tkHelmetLine')}</div>`:''}
     </div>
+    ${_today?'':_walH}
     ${(past||opts.card)?'':`<div class="cu-tk-btns">
       ${(_today&&_needsBike(sess))?`<a href="${esc(SITE_URL+'/live?session='+encodeURIComponent(primary.sessionId))}" target="_blank" rel="noopener" class="btn-secondary cu-tk-live" aria-label="${t('liveMapBtn')}${t('opensNewTab')}">${_TK_LIVE_IC}${t('liveMapBtn')}</a>`:''}
       ${_meetHeld(sess)||(_isAl(sess)&&!_ownMapUrl(sess))?'':_dirBtnHtml(sess)}
       <button type="button" class="btn-secondary cu-tk-more" aria-haspopup="dialog" data-on-click="${_on("_tkActsOpen",primary.id,_acts)}">${_cuIc('dots')}${t('tbMore')}</button>
     </div>`}
-    ${(_hasWallet()&&isLive)?`<div class="wallet-slot cu-tk-wal"><button type="button" class="btn-wallet" data-on-click="${_on("addBookingToWallet",primary.id,_EL)}" aria-label="${t('addToWallet')}">${WALLET_GLYPH} ${t('addToWallet')}</button></div>`:''}${(_hasGWallet()&&_gwReady!==false&&isLive)?`<div class="wallet-slot cu-tk-wal"${_gwWait()}><button type="button" class="btn-wallet gwallet" data-on-click="${_on("addBookingToGWallet",primary.id,_EL)}" aria-label="${t('addToGWallet')}">${t('addToGWallet')}</button></div>`:''}
+    ${_today?_walH:''}${(_hasGWallet()&&_gwReady!==false&&isLive)?`<div class="wallet-slot cu-tk-wal"${_gwWait()}><button type="button" class="btn-wallet gwallet" data-on-click="${_on("addBookingToGWallet",primary.id,_EL)}" aria-label="${t('addToGWallet')}">${t('addToGWallet')}</button></div>`:''}
     ${actionsHtml}${_tg?'</div></div>':''}
   </div>`;
 }
@@ -28700,15 +28722,21 @@ function _tbTodaySync(){
 function _goTodayTk(){
   S._mrSub='';
   goCustomer('myrides');
-  const go=()=>{
-    const host=document.getElementById('tab-myrides');if(!host)return false;
-    const q=host.querySelector('.ticket-card .tk-qr-big')||host.querySelector('.ticket-card.tk-today')||host.querySelector('.ticket-card');
-    if(!q)return false;
-    const bar=document.getElementById('topbar'),top=q.getBoundingClientRect().top+window.scrollY-((bar&&bar.getBoundingClientRect().height)||0)-12;
-    window.scrollTo({top:Math.max(0,top),behavior:_sb()});
-    return true;
-  };
-  if(!go())setTimeout(go,400);
+  if(!_tkLand('','',1))setTimeout(_tkLand,400,'','',1);
+}
+// Bookings at today's code: whole, just under the top bar. Where the top bar's ticket lands, and since 2026-12-30 Home's card
+// on a ride's day (_tkGo, _tkGrow) and the first time Bookings is opened that day (setCustTab): the code is what the desk scans,
+// and a shorter window had its lower part under the tab bar. sid: that ride's code and no other ride's. how: 'auto' when
+// the page has just changed (it opens there; nothing is seen moving). any: with no code yet, today's ticket or the first.
+// Says whether it landed.
+function _tkLand(sid,how,any){
+  const h=document.getElementById('tab-myrides'),L=h?[...h.querySelectorAll('.ticket-card .tk-qr-big')]:[];
+  const q=(sid?L.find(x=>x.dataset.s===sid):L[0])||(any&&h?h.querySelector('.ticket-card.tk-today')||h.querySelector('.ticket-card'):null);
+  if(!q)return false;
+  const bar=document.getElementById('topbar'),bh=(bar&&bar.getBoundingClientRect().height)||0,r=q.getBoundingClientRect();
+  // a computer's two panes: a code already whole in the window stays where it is
+  if(!(how&&_MR2.matches&&r.top>=bh&&r.bottom<=innerHeight))window.scrollTo({top:Math.max(0,r.top+window.scrollY-bh-12),behavior:how||_sb()});
+  return true;
 }
 // A cancelled booking, one quiet row under the bookings ahead: what it was, when, and who cancelled it. It holds
 // no code, no total and nothing to press: the place is gone, and where any money went is the desk's to say.
@@ -30485,7 +30513,7 @@ function renderMyRides(){
     ${pastCards}`;
   if(_mr2On())_mr2Draw(page,currentGroups,pastGroups);
   else{document.getElementById('tab-myrides').innerHTML=page;if(S._mrSub&&S.custTab==='myrides'&&!_MR2.matches)_mr2Phone();}
-  _lqNightWatch();_tbTodaySync();
+  _lqNightWatch();_tbTodaySync();_rainSync(1); // the rain band follows the tickets just drawn (_rainDraw)
   if(pastGroups.length)_albAsk();
   _sfyCheck(cust,pastGroups); // safety feedback's buttons on the past bookings (2026-11-21)
   try{_forceRatingPrompt();}catch(e){} // force the rating the moment a ride is marked completed (realtime fires this)
