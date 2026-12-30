@@ -43,7 +43,7 @@ function _evxDash(){
   return`<div class="form-section dash-card" data-dash="evtasks"><h2 class="form-title">${esc(t('evxMine'))}</h2><ul class="evx-list">${L.map(x=>{
     const late=!x.done_at&&x.due&&x.due<today,s=_sessGet(x.sid),nm=(s&&_evName(s))||x.sid;
     return`<li class="evx-task${x.done_at?' evx-done':''}"><button type="button" class="evx-tick" role="checkbox" aria-checked="${x.done_at?'true':'false'}" aria-label="${esc(x.title)}" data-on-click="${_on('_evxTick',x.id)}">${x.done_at?_tk(14):''}</button>
-      <${_deskTabOk('queue')?`button type="button" data-on-click="${_on('_evxOpen',x.sid,'plan')}"`:'div'} class="evx-tx"><b dir="auto">${esc(x.title)}</b><small>${esc(nm)} · ${late?`<span class="evx-late">${esc(t('evxLate'))} · ${esc(shortDate(x.due))}</span>`:esc(x.due===today?t('mrToday'):shortDate(x.due))}</small></${_deskTabOk('queue')?'button':'div'}></li>`;}).join('')}</ul></div>`;
+      <${_deskTabOk('queue')?`button type="button" data-on-click="${_on('_evxOpen',x.sid,'plan')}"`:'div'} class="evx-tx"><b dir="auto">${esc(x.title)}</b><small><bdi>${esc(nm)}</bdi> · ${late?`<span class="evx-late">${esc(t('evxLate'))} · ${esc(shortDate(x.due))}</span>`:esc(x.due===today?t('mrToday'):shortDate(x.due))}</small></${_deskTabOk('queue')?'button':'div'}></li>`;}).join('')}</ul></div>`;
 }
 async function _evxTick(id){
   const B=_evxB(),x=B.d&&(B.d.mine||[]).find(y=>String(y.id)===String(id));if(!x||x.busy)return;

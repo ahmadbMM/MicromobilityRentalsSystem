@@ -12735,7 +12735,7 @@
   "evxStart": "Começar pelas tarefas habituais",
   "evxPlanNone": "Nenhuma tarefa ainda",
   "evxAllDone": "Tudo concluído",
-  "evxLateN": "{0} atrasadas",
+  "evxLateN": "Em atraso: {0}",
   "evxDoneBy": "Concluída por {0}",
   "evxErrT": "Escreva a tarefa.",
   "evxStarted": "Este evento já tem um plano.",

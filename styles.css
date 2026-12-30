@@ -21523,7 +21523,9 @@ body.view-staff.view-staff #evx .evx-wide{width:min(1080px,calc(100vw / var(--sf
 #evx .chrome-dact{padding-top:12px;}
 #evx .chrome-dact button{min-height:44px;}
 #evx .chrome-dbody{overflow-y:auto;min-height:0;flex:1 1 auto;display:flex;flex-direction:column;gap:12px;}
+#evx .chrome-dbody{margin-inline:-4px;padding-inline:4px;padding-block:4px;}
 #evx .chrome-dbody>*{flex-shrink:0;}
+body.view-staff.view-staff #evx :is(.btn-primary,.btn-secondary,.btn-sm){height:auto;min-height:44px;}
 #evx .form-group{margin:0;min-width:0;}
 #evx :is(input[type=text],input[type=date],input[type=time],input[type=number],select){width:100%;min-height:44px;box-sizing:border-box;}
 #evx .inc-err{color:var(--red);font-size:var(--sf-fs-sm);font-weight:600;}
@@ -21557,6 +21559,9 @@ body.view-staff.view-staff #evx .evx-wide{width:min(1080px,calc(100vw / var(--sf
 #evx button.evx-row{cursor:pointer;}
 .evx-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;}
 .evx-tx b{font-size:var(--sf-fs-md);font-weight:600;overflow-wrap:anywhere;}
+/* a task or a name written in the other script keeps to the side of the line under it */
+html[dir="rtl"] .evx-tx b{text-align:right;}
+html[dir="ltr"] .evx-tx b{text-align:left;}
 .evx-tx small{font-size:var(--sf-fs-sm);color:var(--muted);}
 button.evx-tx{border:0;background:none;padding:6px 0;font:inherit;color:var(--text);text-align:start;cursor:pointer;min-height:44px;justify-content:center;}
 .evx-tag{flex:none;padding:2px 8px;border-radius:var(--sf-r-pill);font-size:var(--sf-fs-xs);font-weight:600;border:1px solid currentColor;}
@@ -21622,4 +21627,11 @@ body.view-staff #evs-set .evs-row{display:grid;grid-template-columns:minmax(0,1f
 body.view-staff #evs-set .evs-row :is(input,button){min-height:44px;width:100%;box-sizing:border-box;}
 body.view-staff #evs-set .evs-cols{display:flex;justify-content:space-between;gap:8px;font-size:var(--sf-fs-xs);color:var(--muted);margin-bottom:4px;}
 body.view-staff #evs-set .ck-set-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+body.view-staff #evs-set .evs-lb{display:none;font-size:var(--sf-fs-sm);color:var(--muted);}
+@media (max-width:480px){
+  body.view-staff #evs-set .evs-cols{display:none;}
+  body.view-staff #evs-set .evs-lb{display:block;}
+  body.view-staff #evs-set .evs-row{grid-template-columns:minmax(0,1fr) 76px auto;padding-bottom:8px;}
+  body.view-staff #evs-set .evs-row>input[type=text]{grid-column:1/-1;}
+}
 @media (min-width:1024px){body.view-staff #evs-set .evs-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}

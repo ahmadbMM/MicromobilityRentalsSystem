@@ -123,7 +123,7 @@ function _evxGlance(X,s){
   const rows=_evxRows(X.sid),all=_qBySession().get(X.sid)||[],appr=_isApprovalRide(s),shirt=_evxShirtOf(X,s,rows),L=new Map(),T=[];
   const add=(k,l,list,o)=>{L.set(k,{t:l,list,...o});return list.length;};
   const hold=all.filter(e=>(!appr||e.status!=='waitlist')&&_holdsSpot(e,s)&&_apprOf(e)!=='rejected');
-  add('all',t('evxPlaces'),hold);T.push(['all',`${_placesTaken(s)} / ${_placesCap(s)}`,'']);
+  add('all',t('evxPlaces'),hold);T.push(['all',`\u2066${_placesTaken(s)} / ${_placesCap(s)}\u2069`,'']);
   const paid=rows.filter(e=>e.paid),owe=rows.filter(e=>_brOwes(e));
   if(paid.length||owe.length){add('paid',t('evxPaid'),paid);T.push(['paid',paid.length,isAdmin()?_money(_revenueOf(paid)):'']);add('owe',t('evxUnpaid'),owe);T.push(['owe',owe.length,'',owe.length?'warn':'']);}
   if(appr){const p=rows.filter(e=>_apprOf(e)==='pending');add('pend',t('evxPend'),p);T.push(['pend',p.length,'',p.length?'warn':'']);}
@@ -177,7 +177,7 @@ function _evxPlanHtml(X,s){
   const open=L.filter(x=>!x.done_at),late=open.filter(x=>x.due&&x.due<today).length,us=_evxUsual(s);
   const row=x=>{
     if(can&&X.ed&&String(X.ed.id)===String(x.id))return`<li class="evx-task evx-ed">${_evxFields('evx-e',X.ed,_evxPeople(P,x),'_evxEdSet')}<div class="evx-ed-act"><button type="button" class="btn-sm btn-red"${dis} data-on-click="${_on('_evxDrop',x.id)}">${esc(t('removeBtn'))}</button><button type="button" class="btn-sm btn-secondary"${dis} data-on-click="${_on('_evxEdit','')}">${esc(t('cancelBtn'))}</button><button type="button" class="btn-sm btn-primary"${dis} data-on-click="${_on('_evxEdSave')}">${esc(t('saveBtn'))}</button></div></li>`;
-    const lt=!x.done_at&&x.due&&x.due<today,tick=can||x.who===me,sub=[esc(x.who_name||t('evxNobody')),x.done_at?esc(t('evxDoneBy').replace('{0}',x.done_by||'')):x.due?lt?`<span class="evx-late">${esc(t('evxLate'))} · ${esc(shortDate(x.due))}</span>`:esc(shortDate(x.due)):''].filter(Boolean).join(' · ');
+    const lt=!x.done_at&&x.due&&x.due<today,tick=can||x.who===me,sub=[`<bdi>${esc(x.who_name||t('evxNobody'))}</bdi>`,x.done_at?esc(t('evxDoneBy').replace('{0}',x.done_by?'\u2068'+x.done_by+'\u2069':'')):x.due?lt?`<span class="evx-late">${esc(t('evxLate'))} · ${esc(shortDate(x.due))}</span>`:esc(shortDate(x.due)):''].filter(Boolean).join(' · ');
     const tx=`<b dir="auto">${esc(x.title)}</b><small>${sub}</small>`;
     return`<li class="evx-task${x.done_at?' evx-done':''}"><button type="button" class="evx-tick" id="evx-k-${x.id}" role="checkbox" aria-checked="${x.done_at?'true':'false'}" aria-label="${esc(x.title)}"${tick?dis:' disabled'} data-on-click="${_on('_evxDone',x.id)}">${x.done_at?_tk(14):''}</button>${can?`<button type="button" class="evx-tx" data-on-click="${_on('_evxEdit',x.id)}">${tx}</button>`:`<div class="evx-tx">${tx}</div>`}</li>`;
   };
@@ -306,6 +306,6 @@ function _evxVText(X,S2){
 function _evxVPrint(){
   const X=S._evx,s=X&&_sessGet(X.sid);if(!s)return;
   const body=_evxTrip(s).map(x=>{const D=_evxVillasOf(X,String(x.id)),V=D.V.filter(v=>v.in.length);if(!V.length)return'';
-    return`<h2>${esc(_alVillaWord(x))} &middot; ${esc(_alTimeTxt(x))}</h2>${V.map(v=>`<table><thead><tr><th class="rp-seq">#</th><th dir="auto">${esc(v.n)}<span class="rp-h2n">${v.in.length}${v.b?' / '+v.b:''}</span></th><th>${esc(t('evxmRace'))}</th></tr></thead><tbody>${v.in.map((e,i)=>`<tr><td class="rp-seq">${i+1}</td><td dir="auto">${esc(e.name||'—')}</td><td>${esc(_alRaceOk(e.alRace)?_alRaceName(e.alRace):'—')}</td></tr>`).join('')}</tbody></table>`).join('')}${D.wait.length?`<p>${esc(t('evxNoVilla'))}: ${D.wait.map(e=>esc(e.name||'—')).join(S.lang==='ar'||S.lang==='ur'?'، ':', ')}</p>`:''}`;}).join('');
+    return`<h2>${esc(_alVillaWord(x))} &middot; ${esc(_alTimeTxt(x))}</h2>${V.map(v=>`<table><thead><tr><th class="rp-seq">#</th><th width="55%"><bdi>${esc(v.n)}</bdi> &middot; <bdi dir="ltr">${v.in.length}${v.b?' / '+v.b:''}</bdi></th><th width="38%">${esc(t('evxmRace'))}</th></tr></thead><tbody>${v.in.map((e,i)=>`<tr><td class="rp-seq">${i+1}</td><td><bdi>${esc(e.name||'—')}</bdi></td><td>${esc(_alRaceOk(e.alRace)?_alRaceName(e.alRace):'—')}</td></tr>`).join('')}</tbody></table>`).join('')}${D.wait.length?`<p>${esc(t('evxNoVilla'))}: ${D.wait.map(e=>esc(e.name||'—')).join(S.lang==='ar'||S.lang==='ur'?'، ':', ')}</p>`:''}`;}).join('');
   _openReport(_reportShell({rid:'villas',kind:esc(t('evxTabVillas')),title:esc(_evName(s)),subtitle:'',maxWidth:'900px',body}));
 }
