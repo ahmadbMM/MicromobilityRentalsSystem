@@ -16,7 +16,7 @@ function _ckRt(p){
   if(p.op==='DELETE'){const m=_ckOf(x.session_id),k=x.list+':'+x.item_key,c=m.get(k);if(c&&String(c.id)===String(x.id))m.delete(k);}else _ckPut(p.row);
   _ckPaint();
 }
-function _ckPaint(){_ckDraw();if(S.view==='staff'&&S.staffTab==='dashboard')renderDashboard();}
+function _ckPaint(){_ckDraw();_prpDraw();if(S.view==='staff'&&S.staffTab==='dashboard')renderDashboard();}
 function _ckWho(e){return`#${e.queueNum??''} ${e.name||''}`;}
 // What the app checks by itself before Close out, each with its reason (k names its words: ckAuto<k>).
 function _ckAuto(sid){

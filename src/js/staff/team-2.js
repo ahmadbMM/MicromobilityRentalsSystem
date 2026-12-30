@@ -882,7 +882,7 @@ function _rtaCard(s,w){
     <select id="rta-role-${esc(sid)}" class="filter-select" aria-label="${esc(t('crwRole'))}" data-on-change="${_on('_rtaPick',sid,'role',_P('value'))}"><option value="">${esc(t('crwRole'))}</option>${roles.map(r=>`<option value="${r}"${r===pk.role?' selected':''}>${esc(t(CRW_K[r]))}</option>`).join('')}</select>
     <button type="button" class="btn-sm btn-green" data-on-click="${_on('_rtaAdd',sid)}">${t('crwAdd')}</button><span class="inc-err rta-err" role="alert">${esc(pk.err||'')}</span></div>`:'';
   return`<div class="rta-s" data-sid="${esc(sid)}"><div class="rta-sh"><strong>${esc(_evName(s))}</strong> <span class="rta-when" dir="ltr">${esc(_rtaWhen(s))}</span></div>
-    ${grp||`<p class="snt-none">${esc(got?t('crwNone'):t('loadingLabel'))}</p>`}${add}</div>`;
+    ${_prpLine(sid)}${grp||`<p class="snt-none">${esc(got?t('crwNone'):t('loadingLabel'))}</p>`}${add}</div>`;
 }
 // Planned hours a person this week (the night's times, as the close-out counts them)
 function _rtaHours(wk){
@@ -902,7 +902,7 @@ function _rtaTonight(now){
       return`<li class="rta-p${miss?' rta-miss':''}" data-u="${esc(u)}"><bdi>${esc(String(x.name||'—'))}</bdi> <small class="pt-dim">${esc(t(CRW_K[x.role]||'crwRoleDesk'))}</small>
         ${inT==null?'':`<span class="rta-mk${inT?' ok':' off'}">${_artIcon(inT?'check':'warn',12)} ${esc(t(inT?'rtaIn':'rtaNotIn'))}</span>`}
         ${hrs==null?'':`<span class="rta-mk${hrs?' ok':' off'}">${_artIcon(hrs?'check':'clock',12)} ${esc(t(hrs?'rtaHrsYes':'rtaHrsNo'))}</span>`}</li>`;}).join('');
-    return`<div class="rta-tn-s"><div class="rta-sh"><strong>${esc(_evName(s))}</strong> <span class="rta-when" dir="ltr">${esc(_rtaWhen(s))}</span></div>${li?`<ul class="rta-tn-l">${li}</ul>`:`<p class="snt-none">${esc(_crw().got.has(sid)?t('crwNone'):t('loadingLabel'))}</p>`}</div>`;}).join('');
+    return`<div class="rta-tn-s"><div class="rta-sh"><strong>${esc(_evName(s))}</strong> <span class="rta-when" dir="ltr">${esc(_rtaWhen(s))}</span></div>${_prpLine(sid)}${li?`<ul class="rta-tn-l">${li}</ul>`:`<p class="snt-none">${esc(_crw().got.has(sid)?t('crwNone'):t('loadingLabel'))}</p>`}</div>`;}).join('');
   return`<div class="form-section tm-sec rta-tonight"><h2 class="form-title">${_artIcon('people',16)} ${t('rtaTonight')}</h2>${rows||_emptyState(t('rtaNoneToday'))}</div>`;
 }
 function _rtaWk(n){const R=_rta();R.wk=n?R.wk+n:0;R.fresh=1;renderTeam();}
