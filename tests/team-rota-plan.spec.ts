@@ -165,6 +165,28 @@ test.describe('@staff:settings my shifts and days off', () => {
     await expect(page.locator('#set-h-ats')).toHaveCount(0);
   });
 
+  test('outside the access hours the shifts still open, over the locked page', async ({ page }) => {
+    await boot(page, '/', { 'rpc:staff_my_shifts': mine, 'rpc:staff_my_rota_windows': [] });
+    await page.evaluate(`setStaffRole('frontdesk');S._staffAuthed=true;S._axhHi=null;_accessSet({role:'frontdesk',access_hours:{rota:{b:60,a:60}}},'u-rota')`);
+    await page.locator('#axh-lock').getByRole('button', { name: 'My shifts' }).click();
+    const box = page.getByRole('dialog', { name: 'My shifts' });
+    await expect(box).toContainText('With: Ali Bikes (Bikes)');
+    await box.getByRole('button', { name: 'Close' }).click(); // reachable: nothing covers it
+    await expect(box).toHaveCount(0);
+    await expect(page.locator('#axh-lock')).toBeVisible();
+  });
+
+  test('the Door and the Bike crew screens open the same list', async ({ page }) => {
+    await boot(page, '/', { 'rpc:staff_my_shifts': mine });
+    for (const [role, host] of [['door', '#door-page'], ['bikecrew', '#bcw-page']]) {
+      await page.evaluate(`setStaffRole('${role}');setStaffTab('queue')`);
+      await page.locator(host).getByRole('button', { name: 'My shifts' }).click();
+      const box = page.getByRole('dialog', { name: 'My shifts' });
+      await expect(box).toContainText('7.5 h');
+      await box.getByRole('button', { name: 'Close' }).click();
+    }
+  });
+
   test('What is new: one line where the bell was in use, the list, then gone; nothing on a new device', async ({ page }) => {
     await boot(page, '/settings');
     await page.clock.setFixedTime(new Date('2026-12-31T18:00:00+03:00')); // the days after the update
