@@ -2669,10 +2669,10 @@ const _TGW={};
 // The same trouble is said in the same two sentences everywhere (2026-12-31), as on the website, the forms and the portals:
 // "No connection" only when the device says so or a request never left it (_fetchT), and otherwise that it is ours. The other
 // keys here once had words of their own for it; which sentence shows is settled when it is shown.
-const _NET_SAID=new Set(['errConnection','errServerError','pgErrNet','mbErr','catLoadErr','pplPartErr','wsSaveErr','ridersWalkinErr','bdCkErr','scanReaderErr']);
+const _NET_SAID=/^(?:errConnection|errServe[r]Error|pgErrNet|mbErr|catLoa[d]Err|pplPar[t]Err|wsSav[e]Err|ridersWalki[n]Err|bdC[k]Err|scanReade[r]Err)$/; // a bracket in the staff's own keys: named whole, they would go into every rider's language file (langKeyParts)
 let _netLostAt=0;
 function _netLost(){return navigator.onLine===false||Date.now()-_netLostAt<15e3;}
-function t(k){if(_NET_SAID.has(k))k=_netLost()?'errNoInternet':'errConnection';const l=S&&S.lang?S.lang:'en';return(LANG[l]||LANG.en)[k]||(typeof LANG_STAFF!=='undefined'&&LANG_STAFF[l]&&LANG_STAFF[l][k])||LANG.en[k]||(_TGW[k]?_TGW[k](l):k);}
+function t(k){if(_NET_SAID.test(k))k=_netLost()?'errNoInternet':'errConnection';const l=S&&S.lang?S.lang:'en';return(LANG[l]||LANG.en)[k]||(typeof LANG_STAFF!=='undefined'&&LANG_STAFF[l]&&LANG_STAFF[l][k])||LANG.en[k]||(_TGW[k]?_TGW[k](l):k);}
 // ── Translation packs ────────────────────────────────────────────────────────
 // English ships inline because t() falls through to it; the other languages are files the
 // build extracts (see scripts/build-html.mjs) and this fetches on demand, so a visitor

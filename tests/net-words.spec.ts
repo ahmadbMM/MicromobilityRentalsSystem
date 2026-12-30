@@ -19,11 +19,11 @@ test('@build both sentences are in every language, and no text brings a third wa
   }
   // Every other English text that sends somebody to look at their connection. Those t() turns into the two above are in
   // _NET_SAID; the rest say what else is wrong or what became of the work, and no new one is taken in.
-  const said = new Set([...(/_NET_SAID=new Set\(\[([^\]]+)\]/.exec(src) as RegExpExecArray)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]));
+  const said = new RegExp((/_NET_SAID=\/(.+?)\/;/.exec(src) as RegExpExecArray)[1]);
   const own = ['webEdErr', 'qclNotSent', 'hlpOffline', 'bkInErr', 'errNoInternet'];
   const en = src;
   const found = [...en.matchAll(/(\w+):'([^']*(?:[Cc]heck (?:your|the) (?:connection|internet|network)|[Cc]onnection (?:error|problem)|look offline)[^']*)'/g)].map((m) => m[1]);
-  expect(found.filter((k) => !said.has(k) && !own.includes(k))).toEqual([]);
+  expect(found.filter((k) => !said.test(k) && !own.includes(k))).toEqual([]);
 });
 
 test('offline, or a request that never left, is "No connection"; an answer that is an error is ours', async ({ page, context }) => {

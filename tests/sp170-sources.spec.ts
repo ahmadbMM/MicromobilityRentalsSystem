@@ -92,15 +92,13 @@ test.describe('@customer:account the link a new account came by', () => {
     await page.goto(url);
     await waitForSb(page);
     await page.evaluate('openAuthModal();switchAuthMode("signup")');
-    await page.fill('#a-first', 'Faisal');
-    await page.fill('#a-last', 'Babalghoum');
-    await page.evaluate('setSignupGender("male")');
-    await page.fill('#a-email', 'faisal@example.com');
-    await page.fill('#a-phone', '0508566560');
-    await page.fill('#a-pwd', 'Zq8xTselah');
+    // Create account's three screens; a screen that has just opened takes no Continue for 0.6 s
+    const next = async () => { await page.waitForFunction('Date.now()-(S._suAt||0)>=600'); await page.click('#auth-form .auth-submit'); };
+    await page.fill('#a-first', 'Faisal'); await page.fill('#a-last', 'Babalghoum'); await page.click('#sgn-male'); await next();
+    await page.fill('#a-email', 'faisal@example.com'); await page.fill('#a-phone', '0508566560'); await page.fill('#a-pwd', 'Zq8xTselah'); await next();
     await page.fill('#a-height', '175');
     await page.fill('#su-em-name', 'Sara Ahmed'); await page.fill('#su-em-phone', '511122233'); await page.selectOption('#su-em-rel', 'sibling');
-    await page.evaluate('S.signupAck=true;doSignup()');
+    await page.click('#su-ack-box'); await next();
     await page.waitForFunction('document.getElementById("auth-modal").style.display==="none"');
     return sent;
   }
