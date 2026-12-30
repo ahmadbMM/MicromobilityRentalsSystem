@@ -606,6 +606,7 @@ function _n6rAfterPaint(list){
   const td=todayStr(),wk=_ssPlus(td,7);
   if(list.some(s=>{const d=_ssDay(s);return d>=td&&d<=wk;}))_wxEnsureForecast();
   if(!S._n6rRota)_n6rRotaLoad();
+  _splWxLoad();
 }
 
 // ── What needs a decision soon, one line a kind (likely full, under-booked, places cut below the riders, short of the
@@ -620,7 +621,7 @@ function _n6rAlertsHtml(live){
     if(go){const g=_n6rGo(s);if(g&&g.short)short.push(s);}});
   const btn=s=>`<button type="button" class="btn-sm btn-muted" data-on-click="${_on('_n6rShow',s.id)}">${esc(shortDate(_ssDay(s))+' · '+_evName(s))}</button>`;
   const line=(l,k,c)=>l.length?`<div class="n6r-al n6r-al-${c}"><strong>${esc(t(k))}</strong>${l.slice(0,6).map(btn).join('')}</div>`:'';
-  const h=line(short,'n6rAlShort','red')+line(over,'n6rAlOver','red')+line(full,'n6rAlFull','amber')+line(low,'n6rAlLow','blue');
+  const h=line(short,'n6rAlShort','red')+line(over,'n6rAlOver','red')+line(full,'n6rAlFull','amber')+line(low,'n6rAlLow','blue')+_splAlertsHtml();
   return h?`<div class="n6r-alerts" role="group" aria-label="${esc(t('n6rBAlerts'))}">${h}</div>`:'';
 }
 function _n6rShow(id){S.sessView='list';selectSessionDetail(id);_pushNav();}

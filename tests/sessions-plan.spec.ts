@@ -9,9 +9,10 @@ const night = (id: string, extra: Record<string, unknown> = {}) => ({
   id, session_date: id.slice(0, 10), day: 'Tuesday', status: 'open', capacity: 20, created_at: 1,
   bike_slots: '{"_time":"21:00 - 23:00","_total":20}', title: '', location: '', draft: false, opens_at: null, ...extra,
 });
-async function open(page: Page, sessions: unknown[], path = '/sessions', more: Record<string, unknown> = {}) {
+async function open(page: Page, sessions: unknown[], path = '/sessions', more: Record<string, unknown> = {}, then?: () => Promise<unknown>) {
   await page.clock.setFixedTime(NOW);
   await stubSupabase(page, { sessions, ...more });
+  if (then) await then(); // routes of the test's own, laid over the stub's
   await unlockStaff(page);
   await page.goto(path);
   await waitForSb(page);
@@ -44,5 +45,70 @@ test.describe('@staff:sessions planning ahead', () => {
     await page.evaluate(`S.sessView='cal';S._n6rCalMode='week';_n6rWkMove(7)`);
     await expect(page.locator('.n6r-wk-day[data-day="2027-01-12"]')).toBeVisible();
     await expect(page.locator('#tab-sessions .spl-ghost')).toHaveCount(0);
+  });
+
+  test('three days before, a draft, an empty crew and a missing place are said with the button that fixes each', async ({ page }) => {
+    await open(page, [
+      night('2027-01-07', { day: 'Thursday', status: 'closed', draft: true }),
+      night('2027-01-08-ev', { day: 'Friday', ride_kind: 'event', event_kind: 'community', title: 'Test Fair' }),
+      night('2027-01-12', { status: 'closed', draft: true }), // a week off: not yet
+    ], '/sessions', { session_rota: [{ id: 'r1', session_id: '2027-01-08-ev', role: 'lead', name: 'Test Lead' }] });
+    const al = page.locator('#tab-sessions .n6r-alerts');
+    await expect(al).toContainText('is still a draft');
+    await expect(al.locator('.spl-why')).toHaveCount(3); // Thursday: draft and crew; Friday: place
+    await expect(al).toContainText('No one on the crew');
+    await expect(al).toContainText('No place set');
+    const kinds = await page.evaluate(`_ntKindsNow().filter(k=>k.k==='sprep').flatMap(k=>k.ids)`);
+    expect(kinds).toEqual(['draft:2027-01-07', 'crew:2027-01-07', 'place:2027-01-08-ev']);
+    await al.getByRole('button', { name: /^Add crew/ }).click();
+    await expect(page.locator('#n6r-rn')).toBeFocused();
+    await page.locator('#tab-sessions').getByRole('button', { name: /^Set the place/ }).click();
+    await expect(page.locator('#sess-edit-form')).toBeVisible();
+  });
+
+  const wx = (r: number, w: number) => ({ hourly: { time: Array.from({ length: 72 }, (_, i) => `2027-01-0${5 + Math.floor(i / 24)}T${String(i % 24).padStart(2, '0')}:00`),
+    precipitation_probability: Array.from({ length: 72 }, (_, i) => (i === 21 ? r : i === 15 ? 99 : 0)), wind_speed_10m: Array.from({ length: 72 }, (_, i) => (i === 22 ? w : 5)) } });
+  const forecast = async (page: Page, r: number, w: number) => {
+    const asked: string[] = [];
+    await page.route(/api\.open-meteo\.com/, (route) => {
+      const u = route.request().url(); if (/hourly=precipitation_probability,wind/.test(u)) asked.push(u);
+      return route.fulfill({ json: /hourly=precipitation/.test(u) ? wx(r, w) : { daily: {} } });
+    });
+    return asked;
+  };
+  const limits = (page: Page, o: object) => page.evaluate(`S.staffOptions={...(S.staffOptions||{}),biz:${JSON.stringify(o)}};renderSessions()`);
+
+  test('no limit set: no forecast is asked for and no warning is offered', async ({ page }) => {
+    let asked: string[] = [];
+    await open(page, [night('2027-01-05')], '/sessions', {}, async () => { asked = await forecast(page, 90, 80); });
+    await limits(page, {});
+    await expect(page.locator('#tab-sessions .sess-ag')).toHaveCount(1);
+    await expect(page.locator('#tab-sessions .spl-wx-line')).toHaveCount(0);
+    expect(asked).toHaveLength(0);
+  });
+
+  test('a forecast past the limit offers the warning with the hours filled in, and only the tap writes it', async ({ page }) => {
+    const patches: string[] = [];
+    page.on('request', (r) => { if (r.method() === 'PATCH' && /\/rest\/v1\/sessions/.test(r.url())) patches.push(r.postData() || ''); });
+    await open(page, [night('2027-01-05')], '/sessions', {}, () => forecast(page, 70, 10));
+    await limits(page, { rain_pct: 60 });
+    const line = page.locator('#tab-sessions .spl-wx-line');
+    await expect(line).toContainText('Rain 70% likely'); // 99% at three in the afternoon is not this session's hour
+    expect(await page.evaluate(`_ntKindsNow().find(k=>k.k==='swx').ids`)).toEqual(['wx:2027-01-05']);
+    expect(patches).toHaveLength(0);
+    await line.getByRole('button').click();
+    await expect(page.locator('#rnw-ft')).toHaveValue('21:00');
+    await expect(page.locator('#rnw-ut')).toHaveValue('23:00');
+    expect(patches).toHaveLength(0);
+    await page.locator('#confirm-modal .btn-primary').click();
+    await expect.poll(() => patches.length).toBe(1);
+    expect(patches[0]).toContain('_rain');
+  });
+
+  test('wind past its own limit is offered too, and says the words speak of rain', async ({ page }) => {
+    await open(page, [night('2027-01-05')], '/sessions', {}, () => forecast(page, 0, 45));
+    await limits(page, { wind_kmh: 40 });
+    await page.locator('#tab-sessions .spl-wx-line button').click();
+    await expect(page.locator('#confirm-modal')).toContainText('The forecast is wind, not rain');
   });
 });

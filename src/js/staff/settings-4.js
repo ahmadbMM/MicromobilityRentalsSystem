@@ -450,6 +450,7 @@ const BIZ_CARDS=[
   ['arrive','harStaff','harBizSub',[['help_kinds','harBizL','helpkinds']]], // what riders can ask for in Account > Riding (card 64): all four until one is switched off; _help_kinds_on in the database
   ['give','gvT','gvBizSub',[['give_kinds','','givekinds']]], // the kinds of session whose place a rider may give to another account (2026-12-25): none until an admin ticks one; _give_ok in the database
   ['gonogo','n6rBizCard','n6rBizCardSub',[['gonogo_on','n6rBizOn','bool']]], // minimum riders and a decision time per session: off until an admin ticks it (2026-11-06, OT02)
+  ['rainwarn','splRainCard','splRainCardSub',[['rain_pct','splRainL','int',[1,100]],['wind_kmh','splWindL','int',[5,150]]]], // the forecast past which Sessions and the bell offer the rain warning: nothing while both are empty (2026-12-30)
   ['privacy','bizCardPrivacy','bizCardPrivacySub',[['pii_mask','bizPiiMask','bool'],['saved_riders','bizSavedRiders','bool']]], // personal data masked on staff screens: off unless ticked (the owner, 2026-10-10)
   ['cistates','n6cStCard','n6cStCardSub',[['checkin_states','','cistates']]], // check-in states staff put on a booking (OT08, 2026-11-07)
   // No-show strikes and wallet fees (2026-11-06, OT03 / OT09): both off until an admin switches them on.

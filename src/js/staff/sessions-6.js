@@ -170,7 +170,7 @@ function _rnwEndOf(s){
   const p=String((parseSlots(s.bike_slots)||{})._time||'').split('-').map(x=>_hhmmToMin(x)),a=p[0],b=p[1]==null?p[0]:p[1],day=Date.parse(_ssDay(s)+'T00:00:00+03:00');
   return a==null||!isFinite(day)?NaN:day+(b+(b<a?1440:0))*6e4;
 }
-function _rnwOpen(sid){
+function _rnwOpen(sid,pre){ // pre: the forecast's hours (_splWxOf), when the warning was offered for them
   if(!_editOk('sessions'))return;
   const ids=(sid?[sid]:(S.sessSel||[])).filter(id=>{const x=_sessGet(id);return x&&x.status!=='deleted';});
   if(!ids.length)return;
@@ -179,11 +179,12 @@ function _rnwOpen(sid){
   // The fields start at the warning the session holds; else from now to the session's end, to 23:00 tonight, or three hours on.
   let f=n,u;
   if(live){f=w.f;u=w.u;}
+  else if(pre&&pre.u>n){f=pre.f;u=pre.u;}
   else{const e=one?_rnwEndOf(s):NaN,late=Date.parse(todayStr()+'T23:00:00+03:00');u=e>n+6e4?e:late>n+6e4?late:n+3*36e5;}
   const loc=ms=>_n6rRiyadhLocal(new Date(ms).toISOString()).split('T'),F=loc(f),U=loc(u);
   const fld=(id,k,type,v)=>`<div class="form-group"><label for="${id}">${t(k)}</label><input id="${id}" type="${type}" dir="ltr" value="${esc(v)}"></div>`;
   _n6rDlg('rnw',esc(t('ssRainBtn'))+' · '+esc(one?_evName(s)+' '+shortDate(_ssDay(s)):t('ssSelN').replace('{0}',ids.length)),
-    `<div class="ss-cust-sub">${t(one?'ssRainSub':'ssRainSubN')}</div>
+    `<div class="ss-cust-sub">${t(one?'ssRainSub':'ssRainSubN')}</div>${pre&&pre.w&&!pre.r?`<div class="ss-cust-sub"><strong>${esc(t('splWindOnly'))}</strong></div>`:''}
     <div class="rain-warn rnw-prev" role="note">${_cuIc('warn',28)}<div class="rain-warn-tx"><strong class="rain-warn-t">${esc(t('wetWarnTitle'))}</strong><span class="rain-warn-b">${esc(t('wetWarnBody'))}</span></div></div>
     <div class="n6r-grid rnw-grid">${fld('rnw-fd','ssRainFromD','date',F[0])}${fld('rnw-ft','ssRainFromT','time',F[1])}${fld('rnw-ud','ssRainUntilD','date',U[0])}${fld('rnw-ut','ssRainUntilT','time',U[1])}</div>`,
     `<button type="button" class="btn-secondary" data-on-click="${_on('closeConfirm')}">${t('cancelBtn')}</button>${live?`<button type="button" class="btn-muted" data-on-click="${_on('_rnwOffGo')}">${t('ssRainOff')}</button>`:''}<button type="button" class="btn-primary" data-on-click="${_on('_rnwSave')}">${t('ssRainShow')}</button>`);
@@ -918,7 +919,7 @@ function renderSessions(){
   // turn off still can (2026-11-06); the breakfast spot, its reveal and closed bike types sit under the name.
   const _byDay=!S.sessGroup||S.sessGroup==='none'||S.sessGroup==='day';
   const _listCard=(s)=>{const d=_sessD(s);const pct=d.cap?Math.round(d.booked/d.cap*100):0;const sel=_shownSessId===s.id;
-    const _more=(_ssShow('bf')&&_bfAt(s)?`<span class="sess-lc-bf">${_artIcon('cup',12)}<bdi>${esc(_bfAt(s)+(_bfMem(s)?' · '+t('bfMemOnly'):''))}</bdi></span>`:'')+(_ssShow('reveal')?_revealStaffHtml(s,'sess-lc-rv'):'')+(_ssShow('types')?_typesClosedLine(s,'sess-lc-tc'):'');
+    const _more=(_ssShow('bf')&&_bfAt(s)?`<span class="sess-lc-bf">${_artIcon('cup',12)}<bdi>${esc(_bfAt(s)+(_bfMem(s)?' · '+t('bfMemOnly'):''))}</bdi></span>`:'')+(_ssShow('reveal')?_revealStaffHtml(s,'sess-lc-rv'):'')+(_ssShow('types')?_typesClosedLine(s,'sess-lc-tc'):'')+_splWxChip(s);
     return`<button type="button" class="sess-lc sess-ag ${_evClass(s)} st-${esc(s.status||'')}${sel?' selected':''}" aria-current="${(sel)?'true':'false'}" data-on-click="${_on("selectSessionDetail",s.id)}">
       <span class="sess-ag-t"><bdi>${esc(_byDay?_sessAt(s):_sessDayWord(s)+' · '+_sessAt(s))}</bdi></span>
       <span class="sess-ag-main"><span class="sess-ag-who">${_ssShow('kind')?_sessMk(s):''}<span class="sess-ag-nm">${esc(_evName(s))}</span>${_ssShow('gender')?_sgChip(s):''}</span>${_more?`<span class="sess-ag-more">${_more}</span>`:''}${_sessExtrasHtml(s,{left:true,wl:true,feat:true,lead:d.badge})}</span>
@@ -955,7 +956,7 @@ function renderSessions(){
             +(isAdmin()?`<button class="btn-sm btn-red" data-on-click="${d.booked>0?_on('_whyLocked','hasBookingsTitle'):_on("deleteSession",id)}" ${d.booked>0?`aria-disabled="true" title="${t('hasBookingsTitle')}"`:''}>${t('deleteBtn')}</button>`:'')],
         ]})}</div>`;
       })()}
-      ${_rnwLine(_selSess)}${_sfpSlot(_selSess)}${_simpleOn()?'':_n6rDetailHtml(_selSess)}<div data-nrc="${esc(_selSess.id)}"></div>
+      ${_splWxLine(_selSess)}${_rnwLine(_selSess)}${_sfpSlot(_selSess)}${_simpleOn()?'':_n6rDetailHtml(_selSess)}<div data-nrc="${esc(_selSess.id)}"></div>
       <div class="sess-detail-rtitle">${t('sessRidersTitle')} <span class="ss-c-muted">(${riders.length})</span></div>
       <div class="sess-detail-riders">${rr}</div>`;
   })():`<div class="sess-detail-empty">${emptyIllustration(ILLUS_CALENDAR,t('sessSelectMsg'))}</div>`;

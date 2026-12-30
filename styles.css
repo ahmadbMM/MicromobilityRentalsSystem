@@ -8826,6 +8826,9 @@ body.view-staff .n6r-wk .cal-name,body.view-staff .n6r-wk .cal-sess em{display:i
 body.view-staff .n6r-wk .cal-sess{min-height:36px;}
 body.view-staff .n6r-wk .cal-sess.spl-ghost{min-height:44px;border:1px dashed var(--sf-ctl);background:none;color:var(--muted);text-align:start;}
 body.view-staff .spl-ghost .spl-g-t{flex:1;min-width:0;}
+#tab-sessions .spl-why{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}
+#tab-sessions .spl-wx{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--orange);}
+#tab-sessions .spl-wx-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 body.view-staff .spl-ghost .spl-g-add{flex:none;font-size:var(--sf-fs-lg);line-height:1;}
 #tab-sessions .n6r-alerts{display:flex;flex-direction:column;gap:6px;margin:0 0 12px;}
 #tab-sessions .n6r-al{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:var(--sf-fs-sm);padding:6px 10px;border-radius:var(--sf-r-xs);border-inline-start:3px solid var(--blue);background:var(--s2);}
