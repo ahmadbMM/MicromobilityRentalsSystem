@@ -362,7 +362,7 @@ self.addEventListener('activate', function (e) {
     .then(function () { return self.registration.unregister(); })
     .catch(function () {})
     .then(function () { return self.clients.matchAll({ type: 'window' }); })
-    .then(function (cs) { cs.forEach(function (c) { c.postMessage({ type: 'shell-updated' }); }); })
+    .then(function (cs) { cs.forEach(function (c) { c.postMessage({ type: 'shell-updated', take: 1e6 }); }); })
     .catch(function () {}));
 });
 `;

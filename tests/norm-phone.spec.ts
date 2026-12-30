@@ -53,7 +53,7 @@ test('bikes, participants and days are counted in Arabic plural forms', async ({
   expect(await say('_nPeople', 3)).toBe('3 مشاركين');
   expect(await say('_nPeople', 15)).toBe('15 مشاركاً');
   expect(await page.evaluate(`_tn('mrInDays', 2)`)).toBe('بعد يومين');
-  expect(await page.evaluate(`_tn('mrInDays', 15)`)).toBe('بعد 15 يوماً');
+  expect(await page.evaluate(`_tn('mrInDays', 15)`)).toBe('بعد 15 يومًا');
   await page.evaluate(`setLang('en')`);
   await expect.poll(() => say('_nBikes', 1)).toBe('1 bike');
   expect(await say('_nBikes', 1)).toBe('1 bike');

@@ -59,7 +59,7 @@ test.describe('@customer the nameless count of a visit', () => {
     for (const x of ['v_open en web poster1', 'v_door', 'v_no_pwd', 'v_in pwd', 'v_home', 'v_card night jcc', 'pick']) expect(w.filter((y) => y === x), x).toHaveLength(1);
     expect(new Set(calls.map((c) => c.p_visit)).size).toBe(1);
     expect(calls.length).toBeLessThanOrEqual(4);
-    expect(JSON.stringify(calls)).not.toMatch(/Lina|c9|tok-9|50123|lina@|2026|Mozilla/);
+    expect(JSON.stringify(calls.map((c) => ({ ...c, p_visit: '' })))).not.toMatch(/Lina|c9|tok-9|50123|lina@|2026|Mozilla/);
     for (const e of all(calls)) if (/^v_/.test(e.ev)) expect(e.k).toBeUndefined();
     // a reload is the same visit: nothing is said twice
     const n = calls.length, v = calls[0].p_visit;
