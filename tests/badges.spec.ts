@@ -650,6 +650,51 @@ test.describe('@customer:account badges', () => {
     expect(await page.evaluate(`_bdrChoices(_mrBadgeList(S.loggedIn)).map(x=>x.b.slug)`)).toEqual(['marshal']);
   });
 
+  // Drove the MicroVan (the user, 2026-12-30: "add a new badge called Drove the MicroVan for driving the micromobility van ...
+  // i want the badge to have the van in it"; migration 20261230160000): staff-given, held only, the van drawn on its medal.
+  const vanCat = [
+    { slug: 'marshal', icon: 'shield', color: 'orange', name: 'Marshal', system: true, auto: false, sort: 10 },
+    { slug: 'microvan', icon: 'microvan', color: 'green', name: 'Drove the MicroVan', system: true, auto: false, sort: 88, held_only: true },
+    { slug: 'first_lap', icon: 'flag', color: 'green', name: 'First Lap', system: true, auto: true, sort: 100 },
+  ];
+
+  test('Drove the MicroVan is out of sight for a rider who does not hold it, and never offered to request', async ({ page }) => {
+    await rider(page, { 'rpc:customer_my_badges': [], 'rpc:badge_catalog': vanCat });
+    await page.waitForFunction('S._bdgCat&&S._bdgCat.length>0&&S._bdgMine&&!S._bdgMine.busy');
+    await page.locator('#mr-badges-more').click();
+    await expect.poll(() => scoutNames(page)).toEqual(['First Lap', 'Marshal']);
+    await expect(page.locator('#tab-account')).not.toContainText('MicroVan');
+    expect(await page.evaluate(`_bdrChoices(_mrBadgeList(S.loggedIn)).map(x=>x.b.slug)`)).toEqual(['marshal']);
+    expect(await page.evaluate(`[BD_SYS.microvan,BDG_HELD_ONLY.has('microvan')]`)).toEqual([['microvan', 'green', 'bdgMicroVan'], true]);
+  });
+
+  test('Drove the MicroVan shows to its holder with the van drawn on the medal, and is named in every language', async ({ page }) => {
+    const held = { slug: 'microvan', icon: 'microvan', color: 'green', name: 'Drove the MicroVan', system: true, note: null, at: '2026-09-01T10:00:00Z' };
+    await rider(page, { 'rpc:customer_my_badges': [held], 'rpc:badge_catalog': vanCat });
+    await page.waitForFunction('S._bdgCat&&S._bdgCat.length>0&&S._bdgMine&&!S._bdgMine.busy');
+    await expect.poll(() => scoutNames(page)).toEqual(['Drove the MicroVan', 'First Lap']);
+    const chip = page.locator('#tab-account .mr-badge', { hasText: 'Drove the MicroVan' });
+    await expect(chip).not.toHaveClass(/locked/);
+    await expect(chip.locator('svg.bdg-m.bdg-van')).toHaveCount(1);
+    // the van as it is: black body, the green M and stripe, the lettering, two wheels; no <g> (.bdg-m g would paint it one colour)
+    const svg = await page.evaluate(`_bdgMedal('microvan','green')`) as string;
+    expect(svg).toContain('fill="#161616"');
+    expect(svg).toContain('stroke="#19f08f"');
+    expect(svg).toMatch(/>micro<\/text>.*>mobility<\/text>.*>MICROVAN<\/text>/);
+    expect(svg.match(/r="2\.7"/g)).toHaveLength(2);
+    expect(svg).not.toContain('<g');
+    // two drawings on one page keep a gradient each
+    const ids = await page.evaluate(`[_bdgMedal('microvan','green'),_bdgMedal('microvan','green')].map(s=>(s.match(/linearGradient id="([^"]+)"/)||[])[1])`) as string[];
+    expect(ids[0]).not.toBe(ids[1]);
+    await chip.click();
+    await expect(page.locator('#badge-pop .badge-pop-about')).toContainText('taking the wheel of the MicroVan');
+    await expect(page.locator('#badge-pop svg.bdg-van')).toHaveCount(1);
+    for (const l of ['fr', 'es', 'pt', 'de', 'id', 'ms', 'tl', 'ru', 'zh', 'ja', 'hi', 'ne', 'bn', 'ur']) {
+      const j = JSON.parse(readFileSync(`i18n/${l}.json`, 'utf8'));
+      for (const k of ['bdgMicroVan', 'bdgMicroVanD', 'bdgMicroVanA']) expect(j[k], `${l} ${k}`).toContain('MicroVan');
+    }
+  });
+
   // Swimming Instructor and each badge's "Customers and members see it" switch (the user, 2026-11-12: "create a swimming
   // instructor badge to only be [visible] to it's holders, add a switch to all badges that has to do with the visibility
   // of the badges to customers and members"): badge_catalog's held_only decides, the app's own list where it has none.

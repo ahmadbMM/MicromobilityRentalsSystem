@@ -63,6 +63,12 @@ make only visible for its holders", then: "its for helping someone from the comm
 him get a job", words in migration 20261112190000): staff-given, a work pass on its lanyard (glyph `pass`) on the gold medal. A rider sees it only
 once they hold it: `BDG_HELD_ONLY` keeps it out of the greyed staff-given badges under Badges to earn, so out of Request a badge
 too (the website's `HELD_ONLY` in `lib/ride-record.ts` the same). A new staff-given badge that should stay out of sight goes in that set.
+Drove the MicroVan (`microvan`, migration 20261230160000; the user, 2026-12-30: "add a new badge called Drove the MicroVan for driving
+the micromobility van ... i want the badge to have the van in it", with two photos of the van): staff-given, held only (`BDG_HELD_ONLY`, the
+website's `HELD_ONLY`, and `held_only` on its row). It has a drawing of its own, not a glyph: `_bdgVan` (icon `microvan`, the website's
+`Medal.tsx` the same) - the black van facing left, the green M running into its stripe, "micro mobility" in white on the panel, on a green
+medal with MICROVAN under it. Every fill is written on its shape and there is no `<g>` (`.bdg-m g` would paint it one colour). Not in the
+icon picker. Words `bdgMicroVan` (+D, +A) in sixteen languages. `tests/badges.spec.ts`.
 Who sees a badge is a switch on every badge (migration 20261112223000; the user, 2026-11-12: "add a switch to all badges that has
 to do with the visibility of the badges to customers and members"): Community > Badges, "Customers and members see it", admins only
 (the catalogue's RLS), `_bdgVisSet`. Off = `badges.held_only` true: only its holders see it (never greyed under Badges to earn,
