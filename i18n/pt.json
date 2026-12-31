@@ -5548,6 +5548,7 @@
   "ivtLog": "Convite copiado · {0} · {1}",
   "ivtAdd": "Adicionar à sessão",
   "ivtMsgOnly": "Só mensagem",
+  "annCopyOne": "Copiar o anúncio",
   "annSkip": "Pular",
   "annSkipped": "Deixado de fora: {0}",
   "annUnskip": "Incluir de novo",

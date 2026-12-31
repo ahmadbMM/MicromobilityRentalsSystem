@@ -383,6 +383,10 @@ wk_paint:`*{day} | {title}*
 Community Members only. 130 SAR per person.`,
 wk_t100r:`*{title} | 23-24 April 2027, Jeddah*
 Register with MicroMobility, rent a bike or bring your own, then enter your race on the T100 website with code MICROMOBILITY15.`,
+wk_alula:`*{day} | {title}*
+{place}
+Check-in {date}, check-out {check_out}
+Community Members only, once the booking is approved.`,
 wk_ktri:`*{day} | {title}*
 {place}
 {time}
@@ -468,6 +472,21 @@ Use *MICROMOBILITY15* when you enter your race on the T100 website. Don't forget
 https://in.registrations.protriathletes.org/saudi-arabia-t100-2027
 
 *Community Members and T100 tag holders*`,
+ann_alula:`{title} with MicroMobility
+
+Check-in: *{day}, {date}*
+Check-out: *{check_out}*
+
+Stay with our community in AlUla for the AlUla Trail Race. Villas for men and villas for women; our team assigns your villa. The stay is paid by bank transfer after your booking is approved.
+
+Booking:
+{booking_link}
+
+Then register for the race on its own page:
+${AL_RACE_URL.replace('{0}','en')}
+
+*Community Members Only*
+Your place is confirmed once your booking is approved`,
 ann_ktri:`{title} with MicroMobility *{day}, {date}*
 
 {time}
@@ -865,6 +884,10 @@ wk_paint:`*{day} | {title}*
 لأعضاء المجتمع فقط. 130 ريال للشخص.`,
 wk_t100r:`*{title} | 23-24 أبريل 2027، جدة*
 التسجيل مع مايكروموبيليتي، مع استئجار دراجة أو إحضار دراجتك، ثم التسجيل في السباق عبر موقع T100 باستخدام الرمز MICROMOBILITY15.`,
+wk_alula:`*{day} | {title}*
+{place}
+الدخول {date}، المغادرة {check_out}
+لأعضاء المجتمع فقط، بعد الموافقة على الحجز.`,
 wk_ktri:`*{day} | {title}*
 {place}
 {time}
@@ -949,6 +972,21 @@ ann_t100r:`*{title}* مع مايكروموبيليتي
 https://in.registrations.protriathletes.org/saudi-arabia-t100-2027
 
 *لأعضاء المجتمع وحاملي وسم T100*`,
+ann_alula:`{title} مع مايكروموبيليتي
+
+الدخول: *{day} {date}*
+المغادرة: *{check_out}*
+
+إقامة مع مجتمعنا في العلا لسباق درب العلا. فلل للرجال وفلل للسيدات، ويحدد فريقنا الفيلا لكل عضو. يُدفع مبلغ الإقامة بتحويل بنكي بعد الموافقة على الحجز.
+
+الحجز:
+{booking_link}
+
+ثم التسجيل في السباق عبر صفحته:
+${AL_RACE_URL.replace('{0}','ar')}
+
+*لأعضاء المجتمع فقط*
+يتأكد مكانك بعد الموافقة على حجزك`,
 ann_ktri:`{title} مع مايكروموبيليتي *{day} {date}*
 
 {time}
@@ -1152,7 +1190,7 @@ function _annVars(s,L){
   const p=_timeText((parseSlots(s.bike_slots)||{})._time).split('-').map(x=>x.trim()).filter(Boolean),g=_gathersTime(s),a=_annTm(p[0],L),b=_annTm(p[1],L),d=_ssDay(s);
   return{title:(L==='ar'&&s.title_ar)||s.title||(ANN_NAME[L]||ANN_NAME.en)[_annType(s)]||'',day:_annDay(d,L),date:_annDate(d,L),
     time:a&&b?a+' – '+b:a,start_time:g?b:a,end_time:g?'':b,meet_time:g?a:'',bikes_from:_needsBike(s)?_annTm(sessionCollectTime(s),L):'',
-    place:_annPlace(s,L),place_link:_annLink(s),instagram:_annIg(s),booking_link:_sessLink(s,L),..._annFriVars(s,L)}; // the session's own link, so WhatsApp shows its headline (2026-12-31)
+    place:_annPlace(s,L),place_link:_annLink(s),instagram:_annIg(s),booking_link:_sessLink(s,L),check_out:_isAl(s)?_annDay(_alOut(s),L)+(L==='ar'?' ':', ')+_annDate(_alOut(s),L):'',..._annFriVars(s,L)}; // the session's own link, so WhatsApp shows its headline (2026-12-31)
 }
 // The Friday Ride's {ride} block, {ride_short} and {meet_head} (a line whose value is empty is dropped, so the heading is whole) (2026-12-21, as the user's 25 Dec message reads): a one-ride
 // date says "*75 km with 475 m elevation gain* (Difficulty level: Hard, *Experienced riders only*) (3 hr ride, <what to
@@ -1203,6 +1241,18 @@ function _annOne(s,L){
 function _annOpen(sun){
   S._ann={sun:/^\d{4}-\d{2}-\d{2}$/.test(String(sun||''))?_wkSunOf(sun):_wkShown(),k:'',lang:_rmLangPref(),skip:[]};
   _tplLoad().then(()=>{if(S._ann)_annRender();});_annRender();_annWords(S._ann.lang);
+}
+// Copy beside a session card (2026-12-31): the message goes straight to the clipboard, in the language last picked here; the toast
+// says which. A type with no text in it, or a phone that refuses the copy, opens the pop-up on that session instead.
+async function _annQuick(sid){
+  const s=_sessGet(sid);if(!s)return;
+  const L=_rmLangPref(),txt=async()=>{await _tplLoad();if(!_langLoaded(L))await loadLangPack(L);const r=_annOne(s,L);if(!r.txt)throw new Error('no text');return r.txt;};
+  try{
+    // Safari takes the copy only inside the tap: it is handed the promise of the text, not the text after a wait
+    if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write)await navigator.clipboard.write([new ClipboardItem({'text/plain':txt().then(x=>new Blob([x],{type:'text/plain'}))})]);
+    else await navigator.clipboard.writeText(await txt());
+    toast(t('caCopied')+' · '+_msgLangLbl(L),'success');
+  }catch(_){S._wkPop=false;S._ann={sun:_wkSunOf(_ssDay(s)),k:s.id,lang:L,skip:[]};_annRender();_annWords(L);}
 }
 // The words of the message's language, not the screen's: this desk may not have fetched them, and the Friday Ride's block fell to English.
 function _annWords(g){if(!_langLoaded(g))loadLangPack(g).then(ok=>{if(ok&&S._ann&&S._ann.lang===g)_annRender();},()=>{});}

@@ -18955,6 +18955,20 @@ body.view-staff .wk-pop .wk-rn{flex:1 1 auto;min-width:0;overflow:hidden;text-ov
 body.view-staff .wk-pop .wk-rt{flex:none;white-space:nowrap;font-size:var(--sf-fs-xs);color:var(--muted);}
 body.view-staff .wk-pop .wk-rs{flex:none;font-size:var(--sf-fs-xs);}
 body.view-staff .wk-pop .wk-earlier{margin-top:4px;font-size:var(--sf-fs-xs);font-weight:600;color:var(--muted);}
+/* Copy announcement (2026-12-31): under a card of the week's columns, beside a row of the phone's week and of the Sessions list */
+body.view-staff .ann-cp{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;}
+body.view-staff #sess-strip .wk-day .ann-cp-w{width:100%;min-width:0;margin-top:-2px;padding-inline:4px;gap:4px;font-size:var(--sf-fs-xs);line-height:1.2;white-space:normal;}
+body.view-staff .ann-cp-row{display:flex;align-items:stretch;gap:6px;min-width:0;}
+body.view-staff .ann-cp-row>:first-child{flex:1 1 0;min-width:0;}
+body.view-staff .ann-cp-row>.ann-cp{min-width:40px;padding-inline:0;}
+body.view-staff #tab-sessions .ann-cp-row{margin:0 0 4px;}
+body.view-staff #tab-sessions .ann-cp-row>.sess-lc.sess-ag{margin:0;}
+@media(min-width:768px){ /* the list pane is narrow: the bar goes over the count, so the name keeps its width */
+  body.view-staff #tab-sessions .ann-cp-row>.ann-cp{min-width:34px;}
+  body.view-staff #tab-sessions .ann-cp-row .sess-ag-end{flex-direction:column;align-items:flex-end;gap:4px;}
+  body.view-staff #tab-sessions .ann-cp-row>.sess-lc.sess-ag{gap:8px;padding-inline:10px;grid-template-columns:auto minmax(0,1fr) auto;}
+}
+@media(max-width:767px){body.view-staff .ann-cp-row>.ann-cp{min-width:44px;}}
 /* The announcements dialog: a type with no text says so, with Write it for an admin */
 body.view-staff .ann-miss{margin:8px 0;padding:10px 12px;border-radius:var(--sf-r-ctl);background:var(--sf-sunken);font-size:var(--sf-fs-sm);}
 body.view-staff .ann-miss p{margin:0 0 6px;}

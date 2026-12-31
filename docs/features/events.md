@@ -363,7 +363,7 @@ ONE_PER_SESSION), ownPrice. `_isAl(s)`, `_alRow(e)` (by the id). Featured as mad
   AlUla's own faces (ProximaSera) and logo are not used: licensed, and none were given.
 - **Staff**: the roster's Race cell (`_alStCell`: distance, villa, reference, receipt chip), mark `flag`, short name
   `snAl`. No entry in the new-session picker: the dates are made by SQL (copy one for a later trip); the editor sets the
-  price, the places, the gender and the dates. No Wallet pass, no announcement text of its own.
+  price, the places, the gender and the dates. No Wallet pass. Its announcement texts came on 2026-12-31 (`wk_alula`, `ann_alula`).
 - **Badge** `alula_trip`: Elephant Rock under the sun (glyph `alula`) on its own medal, sand into clay into rock
   (`BDG_SPECIAL.alula`, `.sp-alula`), earned by a place checked in or finished on the trip, hidden until earned, popped
   once (`cq_bdg_alu_`).

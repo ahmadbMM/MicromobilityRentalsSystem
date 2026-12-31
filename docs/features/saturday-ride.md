@@ -246,6 +246,12 @@ a switch; admins write the texts; the circuit's running hours are fixed text in 
   Announcements list, shows every kind's picture in English and Arabic (`_annPicList`): a tap saves one, Download all is
   one .zip. `_annPicDraw` (announce.js) draws
   it on a canvas from the riders' `--art2-*`, `--kb` and `--ko`, so a new theme needs nothing here; `ANN_NAME` holds the names.
+- **Copy announcement (2026-12-31)**, the user: "besides each session card in staff website put a copy button that copies the
+  announcement message of the session". `_annCpBtn` (core): under each card of the week's columns, beside each row of a phone's
+  week and of the Sessions list; only a session still to come, never a draft, one called off or one behind a tag (`_annCpOk`).
+  `_annQuick` (announce part) copies `_annOne` in the language the announcements' switch was left on and says which; a type with
+  no text, or a refused copy, opens the pop-up on that session. The AlUla trip got its texts with it (`wk_alula`, `ann_alula`,
+  fill-in `{check_out}`). `tests/announce-copy.spec.ts`.
 
 ## When a Saturday ride code closes (2026-12-24, migration 20261224190000)
 The user: "for saturday social ride codes add a date and time to close certain codes add a lot of customizability for

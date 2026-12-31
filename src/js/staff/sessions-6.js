@@ -964,11 +964,12 @@ function renderSessions(){
   const _byDay=!S.sessGroup||S.sessGroup==='none'||S.sessGroup==='day';
   const _listCard=(s)=>{const d=_sessD(s);const pct=d.cap?Math.round(d.booked/d.cap*100):0;const sel=_shownSessId===s.id;
     const _more=(_ssShow('bf')&&_bfAt(s)?`<span class="sess-lc-bf">${_artIcon('cup',12)}<bdi>${esc(_bfAt(s)+(_bfMem(s)?' · '+t('bfMemOnly'):''))}</bdi></span>`:'')+(_ssShow('reveal')?_revealStaffHtml(s,'sess-lc-rv'):'')+(_ssShow('types')?_typesClosedLine(s,'sess-lc-tc'):'')+_splWxChip(s);
-    return`<button type="button" class="sess-lc sess-ag ${_evClass(s)} st-${esc(s.status||'')}${sel?' selected':''}" aria-current="${(sel)?'true':'false'}" data-on-click="${_on("selectSessionDetail",s.id)}">
+    const _cp=_annCpBtn(s); // Copy announcement, beside the card (2026-12-31)
+    return`${_cp?'<div class="ann-cp-row">':''}<button type="button" class="sess-lc sess-ag ${_evClass(s)} st-${esc(s.status||'')}${sel?' selected':''}" aria-current="${(sel)?'true':'false'}" data-on-click="${_on("selectSessionDetail",s.id)}">
       <span class="sess-ag-t"><bdi>${esc(_byDay?_sessAt(s):_sessDayWord(s)+' · '+_sessAt(s))}</bdi></span>
       <span class="sess-ag-main"><span class="sess-ag-who">${_ssShow('kind')?_sessMk(s):''}<span class="sess-ag-nm">${esc(_evName(s))}</span>${_ssShow('gender')?_sgChip(s):''}</span>${_more?`<span class="sess-ag-more">${_more}</span>`:''}${_sessExtrasHtml(s,{left:true,wl:true,feat:true,lead:d.badge})}</span>
       <span class="sess-ag-end">${_ssShow('bar')?`<span class="sess-lc-bar"><span class="ss-fill ${pct>=100?'ss-fill-full':pct>80?'ss-fill-high':'ss-fill-ok'}" data-cssv="${_cssv({'--ss-w':Math.min(100,pct)+'%'})}"></span></span>`:''}<span class="sess-lc-count">${d.booked}/${d.cap}</span></span>
-    </button>`;};
+    </button>${_cp?_cp+'</div>':''}`;};
   const _ssEmpty=_live.length?emptyIllustration(ILLUS_CALENDAR,t('ssNone'),'',`<button type="button" class="btn-secondary" data-on-click="${_on('_ssClear')}">${t('ssClear')}</button>`):emptyIllustration(ILLUS_CALENDAR,t('noSessionsYet'),'',_editOk('sessions')?`<button class="btn-primary" data-on-click="${_on("_on_renderSessions_47",_EV,_EL)}">${t('newSession')}</button>`:'');
   const _selSess=_shownSessId?sessions.find(s=>s.id===_shownSessId&&s.status!=='deleted'):null;
   // The refunds a called-off session left: open until each is given back, then who gave them (2026-12-30).
