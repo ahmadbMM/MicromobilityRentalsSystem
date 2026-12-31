@@ -114,7 +114,7 @@ function _jvAdminLinkOpen(uid){
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_jvAlBack',_EV,_EL)}"><div class="confirm-box vm-dlg" role="dialog" aria-modal="true" aria-labelledby="jv-al-t">
     <div class="cmy-rej-head"><div class="cmy-minw0"><div id="jv-al-t" class="chrome-dt">${esc(t('jvLinkTitle').replace('{0}',p.name||''))}</div></div><button type="button" data-on-click="${_on('closeConfirm')}" aria-label="${esc(t('closeBtn'))}" class="chrome-x x-close">&times;</button></div>
     <div class="vm-dlg-b"><input id="jv-al-q" class="vm-in" type="text" autocomplete="off" aria-label="${esc(t('jvLinkFind'))}" placeholder="${esc(t('jvLinkFind'))}" data-on-input="${_on('_jvAdminLinkQ',_P('value'))}"><div id="jv-al-res" class="vm-res"></div></div></div></div>`;
-  setTimeout(()=>document.getElementById('jv-al-q')?.focus(),40);
+  setTimeout(()=>_focFirst('jv-al-q'),40);
 }
 function _jvAlBack(event,el){if(event.target===el)closeConfirm();}
 // the riders found by name, email or mobile (the Volunteers section's search, kept here so neither part pulls the other into the core)
@@ -779,7 +779,7 @@ function _pckAdmCloseOpen(id){
       <input id="pck-c-at" class="vm-in" type="datetime-local" value="${esc(S._pckC.v)}" min="${_pckAdmLocal(x.in_at)}" max="${_pckAdmLocal(Date.now())}" aria-label="${esc(t('pckAdmLeftBtn'))}" data-on-input="${_on('_pckAdmCloseSet',_P('value'))}">
       <div id="pck-c-h" class="pck-c-h" aria-live="polite">${esc(_pckAdmCloseText(x))}</div>
       <button type="button" class="btn-primary" id="pck-c-go" data-on-click="${_on('_pckAdmClose')}">${esc(t('saveBtn'))}</button></div></div></div>`;
-  setTimeout(()=>document.getElementById('pck-c-at')?.focus(),40);
+  setTimeout(()=>_focFirst('pck-c-at'),40);
 }
 function _pckAdmCloseSet(v){const C=S._pckC;if(!C)return;C.v=String(v||'');const x=_pckAdmOne(C.id),el=document.getElementById('pck-c-h');if(el&&x)el.textContent=_pckAdmCloseText(x);}
 async function _pckAdmClose(){

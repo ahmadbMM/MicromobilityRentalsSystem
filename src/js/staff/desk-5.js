@@ -477,7 +477,7 @@ function _lnfForm(id,bid){
   if(bid&&_qGet(bid)){const e=_qGet(bid);f.bid=String(bid);f.cid=e.customerId||'';}
   V.view='form';V.f=f;_lnfDraw(1);
   if(id)_lnfPhotoRead(f);
-  setTimeout(()=>{const i=document.getElementById('lnf-what');if(i)i.focus();},60);
+  setTimeout(()=>_focFirst('lnf-what'),60);
 }
 function _lnfFill(f,r){r=r||_lnf().all.get(f.id);if(!r)return;Object.assign(f,{sid:r.session_id!=null?String(r.session_id):f.sid,what:r.what||'',place:r.place||'',note:r.note||'',state:r.state||'kept',until:String(r.keep_until||f.until||''),bid:r.booking_id||'',cid:r.customer_id||'',loaded:true});}
 async function _lnfPhotoRead(f){

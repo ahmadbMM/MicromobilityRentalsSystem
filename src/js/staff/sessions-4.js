@@ -133,7 +133,7 @@ function fastCloneSession(id){
     </div>
     <div class="chrome-dact"><button type="button" class="btn-secondary" data-on-click="${_on('closeConfirm')}">${esc(t('cancelBtn'))}</button><button type="button" class="btn-primary" id="fc-go" data-on-click="${_on('_fcGo')}">${esc(t('cloneSessBtn'))}</button></div>
   </div></div>`;
-  setTimeout(()=>document.getElementById('fc-date')?.focus(),30);
+  setTimeout(()=>_focFirst('fc-date'),30);
 }
 function _fcPick(el,k){
   if(!S._fc)return;S._fc.st=k;

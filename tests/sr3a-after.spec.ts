@@ -113,7 +113,9 @@ test.describe('@staff:satride the Saturday ride, round two (sr3a)', () => {
       await p.locator('.sr3a-ride-tg').click();
       await expect(p.locator('.sr3a-ride-tg')).toHaveAttribute('aria-expanded', 'true');
     } else await expect(p.locator('.sr3a-ride-t')).toContainText('Started 12:01');
-    await expect(p.locator('.sr3a-min')).toContainText(/\d+ min riding/);
+    // twelve hours after the start the minutes are left out (a ride nobody finished)
+    if (await page.evaluate(`Date.now()-_stcTm(_sr2Sess()).st<715*6e4`)) await expect(p.locator('.sr3a-min')).toContainText(/\d+ min riding/);
+    else await expect(p.locator('.sr3a-min')).toHaveText(/^(7[12]\d min riding)?$/);
     expect(await page.evaluate(`_sr3aLeads(_sr2Sess())`)).toEqual([]); // the hook the leads list fills
     const g = p.locator('.sr3a-grp');
     await expect(g).toHaveCount(2);

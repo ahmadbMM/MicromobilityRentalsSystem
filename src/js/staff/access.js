@@ -39,7 +39,7 @@ function _mfaPaint(){
     <button type="button" class="btn-primary pin-w100" id="mfa-go" data-on-click="${_on('_mfaGo')}">${t('confirmBtn')}</button>
     <button type="button" class="pin-cancel" data-on-click="${_on('_mfaEnd',false)}">${t('cancelBtn')}</button>
   </div>`;
-  setTimeout(()=>{const i=document.getElementById('mfa-code');if(i)i.focus();},50);
+  setTimeout(()=>_focFirst('mfa-code'),50);
 }
 async function _mfaGo(){
   const D=S._mfaD,i=document.getElementById('mfa-code'),b=document.getElementById('mfa-go');if(!D||!i||b.disabled)return;

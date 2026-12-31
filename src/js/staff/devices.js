@@ -78,7 +78,7 @@ function _rauOpen(){
     <div id="rau-err" class="pin-err" role="alert"></div>
     <button type="button" class="btn-primary pin-w100" id="rau-go" data-on-click="${_on('_rauGo')}">${t('confirmBtn')}</button>
     <button type="button" class="pin-cancel" data-on-click="${_on('_rauEnd',false)}">${t('cancelBtn')}</button></div>`;
-  setTimeout(()=>{const i=document.getElementById('rau-pwd');if(i)i.focus();},50);
+  setTimeout(()=>_focFirst('rau-pwd'),50);
 }
 async function _rauGo(){
   const D=S._rauD,i=document.getElementById('rau-pwd'),b=document.getElementById('rau-go');if(!D||!i||b.disabled)return;

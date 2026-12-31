@@ -81,7 +81,8 @@ test("a bike change at the desk reloads nothing on a customer's page outside My 
   await page.goto('/');
   await waitForSb(page);
   const reads: string[] = [];
-  page.on('request', (r) => { if (r.url().includes('/rest/v1/')) reads.push(r.url()); });
+  // the start-up chain's own question (once per page life) can still be on its way on a slow machine
+  page.on('request', (r) => { if (r.url().includes('/rest/v1/') && !r.url().endsWith('/rpc/customer_race_news')) reads.push(r.url()); });
   await page.evaluate("window.__noWiden=false; S.view='customer'; S.custTab='register'");
   await page.evaluate("_onRt({table:'bikes',eventType:'UPDATE',new:{id:'b1',status:'active'},old:{id:'b1'}})");
   await page.waitForTimeout(1200);

@@ -182,10 +182,12 @@ test.describe('@customer:reserve cx30: the experiences list and the booking step
     const usual = page.locator('#tab-register .reg-tools>.cu-usual'), sw = page.locator('#tab-register .reg-tools>.rc-views');
     await expect(usual).toHaveText(/Book my usual/);
     await expect(page.locator('#tab-register .cu-usual')).toHaveCount(1);
-    const [u, v, tl] = await Promise.all([usual.boundingBox(), sw.boundingBox(), page.locator('#tab-register .reg-tools').boundingBox()]);
-    expect(Math.abs(u!.y + u!.height / 2 - (v!.y + v!.height / 2))).toBeLessThanOrEqual(2); // one row
-    expect(Math.abs(u!.x - tl!.x)).toBeLessThanOrEqual(1); // the usual at the start
-    expect(Math.abs(v!.x + v!.width - (tl!.x + tl!.width))).toBeLessThanOrEqual(1); // the switch at the end
+    await expect(async () => { // once the page has settled in
+      const [u, v, tl] = await Promise.all([usual.boundingBox(), sw.boundingBox(), page.locator('#tab-register .reg-tools').boundingBox()]);
+      expect(Math.abs(u!.y + u!.height / 2 - (v!.y + v!.height / 2))).toBeLessThanOrEqual(2); // one row
+      expect(Math.abs(u!.x - tl!.x)).toBeLessThanOrEqual(1); // the usual at the start
+      expect(Math.abs(v!.x + v!.width - (tl!.x + tl!.width))).toBeLessThanOrEqual(1); // the switch at the end
+    }).toPass({ timeout: 5000 });
     await usual.click(); // still the shortcut it was
     await expect.poll(() => page.evaluate('S.regStep')).toBeGreaterThan(1);
   });

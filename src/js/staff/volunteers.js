@@ -388,7 +388,7 @@ function _vmDlg(title,body,wide){
 // A volunteer's record leads to their account window (s10, item 36): their bookings, details and history, not only the roster.
 function _vmAcct(id){closeConfirm();openAccountHistory(id);}
 // Add one: any account, found by name, mobile or email.
-function _vmAddOpen(){_vmDlg(t('zvAdd'),`<input id="vm-add-q" class="vm-in" type="text" autocomplete="off" aria-label="${esc(t('zvAddSearch'))}" placeholder="${esc(t('zvAddSearch'))}" data-on-input="${_on("_vmAddSearch",_P("value"))}"><div id="vm-add-res" class="vm-res"></div>`);setTimeout(()=>document.getElementById('vm-add-q')?.focus(),40);}
+function _vmAddOpen(){_vmDlg(t('zvAdd'),`<input id="vm-add-q" class="vm-in" type="text" autocomplete="off" aria-label="${esc(t('zvAddSearch'))}" placeholder="${esc(t('zvAddSearch'))}" data-on-input="${_on("_vmAddSearch",_P("value"))}"><div id="vm-add-res" class="vm-res"></div>`);setTimeout(()=>_focFirst('vm-add-q'),40);}
 function _vmFindCusts(q){
   q=String(q||'').trim().toLowerCase();if(q.length<2)return[];
   // A number as it is written (05..., Arabic-Indic digits) finds the account the way the main search does (_phoneHit; bug hunt 2026-11-18).
@@ -429,7 +429,7 @@ function _vmHoursForm(fn,args){
   <div class="ss-form-acts"><button type="button" class="btn-primary" data-on-click="${_on(fn,...args)}">${esc(t('zvAddHours'))}</button></div>`;
 }
 function _vmHoursVals(){return{p_hours:Number(document.getElementById('vm-h')?.value||0),p_on:document.getElementById('vm-h-on')?.value||null,p_session:document.getElementById('vm-h-s')?.value||null,p_note:document.getElementById('vm-h-n')?.value||null};}
-function _vmHoursOpen(id){_vmDlg(`${t('zvAddHours')} · ${_vmName(id)}`,_vmHoursForm('_vmHoursSave',[id]));setTimeout(()=>document.getElementById('vm-h')?.focus(),40);}
+function _vmHoursOpen(id){_vmDlg(`${t('zvAddHours')} · ${_vmName(id)}`,_vmHoursForm('_vmHoursSave',[id]));setTimeout(()=>_focFirst('vm-h'),40);}
 function _vmHoursSave(id){return _busyRun('vmHours',()=>_vmHoursSaveGo(id));} // one add per tap: a second tap while it runs does nothing
 async function _vmHoursSaveGo(id){const r=await _vmRpc('staff_volunteer_hours_add',{p_customer:id,..._vmHoursVals()},'zvHoursAdded');if(r){if(+r.reached>0)_n6vReached([{customer_id:id,hours:r.reached}]);closeConfirm();try{_cfVolPaint(id,true);}catch(_){}if(S.staffTab==='volunteers')renderVolunteers();}}
 function _vmHoursManyOpen(){const n=(_vm().sel||new Set()).size;_vmDlg(`${t('zvAddHours')} · ${t('zvSelected').replace('{0}',String(n))}`,_vmHoursForm('_vmHoursManySave',[]));}

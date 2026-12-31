@@ -190,7 +190,7 @@ function _tmxWin(uid){
   _tmxPaint();_tmxActLoad();
   if(_ibg().rows===null)_ibgLoad().then(_tmxPaint,()=>{});
   if(!S._pt||S._pt.people===null)_ptLoad();
-  setTimeout(()=>{const b=document.getElementById('tmx-x');if(b)b.focus();},30);
+  setTimeout(()=>_focFirst('tmx-x'),30);
 }
 // A profile changed and not saved is asked about first (full review 2026-12-22, app49-10): Escape, a tap outside and the X
 // dropped it without a word. force (true): the question was answered, or the account is gone. then: what follows once it is left.

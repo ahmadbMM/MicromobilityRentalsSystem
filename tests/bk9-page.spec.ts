@@ -51,6 +51,7 @@ test.describe('@customer:bookings bk9 the Bookings page', () => {
     await grid.locator('#up-u12 .mr-up-strip').click(); // one open at a time
     await expect(grid.locator('.wl-open')).toHaveCount(1);
     await expect(grid.locator('#up-u3 .mr-up-strip')).toHaveAttribute('aria-expanded', 'false');
+    await expect(grid.locator('#up-u12 .wl-head')).toBeFocused();
     await page.keyboard.press('Enter'); // its top, from the keyboard, puts it back
     await expect(grid.locator('.wl-open')).toHaveCount(0);
     await expect(grid.locator('#up-u12 .mr-up-strip')).toBeFocused();

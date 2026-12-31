@@ -531,7 +531,7 @@ function _lkUnitHistHtml(id){
   const lab={added:'lkEvAdded',out:'lkOutSvc',back:'lkBackInSvc',retired:'lkRetired',note:'lkEvNote'};
   return`<ul class="lk-ev">${ev.map(e=>`<li><b>${esc(t(lab[e.kind]||'lkEvNote'))}</b>${e.reason?' · '+esc(_lkWhyTxt(e.reason)):''}<span class="lk-muted"> · ${esc(e.by_name||'')} · ${esc(shortDate(_ksaYmd(+new Date(e.at))))}</span></li>`).join('')}</ul>`;
 }
-function _lkResGive(id){S._lkGiveRow=id||null;S._lkGiveTxt='';renderLockers();if(id)setTimeout(()=>{const i=document.getElementById('lk-give-in');if(i)i.focus();},40);}
+function _lkResGive(id){S._lkGiveRow=id||null;S._lkGiveTxt='';renderLockers();if(id)setTimeout(()=>_focFirst('lk-give-in'),40);}
 // The number being typed is kept: a repaint (realtime, the evening read again) rebuilt the box empty, and the digits
 // typed after it made another locker's number (the 2 of a 12)
 function _lkGiveIn(v){S._lkGiveTxt=String(v??'');}

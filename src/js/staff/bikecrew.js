@@ -208,7 +208,7 @@ function _bcwFleetHtml(){
 function _bcwFf(k){_bcw().ff=k;_bcwPaint();}
 function _bcwFind(el){const B=_bcw();B.q=String(el.value||'').slice(0,40);const p=el.selectionStart;_bcwPaint();const i=document.getElementById('zk-q');if(i){i.focus();try{i.setSelectionRange(p,p);}catch(_){}}}
 // ── The pop-ups (centred): give / swap, return, report ──
-function _bcwGiveOpen(id){const B=_bcw();B.dlg={k:'give',id,typed:'',msg:'',photo:'',up:false};_bcwPaint();setTimeout(()=>{const i=document.getElementById('zk-bno');if(i)i.focus();},0);}
+function _bcwGiveOpen(id){const B=_bcw();B.dlg={k:'give',id,typed:'',msg:'',photo:'',up:false};_bcwPaint();setTimeout(()=>_focFirst('zk-bno'),0);}
 // The camera for one rider: the next sticker read is their bike. The rider stands in the camera's title; closed without a scan, nothing is given.
 function _bcwScanFor(id){
   const B=_bcw(),r=B.rows.find(x=>x.id===id);if(!r||B.busy)return;

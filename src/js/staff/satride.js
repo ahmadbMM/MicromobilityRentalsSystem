@@ -625,7 +625,7 @@ function _sr3kPaint(first){
     </div>
     <div id="sr3k-err" role="alert" class="sr2-pop-err">${esc(w.err||'')}</div>
     <div class="modal-footer"><button type="button" class="btn-secondary" data-on-click="${_on('_sr3kClose')}">${esc(t('closeBtn'))}</button><button type="button" id="sr3k-go" class="btn-primary"${_sr3kOk(w)?'':' disabled'}${w.busy?' aria-busy="true"':''} data-on-click="${_on('_sr3kGo')}">${esc(t(w.busy?'ciSending':w.ci?'sr2WalkGo':'sr3kAdd'))}</button></div></div></div>`;
-  if(first)setTimeout(()=>{const i=document.getElementById(w.mode==='acct'?'sr2-wk-q':'sr3k-nm');if(i)try{i.focus();}catch(_){}},60);
+  if(first)setTimeout(()=>_focFirst(w.mode==='acct'?'sr2-wk-q':'sr3k-nm'),60);
 }
 // a typed field keeps its node: only the notice and the button follow it
 function _sr3kSoft(){

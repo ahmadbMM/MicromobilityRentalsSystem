@@ -215,6 +215,8 @@ test.describe('@staff:satride the Saturday ride walk-in and booking numbers', ()
     await pop(page).locator('#sr3k-nm').fill('Someone Else');
     await pop(page).locator('#sr3k-ph').fill('0550000004');
     await expect(pop(page).locator('.sr3k-dup')).toContainText('Yousef Nasser');
+    // the pop-up's own first focus comes a moment later: it never takes the mobile's place while it is being typed
+    expect(await page.evaluate(`(async()=>{_sr3kPaint(true);document.getElementById('sr3k-ph').focus();await new Promise(r=>setTimeout(r,200));return document.activeElement.id;})()`)).toBe('sr3k-ph');
     // ...said, but a family member sharing the number can still be added; the same name cannot (full review 2026-12-22)
     await opt(page, 'Yes').click();
     await opt(page, /^Beginner/).click();

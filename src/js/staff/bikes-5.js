@@ -46,7 +46,7 @@ function renderOptListModal(){
       </div>
     </div></div>`;
 }
-function _optListAdd(){const o=S._optEdit;if(!o)return;const v=String(o.add||'').trim();if(!v)return;if(!o.items.some(it=>it.v===v))o.items.push({v,orig:null});o.add='';renderOptListModal();setTimeout(()=>document.getElementById('optlist-add')?.focus(),60);}
+function _optListAdd(){const o=S._optEdit;if(!o)return;const v=String(o.add||'').trim();if(!v)return;if(!o.items.some(it=>it.v===v))o.items.push({v,orig:null});o.add='';renderOptListModal();setTimeout(()=>_focFirst('optlist-add'),60);}
 function closeOptListModal(){S._optEdit=null;renderOptListModal();}
 async function _optListSave(){
   const o=S._optEdit;if(!o)return;

@@ -65,7 +65,7 @@ function _mrDraw(){
      ${r.onlyWallet?'':`<button type="button" id="mny-mr-go" class="btn-red mny-go" data-on-click="${_on("_mrGo")}">${t(r.kind==='refund'?'cashRefund':'cashVoid')}</button>`}`),
     r.code?null:'.mny-chip');
 }
-function _mrPick(c){if(!S._mr)return;S._mr.code=c;S._mr.err='';_mrDraw();if(c==='other')setTimeout(()=>{const n=document.getElementById('mny-mr-note');if(n)n.focus();},50);}
+function _mrPick(c){if(!S._mr)return;S._mr.code=c;S._mr.err='';_mrDraw();if(c==='other')setTimeout(()=>_focFirst('mny-mr-note'),50);}
 function _mrNote(v){if(!S._mr)return;S._mr.note=String(v||'');}
 // The note, judged once it is left: Other with nothing written says so then (and a note written clears it). The message
 // changes in place: redrawing the dialog on a blur replaced the Void button between its mousedown and its click, so a

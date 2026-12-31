@@ -102,7 +102,7 @@ async function _fupOpen(cid){
       </div>
       <div class="chrome-dact"><button type="button" class="btn-secondary" data-on-click="${_on("closeConfirm")}">${t('cancelBtn')}</button><button type="button" class="btn-primary" id="fup-save" data-on-click="${_on("_fupSave")}">${esc(t('afuSave'))}</button></div>
     </div></div>`;
-  setTimeout(()=>{const n=document.getElementById('fup-note');if(n)n.focus();},20);
+  setTimeout(()=>_focFirst('fup-note'),20);
 }
 async function _fupSave(){
   const cid=S._fupCid,er=document.getElementById('fup-err');if(!cid||S._fupBusy)return;
@@ -447,7 +447,7 @@ function _prdFamOpen(cid){
       </div>
       <div class="chrome-dact"><button type="button" class="btn-secondary" data-on-click="${_on("closeConfirm")}">${t('closeBtn')}</button></div>
     </div></div>`;
-  setTimeout(()=>{const n=document.getElementById('prd-fq');if(n)n.focus();},20);
+  setTimeout(()=>_focFirst('prd-fq'),20);
 }
 function _prdFamFind(q){
   const el=document.getElementById('prd-fres');if(!el)return;

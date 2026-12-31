@@ -298,7 +298,7 @@ function _sgAhSec(c){
       ${open?`<div class="sg-dis"><input id="sg-why" type="text" maxlength="300" placeholder="${esc(t('sgReasonPh'))}" aria-label="${esc(t('sgReasonPh'))}" data-on-keydown="${_on('_sgWhyKey',_EV,cid,x.kind,x.key)}"><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_sgDismiss',cid,x.kind,x.key)}">${esc(t('sgDismiss'))}</button><button type="button" class="btn-sm btn-muted" data-on-click="${_on('_sgAskOff')}">${esc(t('cancelBtn'))}</button></div>`
         :`<div class="sg-acts"><button type="button" class="btn-sm btn-primary" data-on-click="${_on(...x.go)}">${esc(t('sgAccept'))}</button><button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_sgAskOn',k)}">${esc(t('sgDismiss'))}</button></div>`}</li>`;}).join('')}</ul></div>`;
 }
-function _sgAskOn(k){S._sgAsk=k;S._sgV=(S._sgV||0)+1;_ahRender(true);setTimeout(()=>{const i=document.getElementById('sg-why');if(i)i.focus();},0);}
+function _sgAskOn(k){S._sgAsk=k;S._sgV=(S._sgV||0)+1;_ahRender(true);setTimeout(()=>_focFirst('sg-why'),0);}
 function _sgAskOff(){S._sgAsk=null;S._sgV=(S._sgV||0)+1;_ahRender(true);}
 function _sgWhyKey(ev,cid,kind,key){if(ev.key==='Enter'){ev.preventDefault();_sgDismiss(cid,kind,key);}else if(ev.key==='Escape'){ev.preventDefault();_sgAskOff();}}
 async function _sgDismiss(cid,kind,key){

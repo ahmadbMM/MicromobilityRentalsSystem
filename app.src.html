@@ -12852,7 +12852,7 @@ function _runNeedsFor(sess,r,em){const nd=_runNeeds(r,em);return _runAll(sess)?{
 function _runD(){const c=S.loggedIn||getSession(),id=c&&c.id;if(!S._runDraft||S._runDraft.id!==id)S._runDraft={id};return S._runDraft;}
 function _runIn(k,el){_runD()[k]=el.value;_fieldOk(el);}
 function _runDob(v){_runD().dob=v;}
-function _runEmEdit(){_runD().emEdit=true;renderRegister();setTimeout(()=>{const el=document.getElementById('run-em-name');if(el)el.focus();},0);}
+function _runEmEdit(){_runD().emEdit=true;renderRegister();setTimeout(()=>_focFirst('run-em-name'),0);}
 function setRunKm(km){if(!_runKmOk(km))return;S.regRunKm=Number(km);renderRegister();}
 function _runPanelHtml(sess){
   const acc=S._runAcc,em=S._em;
@@ -16161,7 +16161,7 @@ function _vlSetGender(g){_runD().gender=g;const V=_vlD();if(V.race&&VL_RACE_G[V.
 function _vlSetRace(r){const V=_vlD();if(V.race===r)return;V.race=r;V.peek=null;if(!_vlIsDbl(r))V.mode='new';renderRegister();}
 function _vlSetDiv(d){_vlD().div=d;renderRegister();}
 function _vlSet(k,v){const V=_vlD();V[k]=(k==='t5k'&&V[k]===v)?null:v;renderRegister();}
-function _vlMode(m){const V=_vlD();if(V.mode===m)return;V.mode=m;V.peek=null;renderRegister();if(m==='join')setTimeout(()=>{const el=document.getElementById('vl-code');if(el)el.focus();},0);}
+function _vlMode(m){const V=_vlD();if(V.mode===m)return;V.mode=m;V.peek=null;renderRegister();if(m==='join')setTimeout(()=>_focFirst('vl-code'),0);}
 function _vlCodeIn(el){_vlD().code=el.value;_fieldOk(el);}
 function _on_vlPanel_1(event,el){if(event.key==='Enter'){event.preventDefault();_vlPeek();}}
 // What a code names before joining it (vl_team_peek): the race, the division, the partner's first name,
@@ -21268,7 +21268,7 @@ function renderPinModal(){
       <button class="pin-cancel" data-on-click="${_on("closePinModal")}">${t('cancelBtn')}</button>
     </div>
   </div>`;
-  setTimeout(()=>document.getElementById('staff-auth-email')?.focus(),50);
+  setTimeout(()=>_focFirst('staff-auth-email'),50);
 }
 
 async function _staffAuthSubmit(){
@@ -32630,7 +32630,7 @@ function _accEm2Html(cust,ev){
 function _accEmPaint(){const h=document.getElementById('acc-em-host'),c=S.loggedIn||getSession();if(h&&c)h.innerHTML=_accEmHtml(c);_accRowsPaint();}
 function _accEmRetry(){_emLoad(S.loggedIn||getSession(),true);_accEmPaint();}
 function _accEmIn(k,el){const c=S.loggedIn||getSession(),id=c&&c.id;if(!S._accEmD||S._accEmD.id!==id)S._accEmD={id};S._accEmD['em'+k]=el.value;_fieldOk(el);}
-function _accEmEdit(){const c=S.loggedIn||getSession();S._accEmD={id:c&&c.id,edit:true};_accEmPaint();setTimeout(()=>{const el=document.getElementById('acc-em-name');if(el)el.focus();},0);}
+function _accEmEdit(){const c=S.loggedIn||getSession();S._accEmD={id:c&&c.id,edit:true};_accEmPaint();setTimeout(()=>_focFirst('acc-em-name'),0);}
 function _accEmCancel(){const c=S.loggedIn||getSession();S._accEmD={id:c&&c.id};_accEmPaint();}
 async function saveEmergency(){
   const c=S.loggedIn||getSession();if(!c||!c.session_token)return;
@@ -53508,7 +53508,7 @@ function showRiderWalkin(){
   const pre=(S.ridersSession&&S.ridersSession!=='all'&&sess.some(s=>s.id===S.ridersSession))?S.ridersSession:(sess[0]?sess[0].id:'');
   S._rw={session:pre,company:'',badge:'',name:'',cc:'+966',phone:'',height:'',type:'',checkin:_rwTonight(pre),err:'',saving:false,riders:[],dup:null,dupChoice:'',retry:false};
   renderRiderWalkin();
-  setTimeout(()=>{const el=document.getElementById('rw-badge');if(el)el.focus();},0);
+  setTimeout(()=>_focFirst('rw-badge'),0);
 }
 function closeRiderWalkin(){const m=document.getElementById('rider-walkin-modal');if(m){m.style.display='none';m.innerHTML='';}S._rw=null;}
 // Close and a tap outside wait for a save in flight (full review 2026-12-22): closed mid-save, the form was gone when the
@@ -53540,7 +53540,7 @@ function showRiderEdit(id){
   // scanner-resume that its Close button carries.
   {const pm=document.getElementById('rider-modal');if(pm){pm.style.display='none';pm.innerHTML='';}S._riderModalId=null;}
   renderRiderWalkin();
-  setTimeout(()=>{const el=document.getElementById('rw-name');if(el)el.focus();},0);
+  setTimeout(()=>_focFirst('rw-name'),0);
 }
 function _rwInput(k,v){if(S._rw)S._rw[k]=v;}
 // Companions on the same booking (name, height, bike type): they ride under the employee's

@@ -81,7 +81,7 @@ function _sftAnsOpen(cid,bid){
       <label class="sft-cmp"><input type="checkbox" id="sft-c"> ${esc(t('sftComplaint'))}</label></div>
     <div class="chrome-dact"><button type="button" class="btn-secondary" data-on-click="${_on("closeConfirm")}">${esc(t('cancelBtn'))}</button><button type="button" class="btn-primary" id="sft-go" data-on-click="${_on('_sftAnsSave',cid,bid)}">${esc(t('saveBtn'))}</button></div>
   </div></div>`;
-  setTimeout(()=>{const a=document.getElementById('sft-a');if(a)a.focus();},30);
+  setTimeout(()=>_focFirst('sft-a'),30);
 }
 async function _sftAnsSave(cid,bid){
   const a=document.getElementById('sft-a'),body=String(a?a.value:'').trim().slice(0,2000),cmp=!!(document.getElementById('sft-c')||{}).checked;
