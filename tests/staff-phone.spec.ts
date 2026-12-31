@@ -49,7 +49,7 @@ test('the personal mobiles are no longer in the shipped page', async ({ page }) 
   // No Saudi mobile at all but the PUBLISHED business contacts (the footer's, in wa.me links and
   // schema.org, the members dialog's WhatsApp, and Forgot password's own WhatsApp, the owner's pick of
   // 2026-10-11, also the footer's Tech support line): a staff member's own mobile is never shipped.
-  const published = new Set(['966566668818', '966534423513', '966579543997']);
+  const published = new Set(['966566668818', '966534423513', '966579543997', '966552787400']); // the last is the JCC Ambulance (the user, 2026-12-31)
   const mobiles = [...(html + js).matchAll(/(?<!\d)(?:\+?966|0)(5\d{8})(?!\d)/g)].map((m) => '966' + m[1]);
   expect(mobiles.filter((n) => !published.has(n))).toEqual([]);
 });

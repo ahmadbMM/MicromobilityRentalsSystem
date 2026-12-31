@@ -12266,8 +12266,8 @@ body:not(.view-staff) .tk-dnt{display:flex;flex-direction:column;gap:2px;margin:
 body:not(.view-staff) .tk-know{display:grid;gap:4px;margin:10px 0 0;font-size:var(--fs-14,14px);line-height:1.4;overflow-wrap:anywhere;}
 body:not(.view-staff) .ticket-card .cu-tr-row + .tk-know{margin-top:12px;}
 /* the circuit's Lost and Found and Ambulance numbers (2026-12-31): label and number on one line, a 44px tap on the number */
-body:not(.view-staff) .tk-know.jcc-tk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:44px;margin-top:4px;}
-body:not(.view-staff) .tk-know.jcc-tk + .jcc-tk{margin-top:0;}
+body:not(.view-staff) .jcc-tk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:44px;margin-top:4px;font-size:var(--fs-14,14px);line-height:1.4;}
+body:not(.view-staff) .jcc-tk + .jcc-tk{margin-top:0;}
 body:not(.view-staff) .jcc-tk .jcc-num{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:var(--fw-strong,700);text-decoration:underline;text-underline-offset:2px;}
 body:not(.view-staff) .ev-info-facts .jcc-num{position:relative;}
 body:not(.view-staff) .ev-info-facts .jcc-num::after{content:'';position:absolute;inset:-4px -10px;}
@@ -22454,7 +22454,7 @@ body:not(.view-staff) .osd-hero-l{margin-top:4px;font-size:var(--fs-14);opacity:
 .lvl-chips .toggle-btn{display:inline-flex;align-items:center;}
 .lvl-cards{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;}
 .lvl-cards>input{flex:none;}
-.ss-nrt{min-height:44px;margin-top:4px;}
+.ss-nrt{min-height:44px;margin-top:4px;font-size:var(--fs-14,14px);line-height:1.4;}
 .ss-nrt[hidden]{display:none;}
 
 /* ── The sc round, roster (2026-12-22): bulk holds, waitlist line, owing, row weight, presence, per minute ── */

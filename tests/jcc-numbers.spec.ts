@@ -29,7 +29,7 @@ async function rider(page: Page, rows: Record<string, unknown>[], at = '2099-01-
 test.describe('@customer:bookings the circuit\'s Lost and Found and Ambulance', () => {
   test('which sessions are at the circuit: Open Sports Day, Petromin and Victory Lap; never one elsewhere or at a place not known', async ({ page }) => {
     await rider(page, []);
-    const at = (s: unknown) => page.evaluate(`_atJcc(${JSON.stringify(s)})`);
+    const at = (s: unknown) => page.evaluate(`_jccTkHtml(${JSON.stringify(s)})!==''`);
     for (const s of [osd, pm, vl]) expect(await at(s), s.id).toBe(true);
     for (const s of [yoga, sat]) expect(await at(s), s.id).toBe(false);
     expect(await at({ ...osd, location: 'Sharafeyah Branch' })).toBe(false);

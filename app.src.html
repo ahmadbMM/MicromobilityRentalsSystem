@@ -7187,8 +7187,9 @@ function _atJcc(s){
   const l=_sessLoc(s);if(l)return l==='JCC';
   return['jcc','petromin','snd96'].includes(_rideKind(s))&&!_ownMapUrl(s)&&!_meetLL(s)&&!_meetNm(s);
 }
-function _jccNums(s){return _atJcc(s)?JCC_NUMS.map(([k,tel,txt])=>[t(k),`<a class="jcc-num" href="tel:${tel}" aria-label="${esc(t(k)+' '+txt)}"><bdi dir="ltr" translate="no">${txt}</bdi></a>`]):[];}
-function _jccTkHtml(s){return _jccNums(s).map(([k,h])=>`<div class="tk-know jcc-tk"><span class="cu-k10">${esc(k)}</span>${h}</div>`).join('');}
+// All of it is in the rider part 'info' (scripts/split-staff.mjs), which the phone keeps for no signal: app.js has no room.
+function _jccNumHtml(i){const[k,tel,txt]=JCC_NUMS[i];return`<a class="jcc-num" href="tel:${tel}" aria-label="${esc(t(k)+' '+txt)}"><bdi dir="ltr" translate="no">${txt}</bdi></a>`;}
+function _jccTkHtml(s){return _atJcc(s)?JCC_NUMS.map(([k],i)=>`<div class="jcc-tk"><span class="cu-k10">${esc(t(k))}</span>${_jccNumHtml(i)}</div>`).join(''):'';}
 function _venueName(s){
   if(!s)return'';
   if(_meetHeld(s))return t('meetPointLbl'); // a held ride without its link still meets at a point, never the circuit
@@ -16863,7 +16864,7 @@ function _infoFacts(s,next){
   if(_meetHeld(s))rows.push([t('infoWhere'),esc(t('meetPointLbl'))]); // its link not in the row: no map, never the circuit's
   else{const href=_ownMapUrl(s)||(k==='runher'||k==='rm10k'||k==='alula'?'':DIRECTIONS_URL);
   {const mn=_moreMeetTxt(s),P=_placeOf(s);rows.push([t('infoWhere'),esc(_venueName(s))+(_plRich(P)?` · <button type="button" class="ev-info-map" aria-haspopup="dialog" data-on-click="${_on('_plOpen',s.id)}">${t('infoMap')}</button>`:href?` · <a href="${esc(href)}" target="_blank" rel="noopener">${t('infoMap')}</a>`:'')+(mn?`<br><bdi>${esc(mn)}</bdi>`:'')+(P&&(P.ticks||[]).length?_plTicksHtml(P.ticks):'')]);}}
-  rows.push(..._jccNums(s)); // the circuit's Lost and Found and Ambulance (2026-12-31)
+  if(_atJcc(s))rows.push([t('jccLost'),_jccNumHtml(0)],[t('jccAmb'),_jccNumHtml(1)]); // the circuit's Lost and Found and Ambulance (2026-12-31)
   if(_ptOf(s).length)rows.push([t('ptLbl'),_ptRowHtml(s)]); // what staff confirmed for a women's or men's pool date
   {const ig=_sessIgLink(s,'ev-info-ig');if(ig)rows.push([t('socInstagram'),ig]);} // the venue's Instagram (2026-11-13)
   if(k==='runher')rows.push([t('runKmLabel'),esc(RUN_KMS.map(_runKmTxt).join(' · '))]);
@@ -27127,7 +27128,6 @@ function renderBookingTicket(entries,opts){
       ${_tkTypeOutHtml(sess,g,past?'past':opts.card?'card':'')}
       ${_tkGatherHtml(sess,g,past?'past':opts.card?'card':'')}
       ${_tkBringHtml(sess,g,past?'past':opts.card?'card':'')}
-      ${(!past||_today)?_jccTkHtml(sess):''}
       ${_isRace(sess)?_vlTkHtml(g,sess,past):''}
       ${_isDefe(sess)&&!past?_defeKitHtml()+_defeRegHtml(primary):''}
       ${_isBu(sess)&&!past?_buKitHtml(opts.card)+_defeRegHtml(primary):''}
@@ -27155,6 +27155,7 @@ function renderBookingTicket(entries,opts){
           </div>`;
         }).join('');
       })(),opts.card)}
+      ${(!past||_today)?_jccTkHtml(sess):''}
       ${_lkTkHtml(g,sess,past,opts.lk)}
       ${(_isBlood(sess)||_allWl||_vlKamin(sess))?'':`<div class="cu-tk-total">
         <span class="cu-tk-total-k">${_totLbl(_sum,sess)}</span>
