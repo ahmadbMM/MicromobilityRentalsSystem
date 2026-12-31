@@ -219,7 +219,8 @@ a switch; admins write the texts; the circuit's running hours are fixed text in 
   - Fill-ins (`ANN_FILLS`, `_annVars`): title (title_ar in Arabic, else the type's name), day, date ("16th of November" /
     "16 نوفمبر"), time ("7:00 PM – 9:00 PM"), start_time, end_time, meet_time (a ride that gathers stores "gathering -
     start": meet_time / start_time; the farm's arrival / dinner), bikes_from (`sessionCollectTime`, bike kinds only),
-    place, place_link (meet_url, the pin, or the circuit's for jcc / Petromin), instagram (`bike_slots._ig`),
+    place, place_link (`_annLink`: meet_url, the pin, the circuit's, the Saturday ride's start for wed / ktbus, else a map
+    search of the place's name; empty while the meeting point is held), instagram (`bike_slots._ig`),
     booking_link. A line whose fill-in is empty is left out (`_tplFill`).
   - The built-in texts are `ANN_TPL` in the part (en + ar): wk_ head, foot, jcc, petromin, saturday, swim_m, swim_f
     (the user's "option A" schedule of 2026-11-16) and ann_ jcc, petromin (micromobility.sa/petromin), swim_m (the

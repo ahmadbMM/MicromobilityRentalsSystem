@@ -9,6 +9,7 @@
 // rm_ride). English, Arabic on the switch; a language the type has no text in is missing in that language only.
 // The built-in texts are ANN_TPL, which only this part carries (_annDef answers _tplDefault and the editor).
 const ANN_JCC_MAP='https://maps.app.goo.gl/zJLjmiaJgfJDKQwY7'; // the circuit's pin, as the page's own address gives it
+const ANN_POOL_MAP='https://maps.app.goo.gl/YNkckRBXt5Z3r3pf6'; // the men's pool, for a session staff gave no link of its own
 const ANN_MON={en:['January','February','March','April','May','June','July','August','September','October','November','December'],
   ar:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']};
 // A session with no title of its own is called by its type.
@@ -241,7 +242,7 @@ Booking:
 
 Meet Up Location:
 Gate 8, Al Andalus Private School, Az Zahra Branch
-https://maps.app.goo.gl/YNkckRBXt5Z3r3pf6
+{place_link}
 
 *No Registration & QR Code = No Participation*
 *No Speedos Allowed, Shorts or Suits Only*
@@ -529,6 +530,9 @@ The T100 Triathlon World Tour comes to Jeddah, and our community races it togeth
 Booking:
 {booking_link}
 
+Location: {place}
+{place_link}
+
 *Races*
 - 100km Triathlon: 2 km swim, 80 km bike, 18 km run (relay option)
 - Sprint Triathlon: 750 m swim, 20 km bike, 5 km run (relay option)
@@ -556,6 +560,9 @@ Villas for men and villas for women; our team assigns your villa. The stay is pa
 
 Booking:
 {booking_link}
+
+Location: {place}
+{place_link}
 
 Then register for the race on its own page:
 ${AL_RACE_URL.replace('{0}','en')}
@@ -872,7 +879,7 @@ ann_swim_m:`*جلسة السباحة للرجال من مايكروموبيلي�
 
 موقع التجمّع:
 البوابة 8، مدارس الأندلس الأهلية، فرع الزهراء
-https://maps.app.goo.gl/YNkckRBXt5Z3r3pf6
+{place_link}
 
 *لا مشاركة دون تسجيل ورمز QR*
 *لا يُسمح بالسبيدو، الشورت أو بدلة السباحة فقط*
@@ -1157,6 +1164,9 @@ ann_t100r:`*{title} مع مايكروموبيليتي*
 الحجز:
 {booking_link}
 
+الموقع: {place}
+{place_link}
+
 *السباقات*
 - ترايثلون 100 كم: سباحة 2 كم، دراجة 80 كم، جري 18 كم (مع خيار التتابع)
 - ترايثلون السبرنت: سباحة 750 م، دراجة 20 كم، جري 5 كم (مع خيار التتابع)
@@ -1184,6 +1194,9 @@ ann_alula:`*{title} مع مايكروموبيليتي*
 
 الحجز:
 {booking_link}
+
+الموقع: {place}
+{place_link}
 
 ثم التسجيل في السباق عبر صفحته:
 ${AL_RACE_URL.replace('{0}','ar')}
@@ -1434,10 +1447,18 @@ function _annPlace(s,L){
   const Lp=LANG[L]||LANG.en;
   return loc&&_own(VENUE_WORD,loc)?(Lp[VENUE_WORD[loc]]||LANG.en[VENUE_WORD[loc]]||loc):loc;
 }
+// The session's location link: its own, its pin, else where its kind meets, else a map search of the place it names (the
+// user, 2026-12-31: "make sure to add each session's location link"). None while the meeting point is held back.
 function _annLink(s){
   const u=_safeUrl(s.meet_url);if(u)return u;
   const la=Number(s.meet_lat),ln=Number(s.meet_lng);if(s.meet_lat!=null&&s.meet_lng!=null&&isFinite(la)&&isFinite(ln))return`https://maps.google.com/?q=${la},${ln}`;
-  return _annCirc(s)||String(s.location||'')==='JCC'?ANN_JCC_MAP:'';
+  if(_plHeld(s))return'';
+  const loc=String(s.location||'').trim();
+  if(_annCirc(s)||loc==='JCC')return ANN_JCC_MAP;
+  if(_isWed(s)||_isKtbus(s))return _wcMeetUrl(); // both gather where the Saturday ride starts
+  if(_annType(s)==='swim_m')return ANN_POOL_MAP;
+  const at=String(s.meet_name||'').trim()||(_own(VENUE_WORD,loc)?LANG.en[VENUE_WORD[loc]]:loc);
+  return at?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(at+(_own(VENUE_KEY,loc)?', Jeddah':', Saudi Arabia')):'';
 }
 function _annIg(s){const h=String((parseSlots(s.bike_slots)||{})._ig||'').trim().replace(/^@/,'');return /^[A-Za-z0-9._]{1,30}$/.test(h)?`https://www.instagram.com/${h}/`:'';}
 // One session's fill-ins in English or Arabic. A ride that gathers stores "gathering - start" (the Saturday ride's
@@ -1490,7 +1511,7 @@ function _annWeek(sun,L,skip){
   return{txt:[head,...ss.map(s=>_tplFill(_annSrc('wk_'+_annType(s),L),{..._annVars(s,L),booking_link:CA_SITE+'/'})),foot].filter(x=>x&&x.trim()).join('\n\n')};
 }
 function _annOne(s,L){
-  const k=_annType(s);if(k==='saturday'){const x=_rmRideText(s,L,_sessLink(s,L));return x==null?{miss:[k]}:{txt:x};}
+  const k=_annType(s);if(k==='saturday'){const x=_rmRideText({...s,meet_url:_annLink(s)},L,_sessLink(s,L));return x==null?{miss:[k]}:{txt:x};}
   const src=_annSrc('ann_'+k,L);return src==null?{miss:[k]}:{txt:_tplFill(src,_annVars(s,L))};
 }
 // ── The dialog: the week's message first, then each session of the week ──

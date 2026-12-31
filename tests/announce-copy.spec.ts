@@ -61,6 +61,22 @@ test.describe('@staff:bookings @staff:sessions Copy announcement beside a sessio
     expect(x).not.toMatch(/3:00 PM|\{/);
   });
 
+  // The user, 2026-12-31: "make sure to add each session's location link"
+  test('every type’s message carries its session’s location link, in English and Arabic', async ({ page }) => {
+    await boot(page, 1440, 'queue');
+    const none = await page.evaluate(`(()=>{const out=[],own='https://maps.app.goo.gl/itsOwn1';
+      for(const [k] of ANN_TYPES)for(const L of ['en','ar']){
+        const sw=/^swim_/.test(k),s={id:'2099-11-20-x',session_date:'2099-11-20',status:'open',event_kind:k==='jcc'?null:'community',ride_kind:k==='jcc'?null:sw?'swim':k,gender_only:k==='swim_m'?'male':k==='swim_f'?'female':null,bike_slots:'{"_time":"17:00 - 18:00"}',meet_url:own};
+        const x=_annOne(s,L).txt||'';if(!x.includes(own))out.push(k+' '+L);
+      }return out})()`);
+    expect(none).toEqual([]);
+    const link = (id: string, extra = '{}') => page.evaluate(`_annOne({..._sessGet('${id}'),...${extra}},'en').txt`) as Promise<string>;
+    expect(await link('2099-11-17')).toContain('https://maps.app.goo.gl/zJLjmiaJgfJDKQwY7');
+    expect(await link('2099-11-19-al')).toContain('https://www.google.com/maps/search/?api=1&query=AlUla%2C%20Saudi%20Arabia');
+    expect(await link('2099-11-21', '{meet_lat:21.5,meet_lng:39.1}')).toContain('https://maps.google.com/?q=21.5,39.1');
+    expect(await link('2099-11-19-al', `{reveal_at:'infinity',location:null}`)).not.toContain('google.com/maps');
+  });
+
   test('a refused copy opens the announcement itself, with its own Copy', async ({ page }) => {
     await boot(page, 1440, 'queue');
     await page.evaluate(`Object.defineProperty(navigator,'clipboard',{configurable:true,value:{write:()=>Promise.reject(new Error('no')),writeText:()=>Promise.reject(new Error('no'))}})`);
