@@ -592,7 +592,7 @@ async function _caGiveTags(cid,name,pickTags,dropComm){
   // VIP and VVIP through the on-the-house approval (the staff review, 2026-10-28, S07-community2-01; VVIP 2026-12-06);
   // refused or cancelled, the other tags still go.
   let vipRows=null;const vipDone=[];
-  for(const vt of [TAG_VIP,TAG_VVIP,TAG_STAFF]){
+  for(const vt of [TAG_VIP,TAG_VVIP,TAG_STAFF,TAG_BBG]){
     if(!tids.includes(vt))continue;
     const got=await _scYVipSet([cid],true,null,vt);
     if(got===null)tids=tids.filter(tid=>tid!==vt);

@@ -173,7 +173,7 @@ function _ackWiRows(){
   const c=_custById(S._wiCustId)||((name||phone)?_linkCustomer(name,phone,null):null),n=s=>String(s||'').trim().toLowerCase();
   const cost=(ty,own)=>!ty?null:own&&_custHouseFor(own,ty,sess)?0:Number(_evSeatPrice(sess)??priceForType(ty))||0;
   const ty0=bk?_dkXWiType(name,phone,ok):off||S._wiType||'Any';
-  return[cost(ty0,c&&n(c.name)===n(name)?c:null),...(S._wiRiders||[]).map(r=>cost(bk?_xType(r,ok):off||(ok.includes(r.type)?r.type:'Any')))];
+  return[cost(ty0,c&&(_isBbg(c)||n(c.name)===n(name))?c:null),...(S._wiRiders||[]).map(r=>cost(bk?_xType(r,ok):off||(ok.includes(r.type)?r.type:'Any'),c&&_isBbg(c)?c:null))];
 }
 function _ackR2(n){return Math.round(n*100)/100;}
 function _ackWiPaint(){

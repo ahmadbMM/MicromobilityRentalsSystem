@@ -1304,6 +1304,13 @@
     body.view-staff{--tg-staff:#00e585;--tg-staff-ink:#06281a;}
     .tag-logo-staff{width:36px;height:10px;vertical-align:-1px;-webkit-mask-image:url('assets/tag-staff.svg');mask-image:url('assets/tag-staff.svg');}
     .tag-brand .tag-logo-staff,.cmy-cf-staff .tag-logo-staff{background-color:var(--tg-staff-ink);}
+    /* BBG (2026-12-31): the official mark in the brand's green on a white plate with a gold metal border (the user: "let the
+       bbg tag to be a green micromobility logo on a white background with golden borders", then look C of six). The plate is
+       the logo itself, so a chip, a picker button and the mark after a name all show it; a chip around it wears nothing. */
+    body.view-staff{--tg-bbg:#fff;--tg-bbg-ink:var(--mm-green-ink);--tg-bbg-gold:linear-gradient(135deg,#8a6416,#f3dc92 30%,#b8882a 55%,#fbeeb8 75%,#93691a);}
+    .tag-logo-bbg{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:36px;height:22px;border:2px solid transparent;border-radius:var(--sf-r-pill);background:linear-gradient(var(--tg-bbg),var(--tg-bbg)) padding-box,var(--tg-bbg-gold) border-box;vertical-align:middle;-webkit-mask:none;mask:none;}
+    .tag-logo-bbg::before{content:'';width:14.7px;height:13px;background:var(--tg-bbg-ink);-webkit-mask:url('assets/tag-mm.svg') center/contain no-repeat;mask:url('assets/tag-mm.svg') center/contain no-repeat;}
+    .am-chip.tag-brand.cmy-tc:has(.tag-logo-bbg){padding:0;border:0;background:none;color:inherit;}
     .am-chip.tag-brand{color:#fff;gap:6px;padding:3px 10px;}
     .am-chip.tag-brand:has(.tag-logo-staff){color:var(--tg-staff-ink);}
     /* Food blogger, Food worker, Lawyer, Medical doctor, Senior: the tag's name in place of its mark (2026-11-29). */
@@ -1468,6 +1475,7 @@
     #new-acct-modal .cmy-cf-heard{font-size:var(--sf-fs-sm);font-weight:600;padding:6px 0;}
     #new-acct-modal .cmy-cf-vip{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 12px;border-radius:var(--sf-r-ctl);background:#a67c00;color:#fff;font-size:var(--sf-fs-xs);font-weight:600;line-height:1.4;}
     #new-acct-modal .cmy-cf-staff{background:var(--tg-staff);color:var(--tg-staff-ink);}
+    #new-acct-modal .cmy-cf-bbg{border:2px solid transparent;background:linear-gradient(var(--tg-bbg),var(--tg-bbg)) padding-box,var(--tg-bbg-gold) border-box;color:var(--tg-bbg-ink);}
     #new-acct-modal .cmy-cf-vvip{background:#121212;color:#fff;box-shadow:inset 0 0 0 1px #b08d57;}
     #new-acct-modal .cmy-cf-rn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;}
     #new-acct-modal .cmy-rn-on{font-size:var(--sf-fs-sm);font-weight:600;color:var(--green);}
@@ -9503,6 +9511,7 @@ body:not(.view-staff){
   --ink-3-deep:#66635B; /* ink-3 on card-3, where #6E6B63 reads 4.35:1 */
   --line:rgba(26,25,25,.12); --line-2:rgba(26,25,25,.24);
   --go:var(--mm-green-ink); --go-2:var(--mm-green-press); --go-wash:rgba(7,122,75,.08);
+  --bbg-plate:#fff; --bbg-gold:linear-gradient(135deg,#8a6416,#f3dc92 30%,#b8882a 55%,#fbeeb8 75%,#93691a); /* the metal border of an owner's BBG mark (2026-12-31) */
   --neon:var(--mm-green-neon); --night:var(--mm-black); --night-2:#262524; --night-ink:#FBF9F4;
   --night-ink-2:rgba(251,249,244,.66); --night-line:rgba(251,249,244,.16);
   --amber:#8A5C14; --amber-2:#B98A1A; --amber-wash:rgba(185,138,26,.10); --red:#A33B2E; --red-line:rgba(163,59,46,.4);
@@ -11536,6 +11545,8 @@ body:not(.view-staff) #tab-account .acc-id-ph{width:56px;height:56px;border-radi
 body:not(.view-staff) #tab-account .acc-id-in{display:inline-flex;align-items:center;justify-content:center;background:var(--go-wash);color:var(--go);font-size:var(--fs-20);font-weight:var(--fw-title);}
 body:not(.view-staff) #tab-account .acc-id-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
 body:not(.view-staff) #tab-account .acc-id-n{font-size:var(--fs-20);font-weight:var(--fw-title);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+body:not(.view-staff) #tab-account .bbg-mk{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:36px;height:22px;margin-inline-start:4px;vertical-align:middle;border:2px solid transparent;border-radius:var(--r-pill);background:linear-gradient(var(--bbg-plate),var(--bbg-plate)) padding-box,var(--bbg-gold) border-box;}
+body:not(.view-staff) #tab-account .bbg-mk::before{content:'';width:14.7px;height:13px;background:var(--mm-green-ink);-webkit-mask:url('assets/tag-mm.svg') center/contain no-repeat;mask:url('assets/tag-mm.svg') center/contain no-repeat;}
 body:not(.view-staff) #tab-account .acc-id-s{font-size:var(--fs-15);color:var(--ink-2);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 body:not(.view-staff) #tab-account :is(.acc-id,.acc-row)>.cu-ic:last-child{flex:none;color:var(--ink-3);}
 body:not(.view-staff) #tab-account :is(.acc-split,.acc-tiles,.acc-tile,.acc-row,.acc-grp,.acc-pg)[hidden]{display:none;}
@@ -14315,7 +14326,7 @@ html[data-staff-theme="dark"] .fri-row{--pro-c:#f76707;}
 html[data-staff-theme="dark"] .tnt-row{--pro-c:#2e9e63;}
 /* The Diplomat tag (2026-12-07): a globe drawn in lines on diplomatic navy, shown as Doctor and PIF are. The navy is
    dark, so the dark theme gets a faint edge on the chip and a lighter band. */
-.dip-mk{background:#1e3a6e;}
+.dip-mk{background:#1e3a6e;width:auto;padding:0 4px;}
 html[data-staff-theme="dark"] .dip-mk{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);}
 .dip-row{--pro-c:#1e3a6e;--pro-cn:#91b4ff;}
 html[data-staff-theme="dark"] .dip-row{--pro-c:#6f9bf0;}
@@ -19700,7 +19711,7 @@ body.view-staff #comm-add-modal .cmy-ca-own-cb{-webkit-appearance:checkbox;appea
 :root{--tag-plate:#fff;}
 html[data-staff-theme="dark"]{--tag-plate:#e4e2da;}
 .am-pick .tag-img-imc,.am-pick .tag-img-pif{background:var(--tag-plate);}
-html[data-staff-theme="dark"] body.view-staff .am-pick:is(:has(.tag-banned),:has(.tag-svg-rcb),:has(.tag-svg-bnk),:has(.tag-svg-dip)){--tc:#ededea!important;}
+html[data-staff-theme="dark"] body.view-staff .am-pick:is(:has(.tag-banned),:has(.tag-svg-rcb),:has(.tag-svg-bnk),:has(.tag-svg-dip),:has(.tag-logo-bbg)){--tc:#ededea!important;}
 /* Phone targets: tag chips and Mark wished at 44px (36 and 32). */
 @media (max-width:767px){body.view-staff .am-pick{min-height:44px;}}
 /* Bookings on a phone: when the header carries a night's own buttons (Approve all, Publish), they go under the title as a

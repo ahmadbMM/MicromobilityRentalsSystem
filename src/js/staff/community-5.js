@@ -70,9 +70,9 @@ async function _scYTagOff(cid,tid){
 // server wrote ({rows} given, {ids} taken), 'absent' (no function yet: the PIN was asked and the caller writes the
 // table as before) or null (refused or cancelled, said). Absence is asked each time: VIP is given rarely, and a page
 // open when the migration lands must not keep writing the table the database now refuses.
-// tid: TAG_VIP (when left out), TAG_VVIP, whose own door is staff_set_vvip (2026-12-06), or TAG_STAFF (staff_set_staff_tag, 2026-12-30).
+// tid: TAG_VIP (when left out), TAG_VVIP, whose own door is staff_set_vvip (2026-12-06), TAG_STAFF (staff_set_staff_tag, 2026-12-30) or TAG_BBG (staff_set_bbg, admins only, 2026-12-31).
 async function _scYVipSet(cids,on,win,tid){
-  const what=_tierTag(tid||TAG_VIP).name,fn=tid===TAG_VVIP?'staff_set_vvip':tid===TAG_STAFF?'staff_set_staff_tag':'staff_set_vip',opt=on?{kind:'house',amount:_scYDearest(null)}:undefined;
+  const what=_tierTag(tid||TAG_VIP).name,fn=tid===TAG_VVIP?'staff_set_vvip':tid===TAG_STAFF?'staff_set_staff_tag':tid===TAG_BBG?'staff_set_bbg':'staff_set_vip',opt=on?{kind:'house',amount:_scYDearest(null)}:undefined;
   const r=await _gatedRpc(what,a=>sb.rpc(fn,{p_customers:cids,p_on:!!on,p_starts_at:win&&win.starts_at!=null?win.starts_at:null,p_expires_at:win&&win.expires_at!=null?win.expires_at:null,...a}),opt);
   if(r===null)return null;
   if(r.error&&_rpcAbsent(r.error))return'absent';

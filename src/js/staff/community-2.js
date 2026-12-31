@@ -8,6 +8,7 @@ function _accLiveTags(c,o){
 function _accGender(g){return g==='male'?t('genderMale'):g==='female'?t('genderFemale'):(g||'');}
 function _accPay(c){
   const _tr=_houseTier(c); // the tag outranks default_pay: VVIP everything, VIP bike rentals only (2026-12-06)
+  if(_tr==='bbg')return t('acrPayHouse')+' · BBG';
   if(_tr==='vvip')return t('acrPayHouse')+' · VVIP';
   if(_tr==='vip')return t('acrPayBikes')+' · '+(_tierTid(c)===TAG_STAFF?_tierTag(TAG_STAFF).name:'VIP');
   const p=String(c.default_pay||'');

@@ -343,7 +343,7 @@ async function _dcOkAdd(entry){
 // to all likely writes the likely ones of one tag at once (a second tap, as the group actions ask). Not a fit is the whole
 // team's (staff_options tag_suggest_no, entries "<account>|<tag>"), written as Looks right is in Tidy answers; Suggest
 // again takes one back. Left out on purpose: Community (approving an application gives it, and staff may untick it there:
-// 185 approved accounts were left without it on purpose), VIP, VVIP and Staff (a decision with a PIN), Blacklist, Special needs,
+// 185 approved accounts were left without it on purpose), VIP, VVIP, Staff and BBG (a decision with a PIN), Blacklist, Special needs,
 // the event tags and the bike tags (nothing on file tells them). An account holding a rival tag (Community or Petromin
 // / Victory Lap, never both) is not offered the other.
 const SGT_NO_KEY='tag_suggest_no';

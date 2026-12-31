@@ -175,6 +175,7 @@ function _mchPick(id) { const M = _mchState(); return M.pick[id] || (M.pick[id] 
 function _mchItem(id) { const M = _mchState(); return ((M.d && M.d.items) || []).find((x) => x.id === id) || null; }
 function _mchIn(it, color, size) { return !!(it && it.sizes && it.sizes[color] && it.sizes[color][size] === true); }
 function _mchSigned() { const M = _mchState(); return !!(_mchSession() && M.d && M.d.tier); }
+function _mchOwn() { const M = _mchState(); return !!(M.d && M.d.tier === 'bbg'); }
 function _mchUnit(it) { if (!it) return 0; return it.unit != null ? Number(it.unit) : Number(it.price_full); } // an item staff switched off: its line shows sold out
 function _mchTotal() { const M = _mchState(); return M.cart.reduce((n, l) => n + l.qty * _mchUnit(_mchItem(l.item)), 0); }
 
@@ -327,13 +328,13 @@ function _mchOrderHtml() {
   const pk = (v, k) => `<label class="mch-pk"><input type="radio" name="mch-pickup" value="${v}"${M.pickup === v ? ' checked' : ''}${off} data-on-change="${_on('_mchPickup', v)}"><span>${esc(_mchPkLbl(v, k))}</span></label>`;
   const ref = _mchRef(), tot = _mchTotal(), b = M.d.bank || {}, ar = _mchAr();
   const row = (k, v, cp, ltr) => `<div class="mch-row"><span class="mch-k">${esc(_mchT(k))}</span><span class="mch-v"${ltr ? ' dir="ltr"' : ''}>${v}</span>${cp ? `<button type="button" class="btn-sm btn-secondary mch-cp" aria-label="${esc(_mchT('copy') + ' ' + _mchT(k))}" data-on-click="${_on('_mchCopy', cp)}">${_mchSvg('copy', 14)}<span>${esc(_mchT('copy'))}</span></button>` : ''}</div>`;
-  const iban = String(b.iban || ''), pf = M.proof;
-  const ready = M.cart.length && M.pickup && pf && !M.cart.some(short);
+  const iban = String(b.iban || ''), pf = M.proof, own = _mchOwn(); // an owner's order is free: no transfer, no receipt (20261231220000)
+  const ready = M.cart.length && M.pickup && (pf || own) && !M.cart.some(short);
   return `<section class="mch-sec mch-order" aria-labelledby="mch-cart-t"><h3 id="mch-cart-t" class="mch-h">${esc(_mchT('cartT'))}</h3>${lines}</section>
     <div class="mch-sec mch-pickup" role="radiogroup" aria-labelledby="mch-pk-t"><h3 id="mch-pk-t" class="mch-h">${esc(_mchT('pickT'))}</h3>
       ${_mchTx('collect_note', '') ? `<p class="mch-muted mch-pknote">${esc(_mchTx('collect_note', ''))}</p>` : ''}
       ${M.d.ktri_open && _mchPkOn('ktri') ? pk('ktri', 'pkKtri') : ''}${_mchPkOn('branch') ? pk('branch', 'pkBranch') : ''}${_mchPkOn('jcc') ? pk('jcc', 'pkJcc') : ''}${_mchPkOn('saturday') ? pk('saturday', 'pkSat') : ''}</div>
-    <section class="mch-sec mch-pay" aria-labelledby="mch-pay-t"><h3 id="mch-pay-t" class="mch-h">${esc(_mchT('payT'))}</h3>
+    ${own ? '' : `<section class="mch-sec mch-pay" aria-labelledby="mch-pay-t"><h3 id="mch-pay-t" class="mch-h">${esc(_mchT('payT'))}</h3>
       <p class="mch-muted">${esc(_mchT('payHow'))}</p>
       <div class="mch-bank">
         ${row('amount', _mchSar(tot), tot ? (Math.round(tot * 100) / 100).toFixed(2) : '', true)}
@@ -348,7 +349,7 @@ function _mchOrderHtml() {
     <section class="mch-sec mch-proof" aria-labelledby="mch-proof-t"><h3 id="mch-proof-t" class="mch-h">${esc(_mchT('proofT'))}</h3>
       ${pf ? `<div class="mch-file">${pf.kind === 'image' ? `<img class="mch-thumb" src="${esc(pf.thumb || pf.url)}" alt="">` : `<span class="mch-doc">PDF</span>`}<bdi class="mch-fname">${esc(pf.name)}</bdi></div>` : ''}
       <label class="btn-secondary mch-pick"><input type="file" id="mch-file" accept="image/*,application/pdf,.pdf" class="sr-only"${off} data-on-change="${_on('_mchFile', _EL)}"><span>${esc(_mchT(pf ? 'proofChange' : 'proofPick'))}</span></label>
-    </section>
+    </section>`}
     ${M.sendErr ? `<div class="pg-net mch-err" role="alert">${esc(M.sendErr)}</div>` : ''}
     <div class="mch-send-row"><button type="button" class="btn-primary mch-send"${ready && !M.busy ? '' : ' disabled'} data-on-click="${_on('_mchSend')}">${esc(M.busy ? _mchT('sending') : _mchT('send'))}${ready ? ` · <span dir="ltr">${_mchSar(tot)}</span>` : ''}</button></div>`;
 }
@@ -408,7 +409,7 @@ async function _mchCopy(v) { try { await navigator.clipboard.writeText(String(v)
 function _mchGoSignIn() { const d = _mchDep(); const m = document.getElementById('mch-page'); if (m) m.innerHTML = ''; document.body.classList.remove('mch-open'); if (d.signIn) d.signIn(); }
 
 // ── the proof: a picture made small as a receipt is (the long side 1600 px, a JPEG under ~2.5 MB); a PDF as it is, 2 MB at
-// most, once its first bytes say PDF (the badge requests' way, app.src.html _bdrFile).
+// most, once its first bytes say PDF (as a badge request's proof is taken).
 function _mchFile(el) {
   const M = _mchState(), f = el && el.files && el.files[0]; if (!f || M.busy) return;
   const bad = () => { M.sendErr = _mchT('proofBad'); _mchPaint(); }, put = (p) => { M.proof = p; M.sendErr = ''; _mchPaint(); };
@@ -445,13 +446,13 @@ function _mchSentAlready(M, ref) {
 }
 async function _mchSend() {
   const M = _mchState(), c = _mchSession();
-  if (M.busy || !c || !M.cart.length || !M.pickup || !M.proof) return;
+  if (M.busy || !c || !M.cart.length || !M.pickup || !(M.proof || _mchOwn())) return;
   M.busy = true; M.sendErr = ''; M.short = []; _mchPaint();
   const ref = _mchRef();
   // the total on this screen goes along once the database compares it (customer_merch says checks_total, 20261225200200): an
   // older order function has no p_total and would refuse the whole call (full review 2026-12-25 mod8-6)
   const due = M.d && M.d.checks_total === true ? { p_total: Math.round(_mchTotal() * 100) / 100 } : {};
-  let r; try { r = await sb.rpc('customer_merch_order', { p_id: c.id, p_token: c.session_token, p_lines: M.cart.map((l) => ({ item: l.item, color: l.color, size: l.size, qty: l.qty })), p_pickup: M.pickup, p_proof: M.proof.url, p_proof_name: M.proof.name, p_ref: ref, ...due }); } catch (e) { r = { error: e }; }
+  let r; try { r = await sb.rpc('customer_merch_order', { p_id: c.id, p_token: c.session_token, p_lines: M.cart.map((l) => ({ item: l.item, color: l.color, size: l.size, qty: l.qty })), p_pickup: M.pickup, p_proof: M.proof ? M.proof.url : null, p_proof_name: M.proof ? M.proof.name : null, p_ref: ref, ...due }); } catch (e) { r = { error: e }; }
   const a = r && !r.error ? r.data : null;
   // no answer, or a retry refused as this receipt's or this reference's: the order may have been saved and its answer lost.
   // My orders is read again; an order with this reference is the rider's own, shown as sent (full review 2026-12-22 mod8-2).

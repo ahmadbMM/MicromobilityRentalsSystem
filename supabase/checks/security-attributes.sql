@@ -341,6 +341,9 @@ with expected(fname, want_definer, note) as (values
   ('badge_weeks',           true,  'reads the sessions of each week for Perfect Week/Month; the schedule only, no rider data'),
   ('_apply_default_pay',    true,  'reads customers.default_pay for a booking any caller inserts (staff screens, customer_create_booking)'),
   ('_is_vip',                true,  'reads customer_tags (staff-only) for the VIP perk, the Staff tag''s too; revoked from anon+authenticated'),
+  ('_is_bbg',                true,  'reads customer_tags (staff-only) for the owners'' BBG tag; revoked from anon+authenticated (20261231220000)'),
+  ('_bbg_pass',              true,  'reads customer_tags and sessions: a BBG account past a full, closed or unopened session; revoked from anon+authenticated (20261231220000)'),
+  ('_bbg_locker',            true,  'trigger: a BBG account''s locker costs nothing, whoever writes the row (20261231220000)'),
   ('_vip_no_carbon',         true,  'calls _is_vip for a booking any caller inserts or changes'),
   ('staff_community_ask_changes', true, 'writes community_applications (staff-only); is_staff()-gated'),
   ('community_fix_get',      true,  'reads one application by its change token for the applicant; anon'),
@@ -630,6 +633,7 @@ with expected(fname, want_definer, note) as (values
   -- Free-ride doors and account security (20261029150000)
   ('staff_set_vip',             true,  'gives or takes the VIP tag past the guard on customer_tags; is_staff()-checked, PIN and the manager rule'),
   ('staff_set_staff_tag',       true,  'gives or takes the Staff tag (VIP''s terms) past the guard on customer_tags; is_staff()-checked, PIN and the manager rule (20261231160000)'),
+  ('staff_set_bbg',             true,  'gives or takes the BBG tag (an owner: everything on the house) past the guard on customer_tags; is_admin()-checked, PIN (20261231220000)'),
   ('staff_set_default_pay',     true,  'writes customers.default_pay past customers_admin_cols; admins and managers, PIN and the manager rule'),
   ('_vip_tag_guard',            true,  'trigger: refuses a desk account''s own write of the VIP tag (is_staff/is_admin read staff)'),
   ('_tags_admin_guard',         false, 'trigger: invoker on purpose, current_user must be the caller''s role; admins only change id/slug/locked/auto_grant and settings.give (20261220170000)'),

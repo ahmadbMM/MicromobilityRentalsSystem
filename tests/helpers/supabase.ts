@@ -84,6 +84,8 @@ const NOT_YET_IN_DB = new Set(['customer_set_height', 'customer_set_birth_nat',
   'staff_set_vvip',
   // The Staff tag's (20261231160000), as staff_set_vip.
   'staff_set_staff_tag',
+  // BBG's (20261231220000), admins only.
+  'staff_set_bbg',
   // The "My month" card's own read (20261114081300): without it the Community tab shows no card;
   // tests/my-month.spec.ts stubs it by name.
   'hub_month',

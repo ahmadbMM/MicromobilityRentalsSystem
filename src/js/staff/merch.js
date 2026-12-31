@@ -15,7 +15,7 @@
 const MRC_ST={pending:'mrcStPending',approved:'mrcStApproved',handed:'mrcStHanded',rejected:'mrcStRejected',cancelled:'mrcStCancelled'};
 const MRC_TONE={pending:'warning',approved:'success',handed:'muted',rejected:'danger',cancelled:'muted'};
 const MRC_PK={ktri:'mrcPkKtri',branch:'mrcPkBranch',jcc:'mrcPkJcc',saturday:'mrcPkSat'}; // saturday: the Saturday Social Ride (2026-12-03, migration 20261203140000)
-const MRC_TIER={full:'mrcTierFull',member:'mrcTierMember',attendee:'mrcTierAttendee',participant:'mrcTierParticipant'};
+const MRC_TIER={full:'mrcTierFull',member:'mrcTierMember',attendee:'mrcTierAttendee',participant:'mrcTierParticipant',bbg:'mrcTierBbg'};
 const MRC_SIZES=['XS','S','M','L','XL','2XL','3XL'],MRC_COLORS=['black','white'],MRC_ITEMS=['tee','hoodie']; // the canonical orders; what exists is merch_stock's rows (20261202220000: T-shirt black and white XS-2XL, hoodie black S-3XL)
 // The rows that exist, in the canonical orders: [{i,c,sizes}] per item and colour, and every size any of them has.
 function _mrcRows(){const st=(S._mrcCfg&&S._mrcCfg.stock)||[],has=(i,c,z)=>st.some(x=>x.item_id===i&&x.color===c&&x.size===z);

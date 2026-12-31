@@ -49,6 +49,20 @@ the VIP holders stay VIP, a VIP's own bike pays, VIP rows already free on a paid
   both slugs, so there is one rule; in the app `_vipTier` is 'vip' for a holder and `_tierTid(c)` says which tag it is, for
   the chip, the Pay column and the account editor's note. Given through `staff_set_staff_tag` (PIN, manager over the limit).
   It may sit beside VIP or VVIP (VVIP wins). Chip: the letters STAFF (`assets/tag-staff.svg`) in deep green on #00e585.
+- **BBG** (`tag_bbg`, slug `bbg`, locked; the user, 2026-12-31: "create a new bagde called BBG it's for the owners, they can
+  see do and get everything for free they have access and visibility to everything", migration 20261231220000): an owner's
+  rider account, on the booking side only (it opens no staff screen and no rider data). It outranks VVIP.
+  - Free: every session, every bike type (Road Carbon too), every rider the account books, add-ons, lockers
+    (`locker_rentals_bbg`), store and merch (`_merch_tier` 'bbg': no transfer, no receipt). Gift cards are still paid for.
+  - Every session is visible and bookable, full, closed, members-only or not open yet, with a place always confirmed and no
+    approval. A cancelled, draft or finished session stays unbookable, and staff's Stop bookings switch still holds.
+  - Kept: women-only, age, waiver, race details, one booking a person, riders per booking.
+  - Database: `_is_bbg(customer)` and `_bbg_pass(customer, session)`, read by the guards and the customer RPCs. Given only by
+    an admin, through `staff_set_bbg`.
+  - App: `_isBbg(c)` on staff screens; the owner's own app reads `customer_profile.perks` = 'bbg' (`_bbgMe`), `_bbgLay` lays
+    the sessions as open (`_b0` keeps the row as it came) and the account page wears a BBG chip beside the name.
+  - Chip: the official mark (`assets/tag-mm.svg`) in green on white with a gold metal border (the user's pick, look C of six,
+    2026-12-31); `.tag-logo-bbg` is the whole plate, on staff screens, and `.bbg-mk` on the owner's account. tests/bbg-tag.spec.ts.
 - Tests: tests/vip-tag.spec.ts.
 
 ## The influencer tag (2026-11-12, migration 20261112235800)
@@ -191,7 +205,8 @@ company added to a list gets its logo by a row in `CO_LOGOS` and its file in ass
 
 `tags` row `tag_diplomat` (slug `diplomat`, name "Diplomat": a diplomat, or anyone on an embassy's or a consulate's
 staff); locked, never auto-granted, staff-only. The user asked for the tag only ("add a new diplomat tag", no pick
-page), so the look is the builder's: a globe drawn in lines (`_PRO_SVG.dip`) on diplomatic navy `#1e3a6e` (a faint chip
+page). It wears the word Diplomat (the user, 2026-12-31: "change the diplomat to be a text instead of a shape"; a drawn
+globe until then), `nm` on its `TAG_BRANDS` row and the word in `_proFace`, on diplomatic navy `#1e3a6e` (a faint chip
 edge and a lighter band `#6f9bf0` on the dark theme). A `PRO_TAGS` row (`k` dip, `sf` `sfDip`, `am` `amDip`, `rk`
 `proDip`) shown as Doctor and PIF are (`acct`, `nt`, `np`); it carries no company (no `cos`).
 tests/diplomat-tag.spec.ts.

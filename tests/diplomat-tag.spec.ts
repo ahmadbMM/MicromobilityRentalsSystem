@@ -2,8 +2,8 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 
-// The Diplomat tag (the user, 2026-12-07: "add a new diplomat tag"): a globe drawn in lines on diplomatic navy
-// #1e3a6e, for a diplomat or anyone on an embassy's or a consulate's staff. Shown where the Doctor and PIF tags show
+// The Diplomat tag (the user, 2026-12-07: "add a new diplomat tag"): the word Diplomat on diplomatic navy
+// #1e3a6e (2026-12-31: "change the diplomat to be a text instead of a shape"), for a diplomat or anyone on an embassy's or a consulate's staff. Shown where the Doctor and PIF tags show
 // (the mark after the name on bookings and beside the account's name, the band, filters, report counts, off the
 // printed sheets). It carries no company. All Supabase traffic is stubbed.
 
@@ -52,8 +52,9 @@ test.describe('@staff:tags The Diplomat tag', () => {
     const chip = nameRow(page, 'Dana Diplomat').locator('.am-chip.tag-brand', { has: page.locator('.tag-svg-dip') });
     await expect(chip).toHaveCount(1);
     await expect(chip).toHaveCSS('background-color', NAVY);
-    await expect(chip.locator('svg.pro-ico')).toHaveCount(1);
-    await expect(nameRow(page, 'Dana Diplomat').locator('.am-c-nm .dip-mk')).toHaveCount(1);
+    await expect(chip).toHaveText('Diplomat');
+    await expect(chip.locator('svg')).toHaveCount(0);
+    await expect(nameRow(page, 'Dana Diplomat').locator('.am-c-nm .dip-mk')).toHaveText('Diplomat');
     await expect(nameRow(page, 'Nora Nobody').locator('.am-c-nm .pro-mk')).toHaveCount(0);
   });
 
@@ -66,7 +67,8 @@ test.describe('@staff:tags The Diplomat tag', () => {
     const mk = (await sheet(page, 'q1')).locator('.dip-mk');
     await expect(mk).toHaveCSS('background-color', NAVY);
     await expect(mk).toHaveAttribute('title', 'Diplomat');
-    await expect(mk.locator('svg.pro-ico')).toHaveCount(1);
+    await expect(mk).toHaveText('Diplomat');
+    await expect(mk.locator('svg')).toHaveCount(0);
     expect(await sh(page, 'q1')).not.toContain(NAVY);
     await expect(tr(page, 'q1').locator('.rider-name').first()).toHaveCSS('color', plain);
     await expect(tr(page, 'q2').locator('.pro-mk')).toHaveCount(0);
