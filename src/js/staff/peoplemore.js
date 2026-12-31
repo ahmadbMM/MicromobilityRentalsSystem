@@ -182,14 +182,21 @@ function _bdWkRows(sat){
   return{sun,sat,rows};
 }
 function _bdWkRange(sun,sat){const f={weekday:'short',day:'numeric',month:'short'};return _bdDate(sun,f)+' – '+_bdDate(sat,f)+' '+_bdDate(sat,{year:'numeric'});}
-function _bdWkInfo(sat){const W=_bdWkRows(sat),n=W.rows.length;return`<div>${esc(_bdWkRange(_isoAddDays(sat,-6),sat))} · ${esc(n?(n===1?t('bdWkOne'):_tnk('bdWkN',n).replace('{0}',n)):t('bdWkNone'))}</div>${_bdCkWkList(W)}`;}
-// Eight weeks back to twelve ahead.
+function _bdWkInfo(sat){return _bdWkInfoOf(_bdWkRows(sat),'_bdCkGet');}
+// Shared with the one rider account that prints the week itself (Account > Print a week of birthdays, _bwkOpen in app.src.html):
+// W is the week and its rows, get the function its file buttons call.
+function _bdWkInfoOf(W,get){const n=W.rows.length;return`<div>${esc(_bdWkRange(W.sun,W.sat))} · ${esc(n?(n===1?t('bdWkOne'):_tnk('bdWkN',n).replace('{0}',n)):t('bdWkNone'))}</div>${_bdCkWkList(W,get)}`;}
+// Eight weeks back to twelve ahead; `pick` is called with the Saturday chosen.
+function _bdWkFields(cur,pick){
+  const now=_bdWkSat(),sats=Array.from({length:21},(_,i)=>_isoAddDays(now,(i-8)*7));
+  return`<div class="form-group"><label for="bd-wk-sat">${t('bdWkSat')}</label><select id="bd-wk-sat" data-on-change="${_on(pick,_P("value"))}">${sats.map(s=>`<option value="${s}"${s===cur?' selected':''}>${esc(_bdDate(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</option>`).join('')}</select></div>
+    <div class="form-group" role="group" aria-labelledby="bd-wk-inc"><label id="bd-wk-inc">${t('bdWkInc')}</label>${[['ph','bdWkPh'],['em','smLblEmail'],['ig','socInstagram']].map(([k,l])=>`<label class="natnew-chk"><input type="checkbox" id="bd-wk-${k}"${_bdWkInc()[k]?' checked':''} data-on-change="${_on("_bdWkIncSet",k,_P("checked"))}"> <span>${t(l)}</span></label>`).join('')}</div>`;
+}
 function _bdWkOpen(){
-  const cur=_bdWkSat(),sats=Array.from({length:21},(_,i)=>_isoAddDays(cur,(i-8)*7));
+  const cur=_bdWkSat();
   S._bdWk=cur;_bdCkLoad();
   _wsDlg(t('bdWkTitle'),esc(t('bdWkSub')),
-    `<div class="form-group"><label for="bd-wk-sat">${t('bdWkSat')}</label><select id="bd-wk-sat" data-on-change="${_on("_bdWkPick",_P("value"))}">${sats.map(s=>`<option value="${s}"${s===cur?' selected':''}>${esc(_bdDate(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</option>`).join('')}</select></div>
-    <div class="form-group" role="group" aria-labelledby="bd-wk-inc"><label id="bd-wk-inc">${t('bdWkInc')}</label>${[['ph','bdWkPh'],['em','smLblEmail'],['ig','socInstagram']].map(([k,l])=>`<label class="natnew-chk"><input type="checkbox" id="bd-wk-${k}"${_bdWkInc()[k]?' checked':''} data-on-change="${_on("_bdWkIncSet",k,_P("checked"))}"> <span>${t(l)}</span></label>`).join('')}</div>
+    `${_bdWkFields(cur,'_bdWkPick')}
     <div id="bd-wk-info" class="bd-wk-info" aria-live="polite"></div>`,
     `<button type="button" class="btn-secondary" data-on-click="${_on("closeConfirm")}">${t('cancelBtn')}</button><button type="button" class="btn-primary" id="bd-wk-go" data-on-click="${_on("_bdWkPrint")}">${_artIcon('print',13)} ${t('repPrintNow')}</button>`);
   _bdWkPick(cur);
@@ -214,14 +221,18 @@ function _bdWkPhones(c){
 }
 function _bdWkEm(c){const e=String(c.email||'').trim();return e?`<a class="rx-lk" href="mailto:${esc(encodeURIComponent(e).replace(/%40/g,'@'))}"><bdi dir="ltr">${esc(e)}</bdi></a>`:'—';}
 function _bdWkIg(c){const h=_igClean((c.socials||{}).instagram);return h?`<a class="rx-lk" href="${esc(_socUrl('instagram',h))}" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">@${esc(h)}</bdi></a>`:'—';}
+// The sheet itself: the day, the name, the ticked contacts and what goes on the cake.
+function _bdWkBody(W){
+  const inc=_bdWkInc();
+  return`<div class="totals"><div class="total-item"><span class="total-num">${W.rows.length}</span><span class="total-lbl">${esc(t('commTabBirthdays'))}</span></div></div>
+    <table><thead><tr><th>${t('colDay')}</th><th>${t('nameLabel')}</th>${inc.ph?`<th>${t('vlShPhone')}</th>`:''}${inc.em?`<th>${t('smLblEmail')}</th>`:''}${inc.ig?`<th>${t('socInstagram')}</th>`:''}<th>${t('ckTitle')}</th></tr></thead>
+    <tbody>${W.rows.map(r=>{const ck=_bdCkOf(r.c.id);return`<tr><td>${esc(_bdDate(r.date,{weekday:'short',day:'numeric',month:'short'}))}</td><td class="rp-name">${esc(r.c.name||'')}</td>${inc.ph?`<td>${_bdWkPhones(r.c)}</td>`:''}${inc.em?`<td>${_bdWkEm(r.c)}</td>`:''}${inc.ig?`<td>${_bdWkIg(r.c)}</td>`:''}<td>${!ck?`<span class="bd-ck-none">${esc(t('bdCkNone'))}</span>`:ck.cake_choice==='pic'?`<img class="bd-ck-img" src="${esc(ck.cake_pic)}" alt="${esc(t('ckPicAlt'))}">`:`<span class="bd-ck-name">${esc(r.c.name||'')}</span>`}</td></tr>`;}).join('')}</tbody></table>`;
+}
 function _bdWkPrint(){
   const W=_bdWkRows(S._bdWk||_bdWkSat());
   if(!W.rows.length){toast(t('bdWkNone'),'info');return;}
   if(_bdCkWait())return;
-  const range=_bdWkRange(W.sun,W.sat),inc=_bdWkInc();
-  const body=`<div class="totals"><div class="total-item"><span class="total-num">${W.rows.length}</span><span class="total-lbl">${esc(t('commTabBirthdays'))}</span></div></div>
-    <table><thead><tr><th>${t('colDay')}</th><th>${t('nameLabel')}</th>${inc.ph?`<th>${t('vlShPhone')}</th>`:''}${inc.em?`<th>${t('smLblEmail')}</th>`:''}${inc.ig?`<th>${t('socInstagram')}</th>`:''}<th>${t('ckTitle')}</th></tr></thead>
-    <tbody>${W.rows.map(r=>{const ck=_bdCkOf(r.c.id);return`<tr><td>${esc(_bdDate(r.date,{weekday:'short',day:'numeric',month:'short'}))}</td><td class="rp-name">${esc(r.c.name||'')}</td>${inc.ph?`<td>${_bdWkPhones(r.c)}</td>`:''}${inc.em?`<td>${_bdWkEm(r.c)}</td>`:''}${inc.ig?`<td>${_bdWkIg(r.c)}</td>`:''}<td>${!ck?`<span class="bd-ck-none">${esc(t('bdCkNone'))}</span>`:ck.cake_choice==='pic'?`<img class="bd-ck-img" src="${esc(ck.cake_pic)}" alt="${esc(t('ckPicAlt'))}">`:`<span class="bd-ck-name">${esc(r.c.name||'')}</span>`}</td></tr>`;}).join('')}</tbody></table>`;
+  const range=_bdWkRange(W.sun,W.sat),inc=_bdWkInc(),body=_bdWkBody(W);
   const win=_openReport(_reportShell({rid:'bday',kind:esc(t('bdWkKind')),title:esc(range),docTitle:t('bdWkKind')+' '+W.sun+' – '+W.sat,body,maxWidth:'720px'}));
   if(!win){toast(t('repPopupBlocked'),'warning');return;}
   closeConfirm();
@@ -380,27 +391,82 @@ async function _bdCkPdfOf(c,list){
 }
 function _bdCkSave(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u);},4000);}
 function _bdCkFile(sat,who,ext){const w=String(who||'').normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,40)||'member';return`birthday-cake-${sat}-${w}.${ext}`;}
-// what: 'all' or a customer id; kind: 'pdf' or 'jpg'.
+// what: 'all' or a customer id; kind: 'pdf' or 'jpg'. Answers {n, fields} once the file is saved, null when none was made.
 async function _bdCkGet(what,kind){
-  const W=_bdWkRows(S._bdWk||_bdWkSat()),rows=what==='all'?W.rows:W.rows.filter(r=>String(r.c.id)===String(what));
-  if(!rows.length){toast(t('bdWkNone'),'info');return;}
   if(_bdCkWait())return;
-  if(S._bdCkBusy)return;S._bdCkBusy=true;toast(t('bdCkMaking'),'info');
+  const W=_bdWkRows(S._bdWk||_bdWkSat()),r=await _bdCkMake(W,what,kind);
+  if(r)_piiExport(t('bdWkKind')+' '+W.sun+' – '+W.sat+' ('+t('ckTitle')+')',r.n,r.fields,'export'); // the files say whose birthday falls that week
+}
+async function _bdCkMake(W,what,kind){
+  const rows=what==='all'?W.rows:W.rows.filter(r=>String(r.c.id)===String(what));
+  if(!rows.length){toast(t('bdWkNone'),'info');return null;}
+  if(S._bdCkBusy)return null;S._bdCkBusy=true;toast(t('bdCkMaking'),'info');
   try{
     const c=what==='all'?await _bdCkSheet(rows):await _bdCkOne(rows[0]);
     const list=what==='all'&&kind==='pdf'?_bdCkList(W):[],inc=_bdWkInc();
     const blob=kind==='pdf'?await _bdCkPdfOf(c,list):await _bdCkBlob(c);
     _bdCkSave(blob,_bdCkFile(W.sat,what==='all'?t('bdCkAllFile'):rows[0].c.name,kind));
-    _piiExport(t('bdWkKind')+' '+W.sun+' – '+W.sat+' ('+t('ckTitle')+')',rows.length,['birth_date',...(list.length?[inc.ph&&'phone',inc.ph&&rows.some(r=>_bdWkWa(r.c))&&'whatsapp',inc.em&&'email'].filter(Boolean):[])],'export'); // the files say whose birthday falls that week
-  }catch(e){toast(t('bdCkErr'),'error');try{_logError('birthday cake file: '+((e&&e.message)||e),'community',true);}catch(_){}}
+    return{n:rows.length,fields:['birth_date',...(list.length?[inc.ph&&'phone',inc.ph&&rows.some(r=>_bdWkWa(r.c))&&'whatsapp',inc.em&&'email'].filter(Boolean):[])]};
+  }catch(e){toast(t('bdCkErr'),'error');try{_logError('birthday cake file: '+((e&&e.message)||e),'community',true);}catch(_){}return null;}
   finally{S._bdCkBusy=false;}
 }
 // The week's people in the Print a week pop-up, each with what goes on the cake and its two files.
-function _bdCkWkList(W){
+function _bdCkWkList(W,get){
   if(!W.rows.length)return'';
-  const btn=(id,k)=>`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_bdCkGet",id,k)}">${k==='pdf'?'PDF':'JPEG'}</button>`;
+  const btn=(id,k)=>`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on(get,id,k)}">${k==='pdf'?'PDF':'JPEG'}</button>`;
   return`<ul class="bd-ck-wk">${W.rows.map(r=>{const ck=_bdCkOf(r.c.id);
     const what=!ck?`<span class="bd-ck-th bd-ck-th0" aria-hidden="true">${_artIcon('cake',16)}</span>`:ck.cake_choice==='pic'?`<img class="bd-ck-th" src="${esc(ck.cake_pic)}" alt="" loading="lazy" decoding="async" crossorigin="anonymous" width="40" height="40">`:`<span class="bd-ck-th bd-ck-th0" aria-hidden="true">${_artIcon('cake',16)}</span>`;
     return`<li class="bd-ck-li">${what}<div class="bd-who-txt"><div class="bd-name">${esc(r.c.name||'')}</div><div class="bd-sub">${esc(_bdDate(r.date,{weekday:'short',day:'numeric',month:'short'}))} · ${esc(t(!ck?'bdCkNoneName':ck.cake_choice==='pic'?'bdCkPic':'bdCkName'))}</div></div><span class="bd-ck-btns">${btn(r.c.id,'pdf')}${btn(r.c.id,'jpg')}</span></li>`;}).join('')}</ul>
     <div class="bd-ck-all"><span class="bd-sub">${esc(t('bdCkAll'))}</span>${btn('all','pdf')}${btn('all','jpg')}</div>`;
+}
+// ── Print a week of birthdays (Account; the user, 2026-12-31: one customer account prints it as the admins do) ──────────
+// Staff's own sheet, cake files and choices (_bdWk*, _bdCk* in peoplemore.js) over a week the database reads for this account
+// (customer_birthday_week, which records each read). It lives here, with what it shares, so no other rider's page carries it: the
+// page fetches the staff half when it opens (STAFF_ENTRY). A row holds no account id: its place in the week stands for one.
+async function _bwkOpen(){
+  const c=S.loggedIn||getSession();if(!c||!c.session_token||!sb)return;
+  await _bwkLoad(c);
+  const m=S._bwk,h=document.getElementById('bwk-host');if(_accPage()!=='bdweek'||!h)return;
+  if(!m||m.id!==c.id||!m.on){S.accPage=null;_accShow();return;}
+  if(document.getElementById('bd-wk-go'))return;
+  h.innerHTML=`${_bdWkFields(m.sat||(m.sat=_bdWkSat()),'_bwkPick')}
+    <button type="button" class="btn-primary acc-save" id="bd-wk-go" disabled data-on-click="${_on('_bwkPrint')}">${_artIcon('print',16)} ${t('repPrintNow')}</button>
+    <div id="bd-wk-info" class="bd-wk-info" aria-live="polite"></div>`;
+  if(m.W)_bwkPaint();else _bwkPick(m.sat);
+}
+async function _bwkPick(v){
+  const c=S.loggedIn||getSession(),m=S._bwk;if(!c||!m||m.id!==c.id||!/^\d{4}-\d{2}-\d{2}$/.test(String(v||'')))return;
+  const n=m.n=(m.n||0)+1;m.sat=v;m.W=null;_bwkPaint();
+  let r;try{r=await sb.rpc('customer_birthday_week',{p_id:c.id,p_token:c.session_token,p_sat:v});}catch(e){r={error:e};}
+  if(S._bwk!==m||m.n!==n)return; // another Saturday, or another account, meanwhile
+  const d=r&&!r.error&&r.data;m.err=!(d&&d.ok===true&&Array.isArray(d.rows));
+  if(!m.err){
+    const ck=new Map();
+    m.W={sun:_isoAddDays(v,-6),sat:v,rows:d.rows.map((x,i)=>{const id=String(i);if(x.cake)ck.set(id,{id,cake_choice:x.cake,cake_pic:x.pic});
+      return{date:x.date,c:{id,name:x.name,phone:x.phone,whatsapp:x.whatsapp,whatsapp_same:!x.whatsapp,email:x.email,socials:{instagram:x.instagram}}};})};
+    S._bdCk={at:0,busy:false,err:false,m:ck}; // at 0: a staff screen on this device reads its own
+  }
+  _bwkPaint();
+}
+function _bwkPaint(){
+  const m=S._bwk,i=document.getElementById('bd-wk-info'),b=document.getElementById('bd-wk-go');if(!m||!i||!b)return;
+  b.disabled=!(m.W&&m.W.rows.length);
+  i.innerHTML=m.W?_bdWkInfoOf(m.W,'_bwkGet'):m.err?`<p role="alert">${t('mbErr')}</p><button type="button" class="btn-secondary" data-on-click="${_on('_bwkPick',m.sat)}">${t('retryBtn')}</button>`:`<p role="status">${t('loadingLabel')}…</p>`;
+  if(!m.W)m.err=false;
+}
+function _bwkGet(what,kind){const m=S._bwk;return m&&m.W?_bdCkMake(m.W,what,kind):null;}
+function _bwkPrint(){
+  const m=S._bwk,W=m&&m.W;if(!W||!W.rows.length)return;
+  // Drawn in a frame out of sight and printed from it, as the staff viewer prints its own: no window for a browser to block. It is in
+  // the page's host, so it goes when the account page is drawn again or signed out.
+  const h=document.getElementById('bwk-host');if(!h)return;h.querySelectorAll('.bwk-fr').forEach(f=>f.remove());
+  const fr=document.createElement('iframe');fr.className='bwk-fr';fr.tabIndex=-1;fr.setAttribute('aria-hidden','true');fr.title=t('bdWkKind');
+  fr.addEventListener('load',()=>{const w=fr.contentWindow;if(!w)return;try{w.document.body.style.setProperty('--rp-mw','720px');w.focus();}catch(_){}_printWhenReady(w,400);},{once:true});
+  const kind=esc(t('bdWkKind')),range=esc(_bdWkRange(W.sun,W.sat)),o=location.origin;
+  fr.srcdoc=`<!DOCTYPE html><html lang="${S.lang}" dir="${_isRtl()?'rtl':'ltr'}" class="rx lk-a"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${kind} ${W.sun} – ${W.sat}</title>
+  <link href="${o}/fonts/fonts.css" rel="stylesheet"><link href="${o}/report.css?v=${REPORT_CSS_V}" rel="stylesheet"></head><body>
+  <header class="rx-hd"><img class="rx-logo" src="${o}/logo-dark.png" alt="MicroMobility"><span class="rx-k">${kind}</span></header>
+  <div class="rx-title"><h1>${range}</h1></div><main class="rx-main">${_bdWkBody(W)}</main>
+  <footer class="rx-foot"><span>MicroMobility &middot; ${kind}</span></footer></body></html>`;
+  h.appendChild(fr);
 }

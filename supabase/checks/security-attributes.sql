@@ -844,6 +844,7 @@ with expected(fname, want_definer, note) as (values
   ('_chat_keep', false, 'the Community chat: how long members see a message, 6 hours; reads no table (20261120213000)'),
   ('_chat_clean', false, 'the Community chat: cleans a message''s text; reads no table (20261120203000)'),
   ('staff_team_set_info', true, 'Team: an admin renames an account or changes its sign-in email in auth.users / auth.identities / staff_phones (20261208235000)'),
+  ('customer_birthday_week', true, 'a week of Community birthdays for the accounts in birthday_week_access; reads that table and customers; token-checked (20261231200000)'),
   ('customer_cake', true, 'the birthday cake: the caller''s own answer and whether it is owed, reads customer_tags; token-checked (20261218190000)'),
   ('customer_set_cake', true, 'the birthday cake: writes the caller''s own answer (a photos/p/ picture or the name); token-checked (20261218190000)'),
   ('_customer_cake_anon', true, 'the birthday cake: trigger on customers, clears an anonymised account''s answer; no client execute (20261218190000)'),

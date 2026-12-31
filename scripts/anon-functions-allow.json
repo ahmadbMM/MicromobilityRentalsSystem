@@ -240,6 +240,7 @@
  "customer_booking_change",
  "customer_booking_state",
  "customer_booking_update",
+ "customer_birthday_week",
  "customer_cake",
  "customer_came_from",
  "customer_care_mine",

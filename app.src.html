@@ -10580,7 +10580,7 @@ function doLogout(silent){
   S._abf=S._rdOut=null; // the riders they book for (Account), and the names removed from them: not the next person's
   S.loggedIn=null;clearSession();_fnlNew(silent?1:2);S._commAccess=null;S._sr3mAsk=0;
   try{_kpOut(silent||_kpOff()?'b':'bw');}catch(e){} // the copies the two sites' servers keep; logged out on the main website already: a sign-in made there since stands
-  S._pal=null;if(!silent)_palPark('');
+  S._pal=null;if(S._bwk){S._bwk=null;S._bdCk=null;}if(!silent)_palPark('');
   if(!silent)_cochPark(''); // a company's join code still kept from a link (F26) was for whoever just signed out, not the next person on this phone; a sign-in that only ended (silent) keeps it for their way back in
   S._pwdCheckedFor=null;_pwdMustClose();
   // The once-per-account reads start over (2026-10-07): the same account signing in again on this page
@@ -10838,7 +10838,7 @@ const CUST_PATHS={register:'reserve',myrides:'my-bookings',account:'account',mem
 const ACC_VIEWS=['account','stats','badges'];
 const MR_SEG=/^[a-z0-9-]+(\/[ds])?$/; // /my-bookings/<date>: the ticket open beside the list on a computer (S._mrSub, _mr2Seg); a Victory Lap booking adds its kind
 // The Account part is a menu whose rows open small pages (the user, 2026-11-10), each at /account/<page>.
-const ACC_PAGES=['personal','contact','residence','emergency','riding','friends','riders','sport','cake','about','wallet','invite','ambassador','volunteer','purchases','company','notifications','updates','textsize','help','testimonial','safety','results','delete'];
+const ACC_PAGES=['personal','contact','residence','emergency','riding','friends','riders','sport','cake','bdweek','about','wallet','invite','ambassador','volunteer','purchases','company','notifications','updates','textsize','help','testimonial','safety','results','delete'];
 // A signed-out visitor's two pages: Sign in at /, Create account at /signup (the owner, 2026-09-28),
 // so a link can open the sign-up itself. Signed in, /signup is just /.
 const SIGNUP_PATH='signup';
@@ -31933,7 +31933,7 @@ function renderAccount(){
         <button type="button" class="acc-tile acc-tile-inv" id="acc-t-satinv" data-on-click="${_on("_invShare")}" hidden><span class="acc-tile-k">${_cuIc('bike',18)}<span>${esc(t('invBtn'))}</span></span>${_cuIc('go',16,1)}</button>
       </div>
       <div class="acc-grp"><h2 class="acc-grp-h">${t('profileInfo')}</h2><div class="acc-list">
-        ${row('personal','person')}${row('contact','phone')}${row('residence','pin')}${row('emergency','people')}${row('riding','bike')}${row('riders','group') /* Riders I book for: while Saved riders is on (_accRowsPaint) */}${row('friends','people')}${row('sport','run')}${row('cake','cake')}${row('about','info')}
+        ${row('personal','person')}${row('contact','phone')}${row('residence','pin')}${row('emergency','people')}${row('riding','bike')}${row('riders','group') /* Riders I book for: while Saved riders is on (_accRowsPaint) */}${row('friends','people')}${row('sport','run')}${row('cake','cake')}${row('bdweek','doc') /* Print a week of birthdays: an account the database allows (_bwkLoad) */}${row('about','info')}
       </div></div>
       <div class="acc-grp" id="acc-g-activity"><h2 class="acc-grp-h">${t('accGrpActivity')}</h2><div class="acc-list">
         ${row('ambassador','flag')}${row('volunteer','clock')}${row('purchases','doc')}${row('company','briefcase')}${row('results','flag') /* Results (2026-12-01): every signed-in rider */}${row('testimonial','star') /* Write a testimonial (2026-11-18): only while the switch is on (_accRowsPaint); the page opens by its link whatever it says */}
@@ -32014,6 +32014,7 @@ function renderAccount(){
     ${page('friends','<div id="pal-host" class="abf-list"></div>',1) /* Friends: the code, connecting, the rides booked for them (rider part 'arrive', _palOpen) */}
     ${page('riders','<div id="abf-host" class="abf-list"></div>',1) /* Riders I book for: drawn by the rider part 'arrive' (_abfOpen) */}
     ${page('sport',`<div id="acc-sp-host">${_accSpHtml(cust)}</div>`,1)}
+    ${page('bdweek',`<div id="bwk-host" class="bwk"><p role="status">${t('loadingLabel')}…</p></div>`,1) /* staff's own sheet, fetched with the staff half (_bwkOpen) */}
     ${page('cake',`<div id="acc-ck-host">${_accCkHtml(cust)}</div>`,1)}
     ${form('about',`
       ${accAbout?`<div class="form-row">
@@ -32089,6 +32090,7 @@ function renderAccount(){
   if(pg==='testimonial')_tstPageOpen(); // the testimonial page's own file (rider-testimonial.js)
   if(pg==='safety')_sfyPageOpen(); // safety feedback's own file (rider-safety.js)
   if(pg==='riding')_harRow(); // Help when I arrive (rider part 'arrive')
+  if(pg==='bdweek')_bwkOpen(); // Print a week of birthdays (peoplemore.js)
   if(pg==='friends')_palOpen();if(pg==='riders')_abfOpen();if(pg==='textsize')_atsOpen(); // Riders I book for, Text size (rider part 'arrive')
   if(pg==='results')_rslAccOpen(); // My results: the account's own (rider-results.js, 2026-12-08)
   _inbShow();
@@ -32116,7 +32118,7 @@ function _accSetView(k){
 function _accPage(){return ACC_PAGES.includes(S.accPage)?S.accPage:null;}
 function _accSub(){const v=_accView();return v!=='account'?v:S._apAddr?'password':(_accPage()||'');}
 function _accSubSet(sub){if(sub==='password')setTimeout(_accPwdOpen,0);S._apAddr=false;S.accView=ACC_VIEWS.includes(sub)?sub:'account';S.accPage=S.accView==='account'&&ACC_PAGES.includes(sub)?sub:null;}
-const _ACC_PG_T={personal:'accPgPersonal',contact:'accPgContact',residence:'accPgResidence',emergency:'accPgEmergency',riding:'accPgRiding',friends:'palTitle',riders:'abfTitle',sport:'spTitle',cake:'ckTitle',about:'accPgAbout',
+const _ACC_PG_T={personal:'accPgPersonal',contact:'accPgContact',residence:'accPgResidence',emergency:'accPgEmergency',riding:'accPgRiding',friends:'palTitle',riders:'abfTitle',sport:'spTitle',cake:'ckTitle',bdweek:'bdWkTitle',about:'accPgAbout',
   wallet:'cwTitle',invite:'refTitle',ambassador:'ambMineTitle',volunteer:'accVolTitle',purchases:'custPurchTitle',company:'cochTitle',notifications:'pushTitle',updates:'updTitle',textsize:'atsTitle',help:'accPgHelp',testimonial:'tstRow',safety:'sfyTitle',results:'rslMine',delete:'delTitle'};
 function _accPgTitle(k){return t(_ACC_PG_T[k]||'accountTitle');}
 // The profile columns each page writes (_saveAccount); every other column keeps the value on file.
@@ -32137,6 +32139,7 @@ function _accShow(){
   if(pg==='testimonial')_tstPageOpen(); // the testimonial page's own file (rider-testimonial.js)
   if(pg==='safety')_sfyPageOpen(); // safety feedback's own file (rider-safety.js)
   if(pg==='riding')_harRow(); // Help when I arrive (rider part 'arrive')
+  if(pg==='bdweek')_bwkOpen(); // Print a week of birthdays (peoplemore.js)
   if(pg==='friends')_palOpen();if(pg==='riders')_abfOpen();if(pg==='textsize')_atsOpen(); // Riders I book for, Text size (rider part 'arrive')
   if(pg==='results')_rslAccOpen(); // My results: the account's own (rider-results.js, 2026-12-08)
   if(v==='stats')_glGo(); // My goal's card (rider part 'goal')
@@ -32341,6 +32344,7 @@ function _accRowsPaint(){
   if(c.session_token)_bckLoad(c);
   put('cake',ckv&&ckv.choice?esc(t(ckv.choice==='pic'?'ckIsPic':'ckIsName')):ckv&&ckv.asked?esc(t('accAddX').replace('{0}',_lcLabel(t('ckTitle')))):'',
     {show:_bckShown(c),add:!!ckv&&!ckv.choice&&ckv.asked});
+  if(_bckShown(c))_bwkLoad(c);put('bdweek','',{show:!!(S._bwk&&S._bwk.id===c.id&&S._bwk.on)});
   const em=S._em,ev=em&&em.id===c.id&&em.v,has=!!(ev&&ev.name&&ev.phone&&ev.rel);
   put('emergency',ev?(has?`<bdi>${esc(ev.name)}</bdi>`:esc(t('accEmAdd'))):'',{show:!!c.session_token&&!(em&&em.id===c.id&&em.gone),add:!!ev&&!has});
   // the tiles: the wallet once it has answered, Invite friends while referrals are on, and under them a community member's
@@ -33196,6 +33200,15 @@ function _bckLoad(c,force){
   },()=>{cur.busy=false;cur.err=true;cur.at=Date.now();if(S._bck===cur)_accCkPaint();});
 }
 function _bckShown(c){const m=S._bck;return!!(c&&m&&m.id===c.id&&m.v&&(m.v.choice||m.v.asked));}
+// Whether this account may print the week's birthdays (birthday_week_access, 20261231200000), asked for Community members only.
+// The database answers every other account no, and gives the week to nobody else. S._bwk = {id, on, p, err, at, sat, W}.
+function _bwkLoad(c){
+  let m=S._bwk;if(m&&m.id===c.id&&(m.p||m.on!=null||Date.now()-m.at<6e4))return m.p||Promise.resolve();
+  m=S._bwk={id:c.id,at:Date.now()};
+  return m.p=Promise.resolve(sb.rpc('customer_birthday_week',{p_id:c.id,p_token:c.session_token})).then(r=>r,e=>({error:e})).then(r=>{
+    const d=r&&!r.error&&r.data;m.p=null;if(d&&d.ok===true)m.on=d.on===true;if(m.on&&S._bwk===m)_accRowsPaint();
+  });
+}
 function _accCkHtml(cust){
   if(!cust||!cust.id||!cust.session_token)return'';
   _bckLoad(cust);

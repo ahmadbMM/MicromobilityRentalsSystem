@@ -35,6 +35,7 @@ import { readFileSync } from 'node:fs';
 /** Functions the customer half calls into staff through. Add here when the build says so. */
 export const STAFF_ENTRY = [
   'goStaff', 'openPinModal', '_staffHostGate', // the way in: these always fetch the staff half
+  '_bwkOpen', // 2026-12-31: Account > Print a week of birthdays, for a rider account the database allows; fetches the staff half too
   'renderVolunteers', '_vsfMount', '_vsfSave', '_cfVolMount', // 2026-11-05: the Volunteers section, and the two forms that ask for its block
   '_lkAdFill', // 2026-11-10: the booking's Locker card in the add-on picker (the picker is in the customer half)
   '_syncRecount', // 2026-11-15: Sync now (customer half) has the copies of the riders and tags counted again
@@ -88,7 +89,7 @@ export const STAFF_ENTRY = [
   '_actPaint', // the tapped control's busy ring, tick and in-place refusal (UX round 2026-12-08): drawn on staff screens only, so the drawing stays out of every rider's page
 ];
 /** Entry points that fetch the staff half whatever the page's state: entering staff is the point. */
-const ALWAYS_LOAD = new Set(['goStaff', 'openPinModal', '_staffHostGate']);
+const ALWAYS_LOAD = new Set(['goStaff', 'openPinModal', '_staffHostGate', '_bwkOpen']);
 
 const PURE = new Set(['ObjectExpression', 'ArrayExpression', 'Literal', 'ArrowFunctionExpression', 'FunctionExpression', 'TemplateLiteral']);
 const WORD = /[A-Za-z_$][\w$]*/g;
@@ -659,7 +660,7 @@ export const STAFF_PARTS = {
   // its printed week), Referrals, Tags, Duplicates, the customers' activity log, the account report (its builder and the
   // default print) and the actions on a group of accounts (openSegmentActions, from the selection and the report).
   peopleapps: ['_commApplications', '_learnApplications', '_commMentors', '_bkaOpen'], // + People > Mentorship (2026-11-13); + a booking's rider's applications, from its ⋯ menu (2026-12-05)
-  peoplemore: ['_commBadges', '_commTitles', '_commActivities', '_commBirthdays', '_refRpHtml', '_commTags', '_commDuplicates',
+  peoplemore: ['_bwkOpen', '_commBadges', '_commTitles', '_commActivities', '_commBirthdays', '_refRpHtml', '_commTags', '_commDuplicates',
     'renderCustActivity', 'showAccountReportOptions', 'printDefaultAccountReport', 'openSegmentActions',
     '_commCompanies', '_pplNat', '_commTidy', '_commSugTags'], // 2026-12-08: + People > Suggested tags. 2026-12-06: + People > Tidy answers. 2026-11-25: + People > New nationalities (its list, Invite and the rest). 2026-11-13 (F26): Recognition > Company challenges (the list, a challenge's dialog, who joined)
   // 2026-11-11 (item 47): a session's report - its options dialog and the sheets it prints or saves (the report, its CSV, the

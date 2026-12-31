@@ -935,3 +935,15 @@ Edit, Reschedule and Cancel stay where the bk9 round put them (a ticket's More).
 - The booker may take back a place that is not paid and holds no add-ons or locker (`customer_friend_cancel`), while the two are connected. The friend
   edits, pays and cancels from their own account. Updates lines: `frlink`, `frbk`, `frbkoff` in `push_words`.
 
+
+## Print a week of birthdays, for one customer account (2026-12-31)
+
+- Account > Print a week of birthdays (`/account/bdweek`): the Saturday, the ticks (phone and WhatsApp, email, Instagram), the week's people with
+  their cake pictures, Print, and the PDF / JPEG files, as staff have in People > Birthdays. Migration `20261231200000_birthday_week_access`
+  (check `supabase/checks/birthday-week-access.sql`).
+- The permission is a row in `birthday_week_access` (customer_id), put in by SQL on each database; delete the row to take it away. The account must
+  also be a live Community member. No name is in the code. Every other account gets `on:false`, no row on its Account page and no data.
+- `customer_birthday_week` checks the rider's token and the permission, gives one week at a time and records each read in `pii_reveals`
+  ("Customer account: ..."). It is the owner's exception to "members see nobody".
+- App: core `_bwkLoad` (asked for Community members only) and the row; the page (`_bwk*`) is in `src/js/staff/peoplemore.js` with the `_bdWk*` and
+  `_bdCk*` code it shares, and fetches the staff half when it opens (`STAFF_ENTRY`, `ALWAYS_LOAD`). A change to the staff sheet changes both.
