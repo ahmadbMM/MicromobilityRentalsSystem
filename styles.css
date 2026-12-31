@@ -12263,6 +12263,12 @@ body:not(.view-staff) .tk-dnt{display:flex;flex-direction:column;gap:2px;margin:
 /* The ticket's facts (2026-12-27): what to bring, the important note, the meeting point's note, where the group gathers */
 body:not(.view-staff) .tk-know{display:grid;gap:4px;margin:10px 0 0;font-size:var(--fs-14,14px);line-height:1.4;overflow-wrap:anywhere;}
 body:not(.view-staff) .ticket-card .cu-tr-row + .tk-know{margin-top:12px;}
+/* the circuit's Lost and Found and Ambulance numbers (2026-12-31): label and number on one line, a 44px tap on the number */
+body:not(.view-staff) .tk-know.jcc-tk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:44px;margin-top:4px;}
+body:not(.view-staff) .tk-know.jcc-tk + .jcc-tk{margin-top:0;}
+body:not(.view-staff) .jcc-tk .jcc-num{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:var(--fw-strong,700);text-decoration:underline;text-underline-offset:2px;}
+body:not(.view-staff) .ev-info-facts .jcc-num{position:relative;}
+body:not(.view-staff) .ev-info-facts .jcc-num::after{content:'';position:absolute;inset:-4px -10px;}
 body:not(.view-staff) .ticket-card:is(.tk-live,.tk-th) .pl-ticks svg{color:currentColor;}
 body:not(.view-staff) #tab-myrides .ticket-card .tk-g-beg>b{color:var(--go-2);}
 body:not(.view-staff) #tab-myrides .ticket-card .tk-g-int>b{color:var(--ink);}
