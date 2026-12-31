@@ -299,8 +299,11 @@ test.describe('@staff:bookings each session\'s WhatsApp announcement', () => {
   test('each type has its own message, filled from the session; the Saturday ride\'s is its ride details', async ({ page }) => {
     await boot(page);
     await openAnn(page, `${TODAY}-pw`);
-    await expect(dlg(page).locator('#ann-text')).toHaveValue(`MicroMobility’s Petromin Circuit Night *16th of November*
+    await expect(dlg(page).locator('#ann-text')).toHaveValue(`*MicroMobility’s Petromin Circuit Night*
 
+A night on the circuit for our Petromin riders.
+
+*Monday, 16th of November*
 Bike collection: *6:45 PM*
 Ride time: *7:00 PM – 9:00 PM*
 
@@ -313,15 +316,18 @@ Location: Jeddah Corniche Circuit
 https://maps.app.goo.gl/zJLjmiaJgfJDKQwY7
 
 *No Registration & QR Code = No Participation*
-*Helmet comes free with every bike*`);
+*Helmet comes free with every bike*
+
+See you there,
+*MicroMobility Team*`);
     await dlg(page).locator('[data-ann-lang="ar"]').click();
     await expect(dlg(page).locator('#ann-text')).toHaveAttribute('dir', 'rtl');
-    await expect(dlg(page).locator('#ann-text')).toHaveValue(/^ليلة بترومين في الحلبة مع مايكروموبيليتي \*16 نوفمبر\*/);
+    await expect(dlg(page).locator('#ann-text')).toHaveValue(/^\*ليلة بترومين في الحلبة مع مايكروموبيليتي\*[^]*\*الاثنين 16 نوفمبر\*/);
     await dlg(page).locator('[data-ann-lang="en"]').click();
     const one = (id: string, l = 'en') => page.evaluate(`JSON.stringify(_annOne(_sessGet('${id}'),'${l}'))`).then((x) => JSON.parse(x as string));
     expect((await one('2099-11-21-2')).txt).toBe(await page.evaluate(`_rmRideText(_sessGet('2099-11-21-2'),'en',_sessLink(_sessGet('2099-11-21-2'),'en'))`)); // with its own link, whose headline WhatsApp shows (2026-12-31)
     const farm = (await one('2099-11-19-fh')).txt as string;
-    expect(farm.startsWith('The Farmhouse Night *Thursday, 19th of November*\n\nArrival time: *4:30 PM*\nDinner time: *8:30 PM*')).toBe(true);
+    expect(farm.startsWith('*The Farmhouse Night*\n\nA farm evening and dinner with the community.\n\n*Thursday, 19th of November*\nArrival time: *4:30 PM*\nDinner time: *8:30 PM*')).toBe(true);
     expect(farm).toContain('Booking:\nhttps://experiences.micromobility.sa/s/farm-night/2099-11-19-fh\n\nLocation: Farmhouse, Dhahban\nhttps://maps.app.goo.gl/BYteRL5JCueWZUEs6');
     expect(farm).toContain('Instagram: https://www.instagram.com/thefarmhouse.jed/');
     // a place the session lacks takes its lines with it
@@ -330,7 +336,7 @@ https://maps.app.goo.gl/zJLjmiaJgfJDKQwY7
     expect(swimF).toContain('11:30 ص – 12:45 م');
     // a type with no message of its own asks for one
     // Run for Her has its own message since 2026-11-25; a type with none asks for one
-    expect(((await one('2099-12-05-rh')).txt as string).startsWith('Run for Her with MicroMobility *Saturday, 5th of December*')).toBe(true);
+    expect(((await one('2099-12-05-rh')).txt as string).startsWith('*Run for Her with MicroMobility*\n\nA run for our community.\n\n*Saturday, 5th of December*')).toBe(true);
     await page.evaluate(`delete ANN_TPL.en.ann_runher`);
     expect(await one('2099-12-05-rh')).toEqual({ miss: ['runher'] });
   });

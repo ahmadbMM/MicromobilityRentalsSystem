@@ -186,8 +186,11 @@ wk_foot:`Every bike comes with a free helmet.
 Pass by JCC on {jcc_days} to say hello and ask us anything about bikes, cycling or MicroMobility.
 
 *MicroMobility Team*`,
-ann_jcc:`MicroMobility’s Circuit Night *{date}*
+ann_jcc:`*MicroMobility’s Circuit Night*
 
+An evening of riding on the Jeddah Corniche Circuit.
+
+*{day}, {date}*
 Cycling hours: *{time}*
 Bikes from: *{bikes_from}*
 
@@ -199,9 +202,15 @@ Booking:
 Location: {place}
 {place_link}
 
-*Helmet comes free with every bike*`,
-ann_petromin:`MicroMobility’s Petromin Circuit Night *{date}*
+*Helmet comes free with every bike*
 
+See you there,
+*MicroMobility Team*`,
+ann_petromin:`*MicroMobility’s Petromin Circuit Night*
+
+A night on the circuit for our Petromin riders.
+
+*{day}, {date}*
 Bike collection: *{bikes_from}*
 Ride time: *{time}*
 
@@ -214,9 +223,15 @@ Location: {place}
 {place_link}
 
 *No Registration & QR Code = No Participation*
-*Helmet comes free with every bike*`,
-ann_swim_m:`MicroMobility’s Men’s Pool Session *{date}*
+*Helmet comes free with every bike*
 
+See you there,
+*MicroMobility Team*`,
+ann_swim_m:`*MicroMobility’s Men’s Pool Session*
+
+Pool time to work on our technique.
+
+*{day}, {date}*
 {time}
 
 A swimming coach will be available to help with our technique.
@@ -229,12 +244,16 @@ Gate 8, Al Andalus Private School, Az Zahra Branch
 https://maps.app.goo.gl/YNkckRBXt5Z3r3pf6
 
 *No Registration & QR Code = No Participation*
-
 *No Speedos Allowed, Shorts or Suits Only*
+*Men Only*
 
-*Men Only*`,
-ann_swim_f:`MicroMobility’s Women’s Pool Session *{date}*
+See you there,
+*MicroMobility Team*`,
+ann_swim_f:`*MicroMobility’s Women’s Pool Session*
 
+A pool session for the women of our community.
+
+*{day}, {date}*
 {time}
 
 All swimming levels are welcome.
@@ -246,10 +265,15 @@ Location: {place}
 {place_link}
 
 *No Registration & QR Code = No Participation*
+*Women Only*
 
-*Women Only*`,
-ann_yoga:`MicroMobility’s {title} *{date}*
+See you there,
+*MicroMobility Team*`,
+ann_yoga:`*MicroMobility’s {title}*
 
+Look after your body between rides.
+
+*{day}, {date}*
 {time}
 
 A session for our community, designed to help cyclists with mobility, tension and recovery. All levels welcome.
@@ -261,16 +285,20 @@ Location: {place}
 {place_link}
 
 *No Registration & QR Code = No Participation*
-
 *Bring Your Own Yoga Mat & Wear Comfortable Clothing*
+*Community Members Only*
 
-*Community Members Only*`,
-ann_wed:`{title} with MicroMobility *{day}, {date}*
+See you there,
+*MicroMobility Team*`,
+ann_wed:`*{title} with MicroMobility*
 
+A midweek evening ride with the community.
+
+*{day}, {date}*
 Meet up: *{meet_time}*
 Ride starts: *{start_time}*
 
-An evening ride with the community, no set distance or route. Bike rental at the standard fare, paid at the desk; bring your own bike and ride free.
+No set distance or route. Bike rental at the standard fare, paid at the desk; bring your own bike and ride free.
 
 Booking:
 {booking_link}
@@ -280,15 +308,18 @@ Meeting point, where the Saturday Social Ride starts:
 
 *No Registration & QR Code = No Participation*
 *Helmet comes free with every bike*
+*Community Members Only*
 
-*Community Members Only*`,
-ann_fri:`{title} with MicroMobility *{day}, {date}*
+See you there,
+*MicroMobility Team*`,
+ann_fri:`*{title} with MicroMobility*
 
+An early Friday ride with the community.
+
+*{day}, {date}*
 Meet up: *{meet_time}*
 Ride starts: *{start_time}*
 {ride}
-
-An early Friday ride with the community.
 
 Booking:
 {booking_link}
@@ -297,9 +328,15 @@ Booking:
 {place_link}
 
 *No Registration & QR Code = No Participation*
-Your place is confirmed once your booking is approved`,
-ann_paint:`{title} with MicroMobility *{day}, {date}*
+Your place is confirmed once your booking is approved
 
+See you there,
+*MicroMobility Team*`,
+ann_paint:`*{title} with MicroMobility*
+
+Make a MicroMobility T-shirt that is only yours.
+
+*{day}, {date}*
 {time}
 
 Paint and colour your own MicroMobility T-shirt with the community.
@@ -313,10 +350,15 @@ Location: {place}
 {place_link}
 
 *No Registration & QR Code = No Participation*
+*Community Members Only*
 
-*Community Members Only*`,
-ann_farm:`{title} *{day}, {date}*
+See you there,
+*MicroMobility Team*`,
+ann_farm:`*{title}*
 
+A farm evening and dinner with the community.
+
+*{day}, {date}*
 Arrival time: *{meet_time}*
 Dinner time: *{start_time}*
 
@@ -330,10 +372,15 @@ Instagram: {instagram}
 
 *No Registration & QR Code = No Entry*
 Members and their families: up to 4 people per booking (you + 3)
-Your place is confirmed once your booking is approved`,
-ann_event:`*{title}*
-{day}, {date}
+Your place is confirmed once your booking is approved
 
+See you there,
+*MicroMobility Team*`,
+ann_event:`*{title}*
+
+Join MicroMobility for {title}.
+
+*{day}, {date}*
 {time}
 
 Booking:
@@ -342,27 +389,44 @@ Booking:
 Location: {place}
 {place_link}
 
-*No Registration & QR Code = No Participation*`,
+*No Registration & QR Code = No Participation*
+
+See you there,
+*MicroMobility Team*`,
 ann_ktbus:`*{title}*
-{day}, {date}
 
+Travel to the KAUST Triathlon with the community.
+
+*{day}, {date}*
 {time}
+
+Book your seat; the details are on the booking page.
 
 Booking:
 {booking_link}
 
 Location: {place}
-{place_link}`,
+{place_link}
+
+See you there,
+*MicroMobility Team*`,
 ann_testride:`*{title}*
-{day}, {date}
 
+Try a bike before you choose.
+
+*{day}, {date}*
 {time}
+
+Book your time; the details are on the booking page.
 
 Booking:
 {booking_link}
 
 Location: {place}
-{place_link}`,
+{place_link}
+
+See you there,
+*MicroMobility Team*`,
 // The invitation to a session (2026-11-19, _ivtText): one text for every kind of session, the rider's first name on top;
 // since 2026-11-20 where the place stands, the bike, group or distance it holds, its number and the steps to take (IVT_MSG)
 wk_swim:`*{day} | {title}*
@@ -436,11 +500,14 @@ wk_snd96:`*{day} | {title}*
 {place}
 Meet up {meet_time}, start {start_time}
 Open to everyone. Bike rental is paid.`,
-ann_swim:`MicroMobility’s {title} *{date}*
+ann_swim:`*MicroMobility’s {title}*
 
+Pool time for our triathletes.
+
+*{day}, {date}*
 {time}
 
-A swim session for triathletes. All levels welcome.
+All levels welcome.
 
 Booking:
 {booking_link}
@@ -449,12 +516,15 @@ Location: {place}
 {place_link}
 
 *No Registration & QR Code = No Participation*
+*Community Members Only*
 
-*Community Members Only*`,
-ann_t100r:`*{title}* with MicroMobility
-*23-24 April 2027, Jeddah*
+See you there,
+*MicroMobility Team*`,
+ann_t100r:`*{title} with MicroMobility*
 
 The T100 Triathlon World Tour comes to Jeddah, and our community races it together.
+
+*23-24 April 2027, Jeddah*
 
 Booking:
 {booking_link}
@@ -471,13 +541,18 @@ Rent a MicroMobility bike for the race or bring your own. Road Carbon is subject
 Use *MICROMOBILITY15* when you enter your race on the T100 website. Don't forget it:
 https://in.registrations.protriathletes.org/saudi-arabia-t100-2027
 
-*Community Members and T100 tag holders*`,
-ann_alula:`{title} with MicroMobility
+*Community Members and T100 tag holders*
+
+See you there,
+*MicroMobility Team*`,
+ann_alula:`*{title} with MicroMobility*
+
+Our community is going to AlUla for the AlUla Trail Race.
 
 Check-in: *{day}, {date}*
 Check-out: *{check_out}*
 
-Stay with our community in AlUla for the AlUla Trail Race. Villas for men and villas for women; our team assigns your villa. The stay is paid by bank transfer after your booking is approved.
+Villas for men and villas for women; our team assigns your villa. The stay is paid by bank transfer after your booking is approved.
 
 Booking:
 {booking_link}
@@ -486,12 +561,18 @@ Then register for the race on its own page:
 ${AL_RACE_URL.replace('{0}','en')}
 
 *Community Members Only*
-Your place is confirmed once your booking is approved`,
-ann_ktri:`{title} with MicroMobility *{day}, {date}*
+Your place is confirmed once your booking is approved
 
+See you there,
+*MicroMobility Team*`,
+ann_ktri:`*{title} with MicroMobility*
+
+Our community goes to the KAUST Triathlon together.
+
+*{day}, {date}*
 {time}
 
-Swim, bike and run at KAUST Urban Beach: the Olympic or the Sprint race, on your own or as a relay team of three, and the Future Champs run for ages 10 to 15. Our community goes together. Book your place in the MicroMobility group first.
+Swim, bike and run at KAUST Urban Beach: the Olympic or the Sprint race, on your own or as a relay team of three, and the Future Champs run for ages 10 to 15. Book your place in the MicroMobility group first.
 
 Booking:
 {booking_link}
@@ -502,13 +583,19 @@ https://rec.coastline-fm.com/events/kaust-triathlon-2026/register
 Location: {place}
 {place_link}
 
-*Community Members Only*`,
-ann_runher:`{title} with MicroMobility *{day}, {date}*
+*Community Members Only*
 
+See you there,
+*MicroMobility Team*`,
+ann_runher:`*{title} with MicroMobility*
+
+A run for our community.
+
+*{day}, {date}*
 Meet up: *{meet_time}*
 Run starts: *{start_time}*
 
-A run for our community. Choose 3 km or 5 km when you book. Free.
+Choose 3 km or 5 km when you book. Free.
 
 Booking:
 {booking_link}
@@ -517,27 +604,19 @@ Location: {place}
 {place_link}
 
 *No Registration & QR Code = No Participation*
+*Community Members Only*
 
-*Community Members Only*`,
-ann_vlap:`{title} with MicroMobility *{day}, {date}*
+See you there,
+*MicroMobility Team*`,
+ann_vlap:`*{title} with MicroMobility*
 
+A hybrid fitness race with our community.
+
+*{day}, {date}*
 Doors open: *{meet_time}*
 First heat: *{start_time}*
 
-A hybrid fitness race, Singles or Doubles; a Doubles partner joins with the team code. Paid per athlete: the price and how to pay are on the booking page.
-
-Booking:
-{booking_link}
-
-Location: {place}
-{place_link}
-
-*No Registration & QR Code = No Participation*`,
-ann_arena:`{title} with MicroMobility *{day}, {date}*
-
-{time}
-
-A hybrid race for teams of two (two men or two women), Open or Elite. Paid per athlete: the price and how to pay are on the booking page.
+Singles or Doubles; a Doubles partner joins with the team code. Paid per athlete: the price and how to pay are on the booking page.
 
 Booking:
 {booking_link}
@@ -547,12 +626,16 @@ Location: {place}
 
 *No Registration & QR Code = No Participation*
 
-*Community Members Only*`,
-ann_defe5k:`{title} with MicroMobility *{day}, {date}*
+See you there,
+*MicroMobility Team*`,
+ann_arena:`*{title} with MicroMobility*
 
+A hybrid race for teams of two.
+
+*{day}, {date}*
 {time}
 
-Run 5 km together with the MicroMobility community. Free.
+Two men or two women, Open or Elite. Paid per athlete: the price and how to pay are on the booking page.
 
 Booking:
 {booking_link}
@@ -561,10 +644,35 @@ Location: {place}
 {place_link}
 
 *No Registration & QR Code = No Participation*
+*Community Members Only*
 
-*Community Members Only*`,
-ann_rm10k:`{title} with MicroMobility *{day}, {date}*
+See you there,
+*MicroMobility Team*`,
+ann_defe5k:`*{title} with MicroMobility*
 
+5 km, together with the community.
+
+*{day}, {date}*
+{time}
+
+Free.
+
+Booking:
+{booking_link}
+
+Location: {place}
+{place_link}
+
+*No Registration & QR Code = No Participation*
+*Community Members Only*
+
+See you there,
+*MicroMobility Team*`,
+ann_rm10k:`*{title} with MicroMobility*
+
+10 km on the road to the Riyadh Marathon.
+
+*{day}, {date}*
 Meet {meet_time}, first wave {start_time}
 
 Run the 10 km build-up race together with the MicroMobility community. Free.
@@ -583,10 +691,15 @@ Location: {place}
 {place_link}
 
 *No Registration & QR Code = No Participation*
+*Community Members Only*
 
-*Community Members Only*`,
-ann_blood:`{title} *{day}, {date}*
+See you there,
+*MicroMobility Team*`,
+ann_blood:`*{title}*
 
+One donation can help someone in need.
+
+*{day}, {date}*
 {time}
 
 Donate blood, or come to visit and support. Free and open to everyone.
@@ -597,9 +710,15 @@ Booking:
 Location: {place}
 {place_link}
 
-*No Registration & QR Code = No Participation*`,
-ann_workshop:`{title} with MicroMobility *{day}, {date}*
+*No Registration & QR Code = No Participation*
 
+See you there,
+*MicroMobility Team*`,
+ann_workshop:`*{title} with MicroMobility*
+
+Getting ready for your triathlon starts here.
+
+*{day}, {date}*
 {time}
 
 Triathlon preparation in partnership with the Saudi Triathlon Federation. Free and open to everyone.
@@ -610,13 +729,19 @@ Booking:
 Location: {place}
 {place_link}
 
-*No Registration & QR Code = No Participation*`,
-ann_snd96:`{title} with MicroMobility *{day}, {date}*
+*No Registration & QR Code = No Participation*
 
+See you there,
+*MicroMobility Team*`,
+ann_snd96:`*{title} with MicroMobility*
+
+Celebrate Saudi National Day on a ride with us.
+
+*{day}, {date}*
 Meet up: *{meet_time}*
 Ride starts: *{start_time}*
 
-Celebrate Saudi National Day on a ride with us. Open to everyone. Bike rental is paid.
+Open to everyone. Bike rental is paid.
 
 Booking:
 {booking_link}
@@ -625,7 +750,10 @@ Location: {place}
 {place_link}
 
 *No Registration & QR Code = No Participation*
-*Helmet comes free with every bike*`,
+*Helmet comes free with every bike*
+
+See you there,
+*MicroMobility Team*`,
 ann_invite:`Hi {first_name},
 
 You are invited to *{title}* with MicroMobility.
@@ -689,8 +817,11 @@ wk_foot:`الخوذة مجانية مع كل دراجة.
 نسعد بلقائكم في حلبة كورنيش جدة يوم {jcc_days}، وبأي سؤال عن الدراجات وركوبها ومايكروموبيليتي.
 
 *فريق مايكروموبيليتي*`,
-ann_jcc:`ليلة مايكروموبيليتي في حلبة كورنيش جدة *{date}*
+ann_jcc:`*ليلة مايكروموبيليتي في حلبة كورنيش جدة*
 
+أمسية ركوب على حلبة كورنيش جدة.
+
+*{day} {date}*
 ساعات ركوب الدراجات: *{time}*
 استلام الدراجات من: *{bikes_from}*
 
@@ -702,9 +833,15 @@ ann_jcc:`ليلة مايكروموبيليتي في حلبة كورنيش جدة
 الموقع: {place}
 {place_link}
 
-*الخوذة مجانية مع كل دراجة*`,
-ann_petromin:`ليلة بترومين في الحلبة مع مايكروموبيليتي *{date}*
+*الخوذة مجانية مع كل دراجة*
 
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_petromin:`*ليلة بترومين في الحلبة مع مايكروموبيليتي*
+
+ليلة على الحلبة لدرّاجي بترومين.
+
+*{day} {date}*
 استلام الدراجات: *{bikes_from}*
 وقت الركوب: *{time}*
 
@@ -717,9 +854,15 @@ https://micromobility.sa/petromin
 {place_link}
 
 *لا مشاركة دون تسجيل ورمز QR*
-*الخوذة مجانية مع كل دراجة*`,
-ann_swim_m:`جلسة السباحة للرجال من مايكروموبيليتي *{date}*
+*الخوذة مجانية مع كل دراجة*
 
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_swim_m:`*جلسة السباحة للرجال من مايكروموبيليتي*
+
+وقت في المسبح لتحسين أسلوبنا.
+
+*{day} {date}*
 {time}
 
 سيتواجد مدرب سباحة لمساعدتنا في تحسين أسلوبنا.
@@ -732,12 +875,16 @@ ann_swim_m:`جلسة السباحة للرجال من مايكروموبيليت
 https://maps.app.goo.gl/YNkckRBXt5Z3r3pf6
 
 *لا مشاركة دون تسجيل ورمز QR*
-
 *لا يُسمح بالسبيدو، الشورت أو بدلة السباحة فقط*
+*للرجال فقط*
 
-*للرجال فقط*`,
-ann_swim_f:`جلسة السباحة للسيدات من مايكروموبيليتي *{date}*
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_swim_f:`*جلسة السباحة للسيدات من مايكروموبيليتي*
 
+جلسة سباحة لسيدات مجتمعنا.
+
+*{day} {date}*
 {time}
 
 جميع مستويات السباحة مرحَّب بها.
@@ -749,10 +896,15 @@ ann_swim_f:`جلسة السباحة للسيدات من مايكروموبيلي
 {place_link}
 
 *لا مشاركة دون تسجيل ورمز QR*
+*للسيدات فقط*
 
-*للسيدات فقط*`,
-ann_yoga:`{title} مع مايكروموبيليتي *{date}*
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_yoga:`*{title} مع مايكروموبيليتي*
 
+عناية بالجسم بعد ساعات الركوب.
+
+*{day} {date}*
 {time}
 
 جلسة لمجتمعنا تساعد راكبي الدراجات على المرونة وتخفيف الشد والاستشفاء. جميع المستويات مرحَّب بها.
@@ -764,16 +916,20 @@ ann_yoga:`{title} مع مايكروموبيليتي *{date}*
 {place_link}
 
 *لا مشاركة دون تسجيل ورمز QR*
-
 *يُرجى إحضار سجادة اليوغا وارتداء ملابس مريحة*
+*لأعضاء المجتمع فقط*
 
-*لأعضاء المجتمع فقط*`,
-ann_wed:`{title} مع مايكروموبيليتي *{day} {date}*
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_wed:`*{title} مع مايكروموبيليتي*
 
+جولة مسائية في منتصف الأسبوع مع المجتمع.
+
+*{day} {date}*
 التجمّع: *{meet_time}*
 الانطلاق: *{start_time}*
 
-جولة مسائية مع المجتمع بلا مسافة أو مسار محدد. استئجار الدراجة بالسعر المعتاد ويُدفع عند الكشك، ومن يحضر دراجته يركب مجانًا.
+بلا مسافة أو مسار محدد. استئجار الدراجة بالسعر المعتاد ويُدفع عند الكشك، ومن يحضر دراجته يركب مجانًا.
 
 الحجز:
 {booking_link}
@@ -783,15 +939,18 @@ ann_wed:`{title} مع مايكروموبيليتي *{day} {date}*
 
 *لا مشاركة دون تسجيل ورمز QR*
 *الخوذة مجانية مع كل دراجة*
+*لأعضاء المجتمع فقط*
 
-*لأعضاء المجتمع فقط*`,
-ann_fri:`{title} مع مايكروموبيليتي *{day} {date}*
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_fri:`*{title} مع مايكروموبيليتي*
 
+جولة صباحية يوم الجمعة مع المجتمع.
+
+*{day} {date}*
 التجمّع: *{meet_time}*
 الانطلاق: *{start_time}*
 {ride}
-
-جولة جمعة صباحية مع المجتمع.
 
 الحجز:
 {booking_link}
@@ -800,9 +959,15 @@ ann_fri:`{title} مع مايكروموبيليتي *{day} {date}*
 {place_link}
 
 *لا مشاركة دون تسجيل ورمز QR*
-يتأكد مكانك بعد الموافقة على حجزك`,
-ann_paint:`{title} مع مايكروموبيليتي *{day} {date}*
+يتأكد مكانك بعد الموافقة على حجزك
 
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_paint:`*{title} مع مايكروموبيليتي*
+
+تيشيرت مايكروموبيليتي بلمسة خاصة.
+
+*{day} {date}*
 {time}
 
 الرسم والتلوين على تيشيرت مايكروموبيليتي الخاص بك مع المجتمع.
@@ -816,10 +981,15 @@ ann_paint:`{title} مع مايكروموبيليتي *{day} {date}*
 {place_link}
 
 *لا مشاركة دون تسجيل ورمز QR*
+*لأعضاء المجتمع فقط*
 
-*لأعضاء المجتمع فقط*`,
-ann_farm:`{title} *{day} {date}*
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_farm:`*{title}*
 
+أمسية في المزرعة وعشاء مع المجتمع.
+
+*{day} {date}*
 وقت الوصول: *{meet_time}*
 وقت العشاء: *{start_time}*
 
@@ -833,10 +1003,15 @@ Instagram: {instagram}
 
 *لا دخول دون تسجيل ورمز QR*
 للأعضاء وعائلاتهم: حتى 4 أشخاص في الحجز الواحد (أنت + 3)
-يتأكد مكانك بعد الموافقة على حجزك`,
-ann_event:`*{title}*
-{day} {date}
+يتأكد مكانك بعد الموافقة على حجزك
 
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_event:`*{title}*
+
+{title} مع مايكروموبيليتي.
+
+*{day} {date}*
 {time}
 
 الحجز:
@@ -845,27 +1020,44 @@ ann_event:`*{title}*
 الموقع: {place}
 {place_link}
 
-*لا مشاركة دون تسجيل ورمز QR*`,
+*لا مشاركة دون تسجيل ورمز QR*
+
+نراكم هناك
+*فريق مايكروموبيليتي*`,
 ann_ktbus:`*{title}*
-{day} {date}
 
+التنقل إلى ترايثلون كاوست مع المجتمع.
+
+*{day} {date}*
 {time}
+
+حجز المقعد من الرابط، والتفاصيل في صفحة الحجز.
 
 الحجز:
 {booking_link}
 
 الموقع: {place}
-{place_link}`,
+{place_link}
+
+نراكم هناك
+*فريق مايكروموبيليتي*`,
 ann_testride:`*{title}*
-{day} {date}
 
+تجربة الدراجة قبل الاختيار.
+
+*{day} {date}*
 {time}
+
+حجز الوقت من الرابط، والتفاصيل في صفحة الحجز.
 
 الحجز:
 {booking_link}
 
 الموقع: {place}
-{place_link}`,
+{place_link}
+
+نراكم هناك
+*فريق مايكروموبيليتي*`,
 wk_swim:`*{day} | {title}*
 {place}
 {time}
@@ -936,11 +1128,14 @@ wk_snd96:`*{day} | {title}*
 {place}
 التجمّع {meet_time}، الانطلاق {start_time}
 مفتوحة للجميع. استئجار الدراجة مدفوع.`,
-ann_swim:`{title} من مايكروموبيليتي *{date}*
+ann_swim:`*{title} من مايكروموبيليتي*
 
+وقت في المسبح لرياضيي الترايثلون.
+
+*{day} {date}*
 {time}
 
-جلسة سباحة لرياضيي الترايثلون. جميع المستويات مرحب بها.
+جميع المستويات مرحب بها.
 
 الحجز:
 {booking_link}
@@ -949,12 +1144,15 @@ ann_swim:`{title} من مايكروموبيليتي *{date}*
 {place_link}
 
 *لا مشاركة دون تسجيل ورمز QR*
+*لأعضاء المجتمع فقط*
 
-*لأعضاء المجتمع فقط*`,
-ann_t100r:`*{title}* مع مايكروموبيليتي
-*23-24 أبريل 2027، جدة*
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_t100r:`*{title} مع مايكروموبيليتي*
 
 جولة T100 العالمية للترايثلون تصل إلى جدة، ومجتمعنا يشارك فيها معًا.
+
+*23-24 أبريل 2027، جدة*
 
 الحجز:
 {booking_link}
@@ -971,13 +1169,18 @@ ann_t100r:`*{title}* مع مايكروموبيليتي
 *MICROMOBILITY15* عند التسجيل في سباقك عبر موقع T100:
 https://in.registrations.protriathletes.org/saudi-arabia-t100-2027
 
-*لأعضاء المجتمع وحاملي وسم T100*`,
-ann_alula:`{title} مع مايكروموبيليتي
+*لأعضاء المجتمع وحاملي وسم T100*
+
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_alula:`*{title} مع مايكروموبيليتي*
+
+مجتمعنا في العلا لسباق درب العلا.
 
 الدخول: *{day} {date}*
 المغادرة: *{check_out}*
 
-إقامة مع مجتمعنا في العلا لسباق درب العلا. فلل للرجال وفلل للسيدات، ويحدد فريقنا الفيلا لكل عضو. يُدفع مبلغ الإقامة بتحويل بنكي بعد الموافقة على الحجز.
+فلل للرجال وفلل للسيدات، ويحدد فريقنا الفيلا لكل عضو. يُدفع مبلغ الإقامة بتحويل بنكي بعد الموافقة على الحجز.
 
 الحجز:
 {booking_link}
@@ -986,12 +1189,18 @@ ann_alula:`{title} مع مايكروموبيليتي
 ${AL_RACE_URL.replace('{0}','ar')}
 
 *لأعضاء المجتمع فقط*
-يتأكد مكانك بعد الموافقة على حجزك`,
-ann_ktri:`{title} مع مايكروموبيليتي *{day} {date}*
+يتأكد مكانك بعد الموافقة على حجزك
 
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_ktri:`*{title} مع مايكروموبيليتي*
+
+مجتمعنا يشارك في ترايثلون كاوست معًا.
+
+*{day} {date}*
 {time}
 
-سباحة ودراجة وجري في شاطئ كاوست الحضري: السباق الأولمبي أو السريع، فرديًا أو ضمن فريق تتابع من ثلاثة، وجري أبطال المستقبل للأعمار من 10 إلى 15. مجتمعنا يشارك معًا. يبدأ ذلك بحجز المكان في مجموعة مايكروموبيليتي.
+سباحة ودراجة وجري في شاطئ كاوست الحضري: السباق الأولمبي أو السريع، فرديًا أو ضمن فريق تتابع من ثلاثة، وجري أبطال المستقبل للأعمار من 10 إلى 15. يبدأ ذلك بحجز المكان في مجموعة مايكروموبيليتي.
 
 الحجز:
 {booking_link}
@@ -1002,13 +1211,19 @@ https://rec.coastline-fm.com/events/kaust-triathlon-2026/register
 الموقع: {place}
 {place_link}
 
-*لأعضاء المجتمع فقط*`,
-ann_runher:`{title} مع مايكروموبيليتي *{day} {date}*
+*لأعضاء المجتمع فقط*
 
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_runher:`*{title} مع مايكروموبيليتي*
+
+جري لمجتمعنا.
+
+*{day} {date}*
 التجمّع: *{meet_time}*
 انطلاق الجري: *{start_time}*
 
-جري لمجتمعنا. تُختار مسافة 3 كم أو 5 كم عند الحجز. مجانًا.
+تُختار مسافة 3 كم أو 5 كم عند الحجز. مجانًا.
 
 الحجز:
 {booking_link}
@@ -1017,27 +1232,19 @@ ann_runher:`{title} مع مايكروموبيليتي *{day} {date}*
 {place_link}
 
 *لا مشاركة دون تسجيل ورمز QR*
+*لأعضاء المجتمع فقط*
 
-*لأعضاء المجتمع فقط*`,
-ann_vlap:`{title} مع مايكروموبيليتي *{day} {date}*
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_vlap:`*{title} مع مايكروموبيليتي*
 
+سباق لياقة هجين مع مجتمعنا.
+
+*{day} {date}*
 فتح الأبواب: *{meet_time}*
 أول جولة: *{start_time}*
 
-سباق لياقة هجين، فردي أو زوجي؛ ينضم الشريك في الزوجي برمز الفريق. مدفوع لكل رياضي: السعر وطريقة الدفع في صفحة الحجز.
-
-الحجز:
-{booking_link}
-
-الموقع: {place}
-{place_link}
-
-*لا مشاركة دون تسجيل ورمز QR*`,
-ann_arena:`{title} مع مايكروموبيليتي *{day} {date}*
-
-{time}
-
-سباق هجين لفرق من شخصين (رجلان أو سيدتان)، مستوى مفتوح أو نخبة. مدفوع لكل رياضي: السعر وطريقة الدفع في صفحة الحجز.
+فردي أو زوجي؛ ينضم الشريك في الزوجي برمز الفريق. مدفوع لكل رياضي: السعر وطريقة الدفع في صفحة الحجز.
 
 الحجز:
 {booking_link}
@@ -1047,12 +1254,16 @@ ann_arena:`{title} مع مايكروموبيليتي *{day} {date}*
 
 *لا مشاركة دون تسجيل ورمز QR*
 
-*لأعضاء المجتمع فقط*`,
-ann_defe5k:`{title} مع مايكروموبيليتي *{day} {date}*
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_arena:`*{title} مع مايكروموبيليتي*
 
+سباق هجين لفرق من شخصين.
+
+*{day} {date}*
 {time}
 
-جري 5 كم مع مجتمع مايكروموبيليتي. مجانًا.
+رجلان أو سيدتان، مستوى مفتوح أو نخبة. مدفوع لكل رياضي: السعر وطريقة الدفع في صفحة الحجز.
 
 الحجز:
 {booking_link}
@@ -1061,10 +1272,35 @@ ann_defe5k:`{title} مع مايكروموبيليتي *{day} {date}*
 {place_link}
 
 *لا مشاركة دون تسجيل ورمز QR*
+*لأعضاء المجتمع فقط*
 
-*لأعضاء المجتمع فقط*`,
-ann_rm10k:`{title} مع مايكروموبيليتي *{day} {date}*
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_defe5k:`*{title} مع مايكروموبيليتي*
 
+5 كم مع المجتمع.
+
+*{day} {date}*
+{time}
+
+مجانًا.
+
+الحجز:
+{booking_link}
+
+الموقع: {place}
+{place_link}
+
+*لا مشاركة دون تسجيل ورمز QR*
+*لأعضاء المجتمع فقط*
+
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_rm10k:`*{title} مع مايكروموبيليتي*
+
+10 كم في الطريق إلى ماراثون الرياض.
+
+*{day} {date}*
 التجمع {meet_time}، الدفعة الأولى {start_time}
 
 السباق التحضيري (10 كم) مع مجتمع مايكروموبيليتي. مجانًا.
@@ -1083,10 +1319,15 @@ ${BU_RACE_URL}
 {place_link}
 
 *لا مشاركة دون تسجيل ورمز QR*
+*لأعضاء المجتمع فقط*
 
-*لأعضاء المجتمع فقط*`,
-ann_blood:`{title} *{day} {date}*
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_blood:`*{title}*
 
+تبرع واحد قد يساعد محتاجًا.
+
+*{day} {date}*
 {time}
 
 للتبرع بالدم، أو للزيارة والدعم. مجانًا ومفتوحة للجميع.
@@ -1097,9 +1338,15 @@ ann_blood:`{title} *{day} {date}*
 الموقع: {place}
 {place_link}
 
-*لا مشاركة دون تسجيل ورمز QR*`,
-ann_workshop:`{title} مع مايكروموبيليتي *{day} {date}*
+*لا مشاركة دون تسجيل ورمز QR*
 
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_workshop:`*{title} مع مايكروموبيليتي*
+
+التحضير للترايثلون يبدأ من هنا.
+
+*{day} {date}*
 {time}
 
 تحضير للترايثلون بالشراكة مع الاتحاد السعودي للترايثلون. مجانًا ومفتوحة للجميع.
@@ -1110,13 +1357,19 @@ ann_workshop:`{title} مع مايكروموبيليتي *{day} {date}*
 الموقع: {place}
 {place_link}
 
-*لا مشاركة دون تسجيل ورمز QR*`,
-ann_snd96:`{title} مع مايكروموبيليتي *{day} {date}*
+*لا مشاركة دون تسجيل ورمز QR*
 
+نراكم هناك
+*فريق مايكروموبيليتي*`,
+ann_snd96:`*{title} مع مايكروموبيليتي*
+
+احتفال باليوم الوطني السعودي في جولة معنا.
+
+*{day} {date}*
 التجمّع: *{meet_time}*
 الانطلاق: *{start_time}*
 
-احتفال باليوم الوطني السعودي في جولة معنا. مفتوحة للجميع. استئجار الدراجة مدفوع.
+مفتوحة للجميع. استئجار الدراجة مدفوع.
 
 الحجز:
 {booking_link}
@@ -1125,7 +1378,10 @@ ann_snd96:`{title} مع مايكروموبيليتي *{day} {date}*
 {place_link}
 
 *لا مشاركة دون تسجيل ورمز QR*
-*الخوذة مجانية مع كل دراجة*`,
+*الخوذة مجانية مع كل دراجة*
+
+نراكم هناك
+*فريق مايكروموبيليتي*`,
 ann_invite:`مرحباً {first_name}،
 
 يسعدنا دعوتك إلى *{title}* مع مايكروموبيليتي.

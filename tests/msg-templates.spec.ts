@@ -64,7 +64,7 @@ test('the booking app\'s link is the first link of every message template, never
 test('with no text of its own a message is the built-in one', async ({ page }) => {
   await boot(page);
   const txt = await page.evaluate(`_rmText(getQueue()[0],'ride','en')`) as string;
-  expect(txt).toContain('Saturday Community Ride');
+  expect(txt).toContain('Saturday Social Ride');
   expect(txt).toContain('Meet up time: *5:45AM*');
   expect(txt).not.toContain('Meet Up Location'); // as before: no meeting point, no lines for it
   // in Arabic too (bug hunt 2026-11-18): the heading stayed with nothing under it
@@ -82,7 +82,7 @@ test('the rider messages come in English and Arabic, an admin\'s Arabic text fir
   const box = page.locator('#confirm-modal .ca-msg-box');
   await box.locator('.rm-opt[data-rm="ride"]').click();
   await box.locator('[data-rm-lang="ar"]').click(); // the built-in Arabic ride details, the ride's own date and times
-  await expect(box.locator('#rm-msg-text')).toHaveValue(/^جولة مايكروموبيليتي الاجتماعية[\s\S]*وقت التجمّع: \*5:45 ص\*[\s\S]*وقت الانطلاق: \*6:15 ص\*[\s\S]*الحجز:\nhttps:\/\/experiences\.micromobility\.sa\//);
+  await expect(box.locator('#rm-msg-text')).toHaveValue(/^\*جولة السبت الاجتماعية مع مايكروموبيليتي\*[\s\S]*وقت التجمّع: \*5:45 ص\*[\s\S]*وقت الانطلاق: \*6:15 ص\*[\s\S]*الحجز:\nhttps:\/\/experiences\.micromobility\.sa\//);
   await box.locator('[data-rm-lang="en"]').click();
   await box.locator('.rm-back').click();
   await box.locator('.rm-opt[data-rm="privacy"]').click();

@@ -252,6 +252,10 @@ a switch; admins write the texts; the circuit's running hours are fixed text in 
   `_annQuick` (announce part) copies `_annOne` in the language the announcements' switch was left on and says which; a type with
   no text, or a refused copy, opens the pop-up on that session. The AlUla trip got its texts with it (`wk_alula`, `ann_alula`,
   fill-in `{check_out}`). `tests/announce-copy.spec.ts`.
+- **The texts of 2026-12-31**, the user, from a page of four styles: "a combination of a and c". Every `ann_<type>` and the
+  Saturday ride's `rm_ride` (English and Arabic): the name in bold, one opening line, the day and times, then all the details the
+  text had before, and "See you there, MicroMobility Team". The Saturday ride's lost its bike emoji (no emojis). `rm_ride` is one
+  text for the announcement and a rider's own ride details; `_rmRideText` fills it, with no second copy in the code.
 
 ## When a Saturday ride code closes (2026-12-24, migration 20261224190000)
 The user: "for saturday social ride codes add a date and time to close certain codes add a lot of customizability for

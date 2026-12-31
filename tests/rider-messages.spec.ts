@@ -45,12 +45,12 @@ test('a Saturday booking opens its three messages, ride details read off the ses
   await box.locator('.rm-opt[data-rm="ride"]').click();
   const txt = await box.locator('#rm-msg-text').inputValue();
   // the booking link sits just above the meeting point (the user, 2026-11-14), still the first link, so WhatsApp's preview is the booking app
-  expect(txt.startsWith('MicroMobility’s Saturday Community Ride')).toBe(true);
-  expect(txt).toContain('Intermediate Group *40km*\n\nBooking:\nhttps://experiences.micromobility.sa/\n\nMeet Up Location: \n' + MEET);
+  expect(txt.startsWith('*MicroMobility’s Saturday Social Ride*')).toBe(true);
+  expect(txt).toContain('Intermediate Group *40km*\n\nBooking:\nhttps://experiences.micromobility.sa/\n\nMeet Up Location:\n' + MEET);
   expect(txt.indexOf('https://experiences.micromobility.sa/')).toBeLessThan(txt.indexOf(MEET));
   expect(txt.match(/experiences\.micromobility\.sa/g)).toHaveLength(1);
-  expect(txt).toContain('Saturday Community Ride');
-  expect(txt).toContain('*3rd of October*');
+  expect(txt).toContain('See you there,\n*MicroMobility Team*');
+  expect(txt).toContain('*Saturday, 3rd of October*');
   expect(txt).toContain('Meet up time: *5:45AM*');
   expect(txt).toContain('Start time: *6:15AM*');
   expect(txt).toContain(MEET);

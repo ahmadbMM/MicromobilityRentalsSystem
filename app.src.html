@@ -36365,9 +36365,12 @@ const TPL_QUICK={
     owedMsg:'Hi {first_name}, this is MicroMobility. {amount} is still open for your booking on {date}. You can pay at our desk on your next visit. If it is already paid, please let us know.\n\nمرحباً {first_name}، معك مايكروموبيليتي. ما زال مبلغ {amount} مستحقًا عن حجزك بتاريخ {date}. يمكن الدفع لدى مكتبنا في الزيارة القادمة. في حال السداد مسبقًا، يُرجى إبلاغنا.',
     segOpsMsg:'مرحباً {0}، معك مايكروموبيليتي بخصوص جولتك:\n\n',segNewsMsg:'مرحباً {0}! أخبار من مايكروموبيليتي:\n\n\nتصلك هذه الرسالة لاشتراكك في أخبار جولاتنا. لإيقافها يكفي إرسال STOP.'}
 };
-// The Saturday ride's details, as a template: what _rmRideText builds, with its fill-ins showing.
-const RM_RIDE_TPL=`MicroMobility’s Saturday Community Ride ${RM_E.bike} *{date}*
+// The Saturday ride's details, which _rmRideText fills: a rider's own message and the ride's announcement.
+const RM_RIDE_TPL=`*MicroMobility’s Saturday Social Ride*
 
+Start the weekend on two wheels with our community.
+
+*Saturday, {date}*
 Meet up time: *{meet_time}*
 Start time: *{start_time}*
 Ride distance:
@@ -36382,11 +36385,17 @@ Meet Up Location:
 
 *No Registration & QR Code = No Participation*
 *Parking Behind The Building*
-{breakfast}`;
+{breakfast}
+
+See you there,
+*MicroMobility Team*`;
 // The same three in Arabic (the owner, 2026-10-02: "include the arabic language translated"). The rider
 // messages dialog and the templates editor offer them beside the English.
-const RM_RIDE_AR=`جولة مايكروموبيليتي الاجتماعية يوم السبت ${RM_E.bike} *{date}*
+const RM_RIDE_AR=`*جولة السبت الاجتماعية مع مايكروموبيليتي*
 
+بداية نهاية الأسبوع على الدراجات مع مجتمعنا.
+
+*السبت {date}*
 وقت التجمّع: *{meet_time}*
 وقت الانطلاق: *{start_time}*
 مسافة الجولة:
@@ -36401,7 +36410,10 @@ const RM_RIDE_AR=`جولة مايكروموبيليتي الاجتماعية ي�
 
 *لا مشاركة دون تسجيل ورمز QR*
 *المواقف خلف المبنى*
-{breakfast}`;
+{breakfast}
+
+نراكم هناك
+*فريق مايكروموبيليتي*`;
 const RM_PRIVACY_AR=`${RM_E.lock} *تذكير ودّي بالخصوصية*
 
 مرحباً يا مجتمع مايكروموبيليتي ${RM_E.heart}${RM_E.bike}
@@ -36488,17 +36500,7 @@ function _rmRideText(sess,lang,link){ // link: the session's own, in an announce
       tl:'Almusal pagkatapos ng ride',ne:'राइडपछि बिहानको खाजा',bn:'রাইডের পরে নাস্তা',ms:'Sarapan selepas kayuhan'};
     return _tplFill(_rmNoLoc(o,loc),{beg_km:String(_rgKm(sess,'beg')),int_km:String(_rgKm(sess,'int')),date:dm?_remDate(ds,lang):ds,meet_time:meet?_remTime(meet,lang):'',start_time:start?_remTime(start,lang):'',meet_link:loc||'',booking_link:link,breakfast:_hasBreakfast(sess)&&RM_BF[lang]?'*'+RM_BF[lang]+'*':''});
   }
-  const _ownT=_tplOver('rm_ride','en'),own=_ownT==null?null:_tplFill(_rmNoLoc(_ownT,loc),{beg_km:String(_rgKm(sess,'beg')),int_km:String(_rgKm(sess,'int')),date:day,meet_time:meet?tm(meet):'',start_time:start?tm(start):'',meet_link:loc||'',booking_link:link,breakfast:_hasBreakfast(sess)?'*Breakfast after the ride*':''});
-  if(own!=null)return own;
-  const L=[`MicroMobility’s Saturday Community Ride ${RM_E.bike} *${day}*`,''];
-  if(meet)L.push(`Meet up time: *${tm(meet)}*`);
-  if(start)L.push(`Start time: *${tm(start)}*`);
-  L.push('Ride distance:',`Beginner’s Group *${_rgKm(sess,'beg')}km*`,`Intermediate Group *${_rgKm(sess,'int')}km*`,'');
-  L.push('Booking:',link,'');
-  if(loc)L.push('Meet Up Location: ',loc,'');
-  L.push('*No Registration & QR Code = No Participation*','*Parking Behind The Building*');
-  if(_hasBreakfast(sess))L.push('*Breakfast after the ride*');
-  return L.join('\n');
+  return _tplFill(_rmNoLoc(_tplOver('rm_ride','en')??RM_RIDE_TPL,loc),{beg_km:String(_rgKm(sess,'beg')),int_km:String(_rgKm(sess,'int')),date:day,meet_time:meet?tm(meet):'',start_time:start?tm(start):'',meet_link:loc||'',booking_link:link,breakfast:_hasBreakfast(sess)?'*Breakfast after the ride*':''});
 }
 const RM_KINDS=[['ride','rmRide','rmRideSub'],['privacy','rmPrivacy','rmPrivacySub'],['etiq','rmEtiq','rmEtiqSub']];
 // The envelope beside a Saturday booking's call and WhatsApp opens its messages (ride details, privacy, etiquette): back
