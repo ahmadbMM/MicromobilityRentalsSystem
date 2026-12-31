@@ -151,3 +151,7 @@ body ends 16px above the footer (`_vcFit` in the booking app, `fitCert` in the p
 was on the page moved, and a certificate without these fields is drawn exactly as before. The
 first and third samples in `sample-data.json` carry every field, the third at the longest the
 database allows.
+
+**8. The new logo** (the user, 2027-01-01: "change micromobility logo to the new one everywhere possible"). `logo-light.svg`
+is the logo with its name in two lines and the TM, green #70C175, 66px wide (as high as the one it replaced, so nothing on the sheet moved); the corner graphic takes the same green. The box
+behind the initiative's name stays #03FF89.

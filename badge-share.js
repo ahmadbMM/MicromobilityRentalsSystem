@@ -125,7 +125,7 @@ function _shrSubject(job, c) {
 
 // ── The picture ─────────────────────────────────────────────────────────────────────────────────
 const SHR_W = 1080, SHR_H = 1920, SHR_MX = 540;
-const SHR_INK = { bg: '#0b0e0a', go: '#03ff89', hi: '#ffffff', mid: '#d7ded9', low: '#b8c2bb', foot: '#7f8a83' };
+const SHR_INK = { bg: '#0b0e0a', go: '#03ff89', mark: '#70c175', hi: '#ffffff', mid: '#d7ded9', low: '#b8c2bb', foot: '#7f8a83' };
 function _shrImg(src) {
   if (!src) return Promise.resolve(null);
   return new Promise((res) => {
@@ -173,13 +173,13 @@ function _shrColor(color) {
   document.body.appendChild(el);
   try { return getComputedStyle(el).color || SHR_INK.go; } catch (_) { return SHR_INK.go; } finally { el.remove(); }
 }
-// The MicroMobility mark (the page's own, white), given a size and the brand green. Without it the name stands alone.
+// The MicroMobility mark (the page's own, white), given a size and the logo's green. Without it the name stands alone.
 let _shrMarkP = null;
 function _shrMark() {
   if (!_shrMarkP) {
     _shrMarkP = fetch('/assets/brand-mark-white.svg').then((r) => (r.ok ? r.text() : '')).then((s) => {
       if (s.indexOf('<svg ') !== 0) return null;
-      return _shrImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.replace('<svg ', '<svg width="408" height="360" ').replace('fill="#fff"', 'fill="' + SHR_INK.go + '"')));
+      return _shrImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.replace('<svg ', '<svg width="408" height="360" ').replace('fill="#fff"', 'fill="' + SHR_INK.mark + '"')));
     }).catch(() => null).then((im) => { if (!im) _shrMarkP = null; return im; });
   }
   return _shrMarkP;

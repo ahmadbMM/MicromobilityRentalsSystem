@@ -103,11 +103,11 @@ test.describe('@customer:account share a badge, a title or a finished challenge'
     // its words: the mark's name, what it is, the badge, its level, the day staff gave it; nobody's name, no club line
     await expect(pic(page)).toHaveAttribute('alt', /^MicroMobility · Badge earned · Marshal · Level 1 of 5 · 20 Sep\w* 2026$/);
     await expect(page.locator('#shr-name')).not.toBeChecked();
-    // the picture: 1080 x 1920, the medal in the badge's orange, the mark in the brand green
+    // the picture: 1080 x 1920, the medal in the badge's orange, the mark in the logo's green
     const medal = await near(page, shown, [280, 460, 520, 520], [249, 138, 60]);
     expect([medal.w, medal.h]).toEqual([1080, 1920]);
     expect(medal.n).toBeGreaterThan(2000);
-    expect((await near(page, shown, [472, 140, 136, 120], [3, 255, 137])).n).toBeGreaterThan(1500);
+    expect((await near(page, shown, [472, 140, 136, 120], [112, 193, 117])).n).toBeGreaterThan(1500);
     expect(await page.evaluate('document.documentElement.scrollWidth<=window.innerWidth')).toBe(true);
     // the button: Share, and the sheet is handed the picture and nothing else
     const go = pop(page).locator('#shr-go');

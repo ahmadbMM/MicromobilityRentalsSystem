@@ -32,7 +32,7 @@ section{break-inside:avoid}
 bdi{unicode-bidi:isolate}
 /* ── the head: A and C ── */
 .rx-hd{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:2px solid #141815;break-after:avoid}
-.rx-logo{height:30px;width:auto;display:block;flex:none}
+.rx-logo{height:42px;width:auto;display:block;flex:none}
 .rx-plogo{height:28px;width:auto;display:block;flex:none;padding-inline-start:12px;border-inline-start:1px solid #d9dcd5}
 .rx-hd .rx-k{font-size:13px;font-weight:600;padding-inline-start:12px;border-inline-start:1px solid #d9dcd5}
 .rx-n{margin-inline-start:auto;font-size:10.5px;color:#5a635c;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -46,7 +46,7 @@ bdi{unicode-bidi:isolate}
 /* ── the head: B, a letterhead ── */
 .rx-lh{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-bottom:14px;border-bottom:1px solid #141815;break-after:avoid}
 .rx-co{display:flex;align-items:flex-start;gap:12px;min-width:0}
-.rx-lh .rx-logo{height:46px}
+.rx-lh .rx-logo{height:62px}
 .rx-coi{display:flex;flex-direction:column;gap:1px;min-width:0}
 .rx-coi strong{font-size:13px;font-weight:700}
 .rx-coi span{font-size:10px;color:#5a635c}

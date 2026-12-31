@@ -11,7 +11,7 @@
 body{font-family:'IBM Plex Sans','IBM Plex Sans Arabic',system-ui,sans-serif;color:#111512;padding:14px;max-width:320px;margin:0 auto;font-size:13px}
 [dir="rtl"] body{font-family:'IBM Plex Sans Arabic','IBM Plex Sans',system-ui,sans-serif} /* Arabic and Urdu */
 .mm-banner{background:#16191d;color:#e9edee;border-radius:12px;padding:12px 14px;text-align:center}
-.mm-banner img{height:36px;display:block;margin:0 auto 4px;object-fit:contain}
+.mm-banner img{height:52px;display:block;margin:0 auto 4px;object-fit:contain}
 .mm-banner strong{font-size:12.5px;font-weight:600;display:block}
 .mm-banner .doc{font-size:12px;font-weight:600;color:#03ff89;display:block;margin-top:3px}
 .mm-rule{height:4px;background:linear-gradient(90deg,#03ff89,#0c7a3d);border-radius:2px;margin:8px 0 10px}

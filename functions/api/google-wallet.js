@@ -288,7 +288,7 @@ function passPayload(env, b, group, sess, approvalRide, origin, lockers = [], la
   const venueKey = meetName || ((ownUrl && (!locRaw || approvalRide)) ? "Meeting point" : VENUES[loc.toUpperCase()] || loc);
   const dirUrl = ownUrl || (loc.toUpperCase() === "JCC" ? DIRECTIONS : "");
   const colour = KIND_COLOURS[kind === "blood" && b.blood_role === "visitor" ? "blood_visitor" : kind === "saturday" && member ? "saturday_member" : kind] || KIND_COLOURS.jcc;
-  const logo = { sourceUri: { uri: `${origin}/logo.png` }, contentDescription: { defaultValue: { language: "en", value: "MicroMobility" } } };
+  const logo = { sourceUri: { uri: `${origin}/logo-round.png` }, contentDescription: { defaultValue: { language: "en", value: "MicroMobility" } } };
   return {
     eventTicketClasses: [{
       id: classId, issuerName: "MicroMobility", reviewStatus: "UNDER_REVIEW",
@@ -528,7 +528,7 @@ function memberPayload(env, serial, d, origin, lang) {
       subheader: L((l) => word(l, "member")),
       header: { defaultValue: { language: gTag(lang), value: clean(d.name, 60) || "MicroMobility" } },
       hexBackgroundColor: KIND_COLOURS.saturday_member,
-      logo: { sourceUri: { uri: `${origin}/logo.png` }, contentDescription: { defaultValue: { language: "en", value: "MicroMobility" } } },
+      logo: { sourceUri: { uri: `${origin}/logo-round.png` }, contentDescription: { defaultValue: { language: "en", value: "MicroMobility" } } },
       barcode: { type: "QR_CODE", value: code, alternateText: code },
       textModulesData: isMember ? [field("level", "level", (l) => word(l, tier)),
         ...title && (title.en || title.ar) ? [field("title", "title", (l) => clean((l === "ar" && title.ar) || title.en || title.ar, 40))] : [], field("next", "next", next)] : [],

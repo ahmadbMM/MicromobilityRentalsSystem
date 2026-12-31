@@ -157,8 +157,11 @@ customers to use it". In this codebase "wallet" alone also means the Apple and G
 
 ## The MicroMobility logo
 
-Every logo file (`logo*.png/webp`, `favicon.*`, the passes' logos in pass-images.js, the website's and the portals' copies)
-is drawn from the official vector: `assets/tag-mm.svg` for the mark alone, `certificate/assets/logo-light.svg` with the
-name. The mark is 1.13 times as wide as it is high; never redraw it by hand or squeeze it (the user, 2026-12-30: "it must
-be the same shape in the logo that's used"). `tests/session-themes-2.spec.ts` measures the files. The headline
-pictures wear the logo with its name in two lines, the green #70C175 and the TM (`assets/logo-stack.svg`, `-white` on dark).
+One logo everywhere since 2027-01-01 (the user: "change micromobility logo to the new one everywhere possible"): the mark,
+the name in two lines, the TM, green #70C175 (`assets/logo-stack.svg`, `-white` on dark). Where the name cannot be read (the
+top bars, the tab icon, the pattern, the pictures riders share) the mark stands alone, `assets/tag-mm.svg`, in that green.
+`node scripts/logo-files.mjs [<mm-platform checkout>]` draws every file of both repos from those vectors: never redraw one by
+hand or squeeze it (the user, 2026-12-30: "it must be the same shape in the logo that's used"; the mark is 1.13 times as wide
+as it is high, and `tests/session-themes-2.spec.ts` measures the files). It writes the Wallet passes' logos into
+pass-images.js, so `npm run build:wallet` follows. Google Wallet cuts a logo to a circle: it has `logo-round.png`. The
+interface's own greens (#03FF89, #077A4B) are not the logo's and did not change.

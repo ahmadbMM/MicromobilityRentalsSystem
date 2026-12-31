@@ -40,7 +40,7 @@ html, body { margin: 0; padding: 0; background: var(--mm-offwhite); }
 .content { position: absolute; inset: 0; box-sizing: border-box; padding: 64px 72px 52px; display: flex; flex-direction: column; }
 
 .header { display: flex; justify-content: space-between; align-items: flex-start; }
-.logo { width: 88px; height: auto; }
+.logo { width: 66px; height: auto; }
 .title { display: flex; flex-direction: column; align-items: flex-end; }
 .title-ar { font-weight: 700; font-size: 26px; line-height: 1.3; }
 .title-en { font-size: 13px; font-weight: 500; letter-spacing: 4px; text-transform: uppercase; }

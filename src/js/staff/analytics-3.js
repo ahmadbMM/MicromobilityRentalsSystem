@@ -52,11 +52,11 @@ function _rsCol(v){return v>=7?RS_C.green:v>=5?RS_C.amber:RS_C.red;}
 // A text's direction from its first strong letter: an Arabic comment reads right to left in any staff language.
 function _rsDir(s){const m=String(s||'').match(/[A-Za-zÀ-ɏ֐-ࣿיִ-﷿ﹰ-﻿ऀ-৿]/);return m&&/[֐-ࣿיִ-﷿ﹰ-﻿]/.test(m[0])?'rtl':'ltr';}
 let _rsMarkP=null;
-// The ML mark (assets/tag-mm.svg, a vector, so it stays sharp at any size), painted brand green once.
+// The ML mark (assets/tag-mm.svg, a vector, so it stays sharp at any size), painted the logo's green once.
 function _rsMark(){
   if(!_rsMarkP)_rsMarkP=new Promise(res=>{
     const i=new Image();
-    i.addEventListener('load',()=>{try{const c=document.createElement('canvas');c.width=982;c.height=870;const x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);x.globalCompositeOperation='source-in';x.fillStyle=RS_C.neon;x.fillRect(0,0,c.width,c.height);res(c);}catch(e){res(null);}});
+    i.addEventListener('load',()=>{try{const c=document.createElement('canvas');c.width=982;c.height=870;const x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);x.globalCompositeOperation='source-in';x.fillStyle='#70c175';x.fillRect(0,0,c.width,c.height);res(c);}catch(e){res(null);}});
     i.addEventListener('error',()=>res(null));
     i.src='/assets/tag-mm.svg';
   });

@@ -64,7 +64,7 @@ const STRIPS = {
 };
 // The logo: at most 160 x 50 points, the mark each event card wears.
 // A logo drawn here is its SVG (Dukan's mark in white, its diamond orange, to read on its green pass).
-const LOGOS = { jcc: ['jcc-white.webp', 330, 166], comm: ['logo-dark.webp', 241, 256], runher: ['assets/runher-partners.webp', 653, 120],
+const LOGOS = { jcc: ['jcc-white.webp', 330, 166], comm: ['logo-dark.webp', 246, 352], runher: ['assets/runher-partners.webp', 653, 120],
   // the events' own marks (2026-12-09): the Victory Lap's, DEFE's and the Farm House's, as their tickets wear them
   vlap: ['assets/victory-lap-dark.webp', 640, 235], defe5k: ['assets/defe-logo.svg', 977, 660], farm: ['assets/farm-logo.jpg', 150, 150],
   // Petromin's red mark on a white chip, so it reads on the pass's red (2026-12-09: the pass carried MicroMobility's alone)

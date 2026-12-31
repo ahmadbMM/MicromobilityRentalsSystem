@@ -31,7 +31,7 @@ export const FILES = [
   'robots.txt', 'sitemap.xml',
   '.well-known/security.txt', // where to report a security problem (scripts/check-security-txt.mjs keeps it in date)
   'tt-probe.js', // the Trusted Types trial, asked for only by the pages functions/_middleware.js samples (MM_TT_REPORT)
-  'brand.png', 'hero.webp', 'icon-192.png', 'icon-512.png', 'logo.png', 'apple-touch-icon.png',
+  'brand.png', 'hero.webp', 'icon-192.png', 'icon-512.png', 'logo.png', 'logo-round.png', 'apple-touch-icon.png',
   'favicon.png', // the tab icon, shared with the partner form and the new site
   'favicon.ico', // asked for by name by what does not read the page's icon link (search engines, feed readers): it was a 404 (2026-12-30)
   // referenced by the app + service-worker SHELL — missing any of these breaks cache.addAll on install

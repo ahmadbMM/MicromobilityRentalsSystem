@@ -960,7 +960,7 @@ test.describe('the Google Wallet pass', () => {
     expect(obj.barcode).toMatchObject({ type: 'QR_CODE', value: 'MMC-7-abcdef', alternateText: 'MMC-7-abcdef' });
     expect(obj.reservationInfo).toEqual({ confirmationCode: 'MMC-7-abcdef' });
     expect(obj.textModulesData.find((m: { id: string }) => m.id === 'riders')).toMatchObject({ header: 'Riders', body: 'Rider, Mate' });
-    expect(cls.logo.sourceUri.uri).toBe('https://site.test/logo.png');
+    expect(cls.logo.sourceUri.uri).toBe('https://site.test/logo-round.png');
     expect(obj.hexBackgroundColor).toBe('#06346F');
   });
 

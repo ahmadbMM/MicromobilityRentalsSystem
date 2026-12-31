@@ -318,7 +318,7 @@
     .mf-inner{max-width:1440px;margin:0 auto;display:flex;align-items:center;
       justify-content:space-between;gap:18px 28px;flex-wrap:wrap;}
     .mf-brand{display:flex;align-items:center;gap:12px;min-width:0;}
-    .mf-logo{height:36px;width:auto;}
+    .mf-logo{height:52px;width:auto;}
     .mf-info{display:flex;flex-direction:column;gap:4px;min-width:0;}
     .mf-contact{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
     .mf-contact a{color:#d5dbd6;text-decoration:none;font-weight:var(--fw-label,600);
@@ -423,7 +423,7 @@
     body.auth-page #app-footer{display:none;}
     #auth-modal.as-page .auth-cancel-btn{display:none;}
     .auth-box{background:var(--s1);border:1px solid var(--border);border-radius:var(--r-tag,7px);padding:36px 32px;width:100%;max-width:420px;max-height:92vh;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-shadow:var(--sh-sm,0 1px 3px rgba(16,19,18,.06));margin:auto;}
-    .auth-logo{height:80px;width:auto;object-fit:contain;margin-bottom:20px;display:block;margin-left:auto;margin-right:auto;}
+    .auth-logo{height:104px;width:auto;object-fit:contain;margin-bottom:20px;display:block;margin-left:auto;margin-right:auto;}
     .auth-title{margin-bottom:4px;}
     .auth-err.ae-at{height:18px;overflow:hidden;opacity:0;} /* said at its box: this line is a screen reader's alone (2026-12-30) */
     .auth-sub{font-size:var(--fs-13,13px);color:var(--muted);margin-bottom:28px;line-height:1.5;}
@@ -2852,7 +2852,7 @@
         max-height:88vh;max-height:88dvh;
         height:auto;
       }
-      .auth-logo{max-height:44px;}
+      .auth-logo{max-height:64px;}
 
       .auth-sub{font-size:var(--fs-12,12px);margin-bottom:14px;}
       .auth-switch{margin-bottom:14px;}
@@ -7170,7 +7170,7 @@ html[data-staff-theme="dark"] body.view-staff{--nwx-c:#6ea8ff;}
       --mm-pattern:url('assets/mm-pattern.svg');
     }
     /* 2026-09-21: the card is white. The same pattern, veil and lockup - the veil now fades
-       from white, the pattern is the brand green at .4 (assets/mm-pattern.svg), the title is
+       from white, the pattern is the logo's green (#70C175) at .4 (assets/mm-pattern.svg), the title is
        ink and the lockup is its Light Version. */
     body .landing-event-card.ev-community{
       --ev:var(--mm-green);--ev-rgb:3,255,137;
@@ -11280,7 +11280,7 @@ body:not(.view-staff) #tab-register .bk-face .ticket-num.bk-n-s{font-size:var(--
 body:not(.view-staff) .bk-face .wl-loud{max-width:100%;margin-bottom:10px;}
 body:not(.view-staff) .bk-face .wl-loud::before{display:none;}
 @media(max-width:360px){body:not(.view-staff) #tab-register .bk-face .ticket-num:is(.bk-n-m,.bk-n-s){font-size:var(--fs-20);}body:not(.view-staff) .bk-two .cu-tk-dir svg{display:none;}}
-body:not(.view-staff) #tab-register .ticket-card>.tk-logo+.ticket-cols{margin-top:68px;}
+body:not(.view-staff) #tab-register .ticket-card>.tk-logo+.ticket-cols{margin-top:78px;}
 body:not(.view-staff) #tab-register .bk-more{justify-content:center;}
 body:not(.view-staff) .bk-ok-btns :is(.btn-primary,.btn-wallet,.wallet-slot){width:100%;}
 /* "Remind me" under the booked moment's buttons (R17, 2026-11-13), its Add to Home Screen steps, and Account's two switches (R16) */
@@ -11876,6 +11876,7 @@ body:not(.view-staff) #tab-myrides .mr-up-strip{display:flex;align-items:center;
 body:not(.view-staff) #tab-myrides .mr-up-strip:focus-visible{outline:2px solid currentColor;outline-offset:-4px;}
 body:not(.view-staff) #tab-myrides .mr-up-strip .tk-logo{flex:none;line-height:0;}
 body:not(.view-staff) #tab-myrides .mr-up-strip .tk-logo img{height:28px;max-width:96px;}
+body:not(.view-staff) #tab-myrides .mr-up-strip .tk-logo img[src^="/logo"]{height:44px;}
 body:not(.view-staff) #tab-myrides .mr-up-tx{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1;}
 body:not(.view-staff) #tab-myrides .mr-up-l1{display:flex;align-items:center;gap:8px;min-width:0;}
 @media (max-width:480px){body:not(.view-staff) #tab-myrides .mr-up-l1{flex-wrap:wrap;gap:4px 8px;}body:not(.view-staff) #tab-myrides .mr-up-l1>.mr-up-n{flex:1 1 auto;max-width:100%;}}
@@ -12288,9 +12289,11 @@ body:not(.view-staff) #tab-myrides .ticket-card:is(.tk-live,.tk-th) .tk-sa{color
 .ticket-num-block>.tk-logo{display:block;line-height:0;margin-bottom:10px;}
 /* The card after booking centres its top line: it starts below the logo, so a long one (the waitlist's)
    never runs under it. A "Bike 2 / 2" label above it is short and sits beside the logo. */
-.ticket-card>.tk-logo+.ticket-top{padding-top:68px;}
+.ticket-card>.tk-logo+.ticket-top{padding-top:78px;}
 .ticket-header:has(>.ticket-num-block>.tk-logo){align-items:flex-start;}
 .ticket-card .tk-logo img{height:44px;width:auto;}
+/* MicroMobility's own, its name in two lines since 2027-01-01, is taller for its width than the one-line logo it replaced */
+.ticket-card .tk-logo img[src^="/logo"]{height:54px;}
 .ticket-card .tk-logo-d{display:none;}
 :is(.ticket-card.tk-live,.ticket-card.ev-snd96,html[data-theme="dark"] body.view-staff .ticket-card) .tk-logo-l{display:none;}
 :is(.ticket-card.tk-live,.ticket-card.ev-snd96,html[data-theme="dark"] body.view-staff .ticket-card) .tk-logo-d{display:inline;}
@@ -13337,6 +13340,7 @@ body:not(.view-staff) #tab-myrides .wl-strip{display:flex;align-items:center;gap
   border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;}
 body:not(.view-staff) #tab-myrides .wl-strip .tk-logo{flex:none;line-height:0;}
 body:not(.view-staff) #tab-myrides .wl-strip .tk-logo img{height:32px;max-width:140px;}
+body:not(.view-staff) #tab-myrides .wl-strip .tk-logo img[src^="/logo"]{height:44px;}
 body:not(.view-staff) #tab-myrides .wl-hd{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0;margin-inline-start:auto;text-align:end;}
 body:not(.view-staff) #tab-myrides .wl-k{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-13);font-weight:var(--fw-body);opacity:.78;}
 body:not(.view-staff) #tab-myrides .wl-v{font-size:var(--fs-17);font-weight:var(--fw-title);line-height:1.2;}
