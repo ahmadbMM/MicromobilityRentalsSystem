@@ -56,7 +56,7 @@ function _bdListHtml(){
         <td data-sort="${r.days}"><span class="bd-chip${cls}">${r.days===0?_artIcon('cake',12)+' ':''}${esc(_bdWhen(r.days))}</span></td>
         <td class="bd-hide-sm" data-sort="${r.turns}">${turns}${ms?` <span class="bd-ms" title="${esc(t('bdMilestone'))}">★ ${esc(t('bdMilestone'))}</span>`:''}</td>
         <td class="bd-hide-sm" data-sort="${ride||'9999'}">${ride?`${esc(shortDate(ride))}${near?` <span class="bd-ride" title="${esc(t('bdRidesBday'))}">${_artIcon('cake',12)} ${esc(t('bdRidesBdayShort'))}</span>`:''}`:`<span class="bd-sub">${t('bdNoRide')}</span>`}</td>
-        <td data-nosort>${_bdCkCell(c)}</td>
+        <td data-nosort><span class="bd-ck-cell">${_bdCkCell(c)}${_bdCkDelBtn(c)}</span></td>
         <td data-nosort>${_bdWishHtml(c,(r.ago>=1&&r.ago<=7)?r.lastY:r.y)}</td>
       </tr>`;}).join('')}</tbody>
   </table></div>${more}`;
@@ -275,6 +275,28 @@ function _bdCkCell(c){
   if(r.cake_choice==='name')return`<span class="bd-ck-chip">${_artIcon('cake',12)} ${esc(t('bdCkName'))}</span>`;
   return`<a class="bd-ck-th" href="${esc(r.cake_pic)}" target="_blank" rel="noopener" title="${esc(t('bdCkOpen'))}" aria-label="${esc(t('bdCkOpen'))}: ${esc(c.name||'')}"><img src="${esc(r.cake_pic)}" alt="" loading="lazy" decoding="async" crossorigin="anonymous" width="40" height="40"></a>`;
 }
+// Delete a member's cake answer and have them asked again (the user, 2026-12-31: "allow me to delete someone's birthday cake
+// and ask for a new one"; staff_cake_reset, 20261231210000). In the list and in Print a week; for a Community member with
+// an answer only, as nobody else is asked. The database deletes the answer staff were looking at (cake_at), never a newer one.
+function _bdCkDelBtn(c){
+  const r=S._bdCk&&S._bdCk.m.get(String(c.id));if(!r||!r.cake_choice||!_hasTagNow(c.id,BD_TAG))return'';
+  return`<button type="button" class="btn-sm btn-secondary bd-ck-del" title="${esc(t('bdCkDel'))}" aria-label="${esc(t('bdCkDel'))}: ${esc(c.name||'')}" data-on-click="${_on("_bdCkDel",c.id)}">${_artIcon('trash',14)}</button>`;
+}
+async function _bdCkDel(id){
+  const r=S._bdCk&&S._bdCk.m.get(String(id)),c=(S.customers||[]).find(x=>String(x.id)===String(id));if(!r||!c)return;
+  const nm=()=>c.name||'';
+  if(document.getElementById('bd-wk-info'))_confirmKeep(); // asked from Print a week, which comes back after either answer
+  if(!await askConfirm({title:t('bdCkDelT').replace('{0}',nm),body:esc(t('bdCkDelB')),confirmLabel:t('bdCkDel'),confirmClass:'btn-red'}))return;
+  await new Promise(f=>setTimeout(f,0)); // Print a week is back on the page (closeConfirm), to be drawn again below
+  let res;try{res=await sb.rpc('staff_cake_reset',{p_customer_id:c.id,p_at:r.cake_at||null});}catch(e){res={error:e||{message:'failed'}};}
+  if(_writeErr(res,'birthday cake reset'))return;
+  if(res.data==='changed'){toast(t('bdCkDelCh').replace('{0}',nm),'info');_bdCkLoad(true);return;}
+  const K=S._bdCk,m=new Map(K.m);m.delete(String(id));S._bdCk={at:K.at,busy:false,err:false,m}; // a copy of its own: a read still under way does not bring the answer back
+  logAction(_lgw(()=>`${t('ckTitle')} · ${t('bdCkDel')}: ${c.name||c.id}`));
+  toast(t('bdCkDelOk').replace('{0}',nm),'success');
+  if(document.getElementById('bd-list'))_bdPaintList();
+  const i=document.getElementById('bd-wk-info');if(i&&S._bdWk)i.innerHTML=_bdWkInfo(S._bdWk);
+}
 function _bdCkHit(id){const f=S._bdCkF||'';if(!f)return true;const r=_bdCkOf(id);return f==='none'?!r:!!r&&r.cake_choice===f;}
 // ── The week's cake files: every picture and name of the week in one sheet, and each one alone, as PDF and JPEG.
 // A picture is the member's own, as uploaded; a name is drawn on a white card in the page's own font (so Arabic is
@@ -416,7 +438,7 @@ function _bdCkWkList(W,get){
   const btn=(id,k)=>`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on(get,id,k)}">${k==='pdf'?'PDF':'JPEG'}</button>`;
   return`<ul class="bd-ck-wk">${W.rows.map(r=>{const ck=_bdCkOf(r.c.id);
     const what=!ck?`<span class="bd-ck-th bd-ck-th0" aria-hidden="true">${_artIcon('cake',16)}</span>`:ck.cake_choice==='pic'?`<img class="bd-ck-th" src="${esc(ck.cake_pic)}" alt="" loading="lazy" decoding="async" crossorigin="anonymous" width="40" height="40">`:`<span class="bd-ck-th bd-ck-th0" aria-hidden="true">${_artIcon('cake',16)}</span>`;
-    return`<li class="bd-ck-li">${what}<div class="bd-who-txt"><div class="bd-name">${esc(r.c.name||'')}</div><div class="bd-sub">${esc(_bdDate(r.date,{weekday:'short',day:'numeric',month:'short'}))} · ${esc(t(!ck?'bdCkNoneName':ck.cake_choice==='pic'?'bdCkPic':'bdCkName'))}</div></div><span class="bd-ck-btns">${btn(r.c.id,'pdf')}${btn(r.c.id,'jpg')}</span></li>`;}).join('')}</ul>
+    return`<li class="bd-ck-li">${what}<div class="bd-who-txt"><div class="bd-name">${esc(r.c.name||'')}</div><div class="bd-sub">${esc(_bdDate(r.date,{weekday:'short',day:'numeric',month:'short'}))} · ${esc(t(!ck?'bdCkNoneName':ck.cake_choice==='pic'?'bdCkPic':'bdCkName'))}</div></div><span class="bd-ck-btns">${btn(r.c.id,'pdf')}${btn(r.c.id,'jpg')}${get==='_bdCkGet'?_bdCkDelBtn(r.c):''}</span></li>`;}).join('')}</ul>
     <div class="bd-ck-all"><span class="bd-sub">${esc(t('bdCkAll'))}</span>${btn('all','pdf')}${btn('all','jpg')}</div>`;
 }
 // ── Print a week of birthdays (Account; the user, 2026-12-31: one customer account prints it as the admins do) ──────────

@@ -203,6 +203,39 @@ test.describe('People > Birthdays: the cake', () => {
     expect(await pdf()).toEqual({ pages: 1, urls: [] }); // nothing ticked: the cake page alone
   });
 
+  // The user, 2026-12-31: "allow me to delete someone's birthday cake and ask for a new one".
+  test('staff delete an answer after a question: the member shows as not answered, in the list and in Print a week', async ({ page }) => {
+    await staff(page);
+    const sent = rpcBodies(page, 'staff_cake_reset');
+    let answer = 'ok';
+    await page.route(/\/rest\/v1\/rpc\/staff_cake_reset/, (route) => route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'content-type': 'application/json' }, body: JSON.stringify(answer) }));
+    await expect(row(page, 'Dana Silent').locator('.bd-ck-del')).toHaveCount(0); // nothing to delete
+    const ask = page.locator('#confirm-modal');
+    await row(page, 'Amal Picture').locator('.bd-ck-del').click();
+    await expect(ask).toContainText("Delete Amal Picture's birthday cake?");
+    await ask.getByRole('button', { name: 'Cancel' }).click();
+    await expect(ask).toBeHidden();
+    expect(sent).toHaveLength(0);
+    await row(page, 'Amal Picture').locator('.bd-ck-del').click();
+    await ask.getByRole('button', { name: 'Delete and ask again' }).click();
+    await expect(row(page, 'Amal Picture').locator('.bd-ck-no')).toHaveText('Not answered');
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ p_customer_id: 'm1' });
+    // from Print a week, which comes back after the question
+    await page.click('#bd-wk-btn');
+    const badr = page.locator('.bd-ck-wk .bd-ck-li', { hasText: 'Badr Name' });
+    answer = 'changed'; // answered again meanwhile: nothing goes
+    await badr.locator('.bd-ck-del').click();
+    await ask.getByRole('button', { name: 'Delete and ask again' }).click();
+    await expect.poll(() => sent.length).toBe(2);
+    await expect(badr.locator('.bd-ck-del')).toBeVisible();
+    answer = 'ok';
+    await badr.locator('.bd-ck-del').click();
+    await ask.getByRole('button', { name: 'Delete and ask again' }).click();
+    await expect(badr).toContainText('Not answered: their name is used');
+    await expect(badr.locator('.bd-ck-del')).toHaveCount(0);
+  });
+
   test('Print a week lists the week with its files; the sheet carries the picture or the name', async ({ page }) => {
     await staff(page);
     await page.click('#bd-wk-btn');
@@ -210,7 +243,7 @@ test.describe('People > Birthdays: the cake', () => {
     await expect(list.locator('.bd-name')).toHaveText(['Amal Picture', 'Badr Name', 'Dana Silent']);
     await expect(list.nth(1)).toContainText('Name');
     await expect(list.nth(2)).toContainText('Not answered: their name is used');
-    await expect(list.nth(0).locator('button')).toHaveText(['PDF', 'JPEG']);
+    await expect(list.nth(0).locator('button')).toHaveText(['PDF', 'JPEG', '']); // and the bin
     await expect(page.locator('.bd-ck-all button')).toHaveText(['PDF', 'JPEG']);
     // one member's picture as a JPEG
     const one = page.waitForEvent('download');
