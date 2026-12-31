@@ -182,8 +182,8 @@ test.describe('@customer:home the next booking: two times side by side, the numb
       await rider(page);
       await expect(card(page).locator('.land-today-top .land-today-nm')).toHaveText('Saturday Social Ride');
       const g = await page.evaluate(`(()=>{const q=s=>document.querySelector('.land-today '+s).getBoundingClientRect(),b=q('.land-today-b'),n=q('.land-today-nm'),k=q('.land-today-k');
-        return{above:n.bottom<=k.top+.5,inside:n.left>=b.left-.5&&n.right<=b.right+.5,fits:document.documentElement.scrollWidth<=window.innerWidth};})()`);
-      expect(g, String(w)).toEqual({ above: true, inside: true, fits: true });
+        return{above:n.bottom<=k.top+.5,inside:n.left>=b.left-.5&&n.right<=b.right+.5,fits:document.documentElement.scrollWidth<=window.innerWidth,size:getComputedStyle(document.querySelector('.land-today .land-today-nm')).fontSize};})()`);
+      expect(g, String(w)).toEqual({ above: true, inside: true, fits: true, size: '26px' }); // the card's headline (the user, 2026-12-31: "make the name bigger")
     }
     await rider(page, { rows: [bk({ session_id: TUE, session_date: TUE, price: 57.5, queue_num: 7 })] });
     await expect(card(page).locator('.land-today-nm')).toHaveText(/\S/); // a circuit night is named too

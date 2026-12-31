@@ -9958,7 +9958,7 @@ body:not(.view-staff) .land-today:has(>.land-today-b:focus-visible){outline:3px 
 body:not(.view-staff) .land-today>:not(.land-today-b){position:relative;z-index:1;}
 body:not(.view-staff) .hx-hold{height:194px;margin:6px 0 22px;border-radius:var(--r-hero);background:var(--card-3);} /* the place of the next booking until the bookings are read (_hxWait) */
 body:not(.view-staff) .land-today-top{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;min-width:0;}
-body:not(.view-staff) .land-today-nm{flex:0 0 100%;min-width:0;font-size:var(--fs-18);font-weight:var(--fw-title);line-height:1.25;overflow-wrap:anywhere;}
+body:not(.view-staff) .land-today-nm{flex:0 0 100%;min-width:0;font-size:var(--fs-26);font-weight:var(--fw-title);line-height:1.2;letter-spacing:-.4px;overflow-wrap:anywhere;}
 body:not(.view-staff) .land-today-k{font-size:var(--fs-13);font-weight:var(--fw-strong);color:var(--neon);}
 body:not(.view-staff) .land-today-t{font-size:var(--fs-26);font-weight:var(--fw-title);letter-spacing:-.4px;}
 /* the booking number: a small chip at the end of the day's line, in the card's own colours (each theme sets --night-2 and --neon) */
