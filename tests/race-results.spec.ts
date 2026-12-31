@@ -736,7 +736,7 @@ test.describe('@customer:account race results, linked to the account', () => {
       customer_race_news: { ok: true, race: null, dot: false, sessions: {}, latest: post(11) },
       results_list: { ok: true, items: [post(11, { detailed: true }), post(5)], signed_in: true },
       // after Cancel request the list is read again: the database no longer has the ask
-      my_results: () => ({ ok: true, items: [lcard(31, 4, { result: inYear }), ...(calls.some((c) => c.fn === 'result_claim_cancel') ? [] : [lcard(32, 5, { status: 'claimed', legs: ['bike'], n: 1 })])] }),
+      my_results: () => ({ ok: true, items: [lcard(31, 4, { result: inYear }), ...(calls.some((c) => c.fn === 'result_claim_cancel') ? [] : [lcard(32, 5, { status: 'claimed', legs: ['bike'], n: 1, result: { ...inYear, date: y + '-12-04' } })])] }),
       my_board_places: { ok: true, gender: 'male', member: true, places: [{ board: 'streak', r: 4, v: 9, unit: 'sat' }, { board: 'longest', r: 12, v: 90, unit: 'km' }, { board: 'year', r: 7, v: 1234.5, unit: 'km' }, { board: 'rides_month', r: 2, v: 1, unit: 'rides' }] },
       result_get: { ok: true, item: race({ mine: [{ link: 31, row: 'p1042', legs: [], status: 'linked' }] }) },
     }, calls);

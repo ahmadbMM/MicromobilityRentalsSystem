@@ -125,7 +125,8 @@ test.describe('@staff:team work check-in: the person', () => {
     await expect(box.locator('#pck-msg')).toHaveText('Checked out. 5 h counted.');
     await expect(box.locator('.pck-rows li')).toHaveCount(1);
     await expect(box.locator('.pck-rows li b')).toHaveText('5 h');
-    await expect(box).toContainText('This month: 5 h');
+    // a stretch belongs to the month it began in: in the first hours of a month this one is last month's (2027-01-01)
+    await expect(box).toContainText(ksaLocal(inAt).slice(0, 7) === ksaLocal(ago(0)).slice(0, 7) ? 'This month: 5 h' : 'This month: 0 h');
     await expect(btn).toHaveText('Check in');
     // Escape closes it (the backdrop's own click)
     await page.keyboard.press('Escape');
@@ -261,7 +262,7 @@ test.describe('@staff:team work check-in: the admins', () => {
     const nowIn = ago(95);
     await boot(page, base({
       part_timer_places: [{ id: 1, name: 'JCC', active: true, lat: 21.5433, lng: 39.1728, radius_m: 300 }],
-      part_timer_shifts: [{ id: 51, part_timer_id: PT, work_date: '2026-12-22', session_id: null, kind_id: 2, hours: 5, rate: 30, amount: 150, note: '19:02 - 23:10', payout_id: null }],
+      part_timer_shifts: [{ id: 51, part_timer_id: PT, work_date: ksaLocal(ago(0)).slice(0, 10), /* the pay log opens on this month */ session_id: null, kind_id: 2, hours: 5, rate: 30, amount: 150, note: '19:02 - 23:10', payout_id: null }],
       part_timer_clock: [
         { id: 1, part_timer_id: PT, category: 'part_timer', place_name: 'JCC', in_at: nowIn, count_from: nowIn, out_at: null, out_by: null, hours: null, session_id: null, shift_id: null, vh_id: null, left_open: false },
         { id: 2, part_timer_id: VOL, category: 'volunteer', place_name: 'JCC', in_at: staleIn, count_from: staleIn, out_at: null, out_by: null, hours: null, session_id: null, shift_id: null, vh_id: null, left_open: true },
