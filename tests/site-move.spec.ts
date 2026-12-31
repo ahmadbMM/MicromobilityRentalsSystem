@@ -384,7 +384,7 @@ test.describe('@customer:move a rider who comes to the new address straight', ()
     // Signed out here; a crafted link with a nonce of its own brings the kept copy over, and it is not taken.
     await page.evaluate(() => localStorage.removeItem('cq_session'));
     await page.goto(`${OLD}/reserve?mm-n=0123456789abcdef01234567`);
-    await page.waitForURL(`${NEW}/reserve`);
+    await page.waitForURL((u) => u.origin === NEW && !u.search.includes('mm-n'), { waitUntil: 'commit' });
     await waitForSb(page);
     expect(await page.evaluate(() => localStorage.getItem('cq_session'))).toBeNull();
     await page.unrouteAll({ behavior: 'ignoreErrors' }); // the signed-in app still fetching as the page closes

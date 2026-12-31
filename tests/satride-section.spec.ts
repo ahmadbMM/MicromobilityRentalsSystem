@@ -466,7 +466,8 @@ test.describe('@staff:satride the Saturday ride, a section of its own', () => {
     await open(page);
     const inView = () => page.evaluate(`(()=>{const bar=document.getElementById('staff-tabbar'),bot=bar&&bar.getClientRects().length?bar.getBoundingClientRect().top:innerHeight;return[...document.querySelectorAll('#tab-satride .sr2-row')].filter(r=>{const b=r.getBoundingClientRect();return b.top>=0&&b.bottom<=bot+1;}).length;})()`);
     await shot(page, 'morning');
-    expect(await inView()).toBeGreaterThanOrEqual(7);
+    // once the ride is under way (this spec run later in the day) its own bar takes one row's place
+    expect(await inView()).toBeGreaterThanOrEqual(await page.locator('#tab-satride .sr3a-ride').count() ? 6 : 7);
     expect(await page.evaluate(`document.documentElement.scrollWidth<=innerWidth+1`)).toBe(true);
     // every row: one action and the menu, 44px targets
     const box = await row(page, 5).locator('.sr2-ci').boundingBox();

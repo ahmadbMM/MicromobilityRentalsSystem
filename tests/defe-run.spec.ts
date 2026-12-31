@@ -53,8 +53,10 @@ test.describe('@customer:defe DEFE 5KM Run', () => {
     await expect(page.locator('#tab-register .sess-card:not(.defe-card)')).toHaveCount(1);
     // the card stays inside the list at a phone's width
     await page.setViewportSize({ width: 320, height: 700 });
-    const [c, w] = await Promise.all([card.boundingBox(), page.locator('#tab-register').boundingBox()]);
-    expect(c && w && c.x >= w.x - 0.5 && c.x + c.width <= w.x + w.width + 0.5).toBeTruthy();
+    await expect(async () => { // measured again while the page takes its new width
+      const [c, w] = await Promise.all([card.boundingBox(), page.locator('#tab-register').boundingBox()]);
+      expect(c && w && c.x >= w.x - 0.5 && c.x + c.width <= w.x + w.width + 0.5).toBeTruthy();
+    }).toPass({ timeout: 5000 });
   });
 
   test('the runner step shows every detail filled in, saves only what changed, and asks about the race after booking', async ({ page }) => {

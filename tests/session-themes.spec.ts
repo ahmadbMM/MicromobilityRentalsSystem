@@ -29,8 +29,8 @@ test.describe('@customer:experiences a theme per session', () => {
     const seen = new Set<string>();
     for (const s of SESSIONS) {
       await expect(row(page, s.id).locator('> .k-art.sess-band')).toHaveCount(1);
+      await expect.poll(() => art(page, s.id)).toContain('data:image/svg+xml');
       const a = await art(page, s.id);
-      expect(a).toContain('data:image/svg+xml');
       seen.add(a);
     }
     expect(seen.size).toBe(SESSIONS.length); // no two share a look

@@ -100,7 +100,7 @@ test.describe('@staff:shell s10 trust: 24px targets', () => {
     expect((await box(page, '#tab-history th .q-sort-btn')).h).toBeGreaterThanOrEqual(24);
     await page.evaluate(`setStaffTab('inventory')`);
     const attn = page.locator('.bk-attn-link').first();
-    if (await attn.count()) expect((await box(page, '.bk-attn-link')).h).toBeGreaterThanOrEqual(24);
+    if (await attn.count()) await expect.poll(async () => (await box(page, '.bk-attn-link')).h).toBeGreaterThanOrEqual(24); // the part's styles may land after the row
     await page.evaluate(`setStaffTab('badgereq')`);
     await page.locator('#tab-badgereq .bdr-who').first().waitFor();
     expect((await box(page, '#tab-badgereq .bdr-who')).h).toBeGreaterThanOrEqual(24);

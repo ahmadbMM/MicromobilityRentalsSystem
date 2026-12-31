@@ -811,7 +811,8 @@ function _sr3aLeadsOf(s,rows){const l=_sr3aLeads(s);return l&&l.length?l:rows.fi
 // ── On the ride: today, from the start until the ride is finished ──
 function _sr3aRideOn(s){return !!s&&_sr2Day(s)===todayStr()&&_sr2StartedNow(s)&&!_sr2Fin(s);}
 function _sr3aBackOf(sid){const x=_optList('sr3a_back').find(r=>r&&String(r.sid)===String(sid));return x&&x.at?x:null;}
-function _sr3aMinTxt(st,end){return t('sr3aRiding').replace('{0}',String(Math.max(0,Math.round(((end||Date.now())-st)/6e4))));}
+// no ride lasts twelve hours: one nobody finished says no minutes, not "1020 min riding"
+function _sr3aMinTxt(st,end){const m=Math.max(0,Math.round(((end||Date.now())-st)/6e4));return m<720?t('sr3aRiding').replace('{0}',String(m)):'';}
 function _sr3aRideHtml(s,stage,rows){
   if((stage!=='morning'&&stage!=='after')||!_sr3aRideOn(s))return'';
   const tm=_stcTm(s),bk=_sr3aBackOf(s.id),bkMs=bk?Date.parse(bk.at)||0:0,ins=rows.filter(e=>_sr2Appr(e)&&_sr2In(e)),ld=_sr3aLeadsOf(s,rows),ed=_sr2Ed();

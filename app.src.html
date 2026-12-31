@@ -22708,7 +22708,7 @@ function _a11yGo(was,a0){
     if(S._a11yK!==k||S.view==='staff'||Date.now()-t0>3000){clearInterval(S._a11yT);return;}
     const a=document.activeElement,lost=!a||a===document.body||!a.getClientRects().length;
     if(!lost&&(done||a!==a0))return;
-    if(_visibleModals().length)return;
+    if(_visibleModals().length||(_mfIn&&Date.now()-_mfIn.at<3000))return; // a pop-up just shut hands the keyboard back itself (_syncModalFocus), a moment later
     if(_a11yHeadFocus(row))done=true;
   };
   requestAnimationFrame(step);S._a11yT=setInterval(step,200);

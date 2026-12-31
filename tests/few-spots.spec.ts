@@ -54,8 +54,10 @@ test.describe('@customer:farm Few spots left', () => {
     await expect(page.locator('#tab-register .sess-card:not(.fh-card) .sess-card-spots')).toHaveCount(0);
     // the chip stays inside the card at a phone's width
     await page.setViewportSize({ width: 320, height: 700 });
-    const [c, chip] = await Promise.all([card.boundingBox(), card.locator('.sess-card-spots').boundingBox()]);
-    expect(c && chip && chip.x >= c.x - 0.5 && chip.x + chip.width <= c.x + c.width + 0.5).toBeTruthy();
+    await expect(async () => { // measured again while the page takes its new width
+      const [c, chip] = await Promise.all([card.boundingBox(), card.locator('.sess-card-spots').boundingBox()]);
+      expect(c && chip && chip.x >= c.x - 0.5 && chip.x + chip.width <= c.x + c.width + 0.5).toBeTruthy();
+    }).toPass({ timeout: 5000 });
     await page.setViewportSize({ width: 1280, height: 900 });
     // Details
     await page.evaluate(`showSessInfo('${FH}')`);

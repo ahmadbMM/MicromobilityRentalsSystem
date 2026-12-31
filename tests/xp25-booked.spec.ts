@@ -121,11 +121,8 @@ test.describe('@customer:booked you are booked', () => {
 
   test('that pop-up is kept until it has been shown: a visit it could not open on loses nothing, and it comes once', async ({ page }) => {
     await open(page, [bk('q1aaaaaa', '2026-12-24', 14, { status: 'done', price: 0, paid: true, rating_exp: 9, rating_bike: 9 })], { sessions: [sess('2026-12-24'), ...SESSIONS] });
-    await page.evaluate(`localStorage.setItem(FBP_KEY+':w:c1','q1aaaaaa')`);
-    await page.reload();
-    await waitForSb(page);
-    await page.waitForFunction(`S.dataLoaded===true&&S.queue.length===1`);
-    await page.evaluate(`window._pendingRatingId=()=>null;window._pendingWaiver=()=>null;window._fbpHome=()=>'';renderLandingAvail()`); // Android has not offered the app
+    // kept from the visit before; set once the app has no way to offer it (an iPhone always has one, and would open it at once)
+    await page.evaluate(`window._pendingRatingId=()=>null;window._pendingWaiver=()=>null;window._fbpHome=()=>'';localStorage.setItem(FBP_KEY+':w:c1','q1aaaaaa');renderLandingAvail()`); // Android has not offered the app
     await page.waitForTimeout(900);
     await expect(page.locator('.fbp-dlg')).toHaveCount(0);
     expect(await page.evaluate(`localStorage.getItem(FBP_KEY+':w:c1')`)).toBe('q1aaaaaa');

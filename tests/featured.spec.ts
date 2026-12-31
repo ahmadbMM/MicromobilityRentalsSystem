@@ -132,8 +132,10 @@ test.describe('@customer:featured Featured dates', () => {
     await expect(card.locator('.feat-foot')).toContainText('Jeddah Corniche Circuit'); // the circuit is the night's place, as every featured card says where: said once
     // the tile's colour is the circuit's own, and the card is inside the page at a phone's width
     await page.setViewportSize({ width: 320, height: 700 });
-    const [c, w] = await Promise.all([card.boundingBox(), page.locator('#land-events').boundingBox()]);
-    expect(c && w && c.x >= w.x - 0.5 && c.x + c.width <= w.x + w.width + 0.5).toBeTruthy();
+    await expect(async () => { // measured again while the page takes its new width
+      const [c, w] = await Promise.all([card.boundingBox(), page.locator('#land-events').boundingBox()]);
+      expect(c && w && c.x >= w.x - 0.5 && c.x + c.width <= w.x + w.width + 0.5).toBeTruthy();
+    }).toPass({ timeout: 5000 });
     await page.setViewportSize({ width: 1280, height: 900 });
     // the circuit's own row is still among the experiences
     await expect(page.locator('#land-events #osd-hero')).toHaveCount(1);

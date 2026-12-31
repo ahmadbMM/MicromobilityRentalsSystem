@@ -110,6 +110,7 @@ test.describe('@staff:bookings Lost and found', () => {
     await expect(sheet.locator('#lnf-this .lnf-row', { hasText: 'Sunglasses' })).toContainText('Badr Road · #2');
     // an account through the account search
     await addBtn(page).click();
+    await expect(sheet.getByLabel('What was found')).toBeFocused();
     await sheet.getByLabel('What was found').fill('Jacket');
     await sheet.getByLabel('Belongs to').fill('Omar');
     await sheet.locator('.lnf-sug-c', { hasText: 'Omar Other' }).click();

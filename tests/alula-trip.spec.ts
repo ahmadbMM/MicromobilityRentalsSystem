@@ -72,8 +72,10 @@ test.describe('@customer:alula AlUla Trail Race Trip', () => {
     expect(await page.evaluate(`[_sgOk(_sessGet('${AL}'),S.loggedIn),_sgOk(_sessGet('${ALW}'),S.loggedIn)]`)).toEqual([true, false]);
     // the card stays inside the list at a phone's width
     await page.setViewportSize({ width: 320, height: 700 });
-    const [c, w] = await Promise.all([men.boundingBox(), page.locator('#tab-register').boundingBox()]);
-    expect(c && w && c.x >= w.x - 0.5 && c.x + c.width <= w.x + w.width + 0.5).toBeTruthy();
+    await expect(async () => { // measured again while the page takes its new width
+      const [c, w] = await Promise.all([men.boundingBox(), page.locator('#tab-register').boundingBox()]);
+      expect(c && w && c.x >= w.x - 0.5 && c.x + c.width <= w.x + w.width + 0.5).toBeTruthy();
+    }).toPass({ timeout: 5000 });
   });
 
   test('a rider who is not a member does not see it', async ({ page }) => {

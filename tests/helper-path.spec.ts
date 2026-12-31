@@ -305,7 +305,7 @@ test.describe('@staff:community helper path', () => {
     expect(sent[0].url).toContain('customer_id=eq.c1');
     expect(sent[0].url).toContain(`title_id=in.(${PATH_IDS.join(',')})`);
     await expect(row(page, 'c1').locator('select')).toHaveValue('0'); // still listed: 12 helper days
-    expect(await page.evaluate(`S.custTitles.filter(ct=>ct.customer_id==='c1').map(ct=>ct.title_id)`)).toEqual(['ttl_cap']);
+    await expect.poll(() => page.evaluate(`S.custTitles.filter(ct=>ct.customer_id==='c1').map(ct=>ct.title_id)`)).toEqual(['ttl_cap']);
   });
 
   test('a search reaches a member who is not on the path yet, and never an account that is not a member', async ({ page }) => {

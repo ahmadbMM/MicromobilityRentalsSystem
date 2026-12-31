@@ -258,10 +258,9 @@ test.describe('@customer:signin the sign-in form at first paint', () => {
     expect(await page.evaluate('S.lang')).toBe('ar'); // and the small taps are carried out too
   });
 
-  test('before the script: the eye alone is kept, twice is none, and Create account takes the place of Sign in', async ({ page }) => {
+  test('before the script: the eye alone is kept', async ({ page }) => {
     await own(page);
-    const calls = await captureRpc(page, 'customer_login', [customer]);
-    let go = await held(page);
+    const go = await held(page);
     await page.goto('/', { waitUntil: 'commit' });
     await page.fill('#a-pwd', 'Zq8xTselah');
     await page.locator('.pw-eye').click();
@@ -269,8 +268,13 @@ test.describe('@customer:signin the sign-in form at first paint', () => {
     await ready(page);
     await expect(page.locator('#a-pwd')).toHaveAttribute('type', 'text');
     await expect(page.locator('#a-pwd')).toHaveValue('Zq8xTselah');
-    await page.unroute(/\/app\.js(\?|$)/);
-    go = await held(page);
+  });
+
+  // a page of its own: on a second visit WebKit answers the script from its memory, past the hold
+  test('before the script: the eye twice is none, and Create account takes the place of Sign in', async ({ page }) => {
+    await own(page);
+    const calls = await captureRpc(page, 'customer_login', [customer]);
+    const go = await held(page);
     await page.goto('/', { waitUntil: 'commit' });
     await page.fill('#a-identifier', '0501234567');
     await page.fill('#a-pwd', 'Zq8xTselah');

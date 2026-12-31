@@ -33,7 +33,11 @@ const removes = async (page: Page, answer: () => 'ok' | 'down' = () => 'ok') => 
   return sent;
 };
 const unit = (page: Page) => page.evaluate(`getComputedStyle(document.body).getPropertyValue('--fs-u').trim()`);
-const rowPx = (page: Page) => page.locator('#acc-r-personal .acc-row-t').evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+// the size on show: a choice of the Text size page while it is open (WebKit leaves the menu hidden behind it as it was), else the menu's row
+const rowPx = (page: Page) => page.locator('#acc-r-personal .acc-row-t').evaluate((e) => {
+  const o = document.querySelector('#ats-host .ats-txt');
+  return parseFloat(getComputedStyle(o && o.getClientRects().length ? o : e).fontSize);
+});
 
 test.describe('@customer:account Riders I book for', () => {
   test('no row while Saved riders is off; on, the row sits under Riding and its page lists each rider with Remove', async ({ page }) => {
@@ -203,6 +207,11 @@ test.describe('@customer:account Riders I book for', () => {
   });
 });
 
+// An iPhone's text follows the phone's own size (html.ios-dt in styles.css), between limits: another unit, the same steps.
+const unitOf = (page: Page, f: 100 | 130) => page.evaluate((x) => {
+  const ios = document.documentElement.classList.contains('ios-dt');
+  return x === 100 ? (ios ? 'clamp(1px, calc(1rem / 17), 1.35px)' : '.0625rem') : ios ? 'clamp(1.3px, calc(1rem / 17 * 1.3), 1.35px)' : 'calc(.0625rem * 1.3)';
+}, f);
 test.describe('@customer:account Text size', () => {
   test('a row under Settings says the size in use; its page holds three choices, a tap applies at once and is kept on the phone', async ({ page }) => {
     await rider(page);
@@ -212,7 +221,7 @@ test.describe('@customer:account Text size', () => {
     await expect(page.locator('#acc-v-textsize')).toHaveText('Standard');
     await expect(row.locator('xpath=ancestor::div[contains(@class,"acc-grp")]').locator('.acc-grp-h')).toHaveText('Settings');
     await expect(page.locator('#acc-lang-btn + #acc-r-textsize')).toHaveCount(1);
-    expect(await unit(page)).toBe('.0625rem');
+    expect(await unit(page)).toBe(await unitOf(page, 100));
     const base = await rowPx(page);
     await row.click();
     await expect(page).toHaveURL(/\/account\/textsize$/);
@@ -241,7 +250,7 @@ test.describe('@customer:account Text size', () => {
     // Standard keeps nothing
     await page.locator('#ats-host .ats-opt', { hasText: 'Standard' }).click();
     expect(await page.evaluate(`[document.documentElement.getAttribute('data-rfs'),localStorage.getItem('cq_rider_fs')]`)).toEqual([null, null]);
-    expect(await unit(page)).toBe('.0625rem');
+    expect(await unit(page)).toBe(await unitOf(page, 100));
     await expect.poll(() => rowPx(page)).toBeCloseTo(base, 1);
   });
 
@@ -254,12 +263,12 @@ test.describe('@customer:account Text size', () => {
     await page.goto('/');
     await waitForSb(page);
     expect(await page.evaluate('window.__first')).toBe('130');
-    expect(await unit(page)).toBe('calc(.0625rem * 1.3)');
+    expect(await unit(page)).toBe(await unitOf(page, 130));
     await page.evaluate(`localStorage.setItem('cq_rider_fs','400')`);
     await page.reload();
     await waitForSb(page);
     expect(await page.evaluate(`document.documentElement.getAttribute('data-rfs')`)).toBeNull();
-    expect(await unit(page)).toBe('.0625rem');
+    expect(await unit(page)).toBe(await unitOf(page, 100));
   });
 
   test('a phone that refuses to keep anything still applies the choice for the visit', async ({ page }) => {
