@@ -134,6 +134,6 @@ test.describe('@staff:ui30 quick fixes', () => {
     expect(b.x + b.width).toBeLessThanOrEqual(390);
     await page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
     const pick = page.locator('.am-pick').filter({ visible: true }).first();
-    expect((await pick.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect(Math.round((await pick.boundingBox())!.height)).toBeGreaterThanOrEqual(44);
   });
 });

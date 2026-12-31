@@ -10768,6 +10768,9 @@ function _rainDraw(ids,cards){
 function showView(v){
   if(_isStaffHost()&&v==='customer')v='landing'; // no customer pages here; landing is blank on this host
   S.view=v;
+  // A page the rider opened by hand before the address's own (parked while the app loads) was up: that link is done with, or
+  // the next visit to Home threw them back to it (2026-12-31).
+  if(v==='customer'&&(S.loggedIn||getSession()))try{sessionStorage.removeItem(_TABLINK_KEY);}catch(e){}
   if(v!=='staff')_wakeRelease(); // the desk's screen lock ends with the desk
   if(_isOffline())try{_updateConnBanner();}catch(_){} // its wording is per side (2026-10-09)
   if(v!=='landing'||S.loggedIn||getSession()||!_custOnly())try{_rtStart();}catch(e){} // a page with live data on it - the panel, a customer's pages, or the event picker (which a signed-out visitor sees only in open mode): the channel joins, once

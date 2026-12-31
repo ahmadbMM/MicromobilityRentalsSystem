@@ -121,6 +121,12 @@ test.describe('@customer:bookings who of a party is not coming', () => {
     await expect(box(page).locator('.cr-who label')).toHaveText(['Omar Test', 'Lina Test', 'Everyone']);
   });
 
+  test('an address opened while the app loads is let go once a page is chosen by hand: Home stays Home', async ({ page }) => {
+    await rider(page, party(), { tab: null });
+    expect(await page.evaluate(`(async()=>{sessionStorage.setItem(_TABLINK_KEY,'myrides');setCustTab('myrides');goLanding();await loadData();await new Promise(r=>setTimeout(r,1500));return [S.view,sessionStorage.getItem(_TABLINK_KEY)];})()`)).toEqual(['landing', null]);
+    await expect(page.locator('.land-today .stc-no')).toBeVisible();
+  });
+
   test('the waiver after the account holder drops out: signed riders are not asked again, an unsigned one is, for those who come', async ({ page }) => {
     const rows = party();
     rows[0].waiver_version = null; // a desk booking: only the account holder had not signed
