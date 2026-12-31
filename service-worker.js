@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-bddebc0055';
+const CACHE = 'mmcq-ff2a36caa6';
 // The build this worker came with (25 December 2026): the hash in the cache's name is also the mark its page carries,
 // <meta name="mm-build" content="...">. scripts/build-html.mjs makes it from every file a phone can hold, so two pages
 // with one mark are one release. The live site sends / with no ETag and no two answers of it are the same bytes
@@ -43,21 +43,21 @@ const STAFF_PARTS = ["./staff-parts/analytics.js?v=4ef6e2cbc3","./staff-parts/co
 // The rider parts (rider-parts/, 2026-12-08): each one-off event's booking step, ticket block and skin, out of
 // app.js and app.css into files of their own. They ride in the shell on every host, so an event's flow or
 // ticket opens with no signal as it did when it was inside app.js; the build stamps the list, each by its hash.
-const RIDER_PARTS = ["./rider-parts/blood.js?v=477f3a9147","./rider-parts/blood.css?v=9172f2234b","./rider-parts/runher.js?v=ded7fe05e3","./rider-parts/race.js?v=a7ac4e6a01","./rider-parts/race.css?v=f1da8ae80f","./rider-parts/ktri.js?v=af10487ae5","./rider-parts/ktri.css?v=17cd4fa826","./rider-parts/ktbus.js?v=25a6cfbaac","./rider-parts/more.js?v=ac0953f105","./rider-parts/more.css?v=3715e43168","./rider-parts/alula.js?v=17f04824ea","./rider-parts/alula.css?v=b95d7b28e7","./rider-parts/snd.css?v=4128077d28","./rider-parts/selfci.js?v=f4d4f8d91d","./rider-parts/place.js?v=554489ee98","./rider-parts/place.css?v=3e91366763","./rider-parts/riders.js?v=759ea2512f","./rider-parts/ride.js?v=14b96db9af","./rider-parts/ride.css?v=b5d7d12be9","./rider-parts/locked.js?v=cb520bc4e9","./rider-parts/locked.css?v=4b7f70541c","./rider-parts/signin.js?v=45ff558043","./rider-parts/waits.js?v=cd14f4c5fb","./rider-parts/attend.js?v=1a62e4c486","./rider-parts/arrive.js?v=72d70747b1","./rider-parts/arrive.css?v=35ad1b0d80","./rider-parts/mates.js?v=e1fd3df0c3","./rider-parts/mates.css?v=7940c7ab44","./rider-parts/company.js?v=d2948a11f0","./rider-parts/company.css?v=5f08292004","./rider-parts/info.js?v=d958c4b710","./rider-parts/badges.js?v=c7327f4af6","./rider-parts/appfix.js?v=1f1ccc46ec","./rider-parts/wide.js?v=31eba90678","./rider-parts/pops.js?v=b80d5470e0","./rider-parts/rain.js?v=0fadb5088e","./rider-parts/goal.js?v=65ad864c1f","./rider-parts/goal.css?v=074e9d0f77","./rider-parts/privacy.js?v=31c37cf9fd"];
+const RIDER_PARTS = ["./rider-parts/blood.js?v=477f3a9147","./rider-parts/blood.css?v=9172f2234b","./rider-parts/runher.js?v=ded7fe05e3","./rider-parts/race.js?v=a7ac4e6a01","./rider-parts/race.css?v=f1da8ae80f","./rider-parts/ktri.js?v=af10487ae5","./rider-parts/ktri.css?v=17cd4fa826","./rider-parts/ktbus.js?v=25a6cfbaac","./rider-parts/more.js?v=ac0953f105","./rider-parts/more.css?v=3715e43168","./rider-parts/alula.js?v=17f04824ea","./rider-parts/alula.css?v=b95d7b28e7","./rider-parts/snd.css?v=4128077d28","./rider-parts/selfci.js?v=f4d4f8d91d","./rider-parts/place.js?v=554489ee98","./rider-parts/place.css?v=3e91366763","./rider-parts/riders.js?v=759ea2512f","./rider-parts/ride.js?v=14b96db9af","./rider-parts/ride.css?v=b5d7d12be9","./rider-parts/locked.js?v=cb520bc4e9","./rider-parts/locked.css?v=4b7f70541c","./rider-parts/signin.js?v=45ff558043","./rider-parts/waits.js?v=cd14f4c5fb","./rider-parts/attend.js?v=1a62e4c486","./rider-parts/arrive.js?v=72d70747b1","./rider-parts/arrive.css?v=35ad1b0d80","./rider-parts/mates.js?v=e1fd3df0c3","./rider-parts/mates.css?v=7940c7ab44","./rider-parts/company.js?v=d2948a11f0","./rider-parts/company.css?v=5f08292004","./rider-parts/info.js?v=d958c4b710","./rider-parts/badges.js?v=c7327f4af6","./rider-parts/appfix.js?v=1f1ccc46ec","./rider-parts/wide.js?v=31eba90678","./rider-parts/pops.js?v=b80d5470e0","./rider-parts/rain.js?v=0fadb5088e","./rider-parts/volun.js?v=1aa5ad1211","./rider-parts/volun.css?v=a2a6e2bfab","./rider-parts/goal.js?v=65ad864c1f","./rider-parts/goal.css?v=074e9d0f77","./rider-parts/privacy.js?v=31c37cf9fd"];
 // Every language's words by their hash (the build stamps the list). A phone keeps the one its reader uses (25 December
 // 2026): the Arabic ones used to go to every phone, 54 KB on a first visit, and four riders in five read English. The
 // page says which (_swLang in app.src.html, on every open and every change); it is kept under LANG_KEY, a key that is no
 // file of the site, so the next version is installed with that language's new words and opens in it with no signal.
-const LANG_V = {"ar":"b176b0a9b1","bn":"a2f0fcb35a","de":"7f6237265a","es":"bd0dc65d8a","fr":"76337f2191","hi":"e9c6ac9ec8","id":"8971b8f896","ja":"955919436c","ms":"b5c5c19153","ne":"c0658e0cf5","pt":"1bd6a22dc1","ru":"d1cc8ceda6","tl":"b1891026eb","ur":"3be34b6086","zh":"2f889b06ec"};
+const LANG_V = {"ar":"51ca3b7802","bn":"3c48c44bb0","de":"62f90aa716","es":"71ab04c14e","fr":"450dd367da","hi":"8cc4f0742e","id":"288c641133","ja":"9107fdd58e","ms":"142486dce6","ne":"380f463f39","pt":"17088875e3","ru":"e23751c48e","tl":"04ef32daa2","ur":"d06d8372c6","zh":"15c0ae761d"};
 const LANG_KEY = '/__mm-lang';
-const APP_JS = './app.js?v=508335f52c';
+const APP_JS = './app.js?v=0c428fd6ce';
 const APP_CSS = './app.css?v=dccadbbc1a';
 const SHELL = [
   SHELL_KEY,
   APP_JS,
   APP_CSS,
   ...RIDER_PARTS,
-  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=db860819d7']),
+  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=1ce84c7be7']),
   // The staff scanner's QR reader (2026-12-22): an iPhone has no BarcodeDetector, so every scan there needs jsQR, and a
   // booth with a bad signal could not load it for the first scan of the night. Staff hosts only, as the staff half is.
   ...(LIVE_CUSTOMER_HOST ? [] : ['./vendor/jsqr-1.4.0.min.js', './vendor/jsqr-worker-1.js', './manifest-staff.json']),

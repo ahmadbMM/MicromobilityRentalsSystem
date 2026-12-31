@@ -917,6 +917,7 @@ export const RIDER_PARTS = {
   wide: { html: [], run: ['_mr2Draw', '_mr2Pick', '_mr2Turn', '_mr2Phone'], skin: [] }, // not an event: Bookings on a computer, the list and the open ticket side by side (2026-12-25); _mr2On asks for it
   pops: { html: [], run: ['_mchPopShow', '_svyPopShow'], skin: [] }, // not an event: the collection's and a survey's pop-up, their markup and words, fetched by the one queue of pop-ups when one is due (2026-12-30; 'booked': when a survey's opens after a booking)
   rain: { html: ['_rainTk'], run: ['_rainDraw'], skin: [] }, // not an event: the rain warning staff put on a session (_rnwOpen, 2026-12-28): the band, the sign-in box's block and the booking cards', fetched the first time one is on (_rainSync)
+  volun: { html: [], run: ['_avlDraw', '_avlHelp'], skin: ['avl', 'avl-t'] }, // not an event: Account's Volunteering page (2027-01-01), fetched when the page is opened
   goal: { html: [], run: ['_glDraw'], skin: ['gl-in', 'gl-pop'] }, // not an event: My goal on Stats, its card and its pop-up (2026-12-30), fetched when Stats is opened
   privacy: { html: [], run: ['showPrivacyNotice'], skin: [] }, // not an event: the privacy notice's text in English and Arabic (22 KB gzipped), read by the few who open it
 };
@@ -1973,7 +1974,7 @@ export const SIZE_BUDGET_DEFAULT_KB = { customer: 433, staff: 1970, core: 535 };
 // "Add to calendar" (the full hunt, 2026-12-30): the calendar file's code left app.js for the place part (the customer half is 1.1 KB
 // lighter for it), with the whole days of a trip and a session's one time: 650.1 KB on a local build, about 653 on CI: 652 -> 655.
 // Rider 655 -> 659 (2026-12-30, the second round of session themes: 14 new drawings and the four kinds that had none): 655.4 KB on CI.
-SIZE_BUDGET_DEFAULT_KB.rider = 702; // 692 -> 702 on 2026-12-31, both rounds together // // 2026-12-30, the customer experience picks (66 options): the sign-in form drawn in the page itself in every language (+6 KB on the customer half), the riders' goal, Create account's screens, text size and Riders I book for as rider parts: customer 416 -> 426 (420.9 locally, CI reads about 2.3 more), rider 659 -> 692 (683.7 locally).
+SIZE_BUDGET_DEFAULT_KB.rider = 706; // 702 -> 706 on 2027-01-01: the Volunteering page in full (part volun, 4.4 KB) beside the BBG tag: 701.3 locally, and CI reads about 3 KB over a local build // 692 -> 702 on 2026-12-31, both rounds together // // 2026-12-30, the customer experience picks (66 options): the sign-in form drawn in the page itself in every language (+6 KB on the customer half), the riders' goal, Create account's screens, text size and Riders I book for as rider parts: customer 416 -> 426 (420.9 locally, CI reads about 2.3 more), rider 659 -> 692 (683.7 locally).
 export const SIZE_BUDGET_ENV = { customer: 'SIZE_BUDGET_CUSTOMER_KB', staff: 'SIZE_BUDGET_STAFF_KB', core: 'SIZE_BUDGET_CORE_KB', rider: 'SIZE_BUDGET_RIDER_KB' };
 
 /** Bytes of the gzipped text, as zlib compresses it at its default level. */

@@ -336,3 +336,21 @@ discount and for 10 hours its 100% discount". Migration `20261229230000_work_poi
   Link rider account button (`linked: false`).
 - The rule: Settings > Business > Work points (`BIZ_CARDS` 'workpts', keys `work_*`, admins only; `_wpt_conf` holds the defaults).
 - `tests/work-points.spec.ts`.
+
+## The Volunteering page (2027-01-01)
+
+The user: "expand and add sections and content and info in the volunteering page in the experiences app". Account > Volunteering
+is a rider part of its own, `volun` (`_avlGo` when the page is open, `_avlDraw`, `_avlHtml`; words `avl*`, sixteen languages;
+CSS `.avl`), with no database change.
+
+- Cards, in order: the work points (as before), Your volunteering (hours, events, certificates, since when, the portal), Coming up
+  (accepted, interest sent, on the reserve; an accepted shift adds the meeting point, map, what to bring, what is provided),
+  Opportunities, Hours badges (the bar to the next of 10 / 25 / 50 / 100), Certificates and free rides, Recent hours (ten), What you
+  get, How it works, Questions with WhatsApp (the portal's own support number). A card with nothing in it is not drawn.
+- All of it is `volunteer_me`'s answer, but the opportunities: `volunteer_opportunities(p_id, p_token)`, asked only while
+  `open_count` is above 0. They never say how many are needed or accepted (no head counts for customers). "I want to help" opens
+  `#o/<session>` on the portal, signed in; interest is registered there alone.
+- Who sees the page did not change: hours, a volunteer row, work points, or `promote` with something open. Paused, removed and
+  ended volunteers keep their record and see no opportunities or how-to.
+- The fixed facts are the database's: a VL- free ride lasts one month (`_vol_free_ride`), the ladder is `_vol_badges`'. Change them together.
+- The website's My Account has the same cards (`VolunteerMore.tsx`). `tests/volunteering-page.spec.ts`.
