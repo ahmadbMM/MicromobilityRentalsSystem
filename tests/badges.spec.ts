@@ -690,7 +690,8 @@ test.describe('@customer:account badges', () => {
     const chip = page.locator('#tab-account .mr-badge', { hasText: 'ALVAS TT' });
     await expect(chip.locator('svg.bdg-m.bdg-tt')).toHaveCount(1);
     const svg = await page.evaluate(`_bdgMedal('alvas_tt','purple')`) as string;
-    expect(svg).toContain('>ALVAS TT</text>');
+    expect(svg).not.toContain('<text'); // no words on the medal (the user, 2027-01-01: "remove the text from the design")
+    expect(svg).toContain('cy="22.6"'); // the bike in the middle of the medal
     expect(svg).not.toContain('<g'); // .bdg-m g would paint it one colour
     await chip.click();
     await expect(page.locator('#badge-pop .badge-pop-lvn')).toHaveText('Level 2 of 2');
