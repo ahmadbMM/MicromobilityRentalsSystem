@@ -164,4 +164,6 @@ top bars, the tab icon, the pattern, the pictures riders share) the mark stands 
 hand or squeeze it (the user, 2026-12-30: "it must be the same shape in the logo that's used"; the mark is 1.13 times as wide
 as it is high, and `tests/session-themes-2.spec.ts` measures the files). It writes the Wallet passes' logos into
 pass-images.js, so `npm run build:wallet` follows. Google Wallet cuts a logo to a circle: it has `logo-round.png`. The
+pages ask for the logo files, the pattern and the icons with `?v=2`: Cloudflare keeps a plain name for a week and a phone's
+worker keeps what it was given, so a redrawn file needs the number raised everywhere (`git grep '?v=2'`). The
 interface's own greens (#03FF89, #077A4B) are not the logo's and did not change.

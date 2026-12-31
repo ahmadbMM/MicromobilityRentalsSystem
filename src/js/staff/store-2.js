@@ -1475,7 +1475,7 @@ function _stoSheetMore(o,ed){
 function _stoPrintWin(title,inner){
   const w=window.open('','_blank','width=380,height=760');if(!w){toast(t('repPopupBlocked'),'info');return;}
   w.document.write(`<!DOCTYPE html><html lang="${S.lang}" dir="${_isRtl()?'rtl':'ltr'}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><link href="/fonts/fonts.css" rel="stylesheet"><link href="${location.origin}/receipt.css?v=${RECEIPT_CSS_V}" rel="stylesheet"></head><body>
-    <div class="mm-banner"><img src="${new URL('/logo.png',location.origin).href}" alt="MicroMobility"><strong>MicroMobility</strong><span class="doc">${esc(title)}</span></div><div class="mm-rule"></div>${inner}</body></html>`);
+    <div class="mm-banner"><img src="${new URL('/logo.png?v=2',location.origin).href}" alt="MicroMobility"><strong>MicroMobility</strong><span class="doc">${esc(title)}</span></div><div class="mm-rule"></div>${inner}</body></html>`);
   w.document.close();w.focus();_printWhenReady(w,300);
 }
 function _stoSlip(){

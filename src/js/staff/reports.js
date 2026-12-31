@@ -137,7 +137,7 @@ function _rxPdfLoad(){
   _rxPdfLib=(async()=>{
     if(!window.jspdf)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='/vendor/jspdf-2.5.2.umd.min.js';sc.addEventListener('load',res);sc.addEventListener('error',rej);document.head.appendChild(sc);});
     const b64=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);const b=new Uint8Array(await r.arrayBuffer());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return btoa(s);};
-    const [reg,semi,logo]=await Promise.all([b64('/vendor/pdf/IBMPlexSansArabic-Regular.ttf'),b64('/vendor/pdf/IBMPlexSansArabic-SemiBold.ttf'),b64('/logo-dark.png').catch(()=>null)]);
+    const [reg,semi,logo]=await Promise.all([b64('/vendor/pdf/IBMPlexSansArabic-Regular.ttf'),b64('/vendor/pdf/IBMPlexSansArabic-SemiBold.ttf'),b64('/logo-dark.png?v=2').catch(()=>null)]);
     return{reg,semi,logo:logo?'data:image/png;base64,'+logo:null};
   })();
   _rxPdfLib.catch(()=>{_rxPdfLib=null;});
@@ -177,14 +177,14 @@ function _rxPdfMake(d,lib){
   // the head
   const kind=tx(d.querySelector('.rx-k')),no=tx(d.querySelector('.rx-no')),noTxt=no&&no!=='—'?t('rxNo')+' '+no:'';
   if(look==='b'){
-    if(lib.logo)try{P.addImage(lib.logo,'PNG',rtl?x1-36:x0,y,36,38);}catch(_){}
+    if(lib.logo)try{P.addImage(lib.logo,'PNG',rtl?x1-33.5:x0,y,33.5,48);}catch(_){}
     const co=d.querySelectorAll('.rx-coi > *');let cy=y+10;
     [...co].forEach((e,i)=>{font(i===0,i===0?10:7.5,i===0?INK:MUT);put(tx(e),x0+46,cy);cy+=i===0?12:10;});
     font(true,17);put(kind,CW+M,y+14,'right');
     let fy=y+30;d.querySelectorAll('.rx-facts tr').forEach(r=>{font(false,7.5,MUT);put(tx(r.cells[0]),CW+M-90,fy,'right');font(true,7.5);put(tx(r.cells[1]),CW+M,fy,'right');fy+=10;});
-    y=Math.max(cy,fy,y+42)+4;rule(y,INK,.8);y+=16;
+    y=Math.max(cy,fy,y+52)+4;rule(y,INK,.8);y+=16;
   }else{
-    if(lib.logo)try{P.addImage(lib.logo,'PNG',rtl?x1-22:x0,y-2,22,23);}catch(_){}
+    if(lib.logo)try{P.addImage(lib.logo,'PNG',rtl?x1-21:x0,y-8,21,30);}catch(_){}
     font(true,10.5);put(kind,x0+32,y+14);
     if(noTxt){font(false,8,MUT);put(noTxt,CW+M,y+14,'right');}
     y+=24;rule(y,INK,1.4);y+=18;

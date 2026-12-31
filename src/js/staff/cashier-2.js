@@ -189,7 +189,7 @@ function _ctPrintReceipt(rows,cust,at){
 }
 async function _rcWrite(w,rows,all,cust,at){
   const ar=_isRtl();
-  const logoUrl=new URL('/logo.png',location.origin).href;
+  const logoUrl=new URL('/logo.png?v=2',location.origin).href;
   const r2=n=>Math.round(n*100)/100;
   const total=r2(rows.reduce((s,r)=>s+_rcCharge(r),0));
   const sess=_sessDisp(rows[0].session_id);

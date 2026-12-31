@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-1604f9c638';
+const CACHE = 'mmcq-2cd52a5b7f';
 // The build this worker came with (25 December 2026): the hash in the cache's name is also the mark its page carries,
 // <meta name="mm-build" content="...">. scripts/build-html.mjs makes it from every file a phone can hold, so two pages
 // with one mark are one release. The live site sends / with no ETag and no two answers of it are the same bytes
@@ -34,51 +34,51 @@ const shellPage = (p) => p === '/' || p === '/index.html' || (APP_ROUTE.test(p) 
 // The staff half of the app rides in the shell on every host but the live customer one, so the
 // desk opens offline and after a deploy the new file is already on the device; its own hash is in
 // the name (the build stamps it), so a new build is a new entry and the old one just ages out.
-const STAFF_JS = './staff.js?v=7a8ef2328c';
+const STAFF_JS = './staff.js?v=f6398aade9';
 // The page's own script and stylesheet (2026-10-01: out of the page into files named by their hash).
 // The shell cannot open offline without them. styles.css is the whole stylesheet the staff loader
 // adds over app.css, so it rides with staff.js.
 // The staff half's parts (staff-parts/, 2026-10-01): the build stamps the list, each by its hash.
-const STAFF_PARTS = ["./staff-parts/analytics.js?v=16646921b0","./staff-parts/community.js?v=d17e7087c2","./staff-parts/bikes.js?v=d6a3bef4bf","./staff-parts/cashier.js?v=d59da3c11c","./staff-parts/catalog.js?v=b6571b5d20","./staff-parts/inventory.js?v=0ee6ed273d","./staff-parts/website.js?v=6085392508","./staff-parts/history.js?v=3db4e42e4f","./staff-parts/wallet.js?v=d587de02e6","./staff-parts/workshop.js?v=7309215539","./staff-parts/ambassadors.js?v=8797953a99","./staff-parts/messages.js?v=891d57df92","./staff-parts/volunteers.js?v=c9e3361a37","./staff-parts/vendors.js?v=2ec5871215","./staff-parts/sessions.js?v=9c3e9eaf7a","./staff-parts/lockers.js?v=4ee18db56d","./staff-parts/ask.js?v=bab5b2e4fb","./staff-parts/chat.js?v=78821945db","./staff-parts/ridecodes.js?v=5b99d2c6df","./staff-parts/codeacc.js?v=b8fea3fecd","./staff-parts/bikeprice.js?v=9918f1d9b6","./staff-parts/satride.js?v=a09698786f","./staff-parts/surveys.js?v=bb0a6192e8","./staff-parts/merch.js?v=c53016e251","./staff-parts/custombike.js?v=92f91eae64","./staff-parts/care.js?v=764d1b36c1","./staff-parts/cx.js?v=6073fab065","./staff-parts/forgotpw.js?v=c52f255e64","./staff-parts/safety.js?v=5794a9c7ea","./staff-parts/testimonials.js?v=89bff717ef","./staff-parts/market.js?v=d282e1efa3","./staff-parts/store.js?v=3170cd8d47","./staff-parts/sela.js?v=9437a872ea","./staff-parts/events.js?v=b813d8ace1","./staff-parts/bkdet.js?v=0a180f3990","./staff-parts/vlap.js?v=02c56d48ff","./staff-parts/imports.js?v=16844da5df","./staff-parts/practice.js?v=2dd557d38f","./staff-parts/ops.js?v=d38414c5f2","./staff-parts/access.js?v=c12ec173dc","./staff-parts/team.js?v=151b9c9fdc","./staff-parts/settings.js?v=1a86329217","./staff-parts/nights.js?v=39136819b0","./staff-parts/fleet.js?v=ee6cc9aabf","./staff-parts/money.js?v=03bdf420d7","./staff-parts/desk.js?v=e9481e1edf","./staff-parts/deskq.js?v=bb15d47dad","./staff-parts/kiosk.js?v=abf8028ff2","./staff-parts/deposits.js?v=51976298f5","./staff-parts/remind.js?v=8779c0480f","./staff-parts/announce.js?v=accdf897e0","./staff-parts/peopleapps.js?v=5f6a5a76bf","./staff-parts/peoplemore.js?v=1bb4838d2e","./staff-parts/sessreport.js?v=cef43a217e","./staff-parts/reports.js?v=9e30cdd8b3","./staff-parts/door.js?v=9c61fee4f3","./staff-parts/bikecrew.js?v=047321ff71","./staff-parts/measure.js?v=a60acc3f50"];
+const STAFF_PARTS = ["./staff-parts/analytics.js?v=16646921b0","./staff-parts/community.js?v=d17e7087c2","./staff-parts/bikes.js?v=d6a3bef4bf","./staff-parts/cashier.js?v=4692d56175","./staff-parts/catalog.js?v=b6571b5d20","./staff-parts/inventory.js?v=0ee6ed273d","./staff-parts/website.js?v=6085392508","./staff-parts/history.js?v=3db4e42e4f","./staff-parts/wallet.js?v=d587de02e6","./staff-parts/workshop.js?v=7309215539","./staff-parts/ambassadors.js?v=8797953a99","./staff-parts/messages.js?v=891d57df92","./staff-parts/volunteers.js?v=c9e3361a37","./staff-parts/vendors.js?v=2ec5871215","./staff-parts/sessions.js?v=9c3e9eaf7a","./staff-parts/lockers.js?v=4ee18db56d","./staff-parts/ask.js?v=bab5b2e4fb","./staff-parts/chat.js?v=78821945db","./staff-parts/ridecodes.js?v=5b99d2c6df","./staff-parts/codeacc.js?v=b8fea3fecd","./staff-parts/bikeprice.js?v=9918f1d9b6","./staff-parts/satride.js?v=a09698786f","./staff-parts/surveys.js?v=bb0a6192e8","./staff-parts/merch.js?v=c53016e251","./staff-parts/custombike.js?v=92f91eae64","./staff-parts/care.js?v=764d1b36c1","./staff-parts/cx.js?v=6073fab065","./staff-parts/forgotpw.js?v=c52f255e64","./staff-parts/safety.js?v=5794a9c7ea","./staff-parts/testimonials.js?v=89bff717ef","./staff-parts/market.js?v=d282e1efa3","./staff-parts/store.js?v=1fc6f22b06","./staff-parts/sela.js?v=9437a872ea","./staff-parts/events.js?v=b813d8ace1","./staff-parts/bkdet.js?v=0a180f3990","./staff-parts/vlap.js?v=02c56d48ff","./staff-parts/imports.js?v=16844da5df","./staff-parts/practice.js?v=2dd557d38f","./staff-parts/ops.js?v=d38414c5f2","./staff-parts/access.js?v=c12ec173dc","./staff-parts/team.js?v=151b9c9fdc","./staff-parts/settings.js?v=1a86329217","./staff-parts/nights.js?v=39136819b0","./staff-parts/fleet.js?v=ee6cc9aabf","./staff-parts/money.js?v=03bdf420d7","./staff-parts/desk.js?v=e9481e1edf","./staff-parts/deskq.js?v=bb15d47dad","./staff-parts/kiosk.js?v=abf8028ff2","./staff-parts/deposits.js?v=51976298f5","./staff-parts/remind.js?v=8779c0480f","./staff-parts/announce.js?v=accdf897e0","./staff-parts/peopleapps.js?v=5f6a5a76bf","./staff-parts/peoplemore.js?v=0a36aca47b","./staff-parts/sessreport.js?v=cef43a217e","./staff-parts/reports.js?v=3468470f9c","./staff-parts/door.js?v=9c61fee4f3","./staff-parts/bikecrew.js?v=047321ff71","./staff-parts/measure.js?v=a60acc3f50"];
 // The rider parts (rider-parts/, 2026-12-08): each one-off event's booking step, ticket block and skin, out of
 // app.js and app.css into files of their own. They ride in the shell on every host, so an event's flow or
 // ticket opens with no signal as it did when it was inside app.js; the build stamps the list, each by its hash.
-const RIDER_PARTS = ["./rider-parts/blood.js?v=477f3a9147","./rider-parts/blood.css?v=9172f2234b","./rider-parts/runher.js?v=ded7fe05e3","./rider-parts/race.js?v=a7ac4e6a01","./rider-parts/race.css?v=f1da8ae80f","./rider-parts/ktri.js?v=af10487ae5","./rider-parts/ktri.css?v=17cd4fa826","./rider-parts/ktbus.js?v=25a6cfbaac","./rider-parts/more.js?v=ac0953f105","./rider-parts/more.css?v=3715e43168","./rider-parts/alula.js?v=17f04824ea","./rider-parts/alula.css?v=b95d7b28e7","./rider-parts/snd.css?v=4128077d28","./rider-parts/selfci.js?v=f4d4f8d91d","./rider-parts/place.js?v=554489ee98","./rider-parts/place.css?v=3e91366763","./rider-parts/riders.js?v=759ea2512f","./rider-parts/ride.js?v=14b96db9af","./rider-parts/ride.css?v=b5d7d12be9","./rider-parts/locked.js?v=cb520bc4e9","./rider-parts/locked.css?v=4b7f70541c","./rider-parts/signin.js?v=1f47b056c7","./rider-parts/waits.js?v=cd14f4c5fb","./rider-parts/attend.js?v=1a62e4c486","./rider-parts/arrive.js?v=72d70747b1","./rider-parts/arrive.css?v=35ad1b0d80","./rider-parts/mates.js?v=e1fd3df0c3","./rider-parts/mates.css?v=7940c7ab44","./rider-parts/company.js?v=d2948a11f0","./rider-parts/company.css?v=5f08292004","./rider-parts/info.js?v=d958c4b710","./rider-parts/badges.js?v=c7327f4af6","./rider-parts/appfix.js?v=1f1ccc46ec","./rider-parts/wide.js?v=31eba90678","./rider-parts/pops.js?v=b80d5470e0","./rider-parts/rain.js?v=0fadb5088e","./rider-parts/goal.js?v=65ad864c1f","./rider-parts/goal.css?v=074e9d0f77","./rider-parts/privacy.js?v=31c37cf9fd"];
+const RIDER_PARTS = ["./rider-parts/blood.js?v=477f3a9147","./rider-parts/blood.css?v=9172f2234b","./rider-parts/runher.js?v=ded7fe05e3","./rider-parts/race.js?v=a7ac4e6a01","./rider-parts/race.css?v=f1da8ae80f","./rider-parts/ktri.js?v=af10487ae5","./rider-parts/ktri.css?v=17cd4fa826","./rider-parts/ktbus.js?v=25a6cfbaac","./rider-parts/more.js?v=ac0953f105","./rider-parts/more.css?v=3715e43168","./rider-parts/alula.js?v=17f04824ea","./rider-parts/alula.css?v=b95d7b28e7","./rider-parts/snd.css?v=4128077d28","./rider-parts/selfci.js?v=f4d4f8d91d","./rider-parts/place.js?v=554489ee98","./rider-parts/place.css?v=3e91366763","./rider-parts/riders.js?v=759ea2512f","./rider-parts/ride.js?v=14b96db9af","./rider-parts/ride.css?v=b5d7d12be9","./rider-parts/locked.js?v=cb520bc4e9","./rider-parts/locked.css?v=4b7f70541c","./rider-parts/signin.js?v=45ff558043","./rider-parts/waits.js?v=cd14f4c5fb","./rider-parts/attend.js?v=1a62e4c486","./rider-parts/arrive.js?v=72d70747b1","./rider-parts/arrive.css?v=35ad1b0d80","./rider-parts/mates.js?v=e1fd3df0c3","./rider-parts/mates.css?v=7940c7ab44","./rider-parts/company.js?v=d2948a11f0","./rider-parts/company.css?v=5f08292004","./rider-parts/info.js?v=d958c4b710","./rider-parts/badges.js?v=c7327f4af6","./rider-parts/appfix.js?v=1f1ccc46ec","./rider-parts/wide.js?v=31eba90678","./rider-parts/pops.js?v=b80d5470e0","./rider-parts/rain.js?v=0fadb5088e","./rider-parts/goal.js?v=65ad864c1f","./rider-parts/goal.css?v=074e9d0f77","./rider-parts/privacy.js?v=31c37cf9fd"];
 // Every language's words by their hash (the build stamps the list). A phone keeps the one its reader uses (25 December
 // 2026): the Arabic ones used to go to every phone, 54 KB on a first visit, and four riders in five read English. The
 // page says which (_swLang in app.src.html, on every open and every change); it is kept under LANG_KEY, a key that is no
 // file of the site, so the next version is installed with that language's new words and opens in it with no signal.
 const LANG_V = {"ar":"b176b0a9b1","bn":"a2f0fcb35a","de":"7f6237265a","es":"bd0dc65d8a","fr":"76337f2191","hi":"e9c6ac9ec8","id":"8971b8f896","ja":"955919436c","ms":"b5c5c19153","ne":"c0658e0cf5","pt":"1bd6a22dc1","ru":"d1cc8ceda6","tl":"b1891026eb","ur":"3be34b6086","zh":"2f889b06ec"};
 const LANG_KEY = '/__mm-lang';
-const APP_JS = './app.js?v=7d0b9100ca';
-const APP_CSS = './app.css?v=3a811bf7c0';
+const APP_JS = './app.js?v=3d7a6e7f19';
+const APP_CSS = './app.css?v=dccadbbc1a';
 const SHELL = [
   SHELL_KEY,
   APP_JS,
   APP_CSS,
   ...RIDER_PARTS,
-  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=c28a71e305']),
+  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=db860819d7']),
   // The staff scanner's QR reader (2026-12-22): an iPhone has no BarcodeDetector, so every scan there needs jsQR, and a
   // booth with a bad signal could not load it for the first scan of the night. Staff hosts only, as the staff half is.
   ...(LIVE_CUSTOMER_HOST ? [] : ['./vendor/jsqr-1.4.0.min.js', './vendor/jsqr-worker-1.js', './manifest-staff.json']),
   './manifest.json',
-  './logo.webp', // the page's logos are lossless WebP since 2026-10-01 (the PNGs still ship, for links from elsewhere)
-  './logo-dark.webp',
-  './logo-mark-dark.webp',
+  './logo.webp?v=2', // the page's logos are lossless WebP since 2026-10-01 (the PNGs still ship, for links from elsewhere)
+  './logo-dark.webp?v=2',
+  './logo-mark-dark.webp?v=2',
   './jcc.webp',
   './jcc-white.webp',
   './brand.png',
   './assets/brand-mark-white.svg', // the loading state's mask - the boot screen needs it offline
   './assets/snd96-logo.svg', // the National Day lockup - on the event picker, the first screen in
-  './assets/mm-pattern.svg', // the brand pattern behind the MicroMobility Experiences card - same screen
+  './assets/mm-pattern.svg?v=2', // the brand pattern behind the MicroMobility Experiences card - same screen
   './assets/runher-partners.webp', // the partners' marks on the Run for Her card - same screen
   './assets/victory-lap-dark.webp', // Victory Lap's logo on its card and tickets - same screen (2026-10-17)
   './assets/defe-logo.svg', // the Defe run's logo on its date card, flow and ticket (2026-10-18)
   './assets/arena-heros-logo.webp', // the Arena Heros logo on its card, flow and ticket (2026-10-29)
   './assets/arena-heros-hall.webp', // the hall behind it on the card - same screen
   ...(LIVE_CUSTOMER_HOST ? [] : ['./hero.webp']), // the open landing's picture: a rider's phone never shows it (30 December 2026)
-  './icon-192.png',
-  './icon-512.png',
+  './icon-192.png?v=2',
+  './icon-512.png?v=2',
   // What a ticket needs to open with no signal (2026-10-10): the database library (the boot waits for it), the
   // QR library (loaded when a ticket draws; without it the code was an empty tile), the stylesheet of the fonts
   // and the faces a ticket is set in. A rider offline at the Corniche after a deploy had none of them.
@@ -461,8 +461,8 @@ self.addEventListener('push', (e) => {
   const title = d.title || 'MicroMobility';
   const opts = {
     body: d.body || '',
-    icon: './icon-192.png',
-    badge: './icon-192.png',
+    icon: './icon-192.png?v=2',
+    badge: './icon-192.png?v=2',
     // Same tag replaces an earlier notification for the same booking instead of stacking.
     tag: d.tag || 'mm-general',
     renotify: true,

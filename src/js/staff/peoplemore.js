@@ -487,7 +487,7 @@ function _bwkPrint(){
   const kind=esc(t('bdWkKind')),range=esc(_bdWkRange(W.sun,W.sat)),o=location.origin;
   fr.srcdoc=`<!DOCTYPE html><html lang="${S.lang}" dir="${_isRtl()?'rtl':'ltr'}" class="rx lk-a"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${kind} ${W.sun} – ${W.sat}</title>
   <link href="${o}/fonts/fonts.css" rel="stylesheet"><link href="${o}/report.css?v=${REPORT_CSS_V}" rel="stylesheet"></head><body>
-  <header class="rx-hd"><img class="rx-logo" src="${o}/logo-dark.png" alt="MicroMobility"><span class="rx-k">${kind}</span></header>
+  <header class="rx-hd"><img class="rx-logo" src="${o}/logo-dark.png?v=2" alt="MicroMobility"><span class="rx-k">${kind}</span></header>
   <div class="rx-title"><h1>${range}</h1></div><main class="rx-main">${_bdWkBody(W)}</main>
   <footer class="rx-foot"><span>MicroMobility &middot; ${kind}</span></footer></body></html>`;
   h.appendChild(fr);

@@ -7175,7 +7175,7 @@ html[data-staff-theme="dark"] body.view-staff{--nwx-c:#6ea8ff;}
        ════════════════════════════════════════════════════════════════════════ */
     :root{
       --mm-ink:#1A1919; --mm-green:#03FF89;
-      --mm-pattern:url('assets/mm-pattern.svg');
+      --mm-pattern:url('assets/mm-pattern.svg?v=2');
     }
     /* 2026-09-21: the card is white. The same pattern, veil and lockup - the veil now fades
        from white, the pattern is the logo's green (#70C175) at .4 (assets/mm-pattern.svg), the title is
@@ -14211,9 +14211,9 @@ body.view-staff :is(#tab-queue,#tab-waitlist) :is(tr,.q-card).cm-row-mark .rider
 html[data-staff-theme="dark"] body.view-staff :is(#tab-queue,#tab-waitlist) :is(tr,.q-card).cm-row-mark .rider-name{color:#6ee7a0;}
 /* and the rider's cell (the whole phone card) carries the community's pattern, as on the community's ride cards,
    fading into the state's colour so the state still reads */
-body.view-staff .queue-table tbody tr td.cm-cell,body.view-staff .queue-table tbody tr:hover td.cm-cell{background:linear-gradient(to right,var(--rs-bg,var(--s1)) 0 25%,color-mix(in srgb,var(--rs-bg,var(--s1)) 55%,transparent) 100%),url('assets/mm-pattern.svg') right -10px top -8px/80px auto repeat var(--rs-bg,var(--s1));}
-html[dir="rtl"] body.view-staff .queue-table tbody tr td.cm-cell,html[dir="rtl"] body.view-staff .queue-table tbody tr:hover td.cm-cell{background:linear-gradient(to left,var(--rs-bg,var(--s1)) 0 25%,color-mix(in srgb,var(--rs-bg,var(--s1)) 55%,transparent) 100%),url('assets/mm-pattern.svg') left -10px top -8px/80px auto repeat var(--rs-bg,var(--s1));}
-body.view-staff .queue-mobile-view .q-card.cm-row-mark{background:linear-gradient(to bottom right,var(--rs-bg,var(--s1)) 0 35%,color-mix(in srgb,var(--rs-bg,var(--s1)) 60%,transparent) 100%),url('assets/mm-pattern.svg') right -10px top -8px/80px auto repeat var(--rs-bg,var(--s1));}
+body.view-staff .queue-table tbody tr td.cm-cell,body.view-staff .queue-table tbody tr:hover td.cm-cell{background:linear-gradient(to right,var(--rs-bg,var(--s1)) 0 25%,color-mix(in srgb,var(--rs-bg,var(--s1)) 55%,transparent) 100%),url('assets/mm-pattern.svg?v=2') right -10px top -8px/80px auto repeat var(--rs-bg,var(--s1));}
+html[dir="rtl"] body.view-staff .queue-table tbody tr td.cm-cell,html[dir="rtl"] body.view-staff .queue-table tbody tr:hover td.cm-cell{background:linear-gradient(to left,var(--rs-bg,var(--s1)) 0 25%,color-mix(in srgb,var(--rs-bg,var(--s1)) 55%,transparent) 100%),url('assets/mm-pattern.svg?v=2') left -10px top -8px/80px auto repeat var(--rs-bg,var(--s1));}
+body.view-staff .queue-mobile-view .q-card.cm-row-mark{background:linear-gradient(to bottom right,var(--rs-bg,var(--s1)) 0 35%,color-mix(in srgb,var(--rs-bg,var(--s1)) 60%,transparent) 100%),url('assets/mm-pattern.svg?v=2') right -10px top -8px/80px auto repeat var(--rs-bg,var(--s1));}
 /* A member's booking (and a member's partner booking) made with a BD- code: the red band and the red name take the
    community's (and the partner's) place in both directions. The two blocks above tie or outrank each other by direction,
    so these name both marks; the community's pattern cell and the card's pattern stay. */

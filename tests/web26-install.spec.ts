@@ -18,7 +18,7 @@ test('both manifests ship, with every picture they name', () => {
   for (const f of ['manifest.json', 'manifest-staff.json']) {
     expect(SHIPS).toContain(`'${f}'`); const m = man(f);
     for (const i of [...m.icons, ...m.shortcuts.flatMap((s) => s.icons), ...(m.screenshots || [])] as { src: string; sizes: string }[]) {
-      const p = resolve(root, i.src.replace(/^\//, '')); expect(existsSync(p), i.src).toBe(true);
+      const p = resolve(root, i.src.replace(/^\//, '').split('?')[0]); expect(existsSync(p), i.src).toBe(true);
       if (p.endsWith('.png') && i.sizes) { const b = readFileSync(p); expect(`${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`).toBe(i.sizes); }
     }
   }

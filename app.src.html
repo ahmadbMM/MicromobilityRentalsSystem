@@ -187,7 +187,7 @@
   <!-- The staff address installs as an app of its own (manifest-staff.json: Staff, opens on Bookings, turns with a tablet):
        the first script below names it here before the browser reads the link. -->
   <link rel="manifest" href="/manifest.json">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
   <!-- iOS PWA launch (splash) screens, per device. iOS shows one only when its pixel size is
        exactly the device's screen (width x height x pixel ratio, the size in the file name);
        the dark set was once exported at twice that, so every one was ignored. ?v= moves with
@@ -326,7 +326,7 @@ window.mmLoading=(function(){
 
 <header id="topbar">
   <button type="button" class="topbar-logo chrome-logo-btn" data-on-click='["goLanding"]' aria-label="MicroMobility home" data-al="a11yHome">
-    <img id="topbar-logo-img" src="/logo-mark-dark.webp" alt="MicroMobility">
+    <img id="topbar-logo-img" src="/logo-mark-dark.webp?v=2" alt="MicroMobility">
   </button>
   <nav class="tab-nav" id="customer-tab-nav" aria-label="Customer sections" data-al="a11yCustSections">
     <button class="tab-btn active" data-ctab="register" data-on-click='["custHome"]'>Home</button>
@@ -519,7 +519,7 @@ window.mmLoading=(function(){
 <footer id="app-footer" class="mini-footer">
   <div class="mf-inner">
     <div class="mf-brand">
-      <img src="/logo.webp" alt="MicroMobility" class="mf-logo">
+      <img src="/logo.webp?v=2" alt="MicroMobility" class="mf-logo">
     </div>
     <div class="mf-info">
       <div class="mf-contact">
@@ -589,7 +589,7 @@ window.mmLoading=(function(){
   if(!ok)return;
   var W=__PF_WORDS__,w=W[_bl]||W.en,m=L.getItem('cq_idk')!=='e',pend=null,lng=null,eye=null,dead=false;
   var ib=function(k,i){var on=(k==='m')===m;return'<button type="button" class="toggle-btn cu-f1'+(on?' active':'')+'" aria-pressed="'+on+'" data-idk="'+k+'" data-on-click=\'["_idkTap","'+k+'"]\'>'+w[i]+'</button>';};
-  am.innerHTML='<div class="auth-backdrop"><div class="auth-box"><img class="auth-logo" src="/logo-dark.webp" alt="MicroMobility"><div class="auth-title" role="heading" aria-level="1">'+w[0]+'</div><div class="auth-err" id="auth-err" role="alert"></div>'
+  am.innerHTML='<div class="auth-backdrop"><div class="auth-box"><img class="auth-logo" src="/logo-dark.webp?v=2" alt="MicroMobility"><div class="auth-title" role="heading" aria-level="1">'+w[0]+'</div><div class="auth-err" id="auth-err" role="alert"></div>'
     +'<button type="button" class="auth-switch" data-auth-to="signup" data-on-click=\'["switchAuthMode","signup"]\'><span class="auth-switch-head">'+w[1]+'</span><span class="auth-switch-link">'+w[2]+'<svg aria-hidden="true" class="cu-ic cu-ic-flip" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 5.4L16 12l-6.4 6.6"/></svg></span></button>'
     +'<form id="auth-form" class="auth-form" method="post" novalidate data-on-submit=\'["_authSubmit",{"@":"event"},"login"]\'>'
     +'<div class="auth-field"><label for="a-identifier" id="a-id-lbl">'+w[3]+'</label><div class="cu-gender-row auth-idk" role="group" aria-labelledby="a-id-lbl">'+ib('m',4)+ib('e',5)+'</div>'
@@ -5942,7 +5942,7 @@ const QR=(function(){
     var light=opts.light||'#ffffff';
     var px=opts.size||96;
     var pad=opts.pad||0;                 // white margin drawn INSIDE the svg, around the quiet zone
-    var logoSrc=opts.logo===false?null:(opts.logo||'/logo.png'); // root-relative: the page may sit at /bookings/waitlist
+    var logoSrc=opts.logo===false?null:(opts.logo||'/logo.png?v=2'); // root-relative: the page may sit at /bookings/waitlist
     var qr=encode(text),n=qr.size,total=n+2*q,cell=(px-2*pad)/total,mods=qr.modules;
     function fx(c){return pad+(c+q)*cell;}
     function fy(r){return pad+(r+q)*cell;}
@@ -9297,7 +9297,7 @@ function renderAuthModal(){
   else{S._lwSeq=(S._lwSeq||0)+1;_authFree();} // another screen: a sign-in still waiting for its answer is over (doLogin), and this one works at once
   const ccOpts=_ccOpts('+966',true);
   // Same theme-aware pick as the topbar (dark shows logo.png, light shows logo-dark.png)
-  const logoSrc='/logo-dark.webp'; // auth box is always the white paper surface — customer side is light-only; root-relative, the page may sit at /bookings/waitlist
+  const logoSrc='/logo-dark.webp?v=2'; // auth box is always the white paper surface — customer side is light-only; root-relative, the page may sit at /bookings/waitlist
   let title='',subtitle='',sw='',body='';
   // Sign in and Create account are two pages (the owner, 2026-09-28), each named by its title, with a
   // plain line, centred right above the form, for the visitor on the wrong one (no box, 2026-09-28):
@@ -9567,7 +9567,7 @@ function _slDraw(cur){
   const sub=sw?esc(t(who?'siSwitchQ':'slOther')).replace('{0}',()=>`<bdi>${esc(cur.name||'')}</bdi>`).replace('{1}',()=>who):d?(who?who+'<br>':'')+esc(t('slSub')):'';
   let m=document.getElementById('pwd-gate');if(!m){m=document.createElement('div');m.id='pwd-gate';document.body.appendChild(m);} // the forced password's own screen, so whatever waits for that one waits for this one
   m.innerHTML=`<div class="auth-backdrop"><div class="pg-box sl-box" role="dialog" aria-modal="true" aria-labelledby="sl-title">
-    <img class="auth-logo" src="/logo-dark.webp" alt="MicroMobility">
+    <img class="auth-logo" src="/logo-dark.webp?v=2" alt="MicroMobility">
     <h2 id="sl-title" class="pg-title">${esc(t(sw?'siSwitchT':'authLogin'))}</h2>
     ${sub?`<p class="pg-sub">${sub}</p>`:''}
     <div id="sl-err" class="pg-msg cu-mt10" role="alert">${d?'':esc(t('errConnection'))}</div>
@@ -20558,7 +20558,7 @@ function applyThemeIcon(){
   const lg=document.getElementById('topbar-logo-img');
   // Root-relative: a page at /bookings/waitlist or /website/bikes resolved the bare name under its
   // own folder, a 404, and the staff top bar showed no logo (2026-09-27).
-  const _want='/logo-mark-dark.webp'; // the page's own <img> starts on it too: it used to start on logo.png, a download thrown away at boot
+  const _want='/logo-mark-dark.webp?v=2'; // the page's own <img> starts on it too: it used to start on logo.png, a download thrown away at boot
   if(lg&&!lg.src.endsWith(_want))lg.src=_want;
 }
 function renderTopbarRight(){
@@ -24637,7 +24637,7 @@ function _tkLogo(sess,strip,ask){
   if(_isBlood(sess)&&!strip)return''; // its ticket opens with the hosts' plate
   const th=_tkTheme(sess);
   if(th)return`<span class="tk-logo tk-logo-ev" aria-hidden="true"><img class="tk-logo-${th}" src="${ask&&th==='jcc'?'/jcc.webp':TK_MARK[th]}" alt="" decoding="async"></span>`;
-  return`<span class="tk-logo" aria-hidden="true"><img class="tk-logo-l" src="/logo-dark.webp" alt="" decoding="async"><img class="tk-logo-d" src="/logo.webp" alt="" decoding="async"></span>`;
+  return`<span class="tk-logo" aria-hidden="true"><img class="tk-logo-l" src="/logo-dark.webp?v=2" alt="" decoding="async"><img class="tk-logo-d" src="/logo.webp?v=2" alt="" decoding="async"></span>`;
 }
 // Every ticket in its event's colours (the owner, 2026-10-06: "make all booking cards themed the same way the
 // event card is themed", the whole card): the circuit's navy and chevrons, MicroMobility Experiences' white and
@@ -24649,7 +24649,7 @@ function _tkLogo(sess,strip,ask){
 // The owner, 2026-10-12: "change the petromin booking card to be petromin themed and the triathlon pool session
 // to be swimming themed": a Petromin night's ticket wears Petromin's red, its speed stripes and its logo; the pool
 // session's, pool blue and water.
-const TK_MARK={blood:'/logo-dark.webp',jcc:'/jcc-white.webp',comm:'/logo-dark.webp',saturday:'/logo-dark.webp',runher:'/assets/runher-partners.webp',defe5k:'/assets/defe-logo.svg',rm10k:'/logo-dark.webp',ktri:'/assets/ktri-mark.svg',t100r:'/assets/t100-mark.svg',vlap:'/assets/victory-lap-dark.webp',arena:AR_LOGO,event:'/logo-dark.webp',petromin:'/assets/petromin-logo.png',swim:'/logo-dark.webp',yoga:'/assets/yoga-mark.svg',farm:'/assets/farm-logo.jpg',paint:'/assets/paint-mark.svg',alula:'/logo-dark.webp'};
+const TK_MARK={blood:'/logo-dark.webp?v=2',jcc:'/jcc-white.webp',comm:'/logo-dark.webp?v=2',saturday:'/logo-dark.webp?v=2',runher:'/assets/runher-partners.webp',defe5k:'/assets/defe-logo.svg',rm10k:'/logo-dark.webp?v=2',ktri:'/assets/ktri-mark.svg',t100r:'/assets/t100-mark.svg',vlap:'/assets/victory-lap-dark.webp',arena:AR_LOGO,event:'/logo-dark.webp?v=2',petromin:'/assets/petromin-logo.png',swim:'/logo-dark.webp?v=2',yoga:'/assets/yoga-mark.svg',farm:'/assets/farm-logo.jpg',paint:'/assets/paint-mark.svg',alula:'/logo-dark.webp?v=2'};
 function _tkTheme(s){if(!s)return'';const k=_rideKind(s);return k==='blood'?'blood':k==='snd96'?'':k==='saturday'||k==='jcc'||k==='runher'||k==='event'||k==='petromin'||k==='swim'||k==='vlap'||k==='arena'||k==='defe5k'||k==='rm10k'||k==='yoga'||k==='farm'||k==='ktri'||k==='t100r'||k==='paint'||k==='alula'?k:k==='ktbus'?'ktri':k==='wed'||k==='fri'?'saturday':'comm';}
 function _tkThemeCls(s){const th=_tkTheme(s);return th?` tk-th th-${th}`:'';}
 // A place still asked for (the owner, 2026-12-25): every rider on the booking waits, or staff have not approved it yet. Its
@@ -47219,7 +47219,7 @@ function _reportShell(o){
   const op=_opName(),when=_rxWhen(now),admin=isAdmin();
   const strip=h=>admin||REPORT_MONEY[rid]?(h||''):_rxNoMoney(h||'');
   const body=strip(RX_SPLIT.test(rid)?_rxSplits(o.body||''):o.body),chip=o.chip?strip(`<div class="mm-chip-row"><span class="mm-chip">${o.chip}</span></div>`):'',note=o.note?strip(`<div class="mm-note">${o.note}</div>`):'';
-  const no=`<b class="rx-no">${esc(o.no||'—')}</b>`,logo=new URL('/logo-dark.png',location.origin).href;
+  const no=`<b class="rx-no">${esc(o.no||'—')}</b>`,logo=new URL('/logo-dark.png?v=2',location.origin).href;
   const plogo=pk&&PARTNER_LOGO[pk]?`<img class="rx-plogo" src="${new URL(PARTNER_LOGO[pk],location.origin).href}" alt="">`:'';
   const meta=[[t('rxPrinted'),when],[t('repPreparedBy'),op||'—'],...(o.meta||[])].map(m=>`<span>${esc(m[0])} <b>${esc(m[1])}</b></span>`).join('');
   const title=line.length?`<div class="rx-title"><h1>${line[0]}</h1>${line[1]?`<span>${line[1]}</span>`:''}</div>`:'';
