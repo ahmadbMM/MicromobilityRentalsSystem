@@ -1740,7 +1740,7 @@ async function _akrLoad(st,quiet){
     const live=_ctRowsFor(id).filter(ct=>_tagActive(ct)),age=c.birth_date?_sxAgeAt(String(c.birth_date).slice(0,10)):null,ok=age!=null&&age>=0&&age<130;
     const ms=Date.parse(a.created_at||'')||0;
     return{a,q,qi:q.i,cid:id,c,sp:sp.get(id)||null,g:c.gender==='male'||c.gender==='female'?c.gender:'',age:ok?age:null,band:_akrBand(ok?age:null),
-      nat:String(c.nationality||'').trim(),city:String(c.city||'').trim(),member:live.some(ct=>ct.tag_id===TAG_COMMUNITY),
+      nat:String(c.nationality||'').trim(),city:String(c.city||'').trim(),member:_tagIn(id,TAG_COMMUNITY),
       tagIds:live.map(ct=>ct.tag_id).filter(x=>tm[x]),tags:live.filter(ct=>tm[ct.tag_id]).map(ct=>tm[ct.tag_id].name).sort(coll.compare),
       ms,day:a.created_at?_ksaDayOf(a.created_at):'',txt:_askSum(a,q,true),right:_akrRight(a,q,asp.get(String(q.id))||null)};
   });
@@ -1771,7 +1771,7 @@ function _akrOk(r,o,st,pk,noSt){
   if(o.fAge!=='all'&&r.band!==o.fAge)return false;
   if(o.fNat!=='all'){const sa=/^saudi/i.test(r.nat);if(o.fNat==='sa'?!sa:o.fNat==='nonsa'?(sa||!r.nat):o.fNat==='none'?!!r.nat:r.nat!==o.fNat)return false;}
   if(o.fCity!=='all'&&(o.fCity==='none'?!!r.city:r.city!==o.fCity))return false;
-  if(o.fTag!=='all'&&!r.tagIds.includes(o.fTag))return false;
+  if(o.fTag!=='all'&&!_tagIn(r.cid,o.fTag))return false;
   if(o.fLang!=='all'&&a.lang!==o.fLang)return false;
   if(o.fFlag!=='all'&&(o.fFlag==='yes')!==!!a.flagged)return false;
   if(st.hasR&&o.fRight!=='all'&&r.right!==(o.fRight==='yes'))return false;

@@ -592,7 +592,7 @@ function _sr3kRows(){
   const q=String(w.q||'').trim();if(q.length<2)return`<div class="sr2-dim">${esc(t('sr2WalkPick'))}</div>`;
   const on=new Map(_sr2Rows(s.id).filter(_sr3kLive).map(e=>[e.customerId,e]));
   return(S.customers||[]).filter(c=>_dkXAcctHit(c,q)).slice(0,12).map(c=>{
-    const mem=_ctRowsFor(c.id).some(ct=>ct.tag_id==='tag_saturday'&&_tagActive(ct)),bk=on.get(c.id);
+    const mem=_tagIn(c.id,'tag_saturday'),bk=on.get(c.id);
     return`<button type="button" role="option" aria-selected="${w.cid===c.id}" class="sr2-pop-row ${mem?'sr2-mem':'sr2-non'}${w.cid===c.id?' on':''}"${_sgNo(s,c)?' disabled':''} data-on-click="${_on('_sr3kPick',c.id)}"><span class="sr2-edge" role="img" aria-label="${esc(t(mem?'sr2Member':'sr2NonMember'))}"></span><span class="sr2-pop-m"><b dir="auto">${esc(c.name||'—')}</b>${bk?`<span class="sr2-mk sr2-mk-n">${_sr3kNo(bk)} ${esc(t('sr2WalkOn'))}</span>`:''}${c.phone?`<span class="sr2-pop-s"><bdi dir="ltr">${_piiTxt('phone',fmtPhone(c.phone),c.id,'')}</bdi></span>`:''}</span></button>`;
   }).join('')||`<div class="sr2-dim">${esc(t('commAddNoMatch'))}</div>`;
 }

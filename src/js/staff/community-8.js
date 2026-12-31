@@ -7,7 +7,7 @@ function _amFiltered(){
   // Tag filter: only customers holding the selected tag NOW - the same test as the count on its
   // pill (and the DB's gate). It used to list expired and not-yet-started grants too, so the pill
   // said 120 and the list showed 135. Through the index, not a scan.
-  if(S.amTagFilter&&!_tagHidden((S.tags||[]).find(x=>x.id===S.amTagFilter)))shown=shown.filter(c=>_ctRowsFor(c.id).some(ct=>ct.tag_id===S.amTagFilter&&_tagActive(ct))); // a saved filter on a tag hidden since has no pill: it stands down
+  if(S.amTagFilter&&!_tagHidden((S.tags||[]).find(x=>x.id===S.amTagFilter)))shown=shown.filter(c=>_tagIn(c.id,S.amTagFilter)); // a saved filter on a tag hidden since has no pill: it stands down
   if(S.amMissing)shown=shown.filter(c=>_amMissingOf(c).length);
   if(S.amFixing)shown=shown.filter(c=>_flagFieldsOf(c).length);
   if(S.amSuspect)shown=shown.filter(c=>_sxOf(c));

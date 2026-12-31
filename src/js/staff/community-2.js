@@ -72,7 +72,7 @@ function _accRows(){
     const live=_accLiveTags(c,o);
     if(o.fTag==='any'&&!live.length)return false;
     if(o.fTag==='none'&&live.length)return false;
-    if(!['all','any','none'].includes(o.fTag)&&!live.some(x=>x.tag_id===o.fTag))return false;
+    if(!['all','any','none'].includes(o.fTag)&&!_tagIn(c.id,o.fTag))return false;
     if(o.fGender==='unset'){if(c.gender)return false;}else if(o.fGender!=='all'&&String(c.gender||'')!==o.fGender)return false;
     if(o.fCountry!=='all'&&tv(c.country)!==o.fCountry)return false;
     if(o.fNationality==='unset'){if(tv(c.nationality))return false;}else if(o.fNationality!=='all'&&tv(c.nationality)!==o.fNationality)return false;

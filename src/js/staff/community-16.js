@@ -115,7 +115,6 @@ function _pplDay(iso){const d=String(iso||'').slice(0,10);return /^\d{4}-\d{2}-\
 // figures and the stages under it (a zero dimmed), then the one to-do list (Needs you today) and the short lists.
 function _pplOverview(){
   const cs=_custLiveRows(S.customers),at=c=>Date.parse(c.created_at||'')||0;
-  const memCt=(S.customerTags||[]).filter(ct=>ct.tag_id===TAG_COMMUNITY&&_tagActive(ct));
   const bd=_bdRows(BD_TAG).rows;
   const fl=Array.isArray(S._flags)?S._flags.filter(r=>r.status==='pending'):null;
   // Monthly active (the user, 2026-11-23: "Monthly active users counter (For Members & For all accounts)"): opened the
@@ -128,9 +127,9 @@ function _pplOverview(){
   const mst=_amStats(),mau=(S._lsMap||S._lsGone)?cs.filter(c=>_pplMauHit(c,mst[c.id]||_ACC_EMPTY)):null,mauNa=null;
   const kpis=[
     _pplKpi(cs.length,t('custKpiTotal'),['_pplGo','community','accounts']),
-    _pplKpi(new Set(memCt.map(ct=>String(ct.customer_id))).size,t('custKpiMembers'),['_pplGo','community','members']),
+    _pplKpi(_tagInIds(TAG_COMMUNITY).size,t('custKpiMembers'),['_pplGo','community','members']),
     _pplKpi(mau?mau.length:mauNa,t('custKpiMau'),['_pplMauGo','']),
-    _pplKpi(mau?mau.filter(c=>_hasTagNow(c.id,TAG_COMMUNITY)).length:mauNa,t('custKpiMauMem'),['_pplMauGo','yes']),
+    _pplKpi(mau?mau.filter(c=>_tagIn(c.id,TAG_COMMUNITY)).length:mauNa,t('custKpiMauMem'),['_pplMauGo','yes']),
     _pplKpi(cs.filter(c=>{const d=_ksaDayOf(c.created_at);return !!d&&d>=_ksaDaysAgo(30);}).length,t('custKpiNew30'),['_n6pAmGo','amJoined','30']), // Saudi days, as the Accounts filter it opens counts (app71-7)
   ].join('');
   const newest=cs.slice().sort((a,b)=>at(b)-at(a)).slice(0,8).map(c=>_pplRow(c.name?esc(c.name):(_piiTxt('email',c.email,c.id)||'—'),c.email?_piiTxt('email',c.email,c.id):_piiTxt('phone',c.phone,c.id),_pplDay(c.created_at),['openAccountHistory',c.id],true)).join('')||_emptyState(t('amNoCustomers'),{icon:'people'});

@@ -106,7 +106,7 @@ function _n6qDefsFor(){
 function _n6qAmCounts(){
   const o={missing:0,fixing:0,sx:0,del:0,tags:new Map()};
   (S.customers||[]).forEach(c=>{if(!c)return;if(_amMissingOf(c).length)o.missing++;if(_flagFieldsOf(c).length)o.fixing++;if(_sxOf(c))o.sx++;if(c.deletion_requested_at)o.del++;});
-  (S.customerTags||[]).forEach(ct=>{if(_tagActive(ct))o.tags.set(ct.tag_id,(o.tags.get(ct.tag_id)||0)+1);});
+  o.tags=_tagInCounts();
   return o;
 }
 // The Filter button's extra tests (pushed by _amDefs): last messaged, profile completeness, no-show strikes.

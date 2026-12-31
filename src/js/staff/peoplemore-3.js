@@ -212,11 +212,9 @@ function _accReportHtml(title){
     ||`<tr><td colspan="${cols.length}" class="rp-empty">—</td></tr>`;
   // Tag breakdown: holders overall, and how many of them are on this list.
   const onList=new Set(rows.map(r=>r.c.id));
-  const _lv=new Map(); // tag id -> [holders, holders on this list], in one pass over the tags given
-  (S.customerTags||[]).forEach(ct=>{if(!_tagActive(ct))return;const a=_lv.get(ct.tag_id)||[0,0];a[0]++;if(onList.has(ct.customer_id))a[1]++;_lv.set(ct.tag_id,a);});
+  const _lv=_tagInCounts(),_ll=_tagInCounts(onList); // tag id -> holders, and the holders on this list
   const tagRows=_tagsShown().filter(tg=>_tgShow(tg,'rep')).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(tg=>{
-    const a=_lv.get(tg.id)||[0,0];
-    return `<tr><td class="rp-name">${esc(_tgName(tg))}</td><td>${a[0]}</td><td>${a[1]}</td></tr>`;
+    return `<tr><td class="rp-name">${esc(_tgName(tg))}</td><td>${_lv.get(tg.id)||0}</td><td>${_ll.get(tg.id)||0}</td></tr>`;
   }).join('');
   void tm;
   // Each active filter as "Label: the choice's label" - the same words the dialog shows.
@@ -230,7 +228,7 @@ function _accReportHtml(title){
   // yet"). That one share stays: on a community report (the Community tag picked, as the Print default always
   // is) against every community member, on any other against every customer.
   const comm=o.fTag===TAG_COMMUNITY;
-  const base=comm?getCustomers().filter(c=>_hasTagNow(c.id,TAG_COMMUNITY)):getCustomers();
+  const base=comm?getCustomers().filter(c=>_tagIn(c.id,TAG_COMMUNITY)):getCustomers();
   const bst=_accStatsM(),bs=c=>bst[c.id]||_ACC_EMPTY;
   const pctTxt=(n,of)=>{const p=n/of*100;return(p>0&&p<1?'<1':String(Math.round(p)))+'%';};
   const pct=(n,of)=>of?_tnk(comm?'acrPctComm':'acrPctAll',of,1).replace('{0}',pctTxt(n,of)).replace('{1}',String(of)):'';

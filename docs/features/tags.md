@@ -61,6 +61,15 @@ the VIP holders stay VIP, a VIP's own bike pays, VIP rows already free on a paid
     an admin, through `staff_set_bbg`.
   - App: `_isBbg(c)` on staff screens; the owner's own app reads `customer_profile.perks` = 'bbg' (`_bbgMe`), `_bbgLay` lays
     the sessions as open (`_b0` keeps the row as it came) and the account page wears a BBG chip beside the name.
+  - Stands in for every tag (the user, 2027-01-01: "make the bbg tag include all tag benefits in it, current and future tags
+    and let all bbg tagged accounts show in all tags filter without having the tag itself", migration 20270101000000): the
+    account needs no other tag. The database's functions that give something to a tag's holders read the view
+    `customer_tags_held` (own rows, plus one implied row per tag in `tags` for a BBG holder), so a tag made later is in it;
+    **a new function that opens something to a tag reads that view, not `customer_tags`**. On staff screens `_tagIn(cid, tid)`,
+    `_tagInIds` and `_tagInCounts` are the same rule: member questions and every tag filter ask them. Not carried: Blacklist
+    anywhere; No call-out and Special needs as effects (their filters do list the account). The marks on a name, the tag
+    chips, a tag's Holders list and the questions members are asked (Instagram, profession) read the account's own rows.
+    The Community joining date comes from the change log once that tag is off (`_bbg_member_since`).
   - Chip: the official mark (`assets/tag-mm.svg`) in green on white with a gold metal border (the user's pick, look C of six,
     2026-12-31); `.tag-logo-bbg` is the whole plate, on staff screens, and `.bbg-mk` on the owner's account. tests/bbg-tag.spec.ts.
 - Tests: tests/vip-tag.spec.ts.

@@ -24,7 +24,7 @@ function _mtsPerson(cid){
   const g=c.gender==='female'?t('genderFemale'):c.gender==='male'?t('genderMale'):'';
   return`<b>${esc(c.name||'')}</b>${ph?' '+_piiLink('phone',ph,c.id,'','https://wa.me/'+_waDigits(ph),'whatsapp','iv-link',' target="_blank" rel="noopener" dir="ltr"'):''}${g?` <span class="am-meta">${esc(g)}</span>`:''}`;
 }
-function _mtsMember(cid){return _ctRowsFor(cid).some(ct=>ct.tag_id==='tag_saturday'&&_tagActive(ct));}
+function _mtsMember(cid){return _tagIn(cid,'tag_saturday');}
 
 async function _mtsLoad(force){
   if(S._mtsBusy){if(force)S._mtsAgain=true;return;} // a read asked after a write is made once more, as _cwLoad does (app71-3)

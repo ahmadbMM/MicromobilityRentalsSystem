@@ -78,13 +78,13 @@ function _amDefs(all){
     ['amNews',t('rideNewsTitle'),[['yes',t('acrYes')],['no',t('acrNo')]],(c,v)=>(c.ride_news===true)===(v==='yes')],
     ['amTags',t('acrFilterTag'),[['any',t('acrTagAny')],['none',t('acrTagNone')]],(c,v)=>(_tagsForCust(c.id).length>0)===(v==='any')],
   ];
-  defs.push(['amMember',t('amfMember'),[['yes',t('acrYes')],['no',t('acrNo')]],(c,v)=>_hasTagNow(c.id,TAG_COMMUNITY)===(v==='yes')]);
+  defs.push(['amMember',t('amfMember'),[['yes',t('acrYes')],['no',t('acrNo')]],(c,v)=>_tagIn(c.id,TAG_COMMUNITY)===(v==='yes')]);
   // The special needs tag (2026-10-23): held now or not; offered once the tag exists.
-  if((S.tags||[]).some(x=>x.id===TAG_SN))defs.push(['amSn',t('snLabel'),[['yes',t('acrYes')],['no',t('acrNo')]],(c,v)=>_snCid(c.id)===(v==='yes')]);
-  if(_foodOn())defs.push(['amFood',t('foodLabel'),[['yes',t('acrYes')],['no',t('acrNo')]],(c,v)=>_foodCid(c.id)===(v==='yes')]); // the food blogger tag (2026-11-14)
-  if(_fwkOn())defs.push(['amFwk',t('fwkLabel'),[['yes',t('acrYes')],['no',t('acrNo')]],(c,v)=>_fwkCid(c.id)===(v==='yes')]); // the food worker tag (2026-11-15)
-  _proSync();PRO_TAGS.filter(p=>_proOn(p)&&_proShow(p,'filt')).forEach(p=>defs.push([p.am,t(p.key),[['yes',t('acrYes')],['no',t('acrNo')],...(p.cos?_proCoOpts(p):[])],(c,v)=>String(v).startsWith('co:')?_proCid(p,c.id)&&_proCo(p,c.id)===String(v).slice(3):_proCid(p,c.id)===(v==='yes')])); // the work tags (2026-11-18); PIF also by company, or none (2026-11-19), and Banker by bank (2026-11-26)
-  if(_infOn())defs.push(['amInf',t('infLabel'),[['yes',t('acrYes')],['no',t('acrNo')]],(c,v)=>_infCid(c.id)===(v==='yes')]); // the influencer tag (2026-11-12)
+  if((S.tags||[]).some(x=>x.id===TAG_SN))defs.push(['amSn',t('snLabel'),[['yes',t('acrYes')],['no',t('acrNo')]],(c,v)=>_tagIn(c.id,TAG_SN)===(v==='yes')]);
+  if(_foodOn())defs.push(['amFood',t('foodLabel'),[['yes',t('acrYes')],['no',t('acrNo')]],(c,v)=>_tagIn(c.id,TAG_FOOD)===(v==='yes')]); // the food blogger tag (2026-11-14)
+  if(_fwkOn())defs.push(['amFwk',t('fwkLabel'),[['yes',t('acrYes')],['no',t('acrNo')]],(c,v)=>_tagIn(c.id,TAG_FWK)===(v==='yes')]); // the food worker tag (2026-11-15)
+  _proSync();PRO_TAGS.filter(p=>_proOn(p)&&_proShow(p,'filt')).forEach(p=>defs.push([p.am,t(p.key),[['yes',t('acrYes')],['no',t('acrNo')],...(p.cos?_proCoOpts(p):[])],(c,v)=>String(v).startsWith('co:')?_proCid(p,c.id)&&_proCo(p,c.id)===String(v).slice(3):_tagIn(c.id,p.id)===(v==='yes')])); // the work tags (2026-11-18); PIF also by company, or none (2026-11-19), and Banker by bank (2026-11-26)
+  if(_infOn())defs.push(['amInf',t('infLabel'),[['yes',t('acrYes')],['no',t('acrNo')]],(c,v)=>_tagIn(c.id,TAG_INF)===(v==='yes')]); // the influencer tag (2026-11-12)
   if(_bdgOk())defs.push(['amBadges',t('mrBadgesTitle'),[['yes',t('amfHasBadge')],['no',t('amfNoBadge')]],(c,v)=>(_amBadgeN(c)>0)===(v==='yes')]);
   defs.push(
     ['amIg',t('socInstagram'),[['yes',t('apGiven')],['no',t('vndFbNoCount')]],(c,v)=>!!_igHandle(c)===(v==='yes')],

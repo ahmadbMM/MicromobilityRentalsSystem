@@ -54,12 +54,12 @@ function _igAvg(){
   if(!S.igRows)return null;
   const key=[S.igRows,S._igV||0,S.customerTags,S.customers];
   if(_igAvgKey&&key.every((x,i)=>x===_igAvgKey[i]))return _igAvgVal;
-  const ids=new Set((S.customerTags||[]).filter(ct=>ct.tag_id===TAG_COMMUNITY&&_tagActive(ct)).map(ct=>ct.customer_id));
+  const ids=_tagInIds(TAG_COMMUNITY);
   const tot=_igTotal([...ids]);
   _igAvgKey=key;_igAvgVal=tot.counted?{avg:tot.sum/tot.counted,counted:tot.counted,members:ids.size,sum:tot.sum}:null;
   return _igAvgVal;
 }
-function _igIsMember(cid){return(S.customerTags||[]).some(ct=>ct.customer_id===cid&&ct.tag_id===TAG_COMMUNITY&&_tagActive(ct));}
+function _igIsMember(cid){return _tagIn(cid,TAG_COMMUNITY);}
 // Where a count sits against the average, as a ratio: the average itself is yellow, half of it or less full red,
 // double or more full green, smooth between on a log scale (so one 50k account does not wash everyone else out).
 // hue 0 red -> 50 yellow -> 135 green; the tint deepens with the distance.

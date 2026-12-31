@@ -101,7 +101,7 @@ function _commFlagged(){
   const _age=Date.now()-(S._flagsAt||0);
   if(!S._flagsBusy&&_age>3000&&(_age>60000||_flagsSig()!==S._flagsSig))_loadFlags();
   const f=S._flagFilter||'pending'; // the requests still waiting lead (people round 2026-12-17)
-  const sc=_amScope(),all=sc==='all'?S._flags:S._flags.filter(r=>_hasTagNow(r.customer_id,TAG_COMMUNITY)===(sc==='members')); // People's scope, as on Accounts
+  const sc=_amScope(),all=sc==='all'?S._flags:S._flags.filter(r=>_tagIn(r.customer_id,TAG_COMMUNITY)===(sc==='members')); // People's scope, as on Accounts
   const n=k=>k==='all'?all.length:all.filter(r=>r.status===k).length;
   const pill=(k,label)=>`<button type="button" class="filter-pill${f===k?' active':''}" aria-pressed="${(f===k)?'true':'false'}" data-on-click="${_on("_on__commFlagged_1",_EV,_EL,k)}">${label}${_cnt(n(k))}</button>`;
   // Money spent (2026-10-07): the account's, as a filter and a sort behind the Filter button.

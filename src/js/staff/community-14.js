@@ -282,7 +282,7 @@ function _sgList(c){
     const notes=_scOf('customer',cid).map(n=>String(n.body||'').replace(SG_NOTE_SKIP,' '));
     const words=[c.profession,c.workplace,...notes].filter(x=>x&&String(x).trim()).join(' \n ');
     if(words)SG_PRO.forEach(([tid,re])=>{
-      const tg=(S.tags||[]).find(x=>x.id===tid&&!_tagHidden(x)),m=tg&&!_hasTagNow(cid,tid)&&words.match(re);
+      const tg=(S.tags||[]).find(x=>x.id===tid&&!_tagHidden(x)),m=tg&&!_tagIn(cid,tid)&&words.match(re);
       if(m)put('tag',tid,t('sgTag').replace('{0}',tg.name),t('sgWhyWord').replace('{0}',m[0].trim()),['_sgTagGo',cid,tid]);
     });
   }
@@ -439,7 +439,7 @@ function _arRows(){
     const due=usual>0?Math.min(60,Math.max(2*usual,21)):60;
     if(since<due)return;
     const over=since-due;
-    rows.push({c,cid,rides:st.rides,usual,since,last,over,g:AR_GROUPS.findIndex(x=>over<=x[0]),why:since>=60?'quiet':'gap',score:since/Math.max(usual,1),member:_hasTagNow(cid,TAG_COMMUNITY),hand:_arHandOf(cid,last)});
+    rows.push({c,cid,rides:st.rides,usual,since,last,over,g:AR_GROUPS.findIndex(x=>over<=x[0]),why:since>=60?'quiet':'gap',score:since/Math.max(usual,1),member:_tagIn(cid,TAG_COMMUNITY),hand:_arHandOf(cid,last)});
   });
   rows.sort((a,b)=>a.g-b.g||b.score-a.score||b.since-a.since);
   _arMemo={q,n,d,cn,v,ct,rows,at:Date.now()};return rows;

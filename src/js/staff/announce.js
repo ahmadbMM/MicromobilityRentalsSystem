@@ -1807,7 +1807,7 @@ function _ivtRow(m,s,ph){return(_qBySession().get(s.id)||[]).find(x=>IVT_LIVE.in
 // Can the invite book them there: an account, on a kind staff add riders to.
 function _ivtCanBook(m,s){return!!m.cid&&!!_custById(m.cid)&&!_noAddRider(s);}
 function _ivtListHtml(m){
-  const ph=_ivtWho(m).ph,c=m.cid?_custById(m.cid):null,q=String(m.q||'').trim().toLowerCase(),all=_ivtSess().filter(s=>(!_isFri(s)||(!!c&&_hasTagNow(c.id,TAG_FRIDAY)))&&(!s.required_tag_id||(!!c&&_hasTagNow(c.id,s.required_tag_id)))); // the Friday Ride only to a holder of its tag (2026-12-06)
+  const ph=_ivtWho(m).ph,c=m.cid?_custById(m.cid):null,q=String(m.q||'').trim().toLowerCase(),all=_ivtSess().filter(s=>(!_isFri(s)||(!!c&&_tagIn(c.id,TAG_FRIDAY)))&&(!s.required_tag_id||(!!c&&_tagIn(c.id,s.required_tag_id)))); // the Friday Ride only to a holder of its tag (2026-12-06)
   const rows=q?all.filter(s=>_sxHit([_annRowLbl(s),s.title_ar,s.location],q)):all;
   if(!rows.length)return`<div class="am-meta ivt-none">${esc(t(all.length?'wkNone':'ivtNone'))}</div>`;
   return rows.map(s=>{

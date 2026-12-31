@@ -279,7 +279,7 @@ function _bdCkCell(c){
 // and ask for a new one"; staff_cake_reset, 20261231210000). In the list and in Print a week; for a Community member with
 // an answer only, as nobody else is asked. The database deletes the answer staff were looking at (cake_at), never a newer one.
 function _bdCkDelBtn(c){
-  const r=S._bdCk&&S._bdCk.m.get(String(c.id));if(!r||!r.cake_choice||!_hasTagNow(c.id,BD_TAG))return'';
+  const r=S._bdCk&&S._bdCk.m.get(String(c.id));if(!r||!r.cake_choice||!_tagIn(c.id,BD_TAG))return'';
   return`<button type="button" class="btn-sm btn-secondary bd-ck-del" title="${esc(t('bdCkDel'))}" aria-label="${esc(t('bdCkDel'))}: ${esc(c.name||'')}" data-on-click="${_on("_bdCkDel",c.id)}">${_artIcon('trash',14)}</button>`;
 }
 async function _bdCkDel(id){

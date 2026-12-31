@@ -342,6 +342,7 @@ with expected(fname, want_definer, note) as (values
   ('_apply_default_pay',    true,  'reads customers.default_pay for a booking any caller inserts (staff screens, customer_create_booking)'),
   ('_is_vip',                true,  'reads customer_tags (staff-only) for the VIP perk, the Staff tag''s too; revoked from anon+authenticated'),
   ('_is_bbg',                true,  'reads customer_tags (staff-only) for the owners'' BBG tag; revoked from anon+authenticated (20261231220000)'),
+  ('_bbg_member_since',      true,  'reads audit_log (staff-only) for an owner''s community date after the tag is off; revoked from anon+authenticated (20270101000000)'),
   ('_bbg_pass',              true,  'reads customer_tags and sessions: a BBG account past a full, closed or unopened session; revoked from anon+authenticated (20261231220000)'),
   ('_bbg_locker',            true,  'trigger: a BBG account''s locker costs nothing, whoever writes the row (20261231220000)'),
   ('_vip_no_carbon',         true,  'calls _is_vip for a booking any caller inserts or changes'),

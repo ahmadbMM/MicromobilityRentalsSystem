@@ -344,7 +344,7 @@ const SP_AGES=[['u18','spAnAgeU18'],['18','18–24'],['25','25–34'],['35','35�
 function _spAnData(){
   const A=S._spAn;if(!A||!A.rows)return null;
   const F=_spAnF(),custs=_custLiveRows(S.customers),byId=new Map(custs.map(c=>[c.id,c]));
-  const mem=id=>_hasTagNow(id,'tag_saturday');
+  const mem=id=>_tagIn(id,'tag_saturday');
   const inScope=c=>(F.scope==='all'||(F.scope==='comm')===mem(c.id))&&(F.gender==='all'||c.gender===F.gender);
   const pop=custs.filter(inScope),popIds=new Set(pop.map(c=>c.id));
   const ans=A.rows.filter(r=>popIds.has(r.id)),yes=ans.filter(r=>r.sport_competes===true),noIds=new Set(ans.filter(r=>r.sport_competes!==true).map(r=>r.id));
@@ -383,7 +383,7 @@ function _spAnBars(rows,max,opts){
 function _spAnCard(title,sub,body){return`<div class="chart-card sp-an-card"><div class="chart-card-title">${esc(title)}</div>${sub?`<div class="chart-card-sub">${esc(sub)}</div>`:''}${body}</div>`;}
 function _spAnNames(ids,byId){
   const list=ids.map(id=>byId.get(id)).filter(Boolean).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),undefined,{numeric:true}));
-  return`<ul class="sp-an-names">${list.map(c=>`<li><button type="button" class="sp-an-nm" data-on-click="${_on("openAccountHistory",c.id)}">${esc(c.name||c.id)}</button>${_hasTagNow(c.id,'tag_saturday')?` <span class="sp-an-tag">${esc(t('commTitle'))}</span>`:''}</li>`).join('')}</ul>`;
+  return`<ul class="sp-an-names">${list.map(c=>`<li><button type="button" class="sp-an-nm" data-on-click="${_on("openAccountHistory",c.id)}">${esc(c.name||c.id)}</button>${_tagIn(c.id,'tag_saturday')?` <span class="sp-an-tag">${esc(t('commTitle'))}</span>`:''}</li>`).join('')}</ul>`;
 }
 function _spAnPaint(){
   const host=document.getElementById('an-sp-host');if(!host)return;
@@ -422,7 +422,7 @@ function _spAnPaint(){
     </div>
     ${_spAnCard(t('spAnRiding'),t('spAnRidingSub'),`<div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="an-scroll-x"><table class="t-cards analytics-trend-table an-w100 sp-an-tbl" data-nosort><thead><tr><th>${esc(t('spAnWhoCol'))}</th><th>${esc(t('spAnAccounts'))}</th><th>${esc(t('spAnRides'))}</th><th>${esc(t('spAnRidesPer'))}</th><th>${esc(t('spAnActive90'))}</th></tr></thead>
       <tbody>${rrow(t('spAnCompete'),rd.yes)}${rrow(t('spAnNoCompete'),rd.no)}${rrow(t('spAnNotAnswered'),rd.not)}</tbody></table></div>`)}
-    ${_spAnCard(t('spAnByFed'),t('spAnByFedSub'),codes.length?codes.map(k=>{const ids=D.byCode.get(k),on=F.open===k,mm=ids.filter(id=>_hasTagNow(id,'tag_saturday')).length;
+    ${_spAnCard(t('spAnByFed'),t('spAnByFedSub'),codes.length?codes.map(k=>{const ids=D.byCode.get(k),on=F.open===k,mm=ids.filter(id=>_tagIn(id,'tag_saturday')).length;
       return`<div class="sp-an-fed${on?' on':''}"><button type="button" class="sp-an-fed-btn" aria-expanded="${on?'true':'false'}" data-on-click="${_on("_spAnSet","open",k)}"><span class="analytics-bar-label sp-an-lbl">${esc(_spName(k))}${k==="other"?"":`<span class="sp-an-grp">${esc(_spGroupName(_spGroupOf(k)))}</span>`}</span><span class="analytics-bar-track"><span class="analytics-bar-fill an-fill" data-cssv="${_cssv({'--an-w':Math.round(ids.length/Math.max(1,D.byCode.get(codes[0]).length)*100)+'%','--an-bg':'var(--green)'})}"></span></span><span class="analytics-bar-value">${n(ids.length)} · ${pct(ids.length,D.yes)}%${F.scope==='all'?` · ${esc(_tnk('spAnMembersN',mm).replace('{0}',String(mm)))}`:''}</span></button>${on?_spAnNames(ids,D.byId):''}</div>`;}).join(''):_emptyState(esc(t('spAnNoAthletes'))))}
     ${_spAnCard(t('spAnOthers'),t('spAnOthersSub'),others.length?`<div tabindex="0" role="group" aria-label="${esc(t('tblScrollLabel'))}" class="an-scroll-x"><table class="t-cards analytics-trend-table an-w100 sp-an-tbl" data-nosort><thead><tr><th>${esc(t('spOtherLabel'))}</th><th>${esc(t('spAnAccounts'))}</th><th></th></tr></thead><tbody>${others.map(o=>`<tr><td><bdi>${esc(o.text)}</bdi></td><td>${n(o.ids.length)}</td><td>${canAdd?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on("_spAnAddDlg",o.text)}">${esc(t('spAnAdd'))}</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:_emptyState(esc(t('spAnNoOthers'))))}`}`;
   _cssvApply(host);
@@ -440,12 +440,12 @@ async function _spAnCsv(kind){
   const yes=t('waYes'),no=t('waNo');
   if(kind==='feds'){
     const rows=[[t('spAnFedCol'),t('spAnGroupCol'),t('spAnAccounts'),t('spAnShareCol'),t('commTitle')]];
-    [...D.byCode.entries()].sort((a,b)=>b[1].length-a[1].length).forEach(([k,ids])=>rows.push([_spName(k),_spGroupName(_spGroupOf(k)),ids.length,D.yes?Math.round(ids.length/D.yes*100)+'%':'0%',ids.filter(id=>_hasTagNow(id,'tag_saturday')).length]));
+    [...D.byCode.entries()].sort((a,b)=>b[1].length-a[1].length).forEach(([k,ids])=>rows.push([_spName(k),_spGroupName(_spGroupOf(k)),ids.length,D.yes?Math.round(ids.length/D.yes*100)+'%':'0%',ids.filter(id=>_tagIn(id,'tag_saturday')).length]));
     _downloadCsv('sports-by-federation-'+todayStr()+'.csv',rows,t('anNavSports'));return;
   }
   const rows=[[t('nameLabel'),t('phoneNum'),t('emailAddr'),t('commTitle'),t('genderLabel'),t('birthDateLabel'),t('nationalityLabel'),t('spAsk'),t('spAnFedCol'),t('spOtherLabel'),t('spAnWhen')]];
   D.rows.forEach(r=>{const c=D.byId.get(r.id);if(!c)return;
-    rows.push([c.name||'',c.phone||'',c.email||'',_hasTagNow(c.id,'tag_saturday')?yes:no,c.gender==='male'?t('genderMale'):c.gender==='female'?t('genderFemale'):'',c.birth_date||'',c.nationality?nationalityLabel(c.nationality):'',
+    rows.push([c.name||'',c.phone||'',c.email||'',_tagIn(c.id,'tag_saturday')?yes:no,c.gender==='male'?t('genderMale'):c.gender==='female'?t('genderFemale'):'',c.birth_date||'',c.nationality?nationalityLabel(c.nationality):'',
       r.sport_competes?yes:no,(r.sport_federations||[]).filter(k=>k!=='other').map(k=>_spName(k)).join('; '),r.sport_other||'',r.sport_answered_at?_ksaYmd(r.sport_answered_at):'']);});
   _downloadCsv('sport-answers-'+todayStr()+'.csv',rows,t('anNavSports'));
 }

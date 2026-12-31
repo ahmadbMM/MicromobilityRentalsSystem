@@ -59,6 +59,37 @@ test.describe('@staff:tags The BBG tag', () => {
     await expect.poll(() => ps.map((p) => p.id).sort()).toEqual(['q1', 'q2', 'q3']);
     expect(ps.find((p) => p.id === 'q2')!.body).toEqual({ paid: false, price: 75 });
   });
+
+  // The user, 2027-01-01: "make the bbg tag include all tag benefits in it, current and future tags and let all bbg tagged
+  // accounts show in all tags filter without having the tag itself". The database's side is customer_tags_held (20270101000000).
+  test('alone on an account it counts as every tag in the filters, a new tag too, never the Blacklist; the account wears no other mark', async ({ page }) => {
+    const T = (id: string, name: string) => ({ id, slug: id.slice(4), name, color: '#077a4b', locked: false, auto_grant: false });
+    await stubSupabase(page, {
+      sessions, bikes: [], staff_options: [],
+      tags: [...tags, T('tag_saturday', 'Community'), T('tag_friday', 'Friday Ride'), T('tag_vip', 'VIP'), T('tag_no_callout', 'No call-out'), T('tag_special_needs', 'Special needs'), T('tag_blacklist', 'Blacklist'), T('tag_future', 'Made tomorrow')],
+      customers: [...customers, { id: 'v2', name: 'Mia Member', email: 'mia@example.test', phone: '0500000012', created_at: '2026-01-02T00:00:00Z' }, { id: 'v3', name: 'Noor None', email: 'noor@example.test', phone: '0500000013', created_at: '2026-01-03T00:00:00Z' }],
+      customer_tags: [{ customer_id: 'v1', tag_id: 'tag_bbg', added_at: 5 }, { customer_id: 'v2', tag_id: 'tag_saturday', added_at: 5 }, { customer_id: 'v2', tag_id: 'tag_blacklist', added_at: 5 }],
+      queue_entries: [row('q1', 1, 'Olive Owner'), row('q2', 2, 'Mia Member', { customer_id: 'v2' }), row('q3', 3, 'Noor None', { customer_id: 'v3' })],
+    });
+    await unlockStaff(page);
+    await page.goto('/');
+    await waitForSb(page);
+    await page.waitForFunction('(S.customers||[]).length===3&&(S.customerTags||[]).length===3');
+    await page.evaluate(`setStaffTab('customers');S.communityTab='accounts';renderCustomers()`);
+    await page.waitForFunction(`typeof _amFiltered==='function'`);
+    const under = (id: string) => page.evaluate(`(()=>{S.amTagFilter='${id}';const r=_amFiltered();S.amTagFilter='';return (Array.isArray(r)?r:r.shown||r.rows||r.list).map(c=>c.id).sort();})()`);
+    expect(await under('tag_saturday')).toEqual(['v1', 'v2']);
+    for (const id of ['tag_bbg', 'tag_friday', 'tag_vip', 'tag_no_callout', 'tag_special_needs', 'tag_future']) expect(await under(id), id).toEqual(['v1']);
+    expect(await under('tag_blacklist')).toEqual(['v2']);
+    // the pills say what the lists hold
+    expect(await page.evaluate(`(()=>{const n=_n6qAmCounts().tags;return ['tag_bbg','tag_saturday','tag_friday','tag_future','tag_blacklist'].map(k=>n.get(k)||0);})()`)).toEqual([1, 2, 1, 1, 1]);
+    expect(await page.evaluate(`['v1','v2','v3'].map(id=>_isSatMember({customerId:id}))`)).toEqual([true, true, false]);
+    // what the account itself carries and wears: BBG alone, the BBG tier, not barred, not called special needs
+    expect(await page.evaluate(`[_tagsForCust('v1').map(g=>g.id),_vipTier({id:'v1'}),_cmChip({customerId:'v1'}),_isBlacklisted('v1'),_snCid('v1'),_srmNoCall('v1')]`)).toEqual([['tag_bbg'], 'bbg', '', false, false, false]);
+    // taken off, it counts as nothing
+    await page.evaluate(`S.customerTags=S.customerTags.filter(x=>x.customer_id!=='v1')`);
+    expect(await under('tag_friday')).toEqual([]);
+  });
 });
 
 async function rider(page: Page, perks: string | null, fx: Fixtures = {}) {

@@ -112,7 +112,7 @@ async function _ttAutoLoad(id){
 }
 function _ttQInput(v){S._ttQ=v;_debRender('ttq',renderCommunity);}
 function _ttUntilInput(v){S._ttUntil=v;}
-function _ttIsMember(cid){return _ctRowsFor(cid).some(ct=>ct.tag_id==='tag_saturday'&&_tagActive(ct));}
+function _ttIsMember(cid){return _tagIn(cid,'tag_saturday');}
 function _ttHoldersHtml(x){
   const byId=new Map((S.customers||[]).map(c=>[String(c.id),c]));
   const who=(c,sub)=>`<span class="tg-who"><strong>${esc(c.name||'—')}</strong><small>${sub}</small></span>`;

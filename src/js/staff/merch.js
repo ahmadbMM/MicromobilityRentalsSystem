@@ -188,7 +188,7 @@ function _mrbRec(x){
   const L=(x.lines||[]).filter(Boolean),live=x.customer_id?_ctRowsFor(String(x.customer_id)).filter(_tagActive):[],tm=_tagsById();
   const a=c.birth_date?_sxAgeAt(String(c.birth_date).slice(0,10)):null;
   return{x,c,L,units:L.reduce((n,l)=>n+(+l.qty||0),0),tot:+x.total||0,day:x.created_at?_ksaDayOf(x.created_at):'',ms:Date.parse(x.created_at||'')||0,
-    age:a!=null&&a>=0&&a<130?a:null,member:live.some(ct=>ct.tag_id===TAG_COMMUNITY),tags:live.filter(ct=>tm[ct.tag_id]).map(ct=>tm[ct.tag_id].name)};
+    age:a!=null&&a>=0&&a<130?a:null,member:_tagIn(x.customer_id,TAG_COMMUNITY),tags:live.filter(ct=>tm[ct.tag_id]).map(ct=>tm[ct.tag_id].name)};
 }
 // l: a line, for a line a row (it must match the item, colour and size filters itself).
 function _mrbOk(r,o,l){

@@ -12235,7 +12235,7 @@ function _commPublishedById(sid){return _commPublished(_sessGet(sid));}
 // report builder's filter all read it.
 function _isSatMember(e){
   if(!e||!e.customerId||!(S.tags||[]).some(x=>x.id==='tag_saturday'))return false;
-  return _ctRowsFor(e.customerId).some(ct=>ct.tag_id==='tag_saturday'&&_tagActive(ct)); // the account's own tag rows, not every tag row of every account
+  return _tagIn(e.customerId,'tag_saturday'); // a BBG account is a member too
 }
 <!--include:src/js/staff/sessions.js-->
 // ── Saturday Social Ride members gate ──────────────────────────────────────
@@ -33952,7 +33952,7 @@ function _ptnCodeName(e){
 // can recognize them from other customers"): a green band down the start edge of the row or the phone card (_cmRow,
 // beside the status edge and a partner's rose stripe) and the community's mark after the name (_cmChip).
 function _cmRow(x){return(Array.isArray(x)?x.some(_isSatMember):_isSatMember(x))?' cm-row-mark':'';}
-function _cmChip(e){if(!_isSatMember(e))return'';const w=esc(t('amfMember'));return`<span class="cm-mk" role="img" title="${w}" aria-label="${w}"${_tagTap(TAG_COMMUNITY)}><span class="tag-logo tag-logo-mm"></span></span>`;}
+function _cmChip(e){if(!e||!_hasTagNow(e.customerId,TAG_COMMUNITY))return'';const w=esc(t('amfMember'));return`<span class="cm-mk" role="img" title="${w}" aria-label="${w}"${_tagTap(TAG_COMMUNITY)}><span class="tag-logo tag-logo-mm"></span></span>`;}
 // The special needs tag (2026-10-23, the owner): a figure in a wheelchair, white on orange. Its holder's bookings carry the
 // mark after the name wherever staff meet them - the roster and its cards, check-in, the hand-over, the scanner's
 // banner, the day sheet and the printed rosters - so the desk can be ready to help before the rider arrives; the
@@ -34800,7 +34800,7 @@ function _caTagSel(){
   const tags=_tagsShown().slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
   if(S._caTag&&!tags.some(tg=>tg.id===S._caTag))S._caTag='';
   // its own label and each tag's holders now, as the toolbars' filters draw them (ui30); green while one is picked
-  const n=new Map();(S.customerTags||[]).forEach(ct=>{if(_tagActive(ct))n.set(ct.tag_id,(n.get(ct.tag_id)||0)+1);});
+  const n=_tagInCounts();
   return '<div class="cmy-mb8 ca-tagf">'+_fField(esc(t('caTagLbl')),'<select id="ca-tag" class="filter-select'+(S._caTag?' ca-tag-on':'')+'" aria-label="'+esc(t('caTagLbl'))+'" data-on-change="'+_on('_on_caTag',_P('value'))+'">'
     +'<option value="">'+esc(t('caTagAny'))+'</option>'
     +tags.map(tg=>'<option value="'+esc(tg.id)+'"'+(tg.id===S._caTag?' selected':'')+'>'+esc(tg.name||tg.id)+' ('+(n.get(tg.id)||0)+')</option>').join('')
@@ -34810,14 +34810,14 @@ function _caKmSet(k){S._caKm=_runKmOk(k)?Number(k):null;renderCommAddModal();}
 function _caRows(){
   const q=(S._caSearch||'').trim(),tag=S._caTag||'';
   const list=(S.customers||[])
-    .filter(c=>!tag||_ctRowsFor(c.id).some(ct=>ct.tag_id===tag&&_tagActive(ct)))
+    .filter(c=>!tag||_tagIn(c.id,tag))
     .filter(c=>!q||_dkXAcctHit(c,q)) // folded, as every staff search (the staff review, 2026-10-28)
     .slice(0,tag?Infinity:q?30:8);
   const satTag=(S.tags||[]).find(tg=>tg.id==='tag_saturday');
   const sess=_sessGet(S._caSess);
   return list.map(c=>{
     const sel=S._caGroup?(S._caSelArr||[]).includes(c.id):S._caSel===c.id;
-    const tagged=satTag&&_ctRowsFor(c.id).some(ct=>ct.tag_id===satTag.id&&_tagActive(ct)); // the account's own tag rows (indexed), not every tag row
+    const tagged=satTag&&_tagIn(c.id,satTag.id);
     const contact=[c.email,c.phone].filter(Boolean).map(v=>'<bdi>'+esc(v)+'</bdi>').join(' <span class="cmy-sep">·</span> ');
     // An account of the other gender on a men-only or women-only session (2026-10-27) is shown greyed, with the reason.
     if(_sgNo(sess,c))return '<button type="button" disabled class="cmy-ca-row cmy-ca-off cmy-ca-sgno">'
@@ -35518,7 +35518,7 @@ function _bdRows(tag){
   const today=todayStr();
   if(!_bdSrc||_bdSrc.c!==S.customers||_bdSrc.ct!==S.customerTags||_bdSrc.tg!==S.tags||_bdSrc.today!==today){_bdCache.clear();_bdSrc={c:S.customers,ct:S.customerTags,tg:S.tags,today};}
   const hit=_bdCache.get(tag);if(hit)return hit;
-  const ids=tag==='all'?null:new Set((S.customerTags||[]).filter(ct=>(tag==='any'||ct.tag_id===tag)&&_tagActive(ct)).map(ct=>String(ct.customer_id)));
+  const ids=tag==='all'?null:tag==='any'?new Set((S.customerTags||[]).filter(_tagActive).map(ct=>String(ct.customer_id))):_tagInIds(tag);
   const mem=(S.customers||[]).filter(c=>!ids||ids.has(String(c.id)));
   const rows=[];let missing=0;
   mem.forEach(c=>{const n=_bdNext(c.birth_date,today);if(!n||n.turns<1){missing++;return;}rows.push({c,...n});});
@@ -39906,11 +39906,11 @@ function renderStaffQueue(_resultsOnly){
   if(_qx.who&&_qf('sfGen'))filtered=filtered.filter(e=>{const g=_qCust(e,'gender');return S.sfGen==='unset'?!g:g===S.sfGen;});
   if(_qx.who&&_qf('sfAge'))filtered=filtered.filter(e=>_qAgeBand(e)===S.sfAge);
   if(_qx.who&&_qf('sfNat'))filtered=filtered.filter(e=>{const n=_qCust(e,'nationality');return S.sfNat==='unset'?!n:n===S.sfNat;});
-  if(_qx.sn&&_qf('sfSn'))filtered=filtered.filter(e=>_snOf(e)===(S.sfSn==='yes'));
-  if(_qx.inf&&_qf('sfInf'))filtered=filtered.filter(e=>_infOf(e)===(S.sfInf==='yes'));
-  if(_qx.food&&_qf('sfFood'))filtered=filtered.filter(e=>_foodOf(e)===(S.sfFood==='yes'));
-  if(_qx.fwk&&_qf('sfFwk'))filtered=filtered.filter(e=>_fwkOf(e)===(S.sfFwk==='yes'));
-  _qx.pro.forEach(p=>{if(_qf(p.sf))filtered=filtered.filter(e=>_proOf(p,e)===(S[p.sf]==='yes'));}); // the work tags (2026-11-18)
+  if(_qx.sn&&_qf('sfSn'))filtered=filtered.filter(e=>_tagIn(e.customerId,TAG_SN)===(S.sfSn==='yes'));
+  if(_qx.inf&&_qf('sfInf'))filtered=filtered.filter(e=>_tagIn(e.customerId,TAG_INF)===(S.sfInf==='yes'));
+  if(_qx.food&&_qf('sfFood'))filtered=filtered.filter(e=>_tagIn(e.customerId,TAG_FOOD)===(S.sfFood==='yes'));
+  if(_qx.fwk&&_qf('sfFwk'))filtered=filtered.filter(e=>_tagIn(e.customerId,TAG_FWK)===(S.sfFwk==='yes'));
+  _qx.pro.forEach(p=>{if(_qf(p.sf))filtered=filtered.filter(e=>_tagIn(e.customerId,p.id)===(S[p.sf]==='yes'));}); // the work tags (2026-11-18)
   if(_bldQ()&&_qf('sfRole'))filtered=filtered.filter(e=>_bldVis(e)===(S.sfRole==='visitor'));
   if(_bq&&!_sq)filtered=_bq.filter(filtered);
   // Run for Her's runners by distance (the owner, 2026-10-05: "allow the staff in the bookings page to
@@ -47707,7 +47707,7 @@ function _acrSpWho(rows){
 }
 function _acrSpWhoRows(rows){
   const n=_acrSpAthletes(rows);
-  return _acrSpWho(rows).map(e=>[e.label,e.grp,e.people.length,(n?Math.round(e.people.length/n*100):0)+'%',e.people.filter(c=>_hasTagNow(c.id,TAG_COMMUNITY)).length,e.people.map(c=>c.name||'—').join(', ')]);
+  return _acrSpWho(rows).map(e=>[e.label,e.grp,e.people.length,(n?Math.round(e.people.length/n*100):0)+'%',e.people.filter(c=>_tagIn(c.id,TAG_COMMUNITY)).length,e.people.map(c=>c.name||'—').join(', ')]);
 }
 function _acrSpWhoHead(){return[t('spTitle'),t('spAnGroupCol'),t('spAnAccounts'),t('spAnShareCol'),t('commTitle'),t('acrNatWho')];}
 function _acrSpWhoHtml(rows){
@@ -47761,7 +47761,7 @@ function _accNatTallyNow(){
     const v=String(c.nationality||'').trim();
     if(!v){blank++;return;}
     add(acc,v,c);
-    if(_ctRowsFor(c.id).some(ct=>ct.tag_id===TAG_COMMUNITY&&_tagActive(ct)))add(comm,v,c);
+    if(_tagIn(c.id,TAG_COMMUNITY))add(comm,v,c);
   });
   return {acc,comm,blank,total:getCustomers().length};
 }
@@ -52593,7 +52593,7 @@ function _ahRefresh(){if(S._ah)_ahRender();}
 // and repaint the window when they land; a hidden application is its own state, and a learn-to-ride sign-up has a line
 // (staff review 2026-11-06, PP04).
 function _ahCommHtml(c){
-  const ct=_ctRowsFor(c.id).find(x=>x.tag_id===TAG_COMMUNITY&&_tagActive(x));
+  const ct=_ctRowsFor(c.id).find(x=>x.tag_id===TAG_COMMUNITY&&_tagActive(x))||(_isBbg(c)?{}:null); // a BBG account is a member, with no date of its own
   if(!S._caApps&&!S._caBusy&&!S._caErr)Promise.resolve(_caLoad()).then(()=>_ahRefresh(),()=>{});
   if(!S._laApps&&!S._laBusy&&!S._laErr)Promise.resolve(_laLoad()).then(()=>_ahRefresh(),()=>{});
   const mineOf=L=>(L||[]).filter(a=>a&&a.customer_id&&String(a.customer_id)===String(c.id)).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
@@ -56882,6 +56882,20 @@ function _tagRivalHeld(cid,tid,win){
 function _tagOneOfTwoKey(a,b){return (a===TAG_VLAP||b===TAG_VLAP)?'tagOneOfTwoVl':'tagOneOfTwo';}
 function _tagOneOfTwoWarn(cid,tid,win){return `<div class="tag-ban-warn tag-rival-warn" role="alert"><span>${esc(t(_tagOneOfTwoKey(tid,_tagRivalHeld(cid,tid,win))))}</span></div>`;}
 function _hasTagNow(cid,tid){return _ctRowsFor(cid).some(ct=>ct.tag_id===tid&&_tagActive(ct));} // the account's rows, not all 4k (2026-10-31)
+// What an account counts as holding (the user, 2027-01-01: "make the bbg tag include all tag benefits in it, current and future
+// tags and let all bbg tagged accounts show in all tags filter without having the tag itself"): a BBG account counts as
+// holding every tag but the Blacklist. The member questions and every tag filter ask here; the marks on a name, the chips, the
+// columns that list tags and every write read the account's own rows (_hasTagNow, _ctRowsFor). The database's twin is
+// customer_tags_held (20270101000000).
+function _tagIn(cid,tid){return !!cid&&(_hasTagNow(cid,tid)||(!!tid&&tid!==TAG_BLACKLIST&&_hasTagNow(cid,TAG_BBG)));}
+function _tagInIds(tid){return new Set((S.customerTags||[]).filter(ct=>(ct.tag_id===tid||(ct.tag_id===TAG_BBG&&tid!==TAG_BLACKLIST))&&_tagActive(ct)).map(ct=>String(ct.customer_id)));}
+// How many accounts each tag's filter lists: tag id -> number. ids: a Set of accounts, to count among those alone.
+function _tagInCounts(ids){
+  const n=new Map(),on=(S.customerTags||[]).filter(ct=>_tagActive(ct)&&(!ids||ids.has(ct.customer_id))),bbg=new Set(on.filter(ct=>ct.tag_id===TAG_BBG).map(ct=>ct.customer_id));
+  on.forEach(ct=>{if(ct.tag_id===TAG_BBG||ct.tag_id===TAG_BLACKLIST||!bbg.has(ct.customer_id))n.set(ct.tag_id,(n.get(ct.tag_id)||0)+1);});
+  if(bbg.size)(S.tags||[]).forEach(tg=>{if(tg.id!==TAG_BBG&&tg.id!==TAG_BLACKLIST)n.set(tg.id,(n.get(tg.id)||0)+bbg.size);});
+  return n;
+}
 function _isBlacklisted(cid){return _hasTagNow(cid,TAG_BLACKLIST);}
 function _tagBanWarn(){const tg=(S.tags||[]).find(x=>x.id===TAG_BLACKLIST);return `<div class="tag-ban-warn" role="alert">${tg?_tagLogo(tg):''}<span>${esc(t('tagBlacklistWarn'))}</span></div>`;}
 function _tierTag(id){return(S.tags||[]).find(x=>x.id===id)||(id===TAG_VVIP?{slug:'vvip',name:'VVIP'}:id===TAG_STAFF?{slug:'staff',name:'Staff'}:id===TAG_BBG?{slug:'bbg',name:'BBG'}:{slug:'vip',name:'VIP'});}

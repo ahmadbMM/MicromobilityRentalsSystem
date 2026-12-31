@@ -437,7 +437,7 @@ let _sgtCache=null;
 // Every suggestion: {cid, tid, lvl, why:[{f, v}], co}. Answers repeat, so each answer is read once per rule.
 // Holds the tag, or will (a grant dated to start later): not offered, and never written over by Give to all likely, which put a
 // scheduled grant's dates out and started it at once (bug hunt 2026-12-09, app66-1). Only a lapsed row is replaced.
-function _sgtHeld(cid,tid){return _ctRowsFor(cid).some(ct=>ct.tag_id===tid&&!_tagLapsed(ct));}
+function _sgtHeld(cid,tid){return _tagIn(cid,tid)||_ctRowsFor(cid).some(ct=>ct.tag_id===tid&&!_tagLapsed(ct));}
 function _sgtAll(){
   const key=[S.customers,S.customerTags,S.tags,S.igRows,_sgtNoList()];
   if(_sgtCache&&_sgtCache.key.every((x,i)=>x===key[i]))return _sgtCache.list;
@@ -461,7 +461,7 @@ function _sgtAll(){
 // Those marked Not a fit, still without the tag, for Suggest again.
 function _sgtNoRows(){
   return _sgtNoList().map(e=>{const i=String(e).lastIndexOf('|');return{cid:String(e).slice(0,i),tid:String(e).slice(i+1)};})
-    .filter(x=>{const c=_custById(x.cid);return c&&!c.merged_into&&!_hasTagNow(x.cid,x.tid)&&(S.tags||[]).some(g=>g.id===x.tid);});
+    .filter(x=>{const c=_custById(x.cid);return c&&!c.merged_into&&!_tagIn(x.cid,x.tid)&&(S.tags||[]).some(g=>g.id===x.tid);});
 }
 function _sgtWhy(x){return x.f==='ig'?_tnk('sgtWhyIg',_igFmt(x.v,1)).replace('{0}',_igFmt(x.v,1)):t(x.f==='p'?'accProfession':'accWorkplace')+': '+x.v;}
 function _sgtName(cid){const c=_custById(cid);return(c&&c.name)||'—';}

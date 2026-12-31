@@ -24,7 +24,8 @@ function _sqParse(q){
 // A tag by its name or its id (tag_vip is vip), held now.
 function _sqTag(cid,v){
   if(!cid)return false;const tm=_tagsById(1);
-  return _ctRowsFor(cid).some(ct=>{if(!_tagActive(ct))return false;const g=tm[ct.tag_id];return _dkXF(ct.tag_id).replace(/^tag_/,'').startsWith(v)||!!(g&&_dkXF(g.name).includes(v));});
+  const is=(id,g)=>_dkXF(id).replace(/^tag_/,'').startsWith(v)||!!(g&&_dkXF(g.name).includes(v));
+  return _ctRowsFor(cid).some(ct=>_tagActive(ct)&&is(ct.tag_id,tm[ct.tag_id]))||(_hasTagNow(cid,TAG_BBG)&&(S.tags||[]).some(g=>g.id!==TAG_BLACKLIST&&is(g.id,g)));
 }
 function _sqDay(v,d){if(!d)return false;if(v==='today'||v===_dkXF('اليوم'))return d===todayStr();return d.includes(v)||_dkXF(shortDate(d)).includes(v);}
 function _sqB1(k,v,e){
