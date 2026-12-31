@@ -144,8 +144,8 @@ test.describe('@staff:accounts second emergency contact', () => {
     await page.evaluate(`showFlagFieldsModal('c1')`);
     const dlg = page.locator('#confirm-modal .fl-box');
     const keys = await dlg.locator('.fl-row').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.flag));
-    expect(keys).toHaveLength(21); // every field of the account, WhatsApp (2026-10-07) and the second emergency contact
-    expect(keys.slice(-2)).toEqual(['emergency', 'emergency2']);
+    expect(keys).toHaveLength(25); // every field of the account, WhatsApp (2026-10-07) and the second emergency contact
+    expect(keys.slice(keys.indexOf('emergency')).slice(0, 2)).toEqual(['emergency', 'emergency2']);
     await expect(dlg.locator('.fl-row[data-flag="emergency2"] .fl-lbl')).toHaveText('Second emergency contact');
     await dlg.locator('.fl-row[data-flag="emergency2"]').click();
     await expect(dlg.locator('.fl-row[data-flag="emergency2"]')).toHaveAttribute('aria-pressed', 'true');
@@ -162,7 +162,7 @@ test.describe('@staff:accounts second emergency contact', () => {
     const calls = flagCalls(page);
     await page.evaluate(`showFlagFieldsModal('c1',['name','emergency2'])`);
     const dlg = page.locator('#confirm-modal .fl-box');
-    await expect(dlg.locator('.fl-row')).toHaveCount(20);
+    await expect(dlg.locator('.fl-row')).toHaveCount(24);
     await expect(dlg.locator('.fl-row[data-flag="emergency2"]')).toHaveCount(0);
     await expect(dlg).not.toContainText('Second emergency contact');
     expect(await page.evaluate('S._em2Db')).toBe(false);
@@ -180,7 +180,7 @@ test.describe('@staff:accounts second emergency contact', () => {
       : r.fallback()));
     await page.evaluate(`showFlagFieldsModal('c1')`);
     const dlg = page.locator('#confirm-modal .fl-box');
-    await expect(dlg.locator('.fl-row')).toHaveCount(20);
+    await expect(dlg.locator('.fl-row')).toHaveCount(24);
     expect(await page.evaluate('S._em2Db===undefined')).toBe(true);
     await page.evaluate('_flagClose()');
     down = false;
@@ -190,7 +190,7 @@ test.describe('@staff:accounts second emergency contact', () => {
     await expect.poll(() => page.evaluate('S._em2Db')).toBe(true);
     await page.evaluate('_flagClose()');
     await page.evaluate(`showFlagFieldsModal('c1')`);
-    await expect(dlg.locator('.fl-row')).toHaveCount(21);
+    await expect(dlg.locator('.fl-row')).toHaveCount(25);
     await expect(dlg.locator('.fl-row[data-flag="emergency2"]')).toHaveCount(1);
   });
 

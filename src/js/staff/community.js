@@ -51,7 +51,8 @@ const FLG_PAGE=40; // Flagged draws 40 requests, then 40 more at a time
 function _flagShow(k,v){
   if(v==null||v==='')return'<span class="cmy-c-muted">—</span>';
   if(k==='photo')return /^https:\/\//.test(String(v))?`<img src="${esc(v)}" alt="" loading="lazy" class="cmy-flg-img">`:'—';
-  return `<bdi>${esc(_flagVal({[k]:v},k)||String(v))}</bdi>`;
+  if(k==='cake'&&v.choice==='pic'&&/^https:\/\//.test(String(v.pic||'')))return `<img src="${esc(v.pic)}" alt="" loading="lazy" class="cmy-flg-img">`;
+  return `<bdi>${esc(_flagVal({[k]:v},k)||(typeof v==='object'?'—':String(v)))}</bdi>`;
 }
 function _flagRow(r,spOn){
   const c=_custById(r.customer_id)||{};

@@ -17558,13 +17558,15 @@ const FIX_FIELDS=[
   {k:'heard_from',key:'heardLabel'},{k:'instagram',key:'socInstagram'},{k:'x',key:'socX'},{k:'tiktok',key:'socTiktok'},
   {k:'linkedin',key:'socLinkedin'},{k:'emergency',key:'emTitle'},{k:'emergency2',key:'em2Title'},
   // Whether they compete in a sport, and under which federations (the user, 2026-11-10; 20261110233000): the server
-  // asks every Community member who has not answered. Not one staff flag.
-  {k:'sport',key:'spTitle',staff:false},
-  // A T-shirt size, while a ride the account is booked on asks for one (the user, 2026-12-18; 20261218160000). The server's.
-  {k:'shirt',key:'tszTitle',staff:false},
+  // asks every Community member who has not answered. Staff flag it, the shirt, the cake and the blood type too since
+  // 2026-12-31 (the user: "add more fields in ask to correct", "such as birthday cake image"; 20261231190000).
+  {k:'sport',key:'spTitle'},
+  // A T-shirt size, while a ride the account is booked on asks for one (the user, 2026-12-18; 20261218160000).
+  {k:'shirt',key:'tszTitle'},
   // What goes on the Community's Saturday birthday cake: a picture or just the name (the user, 2026-12-18; 20261218190000):
-  // the server asks every Community member who has not answered. Not one staff flag.
-  {k:'cake',key:'ckTitle',staff:false},
+  // the server asks every Community member who has not answered.
+  {k:'cake',key:'ckTitle'},
+  {k:'blood_type',key:'btTitle'},
   // Never flagged by staff: the server asks for it while an account has no password (it signs in
   // with Google or Apple only; every such account since 20260930160000, Apple ones before).
   {k:'password',key:'authPassword',staff:false},
@@ -17573,7 +17575,7 @@ const FIX_TTL_MS=60000;
 // The fields the account's session does not carry, read when they are asked (_fixCurLoad); the ones a rider
 // may not have answer "I don't have one", which clears them; the handles, one field each. The first emergency
 // contact is not one of them: every account must have it (the owner, 2026-10-07; customer_fix_save keeps it).
-const FIX_EXTRA=['whatsapp','type_preference','profession','workplace','heard_from','instagram','x','tiktok','linkedin','emergency','emergency2','sport','shirt','cake'];
+const FIX_EXTRA=['whatsapp','type_preference','profession','workplace','heard_from','instagram','x','tiktok','linkedin','emergency','emergency2','sport','shirt','cake','blood_type'];
 const FIX_OPTIONAL=['profession','workplace','instagram','x','tiktok','linkedin','emergency2'];
 const FIX_SOC=['instagram','x','tiktok','linkedin'];
 // What an account holds for one of them, as staff and the rider read it: from a customer row (socials,
@@ -17594,8 +17596,9 @@ function _fixVal(c,k){
     if(w.same!==true&&w.same!==false)return'';
     return[w.phone||'',w.same?t('waSame'):''].filter(Boolean).join(' · ');
   }
-  if(k==='sport')return _spText(c.sport_competes,c.sport_federations,c.sport_other);
-  if(k==='shirt')return TSZ.includes(c.shirt_size)?c.shirt_size:'';
+  if(k==='sport'){const o=c.sport;return o&&typeof o==='object'?_spText(o.competes,_spClean(o.federations),o.other):_spText(c.sport_competes,c.sport_federations,c.sport_other);}
+  if(k==='shirt'){const z=c.shirt_size||c.shirt;return TSZ.includes(z)?z:'';}
+  if(k==='blood_type')return _btLabel(c.blood_type);
   if(k==='cake')return c.cake_choice==='pic'?t('ckIsPic'):c.cake_choice==='name'?t('ckIsName'):'';
   if(k==='emergency'||k==='emergency2'){
     const col=k+'_',o=c[k]; // emergency_name / emergency2_name ...
@@ -17756,7 +17759,9 @@ function _fixWasHtml(k,c){
   else if(k==='residence')v=[c.country?nationalityLabel(c.country):'',c.city?cityLabel(c.city,c.country):''].filter(Boolean).join(' · ');
   else if(k==='height'&&c.height)v=c.height+' '+t('cmUnit');
   else if(FIX_EXTRA.includes(k))v=_fixVal(c,k);
-  if(k==='photo'||k==='password'||k==='cake')return'';
+  if(k==='cake'&&!c.cake_choice)return''; // the server's own ask: nothing was given yet
+  if(k==='photo'||k==='password')return'';
+  if(k==='cake'&&c.cake_choice==='pic'&&c.cake_pic)return `<div class="fx-was">${t('fixWas').replace('{0}',`<bdi>${esc(v)}</bdi>`)}</div><img class="ck-pic-img" src="${esc(c.cake_pic)}" alt="${esc(t('ckPicAlt'))}" decoding="async">`;
   return `<div class="fx-was">${v?t('fixWas').replace('{0}',`<bdi>${esc(v)}</bdi>`):t('fixWasEmpty')}</div>`;
 }
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).
@@ -17811,6 +17816,7 @@ function _fixItemHtml(k,g,c){
   // The T-shirt size: six sizes, one required (no "I don't have one").
   else if(k==='shirt')body=_tszPickHtml('fx-l-shirt',v.shirt||'','_fixTsz',false,!!g.saving);
   else if(k==='cake')body=`<div class="fx-q">${esc(t('ckAsk'))}</div><div class="fx-hint">${esc(t('ckSub'))}</div><div id="fx-ck-q">${_bckQHtml('fx',_bckSt('fx'),!!g.saving,'fx-l-cake')}</div>`;
+  else if(k==='blood_type')body=`<select id="fx-bt" class="${v.blood_type?'':'ph'}" aria-labelledby="fx-l-blood_type" data-on-change="${_on("_fixPick",_EL,"blood_type")}"${dis}><option value="">${esc(t('btPick'))}</option>${[...BLOOD_TYPES,'unknown'].map(x=>`<option value="${x}"${v.blood_type===x?' selected':''}>${esc(_btLabel(x))}</option>`).join('')}</select>`;
   else if(k==='emergency')body=`<div class="fx-em${none?' off':''}"${none?' inert':''}>${_emFieldsHtml('fx-em-',{name:'',phone:'',rel:''},v.em||{},'_fixEmInp')}</div>`;
   else if(k==='emergency2')body=`<div class="fx-em${none?' off':''}"${none?' inert':''}>${_emFieldsHtml('fx-em2-',{name:'',phone:'',rel:''},v.em2||{},'_fixEm2Inp')}</div>`;
   if(_fixMayNone(k,c))body+=`<button type="button" class="fx-none${none?' on':''}" aria-pressed="${none?'true':'false'}" data-on-click="${_on("_fixNone",k)}"${dis}>${_artIcon(none?'boxOn':'boxOff',15)}<span>${t('fixNone')}</span></button>`;
@@ -17835,6 +17841,7 @@ function _fixRead(){
   if($('fx-type'))g.v.type_preference=$('fx-type').value;
   ['profession','workplace'].forEach(k=>{if($('fx-'+k))g.v[k]=$('fx-'+k).value;});
   if($('fx-heard'))g.v.heard_from=$('fx-heard').value;
+  if($('fx-bt'))g.v.blood_type=$('fx-bt').value;
   FIX_SOC.forEach(k=>{if($('fx-soc-'+k))g.v[k]=$('fx-soc-'+k).value;});
   if($('fx-wa-phone'))g.v.wa={...(g.v.wa||{}),cc:$('fx-wa-cc').value,num:$('fx-wa-phone').value};
   if($('fx-em-name'))g.v.em={name:$('fx-em-name').value,cc:$('fx-em-cc').value,phone:$('fx-em-phone').value,rel:$('fx-em-rel').value};
@@ -17850,9 +17857,8 @@ function _fixRefill(){
 // (20261007235800). Staff flag what an account holds, so a birth date asked while one is on file is theirs;
 // the emergency contact is the server's ask until the read says the account has one.
 function _fixOwnAsk(k,c){return k==='password'||(k==='email'&&_isRelay(c.email))||(COMM_ASKS.includes(k)&&!c[k])||(k==='whatsapp'&&c.whatsapp_same!==true&&c.whatsapp_same!==false)
-  ||k==='sport' // only ever the server's (a Community member with no answer, 20261110233000)
-  ||k==='shirt' // likewise (a booked ride asks a T-shirt size, 20261218160000)
-  ||k==='cake' // and the birthday cake (20261218190000)
+  // the server asks these of an account with no answer (20261110233000, 20261218160000, 20261218190000); one on file is a staff flag
+  ||(k==='sport'&&c.sport_competes!==true&&c.sport_competes!==false)||(k==='shirt'&&!c.shirt_size)||(k==='cake'&&!c.cake_choice)
   ||(k==='emergency'&&!(S._fix&&S._fix.cur&&S._fix.cur.emergency))
   ||(MEMBER_REQ.includes(k)&&!_fixVal(c,k)&&!(S._fix&&S._fix.igm===false));} // a community member with none on file: Instagram (20261009235000), profession and company or school (20261206170000)
 // Only a member's: on an account the server says is not one (igm===false, read in _fixGate) a missing handle is a staff
@@ -17884,6 +17890,12 @@ function _fixSame(k,vals,c){
   if(FIX_SOC.includes(k))return!!vals[k]&&lo(vals[k])===lo(_fixVal(c,k).replace(/^@/,''));
   if(k==='emergency'||k==='emergency2'){const e=vals[k],o=c[k];
     return!!(e&&o&&typeof o==='object')&&sp(e.name)===sp(o.name)&&!!n9(o.phone)&&n9(e.phone)===n9(o.phone)&&lo(e.relation)===lo(o.relation);}
+  // "Just my name", "No" and "I don't know my blood type" stand as answers however often they are given, as "I don't
+  // have one" does: the rider may have nothing else to say (20261231190000).
+  if(k==='cake')return!!vals.cake&&vals.cake.choice==='pic'&&vals.cake.pic===c.cake_pic;
+  if(k==='sport'){const a=vals.sport;return!!a&&a.competes===true&&c.sport_competes===true&&_spClean(a.federations).join()===_spClean(c.sport_federations).join()&&lo(a.other)===lo(c.sport_other);}
+  if(k==='shirt')return!!vals.shirt&&vals.shirt===c.shirt_size;
+  if(k==='blood_type')return!!vals.blood_type&&vals.blood_type!=='unknown'&&vals.blood_type===c.blood_type;
   if(['birth_date','gender','nationality','photo','type_preference','heard_from'].includes(k))return!!vals[k]&&vals[k]===(c[k]||'');
   return false; // the password: there is nothing to compare it with
 }
@@ -17899,7 +17911,7 @@ function _fixCopy(g,c){
   if(g.fields.length===1&&g.fields[0]==='emergency'&&_fixOwnAsk('emergency',c))return{kicker:t('appKicker'),title:t('emReqTitle'),sub:t('emReqSub'),note:t('fixOwnNote')};
   // A community member's Instagram alone, likewise (20261009235000).
   // The T-shirt size alone: the ride the rider is booked on asks it (20261218160000).
-  if(g.fields.length===1&&g.fields[0]==='shirt')return{kicker:t('appKicker'),title:t('tszAskTitle'),sub:t('tszAskSub'),note:t('fixOwnNote')};
+  if(g.fields.length===1&&g.fields[0]==='shirt'&&_fixOwnAsk('shirt',c))return{kicker:t('appKicker'),title:t('tszAskTitle'),sub:t('tszAskSub'),note:t('fixOwnNote')};
   if(g.fields.length===1&&g.fields[0]==='instagram'&&_fixOwnAsk('instagram',c))return{kicker:t('appKicker'),title:t('igReqTitle'),sub:t('igReqSub'),note:t('fixOwnNote')};
   if(!apple&&g.fields.every(k=>_fixOwnAsk(k,c)))return{kicker:t('appKicker'),title:t('fixOwnTitle'),sub:t(pw?'fixOwnSubPw':'fixOwnSub'),note:t(pw?'appNote':'fixOwnNote')};
   if(!apple)return{kicker:t('fixKicker'),title:t('fixTitle'),sub:t('fixSub'),note:t('fixNote')};
@@ -17922,7 +17934,7 @@ function renderFixGate(){
   const items=_fixItems(g.fields),copy=_fixCopy(g,c);
   document.body.classList.add('fix-open');
   m.style.display='block';
-  g.waOnly=_fixWaOnly(g,c);g.spOnly=!g.waOnly&&g.fields.length===1&&g.fields[0]==='sport';g.ckOnly=g.fields.length===1&&g.fields[0]==='cake';
+  g.waOnly=_fixWaOnly(g,c);g.spOnly=!g.waOnly&&g.fields.length===1&&g.fields[0]==='sport'&&_fixOwnAsk('sport',c);g.ckOnly=g.fields.length===1&&g.fields[0]==='cake'&&_fixOwnAsk('cake',c);
   if(g.waOnly)m.innerHTML=_fixWaHtml(g,c);
   else if(g.spOnly)m.innerHTML=_fixSpHtml(g);
   else if(g.ckOnly)m.innerHTML=_fixCkHtml(g);
@@ -18026,8 +18038,9 @@ function _fixCurLoad(g){
   const one=(fn)=>sb.rpc(fn,{p_id:c.id,p_token:c.session_token}).then(({data,error})=>!error&&Array.isArray(data)&&data[0]||null,()=>null);
   const has=list=>g.fields.some(k=>list.includes(k));
   Promise.all([has(['profession','workplace','heard_from'])?_aboutRead(c):null,has(['type_preference',...FIX_SOC])?one('customer_profile'):null,has(['emergency','emergency2'])?one('customer_emergency'):null,
-      has(['whatsapp'])?one('customer_whatsapp'):null,has(['sport'])?one('customer_sport'):null,has(['shirt'])?one('customer_shirt'):null,has(['cake'])?one('customer_cake'):null])
-    .then(([ab,pr,em,wa,sp,sh,ck])=>{
+      has(['whatsapp'])?one('customer_whatsapp'):null,has(['sport'])?one('customer_sport'):null,has(['shirt'])?one('customer_shirt'):null,has(['cake'])?one('customer_cake'):null,
+      has(['blood_type'])?sb.rpc('customer_blood_type',{p_id:c.id,p_token:c.session_token}).then(({data,error})=>!error&&typeof data==='string'?data:'',()=>''):null])
+    .then(([ab,pr,em,wa,sp,sh,ck,bt])=>{
       if(S._fix!==g)return;
       const cur={},emOf=p=>em[p+'_name']?{name:em[p+'_name'],phone:em[p+'_phone']||'',relation:em[p+'_relation']||''}:null;
       if(ab){cur.profession=ab.profession||'';cur.workplace=ab.workplace||'';cur.heard_from=ab.heard_from||'';}
@@ -18035,7 +18048,8 @@ function _fixCurLoad(g){
       if(wa){cur.whatsapp_same=wa.whatsapp_same;cur.whatsapp=wa.whatsapp||'';if(wa.phone)cur.phone=wa.phone;}
       if(sh)cur.shirt_size=sh.size||'';
       if(sp){cur.sport_competes=sp.competes;cur.sport_federations=sp.federations||[];cur.sport_other=sp.other||'';}
-      if(ck){cur.cake_choice=ck.choice||null;cur.cake_pic=ck.pic||'';const st=g.v.ck;if(st&&!st.choice&&ck.choice){st.choice=ck.choice;st.pic=ck.pic||'';}}
+      if(ck){cur.cake_choice=ck.choice||null;cur.cake_pic=ck.pic||'';} // not filled in: one on file and asked is a flag, answered by another
+      if(bt)cur.blood_type=bt;
       if(em){cur.emergency=emOf('emergency');cur.emergency2=emOf('emergency2');}
       g.cur=cur;_fixRepaint();
     },()=>{});
@@ -18095,6 +18109,7 @@ async function _fixSave(){
       else vals.sport={competes:true,federations:feds,...(feds.includes('other')?{other:oth}:{})};
       continue;}
     if(k==='shirt'){if(!TSZ.includes(v.shirt))err[k]=t('tszReq');else vals.shirt=v.shirt;continue;}
+    if(k==='blood_type'){if(v.blood_type!=='unknown'&&!BLOOD_TYPES.includes(v.blood_type))err[k]=t('fixErrPick');else vals[k]=v.blood_type;continue;}
     if(k==='cake'){const a=_bckAnswer(v.ck);if(a.err)err[k]=t(a.err);else vals.cake=a.v;continue;} // saved by customer_set_cake below
     if(k==='whatsapp'){const w=v.wa||{},same=c.phone?w.same:false; // the copy the page asked with (the WhatsApp read's mobile included)
       if(same===true)vals.whatsapp={same:true};
@@ -18164,6 +18179,7 @@ async function _fixSave(){
   if(vals.whatsapp)S._wa=null; // and the WhatsApp card
   if(vals.sport){S._sp=null;S._spAcc=null;} // and the sport card
   if(vals.shirt){S._tsz=null;S._tszPick=null;} // and the T-shirt size
+  if(vals.blood_type)S._bt=null;
   if(S._fix!==g)return; // signed out while it was on its way: nothing to sign back in
   const _was=(S.loggedIn&&S.loggedIn.id===cust.id)?S.loggedIn:cust;
   // The answers My Account draws from the signed-in copy (PROFILE_COLS): the profession, the company or school, where they
@@ -33007,7 +33023,7 @@ async function saveBloodType(o){
   try{
     const r=await sb.rpc('customer_set_blood_type',{p_id:c.id,p_token:c.session_token,p_type:v});
     if(r.error||r.data!==true)throw(r.error||new Error('denied'));
-    S._bt={id:c.id,busy:false,v,err:false,gone:false,at:Date.now()};
+    S._bt={id:c.id,busy:false,v,err:false,gone:false,at:Date.now()};S._fixCache=null; // a staff flag on it is answered
     if(!(o&&o.quiet))toast(t('accountSaved')); // no repaint: a choice made while the save was on the wire stays in the box
   }catch(e){
     const d=String((e&&(e.details||e.detail))||'');
@@ -35349,8 +35365,19 @@ function _flagVal(c,k){
   if(k==='country')return c.country?nationalityLabel(c.country):'';
   if(k==='city')return c.city?cityLabel(c.city,c.country):'';
   if(k==='height')return c.height?c.height+' '+t('cmUnit'):'';
+  if(k==='cake'&&c.cake&&typeof c.cake==='object')c={cake_choice:c.cake.choice}; // a flag's history
   if(FIX_EXTRA.includes(k))return _fixVal(c,k); // the emergency contact is not in the staff customer list either
   return''; // the photo is not in the staff customer list
+}
+// The four the staff customer list does not carry (20261231190000), read for the account when its dialog opens.
+const FLAG_MORE=['sport','shirt','cake','blood_type'];
+async function _flagMoreLoad(f){
+  if(typeof sb==='undefined'||!sb)return;
+  let r;try{r=await sb.from('customers').select('sport_competes,sport_federations,sport_other,shirt_size,cake_choice,cake_pic,blood_type').eq('id',f.id).maybeSingle();}catch(e){return;}
+  if(S._flag!==f||!r||r.error||!r.data)return;
+  f.more=r.data;const c=_flagCust(f);if(!c)return;
+  FLAG_MORE.forEach(k=>{const b=document.querySelector(`#confirm-modal .fl-row[data-flag="${k}"]`);if(!b)return;const had=document.activeElement===b;
+    b.outerHTML=_flagRowHtml(c,k);if(had)document.querySelector(`#confirm-modal .fl-row[data-flag="${k}"]`)?.focus();});
 }
 function _flagFieldsOf(c){return _fixClean(c&&c.fix_fields);}
 // preset: the fields to start ticked - "Flag again" from the Flagged list passes the ones the
@@ -35363,7 +35390,7 @@ async function showFlagFieldsModal(id,preset){
   // dialog asks before it is drawn, a moment at most, so the field is there from the start: a row joining a dialog
   // on show would move its buttons under a tap. An answer later than that is for the next dialog.
   if(S._em2Db===undefined){await Promise.race([_em2Probe(),new Promise(r=>setTimeout(r,1500))]);if(S._flag!==f)return;}
-  _renderFlagModal();
+  _renderFlagModal();_flagMoreLoad(f);
 }
 // The fields the dialog offers: every one staff may flag, the second emergency contact only on a database known to
 // have it (S._em2Db). Before 20261007150000 staff_flag_customer drops a name it does not know, and withdraws a
@@ -36777,10 +36804,10 @@ function _flagKeys(){return FIX_FIELDS.filter(x=>_flagOffered(x.k)).map(x=>x.k);
 function _flagAllLabel(){const f=S._flag;return t(f&&_flagKeys().every(k=>f.sel.has(k))?'fixSelNone':'fixSelAll');}
 // c is null in the bulk dialog: no one account's values to show beside the fields.
 function _flagRowHtml(c,k){
-  const on=S._flag.sel.has(k),v=c?_flagVal(c,k):'';
+  const on=S._flag.sel.has(k),v=c?_flagVal(FLAG_MORE.includes(k)&&S._flag.more||c,k):'';
   // Why the checks think this field looks off, if they do (_sxIndex); ticking stays the staff's call.
   const sx=c&&_sxIndex().get(String(c.id)),why=sx?sx.list.filter(s=>s.f===k).map(_sxText).join(' · '):'';
-  return `<button type="button" class="fl-row" data-flag="${k}" aria-pressed="${on?'true':'false'}" data-on-click="${_on("_flagToggle",k)}">${_artIcon(on?'boxOn':'boxOff',15)}<span class="fl-txt"><span class="fl-lbl">${esc(_fixLabel(k))}</span>${k==='photo'||!c?'':`<span class="fl-val">${v?`<bdi>${esc(v)}</bdi>`:'—'}</span>`}${why?`<span class="fl-sx">${esc(why)}</span>`:''}</span></button>`;
+  return `<button type="button" class="fl-row" data-flag="${k}" aria-pressed="${on?'true':'false'}" data-on-click="${_on("_flagToggle",k)}">${_artIcon(on?'boxOn':'boxOff',15)}<span class="fl-txt"><span class="fl-lbl">${esc(_fixLabel(k))}</span>${k==='photo'||!c?'':`<span class="fl-val">${v?`<bdi>${esc(v)}</bdi>`:'—'}</span>`}${why?`<span class="fl-sx">${esc(why)}</span>`:''}</span>${k==='cake'&&c&&S._flag.more&&S._flag.more.cake_choice==='pic'&&S._flag.more.cake_pic?`<img class="fl-th" src="${esc(S._flag.more.cake_pic)}" alt="" decoding="async">`:''}</button>`;
 }
 function _flagCust(f){return f&&!f.bulk?(S.customers||[]).find(x=>String(x.id)===String(f.id)):null;}
 // Handlers of the markup below (moved out of the inline attributes for the CSP, 2026-09-27).

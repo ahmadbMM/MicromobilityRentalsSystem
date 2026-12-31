@@ -6106,6 +6106,7 @@ body.view-staff .am-hist.on,body.view-staff .am-cw-btn.on{color:var(--sf-green-i
 .fl-row[aria-pressed="true"]{background:rgba(var(--warn-rgb),.1);}
 .fl-row[aria-pressed="true"] svg{color:var(--orange);}
 .fl-row svg{margin-top:1px;}
+.fl-th{width:44px;height:44px;border-radius:var(--r-chip,8px);object-fit:cover;flex-shrink:0;margin-inline-start:auto;}
 .fl-txt{display:flex;flex-direction:column;gap:1px;min-width:0;}
 .fl-lbl{font-size:var(--sf-fs-sm);font-weight:var(--fw-label,600);}
 .fl-val{font-size:var(--staff-fs-sm,12px);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
