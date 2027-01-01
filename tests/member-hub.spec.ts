@@ -74,7 +74,7 @@ test.describe('@customer:members the Community tab', () => {
     await expect(page.locator('#hub-pane-club .rsg-card')).toHaveCount(1);
     await expect(page.locator('#hub-pane-club [data-on-click*="_hubInvite"]')).toHaveCount(1);
     await expect(page.locator('#hub-pane-goals .hub-lb button')).toHaveText('See the leaderboards'); // Results › Leaderboards (2026-12-08)
-    await expect(page.locator('#hub-body > .hub-card')).toHaveCount(0); // every card is in a part
+    await expect(page.locator('#hub-body > .hub-card:not(.hub-mcd)')).toHaveCount(0); // every card is in a part; the member card's way in stays above them (2027-01-01)
     // a switch shows one part and draws nothing (the parts are the same nodes, nothing is read), kept over a repaint
     const feeds = sent.filter((x) => x.fn === 'hub_feed').length;
     await page.evaluate(`document.getElementById('hub-pane-goals').dataset.mark='1'`);

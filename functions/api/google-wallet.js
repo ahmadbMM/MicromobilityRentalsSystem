@@ -70,6 +70,7 @@ const WORDS = {
   gather: ["Gathering {0} · starts {1}", "التجمع {0} · البدء {1}", "اجتماع {0} · آغاز {1}", "इकट्ठा {0} · शुरू {1}", "জমায়েত {0} · শুরু {1}", "भेला {0} · सुरु {1}", "Pagtitipon {0} · simula {1}", "Rassemblement {0} · début {1}", "Reunión {0} · inicio {1}", "Encontro {0} · início {1}", "Berkumpul {0} · mula {1}", "Treffen {0} · Start {1}", "Berkumpul {0} · mulai {1}", "集合 {0} · 開始 {1}", "Сбор {0} · старт {1}", "集合 {0} · 开始 {1}"],
   // the member card (2026-12-25), in the Apple card's words; "changed" heads the note a moved session leaves on a pass
   member: ["Member", "عضو", "رکن", "सदस्य", "সদস্য", "सदस्य", "Miyembro", "Membre", "Miembro", "Membro", "Ahli", "Mitglied", "Anggota", "メンバー", "Участник", "会员"],
+  communityMember: ["Community Member", "عضو المجتمع", "کمیونٹی رکن", "समुदाय सदस्य", "কমিউনিটি সদস্য", "समुदाय सदस्य", "Miyembro ng Komunidad", "Membre de la communauté", "Miembro de la comunidad", "Membro da comunidade", "Ahli Komuniti", "Community-Mitglied", "Anggota Komunitas", "コミュニティメンバー", "Участник сообщества", "社区会员"],
   memberCard: ["MicroMobility member card", "بطاقة عضوية مايكروموبيليتي", "MicroMobility رکنیت کارڈ", "MicroMobility सदस्य कार्ड", "MicroMobility সদস্য কার্ড", "MicroMobility सदस्य कार्ड", "MicroMobility member card", "Carte de membre MicroMobility", "Tarjeta de miembro de MicroMobility", "Cartão de membro MicroMobility", "Kad ahli MicroMobility", "MicroMobility Mitgliedskarte", "Kartu anggota MicroMobility", "MicroMobilityメンバーカード", "Карта участника MicroMobility", "MicroMobility 会员卡"],
   level: ["Level", "المستوى", "درجہ", "स्तर", "স্তর", "स्तर", "Antas", "Niveau", "Nivel", "Nível", "Tahap", "Level", "Level", "レベル", "Уровень", "等级"],
   title: ["Title", "اللقب", "خطاب", "उपाधि", "উপাধি", "उपाधि", "Titulo", "Titre", "Título", "Título", "Gelaran", "Titel", "Gelar", "称号", "Титул", "称号"],
@@ -525,7 +526,7 @@ function memberPayload(env, serial, d, origin, lang) {
     genericObjects: [{
       id: `${issuer}.mm_${serial}`, classId: `${issuer}.mm_member`, state: isMember ? "ACTIVE" : "INACTIVE",
       cardTitle: { defaultValue: { language: "en", value: "MicroMobility" } },
-      subheader: L((l) => word(l, "member")),
+      subheader: L((l) => word(l, "communityMember")),
       header: { defaultValue: { language: gTag(lang), value: clean(d.name, 60) || "MicroMobility" } },
       hexBackgroundColor: KIND_COLOURS.saturday_member,
       logo: { sourceUri: { uri: `${origin}/logo-round.png` }, contentDescription: { defaultValue: { language: "en", value: "MicroMobility" } } },

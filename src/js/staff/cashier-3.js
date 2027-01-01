@@ -165,7 +165,7 @@ function renderCashier(){
               <input aria-label="${esc(t('cashCustomerLabel'))}" type="text" value="${esc(S._ctCust)}" data-on-input="${_on("_on_renderCashier_4",_EV,_EL)}" data-on-focus="${_on("_ctCustSuggest",true)}" data-on-blur="${_on("_on_renderCashier_5",_EV,_EL)}" data-on-keydown="${_on("_on_renderCashier_6",_EV,_EL)}" placeholder="${t('cashCustomerPh')}" class="sl-in" autocomplete="off">
               <div id="ct-cust-sug" class="sl-sug-host"></div>
             </div>
-            ${S._ctCustId?`<div class="sl-linked">✓ ${t('cashAcctLinked')}<button data-on-click="${_on("_on_renderCashier_7",_EV,_EL)}" aria-label="${esc(t('cashUnlinkAria').replace('{0}',S._ctCust||''))}" class="sl-unlink"><span aria-hidden="true">×</span></button></div>`:''}</div>
+            ${S._ctCustId?`<div class="sl-linked">✓ ${t('cashAcctLinked')}<button data-on-click="${_on("_on_renderCashier_7",_EV,_EL)}" aria-label="${esc(t('cashUnlinkAria').replace('{0}',S._ctCust||''))}" class="sl-unlink"><span aria-hidden="true">×</span></button></div>${S._mcvBack&&S._mcvBack.cid===S._ctCustId?`<button type="button" class="btn-secondary mcv-bk" data-on-click="${_on('_mcvReturn')}">${esc(t('mcvBack'))}</button>`:''}`:''}</div>
           <div><label class="sl-lbl">${t('invItemName')}</label>
             <input id="ct-find" type="search" class="sl-in sl-find" value="${esc(S._ctQ||'')}" placeholder="${esc(t('tcFindPh'))}" aria-label="${esc(t('tcFindPh'))}" autocomplete="off" enterkeyhint="done" data-on-input="${_on('_ctFindIn',_EV,_EL)}" data-on-keydown="${_on('_ctFindKey',_EV,_EL)}">
             <div id="ct-pick">${String(S._ctQ||'').trim()?_ctFound():_ctItemPicker}</div>

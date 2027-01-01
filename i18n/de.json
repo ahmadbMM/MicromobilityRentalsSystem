@@ -2909,7 +2909,6 @@
   "grpAgainBtn": "Wieder dieselbe Gruppe",
   "grpAgainToast": "Deine Gruppe ist ausgefüllt. Du musst nur noch bestätigen.",
   "wtHereAt": "Da seit {0}",
-  "mcAdd": "Mitgliedskarte zu Wallet hinzufügen",
   "tzRiyadh": "{0} Uhrzeit in Riad",
   "mdRow": "Meine Daten herunterladen",
   "catPhotos": "Fotos",
@@ -2952,5 +2951,19 @@
   "mgoPick": "Wähle eine Anzahl Sessions und ein Enddatum.",
   "mgoLow": "Wähle eine Zahl über den bereits absolvierten Sessions.",
   "mgoRemove": "Ziel entfernen",
-  "mgoRemoveQ": "Dieses Ziel entfernen?"
+  "mgoRemoveQ": "Dieses Ziel entfernen?",
+  "mcdMember": "Community-Mitglied",
+  "mcdLevel": "Level",
+  "mcdTitle": "Titel",
+  "mcdSince": "Mitglied seit",
+  "mcdNext": "Nächste Fahrt",
+  "mcdNone": "Keine Fahrt gebucht",
+  "mcdQr": "QR-Code der Karte",
+  "mcdOpen": "Mitgliedskarte",
+  "mcdRep": "Meine Karte ersetzen",
+  "mcdRepT": "Karte ersetzen?",
+  "mcdRepB": "Dein aktueller QR-Code funktioniert dann nicht mehr, auch nicht auf der Karte in Wallet.",
+  "mcdRepY": "Ersetzen",
+  "mcdDone": "Deine Karte hat einen neuen QR-Code.",
+  "mcdBusy": "Du hast deine Karte heute schon mehrmals ersetzt. Versuche es morgen wieder."
 }

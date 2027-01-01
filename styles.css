@@ -9531,7 +9531,7 @@ body:not(.view-staff){
   --ink-3-deep:#66635B; /* ink-3 on card-3, where #6E6B63 reads 4.35:1 */
   --line:rgba(26,25,25,.12); --line-2:rgba(26,25,25,.24);
   --go:var(--mm-green-ink); --go-2:var(--mm-green-press); --go-wash:rgba(7,122,75,.08);
-  --bbg-plate:#fff; --bbg-gold:linear-gradient(135deg,#8a6416,#f3dc92 30%,#b8882a 55%,#fbeeb8 75%,#93691a); /* the metal border of an owner's BBG mark (2026-12-31) */
+  --mcd-go:#045c38;--mcd-ink:#fff;--mcd-soft:#bef5d7; /* the member card (2027-01-01) */ --bbg-plate:#fff; --bbg-gold:linear-gradient(135deg,#8a6416,#f3dc92 30%,#b8882a 55%,#fbeeb8 75%,#93691a); /* the metal border of an owner's BBG mark (2026-12-31) */
   --neon:var(--mm-green-neon); --night:var(--mm-black); --night-2:#262524; --night-ink:#FBF9F4;
   --night-ink-2:rgba(251,249,244,.66); --night-line:rgba(251,249,244,.16);
   --amber:#8A5C14; --amber-2:#B98A1A; --amber-wash:rgba(185,138,26,.10); --red:#A33B2E; --red-line:rgba(163,59,46,.4);
@@ -11551,6 +11551,10 @@ body:not(.view-staff) .wv-dlg-text{max-height:min(56vh,480px);overflow-y:auto;ov
    Badges switch, the wallet and Invite friends as two tiles, grouped rows that say their value (what a page lacks in
    amber) and open small pages; a phone shows the menu or one page, from 900px the two sit side by side. ───────────── */
 body:not(.view-staff) #tab-account .acc-id{display:flex;align-items:center;gap:14px;width:100%;margin:4px 0 0;padding:14px 16px;border:1px solid transparent;border-radius:var(--r-card);background:var(--card);box-shadow:var(--pl-1);color:var(--ink);font:inherit;text-align:start;cursor:pointer;}
+/* Account's member card (2027-01-01): its place is kept until it is drawn; the card itself rides with the rider part `mcard` (.mcd-w). */
+body:not(.view-staff) #tab-account #mcd-host{margin:12px 0 20px;}
+body:not(.view-staff) #tab-account #mcd-host:empty:not([hidden]){min-height:296px;}
+body:not(.view-staff) #tab-account #mcd-host[hidden]{display:none;}
 /* the newest badges along the card's foot (_acbHtml): the card is then the wrapper's, the name and the strip a button each */
 body:not(.view-staff) #tab-account .acc-idc{margin:4px 0 0;border-radius:var(--r-card);background:var(--card);box-shadow:var(--pl-1);}
 body:not(.view-staff) #tab-account .acc-idc>.acc-id{margin:0;background:none;box-shadow:none;}
@@ -23002,3 +23006,65 @@ body.view-staff .wtr-tbl th,body.view-staff .wtr-tbl td{padding:8px 10px;border-
 body.view-staff .wtr-tbl thead th{font-size:var(--sf-fs-xs);color:var(--muted);white-space:nowrap;}
 body.view-staff .wtr-tbl .wtr-num{text-align:end;font-variant-numeric:tabular-nums;}
 body.view-staff .wtr-tbl tfoot th,body.view-staff .wtr-tbl tfoot td{font-weight:600;border-bottom:0;}
+/* ── The member card (2027-01-01; the user's picks: the deep green Forest card, wide, with a small code) ── The mark is large and faint behind it. */
+body:not(.view-staff) .mcd-w .mcd{--mcd-l:var(--mcd-soft);position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:12px;max-width:440px;padding:16px;border-radius:var(--r-card);color:var(--mcd-ink);background:var(--mcd-go);box-shadow:var(--pl-1);}
+body:not(.view-staff) .mcd-w .mcd::before{content:"";position:absolute;z-index:-1;width:74%;aspect-ratio:491/435;inset-inline-end:-16%;bottom:-22%;background:var(--mcd-ink);opacity:.13;-webkit-mask:url('/assets/tag-mm.svg') center/contain no-repeat;mask:url('/assets/tag-mm.svg') center/contain no-repeat;}
+body:not(.view-staff) .mcd-w .mcd-t{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+body:not(.view-staff) .mcd-w .mcd-t img{display:block;flex:none;width:39px;height:56px;}
+body:not(.view-staff) .mcd-w .mcd-q{flex:none;min-width:104px;min-height:104px;line-height:0;}
+body:not(.view-staff) .mcd-w .mcd-q .cu-qr-box{overflow:hidden;border-radius:var(--r-ctl);}
+body:not(.view-staff) .mcd-w .mcd-q .qr-live{display:none;} /* the moving line says a live ticket; this code stays the same */
+body:not(.view-staff) .mcd-w .mcd-n{display:flex;flex-direction:column;gap:2px;min-width:0;}
+body:not(.view-staff) .mcd-w .mcd-n span{font-size:var(--fs-13);font-weight:var(--fw-label);color:var(--mcd-l);}
+body:not(.view-staff) .mcd-w .mcd-n b{font-size:var(--fs-20);font-weight:var(--fw-title);line-height:1.25;overflow-wrap:anywhere;}
+body:not(.view-staff) .mcd-w dl{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0;}
+body:not(.view-staff) .mcd-w dt{font-size:var(--fs-13);color:var(--mcd-l);}
+body:not(.view-staff) .mcd-w dd{margin:0;font-size:var(--fs-15);font-weight:var(--fw-label);overflow-wrap:anywhere;}
+body:not(.view-staff) .mcd-w .mcd-a{display:flex;flex-wrap:wrap;gap:8px;max-width:440px;margin-top:12px;}
+body:not(.view-staff) .mcd-w .mcd-a .btn-secondary{flex:1 1 150px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;}
+body:not(.view-staff) .mcd-w .mcd-a [hidden]{display:none;}
+/* its row at the top of Community */
+body:not(.view-staff) .hub-mcd{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:12px 16px;border:0;font:inherit;font-weight:var(--fw-label);text-align:start;cursor:pointer;}
+body:not(.view-staff) .hub-mcd span{flex:1 1 auto;min-width:0;}
+body:not(.view-staff) .hub-mcd .cu-ic{flex:none;color:var(--ink-3);}
+body:not(.view-staff) .hub-mcd .cu-ic:first-child{color:var(--go);}
+/* ── A member card scanned (2027-01-01, src/js/staff/mcard.js): the account behind it, today first ── */
+body.view-staff .mcv-box{max-width:min(560px,calc(100vw / var(--sf-z,1) - 24px));}
+body.view-staff .mcv-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+body.view-staff .mcv-head>div{min-width:0;}
+body.view-staff .mcv-head .modal-title{margin:0;overflow-wrap:anywhere;}
+body.view-staff .mcv-who{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:var(--sf-fs-md);color:var(--muted);}
+body.view-staff .mcv-chip{padding:4px 10px;border-radius:var(--sf-r-ctl);font-weight:600;background:var(--green);color:var(--s1);}
+body.view-staff .mcv-due{display:flex;flex-direction:column;gap:4px;margin-top:14px;padding:10px 12px;border-radius:var(--sf-r-ctl);background:rgba(var(--red-rgb),.08);color:var(--red);font-size:var(--sf-fs-md);}
+body.view-staff .mcv-due>*{display:flex;justify-content:space-between;gap:12px;}
+body.view-staff .mcv-due b{font-size:var(--sf-fs-lg);}
+body.view-staff :is(.mcv-warn,.mcv-notes,.mcv-l){margin:0;padding:0;list-style:none;}
+body.view-staff .mcv-warn{display:grid;gap:4px;margin-top:10px;color:var(--orange);font-size:var(--sf-fs-md);font-weight:600;}
+body.view-staff .mcv-warn li{display:flex;align-items:center;gap:8px;}
+body.view-staff .mcv-warn svg{flex:none;}
+body.view-staff .mcv-notes{display:grid;gap:8px;margin-top:10px;}
+body.view-staff .mcv-notes li{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:var(--sf-r-ctl);background:var(--s3);font-size:var(--sf-fs-md);white-space:pre-line;overflow-wrap:anywhere;}
+body.view-staff .mcv-notes li>span{color:var(--muted);}
+body.view-staff .mcv-s{margin-top:18px;}
+body.view-staff .mcv-s h3{margin:0 0 8px;font-size:var(--sf-fs-md);font-weight:600;color:var(--muted);}
+body.view-staff .mcv-none{margin:0 0 8px;color:var(--muted);}
+body.view-staff .mcv-l{display:grid;gap:8px;}
+body.view-staff .mcv-r{display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:100%;min-height:52px;padding:10px 12px;border:1px solid var(--sf-line2);border-radius:var(--sf-r-ctl);background:none;color:var(--text);font:inherit;text-align:start;}
+body.view-staff button.mcv-r{cursor:pointer;}
+body.view-staff button.mcv-r:hover{background:var(--s3);}
+body.view-staff .mcv-r-t{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere;}
+body.view-staff .mcv-r-t>span{font-size:var(--sf-fs-md);color:var(--muted);}
+body.view-staff .mcv-r-s{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;}
+body.view-staff .mcv-owe{color:var(--red);font-weight:600;font-size:var(--sf-fs-md);}
+body.view-staff .mcv-go{width:100%;min-height:52px;margin-top:8px;}
+body.view-staff .mcv-go span{margin-inline-start:8px;font-weight:500;}
+body.view-staff .mcv-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;}
+body.view-staff .mcv-acts button{min-height:48px;margin:0;}
+body.view-staff .mcv-acts button:only-child{grid-column:1/-1;}
+body.view-staff .mcv-more{width:100%;min-height:44px;margin:12px 0 0;}
+body.view-staff .mcv-more+.mcv-l{margin-top:8px;}
+body.view-staff .mcv-kv{display:grid;margin:12px 0 0;font-size:var(--sf-fs-md);}
+body.view-staff .mcv-kv>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--border);}
+body.view-staff .mcv-kv dt{color:var(--muted);overflow-wrap:anywhere;}
+body.view-staff .mcv-kv dd{margin:0;font-weight:600;text-align:end;overflow-wrap:anywhere;}
+body.view-staff .mcv-bk{width:100%;min-height:44px;margin:8px 0 0;}

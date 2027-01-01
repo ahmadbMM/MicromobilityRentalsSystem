@@ -1082,6 +1082,8 @@ var ROWS = [
   ["PICKUP", "\u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645", "\u0648\u0635\u0648\u0644\u06CC", "\u092A\u093F\u0915\u0905\u092A", "\u09AA\u09BF\u0995\u0986\u09AA", "\u092A\u093F\u0915\u0905\u092A", "PAGKUHA", "RETRAIT", "RECOGIDA", "RETIRADA", "PENGAMBILAN", "ABHOLUNG", "PENGAMBILAN", "\u53D7\u3051\u53D6\u308A", "\u041F\u041E\u041B\u0423\u0427\u0415\u041D\u0418\u0415", "\u53D6\u8D27"],
   // the member card (2026-12-25); its levels are the app's own words (tier*), "Elite" with the Victory Lap's divisions
   ["MEMBER", "\u0627\u0644\u0639\u0636\u0648", "\u0631\u06A9\u0646", "\u0938\u0926\u0938\u094D\u092F", "\u09B8\u09A6\u09B8\u09CD\u09AF", "\u0938\u0926\u0938\u094D\u092F", "MIYEMBRO", "MEMBRE", "MIEMBRO", "MEMBRO", "AHLI", "MITGLIED", "ANGGOTA", "\u30E1\u30F3\u30D0\u30FC", "\u0423\u0427\u0410\u0421\u0422\u041D\u0418\u041A", "\u4F1A\u5458"],
+  ["COMMUNITY MEMBER", "\u0639\u0636\u0648 \u0627\u0644\u0645\u062C\u062A\u0645\u0639", "\u06A9\u0645\u06CC\u0648\u0646\u0679\u06CC \u0631\u06A9\u0646", "\u0938\u092E\u0941\u0926\u093E\u092F \u0938\u0926\u0938\u094D\u092F", "\u0995\u09AE\u09BF\u0989\u09A8\u09BF\u099F\u09BF \u09B8\u09A6\u09B8\u09CD\u09AF", "\u0938\u092E\u0941\u0926\u093E\u092F \u0938\u0926\u0938\u094D\u092F", "MIYEMBRO NG KOMUNIDAD", "MEMBRE DE LA COMMUNAUT\xC9", "MIEMBRO DE LA COMUNIDAD", "MEMBRO DA COMUNIDADE", "AHLI KOMUNITI", "COMMUNITY-MITGLIED", "ANGGOTA KOMUNITAS", "\u30B3\u30DF\u30E5\u30CB\u30C6\u30A3\u30E1\u30F3\u30D0\u30FC", "\u0423\u0427\u0410\u0421\u0422\u041D\u0418\u041A \u0421\u041E\u041E\u0411\u0429\u0415\u0421\u0422\u0412\u0410", "\u793E\u533A\u4F1A\u5458"],
+  ["MEMBER SINCE", "\u0639\u0636\u0648 \u0645\u0646\u0630", "\u0631\u06A9\u0646\u06CC\u062A \u06A9\u0627 \u0622\u063A\u0627\u0632", "\u0938\u0926\u0938\u094D\u092F\u0924\u093E \u0915\u0940 \u0936\u0941\u0930\u0941\u0906\u0924", "\u09B8\u09A6\u09B8\u09CD\u09AF \u09B9\u09AF\u09BC\u09C7\u099B\u09C7\u09A8", "\u0938\u0926\u0938\u094D\u092F \u092D\u090F\u0915\u094B", "MIYEMBRO MULA", "MEMBRE DEPUIS", "MIEMBRO DESDE", "MEMBRO DESDE", "AHLI SEJAK", "MITGLIED SEIT", "ANGGOTA SEJAK", "\u30E1\u30F3\u30D0\u30FC\u767B\u9332", "\u0423\u0427\u0410\u0421\u0422\u041D\u0418\u041A \u0421", "\u5165\u4F1A\u65F6\u95F4"],
   ["LEVEL", "\u0627\u0644\u0645\u0633\u062A\u0648\u0649", "\u062F\u0631\u062C\u06C1", "\u0938\u094D\u0924\u0930", "\u09B8\u09CD\u09A4\u09B0", "\u0938\u094D\u0924\u0930", "ANTAS", "NIVEAU", "NIVEL", "N\xCDVEL", "TAHAP", "LEVEL", "LEVEL", "\u30EC\u30D9\u30EB", "\u0423\u0420\u041E\u0412\u0415\u041D\u042C", "\u7B49\u7EA7"],
   ["TITLE", "\u0627\u0644\u0644\u0642\u0628", "\u062E\u0637\u0627\u0628", "\u0909\u092A\u093E\u0927\u093F", "\u0989\u09AA\u09BE\u09A7\u09BF", "\u0909\u092A\u093E\u0927\u093F", "TITULO", "TITRE", "T\xCDTULO", "T\xCDTULO", "GELARAN", "TITEL", "GELAR", "\u79F0\u53F7", "\u0422\u0418\u0422\u0423\u041B", "\u79F0\u53F7"],
   ["NEXT RIDE", "\u0627\u0644\u062C\u0648\u0644\u0629 \u0627\u0644\u0642\u0627\u062F\u0645\u0629", "\u0627\u06AF\u0644\u06CC \u0633\u0648\u0627\u0631\u06CC", "\u0905\u0917\u0932\u0940 \u0930\u093E\u0907\u0921", "\u09AA\u09B0\u09AC\u09B0\u09CD\u09A4\u09C0 \u09B0\u09BE\u0987\u09A1", "\u0905\u0930\u094D\u0915\u094B \u0930\u093E\u0907\u0921", "SUSUNOD NA RIDE", "PROCHAINE SORTIE", "PR\xD3XIMA SALIDA", "PR\xD3XIMO PASSEIO", "KAYUHAN SETERUSNYA", "N\xC4CHSTE FAHRT", "GOWES BERIKUTNYA", "\u6B21\u306E\u30E9\u30A4\u30C9", "\u0421\u041B\u0415\u0414\u0423\u042E\u0429\u0418\u0419 \u0417\u0410\u0415\u0417\u0414", "\u4E0B\u6B21\u9A91\u884C"],
@@ -1153,6 +1155,12 @@ function fmtDayShort(lang, iso) {
   if (!d) return "";
   if (lang === "en") return `${EN_DAYS[d.getUTCDay()].slice(0, 3)} ${d.getUTCDate()} ${EN_MONTHS[d.getUTCMonth()].slice(0, 3)}`;
   return _fmt(lang, { weekday: "short", day: "numeric", month: "short" }, d) || fmtDayShort("en", iso);
+}
+function fmtMonth(lang, iso) {
+  const d = _isoDay(iso);
+  if (!d) return "";
+  if (lang === "en") return `${EN_MONTHS[d.getUTCMonth()].slice(0, 3)} ${d.getUTCFullYear()}`;
+  return _fmt(lang, { month: "short", year: "numeric" }, d) || fmtMonth("en", iso);
 }
 function fmtDayLong(lang, iso) {
   const d = _isoDay(iso);
@@ -2926,6 +2934,7 @@ function _memberPass(d, cfg, lang) {
   const skin = RIDES.saturday_member;
   const code = `MMM-${cfg.live.serial.slice(-16)}`;
   const member = d.member === true;
+  const since = member && /^\d{4}-\d{2}$/.test(String(d.since || "")) ? fmtMonth(lang, `${d.since}-15`) : "";
   const tier = TIERS.filter((x2) => (Number(d.rides) || 0) >= x2[0]).pop()[1];
   const title = d.title && typeof d.title === "object" ? _pmText(lang === "ar" && d.title.ar || d.title.en || d.title.ar, 40) : "";
   const sess = member && d.next && typeof d.next === "object" ? d.next : null;
@@ -2949,12 +2958,12 @@ function _memberPass(d, cfg, lang) {
     barcode: { format: "PKBarcodeFormatQR", message: code, messageEncoding: "iso-8859-1", altText: code },
     generic: {
       headerFields: [],
-      primaryFields: [{ key: "name", label: T("MEMBER"), value: _pmText(d.name, 60) || "MicroMobility" }],
+      primaryFields: [{ key: "name", label: T("COMMUNITY MEMBER"), value: _pmText(d.name, 60) || "MicroMobility" }],
       secondaryFields: member ? [
         { key: "tier", label: T("LEVEL"), value: T(tier) },
         ...title ? [{ key: "title", label: T("TITLE"), value: title }] : []
       ] : [],
-      auxiliaryFields: member ? [{ key: "next", label: T("NEXT RIDE"), value: sess ? [fmtDayShort(lang, day), at].filter(Boolean).join(" \xB7 ") : T("No ride booked") }] : [],
+      auxiliaryFields: member ? [{ key: "next", label: T("NEXT RIDE"), value: sess ? [fmtDayShort(lang, day), at].filter(Boolean).join(" \xB7 ") : T("No ride booked") }, ...since ? [{ key: "since", label: T("MEMBER SINCE"), value: since }] : []] : [],
       backFields: [
         ...sess ? [{ key: "next_b", label: T("Next ride"), value: [_pmText(sess.title) || RIDES[_rideOf(sess)]?.venue || "", [fmtDayLong(lang, day), at].filter(Boolean).join(" \xB7 ")].filter(Boolean).join("\n") }] : [],
         { key: "app", label: T("Your bookings"), value: app, attributedValue: `<a href="${_attr(app)}">${T("Open MicroMobility Experiences")}</a>` },

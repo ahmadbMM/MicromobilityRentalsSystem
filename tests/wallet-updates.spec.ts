@@ -212,7 +212,7 @@ test.describe('@wallet passes that update themselves', () => {
 const member = { member: true, name: 'Sara Ahmed', rides: 12, title: { en: 'Captain', ar: 'قائد' }, next: { ...sess, event_kind: 'community', ride_kind: 'saturday', title: 'Saturday Social Ride', bike_slots: JSON.stringify({ _time: '06:00 - 06:30' }) } };
 const SERIAL = 'member-0123456789abcdef';
 test.describe('@wallet the member card', () => {
-  test('Apple: name, level, title and the next ride; no totals; one code; void when no longer a member', async () => {
+  test('Apple: name, level, title and the next ride; no totals; one code; void when it ended', async () => {
     const m = await load('functions/api/wallet-pass.js');
     const ask = async (data: unknown, lang = 'en') => { world({ wpass_issue: issued(SERIAL, data) }); return m.onRequestPost({ request: post({ member: true, customerId: 'c1', token: 't', lang }), env: ENV }); };
     const p = await opened(await ask(member));
@@ -235,11 +235,17 @@ test.describe('@wallet the member card', () => {
     expect(none.f('auxiliaryFields', 'next')!.value).toBe('No ride booked');
     expect(none.f('secondaryFields', 'tier')!.value).toBe('Newcomer');
     expect(none.f('secondaryFields', 'title')).toBeUndefined();
-    // not a member, or a database without the file: no card
+    // the community member's card says since when (20270101150000)
+    const since = await opened(await ask({ ...member, card: 'member', since: '2026-09' }));
+    expect(since.json).toMatchObject({ backgroundColor: 'rgb(4,92,56)', description: 'MicroMobility member card' });
+    expect(since.f('primaryFields', 'name')!.label).toBe('COMMUNITY MEMBER');
+    expect(since.f('auxiliaryFields', 'since')).toMatchObject({ label: 'MEMBER SINCE', value: 'Sep 2026' });
+    for (const set of ['primaryFields', 'auxiliaryFields']) for (const y of since.json.generic[set] as F[]) expect(I.trKnown(y.label), y.label).toBe(true);
+    // an account that is gone, or a database without the file: no card
     expect((await ask({ member: false })).status).toBe(409);
     world({});
     expect((await m.onRequestPost({ request: post({ member: true, customerId: 'c1', token: 't' }), env: ENV })).status).toBe(409);
-    // on the phone already, and no longer a member
+    // on the phone already, and replaced or its account closed
     world({ wpass_open: { ok: true, kind: 'member', serial: SERIAL, lang: 'en', changed: 1760000000500, data: { member: false } } });
     const v = await opened(await m.passService({ env: ENV, request: new Request(`https://site.test/api/passes/v1/passes/pass.test/${SERIAL}`, { headers: { Authorization: `ApplePass ${AUTH}` } }) }));
     expect(v.json.voided).toBe(true);
@@ -259,6 +265,9 @@ test.describe('@wallet the member card', () => {
     expect(obj).toMatchObject({ state: 'ACTIVE', barcode: { value: 'MMM-0123456789abcdef' } });
     expect(obj.textModulesData.map((x) => x.id)).toEqual(['level', 'title', 'next']);
     expect(obj.textModulesData.slice(0, 2).map((x) => x.body)).toEqual(['الاحتراف', 'قائد']);
+    expect(obj).toMatchObject({ subheader: { defaultValue: { value: 'عضو المجتمع' } } });
+    world({ ...google, wpass_issue: issued(SERIAL, { member: false }) }); // Community Members only
+    expect((await m.onRequestPost({ request: post({ member: true, customerId: 'c1', token: 't', lang: 'en' }), env: G })).status).toBe(409);
   });
 
   test('Google: a changed session is written by the server, with a silent note; a cancelled one goes inactive', async () => {

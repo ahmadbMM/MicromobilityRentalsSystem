@@ -181,6 +181,8 @@ const ROWS = [
   ["PICKUP", "الاستلام", "وصولی", "पिकअप", "পিকআপ", "पिकअप", "PAGKUHA", "RETRAIT", "RECOGIDA", "RETIRADA", "PENGAMBILAN", "ABHOLUNG", "PENGAMBILAN", "受け取り", "ПОЛУЧЕНИЕ", "取货"],
   // the member card (2026-12-25); its levels are the app's own words (tier*), "Elite" with the Victory Lap's divisions
   ["MEMBER", "العضو", "رکن", "सदस्य", "সদস্য", "सदस्य", "MIYEMBRO", "MEMBRE", "MIEMBRO", "MEMBRO", "AHLI", "MITGLIED", "ANGGOTA", "メンバー", "УЧАСТНИК", "会员"],
+  ["COMMUNITY MEMBER", "عضو المجتمع", "کمیونٹی رکن", "समुदाय सदस्य", "কমিউনিটি সদস্য", "समुदाय सदस्य", "MIYEMBRO NG KOMUNIDAD", "MEMBRE DE LA COMMUNAUTÉ", "MIEMBRO DE LA COMUNIDAD", "MEMBRO DA COMUNIDADE", "AHLI KOMUNITI", "COMMUNITY-MITGLIED", "ANGGOTA KOMUNITAS", "コミュニティメンバー", "УЧАСТНИК СООБЩЕСТВА", "社区会员"],
+  ["MEMBER SINCE", "عضو منذ", "رکنیت کا آغاز", "सदस्यता की शुरुआत", "সদস্য হয়েছেন", "सदस्य भएको", "MIYEMBRO MULA", "MEMBRE DEPUIS", "MIEMBRO DESDE", "MEMBRO DESDE", "AHLI SEJAK", "MITGLIED SEIT", "ANGGOTA SEJAK", "メンバー登録", "УЧАСТНИК С", "入会时间"],
   ["LEVEL", "المستوى", "درجہ", "स्तर", "স্তর", "स्तर", "ANTAS", "NIVEAU", "NIVEL", "NÍVEL", "TAHAP", "LEVEL", "LEVEL", "レベル", "УРОВЕНЬ", "等级"],
   ["TITLE", "اللقب", "خطاب", "उपाधि", "উপাধি", "उपाधि", "TITULO", "TITRE", "TÍTULO", "TÍTULO", "GELARAN", "TITEL", "GELAR", "称号", "ТИТУЛ", "称号"],
   ["NEXT RIDE", "الجولة القادمة", "اگلی سواری", "अगली राइड", "পরবর্তী রাইড", "अर्को राइड", "SUSUNOD NA RIDE", "PROCHAINE SORTIE", "PRÓXIMA SALIDA", "PRÓXIMO PASSEIO", "KAYUHAN SETERUSNYA", "NÄCHSTE FAHRT", "GOWES BERIKUTNYA", "次のライド", "СЛЕДУЮЩИЙ ЗАЕЗД", "下次骑行"],
@@ -251,6 +253,13 @@ export function fmtDayShort(lang, iso) {
   if (!d) return "";
   if (lang === "en") return `${EN_DAYS[d.getUTCDay()].slice(0, 3)} ${d.getUTCDate()} ${EN_MONTHS[d.getUTCMonth()].slice(0, 3)}`;
   return _fmt(lang, { weekday: "short", day: "numeric", month: "short" }, d) || fmtDayShort("en", iso);
+}
+/** "Sep 2026" from an ISO day: the month a member joined. */
+export function fmtMonth(lang, iso) {
+  const d = _isoDay(iso);
+  if (!d) return "";
+  if (lang === "en") return `${EN_MONTHS[d.getUTCMonth()].slice(0, 3)} ${d.getUTCFullYear()}`;
+  return _fmt(lang, { month: "short", year: "numeric" }, d) || fmtMonth("en", iso);
 }
 /** "Saturday 12 December 2026" from an ISO day; "" when it is not one. */
 export function fmtDayLong(lang, iso) {

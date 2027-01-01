@@ -34,7 +34,7 @@
 import { zipSync } from 'fflate';
 import { PASS_IMAGES, RIDE_IMAGES } from './pass-images.js';
 import { WWDR_G4_B64 } from './wwdr-g4.js';
-import { fmtDayLong, fmtDayShort, fmtSar, fmtTime, lprojFiles, passLang, tr } from './pass-i18n.js';
+import { fmtDayLong, fmtDayShort, fmtMonth, fmtSar, fmtTime, lprojFiles, passLang, tr } from './pass-i18n.js';
 import { b64ToBytes, certPemToDer, importSigner, keyPemToPkcs8, openP12, sha1hex, signDetached } from './sign.js';
 
 // A legacy key is a token and goes in Authorization too; a publishable or secret key (sb_...) goes in apikey alone (2026-12-26).
@@ -1353,8 +1353,8 @@ async function _issue(request, env, args, head) {
 }
 
 // ── The member card ──
-// A community member's name, rides level (the app's _mrTier) and title, and the next ride they hold: what their own
-// account page shows. Its code is the card's own (MMM-<16 hex>), which the staff scanner turns into the booking of the day.
+// A Community Member's, and nobody else's (2027-01-01): the name, the rides level (the app's _mrTier), the title, the month
+// they joined and the next ride they hold. Its code is the card's own (MMM-<16 hex>), which the staff scanner turns into the booking of the day.
 const TIERS = [[0, "Newcomer"], [3, "Regular"], [10, "Pro"], [25, "Elite"], [50, "Legend"]];
 async function memberPass(request, body, env, passTypeId, teamId) {
   const { customerId, token } = body;
@@ -1383,6 +1383,7 @@ function _memberPass(d, cfg, lang) {
   const skin = RIDES.saturday_member;
   const code = `MMM-${cfg.live.serial.slice(-16)}`;
   const member = d.member === true;
+  const since = member && /^\d{4}-\d{2}$/.test(String(d.since || "")) ? fmtMonth(lang, `${d.since}-15`) : "";
   const tier = TIERS.filter((x) => (Number(d.rides) || 0) >= x[0]).pop()[1];
   const title = d.title && typeof d.title === "object" ? _pmText((lang === "ar" && d.title.ar) || d.title.en || d.title.ar, 40) : "";
   const sess = member && d.next && typeof d.next === "object" ? d.next : null;
@@ -1407,12 +1408,12 @@ function _memberPass(d, cfg, lang) {
     barcode: { format: "PKBarcodeFormatQR", message: code, messageEncoding: "iso-8859-1", altText: code },
     generic: {
       headerFields: [],
-      primaryFields: [{ key: "name", label: T("MEMBER"), value: _pmText(d.name, 60) || "MicroMobility" }],
+      primaryFields: [{ key: "name", label: T("COMMUNITY MEMBER"), value: _pmText(d.name, 60) || "MicroMobility" }],
       secondaryFields: member ? [
         { key: "tier", label: T("LEVEL"), value: T(tier) },
         ...title ? [{ key: "title", label: T("TITLE"), value: title }] : []
       ] : [],
-      auxiliaryFields: member ? [{ key: "next", label: T("NEXT RIDE"), value: sess ? [fmtDayShort(lang, day), at].filter(Boolean).join(" \xB7 ") : T("No ride booked") }] : [],
+      auxiliaryFields: member ? [{ key: "next", label: T("NEXT RIDE"), value: sess ? [fmtDayShort(lang, day), at].filter(Boolean).join(" \xB7 ") : T("No ride booked") }, ...since ? [{ key: "since", label: T("MEMBER SINCE"), value: since }] : []] : [],
       backFields: [
         ...sess ? [{ key: "next_b", label: T("Next ride"), value: [_pmText(sess.title) || RIDES[_rideOf(sess)]?.venue || "", [fmtDayLong(lang, day), at].filter(Boolean).join(" \xB7 ")].filter(Boolean).join("\n") }] : [],
         { key: "app", label: T("Your bookings"), value: app, attributedValue: `<a href="${_attr(app)}">${T("Open MicroMobility Experiences")}</a>` },

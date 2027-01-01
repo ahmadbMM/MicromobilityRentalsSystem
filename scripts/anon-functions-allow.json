@@ -243,6 +243,7 @@
  "customer_birthday_week",
  "customer_cake",
  "customer_came_from",
+ "customer_card_replace",
  "customer_care_mine",
  "customer_change_password",
  "customer_claim_get",

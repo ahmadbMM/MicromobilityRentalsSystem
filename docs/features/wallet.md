@@ -76,9 +76,12 @@ how a deploy is checked without a booking.
   of another rider or a bike count sends nothing. Apple needs the binding `PASS_APNS` (`scripts/wallet/apns-worker`, OPERATIONS-TODO 2c).
 - **Silent.** No `changeMessage` on Apple, no `TEXT_AND_NOTIFY` on Google: the owner decides. A moved Google pass carries a TEXT note.
 - **The member card** (`{member:true}`; kind `member`): name, level (the app's tiers), title, next confirmed ride or "No ride booked".
-  No totals. Its tile is on the account page (`_mcPaint`, rider part `locked`) once `customer_member_card` says yes. Its code
+  Community Members only. It is drawn at the top of Account (`_mcdPaint`, rider part `mcard`, kept in `mm_mcard` for no signal) from
+  `customer_member_card`; the same code on every phone (`mcard`), until Replace my card (`customer_card_replace`) ends it. Its code
   `MMM-<16 hex>` is the card's own; `staff_member_card` answers the ticket code of that member's booking of the day and the scanner reads
-  on as if the ticket had been scanned (`_mcScan`). Volunteers and the Bike crew cannot use it. tests/wallet-updates.spec.ts, tests/member-card.spec.ts.
+  on as if the ticket had been scanned (`_mcScan`). Admins, the owner, managers and the front desk get the whole account instead
+  (`staff_card_view`, staff part `mcard`): today first, unpaid, Check in, Add product, Add locker; each scan is kept a year (`mcard_scans`).
+  A replaced card, or one whose holder left the community, says so and opens nothing. Volunteers and the Bike crew cannot use it. tests/wallet-updates.spec.ts, tests/member-card.spec.ts.
 
 ## Tickets and Wallet passes in their event's colours (2026-10-06)
 

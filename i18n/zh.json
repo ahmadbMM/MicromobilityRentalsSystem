@@ -2909,7 +2909,6 @@
   "grpAgainBtn": "再次使用同一组人",
   "grpAgainToast": "已填入您的同伴。只需确认即可。",
   "wtHereAt": "{0} 已到达",
-  "mcAdd": "将会员卡添加到 Wallet",
   "tzRiyadh": "{0}（利雅得时间）",
   "mdRow": "下载我的数据",
   "catPhotos": "照片",
@@ -2952,5 +2951,19 @@
   "mgoPick": "请选择场次数量和结束日期。",
   "mgoLow": "请选择大于已完成场次的数字。",
   "mgoRemove": "移除目标",
-  "mgoRemoveQ": "移除此目标？"
+  "mgoRemoveQ": "移除此目标？",
+  "mcdMember": "社区会员",
+  "mcdLevel": "等级",
+  "mcdTitle": "称号",
+  "mcdSince": "入会时间",
+  "mcdNext": "下次骑行",
+  "mcdNone": "没有已预订的骑行",
+  "mcdQr": "会员卡二维码",
+  "mcdOpen": "会员卡",
+  "mcdRep": "更换我的卡",
+  "mcdRepT": "要更换您的卡吗？",
+  "mcdRepB": "您当前的二维码将失效，Wallet 中的卡也会失效。",
+  "mcdRepY": "更换",
+  "mcdDone": "您的卡已有新的二维码。",
+  "mcdBusy": "您今天已多次更换会员卡。请明天再试。"
 }

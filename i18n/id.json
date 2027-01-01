@@ -2909,7 +2909,6 @@
   "grpAgainBtn": "Rombongan yang sama lagi",
   "grpAgainToast": "Rombongan Anda sudah terisi. Tinggal konfirmasi.",
   "wtHereAt": "Di sini sejak {0}",
-  "mcAdd": "Tambahkan kartu anggota ke Wallet",
   "tzRiyadh": "{0} waktu Riyadh",
   "mdRow": "Unduh data saya",
   "catPhotos": "Foto",
@@ -2952,5 +2951,19 @@
   "mgoPick": "Pilih jumlah sesi dan tanggal akhir.",
   "mgoLow": "Pilih angka di atas jumlah sesi yang sudah selesai.",
   "mgoRemove": "Hapus target",
-  "mgoRemoveQ": "Hapus target ini?"
+  "mgoRemoveQ": "Hapus target ini?",
+  "mcdMember": "Anggota Komunitas",
+  "mcdLevel": "Level",
+  "mcdTitle": "Gelar",
+  "mcdSince": "Anggota sejak",
+  "mcdNext": "Gowes berikutnya",
+  "mcdNone": "Belum ada gowes yang dipesan",
+  "mcdQr": "Kode QR kartu",
+  "mcdOpen": "Kartu anggota",
+  "mcdRep": "Ganti kartu saya",
+  "mcdRepT": "Ganti kartu Anda?",
+  "mcdRepB": "Kode QR Anda saat ini berhenti berfungsi, termasuk kartu di Wallet.",
+  "mcdRepY": "Ganti",
+  "mcdDone": "Kartu Anda memiliki kode QR baru.",
+  "mcdBusy": "Anda sudah beberapa kali mengganti kartu hari ini. Coba lagi besok."
 }

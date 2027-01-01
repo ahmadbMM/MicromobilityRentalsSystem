@@ -109,6 +109,7 @@ async function _ctRecord(){
   finally{S._ctBusy=false;}
   toast(t('cashReceiptRecorded'));
   renderCashier();
+  if(S._mcvBack&&custId&&S._mcvBack.cid===custId)_mcvReturn(); // back to the member card the sale was opened from (2027-01-01)
 }
 // The session the till sells for: the one picked, else tonight's ride as Bookings opens on (the first open session in date order
 // was often last week's), else the shop when there is no ride at all (2026-10-09).

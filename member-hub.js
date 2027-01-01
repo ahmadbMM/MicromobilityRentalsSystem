@@ -413,6 +413,7 @@ function _feedHtml(c, d, stale) {
   };
   const on = _hubSecOf(parts);
   return [
+    dep.card ? `<button type="button" class="hub-card hub-mcd" data-on-click="${_on('_mcdOpen')}">${_cuIc('wallet', 20)}<span>${esc(dep.cardLabel())}</span>${_cuIc('go', 16, 1)}</button>` : '', // the member card's way in (2027-01-01)
     _hubSecsHtml(parts, on),
     stale ? `<div class="hub-card hub-stale" role="status"><span>${_hT('stale')}</span><button type="button" class="btn-secondary btn-sm" data-on-click="${_on('_hubRetry')}">${_hT('retry')}</button></div>` : '',
     d.birthday ? `<div class="hub-card hub-bday">${_cuIc('gift', 20)}<strong>${esc(_hF('bday', String((c && c.name) || '').trim().split(/\s+/)[0] || ''))}</strong></div>` : '',
