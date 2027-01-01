@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-4e6847b46c';
+const CACHE = 'mmcq-c08142e885';
 // The build this worker came with (25 December 2026): the hash in the cache's name is also the mark its page carries,
 // <meta name="mm-build" content="...">. scripts/build-html.mjs makes it from every file a phone can hold, so two pages
 // with one mark are one release. The live site sends / with no ETag and no two answers of it are the same bytes
