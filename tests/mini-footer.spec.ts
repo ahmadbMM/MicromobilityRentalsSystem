@@ -6,8 +6,8 @@ import { stubSupabase, loginCustomer, waitForSb } from './helpers/supabase';
 const plain = (s: string) => s.replace(/[\u2060\u00a0]/g, (m) => (m === '\u00a0' ? ' ' : ''));
 
 
-// The rentals pages carry a mini footer: brand + tagline, three ways to reach the booth,
-// where and when it is, three policy links, four socials, the legal line with the VAT number.
+// The rentals pages carry a mini footer: the brand with where and when the office is, the ways to
+// reach it, the two help numbers, then the legal line (year, VAT number, Privacy Notice) and four socials.
 // Dark on the light site by design. No newsletter, no shop columns, no payment logos.
 
 // Signed in: for a signed-out visitor the sign-in page is the first page and the footer
@@ -33,7 +33,7 @@ test('carries exactly the spec content, and nothing of the full footer', async (
   await expect(f).not.toContainText('Help Center');
   await expect(f).not.toContainText('Privacy Policy');
   await expect(f).not.toContainText('Terms & Conditions');
-  await expect(f).toContainText('© 2026 MicroMobility. All Rights Reserved');
+  await expect(f).toContainText(`© ${await page.evaluate('new Date().getFullYear()')} MicroMobility. All Rights Reserved`);
   await expect(f).toContainText('VAT No. 312555068900003');
   const txt = await f.innerText();
   expect(txt).not.toMatch(/newsletter|subscribe/i);           // full-footer things stay out
@@ -130,4 +130,22 @@ test('Community and Saturday Social Ride inquiries have their own number, in the
     await expect.poll(() => page.evaluate(`(()=>{const r=document.getElementById('acc-community-row'),b=r.getBoundingClientRect(),n=r.querySelector('bdi').getBoundingClientRect();
       return r.scrollWidth<=r.clientWidth&&n.width>60&&n.left>=b.left&&n.right<=b.right;})()`)).toBe(true);
   }
+});
+
+test('three groups side by side on a computer, and nothing cut or off the page in any language or width', async ({ page }) => {
+  const tops = () => page.evaluate(`[...document.querySelectorAll('.mf-inner > *')].map(e=>Math.round(e.getBoundingClientRect().top))`) as Promise<number[]>;
+  expect(new Set(await tops()).size).toBe(1);
+  await expect(page.locator('#mf-h-contact')).toHaveText('Contact');
+  await expect(page.locator('#mf-h-help')).toHaveText('Help');
+  for (const l of ['ar', 'de', 'es', 'ur', 'en']) {
+    await page.evaluate(`setLang('${l}')`);
+    for (const width of [768, 1100, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect.poll(() => page.evaluate(`[...document.querySelectorAll('#app-footer a,#app-footer span,#app-footer h2')].filter(e=>{
+        const r=e.getBoundingClientRect();return r.left<0||r.right>innerWidth||r.height<1;}).length`), `${l} ${width}`).toBe(0);
+    }
+  }
+  await page.evaluate(`setLang('ar')`);
+  await expect(page.locator('#mf-h-contact')).toHaveText('التواصل');
+  await expect(page.locator('#mf-h-help')).toHaveText('المساعدة');
 });

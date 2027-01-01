@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-67902155dd';
+const CACHE = 'mmcq-22062e1689';
 // The build this worker came with (25 December 2026): the hash in the cache's name is also the mark its page carries,
 // <meta name="mm-build" content="...">. scripts/build-html.mjs makes it from every file a phone can hold, so two pages
 // with one mark are one release. The live site sends / with no ETag and no two answers of it are the same bytes
@@ -50,14 +50,14 @@ const RIDER_PARTS = ["./rider-parts/blood.js?v=477f3a9147","./rider-parts/blood.
 // file of the site, so the next version is installed with that language's new words and opens in it with no signal.
 const LANG_V = {"ar":"ae2e9dd5da","bn":"b1b0512b3c","de":"87d0ddddaa","es":"08f24341be","fr":"add714d88c","hi":"4e87382578","id":"499029a0bd","ja":"17e4e5e17a","ms":"6b0810c01c","ne":"0d0f4bcf88","pt":"117975a026","ru":"a284b4e71c","tl":"e5c9364014","ur":"06803607e2","zh":"25815bd418"};
 const LANG_KEY = '/__mm-lang';
-const APP_JS = './app.js?v=6252b5b232';
-const APP_CSS = './app.css?v=a5ee2fc016';
+const APP_JS = './app.js?v=fa2a481a79';
+const APP_CSS = './app.css?v=68ce116fcf';
 const SHELL = [
   SHELL_KEY,
   APP_JS,
   APP_CSS,
   ...RIDER_PARTS,
-  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=ecfc54cbda']),
+  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=d78a7af6b8']),
   // The staff scanner's QR reader (2026-12-22): an iPhone has no BarcodeDetector, so every scan there needs jsQR, and a
   // booth with a bad signal could not load it for the first scan of the night. Staff hosts only, as the staff half is.
   ...(LIVE_CUSTOMER_HOST ? [] : ['./vendor/jsqr-1.4.0.min.js', './vendor/jsqr-worker-1.js', './manifest-staff.json']),

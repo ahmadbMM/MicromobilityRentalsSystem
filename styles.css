@@ -305,25 +305,34 @@
     #view-staff .view-main{max-width:min(1600px,96vw);}
     body.view-staff #app-footer{display:none;}
     /* ── Mini footer ─────────────────────────────────────────────────────────
-       The rentals pages carry only what a rider booking a session needs: brand,
-       three ways to reach the booth, where and when it is, three policy links,
-       four socials, the legal line. The full footer (newsletter, shop columns,
-       payment logos) belongs to the marketing site, not here.
-       Deliberately DARK on the light site — the dark footer surface is locked
-       design language. Fonts are the page's own (--face) and IBM
-       Plex Sans Arabic (already loaded; the CSP allows no Google Fonts). */
+       What a rider booking a session needs: the brand with where and when the office is,
+       the ways to reach it, the two help numbers, and a legal line with the four socials.
+       The full footer (newsletter, shop columns, payment logos) belongs to the marketing
+       site, not here. A computer's and a tablet's only: a phone has none (below 768px).
+       Deliberately DARK on the light site — the dark footer surface is locked design
+       language. Fonts are the page's own (--face) and IBM Plex Sans Arabic. */
     #app-footer.mini-footer{
       background:#111511;color:#d5dbd6;border-top:1px solid rgba(255,255,255,.12);
-      padding:22px 7vw 14px;margin-top:auto;font-size:var(--fs-13,13px);} /* auto: body is a flex column, so the footer sits at the page bottom; the 48px of air above it sits on the views */
-    .mf-inner{max-width:1440px;margin:0 auto;display:flex;align-items:center;
-      justify-content:space-between;gap:18px 28px;flex-wrap:wrap;}
-    .mf-brand{display:flex;align-items:center;gap:12px;min-width:0;}
-    .mf-logo{height:52px;width:auto;}
-    .mf-info{display:flex;flex-direction:column;gap:4px;min-width:0;}
-    .mf-contact{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-    .mf-contact a{color:#d5dbd6;text-decoration:none;font-weight:var(--fw-label,600);
-      display:inline-flex;align-items:center;min-height:44px;}
-    .mf-contact a:hover{color:var(--mm-green-neon);}
+      padding:40px 7vw 16px;margin-top:auto;font-size:var(--fs-14,14px);} /* auto: body is a flex column, so the footer sits at the page bottom; the 48px of air above it sits on the views */
+    .mf-inner{max-width:1160px;margin:0 auto;display:grid;align-items:start;
+      grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 40px;}
+    .mf-brand{grid-column:1/-1;display:flex;align-items:center;gap:24px;min-width:0;}
+    .mf-logo{height:88px;width:auto;flex:none;}
+    .mf-place,.mf-col{display:flex;flex-direction:column;align-items:flex-start;min-width:0;}
+    .mf-h{margin:0 0 4px;font-size:var(--fs-13,13px);line-height:1.4;font-weight:var(--fw-label,600);color:#8a938c;}
+    /* a row: its icon, then its words; the whole row is the finger's landing zone */
+    .mf-row{display:flex;align-items:center;gap:10px;min-height:44px;line-height:1.45;color:#d5dbd6;text-decoration:none;}
+    .mf-ic{width:18px;height:18px;flex:none;color:#70C175;}
+    a.mf-row,.mf-ask{font-weight:var(--fw-label,600);transition:color var(--t-base);}
+    .mf-ask{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:44px;padding:6px 0;line-height:1.45;color:#d5dbd6;text-decoration:none;}
+    .mf-ask .mf-ltr{align-self:flex-start;}
+    .mf-lbl{font-size:var(--fs-13,13px);font-weight:var(--fw-body,400);color:#8a938c;}
+    a.mf-row:hover,.mf-ask:hover,#mf-privacy:hover{color:var(--mm-green-neon);}
+    #app-footer a:focus-visible{outline:2px solid var(--mm-green-neon);outline-offset:2px;border-radius:var(--r-tag,6px);}
+    @media(min-width:1024px){
+      .mf-inner{grid-template-columns:minmax(0,2fr) auto minmax(0,1.2fr);gap:40px 56px;}
+      .mf-brand{grid-column:auto;}
+    }
     /* Privacy Notice (showPrivacyNotice): long legal text, so it scrolls inside the box and
        its tables scroll sideways on a phone instead of squeezing the columns to nothing. */
     .pv-box{max-width:760px;width:100%;max-height:calc(88vh / var(--sf-z,1));overflow-y:auto;}
@@ -356,41 +365,25 @@
       .pv-t td:first-child{font-weight:var(--fw-strong,800);}
       .pv-t td:not(:first-child)::before{content:attr(data-label);display:block;font-size:var(--fs-12,10.5px);font-weight:var(--fw-strong,800);letter-spacing:.3px;color:var(--muted);text-transform:uppercase;margin-bottom:1px;}
     }
-    .mf-dot{color:#8a938c;}
-    .mf-addr{color:#8a938c;text-decoration:none;display:inline-flex;align-items:center;min-height:24px;}
-    .mf-addr:hover{color:var(--mm-green-neon);}
-    .mf-hours{color:#8a938c;}
     .mf-social{display:flex;align-items:center;gap:4px;}
     /* 44px touch targets around 40px visual circles: the circle is the look,
        the anchor is the finger's landing zone. */
     .mf-social a{display:flex;align-items:center;justify-content:center;
       width:44px;height:44px;text-decoration:none;flex-shrink:0;}
     .mf-circle{display:flex;align-items:center;justify-content:center;
-      width:40px;height:40px;border-radius:50%;background:var(--mm-green-ink);color:var(--mm-offwhite);
-      transition:background var(--t-base),transform var(--t-base);}
+      width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.22);color:#d5dbd6;
+      transition:background var(--t-base),border-color var(--t-base),color var(--t-base);}
     .mf-circle svg{width:18px;height:18px;}
-    .mf-social a:hover .mf-circle{background:#0FA463;transform:translateY(-2px);}
-    .mf-social a:focus-visible .mf-circle{outline:2px solid var(--mm-green-neon);outline-offset:2px;}
+    .mf-social a:hover .mf-circle{background:var(--mm-green-ink);border-color:var(--mm-green-ink);color:var(--mm-offwhite);}
     /* Latin-rendered runs (phone, email, VAT) hold their direction inside RTL. */
     .mf-ltr{direction:ltr;unicode-bidi:embed;}
-    .mf-bottom{max-width:1440px;margin:12px auto 0;padding-top:10px;
+    .mf-bottom{max-width:1160px;margin:28px auto 0;padding-top:12px;
       border-top:1px solid rgba(255,255,255,.12);
-      display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+      display:flex;align-items:center;justify-content:space-between;gap:8px 24px;
       color:#8a938c;font-size:var(--fs-12,12px);}
+    .mf-legal{display:flex;align-items:center;gap:0 20px;flex-wrap:wrap;min-width:0;}
     .mf-bottom .footer-copy{color:#8a938c;}
-    @media(max-width:767px){
-      #app-footer.mini-footer{padding:16px 16px 12px;}
-      .mf-inner{flex-direction:column;align-items:flex-start;gap:8px;}
-      /* Each contact is its own full-width 44px row — the dot separators exist for the
-         single desktop line and only produce dangling punctuation once things wrap. */
-      .mf-contact{flex-direction:column;align-items:stretch;gap:0;width:100%;}
-      .mf-contact .mf-dot{display:none;}
-      .mf-contact a{min-height:44px;width:100%;}
-      .mf-addr{min-height:44px;}
-      .mf-social{padding-top:2px;}
-      .mf-bottom{justify-content:flex-start;text-align:start;row-gap:2px;}
-      .mf-bottom .mf-dot{display:none;}   /* same dangling-dot cure once the legal line wraps */
-    }
+    #mf-privacy{display:inline-flex;align-items:center;min-height:44px;color:#d5dbd6;font-weight:var(--fw-label,600);text-decoration:none;}
     .footer-copy{font-size:var(--fs-12,10.5px);color:var(--muted);font-weight:var(--fw-label,600);letter-spacing:.2px;}
     .tab-panel{display:none;}
     .tab-panel.active{display:block;}
@@ -17003,7 +16996,7 @@ body.view-staff #tab-analytics .an-range-fields .result-count{align-self:center;
 
 /* ── The Dashboard (s_dash): one main figure, three that support it, alerts with marks and counts ── */
 body.view-staff .dash-top{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0 0 16px;}
-@media(min-width:1100px){body.view-staff .dash-top{grid-template-columns:minmax(0,1.5fr) minmax(0,3fr);}}
+@media(min-width:1024px){body.view-staff .dash-top{grid-template-columns:minmax(0,1.5fr) minmax(0,3fr);}}
 body.view-staff .dash-top>.dash-kpis{margin:0;}
 body.view-staff .dash-hero{display:flex;flex-direction:column;align-items:stretch;gap:9px;min-width:0;padding:16px 18px;border:1px solid var(--sf-line2);
   border-radius:var(--sf-r-card);background:var(--sf-card);color:var(--text);font:inherit;text-align:start;cursor:pointer;box-shadow:var(--sf-sh-lift);}
