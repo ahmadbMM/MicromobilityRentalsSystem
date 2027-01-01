@@ -1306,9 +1306,10 @@
     .tag-brand .tag-logo-staff,.cmy-cf-staff .tag-logo-staff{background-color:var(--tg-staff-ink);}
     /* BBG (2026-12-31): the official mark in the brand's green on a white plate with a gold metal border (the user: "let the
        bbg tag to be a green micromobility logo on a white background with golden borders", then look C of six). The plate is
-       the logo itself, so a chip, a picker button and the mark after a name all show it; a chip around it wears nothing. */
+       the logo itself, so a chip, a picker button and the mark after a name all show it; a chip around it wears nothing. A rectangle since
+       2027-01-01 (the user: "make the bbg badge rectangular not oval"). */
     body.view-staff{--tg-bbg:#fff;--tg-bbg-ink:var(--mm-green-ink);--tg-bbg-gold:linear-gradient(135deg,#8a6416,#f3dc92 30%,#b8882a 55%,#fbeeb8 75%,#93691a);}
-    .tag-logo-bbg{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:36px;height:22px;border:2px solid transparent;border-radius:var(--sf-r-pill);background:linear-gradient(var(--tg-bbg),var(--tg-bbg)) padding-box,var(--tg-bbg-gold) border-box;vertical-align:middle;-webkit-mask:none;mask:none;}
+    .tag-logo-bbg{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:36px;height:22px;border:2px solid transparent;border-radius:var(--sf-r-xs);background:linear-gradient(var(--tg-bbg),var(--tg-bbg)) padding-box,var(--tg-bbg-gold) border-box;vertical-align:middle;-webkit-mask:none;mask:none;}
     .tag-logo-bbg::before{content:'';width:14.7px;height:13px;background:var(--tg-bbg-ink);-webkit-mask:url('assets/tag-mm.svg') center/contain no-repeat;mask:url('assets/tag-mm.svg') center/contain no-repeat;}
     .am-chip.tag-brand.cmy-tc:has(.tag-logo-bbg){padding:0;border:0;background:none;color:inherit;}
     .am-chip.tag-brand{color:#fff;gap:6px;padding:3px 10px;}
@@ -11550,7 +11551,7 @@ body:not(.view-staff) #tab-account .acc-id-ph{width:56px;height:56px;border-radi
 body:not(.view-staff) #tab-account .acc-id-in{display:inline-flex;align-items:center;justify-content:center;background:var(--go-wash);color:var(--go);font-size:var(--fs-20);font-weight:var(--fw-title);}
 body:not(.view-staff) #tab-account .acc-id-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
 body:not(.view-staff) #tab-account .acc-id-n{font-size:var(--fs-20);font-weight:var(--fw-title);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-body:not(.view-staff) #tab-account .bbg-mk{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:36px;height:22px;margin-inline-start:4px;vertical-align:middle;border:2px solid transparent;border-radius:var(--r-pill);background:linear-gradient(var(--bbg-plate),var(--bbg-plate)) padding-box,var(--bbg-gold) border-box;}
+body:not(.view-staff) #tab-account .bbg-mk{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:36px;height:22px;margin-inline-start:4px;vertical-align:middle;border:2px solid transparent;border-radius:var(--r-mark);background:linear-gradient(var(--bbg-plate),var(--bbg-plate)) padding-box,var(--bbg-gold) border-box;}
 body:not(.view-staff) #tab-account .bbg-mk::before{content:'';width:14.7px;height:13px;background:var(--mm-green-ink);-webkit-mask:url('assets/tag-mm.svg') center/contain no-repeat;mask:url('assets/tag-mm.svg') center/contain no-repeat;}
 body:not(.view-staff) #tab-account .acc-id-s{font-size:var(--fs-15);color:var(--ink-2);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 body:not(.view-staff) #tab-account :is(.acc-id,.acc-row)>.cu-ic:last-child{flex:none;color:var(--ink-3);}

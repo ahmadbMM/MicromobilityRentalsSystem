@@ -50,6 +50,7 @@ test.describe('@staff:tags The BBG tag', () => {
     const chip = page.locator('#am-cust-rows .am-chip.tag-brand', { has: page.locator('.tag-logo-bbg') }).first();
     await expect(chip.locator('.tag-logo-bbg')).toHaveCSS('background-image', /linear-gradient/);
     await expect(chip).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(chip.locator('.tag-logo-bbg')).toHaveCSS('border-radius', '4px'); // a rectangle, not an oval (the user, 2027-01-01)
     await expect(chip).toHaveAttribute('title', 'BBG');
     await page.evaluate(`showEditCustomerModal('v1')`);
     await expect(page.locator('#new-acct-modal .cmy-cf-bbg')).toContainText('everything on the house');
@@ -110,6 +111,7 @@ test('an owner\'s own app: every session open, everything free, the chip beside 
   expect(await page.evaluate(`[priceForType('Road'),priceForType('Road Carbon'),_regTypeHidden('Road Carbon'),_evSeatPrice(_sessGet('${PAINT}')),_sessFromPrice(_sessGet('${LIVE}'))]`)).toEqual([0, 0, false, 0, 'Free']);
   await page.evaluate(`setCustTab('account')`);
   await expect(page.locator('#tab-account .acc-id-n .bbg-mk')).toHaveAttribute('aria-label', 'BBG');
+  await expect(page.locator('#tab-account .acc-id-n .bbg-mk')).toHaveCSS('border-radius', '4px');
   // signed out: the sessions read as everyone sees them
   await page.evaluate(`S.loggedIn=null;clearSession();_bbgLay()`);
   expect(await page.evaluate(`[_sessGet('${FULL}').status,priceForType('Road')]`)).toEqual(['full', 75]);
