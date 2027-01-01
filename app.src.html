@@ -29010,7 +29010,7 @@ function _mrBadgesBody(cust,list){
   </button>${open?`<div class="mr-badges" id="mr-badges-lk">${tiles(lk)}</div>`:''}`:''}${_bdrMineHtml(cust,list)}`;
 }
 function _mrBadgesPaint(){const h=document.getElementById('mr-badges-host'),c=S.loggedIn,f=document.activeElement,at=f&&f.id==='mr-bdg-q'?f.selectionStart:null;if(h&&c)h.outerHTML=_mrBadgesRow(c);
-  if(at!=null){const i=document.getElementById('mr-bdg-q');if(i){i.focus();i.setSelectionRange(at,at);}} // a search being typed stays in handif(h)_lkPart(_acbRun);
+  if(at!=null){const i=document.getElementById('mr-bdg-q');if(i){i.focus();i.setSelectionRange(at,at);}}if(h)_lkPart(_acbRun); // a search being typed stays in hand
   const l=document.getElementById('mr-streak');if(l&&c)l.outerHTML=_mrStreakLine(getQueue().filter(e=>e.customerId===c.id&&_rideCompleted(e)&&!_ncRide(e)));} // the weeks held came after Stats was drawn
 function _mrBadgesMore(){S._bdgMore=!S._bdgMore;_mrBadgesPaint();const b=document.getElementById('mr-badges-more');if(b)b.focus();}
 // Tapping a badge explains how to earn it (and shows progress on locked ones); a given one says who
