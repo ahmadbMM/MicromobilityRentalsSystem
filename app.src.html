@@ -57707,14 +57707,15 @@ function _commBadges(){
   const head=''; // no line under the title (people round, item 20)
   if(!_bdgOk())return head+_bdgStateHtml();
   const n={};(S.badges||[]).forEach(b=>{n[b.id]=_bdgAllHolders(b).size;});
-  const adm=isAdmin(),ed=S._bdgEdit;
+  const adm=isAdmin(),ed=S._bdgEdit;let shown=0;
   const rows=_bdgSorted().map(b=>{
     const hold=S._bdgHoldId===b.id,ride=S._bdgRideId===b.id,rider=S._bdgRiderId===b.id,del=S._bdgSure==='del|'+b.id;
     const l=b.system&&BDG_LADDER_OF.get(b.slug);
     const meta=[l?t('bdLevelOf').replace('{0}',l[1]+1).replace('{1}',l[0].length):'',b.auto?t('bdgAuto'):'',b.retired?t('bdgRetired'):'',_tn('amHolders',n[b.id]||0)].filter(Boolean).join(' · ');
     const dated=b.rule?`<span class="am-meta bdg-dated">${esc(t('bdgSeasonal'))}: ${esc(_bdgRuleLine(b.rule))}</span>`:'';
     const vis=!_bdgHeldOnly(b,BDG_HELD_ONLY.has(b.slug)),vb=S._bdgVisBusy===b.id;
-    return`<div class="bdg-row${b.retired?' retired':''}" data-badge="${esc(b.id)}">
+    const hit=_bdgSecHit(b);if(hit)shown++;
+    return`<div class="bdg-row${b.retired?' retired':''}" data-badge="${esc(b.id)}"${hit?'':' hidden'}>
       <div class="bdg-item">${_bdgMedal(b.icon,_bdgCol(b))}<div class="bdg-txt"><b>${esc(_bdgName(b))}</b><span class="am-meta">${esc(_bdgDesc(b))}</span><span class="am-meta">${esc(meta)}</span>${dated}</div>
       <div class="bdg-acts">
         <label class="bdg-vis"><input type="checkbox" class="web-toggle" role="switch"${vis?' checked':''} ${adm&&!vb?`data-on-change="${_on("_bdgVisSet",b.id,_P("checked"))}"`:'disabled'}><span>${esc(t('bdgVisSw'))}</span></label>
@@ -57729,8 +57730,17 @@ function _commBadges(){
     </div>`;
   }).join('');
   return head+(adm?`<div class="bdg-top"><button type="button" class="btn-primary btn-sm" data-on-click="${_on("_bdgEditOpen","")}">+ ${t('bdgNewBtn')}</button></div>`:'')
-    +(ed&&!ed.id?_bdgEditForm():'')+`<div class="bdg-rows">${rows}</div>`;
+    +(ed&&!ed.id?_bdgEditForm():'')
+    +`<div class="search-wrap bdg-find">${_artIcon('search',13)}<input type="search" id="bdg-sq" class="search-input" autocomplete="off" aria-controls="bdg-rows" value="${esc(S._bdgSecQ||'')}" placeholder="${esc(t('bdgFind'))}" aria-label="${esc(t('bdgFind'))}" data-on-input="${_on("_bdgSecFind",_P("value"))}"></div>`
+    +`<div class="bdg-rows" id="bdg-rows">${rows}</div><div id="bdg-sq-none" class="am-meta" role="status"${shown?' hidden':''}>${esc(t('mkNoMatch'))}</div>`;
 }
+// The section's search (the user, 2027-01-01: "add a search bar on the badges page, to search for the name of the badge or
+// the description too"): the name and the description as the row shows them, and a made badge's in its other language.
+// Typing hides the rows that do not match, so an open panel and the caret stay as they are.
+function _bdgSecHit(b){return _sxHit([_bdgName(b),_bdgDesc(b),...(b.system?[]:[b.name,b.name_ar,b.description,b.description_ar])],S._bdgSecQ||'');}
+function _bdgSecFind(v){S._bdgSecQ=String(v||'');let n=0;
+  document.querySelectorAll('#bdg-rows>.bdg-row').forEach(w=>{const b=_bdgById(w.dataset.badge),on=!!b&&_bdgSecHit(b);w.hidden=!on;if(on)n++;});
+  const e=document.getElementById('bdg-sq-none');if(e)e.hidden=!!n;}
 // The Badge requests section (the owner, 2026-11-08: "make a dedicated section for it in staff website"; the requests
 // headed People > Badges until then): what riders asked for from their account page (20261108210000), read without the
 // proofs (badge_requests is staff only), each proof read alone when staff open it. Waiting, Given, Declined and All, with

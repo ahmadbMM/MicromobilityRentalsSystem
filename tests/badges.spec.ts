@@ -1002,6 +1002,32 @@ test.describe('@staff:community badge visibility switch', () => {
   const swim = { id: 'bd_swim_instructor', slug: 'swim_instructor', icon: 'swim', color: 'blue', name: 'Swimming Instructor', system: true, auto: false, retired: false, sort: 87, held_only: true };
   const sw = (page: Page, id: string) => page.locator(`#tab-community .bdg-row[data-badge="${id}"] .bdg-vis input[role="switch"]`);
 
+  test('the section\'s search finds a badge by its name or its description, and stays through a repaint', async ({ page }) => {
+    await staff(page);
+    await community(page, 'badges');
+    const q = page.locator('#bdg-sq'), rows = page.locator('#tab-community .bdg-row:visible'), none = page.locator('#bdg-sq-none');
+    await expect(rows).toHaveCount(4);
+    await expect(none).toBeHidden();
+    await q.fill('marsh'); // the name
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toHaveAttribute('data-badge', 'bd_marshal');
+    await q.fill('late ride'); // the description alone
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toHaveAttribute('data-badge', 'bd_cnight');
+    await q.fill('بومة'); // a made badge's Arabic name
+    await expect(rows).toHaveAttribute('data-badge', 'bd_cnight');
+    await page.evaluate('renderCommunity()');
+    await expect(q).toHaveValue('بومة');
+    await expect(q).toBeFocused();
+    await expect(rows).toHaveCount(1);
+    await q.fill('zzqqxx');
+    await expect(rows).toHaveCount(0);
+    await expect(none).toBeVisible();
+    await q.fill('');
+    await expect(rows).toHaveCount(4);
+    await expect(none).toBeHidden();
+  });
+
   test('each badge row has the switch; an admin turns it off and on, and each write is the badge\'s held_only', async ({ page }) => {
     await staff(page, { badges: [...withVis, swim] });
     await community(page, 'badges');

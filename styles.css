@@ -16421,6 +16421,8 @@ body.vol-mode #scan-modal .bkm-srow,body.vol-mode #scan-modal .bkm-srow6,body.vo
 /* ── People (2026-11-06): Customers and Community in one section. The find box over every view, and the
    Everyone / Members / Not members switch above Accounts and Flagged. Square, as every button (rectangular-buttons). */
 #tab-community .ppl-find{position:relative;max-width:520px;margin:12px 0 4px;}
+#tab-community .bdg-find{max-width:520px;margin:0 0 6px;}
+#tab-community .bdg-find .search-input{width:100%!important;max-width:none;box-sizing:border-box;}
 #tab-community .ppl-find .search-input{width:100%!important;max-width:none;box-sizing:border-box;} /* the narrow phone width of .search-input is for toolbars */
 #tab-community .ppl-find .search-input,#tab-community .ppl-find .search-input::placeholder{text-overflow:ellipsis;} /* a long find hint ends in an ellipsis on a phone, not mid-word */
 #tab-community .ppl-res{position:absolute;inset-inline:0;top:100%;z-index:var(--z-sticky);background:var(--s1);border:1px solid var(--border);box-shadow:var(--sh-1);max-height:360px;overflow-y:auto;}
