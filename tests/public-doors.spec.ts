@@ -37,6 +37,7 @@ test.describe('@build the public doors', () => {
   });
 
   test('it asks for everything the SQL names, and only ever with the two requests that change nothing', async () => {
+    test.setTimeout(90_000); // it asks for some 2,250 names three times over; 20 s on a desk's computer, 30 on CI (2027-01-01)
     const { doors } = await mod(), list = doors(), tables: string[] = allow('public-doors-allow.json').tables, fns = new Set<string>(allow('anon-functions-allow.json'));
     for (const t of [...tables, 'customers', 'staff', 'ops_keys']) expect(list.relations).toContain(t);
     for (const f of ['staff_people', 'customer_login']) expect(list.functions.map(([n]) => n)).toContain(f);
@@ -51,10 +52,12 @@ test.describe('@build the public doors', () => {
     });
     await new Promise<void>((ok) => { s.listen(0, '127.0.0.1', () => ok()); });
     const at = `http://127.0.0.1:${(s.address() as AddressInfo).port}`, dir = mkdtempSync(join(tmpdir(), 'mm-doors-')), out = join(dir, 'doors.json');
-    const run = () => new Promise<{ code: number | null; said: string }>((done) => {
-      const p = spawn(process.execPath, [join(ROOT, 'scripts/public-doors.mjs')], { env: { ...process.env, PROBE_DB: at, DOORS_OUT: out } });
+    const run = (db = at, to = out) => new Promise<{ code: number | null; said: string }>((done) => {
+      const p = spawn(process.execPath, [join(ROOT, 'scripts/public-doors.mjs')], { env: { ...process.env, PROBE_DB: db, DOORS_OUT: to } });
       let said = ''; p.stdout.on('data', (d) => { said += d; }); p.stderr.on('data', (d) => { said += d; }); p.on('close', (code) => done({ code, said }));
     });
+    // the database away is no clean night; asked beside the others, as most of it is waiting between tries (port 9 answers nobody)
+    const gone = run('http://127.0.0.1:9', join(dir, 'away.json'));
     try {
       const fine = await run();
       expect(fine).toMatchObject({ code: 0 }); expect(fine.said).toContain('only what is meant to answers');
@@ -66,8 +69,7 @@ test.describe('@build the public doors', () => {
         expect(JSON.parse(readFileSync(out, 'utf8'))).toEqual({ open: [extra], n: 1 });
       }
     } finally { await new Promise((ok) => { s.close(ok); s.closeAllConnections(); }); }
-    // the database away is no clean night
-    const away = await run();
+    const away = await gone;
     expect(away.code).toBe(2); expect(away.said).toContain('too few answers to tell');
   });
 
