@@ -2463,9 +2463,6 @@
     #receipt-edit-modal .sl-refoot{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;}
     /* the nutrition sheet (showNutrition; its backdrop is placed through the CSSOM) */
     #nutrition-modal-backdrop .sl-nbox{max-width:340px;max-height:calc(85vh / var(--sf-z,1));overflow-y:auto;}
-    /* the card is the logo's green in every theme (the user, 2027-01-01), so its words and lines are ink on it, not the theme's */
-    body #nutrition-modal-backdrop .sl-nbox{--text:#111511;--muted:#1f3320;--border:rgba(17,21,17,.3);background:#70C175;border-color:transparent;color:var(--text);}
-    #nutrition-modal-backdrop .sl-nbox .modal-title{color:var(--text);}
     #nutrition-modal-backdrop .sl-nh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;}
     #nutrition-modal-backdrop .sl-m0{margin:0;}
     #nutrition-modal-backdrop .sl-nlab{border:2px solid var(--text);border-radius:var(--r-mark,3px);padding:12px 14px;}
