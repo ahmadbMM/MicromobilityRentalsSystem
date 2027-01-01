@@ -55453,11 +55453,12 @@ function _libNutri(it){
   if(/voss/.test(hay))return(typeof VOSS_NU!=='undefined'?VOSS_NU:null); // VOSS artesian still water
   if(/spada/.test(hay))return(typeof SPADA_NU!=='undefined'?SPADA_NU:null); // Spada zero-calorie sparkling water (same nutrition across options)
   if(/barebells/.test(hay)){ // Barebells protein bars differ by flavour — match the specific one
-    const p=(typeof BAREBELLS_PRESETS!=='undefined'?BAREBELLS_PRESETS:[]).find(x=>hay.includes(x.k.toLowerCase()));
+    const p=(typeof BAREBELLS_PRESETS!=='undefined'?BAREBELLS_PRESETS:[]).find(x=>hay.replace('salted peanut caramel','salted caramel').includes(x.k.toLowerCase())); // the wrapper says Salted Peanut Caramel
     if(p)return p.nu;
   }
   if(/quest/.test(hay)){ // Quest cookies/bars differ by flavour — match the specific one
-    const p=(typeof QUEST_PRESETS!=='undefined'?QUEST_PRESETS:[]).find(x=>hay.includes(x.k.toLowerCase()));
+    const qh=/cookie/.test(hay)?hay.replace(/chocolate/g,'choco'):hay; // a cookie named "Chocolate Chip" took the muffin's label (2027-01-01)
+    const p=(typeof QUEST_PRESETS!=='undefined'?QUEST_PRESETS:[]).find(x=>qh.includes(x.k.toLowerCase()));
     if(p)return p.nu;
   }
   if(/free\s*life/.test(hay)){ // FreeLife Kids gummies share macros; presets carry the per-flavour ingredients
@@ -55476,9 +55477,9 @@ function _libNutri(it){
 }
 // Humantra hydration multi-electrolyte stick, transcribed from the official label (per 1 stick / 3.6 g). Same profile for every flavour.
 const HUMANTRA_NU={serving:'1 stick (3.6 g)',kcal:5,fat_g:0,satfat_g:0,carbs_g:'<1',sugar_g:0,fibre_g:0,protein_g:0,micros:[
-  {n:'Calcium',a:'500',u:'mg',nrv:'4'},
-  {n:'Phosphorus',a:'400',u:'mg',nrv:'3'},
-  {n:'Magnesium',a:'250',u:'mg',nrv:'6'},
+  {n:'Calcium',a:'50',u:'mg',nrv:'4'},
+  {n:'Phosphorus',a:'40',u:'mg',nrv:'3'},
+  {n:'Magnesium',a:'25',u:'mg',nrv:'6'},
   {n:'Zinc',a:'2.5',u:'mg',nrv:'23'},
   {n:'Chromium',a:'50',u:'µg',nrv:'143'},
   {n:'Chloride',a:'260',u:'mg',nrv:'11'},
@@ -55508,9 +55509,9 @@ const BAREBELLS_PRESETS=[
    {n:'Added Sugars',a:'0',u:'g',nrv:''}
  ]}}
 ];
-// Quest protein cookies, per 59 g cookie. Keyed by flavour; list the more specific key first ("Double Choco Chips" contains "Choco Chip").
+// Quest protein cookies, per 59 g cookie. Keyed by flavour; list the more specific key first ("Double Choco Chip" contains "Choco Chip").
 const QUEST_PRESETS=[
- {k:'Double Choco Chips',nu:{serving:'1 cookie (59 g)',kcal:220,fat_g:15,satfat_g:9,carbs_g:21,sugar_g:1,fibre_g:11,protein_g:15,sodium_mg:190,micros:[
+ {k:'Double Choco Chip',nu:{serving:'1 cookie (59 g)',kcal:220,fat_g:15,satfat_g:9,carbs_g:21,sugar_g:1,fibre_g:11,protein_g:15,sodium_mg:190,micros:[
    {n:'Trans Fat',a:'0',u:'g',nrv:''},
    {n:'Cholesterol',a:'35',u:'mg',nrv:'12'},
    {n:'Added Sugars',a:'0',u:'g',nrv:'0'},
@@ -55583,7 +55584,8 @@ function _macroBadge(it,size){
 function _invNutriJson(){
   const src=S._invNutri||{};const nu={};
   ['serving','ingredients'].forEach(k=>{const v=(src[k]==null?'':String(src[k])).trim();if(v)nu[k]=v;});
-  NUTRI_FIELDS.forEach(([k])=>{const v=parseFloat(src[k]);if(!isNaN(v))nu[k]=v;});
+  // "<1" and "4.5–5" are kept as written: read as numbers they were dropped, or cut to 4.5, when the item was saved
+  NUTRI_FIELDS.forEach(([k])=>{const s=String(src[k]==null?'':src[k]).trim();if(/^<\s*\d+(\.\d+)?$|^\d+(\.\d+)?\s*[–-]\s*\d+(\.\d+)?$/.test(s)){nu[k]=s;return;}const v=parseFloat(s);if(!isNaN(v))nu[k]=v;});
   const micros=(src.micros||[]).map(mc=>({n:(mc.n||'').trim(),a:(mc.a==null?'':String(mc.a)).trim(),u:(mc.u||'').trim(),nrv:(mc.nrv==null?'':String(mc.nrv)).trim()})).filter(mc=>mc.n&&(mc.a||mc.nrv));
   if(micros.length)nu.micros=micros;
   return Object.keys(nu).length?JSON.stringify(nu):null;
@@ -55597,7 +55599,7 @@ const VW_PRESETS=[
  {k:'Recover',name:'Vitamin Well Recover',nu:{serving:'500 ml bottle',kcal:85,fat_g:0,satfat_g:0,carbs_g:21,sugar_g:21,fibre_g:0,protein_g:0,salt_g:0.13,micros:[{n:'Vitamin D',a:'7.5',u:'µg',nrv:'150'},{n:'Vitamin E',a:'7.2',u:'mg',nrv:'60'},{n:'Niacin',a:'8.0',u:'mg',nrv:'50'},{n:'Folic Acid',a:'200',u:'µg',nrv:'100'},{n:'Vitamin B12',a:'1.25',u:'µg',nrv:'50'},{n:'Biotin',a:'25',u:'µg',nrv:'50'},{n:'Pantothenic Acid',a:'2.4',u:'mg',nrv:'40'},{n:'Magnesium',a:'56.3',u:'mg',nrv:'15'},{n:'Zinc',a:'4.5',u:'mg',nrv:'45'},{n:'Selenium',a:'25',u:'µg',nrv:'45'}]}},
  {k:'Hydrate',name:'Vitamin Well Hydrate',nu:{serving:'500 ml bottle',kcal:85,fat_g:0,satfat_g:0,carbs_g:21,sugar_g:21,fibre_g:0,protein_g:0,salt_g:0.13,micros:[{n:'Vitamin D',a:'7.5',u:'µg',nrv:'150'},{n:'Vitamin E',a:'6.0',u:'mg',nrv:'50'},{n:'Vitamin C',a:'80',u:'mg',nrv:'100'},{n:'Niacin',a:'16',u:'mg',nrv:'100'},{n:'Folic Acid',a:'100',u:'µg',nrv:'50'},{n:'Vitamin B12',a:'1.25',u:'µg',nrv:'50'},{n:'Biotin',a:'50',u:'µg',nrv:'100'},{n:'Pantothenic Acid',a:'3.0',u:'mg',nrv:'50'},{n:'Magnesium',a:'56.3',u:'mg',nrv:'15'},{n:'Zinc',a:'5.0',u:'mg',nrv:'50'}]}},
  {k:'Antioxidant',name:'Vitamin Well Antioxidant',nu:{serving:'500 ml bottle',kcal:85,fat_g:0,satfat_g:0,carbs_g:21,sugar_g:21,fibre_g:0,protein_g:0,salt_g:0.13,ingredients:'Also contains per 500 ml: Green tea extract 20 mg, Elderberry extract 13 mg, Grape skin extract 13 mg, Pomegranate extract 10 mg',micros:[{n:'Vitamin E',a:'12',u:'mg',nrv:'100'},{n:'Vitamin C',a:'80',u:'mg',nrv:'100'},{n:'Zinc',a:'5.0',u:'mg',nrv:'50'},{n:'Manganese',a:'0.80',u:'mg',nrv:'40'},{n:'Selenium',a:'55',u:'µg',nrv:'100'}]}},
- {k:'Upgrade',name:'Vitamin Well Upgrade',nu:{serving:'500 ml bottle',kcal:85,fat_g:0,satfat_g:0,carbs_g:21,sugar_g:21,fibre_g:0,protein_g:0,salt_g:0.13,micros:[{n:'Vitamin D',a:'10',u:'µg',nrv:'100'},{n:'Vitamin E',a:'7.2',u:'mg',nrv:'60'},{n:'Niacin',a:'8.0',u:'mg',nrv:'50'},{n:'Vitamin B6',a:'1.4',u:'mg',nrv:'100'},{n:'Vitamin B12',a:'1.25',u:'µg',nrv:'50'},{n:'Biotin',a:'25',u:'µg',nrv:'50'},{n:'Pantothenic Acid',a:'2.4',u:'mg',nrv:'40'},{n:'Magnesium',a:'56.3',u:'mg',nrv:'15'},{n:'Zinc',a:'6.0',u:'mg',nrv:'60'},{n:'Selenium',a:'25',u:'µg',nrv:'45'}]}}
+ {k:'Upgrade',name:'Vitamin Well Upgrade',nu:{serving:'500 ml bottle',kcal:85,fat_g:0,satfat_g:0,carbs_g:21,sugar_g:21,fibre_g:0,protein_g:0,salt_g:0.13,micros:[{n:'Vitamin D',a:'10',u:'µg',nrv:'200'},{n:'Vitamin E',a:'7.2',u:'mg',nrv:'60'},{n:'Niacin',a:'8.0',u:'mg',nrv:'50'},{n:'Vitamin B6',a:'1.4',u:'mg',nrv:'100'},{n:'Vitamin B12',a:'1.25',u:'µg',nrv:'50'},{n:'Biotin',a:'25',u:'µg',nrv:'50'},{n:'Pantothenic Acid',a:'2.4',u:'mg',nrv:'40'},{n:'Magnesium',a:'56.3',u:'mg',nrv:'15'},{n:'Zinc',a:'6.0',u:'mg',nrv:'60'},{n:'Selenium',a:'25',u:'µg',nrv:'45'}]}}
 ];
 function showNutrition(id){
   const it=(S.inventory||[]).find(x=>x.id===id);if(!it)return;

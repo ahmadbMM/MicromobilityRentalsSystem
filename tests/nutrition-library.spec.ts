@@ -116,6 +116,38 @@ test.describe('nutrition library', () => {
     expect(out.muffinServing).toContain('muffin');
   });
 
+  test('the names used in Inventory take their own label: cookies, the peanut bar, Humantra minerals, Upgrade', async ({ page }) => {
+    const out = await page.evaluate(() => {
+      // @ts-expect-error app globals
+      const nu = (name: string, brand: string, flavour: string) => _itemNutri({ id: 'x', name, brand, flavour });
+      const micro = (n: { micros: { n: string; a: string; nrv: string }[] }, k: string) => n.micros.find((m) => m.n === k);
+      const hum = nu('Lychee Electrolytes', 'Humantra', 'Lychee');
+      return {
+        chip: nu('Chocolate Chip Protein Cookies', 'Quest', 'Chocolate Chip'),
+        dbl: nu('Double Chocolate Chip Protein Cookies', 'Quest', 'Double Chocolate Chip'),
+        peanut: nu('Salted Peanut Caramel Protein Bar', 'Barebells', 'Salted Peanut Caramel'),
+        ca: micro(hum, 'Calcium'), p: micro(hum, 'Phosphorus'), mg: micro(hum, 'Magnesium'),
+        d: micro(nu('Upgrade Vitamin Water', 'Vitamin Well', 'Upgrade'), 'Vitamin D'),
+      };
+    });
+    expect(out.chip).toMatchObject({ kcal: 240, serving: '1 cookie (59 g)' });
+    expect(out.dbl).toMatchObject({ kcal: 220, serving: '1 cookie (59 g)' });
+    expect(out.peanut).toMatchObject({ kcal: 210, fat_g: 11 });
+    expect(out.ca).toMatchObject({ a: '50', nrv: '4' });
+    expect(out.p).toMatchObject({ a: '40', nrv: '3' });
+    expect(out.mg).toMatchObject({ a: '25', nrv: '6' });
+    expect(out.d).toMatchObject({ a: '10', nrv: '200' });
+  });
+
+  test('saving an item keeps "<1" and a range as written', async ({ page }) => {
+    const out = await page.evaluate(() => {
+      S._invNutri = { kcal: '5', carbs_g: '<1', sugar_g: '4.5–5', fat_g: '0', protein_g: 'abc' };
+      // @ts-expect-error app globals
+      return JSON.parse(_invNutriJson());
+    });
+    expect(out).toEqual({ kcal: 5, carbs_g: '<1', sugar_g: '4.5–5', fat_g: 0 });
+  });
+
   test('Spada sparkling water resolves a zero-calorie label', async ({ page }) => {
     const out = await page.evaluate(() => {
       // @ts-expect-error app globals
