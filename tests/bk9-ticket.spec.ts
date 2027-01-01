@@ -206,6 +206,20 @@ test.describe('@customer:bookings bk9 themes', () => {
       expect(bg).toContain('gradient'); // the circuit's navy gradient and chevrons
     }
   });
+
+  test('the today card\'s drawing follows the card\'s corner, with no sliver of the card beside it', async ({ page }) => {
+    await open(page, [comm('s0', off(0), { needs_approval: false })], [bk('s0', off(0), { approval: 'approved' })]);
+    await page.evaluate('goLanding()');
+    const art = page.locator('.land-today.th-saturday > .tk-art').first();
+    await expect(art).toBeVisible();
+    const c = await art.evaluate((el) => {
+      const a = getComputedStyle(el), k = getComputedStyle(el.parentElement as HTMLElement);
+      const at = (s: CSSStyleDeclaration) => ['left', 'right'].map((x) => s.getPropertyValue(`border-top-${x}-radius`) + ' ' + s.getPropertyValue(`corner-top-${x}-shape`));
+      return { art: at(a), card: at(k) };
+    });
+    expect(c.card[0]).toContain('superellipse(2)'); // a squircle, as the browser says it: without one the next line proves nothing
+    expect(c.art).toEqual(c.card);
+  });
 });
 
 test.describe('@customer:bookings bk9 forms and long text off the ticket', () => {

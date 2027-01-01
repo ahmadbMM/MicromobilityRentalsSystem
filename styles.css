@@ -21548,7 +21548,7 @@ body:not(.view-staff) :is(.ticket-card,.land-today)>.tk-art{display:block;height
 body:not(.view-staff) .ticket-card>.tk-art+.tk-logo{top:78px;}
 body:not(.view-staff) .ticket-card>.tk-art{margin:0 0 -1px;}
 body:not(.view-staff) .ticket-card.th-vlap>.tk-art{margin-inline-end:-36px;position:relative;} /* over the side strip, edge to edge */
-body:not(.view-staff) .land-today>.tk-art{margin:-20px -22px 16px;border-start-start-radius:inherit;border-start-end-radius:inherit;}
+body:not(.view-staff) .land-today>.tk-art{margin:-20px -22px 16px;border-start-start-radius:inherit;border-start-end-radius:inherit;corner-shape:inherit;} /* the card's own corner: the same radius as a plain round one left a sliver of the card beside it */
 body:not(.view-staff) #tab-myrides .ticket-card.tk-th.wl-card{border-top:6px solid var(--tk-band);}
 body:not(.view-staff) :is(#tab-myrides,#tab-register) .ticket-card.tk-th.tk-th:is(.ev-wed,.ev-fri,.ev-workshop,.ev-testride,.ev-tyouth,.ev-event),
 body:not(.view-staff) .land-today.tk-th.tk-th:is(.ev-wed,.ev-fri,.ev-workshop,.ev-testride,.ev-tyouth,.ev-event){
