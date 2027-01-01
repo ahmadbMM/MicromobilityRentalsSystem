@@ -14719,7 +14719,7 @@
   "caTagLbl": "Cuentas con la etiqueta",
   "caTagAny": "Cualquier etiqueta",
   "bdgFind": "Buscar una insignia",
-  "bdgFindNone": "No hay ninguna insignia con ese nombre.",
+  "bdgFindNone": "Ninguna insignia coincide.",
   "chsMuteD1": "Silenciar 1 día",
   "chsMuteD7": "Silenciar 7 días",
   "chsMuteDOpen": "Silenciar hasta quitarlo",

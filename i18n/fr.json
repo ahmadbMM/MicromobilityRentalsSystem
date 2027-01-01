@@ -14719,7 +14719,7 @@
   "caTagLbl": "Comptes avec l’étiquette",
   "caTagAny": "Toute étiquette",
   "bdgFind": "Chercher un badge",
-  "bdgFindNone": "Aucun badge de ce nom.",
+  "bdgFindNone": "Aucun badge ne correspond.",
   "chsMuteD1": "Mettre en sourdine 1 jour",
   "chsMuteD7": "Mettre en sourdine 7 jours",
   "chsMuteDOpen": "Mettre en sourdine jusqu’à nouvel ordre",

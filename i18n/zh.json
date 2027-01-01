@@ -1649,6 +1649,8 @@
   "bd25D": "在滨海大道骑行 25 次",
   "bdgNew": "新徽章！",
   "bdgGivenBy": "由 MicroMobility 团队授予 · {0}",
+  "bdgFind": "查找徽章",
+  "bdgFindNone": "没有匹配的徽章。",
   "bdrBtn": "申请徽章",
   "bdrWaitN": "等待我们团队处理的申请：{0}",
   "bdrAsked": "已申请",

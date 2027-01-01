@@ -374,6 +374,35 @@ test.describe('@customer:account badges', () => {
     await page.evaluate(`setCustTab('account','badges')`); // the badges are the account's Badges part (2026-11-09)
   }
 
+  test('the rider\'s search finds a badge by its name, how it is earned or a level, earned or not, and keeps the caret', async ({ page }) => {
+    await rider(page, { 'rpc:customer_my_badges': mine });
+    await page.locator('#badge-pop').getByRole('button', { name: 'Close' }).click();
+    const q = page.locator('#mr-bdg-q'), tiles = page.locator('#tab-account .mr-badges .mr-badge'), more = page.locator('#mr-badges-more');
+    await expect(tiles).toHaveCount(3);
+    await q.fill('late ride'); // how it is earned
+    await expect(tiles).toHaveCount(1);
+    await expect(tiles).toContainText('Night Owl');
+    await expect(more).toHaveCount(0);
+    await q.fill('race director'); // a level of the Marshal ladder
+    await expect(tiles).toHaveCount(1);
+    await expect(tiles).toContainText('Marshal');
+    await tiles.click(); // it opens its own badge
+    await expect(page.locator('#badge-pop')).toContainText('Race Director');
+    await page.locator('#badge-pop').getByRole('button', { name: 'Close' }).click();
+    await q.fill('champion'); // one still to earn
+    await expect(tiles.filter({ hasText: 'Champion' })).toHaveClass(/locked/);
+    await q.focus();
+    await page.evaluate('_mrBadgesPaint()'); // a list that comes in late repaints the page
+    await expect(q).toBeFocused();
+    await expect(q).toHaveValue('champion');
+    await q.fill('zzqqxx');
+    await expect(tiles).toHaveCount(0);
+    await expect(page.locator('.mr-bdg-none')).toHaveText('No badge matches.');
+    await q.fill('');
+    await expect(tiles).toHaveCount(3);
+    await expect(more).toBeVisible();
+  });
+
   test('the badges staff gave come first among the earned, drawn, and the newest pops up once', async ({ page }) => {
     await rider(page, { 'rpc:customer_my_badges': mine });
     const pop = page.locator('#badge-pop');

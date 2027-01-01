@@ -1649,6 +1649,8 @@
   "bd25D": "25 Fahrten an der Corniche",
   "bdgNew": "Neues Abzeichen!",
   "bdgGivenBy": "Verliehen vom MicroMobility-Team · {0}",
+  "bdgFind": "Abzeichen suchen",
+  "bdgFindNone": "Kein passendes Abzeichen.",
   "bdrBtn": "Abzeichen anfragen",
   "bdrWaitN": "Anfragen, die auf unser Team warten: {0}",
   "bdrAsked": "Angefragt",

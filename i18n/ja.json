@@ -1649,6 +1649,8 @@
   "bd25D": "コーニッシュで25回走行",
   "bdgNew": "新しいバッジ！",
   "bdgGivenBy": "MicroMobilityチームより授与 · {0}",
+  "bdgFind": "バッジを検索",
+  "bdgFindNone": "該当するバッジがありません。",
   "bdrBtn": "バッジを申請",
   "bdrWaitN": "チームの確認待ちの申請：{0}",
   "bdrAsked": "申請済み",

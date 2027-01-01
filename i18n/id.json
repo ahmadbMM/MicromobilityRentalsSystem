@@ -1649,6 +1649,8 @@
   "bd25D": "25 gowes di Corniche",
   "bdgNew": "Lencana baru!",
   "bdgGivenBy": "Diberikan oleh tim MicroMobility · {0}",
+  "bdgFind": "Cari lencana",
+  "bdgFindNone": "Tidak ada lencana yang cocok.",
   "bdrBtn": "Minta lencana",
   "bdrWaitN": "Permintaan yang menunggu tim kami: {0}",
   "bdrAsked": "Diminta",
