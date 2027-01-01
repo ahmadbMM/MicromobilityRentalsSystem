@@ -1297,11 +1297,12 @@
     body.view-staff{--tg-staff:#00e585;--tg-staff-ink:#06281a;}
     .tag-logo-staff{width:36px;height:10px;vertical-align:-1px;-webkit-mask-image:url('assets/tag-staff.svg');mask-image:url('assets/tag-staff.svg');}
     .tag-brand .tag-logo-staff,.cmy-cf-staff .tag-logo-staff{background-color:var(--tg-staff-ink);}
-    /* BBG (2026-12-31): the official mark in the brand's green on a white plate with a gold metal border (the user: "let the
+    /* BBG (2026-12-31): the official mark in the brand's green on a white plate with a gold border (the user: "let the
        bbg tag to be a green micromobility logo on a white background with golden borders", then look C of six). The plate is
        the logo itself, so a chip, a picker button and the mark after a name all show it; a chip around it wears nothing. A rectangle since
-       2027-01-01 (the user: "make the bbg badge rectangular not oval"). */
-    body.view-staff{--tg-bbg:#fff;--tg-bbg-ink:var(--mm-green-ink);--tg-bbg-gold:linear-gradient(135deg,#8a6416,#f3dc92 30%,#b8882a 55%,#fbeeb8 75%,#93691a);}
+       2027-01-01 (the user: "make the bbg badge rectangular not oval"), its gold one flat colour since the same day
+       ("i don't want the golden border to be glossy"). */
+    body.view-staff{--tg-bbg:#fff;--tg-bbg-ink:var(--mm-green-ink);--tg-bbg-gold:#b8882a;}
     .tag-logo-bbg{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:36px;height:22px;border:2px solid transparent;border-radius:var(--sf-r-xs);background:linear-gradient(var(--tg-bbg),var(--tg-bbg)) padding-box,var(--tg-bbg-gold) border-box;vertical-align:middle;-webkit-mask:none;mask:none;}
     .tag-logo-bbg::before{content:'';width:14.7px;height:13px;background:var(--tg-bbg-ink);-webkit-mask:url('assets/tag-mm.svg') center/contain no-repeat;mask:url('assets/tag-mm.svg') center/contain no-repeat;}
     .am-chip.tag-brand.cmy-tc:has(.tag-logo-bbg){padding:0;border:0;background:none;color:inherit;}
@@ -9524,7 +9525,7 @@ body:not(.view-staff){
   --ink-3-deep:#66635B; /* ink-3 on card-3, where #6E6B63 reads 4.35:1 */
   --line:rgba(26,25,25,.12); --line-2:rgba(26,25,25,.24);
   --go:var(--mm-green-ink); --go-2:var(--mm-green-press); --go-wash:rgba(7,122,75,.08);
-  --mcd-go:#045c38;--mcd-ink:#fff;--mcd-soft:#bef5d7; /* the member card (2027-01-01) */ --bbg-plate:#fff; --bbg-gold:linear-gradient(135deg,#8a6416,#f3dc92 30%,#b8882a 55%,#fbeeb8 75%,#93691a); /* the metal border of an owner's BBG mark (2026-12-31) */
+  --mcd-go:#045c38;--mcd-ink:#fff;--mcd-soft:#bef5d7; /* the member card (2027-01-01) */ --bbg-plate:#fff; --bbg-gold:#b8882a; /* the flat gold border of an owner's BBG mark (2026-12-31) */
   --neon:var(--mm-green-neon); --night:var(--mm-black); --night-2:#262524; --night-ink:#FBF9F4;
   --night-ink-2:rgba(251,249,244,.66); --night-line:rgba(251,249,244,.16);
   --amber:#8A5C14; --amber-2:#B98A1A; --amber-wash:rgba(185,138,26,.10); --red:#A33B2E; --red-line:rgba(163,59,46,.4);
