@@ -208,6 +208,7 @@ async function _addSession(){
     await _sessReload(createdIds);
     if(S._vsf&&S._vsf.form==='new'){S._vsfBase=date;for(const id of createdIds)await _vsfSave(id,'new');}
     S._vsf=null;
+    if(S._wtrNew)for(const id of createdIds)await _wtrPut(id,S._wtrNew); // the form's Water group, onto every date made
     if(S._nsDone&&createdIds.length)await S._nsDone(createdIds[0]); // the enquiry keeps the session made for it
     _n6sFormReset();S.showAddSession=false;S._nsTplId=null;S._nsAuto=null;S._nsFilledFrom=null;S.newSessKm={};S.newSessLvl={};S.newSessOne=false;S.newSessMore={};S.newSessInv='';S.newSessRoute='';S.newSessDesc='';S.newSessPrice='';S.newSessOpenAll=true;S.newSessGender='';S.newSessDate='';S.newSessAssignedIds=[];S.newSessStartTime='21:00';S.newSessEndTime='23:00';S.newSessCollect='';S.newSessWlCollect=null;S.nsAddonsOpen=false;S.newSessRepeat='1';S.newSessDays=[];S.newSessAddons=[];S.newSessEvent='jcc';S.newSessSpots='';S.newSessTitle='';S.newSessTitleAr='';S.newSessMapUrl='';S.newSessBfSel='';S.newSessBfName='';S.newSessBfUrl='';S.newSessReveal='';S.newSessRevealMan=false;
     S.newSessTypeSizes={Road:_emptySizes(),Hybrid:_emptySizes(),Mountain:_emptySizes(),Kids:_emptySizes()};

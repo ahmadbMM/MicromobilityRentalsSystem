@@ -517,7 +517,7 @@ async function _saveSessionEdit(){
     if(newId!==oldId){
       const _sm=await sb.rpc('staff_move_session',{p_from:oldId,p_to_id:newId,p_date:newDate,p_exact:false});
       if(_sm&&_sm.error&&!_rpcAbsent(_sm.error)){_writeErr(_sm,'move session');return;}
-      if(_sm&&!_sm.error&&_sm.data&&_sm.data.ok===true){_onServer=true;newId=_sm.data.id||newId;_sessMoveLocal(oldId,newId);}
+      if(_sm&&!_sm.error&&_sm.data&&_sm.data.ok===true){_onServer=true;newId=_sm.data.id||newId;_sessMoveLocal(oldId,newId);_wtrMoved(oldId,newId);}
     }
     if(newId!==oldId&&!_onServer){
       // The date it is moving to may already hold a session; it takes the next number after

@@ -265,6 +265,9 @@ export async function stubSupabase(page: Page, fixtures: Fixtures = {}, failWrit
       // (every admin's session page asks the first); tests/sp170-nights.spec.ts, tests/sp170-sources.spec.ts
       if (body === undefined && rpc[1] === 'staff_night_costs') body = { ok: true, costs: [], crew: [], loose: { h: 0, pay: 0 } };
       if (body === undefined && rpc[1] === 'staff_source_links') body = { ok: true, links: [], rows: [] };
+      // a session's water (20270101120000): a database without it unless a spec gives an answer, so no other spec's page
+      // draws the Water button or group; tests/session-water.spec.ts
+      if (body === undefined && rpc[1] === 'staff_water_book') body = null;
       if (body === undefined && rpc[1] === 'list_sessions') body = fixtures['sessions'] || [];
       // The desk's one-call functions (production since 2026-09; the page no longer carries the
       // multi-write fallbacks, 2026-10-04): answered as the server would, from the fixtures.

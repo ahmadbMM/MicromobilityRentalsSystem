@@ -14,6 +14,16 @@
 -- ─────────────────────────────────────────────────────────────────────────────
 with expected(fname, want_definer, note) as (values
   -- Definer: reaches past the caller's RLS, or calls a locked-down helper.
+  ('_water_lines_clean', true, 'session water: the lines checked, reads water_brands; no client execute (20270101120000)'),
+  ('_water_stock_json', true, 'session water: the stock of the waters Inventory counts; no client execute (20270101120000)'),
+  ('_water_stock_sync', true, 'session water: moves Inventory bottles on the day of the session; no client execute (20270101120000)'),
+  ('staff_water_book', true, 'session water: brands, presets, the lines of each session; the four water tables hold no grant (20270101120000)'),
+  ('staff_session_water_save', true, 'session water: the save; _staff_mod(queue) (20270101120000)'),
+  ('staff_session_water_move', true, 'session water follows a session that took a new id; _staff_mod(queue) (20270101120000)'),
+  ('staff_water_brand_save', true, 'session water: a brand of the list; admins (20270101120000)'),
+  ('staff_water_preset_save', true, 'session water: a preset; admins (20270101120000)'),
+  ('staff_water_preset_delete', true, 'session water: a preset removed; admins (20270101120000)'),
+  ('staff_water_stock_item', true, 'session water: a brand and size counted in Inventory; _staff_mod(inventory) (20270101120000)'),
   ('staff_clock_me', true, 'work check-in: the signed-in account''s own state (listed, place, open stretch, its hours); reads part_timers and part_timer_clock past RLS, for any staff account also outside its access hours (20261224230000)'),
   ('staff_clock_in', true, 'work check-in: the person''s own check-in, the distance measured here; writes part_timer_clock (20261224230000)'),
   ('staff_clock_out', true, 'work check-in: the person''s own check-out; closes the stretch through _pt_clock_close (20261224230000)'),

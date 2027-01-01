@@ -675,6 +675,7 @@ function renderSessions(){
       ${_hostSessField('new')}
       <div class="form-group ss-mt18" id="vsf-host"></div>
       `)}
+      ${_wtrGrp('new','')}
     </div>${_nsfAside()}</div>`:'';
 
   
@@ -860,6 +861,7 @@ function renderSessions(){
       ${_hostSessField('edit')}
       ${_isCommunity(editSess)?`<div class="form-group ss-mt18"><label for="es-ig">${t('socInstagram')}</label><input type="text" id="es-ig" maxlength="60" dir="ltr" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="${esc(t('socPh'))}" value="${esc(S.editSessIg||'')}" data-on-input="${_on("_esIgIn",_P("value"))}" class="ss-mw340"></div>`:''}
       <div class="form-group ss-mt18" id="vsf-host"></div>
+      ${_wtrGrp('edit',editSess.id)}
       ${_n6sFollowHtml(editSess)}
       <div class="ss-form-acts">
         <button class="btn-secondary" data-on-click="${_on("_on_renderSessions_38",_EV,_EL)}">${t('cancelBtn')}</button>
@@ -994,9 +996,9 @@ function renderSessions(){
         // One section header's shape (staff round s10): Edit and Open in Bookings in sight, the other fourteen or so as grouped
         // tiles in More (_shTools); the dangerous ones (Close, Cancel the night, Delete) at the sheet's foot.
         const id=_selSess.id,bk=_deskTabOk('queue')?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_ssToBookings',id)}">${t('ssOpenBk')}</button>`:'';
-        if(_simpleOn())return`<div class="ss-links">${bk}${_nlSlot(id)}${_rnwBtn(id)}</div><div class="sess-detail-actions">${d.stat}</div>`;
+        if(_simpleOn())return`<div class="ss-links">${bk}${_nlSlot(id)}${_rnwBtn(id)}${_wtrBtn(id)}</div><div class="sess-detail-actions">${d.stat}</div>`;
         const mu=(fn,arg,k)=>`<button type="button" class="btn-sm btn-muted" data-on-click="${_on(fn,arg)}">${k}</button>`;
-        return`<div class="sess-detail-actions">${_shTools('sh:sess',{title:_evName(_selSess),pri:`<button class="btn-sm btn-green" data-on-click="${_on("startEditSession",id)}">${t('editBtn2')}</button>`,vis:bk+_evxBtn(id,'btn-sm btn-secondary')+_nlSlot(id)+_rnwBtn(id),grp:[
+        return`<div class="sess-detail-actions">${_shTools('sh:sess',{title:_evName(_selSess),pri:`<button class="btn-sm btn-green" data-on-click="${_on("startEditSession",id)}">${t('editBtn2')}</button>`,vis:bk+_evxBtn(id,'btn-sm btn-secondary')+_nlSlot(id)+_rnwBtn(id)+_wtrBtn(id),grp:[
           ['rsGrpStatus',d.actions+(_n6sTimed(_selSess)&&_editOk('sessions')?mu('_n6sUntime',id,t('n6sUntimeBtn')):'')],
           ['shGrpShare',mu('_ssCopyLink',id,t('ssCopyLink'))+(_cpyDayOn(_selSess)?mu('_cpyDay',id,t('cpyMake')):'')+(_can('export')?mu('_ssRidersCsv',id,t('ssRidersCsv')):'')],
           ['shGrpSession',(_isBlood(_selSess)?'':`<button class="btn-sm btn-muted" data-on-click="${_on("cloneSession",id)}">${t('cloneSessBtn')}</button>`+(_editOk('sessions')?mu('fastCloneSession',id,t('fcBtn')):''))+_rmSessBtn(id)+_n6tVolBtn(id)

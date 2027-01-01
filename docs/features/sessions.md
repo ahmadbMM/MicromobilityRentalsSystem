@@ -286,3 +286,55 @@ this on demand on any session whenever this happens and make me choose the start
 - A second refusal at the same button now replaces the first one's words (`_actPaint`): the box used to keep the
   first for its 12 seconds, which this pop-up's three refusals showed.
 - Spec: tests/rain-warning.spec.ts.
+
+## The water of a session (2027-01-01, migration 20270101120000)
+
+The user, 2027-01-01: "add the amount of water bottles and cartons to each session make it collapsable on sessions editor
+and allow me to edit and add in the booking page too, number of cartons and the brand make it as a list every selection
+needs to have an image and name, if the cartons were the same or have different sizes and amounts, for example 2 cartons
+1 40 pieces 330ml 1 20 pieces 500ml for instance and allow there to be presets to save time". Asked, they chose: what
+came back is counted too, anyone who edits Sessions or Bookings edits it, totals in Reports, a copied session starts with
+its source's water, and the bottles come out of Inventory's stock. Staff only: riders and the website see none of it.
+
+- **The data.** Four tables nobody reaches through the API, and seven functions (the migration's header lists them).
+  `session_water` is one row a session: `lines = [{b, c, p, ml, left}]` (brand, cartons, bottles a carton, a bottle's
+  size in ml, and the bottles that came back, absent until counted) and a note. `water_brands` is the list staff pick
+  from (English and Arabic name, a picture: a file under `assets/water/` or one uploaded to the `photos` bucket, nothing
+  else passes the save; hidden, never deleted). `water_presets` is a named set of lines. The bounds are the database's
+  (`_water_lines_clean`): at most 20 lines, 1-500 cartons, 1-200 bottles a carton, 50-20000 ml, no more left than taken.
+- **Who.** Reading is every staff account's. Saving a session's water asks `_staff_mod('queue', true)` (Sessions reads
+  as Bookings there); brands and presets are admins'; counting a water in Inventory asks Inventory's edit right. The
+  page follows what `staff_water_book` says it may do (`can`), with `_editOk` beside it.
+- **Where staff meet it** (`src/js/staff/water.js`, staff part `water`: the pop-up and the report; the button, the
+  forms' group and the carry-over stay in the core and the sessions part):
+  - Bookings' head, with one session chosen, and a session's detail in Sessions: **Water** (`_wtrBtn`), which says the
+    cartons and bottles once there are some. An account that cannot edit sees it only when there is water to read.
+  - The new-session form and the editor: a folded **Water** group (`_wtrGrp`, through `_nsfGrp`: keys `water` and
+    `wtre`, its one line from `_wtrGrpSum`). The editor's opens the pop-up, which saves by itself. The new form's lines
+    wait in `S._wtrNew` (a preset in one tap, or the pop-up) and are saved onto every date the form makes (`addSession`,
+    after the volunteers' switch).
+  - The pop-up (`_wtrOpen`): presets as chips; each line a brand (its picture and name, a tap opens the list), cartons
+    with a stepper, bottles a carton and size with the usual values offered, and from the session's day on, Left over;
+    the line's bottles and litres, and the stock of a water Inventory counts. **Add water** opens the brand list, every
+    choice a picture and a name; admins add a brand there or switch to editing them, and keep the lines as a preset
+    under them. A field typed updates the sums in place; nothing but a stepper, a pick or a save redraws the box (a
+    redraw on leaving a field would take Save from under the tap).
+  - Reports > **Water by session** (`_wtrReport`): a date range, the brands' sums and each session's, a CSV.
+- **It follows the session.** Copy a week and Fast clone: `_n6sCopyRow` notes the source's lines against the row
+  (`_wtrCarry`, a WeakMap, so nothing rides in the insert) and `_n6sInsertAll` saves them onto the id made, without what
+  came back. Clone fills the form's group (`cloneSession`). A session that takes a new id when its date moves keeps its
+  row (`_wtrMoved` after `staff_move_session`; `staff_session_water_move`).
+- **Stock.** Inventory counts bottles. `water_stock_items` says which Inventory item holds a brand's bottles of one size
+  (the VOSS 250 ml water the desk already counted is linked by the migration); a line with no such row moves nothing
+  and says "Not counted in Inventory", with **Count in Inventory** for whoever edits Inventory
+  (`staff_water_stock_item`: the Drinks item called Water of that brand and size, else a new one at zero; the row
+  keeps the day it was linked, `since`, and the sessions before that day never move it). A session's water moves the stock only once its day has come
+  (Riyadh): the bottles taken less those that came back, one `inventory_moves` row with the reason `session_water` and
+  the session as its ref; a later edit moves the difference. A date still ahead is settled by the first
+  `staff_water_book` on or after its day, so a ride copied twelve weeks on does not empty the shelf today. A cancelled
+  or deleted session holds nothing.
+- **A database without the migration** answers `staff_water_book` with "no such function" and the page draws none of
+  this; the suite's stub answers `null` for the same effect, so no other spec meets the button or the group.
+- **The starter brands' pictures** (`assets/water/*.webp`, 320 px) are retailers' and the brands' own product shots,
+  fetched 2027-01-01 at the user's word ("add the water company images yourself"); the repository is public.
+- Spec: tests/session-water.spec.ts.

@@ -34,6 +34,7 @@ function _nsfTitle(){
   return !n||n===t(k)||Object.values(LANG).some(p=>p&&p[k]===n)?'':n;
 }
 function _nsfSum(k){
+  if(k==='water'||k==='wtre')return _wtrGrpSum(k); // the Water group of either form (water.js)
   const j=l=>l.filter(Boolean).join(' · ')||t('nsfNone'),e=S.newSessEvent||'jcc',tm=v=>v?fmt12h(v):'';
   if(k==='kind'){const tp=S._nsTplId&&_nsTpls().find(x=>x.id===S._nsTplId);return j([_evKindName(_nsKind()),tp&&tp.label]);}
   if(k==='rep')return _nsFillText()||t('repeatOnceOpt');

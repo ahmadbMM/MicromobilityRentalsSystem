@@ -153,7 +153,7 @@ async function _n6sInsertAll(rows,ctx){
     let id=row.id,taken=0;
     for(;;){
       const res=await sb.from('sessions').insert({...row,id});
-      if(!res.error){made.push(id);break;}
+      if(!res.error){made.push(id);{const w=_wtrCarried(row);if(w)await _wtrPut(id,w);}break;} // a copy starts with its source's water
       if(res.error.code==='23505'&&taken<24){taken++;id=`${row.id}-${taken+1}`;continue;}
       _writeErr(res,ctx);return made;
     }
@@ -174,6 +174,7 @@ function _n6sCopyRow(s,days){
   if(sl._one){delete sl._one;['_km','_lvl'].forEach(k=>{if(sl[k]&&typeof sl[k]==='object'){const o={...sl[k]};delete o.all;if(Object.keys(o).length)sl[k]=o;else delete sl[k];}});}
   // A Petromin night takes today's collection rule, not the time an older night was stored with (2026-11-02), on a copied week
   // as on a clone and a fast clone.
+  _wtrCarry(o,s); // its water goes with it (_n6sInsertAll)
   if(_rideKind(s)==='petromin'){const a=(String(sl._time||'').match(/(\d{1,2}:\d{2})/)||[])[1];if(a&&!_collectLate(PETROMIN_COLLECT,a))sl._collect=PETROMIN_COLLECT;else delete sl._collect;}
   // a copy starts closed and unseen, never shown as full (_sessFb) or as few left (_sessFew); the number it says itself at (_fewAt) comes along; a Build-up plan does not (_bupSessSwitch)
   // Picked bikes the fleet no longer puts out (retired, missing) stay behind, as on a clone (_nsCopy; bug hunt 2026-11-10):
@@ -402,7 +403,7 @@ async function _n6sFollowApply(sess,slots,total,patch){
 // The new-session form's repeat (every week or every 2 weeks, until a date) and when riders can book (SS09, SS10).
 function _n6sSet(k,v){S[k]=v;_nsFillSync();}
 function _n6sPubSet(v){S.n6sPub=v;renderSessions();}
-function _n6sFormReset(){S.newSessT1=false;S.newSessNrt=false;S._nsDone=null;S.newSessLocation='';S.n6sEvery='1';S.n6sUntil='';S.n6sPub='draft';S.n6sOpensAt='';S.newSessFeat=null;S.newSessFew=false;S.newSessFewAt='';S.newSessHost='';S.newSessMf=false;S.newSessMfH=6;S.newSessBup=false;S.newSessPlace='';S.newSessPt=[];} // and the Featured switch follows the kind again (2026-11-13)
+function _n6sFormReset(){S._wtrNew=null;S.newSessT1=false;S.newSessNrt=false;S._nsDone=null;S.newSessLocation='';S.n6sEvery='1';S.n6sUntil='';S.n6sPub='draft';S.n6sOpensAt='';S.newSessFeat=null;S.newSessFew=false;S.newSessFewAt='';S.newSessHost='';S.newSessMf=false;S.newSessMfH=6;S.newSessBup=false;S.newSessPlace='';S.newSessPt=[];} // and the Featured switch follows the kind again (2026-11-13)
 function _n6sRepHtml(){
   const ev=String(S.n6sEvery||'1');
   return`<div class="form-row ss-mb16 n6s-rep">

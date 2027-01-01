@@ -49,6 +49,7 @@ function _rp2Cat(){
     ['merch','money',()=>t('mrbTitle'),'merch','',()=>_mrbOpen()],
     ['merchrel','money',()=>t('mrlRepT'),'merch','',()=>_mrlGo()], // Merch > Releases: who took what, each release's PDF, Excel and CSV (2026-12-30)
     ['bikeprice','rides',()=>t('bprTitle'),'queue','',()=>_bprOpen()], // every session's bike types, sizes and prices (2026-12-03)
+    ['water','rides',()=>t('wtrReport'),'queue','',()=>_wtrReport()], // each session's water: taken, left over, used, by brand (2027-01-01)
   ];
 }
 // A report drawn by its own section's code: the section opens, and its code draws the report once it has what it needs

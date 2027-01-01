@@ -106,7 +106,7 @@ function cloneSession(id){
   if(_sessDraftOn()&&_draftAsk('sessions',()=>cloneSession(id)))return;
   _n6sFormReset();S.showAddSession=true;S.nsAddonsOpen=false;S.editSessionId=null;S._nsTplId=null;S.newSessDate='';S.newSessRepeat='1';S.newSessDays=[];S._nsAuto=null;S._nsFilledFrom=null;
   S.newSessEvent=_nsKindOf(s);
-  _nsCopy(s,S);
+  _nsCopy(s,S);S._wtrNew=_wtrOf(id); // its water too, for the form's Water group
   renderSessions();
   setTimeout(()=>document.getElementById('sess-add-form')?.scrollIntoView({behavior:_sb(),block:'start'}),50);
 }
