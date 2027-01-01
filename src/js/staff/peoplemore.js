@@ -186,11 +186,12 @@ function _bdWkInfo(sat){return _bdWkInfoOf(_bdWkRows(sat),'_bdCkGet');}
 // Shared with the one rider account that prints the week itself (Account > Print a week of birthdays, _bwkOpen in app.src.html):
 // W is the week and its rows, get the function its file buttons call.
 function _bdWkInfoOf(W,get){const n=W.rows.length;return`<div>${esc(_bdWkRange(W.sun,W.sat))} · ${esc(n?(n===1?t('bdWkOne'):_tnk('bdWkN',n).replace('{0}',n)):t('bdWkNone'))}</div>${_bdCkWkList(W,get)}`;}
-// Eight weeks back to twelve ahead; `pick` is called with the Saturday chosen.
-function _bdWkFields(cur,pick){
+// Eight weeks back to twelve ahead; `pick` is called with the Saturday chosen. `bare` leaves out the contacts to include: the
+// rider account's sheet has none to choose (_bwkOpen).
+function _bdWkFields(cur,pick,bare){
   const now=_bdWkSat(),sats=Array.from({length:21},(_,i)=>_isoAddDays(now,(i-8)*7));
-  return`<div class="form-group"><label for="bd-wk-sat">${t('bdWkSat')}</label><select id="bd-wk-sat" data-on-change="${_on(pick,_P("value"))}">${sats.map(s=>`<option value="${s}"${s===cur?' selected':''}>${esc(_bdDate(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</option>`).join('')}</select></div>
-    <div class="form-group" role="group" aria-labelledby="bd-wk-inc"><label id="bd-wk-inc">${t('bdWkInc')}</label>${[['ph','bdWkPh'],['em','smLblEmail'],['ig','socInstagram']].map(([k,l])=>`<label class="natnew-chk"><input type="checkbox" id="bd-wk-${k}"${_bdWkInc()[k]?' checked':''} data-on-change="${_on("_bdWkIncSet",k,_P("checked"))}"> <span>${t(l)}</span></label>`).join('')}</div>`;
+  return`<div class="form-group"><label for="bd-wk-sat">${t('bdWkSat')}</label><select id="bd-wk-sat" data-on-change="${_on(pick,_P("value"))}">${sats.map(s=>`<option value="${s}"${s===cur?' selected':''}>${esc(_bdDate(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</option>`).join('')}</select></div>${bare?'':`
+    <div class="form-group" role="group" aria-labelledby="bd-wk-inc"><label id="bd-wk-inc">${t('bdWkInc')}</label>${[['ph','bdWkPh'],['em','smLblEmail'],['ig','socInstagram']].map(([k,l])=>`<label class="natnew-chk"><input type="checkbox" id="bd-wk-${k}"${_bdWkInc()[k]?' checked':''} data-on-change="${_on("_bdWkIncSet",k,_P("checked"))}"> <span>${t(l)}</span></label>`).join('')}</div>`}`;
 }
 function _bdWkOpen(){
   const cur=_bdWkSat();
@@ -221,9 +222,10 @@ function _bdWkPhones(c){
 }
 function _bdWkEm(c){const e=String(c.email||'').trim();return e?`<a class="rx-lk" href="mailto:${esc(encodeURIComponent(e).replace(/%40/g,'@'))}"><bdi dir="ltr">${esc(e)}</bdi></a>`:'—';}
 function _bdWkIg(c){const h=_igClean((c.socials||{}).instagram);return h?`<a class="rx-lk" href="${esc(_socUrl('instagram',h))}" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">@${esc(h)}</bdi></a>`:'—';}
-// The sheet itself: the day, the name, the ticked contacts and what goes on the cake.
+// The sheet itself: the day, the name, the ticked contacts and what goes on the cake. A week with its own `inc` (the rider
+// account's, _bwkPick) carries those contacts whatever is ticked on this device.
 function _bdWkBody(W){
-  const inc=_bdWkInc();
+  const inc=W.inc||_bdWkInc();
   return`<div class="totals"><div class="total-item"><span class="total-num">${W.rows.length}</span><span class="total-lbl">${esc(t('commTabBirthdays'))}</span></div></div>
     <table><thead><tr><th>${t('colDay')}</th><th>${t('nameLabel')}</th>${inc.ph?`<th>${t('vlShPhone')}</th>`:''}${inc.em?`<th>${t('smLblEmail')}</th>`:''}${inc.ig?`<th>${t('socInstagram')}</th>`:''}<th>${t('ckTitle')}</th></tr></thead>
     <tbody>${W.rows.map(r=>{const ck=_bdCkOf(r.c.id);return`<tr><td>${esc(_bdDate(r.date,{weekday:'short',day:'numeric',month:'short'}))}</td><td class="rp-name">${esc(r.c.name||'')}</td>${inc.ph?`<td>${_bdWkPhones(r.c)}</td>`:''}${inc.em?`<td>${_bdWkEm(r.c)}</td>`:''}${inc.ig?`<td>${_bdWkIg(r.c)}</td>`:''}<td>${!ck?`<span class="bd-ck-none">${esc(t('bdCkNone'))}</span>`:ck.cake_choice==='pic'?`<img class="bd-ck-img" src="${esc(ck.cake_pic)}" alt="${esc(t('ckPicAlt'))}">`:`<span class="bd-ck-name">${esc(r.c.name||'')}</span>`}</td></tr>`;}).join('')}</tbody></table>`;
@@ -369,7 +371,7 @@ function _bdCkLines(html){
   return out;
 }
 function _bdCkList(W){
-  const inc=_bdWkInc(),cols=[inc.ph&&['vlShPhone',_bdWkPhones,1.2],inc.em&&['smLblEmail',_bdWkEm,1.5],inc.ig&&['socInstagram',_bdWkIg,1.2]].filter(Boolean);
+  const inc=W.inc||_bdWkInc(),cols=[inc.ph&&['vlShPhone',_bdWkPhones,1.2],inc.em&&['smLblEmail',_bdWkEm,1.5],inc.ig&&['socInstagram',_bdWkIg,1.2]].filter(Boolean);
   if(!cols.length)return[];
   const M=150,LH=62,PAD=26,fam=_bdCkFont(),rtl=document.documentElement.dir==='rtl',txt=v=>[{s:String(v||''),u:''}];
   const all=[['colDay',r=>txt(_bdDate(r.date,{weekday:'short',day:'numeric',month:'short'})),.8],['nameLabel',r=>txt(r.c.name),1.3],...cols.map(([k,f,w])=>[k,r=>_bdCkLines(f(r.c)),w])];
@@ -425,7 +427,7 @@ async function _bdCkMake(W,what,kind){
   if(S._bdCkBusy)return null;S._bdCkBusy=true;toast(t('bdCkMaking'),'info');
   try{
     const c=what==='all'?await _bdCkSheet(rows):await _bdCkOne(rows[0]);
-    const list=what==='all'&&kind==='pdf'?_bdCkList(W):[],inc=_bdWkInc();
+    const list=what==='all'&&kind==='pdf'?_bdCkList(W):[],inc=W.inc||_bdWkInc();
     const blob=kind==='pdf'?await _bdCkPdfOf(c,list):await _bdCkBlob(c);
     _bdCkSave(blob,_bdCkFile(W.sat,what==='all'?t('bdCkAllFile'):rows[0].c.name,kind));
     return{n:rows.length,fields:['birth_date',...(list.length?[inc.ph&&'phone',inc.ph&&rows.some(r=>_bdWkWa(r.c))&&'whatsapp',inc.em&&'email'].filter(Boolean):[])]};
@@ -445,13 +447,16 @@ function _bdCkWkList(W,get){
 // Staff's own sheet, cake files and choices (_bdWk*, _bdCk* in peoplemore.js) over a week the database reads for this account
 // (customer_birthday_week, which records each read). It lives here, with what it shares, so no other rider's page carries it: the
 // page fetches the staff half when it opens (STAFF_ENTRY). A row holds no account id: its place in the week stands for one.
+// The sheet and its PDF carry the day, the full name, the Instagram account and the cake, and no mobile number, WhatsApp or email
+// (the user, 2027-01-01: "remove email and phone number and whatsapp, only keep full name and insta account"): the database sends
+// none of the three (20270101130000), and there is nothing to tick.
 async function _bwkOpen(){
   const c=S.loggedIn||getSession();if(!c||!c.session_token||!sb)return;
   await _bwkLoad(c);
   const m=S._bwk,h=document.getElementById('bwk-host');if(_accPage()!=='bdweek'||!h)return;
   if(!m||m.id!==c.id||!m.on){S.accPage=null;_accShow();return;}
   if(document.getElementById('bd-wk-go'))return;
-  h.innerHTML=`${_bdWkFields(m.sat||(m.sat=_bdWkSat()),'_bwkPick')}
+  h.innerHTML=`${_bdWkFields(m.sat||(m.sat=_bdWkSat()),'_bwkPick',true)}
     <button type="button" class="btn-primary acc-save" id="bd-wk-go" disabled data-on-click="${_on('_bwkPrint')}">${_artIcon('print',16)} ${t('repPrintNow')}</button>
     <div id="bd-wk-info" class="bd-wk-info" aria-live="polite"></div>`;
   if(m.W)_bwkPaint();else _bwkPick(m.sat);
@@ -464,8 +469,8 @@ async function _bwkPick(v){
   const d=r&&!r.error&&r.data;m.err=!(d&&d.ok===true&&Array.isArray(d.rows));
   if(!m.err){
     const ck=new Map();
-    m.W={sun:_isoAddDays(v,-6),sat:v,rows:d.rows.map((x,i)=>{const id=String(i);if(x.cake)ck.set(id,{id,cake_choice:x.cake,cake_pic:x.pic});
-      return{date:x.date,c:{id,name:x.name,phone:x.phone,whatsapp:x.whatsapp,whatsapp_same:!x.whatsapp,email:x.email,socials:{instagram:x.instagram}}};})};
+    m.W={sun:_isoAddDays(v,-6),sat:v,inc:{ph:false,em:false,ig:true},rows:d.rows.map((x,i)=>{const id=String(i);if(x.cake)ck.set(id,{id,cake_choice:x.cake,cake_pic:x.pic});
+      return{date:x.date,c:{id,name:x.name,socials:{instagram:x.instagram}}};})};
     S._bdCk={at:0,busy:false,err:false,m:ck}; // at 0: a staff screen on this device reads its own
   }
   _bwkPaint();
