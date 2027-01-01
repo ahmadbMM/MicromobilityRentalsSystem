@@ -295,7 +295,13 @@ test.describe('@staff:forgotpw a link or a QR code', () => {
     expect(await plain(page, '#confirm-modal .fpw-qrs')).toBe('The rider scans it with their own phone. It works once, until 8:45 PM.');
     expect(await page.evaluate(`document.querySelector('.fpw-qr').innerHTML===(()=>{const d=document.createElement('div');d.innerHTML=QR.svg('https://experiences.micromobility.sa/reset#${CODE}',{size:260,margin:4,logo:false,pad:6,label:'Sign-in code for Huda Saleh'});return d.innerHTML;})()`)).toBe(true);
     expect(await dlg(page).innerHTML()).not.toContain(CODE);
+    // tapped, it fills the screen, its code still not in the page's words; it goes with the code when that runs out
+    await dlg(page).locator('.fpw-qr').click();
+    await expect(page.locator('#qr-full .cu-qr-box svg')).toBeVisible();
+    expect(await page.locator('#qr-full').innerHTML()).not.toContain(CODE);
     await page.clock.fastForward(601000);
+    await page.clock.runFor(2000);
+    await expect(page.locator('#qr-full')).toHaveCount(0);
     await expect(dlg(page).locator('.fpw-qr')).toHaveCount(0);
     await expect(dlg(page)).toContainText('This code has run out.');
     await dlg(page).getByRole('button', { name: 'New code' }).click();

@@ -123,7 +123,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
     if (tk) {
       if (d.wl) h += '<p class="st" role="status">' + esc(t('wlOnList')) + '</p>';
       else if (d.in) h += '<p class="st in" role="status">' + esc(t('tkStIn')) + '</p>';
-      h += '<div class="qr" id="qr"><canvas id="cv" role="img" aria-label="' + esc(t('tkQrLbl') + ' ' + d.ref) + '" hidden></canvas><svg class="ring" aria-hidden="true" viewBox="0 0 100 100"><path d="M8 2H92A6 6 0 0 1 98 8V92A6 6 0 0 1 92 98H8A6 6 0 0 1 2 92V8A6 6 0 0 1 8 2Z" pathLength="100"/></svg><p class="fb" id="fb" hidden>' + esc(t('qrNoSignal')) + '</p></div>'
+      h += '<div class="qr" id="qr" role="button" tabindex="0" aria-expanded="false" aria-label="' + esc(t('tkQrLbl') + ' ' + d.ref) + '"><canvas id="cv" hidden></canvas><svg class="ring" aria-hidden="true" viewBox="0 0 100 100"><path d="M8 2H92A6 6 0 0 1 98 8V92A6 6 0 0 1 92 98H8A6 6 0 0 1 2 92V8A6 6 0 0 1 8 2Z" pathLength="100"/></svg><p class="fb" id="fb" hidden>' + esc(t('qrNoSignal')) + '</p></div>'
         + '<p class="ref"><bdi dir="ltr">' + esc(d.ref) + '</bdi></p><p class="clk" role="timer" aria-live="off" aria-label="' + esc(t('tkClockNow')) + '"><i></i><bdi dir="ltr" id="clk">' + clock() + '</bdi></p>';
       if (d.num != null) h += '<p class="num"><span>' + esc(t('satNumLabel')) + '</span> <b><bdi dir="ltr">#' + esc(d.num) + '</bdi></b></p>';
     }
@@ -136,10 +136,21 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
   function paint() {
     if (now.d && now.d.over && Date.now() >= now.d.over && now.d.state !== 'after') { now = { s: 'ok', d: { state: 'after', first: now.d.first } }; drop(); }
     var h = html().replace(/(id="clk">)[^<]*/, '$1'); // the clock moves by itself
-    if (h !== shown) { shown = h; win = -1; $m.innerHTML = html(); }
+    if (h !== shown) { var b = isBig(); shown = h; win = -1; $m.innerHTML = html(); if (b) big(true); }
     tick();
   }
+  // The code tapped fills the screen, and a tap or Escape puts it away (the app's _qrFull, 2027-01-01).
+  function isBig() { var q = document.getElementById('qr'); return !!q && q.classList.contains('big'); }
+  function big(on) {
+    var q = document.getElementById('qr'); if (!q || (on && q.classList.contains('nolib'))) return;
+    q.classList.toggle('big', on); q.setAttribute('aria-expanded', String(on)); win = -1; tick();
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && isBig()) big(false);
+    else if ((e.key === 'Enter' || e.key === ' ') && e.target.id === 'qr') { e.preventDefault(); big(!isBig()); }
+  });
   document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('#qr')) { big(!isBig()); return; }
     var b = e.target.closest ? e.target.closest('#again,#mk') : null; if (!b) return;
     if (b.id === 'again') { now = { s: 'load' }; paint(); load(); }
     // The first name goes over to Create account in this tab alone; nothing joins the two accounts.
@@ -171,7 +182,7 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
   function draw(cv, text) {
     if (typeof window.qrcode === 'undefined') return false;
     var qr = window.qrcode(0, 'M'); qr.addData(text); qr.make();
-    var n = qr.getModuleCount(), px = 232, k = Math.min(3, Math.max(1, window.devicePixelRatio || 1)), W = Math.round(px * k), cell = (px - 12) * k / (n + 8), o = 6 * k, g = cv.getContext('2d');
+    var n = qr.getModuleCount(), px = 232, k = Math.min(3, Math.max(1, window.devicePixelRatio || 1)) * (isBig() ? Math.max(1, Math.min(window.innerWidth, window.innerHeight, 1000) / 232) : 1), W = Math.round(px * k), cell = (px - 12) * k / (n + 8), o = 6 * k, g = cv.getContext('2d');
     if (!g) return false;
     cv.width = W; cv.height = W;
     function at(i) { return Math.round(o + (i + 4) * cell); }

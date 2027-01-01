@@ -45,7 +45,7 @@ function _slkOf(k){return((_slk().v||{}).links||[]).find(l=>l.key===k)||null;}
 async function _slkCopy(k){const l=_slkOf(k);if(!l)return;const u=_slkUrl(l);try{await navigator.clipboard.writeText(u);toast(t('ssLinkCopied'),'success');}catch(_){toast(u,'info');}}
 async function _slkQr(k){
   const l=_slkOf(k);if(!l)return;await _loadQrcode();if(!window.qrcode){toast(t('errSomethingWrong'),'error');return;}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([QR.svg(_slkUrl(l),{size:768,margin:4,logo:false,pad:36,label:l.name})],{type:'image/svg+xml'}));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([QR.svg(_slkUrl(l),{size:768,margin:4,pad:36,label:l.name})],{type:'image/svg+xml'}));
   a.download='qr-'+l.key+'.svg';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
 }
 function _slkEdit(k){

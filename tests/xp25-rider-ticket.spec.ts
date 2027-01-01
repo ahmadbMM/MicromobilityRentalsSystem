@@ -38,6 +38,27 @@ const scan = async (page: Page) => {
 test.describe('the page', () => {
   test.use({ bypassCSP: false, timezoneId: 'Asia/Riyadh' }); // on another clock the hours say Riyadh time (web26-zone.spec.ts)
 
+  test('the code tapped fills the screen and still scans; a tap and Escape put it away', async ({ context, page }) => {
+    await open(context, page, { v: T });
+    await scan(page);
+    const qr = page.locator('#qr'), { width: w, height: h } = page.viewportSize()!;
+    await qr.click();
+    await expect(qr).toHaveAttribute('aria-expanded', 'true');
+    const b = (await page.locator('#cv').boundingBox())!;
+    expect(Math.round(b.width)).toBe(Math.min(w, h));
+    expect(Math.round(b.height)).toBe(Math.min(w, h));
+    expect(await scan(page)).toMatch(/^MMC-8-q2abcd\.[0-9a-z]+\.[0-9a-f]{8}$/);
+    if (process.env.QR_SHOTS) await page.screenshot({ path: `${process.env.QR_SHOTS}/t-${test.info().project.name}.png` });
+    await qr.click();
+    await expect(qr).toHaveAttribute('aria-expanded', 'false');
+    await qr.focus();
+    await page.keyboard.press('Enter');
+    await expect(qr).toHaveClass(/big/);
+    await page.keyboard.press('Escape');
+    await expect(qr).not.toHaveClass(/big/);
+    expect(Math.round((await qr.boundingBox())!.width)).toBe(232);
+  });
+
   test('one rider\'s ticket: name, ride, day, time, number, where, and nothing of the code outside one POST', async ({ context, page }) => {
     const urls: string[] = [], bad: string[] = [];
     page.on('request', (r) => urls.push(r.url())); page.on('console', (m) => { if (m.type() === 'error') bad.push(m.text()); }); page.on('pageerror', (e) => bad.push(String(e)));

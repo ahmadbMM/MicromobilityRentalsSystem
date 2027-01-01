@@ -372,7 +372,7 @@ function _vxMinorHtml(sid,cid){const g=_vmMinor(sid,cid);return g?`<div class="v
 function _vmArr(sid){
   const w=_vdW(sid);if(!w)return;
   const c=w.arrival_code,b=(cls,on,k)=>`<button type="button" class="${cls}" data-on-click="${_on('_vmArrGo',sid,on)}">${esc(t(k))}</button>`;
-  _vmDlg(`${t('zdArr')} · ${_vmSessLabel(sid)}`,(c?`<div class="vm-arr"><canvas role="img" aria-label="${esc(t('zdArr'))}"></canvas><b dir="ltr">${esc(c)}</b></div>`:'')+`<div class="ss-form-acts">${c?b('btn-secondary',true,'zdArrNew')+b('btn-secondary',false,'zdArrOff'):b('btn-primary',true,'zdArrOn')}</div>`);
+  _vmDlg(`${t('zdArr')} · ${_vmSessLabel(sid)}`,(c?`<div class="vm-arr"><canvas${_qrTap('MMV-ARRIVE-'+c,t('zdArr'))}></canvas><b dir="ltr">${esc(c)}</b></div>`:'')+`<div class="ss-form-acts">${c?b('btn-secondary',true,'zdArrNew')+b('btn-secondary',false,'zdArrOff'):b('btn-primary',true,'zdArrOn')}</div>`);
   if(c)_loadQrcode().then(()=>{const cv=document.querySelector('#confirm-modal .vm-arr canvas');if(cv&&window.qrcode)QR.paint(cv,'MMV-ARRIVE-'+c,{size:240,margin:2,pad:6});}).catch(()=>{});
 }
 async function _vmArrGo(sid,on){

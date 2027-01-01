@@ -919,6 +919,7 @@ export const RIDER_PARTS = {
   pops: { html: [], run: ['_mchPopShow', '_svyPopShow'], skin: [] }, // not an event: the collection's and a survey's pop-up, their markup and words, fetched by the one queue of pop-ups when one is due (2026-12-30; 'booked': when a survey's opens after a booking)
   rain: { html: ['_rainTk'], run: ['_rainDraw'], skin: [] }, // not an event: the rain warning staff put on a session (_rnwOpen, 2026-12-28): the band, the sign-in box's block and the booking cards', fetched the first time one is on (_rainSync)
   volun: { html: [], run: ['_avlDraw', '_avlHelp'], skin: ['avl', 'avl-t'] }, // not an event: Account's Volunteering page (2027-01-01), fetched when the page is opened
+  qrbig: { html: [], run: ['_qrOpen'], skin: [] }, // not an event: a QR code filling the screen (2027-01-01), fetched at the first tap on one and kept by the service worker for a venue with no signal
   goal: { html: [], run: ['_glDraw'], skin: ['gl-in', 'gl-pop'] }, // not an event: My goal on Stats, its card and its pop-up (2026-12-30), fetched when Stats is opened
   privacy: { html: [], run: ['showPrivacyNotice'], skin: [] }, // not an event: the privacy notice's text in English and Arabic (22 KB gzipped), read by the few who open it
 };

@@ -1453,7 +1453,7 @@ function _askShareHtml(p,can){
   const C=_ask().cur,u=_askUrl(p.slug),k=p.screen_key?'?k='+encodeURIComponent(p.screen_key):'';
   const tot=((_askRoundDet()||C.det).questions||[]).reduce((s,q)=>s+(q.answers|0),0),ppl=C.ans&&C.end?new Set(C.ans.map(a=>a.customer_id)).size:null; // the round on screen; the people are counted from the answers, so only once every one of them has been read
   const a=(href,ic,l,cls)=>`<a class="btn-sm btn-secondary ${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${_askIc(ic,14)} ${esc(t(l))}</a>`;
-  return`<div class="ask-share"><canvas class="ask-qr" id="ask-qr" width="132" height="132" role="img" aria-label="${esc(t('askQr'))}" data-u="${esc(u)}"></canvas>
+  return`<div class="ask-share"><canvas class="ask-qr" id="ask-qr" width="132" height="132"${_qrTap(u,t('askQr'))} data-u="${esc(u)}"></canvas>
     <div class="ask-share-txt">
       <div class="am-meta ask-share-n">${esc(t('askRound').replace('{0}',p.round||1))} · ${esc(t('askAnswers'))} <bdi>${tot}</bdi>${ppl==null?'':` · ${esc(t('askPeople'))} <bdi>${ppl}</bdi>`}</div>
       <div class="ask-share-acts">${k?a(u+'/screen'+k,'screen','askScreen','ask-screen')+a(u+k,'eye','askPreview','ask-preview'):''}${_can('export')?`<button type="button" class="btn-sm btn-secondary ask-csv" data-on-click="${_on('_askCsv')}">${ICON_EXPORT} ${esc(t('exportBtn'))}</button><button type="button" class="btn-sm btn-secondary ask-rb2" data-on-click="${_on('_akrOpen')}">${ICON_PRINT} ${esc(t('rrBuilderBtn'))}</button>`:''}${can?`<button type="button" class="btn-sm btn-muted ask-reset" data-on-click="${_on('_askReset')}">${esc(t('askReset'))}</button>`:''}</div></div></div>`;

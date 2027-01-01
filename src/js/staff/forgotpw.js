@@ -61,7 +61,7 @@ async function _fpwLink(id,kind){
 // The code on the desk's screen, for the rider's own camera; ten minutes later it is taken off.
 function _fpwQr(c,url,ends){
   const at=new Date(Date.parse(ends)+3*3600e3).toISOString().slice(11,16); // Saudi time
-  _fpwDlg(t('slQrT').replace('{0}',c.name||''),`<div class="fpw-qr">${QR.svg(url,{size:260,margin:4,logo:false,pad:6,label:t('slQrT').replace('{0}',c.name||'')})}</div><div class="fpw-qrs">${esc(t('slQrDo').replace('{0}','\u2068'+fmt12h(at)+'\u2069'))}</div>`);
+  _fpwDlg(t('slQrT').replace('{0}',c.name||''),`<div class="fpw-qr"${_qrTap(url,t('slQrT').replace('{0}',c.name||''),true)}>${QR.svg(url,{size:260,margin:4,pad:6,label:t('slQrT').replace('{0}',c.name||'')})}</div><div class="fpw-qrs">${esc(t('slQrDo').replace('{0}','\u2068'+fmt12h(at)+'\u2069'))}</div>`);
   const q=document.querySelector('#confirm-modal .fpw-qr');
   setTimeout(()=>{if(q&&q.isConnected)q.parentNode.innerHTML=q.parentNode.firstElementChild.outerHTML+`<div class="chrome-dbody" role="status">${esc(t('slQrOut'))}</div><div class="fpw-acts"><button type="button" class="btn-primary" data-on-click="${_on('_fpwLink',c.id,'qr')}">${esc(t('slQrNew'))}</button></div>`;},6e5);
 }

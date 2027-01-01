@@ -200,7 +200,7 @@ function _acLapsHtml(){
     const open=S._acLapOpen===g.id,n=S._acLapTot&&S._acLapTot.get(g.id),u=_acLapUrl(g);
     return`<div class="am-tag-row" data-lap="${esc(g.id)}"><strong><bdi>${esc((ar&&g.name_ar)||g.name)}</bdi></strong><span class="am-meta">${esc(_tnk('acLapMeta',g.target).replace('{0}',g.target).replace('{1}',g.min_gap_s))} · ${esc(_acDate(g.starts_on))} – ${esc(_acDate(g.ends_on))}${n?' · '+esc(t('acLapTot').replace('{0}',_tn('cntRiders',n.riders)).replace('{1}',_tn('cntLaps',n.laps)).replace('{2}',n.done)):''}</span>
       <div class="cmy-am-tacts"><button type="button" class="btn-sm ${open?'btn-primary':'btn-secondary'}" aria-expanded="${open}" data-on-click="${_on('_acLapOpen',g.id)}">${t('acLapPoster')}</button>${can?`<button type="button" class="btn-sm btn-secondary" data-on-click="${_on('_acLapForm',g.id)}">${t('editBtn')}</button>${_acSureBtn('aclap-'.concat(g.id),t('deleteBtn'),'_acLapDel',g.id)}`:''}</div></div>
-      ${open?`<div class="bk-page"><div class="bk-page-qr">${window.qrcode?QR.svg(u,{size:112,margin:4,logo:false,pad:6,label:t('acLapPoster')}):''}</div><div class="bk-page-info"><div class="bk-page-sub">${t('acLapPosterSub')}</div>
+      ${open?`<div class="bk-page"><div class="bk-page-qr"${_qrTap(u,t('acLapPoster'))}>${window.qrcode?QR.svg(u,{size:112,margin:4,pad:6,label:t('acLapPoster')}):''}</div><div class="bk-page-info"><div class="bk-page-sub">${t('acLapPosterSub')}</div>
         <a class="bk-page-url" href="${esc(u)}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(u.replace(/^https?:\/\//,''))}</a>
         <div class="bk-page-btns"><button type="button" class="btn-secondary btn-sm" data-on-click="${_on('_acLapDl',g.id)}">${t('acLapDl')}</button></div></div></div>`:''}`;
   }).join('')||_emptyState(t('acNone'));
@@ -240,7 +240,7 @@ async function _acLapDel(id){
 async function _acLapDl(id){
   const g=(S._acLaps||[]).find(x=>x.id===id);if(!g)return;
   await _loadQrcode();if(!window.qrcode){toast(t('errSomethingWrong'),'error');return;}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([QR.svg(_acLapUrl(g),{size:768,margin:4,logo:false,pad:36,label:g.name})],{type:'image/svg+xml'}));a.download=`circuit-challenge-${g.code}.svg`;document.body.appendChild(a);a.click();
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([QR.svg(_acLapUrl(g),{size:768,margin:4,pad:36,label:g.name})],{type:'image/svg+xml'}));a.download=`circuit-challenge-${g.code}.svg`;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000); // revoked at once, Safari cancelled the download
 }
 // ── the Saturday report (2026-11-11, M20/M30): one card on members' Community tab between two dates. The counts come from the

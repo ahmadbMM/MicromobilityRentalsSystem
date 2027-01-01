@@ -537,14 +537,14 @@ function renderBikes(_resultsOnly){
 // edit form shows it with the QR, to copy onto a new tag or print, for the number the bike is
 // SAVED under: that is what a sticker already on the frame says.
 function _bkPageUrl(n){return SITE_URL+'/bikes/'+Number(n);}
-function _bkQrSvg(u,px){return QR.svg(u,{size:px,margin:4,logo:false,pad:6,label:t('bkPageTitle')});}
+function _bkQrSvg(u,px){return QR.svg(u,{size:px,margin:4,pad:6,label:t('bkPageTitle')});}
 function _bkPageHtml(b){
   if(b.bike_number==null)return'';
   const u=_bkPageUrl(b.bike_number);
   // The QR library loads on demand (_loadQrcode): until it is here the box waits, then fills.
   if(!window.qrcode)_loadQrcode().then(()=>{const el=document.querySelector('.bk-page-qr[data-u]');if(el&&window.qrcode)el.innerHTML=_bkQrSvg(el.getAttribute('data-u'),112);});
   return`<div class="bk-page">
-      <div class="bk-page-qr" data-u="${esc(u)}">${window.qrcode?_bkQrSvg(u,112):''}</div>
+      <div class="bk-page-qr" data-u="${esc(u)}"${_qrTap(u,t('bkPageTitle'))}>${window.qrcode?_bkQrSvg(u,112):''}</div>
       <div class="bk-page-info">
         <div class="bk-page-h">${t('bkPageTitle')}</div>
         <a class="bk-page-url" href="${esc(u)}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(u.replace(/^https:\/\//,''))}</a>
@@ -560,7 +560,7 @@ async function _bkCopyPageUrl(n){
 async function _bkDownloadQr(n){
   await _loadQrcode();
   if(!window.qrcode){toast(t('errSomethingWrong'),'error');return;}
-  const svg=QR.svg(_bkPageUrl(n),{size:512,margin:4,logo:false,pad:24,label:t('bkPageTitle')});
+  const svg=QR.svg(_bkPageUrl(n),{size:512,margin:4,pad:24,label:t('bkPageTitle')});
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
   a.download=`bike-${Number(n)}-qr.svg`;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000); // revoked at once, Safari cancelled the download

@@ -94,13 +94,13 @@ async function _lnkCopy(k){const x=_lnkOf(k);if(!x)return;try{await navigator.cl
 async function _lnkQr(k){
   const x=_lnkOf(k);if(!x)return;
   await _loadQrcode();if(!window.qrcode){toast(t('errSomethingWrong'),'error');return;}
-  _n6rDlg('lnk-qr',esc(_lnkNm(x)),`<div class="lnk-qr">${QR.svg(x.url,{size:240,margin:2,logo:false})}<strong dir="ltr">${esc(x.en)}</strong><strong dir="rtl" lang="ar">${esc(x.ar)}</strong><span dir="ltr">${esc(x.url.replace(/^https?:\/\//,'').replace(/\/$/,''))}</span></div>`,
+  _n6rDlg('lnk-qr',esc(_lnkNm(x)),`<div class="lnk-qr"><div class="qr-tap"${_qrTap(x.url,t('lnkQr')+': '+_lnkNm(x))}>${QR.svg(x.url,{size:240,margin:2})}</div><strong dir="ltr">${esc(x.en)}</strong><strong dir="rtl" lang="ar">${esc(x.ar)}</strong><span dir="ltr">${esc(x.url.replace(/^https?:\/\//,'').replace(/\/$/,''))}</span></div>`,
     `<button type="button" class="btn-secondary" data-on-click="${_on('closeConfirm')}">${t('closeBtn')}</button><button type="button" class="btn-secondary" data-on-click="${_on('_lnkSave',k)}">${t('lnkSave')}</button><button type="button" class="btn-primary" data-on-click="${_on('_lnkPrint',k)}">${t('repPrintNow')}</button>`);
 }
 function _lnkSave(k){
   const x=_lnkOf(k);if(!x||!window.qrcode)return;
   const W=768,tx=(y,s,v,ar)=>`<text x="${W/2}" y="${y}" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="${s}" fill="#0b2018"${ar?' direction="rtl"':''}>${esc(v)}</text>`;
-  const a=document.createElement('a'),svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${W+190}" viewBox="0 0 ${W} ${W+190}"><rect width="100%" height="100%" fill="#fff"/>${QR.svg(x.url,{size:W,margin:4,logo:false})}${tx(W+40,40,x.en)}${tx(W+96,40,x.ar,1)}${tx(W+150,26,x.url.replace(/^https?:\/\//,'').replace(/\/$/,''))}</svg>`;
+  const a=document.createElement('a'),svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${W+190}" viewBox="0 0 ${W} ${W+190}"><rect width="100%" height="100%" fill="#fff"/>${QR.svg(x.url,{size:W,margin:4})}${tx(W+40,40,x.en)}${tx(W+96,40,x.ar,1)}${tx(W+150,26,x.url.replace(/^https?:\/\//,'').replace(/\/$/,''))}</svg>`;
   a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));a.download='qr-'+k.replace(/^p_/,'')+'.svg';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
 }
 // The sheet: one code large, or every address that is on, both names under each.
@@ -108,5 +108,5 @@ async function _lnkPrint(k){
   await _loadQrcode();if(!window.qrcode){toast(t('errSomethingWrong'),'error');return;}
   const l=(k?[_lnkOf(k)]:_lnkAll()).filter(x=>x&&!x.off);if(!l.length)return;
   if(k)closeConfirm();
-  _openReport(_reportShell({rid:'links',kind:t('lnkSheet'),title:k?esc(_lnkNm(l[0])):'',body:`<div class="lnk-sheet${k?' lnk-one':''}">${l.map(x=>`<div class="lnk-c">${QR.svg(x.url,{size:k?420:170,margin:2,logo:false})}<strong dir="ltr">${esc(x.en)}</strong><strong dir="rtl" lang="ar">${esc(x.ar)}</strong><span dir="ltr">${esc(x.url.replace(/^https?:\/\//,'').replace(/\/$/,''))}</span></div>`).join('')}</div>`}),1100,760);
+  _openReport(_reportShell({rid:'links',kind:t('lnkSheet'),title:k?esc(_lnkNm(l[0])):'',body:`<div class="lnk-sheet${k?' lnk-one':''}">${l.map(x=>`<div class="lnk-c">${QR.svg(x.url,{size:k?420:170,margin:2})}<strong dir="ltr">${esc(x.en)}</strong><strong dir="rtl" lang="ar">${esc(x.ar)}</strong><span dir="ltr">${esc(x.url.replace(/^https?:\/\//,'').replace(/\/$/,''))}</span></div>`).join('')}</div>`}),1100,760);
 }

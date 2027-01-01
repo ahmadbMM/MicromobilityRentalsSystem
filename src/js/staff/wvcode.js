@@ -31,7 +31,7 @@ function _wvcDraw(){
   m.style.display='block';
   m.innerHTML=`<div class="modal-backdrop" data-on-click="${_on('_wvcBg',_EV,_EL)}"><div class="confirm-box wvc-box" role="dialog" aria-modal="true" aria-labelledby="wvc-t">
     <div class="chrome-dh10"><div class="chrome-dt" id="wvc-t">${esc(t('wvcTitle'))} · <bdi>${esc(first)}</bdi></div><button type="button" data-on-click="${_on('_wvcX')}" aria-label="${esc(t('closeBtn'))}" class="chrome-xt x-close">&times;</button></div>
-    ${st==='ask'?`<div class="wvc-qr">${QR.svg(CA_SITE+'/#wv='+C.code,{size:240,margin:4,logo:false,pad:6,dark:'#000000',light:'#ffffff',label:t('wvcTitle')})}</div><p class="wvc-do">${esc(t('wvcScan'))}</p>`:''}
+    ${st==='ask'?`<div class="wvc-qr"${_qrTap(CA_SITE+'/#wv='+C.code,t('wvcTitle'),true)}>${QR.svg(CA_SITE+'/#wv='+C.code,{size:240,margin:4,pad:6,dark:'#000000',light:'#ffffff',label:t('wvcTitle')})}</div><p class="wvc-do">${esc(t('wvcScan'))}</p>`:''}
     <p class="wvc-st wvc-${st}" role="status">${st==='done'?_tk(16)+' ':''}${esc(st==='load'?t('loadingLabel'):st==='ask'?t('wvcUntil').replace('{0}',_isoR(_tkHm(new Date(C.until).toISOString()))):st==='done'?t('wvcDone'):st==='over'?t('wvcOver'):C.msg||t('errSomethingWrong'))}</p>
     <div class="chrome-dact"><button type="button" class="btn-secondary" data-on-click="${_on('_wvcX')}">${esc(t('closeBtn'))}</button>${st==='over'||(st==='err'&&!S._wvcGone)?`<button type="button" class="btn-primary" id="wvc-new" data-on-click="${_on('_wvcAsk')}">${esc(t(st==='over'?'wvcNew':'retryBtn'))}</button>`:''}</div>
   </div></div>`;

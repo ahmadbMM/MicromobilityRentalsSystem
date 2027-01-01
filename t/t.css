@@ -23,6 +23,12 @@ h1{font-size:1.625rem;font-weight:700;line-height:1.2;}
 .qr{position:relative;width:232px;height:232px;margin:16px auto 0;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line);}
 .qr canvas{display:block;width:232px;height:232px;}
 .qr [hidden]{display:none;}
+.qr{cursor:pointer;}
+.qr:focus-visible{outline:3px solid #077a4b;outline-offset:3px;}
+.qr.nolib{cursor:default;}
+.qr.big{position:fixed;inset:0;z-index:10;width:auto;height:auto;margin:0;border-radius:0;box-shadow:none;background:#fff;display:flex;align-items:center;justify-content:center;}
+.qr.big canvas,.qr.big .ring{width:min(100vw,100vh);width:min(100vw,100dvh);height:auto;aspect-ratio:1;}
+.qr.big .ring{inset:50% auto auto 50%;transform:translate(-50%,-50%);}
 .qr .ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 .ring path{fill:none;stroke:var(--go);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:24 76;animation:ring 2.4s linear infinite;} /* it moves for everyone, as on the app's ticket: a picture of the code cannot */
 @keyframes ring{to{stroke-dashoffset:-100;}}

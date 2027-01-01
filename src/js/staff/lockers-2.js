@@ -598,7 +598,7 @@ function _lkUnitSet(id,st){
 }
 async function _lkCopy(code){const u=_lkUrl(code);try{await navigator.clipboard.writeText(u);toast(t('lkLinkCopied'),'success');}catch(e){toast(u,'info');}}
 // A label to print: the code its tag holds, as a QR, with the number under it.
-function _lkLabelSvg(code,W,url,txt){txt=txt||code;return`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${W+Math.round(W*0.16)}" viewBox="0 0 ${W} ${W+Math.round(W*0.16)}"><rect width="100%" height="100%" fill="#fff"/>${QR.svg(url||_lkUrl(code),{size:W,margin:4,logo:false,pad:Math.round(W/20),label:txt})}<text x="${W/2}" y="${W+Math.round(W*0.11)}" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="${Math.round(W*(txt.length>6?0.055:0.11))}" fill="#0b2018">${esc(txt)}</text></svg>`;}
+function _lkLabelSvg(code,W,url,txt){txt=txt||code;return`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${W+Math.round(W*0.16)}" viewBox="0 0 ${W} ${W+Math.round(W*0.16)}"><rect width="100%" height="100%" fill="#fff"/>${QR.svg(url||_lkUrl(code),{size:W,margin:4,pad:Math.round(W/20),label:txt})}<text x="${W/2}" y="${W+Math.round(W*0.11)}" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="${Math.round(W*(txt.length>6?0.055:0.11))}" fill="#0b2018">${esc(txt)}</text></svg>`;}
 // The poster for the cabinet (the owner, 2026-11-09): micromobility.sa/lockers, where anyone signs up and picks a locker.
 async function _lkPageQr(){
   await _loadQrcode();if(!window.qrcode){toast(t('errSomethingWrong'),'error');return;}

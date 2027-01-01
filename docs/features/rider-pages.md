@@ -118,6 +118,21 @@ opens whenever, the cancel dialog says nothing about where money goes, and no-sh
   and explicit Gregorian calendar and Latin digits for Arabic (`LANGS[].locale`).
 - `tests/my-bookings-research.spec.ts`.
 
+## A code tapped fills the screen (2027-01-01)
+
+The user: "when clicking on qr codes open them with the full size of the screen". `_qrTap(text,label)` gives an element the
+attributes that open it (`data-qr`, `_qrFull`); `_qrBox` (every ticketQR/_tcdQR) carries them, and `_qrPaint` makes the box a
+button unless it already stands in one (an open booking's head). The staff codes drawn without `_qrBox` (bike page, lap poster,
+sign-in code, waiver code, links, Ask, volunteers' arrival) call `_qrTap` themselves: a new code on screen does the same. A code that lets someone in passes `hid`, so its text is never in the markup.
+- The full screen itself is the rider part `qrbig` (app.js has no room), fetched at the first tap and precached by the service worker.
+- `#qr-full` is a `.modal-backdrop`, so Escape, Back, Tab and the focus are the pop-ups' own; a tap anywhere closes it. Its
+  z-index is over every gate, as a code may be opened from any pop-up.
+- A live ticket code keeps changing (`_tcdTick` finds its box) and keeps its moving line; the screen stays awake (`_wakeWant`).
+- Each second it looks for its code on the page under it: gone (checked out, cancelled, a sign-in code over) closes it, a new
+  tone (paid) redraws it.
+- A rider's own ticket link (`t/t.js`) does the same with a class (`.qr.big`); the website has its own (`QrTap.tsx`).
+Spec: tests/qr-full.spec.ts.
+
 ## The booking ticket after the Bookings research (bk9, 2026-12-09)
 
 From reports/Bookings tickets and Wallet pass 2026-12-09.md, items 1-9 and 11-14 (10, "You're next", left exactly as it

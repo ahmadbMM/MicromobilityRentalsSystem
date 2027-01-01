@@ -6611,6 +6611,20 @@ html[data-staff-theme="dark"] body.view-staff{--nwx-c:#6ea8ff;}
        (the reduced-motion rules cut every animation to one instant): it is how the desk checks a ticket, and it is
        one thin line. overflow:visible: the night ticket rounds every svg in the card, which would clip it. */
     .cu-qr-box{position:relative;}
+    /* A code tapped fills the screen (_qrFull, the user 2027-01-01): white to the edges, the code as large as the shorter
+       side leaves it beside the close button and the booking's code. On a wide screen those two stand beside it. */
+    .cu-qr-box,[data-qr][role="button"]{cursor:pointer;}
+    [data-qr][role="button"]:focus-visible{outline:3px solid var(--mm-green-ink,#077a4b);outline-offset:3px;}
+    #qr-full{z-index:calc(var(--z-gate-top) + 2);flex-direction:column;gap:12px;padding:0;background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;touch-action:manipulation;}
+    #qr-full .cu-qr-box{width:min(calc(100vw / var(--sf-z,1)),calc(100 * var(--dvh) / var(--sf-z,1) - 136px));line-height:0;}
+    #qr-full .cu-qr-box :is(svg,canvas){width:100%!important;height:auto!important;aspect-ratio:1;}
+    #qr-full .cu-qr-box .qr-live{height:100%!important;}
+    #qr-full .qr-full-r{color:#1a1919;font-size:var(--fs-20,20px);font-weight:var(--fw-strong,700);line-height:1.2;}
+    #qr-full .qr-full-x{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));inset-inline-end:8px;width:48px;height:48px;border:0;border-radius:50%;background:#f1f1ef;color:#1a1919;font-size:var(--fs-26,26px);line-height:1;cursor:pointer;}
+    @media (min-aspect-ratio:1/1){
+      #qr-full .cu-qr-box{width:min(calc(100vw / var(--sf-z,1) - 136px),calc(100 * var(--dvh) / var(--sf-z,1)));}
+      #qr-full .qr-full-r{position:absolute;bottom:12px;inset-inline-start:12px;font-size:var(--fs-15,15px);}
+    }
     /* The code on a canvas (QR.paint, owner 2026-10-05): Samsung Internet's dark mode recolours svg, so the
        painted canvas takes the svg's place; until it is painted the svg shows. */
     .cu-qr-box .qr-cv{display:none;}
@@ -14706,7 +14720,7 @@ body:not(.view-staff) .bu-hero .bu-hero-foot .sess-card-spots{min-height:44px;co
   body:not(.view-staff) .bu-hero :is(.bu-hero-h,.bu-hero-s,.bu-hero-foot){max-width:calc(100% - 52px);}
 }
 @media(max-width:560px){body:not(.view-staff) .bu-hero-s{flex-direction:column;align-items:flex-start;}body:not(.view-staff) .bu-hero-s i{display:none;}}
-@media(max-width:400px){body:not(.view-staff) .bu-hero{padding-block:16px;padding-inline-start:16px;}body:not(.view-staff) .bu-hero-h{font-size:var(--fs-22,22px);}}
+@media(max-width:400px){body:not(.view-staff) .bu-hero{padding-block:16px;padding-inline-start:16px;}body:not(.view-staff) .bu-hero-h{font-size:var(--fs-20,20px);}}
 @media(max-width:360px){
   body:not(.view-staff) .bu-hero{padding-inline-end:98px;}
   body:not(.view-staff) .bu-hero>.k-art::after{background-size:auto min(160px,100% - 12px),auto;}
@@ -20654,7 +20668,7 @@ body.svy-open{overflow:hidden;}
 .svy-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);}
 /* The survey's close mark is a 44px target with no browser button frame on the rider side (UX sweep 2026-12-20) */
 body:not(.view-staff) .svy-head .svy-x{flex:none;display:grid;place-items:center;min-width:44px;min-height:44px;margin:-10px;margin-inline-start:0;padding:0;
-  border:0;border-radius:var(--r-ctl,8px);background:transparent none;color:var(--muted);font-size:var(--fs-22,22px);line-height:1;cursor:pointer;}
+  border:0;border-radius:var(--r-ctl,8px);background:transparent none;color:var(--muted);font-size:var(--fs-20,20px);line-height:1;cursor:pointer;}
 body:not(.view-staff) .svy-head .svy-x:hover{color:var(--ink);background:rgba(var(--tint-rgb),.06);}
 body:not(.view-staff) .svy-head .svy-x:focus-visible{outline:2px solid var(--go);outline-offset:-2px;}
 .svy-title{margin:0;font-size:var(--fs-20,19px);font-weight:var(--fw-title,800);line-height:1.25;}

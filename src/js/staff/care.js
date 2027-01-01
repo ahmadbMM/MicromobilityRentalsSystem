@@ -266,7 +266,7 @@ function _crQrHtml(){
 function _crQrPrint(){
   const w=window.open('','_blank');if(!w){toast(t('errConnection'),'error');return;}
   _loadQrcode().then(()=>{
-    let svg='';try{svg=QR.svg(CR_FEEDBACK_URL,{size:420,margin:4,logo:false,pad:6});}catch(_){}
+    let svg='';try{svg=QR.svg(CR_FEEDBACK_URL,{size:420,margin:4,pad:6});}catch(_){}
     w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(t('crQrTitle'))}</title><style>body{font-family:system-ui,sans-serif;text-align:center;padding:40px;color:#111}h1{font-size:28px;margin:0 0 6px}p{font-size:18px;margin:0 0 24px}svg{width:420px;height:420px}</style></head><body><h1>${esc(t('crQrHead'))}</h1><p>${esc(t('crQrSub'))}</p>${svg}<p dir="ltr">${esc(CR_FEEDBACK_URL.replace('https://',''))}</p></body></html>`);
     w.document.close();setTimeout(()=>{try{w.print();}catch(_){}},300);
   });

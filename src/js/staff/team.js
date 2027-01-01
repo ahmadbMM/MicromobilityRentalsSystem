@@ -666,7 +666,7 @@ function _ibgHtml(){
     <div class="ibg-list">${rows.map(row).join('')||_emptyState(t((B.rows||[]).length?'catNoMatch':'ibgEmpty'),{icon:'contact'})}</div></div>`;
 }
 // The code as a picture: black on white, no logo over it (a small print keeps every module), a quiet zone of four.
-function _ibgSvg(code,px){return QR.svg(_ibgUrl(code),{size:px,margin:4,logo:false,dark:'#000000',light:'#ffffff',label:t('ibgQr')});}
+function _ibgSvg(code,px){return QR.svg(_ibgUrl(code),{size:px,margin:4,dark:'#000000',light:'#ffffff',label:t('ibgQr')});}
 function _ibgFile(r){
   if(_ibgVol(r))return'volunteer-'+_ibgNo(r.badge_no);
   const s=String(r.name||'').normalize('NFKD').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase().slice(0,40);
