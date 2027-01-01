@@ -59,7 +59,8 @@ test.describe('@staff:desk practice desk', () => {
     await page.evaluate(`setStaffTab('queue')`);
     await expect(page.locator('#tab-queue')).toContainText('Amal Road');
     await page.waitForLoadState('networkidle');
-    const state = () => page.evaluate(`JSON.stringify([S.queue,S.bikes,S.sessions,S.customers,Object.entries(localStorage).sort(),Object.entries(sessionStorage).sort()])`);
+    // cq_staff_seen is the idle clock: when staff last touched the page, whatever they touched
+    const state = () => page.evaluate(`JSON.stringify([S.queue,S.bikes,S.sessions,S.customers,Object.entries(localStorage).filter(([k])=>k!=='cq_staff_seen').sort(),Object.entries(sessionStorage).sort()])`);
 
     await page.evaluate(`_prcOpen()`); // fetches its part, then opens
     const box = page.getByRole('dialog', { name: 'Practice desk' });
