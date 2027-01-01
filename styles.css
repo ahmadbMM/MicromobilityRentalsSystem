@@ -14308,9 +14308,9 @@ html[data-staff-theme="dark"] .rcb-mk{box-shadow:inset 0 0 0 1px rgba(255,255,25
 .rcb-row{--pro-c:#24282f;--pro-cn:#9aa3ad;}
 html[data-staff-theme="dark"] .rcb-row{--pro-c:#8a939e;}
 .cub-row{--pro-c:#d9480f;--pro-cn:#ffa94d;}
-/* The Banker tag (2026-11-26, the user's picks): a bank drawn in lines on bank green, shown as Doctor and PIF are. The green
+/* The Banker tag (2026-11-26, the user's picks): the word Banker on bank green (a drawn bank until 2027-01-01), shown as Doctor and PIF are. The green
    is dark, so the dark theme gets a faint edge on the chip and a lighter band. */
-.bnk-mk{background:#14532d;}
+.bnk-mk{background:#14532d;width:auto;padding:0 4px;}
 html[data-staff-theme="dark"] .bnk-mk{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);}
 .bnk-row{--pro-c:#14532d;--pro-cn:#8ce99a;}
 html[data-staff-theme="dark"] .bnk-row{--pro-c:#40a066;}

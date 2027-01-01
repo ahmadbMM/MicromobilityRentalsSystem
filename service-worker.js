@@ -1,5 +1,5 @@
 
-const CACHE = 'mmcq-ce0d76f39a';
+const CACHE = 'mmcq-cc37863ee5';
 // The build this worker came with (25 December 2026): the hash in the cache's name is also the mark its page carries,
 // <meta name="mm-build" content="...">. scripts/build-html.mjs makes it from every file a phone can hold, so two pages
 // with one mark are one release. The live site sends / with no ETag and no two answers of it are the same bytes
@@ -34,7 +34,7 @@ const shellPage = (p) => p === '/' || p === '/index.html' || (APP_ROUTE.test(p) 
 // The staff half of the app rides in the shell on every host but the live customer one, so the
 // desk opens offline and after a deploy the new file is already on the device; its own hash is in
 // the name (the build stamps it), so a new build is a new entry and the old one just ages out.
-const STAFF_JS = './staff.js?v=6d44eacec9';
+const STAFF_JS = './staff.js?v=df23254524';
 // The page's own script and stylesheet (2026-10-01: out of the page into files named by their hash).
 // The shell cannot open offline without them. styles.css is the whole stylesheet the staff loader
 // adds over app.css, so it rides with staff.js.
@@ -50,14 +50,14 @@ const RIDER_PARTS = ["./rider-parts/blood.js?v=477f3a9147","./rider-parts/blood.
 // file of the site, so the next version is installed with that language's new words and opens in it with no signal.
 const LANG_V = {"ar":"5ad34d9ada","bn":"807115f6d0","de":"591db69142","es":"6f05d32ffe","fr":"a3c68d15ba","hi":"0df30a8cb3","id":"e41bc7b488","ja":"f6997a51a8","ms":"c383fcb73c","ne":"122b777310","pt":"e8a299f784","ru":"ed88b147d6","tl":"24c9f21325","ur":"f83a257f4b","zh":"b2b0a6151d"};
 const LANG_KEY = '/__mm-lang';
-const APP_JS = './app.js?v=03beec5127';
-const APP_CSS = './app.css?v=c1ddd72bab';
+const APP_JS = './app.js?v=dede710dc8';
+const APP_CSS = './app.css?v=1c98bbee9c';
 const SHELL = [
   SHELL_KEY,
   APP_JS,
   APP_CSS,
   ...RIDER_PARTS,
-  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=08cde4aba6']),
+  ...(LIVE_CUSTOMER_HOST ? [] : [STAFF_JS, ...STAFF_PARTS, './styles.css?v=e4d0a200f2']),
   // The staff scanner's QR reader (2026-12-22): an iPhone has no BarcodeDetector, so every scan there needs jsQR, and a
   // booth with a bad signal could not load it for the first scan of the night. Staff hosts only, as the staff half is.
   ...(LIVE_CUSTOMER_HOST ? [] : ['./vendor/jsqr-1.4.0.min.js', './vendor/jsqr-worker-1.js', './manifest-staff.json']),

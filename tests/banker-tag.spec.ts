@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { stubSupabase, unlockStaff, waitForSb } from './helpers/supabase';
 
 // The Banker tag (the user, 2026-11-26: "add a new banker tag and give me multiple options to choose", then their
-// picks): a bank drawn in lines on bank green #14532d, for anyone in banking or finance. Shown where the Doctor and PIF
+// picks): the word Banker on bank green #14532d (a drawn bank until 2027-01-01), for anyone in banking or finance. Shown where the Doctor and PIF
 // tags show (the mark after the name on bookings and beside the account's name, the band, filters, report counts, off
 // the printed sheets). Like PIF, staff may note the bank (a list, Other typed, or none) in customer_tags.note.
 // All Supabase traffic is stubbed.
@@ -57,7 +57,9 @@ test.describe('@staff:tags The Banker tag', () => {
     await expect(chip).toHaveCount(1);
     await expect(chip).toHaveCSS('background-color', GREEN);
     await expect(chip).toHaveAttribute('title', 'Banker · Al Rajhi Bank');
-    await expect(nameRow(page, 'Bilal Bank').locator('.am-c-nm .bnk-mk')).toHaveCount(1);
+    await expect(chip.locator('.tag-nm')).toHaveText('Banker');
+    await expect(chip.locator('svg')).toHaveCount(0);
+    await expect(nameRow(page, 'Bilal Bank').locator('.am-c-nm .bnk-mk')).toHaveText('Banker');
     await expect(nameRow(page, 'Nora Nobody').locator('.am-c-nm .pro-mk')).toHaveCount(0);
   });
 
@@ -70,7 +72,8 @@ test.describe('@staff:tags The Banker tag', () => {
     const mk = (await sheet(page, 'q1')).locator('.bnk-mk');
     await expect(mk).toHaveCSS('background-color', GREEN);
     await expect(mk).toHaveAttribute('title', 'Banker · Al Rajhi Bank');
-    await expect(mk.locator('svg.pro-ico')).toHaveCount(1);
+    await expect(mk).toHaveText('Banker');
+    await expect(mk.locator('svg')).toHaveCount(0);
     await expect((await sheet(page, 'q3')).locator('.bnk-mk')).toHaveAttribute('title', 'Banker');
     expect(await sh(page, 'q1')).not.toContain(GREEN);
     await expect(tr(page, 'q1').locator('.rider-name').first()).toHaveCSS('color', plain);
