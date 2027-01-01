@@ -29211,7 +29211,7 @@ function _hubLoad(){
   // (moved from Account, 2026-11-11), its words, and the volunteer portal's address. Since 2026-11-13 (R9, R10) also the
   // ticket's own reading of a session for the next session's card: its two times, the moments they fall on, where it
   // meets (held back as the ticket holds it) and the ticket's map button.
-  window._hubDeps={card:_mcdOpen,cardLabel:()=>t('mcdOpen'),board:_dbdPage,rsl:_rslHubCard,inv:_invShare,invLabel:()=>t('invBtn'),vol:VOL_PORTAL,askV:ASK_HUB_V,
+  window._hubDeps={board:_dbdPage,rsl:_rslHubCard,inv:_invShare,invLabel:()=>t('invBtn'),vol:VOL_PORTAL,askV:ASK_HUB_V,
     slots:parseSlots,hm:fmt12h,at:_ksaAt,gathers:_gathersTime,bike:_needsBike,collect:sessionCollectTime,wlCollect:_wlCollectTime,
     venue:_venueName,held:_meetHeld,meets:_meetsAt,dir:_dirBtnHtml,rich:s=>_plRich(_placeOf(s)),
     p5:_p5Tab, // under five rides: the path for the challenge's slot, with its words (new features build F1)
@@ -32023,7 +32023,7 @@ function renderAccount(){
     ${_accViewsHtml(av)}
     <div id="acc-pane-account" data-acc-pane="account" class="acc-split${pg?' acc-has-pg':''}"${av==='account'?'':' hidden'}>
     <nav class="acc-menu" aria-label="${esc(t('accountTitle'))}">
-      <div id="mcd-host" class="mcd-w"${_mcdHas(cust)?'':' hidden'}></div>
+      <div id="mcd-host" class="mcd-w"${S._mcd&&S._mcd.d?'':' hidden'}></div>
       <div class="acc-tiles" id="acc-tiles" hidden>
         <button type="button" class="acc-tile" id="acc-t-wallet" data-acc-go="wallet" data-on-click="${_on("_accOpen","wallet")}" hidden><span class="acc-tile-k">${_cuIc('wallet',18)}<span>${esc(t('cwTitle'))}</span></span><span class="acc-tile-v" id="acc-tv-wallet"></span></button>
         <button type="button" class="acc-tile" id="acc-t-invite" data-acc-go="invite" data-on-click="${_on("_accOpen","invite")}" hidden><span class="acc-tile-k">${_cuIc('gift',18)}<span>${esc(t('accInviteTile'))}</span></span><span class="acc-tile-v" id="acc-tv-invite"></span></button>
@@ -32341,9 +32341,6 @@ function _acbHtml(c,rides){
 // tap on it fills the screen. This phone keeps the last card (mm_mcard), so it opens at once and with no internet. It rides
 // in the rider part `mcard`; a database without the migration gives no code and shows no card.
 // S._mcd = {id, at, busy, off, d}
-function _mcdHas(c){const m=S._mcd;if(m&&m.id===c.id)return!!m.d;try{return JSON.parse(localStorage.getItem('mm_mcard')).id===c.id;}catch(e){return false;}} // its place is kept only where there is a card to come
-function _mcdGo(){const c=S.loggedIn||getSession();if(c&&c.session_token&&document.getElementById('mcd-host'))_loadRiderPart('mcard').then(()=>_mcdPaint()).catch(()=>{});}
-function _mcdOpen(){S.accView='account';setCustTab('account');try{window.scrollTo(0,0);}catch(_){}} // the row in Community
 function _mcdPaint(){
   const h=document.getElementById('mcd-host'),c=S.loggedIn||getSession();if(!h||!c||!c.session_token)return;
   let m=S._mcd;
@@ -32502,7 +32499,7 @@ function _accRowsPaint(){
   const m=S._refMine,refOn=!!(m&&m.id===c.id&&m.on&&m.code),mem=!!(S._ttMine&&S._ttMine.forId===c.id),ti=document.getElementById('acc-t-invite'),tvi=document.getElementById('acc-tv-invite');
   if(ti){ti.hidden=!refOn;if(tvi)tvi.innerHTML=refOn?`<bdi dir="ltr">${esc(m.code)}</bdi>`:'';}
   const ts=document.getElementById('acc-t-satinv');if(ts)ts.hidden=!mem;
-  _mcdGo(); // the member card (2027-01-01)
+  if(c.session_token)_loadRiderPart('mcard').then(()=>_mcdPaint(),()=>{}); // the member card (2027-01-01)
   const tl=document.getElementById('acc-tiles');if(tl)tl.hidden=!wOn&&!refOn&&!mem;
   const a=S._ambMine;put('ambassador',a&&a.code?`<bdi dir="ltr">${esc(a.code)}</bdi>`:'',{show:!!(a&&a.ambassador&&a.forId===c.id)});
   const vm=S._accVol,vv=vm&&vm.id===c.id?vm.v:null,hrs=vv?+vv.hours||0:0;

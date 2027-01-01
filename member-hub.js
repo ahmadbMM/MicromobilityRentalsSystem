@@ -335,6 +335,7 @@ function _hubRender() {
   if (was) { const el = [...body.querySelectorAll('[data-on-click],a[href]')].find((x) => _key(x) === was); if (el) try { el.focus({ preventScroll: true }); } catch (_) {} }
 }
 
+function _hubCard() { S.accView = 'account'; setCustTab('account'); try { window.scrollTo(0, 0); } catch (e) { /* no window to scroll */ } } // the member card, at the top of Account
 function _hubInvite() { const dep = window._hubDeps || {}; if (dep.inv) dep.inv(); }
 function _hubBoard(b) { const dep = window._hubDeps || {}; if (dep.board) dep.board(b ? { board: b } : {}); }
 // The Updates list's way in (new features build F3, 2026-11-13): a button at the foot of the staff card, whichever of the
@@ -413,7 +414,7 @@ function _feedHtml(c, d, stale) {
   };
   const on = _hubSecOf(parts);
   return [
-    dep.card ? `<button type="button" class="hub-card hub-mcd" data-on-click="${_on('_mcdOpen')}">${_cuIc('wallet', 20)}<span>${esc(dep.cardLabel())}</span>${_cuIc('go', 16, 1)}</button>` : '', // the member card's way in (2027-01-01)
+    `<button type="button" class="hub-card hub-mcd" data-on-click="${_on('_hubCard')}">${_cuIc('wallet', 20)}<span>${esc(t('mcdOpen'))}</span>${_cuIc('go', 16, 1)}</button>`, // the member card's way in (2027-01-01)
     _hubSecsHtml(parts, on),
     stale ? `<div class="hub-card hub-stale" role="status"><span>${_hT('stale')}</span><button type="button" class="btn-secondary btn-sm" data-on-click="${_on('_hubRetry')}">${_hT('retry')}</button></div>` : '',
     d.birthday ? `<div class="hub-card hub-bday">${_cuIc('gift', 20)}<strong>${esc(_hF('bday', String((c && c.name) || '').trim().split(/\s+/)[0] || ''))}</strong></div>` : '',
