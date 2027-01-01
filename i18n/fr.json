@@ -6853,7 +6853,7 @@
   "bizCardTimesSub": "Un champ vide utilise la valeur affichée en gris.",
   "bizCollect": "Début du retrait des vélos (minutes avant la sortie)",
   "bizOverdue": "Une sortie est en retard après (minutes)",
-  "bizIdle": "Verrouiller l'app staff après inactivité (minutes)",
+  "bizIdle": "Déconnexion après inactivité, sans Se souvenir de moi (minutes)",
   "bizPinHold": "Durée d'une validation par PIN (secondes, max 270)",
   "bizRgLow": "Une note égale ou inférieure à ce score exige un motif",
   "bizCardFit": "Ajustement",

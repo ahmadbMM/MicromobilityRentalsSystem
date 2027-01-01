@@ -6853,7 +6853,7 @@
   "bizCardTimesSub": "Um campo vazio usa o valor mostrado em cinza.",
   "bizCollect": "A retirada das bicicletas começa (minutos antes do passeio)",
   "bizOverdue": "Um passeio conta como atrasado depois de (minutos)",
-  "bizIdle": "Bloquear o app da equipe após inatividade (minutos)",
+  "bizIdle": "Terminar sessão após inatividade, sem Lembrar de mim (minutos)",
   "bizPinHold": "Uma aprovação por PIN dura (segundos, até 270)",
   "bizRgLow": "Uma avaliação igual ou abaixo desta nota exige um motivo",
   "bizCardFit": "Ajuste",

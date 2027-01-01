@@ -178,6 +178,9 @@ async function auth(page: Page, o: { factor?: boolean; need?: boolean; role?: st
 async function signIn(page: Page) {
   await page.evaluate('openPinModal()');
   await expect(page.locator('#staff-auth-email')).toBeFocused(); // the dialog takes the focus once, 50 ms after it is drawn
+  await signInFields(page);
+}
+async function signInFields(page: Page) {
   await page.locator('#staff-auth-email').fill('noura@example.com');
   await page.locator('#staff-auth-pwd').fill('Passw0rd');
   await page.locator('#pin-modal .btn-primary').click();
@@ -191,6 +194,22 @@ test.describe('@staff:auth the second step at sign-in', () => {
     await page.waitForFunction(`S.view==='staff'&&S._staffAuthed`);
     await expect(page.locator('#mfa-modal')).toHaveCount(0);
     expect(seen.filter((x) => x.includes('factors'))).toEqual([]);
+  });
+  test('Remember me comes ticked and is kept; unticked, the device says so and the next sign-in opens unticked', async ({ page }) => {
+    await auth(page, {});
+    await page.evaluate('openPinModal()');
+    const rm = page.locator('#pin-modal').getByRole('checkbox', { name: 'Remember me' });
+    await expect(rm).toBeChecked();
+    await page.locator('#pin-modal .cu-rm-row').click();
+    await expect(rm).not.toBeChecked();
+    await signInFields(page);
+    await page.waitForFunction(`S.view==='staff'&&S._staffAuthed`);
+    expect(await page.evaluate(`localStorage.getItem('cq_staff_keep')`)).toBe('0');
+    await page.evaluate('openPinModal()');
+    await expect(rm).not.toBeChecked();
+    await page.locator('#pin-modal .cu-rm-row').click();
+    await signInFields(page);
+    await expect.poll(() => page.evaluate(`localStorage.getItem('cq_staff_keep')`)).toBe('1');
   });
   test('an enrolled account gives its code first; a wrong one is said, the right one opens the panel', async ({ page }) => {
     await auth(page, { factor: true });

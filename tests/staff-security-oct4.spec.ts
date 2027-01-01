@@ -117,8 +117,21 @@ test.describe('@staff:security add-on prices', () => {
 });
 
 test.describe('@staff:security idle device', () => {
-  test('a pause keeps the name (it is asked once, 2026-10-05); twelve hours sign the device out', async ({ page }) => {
+  // Remember me (2027-01-01): only a device signed in with the tick off is signed out by the idle clock
+  const unticked = (page: Page) => page.addInitScript(() => localStorage.setItem('cq_staff_keep', '0'));
+
+  test('a remembered device, and one signed in before the tick came, stays signed in after days away', async ({ page }) => {
+    await boot(page);
+    for (const mark of ['1', null]) {
+      expect(await page.evaluate(`(()=>{const m=${JSON.stringify(mark)};if(m)localStorage.setItem('cq_staff_keep',m);else localStorage.removeItem('cq_staff_keep');
+        setStaffTab('queue');window.__lock=null;window.lockStaff=(a)=>{window.__lock=a;};
+        _idleLast=0;localStorage.setItem('cq_staff_seen',String(Date.now()-9*86400e3));_idleCheck();return window.__lock;})()`)).toBe(null);
+    }
+  });
+
+  test('a pause keeps the name (it is asked once, 2026-10-05); twelve hours sign a device without Remember me out', async ({ page }) => {
     await page.clock.install({ time: new Date('2099-03-01T18:00:00+03:00') });
+    await unticked(page);
     await boot(page);
     await page.evaluate(`setStaffTab('queue')`);
     expect(await page.evaluate(`_opName()`)).toBe('Spec Staff');
@@ -134,7 +147,8 @@ test.describe('@staff:security idle device', () => {
     await expect.poll(() => page.evaluate(`window.__lock`)).toBe(true);
   });
 
-  test('a device woken or reopened after twelve hours is signed out at once', async ({ page }) => {
+  test('a device woken or reopened after twelve hours without Remember me is signed out at once', async ({ page }) => {
+    await unticked(page);
     await boot(page);
     await page.evaluate(`setStaffTab('queue');window.__lock=null;window.lockStaff=(a)=>{window.__lock=a;};
       _idleLast=0;localStorage.setItem('cq_staff_seen',String(Date.now()-13*3600e3));_idleCheck()`);

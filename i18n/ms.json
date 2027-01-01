@@ -6853,7 +6853,7 @@
   "bizCardTimesSub": "Medan kosong menggunakan nilai yang ditunjukkan dalam warna kelabu.",
   "bizCollect": "Pengambilan basikal bermula (minit sebelum kayuhan)",
   "bizOverdue": "Kayuhan dikira lewat selepas (minit)",
-  "bizIdle": "Kunci aplikasi kakitangan selepas tidak aktif (minit)",
+  "bizIdle": "Log keluar selepas tidak aktif, tanpa Ingat saya (minit)",
   "bizPinHold": "Kelulusan PIN bertahan (saat, sehingga 270)",
   "bizRgLow": "Penilaian pada atau di bawah skor ini memerlukan sebab",
   "bizCardFit": "Kesesuaian saiz",

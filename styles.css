@@ -511,12 +511,12 @@
        (Correo electrónico at 320 px) takes the room it needs from the other. */
     #auth-modal .auth-idk{margin-bottom:2px;}
     #auth-modal .auth-idk .toggle-btn{min-width:auto;padding-inline:10px;}
-    #auth-modal .cu-lbl13{font-size:var(--fs-13,13px);font-weight:var(--fw-label,600);}
+    :is(#auth-modal,#pin-modal) .cu-lbl13{font-size:var(--fs-13,13px);font-weight:var(--fw-label,600);}
     #rn-ask .cu-mw420{max-width:420px;}
     #auth-modal .cu-pwd-lbl{display:flex;justify-content:space-between;align-items:center;}
     #auth-modal .cu-req,#rn-ask .cu-req,.form-group>label>.cu-req{color:var(--red);font-size:var(--fs-12,11px);}
-    #auth-modal .cu-rm-box{width:20px;height:20px;border-radius:var(--r-mark,5px);border:2px solid rgba(var(--tint-rgb),.2);background:transparent none;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background var(--t-base),color var(--t-base),border-color var(--t-base),transform var(--t-base),box-shadow var(--t-base),opacity var(--t-base);}
-    #auth-modal .cu-rm-row{display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:16px;margin-top:4px;user-select:none;}
+    :is(#auth-modal,#pin-modal) .cu-rm-box{width:20px;height:20px;border-radius:var(--r-mark,5px);border:2px solid rgba(var(--tint-rgb),.2);background:transparent none;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background var(--t-base),color var(--t-base),border-color var(--t-base),transform var(--t-base),box-shadow var(--t-base),opacity var(--t-base);}
+    :is(#auth-modal,#pin-modal) .cu-rm-row{display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:16px;margin-top:4px;user-select:none;}
     #auth-modal .cu-tick-box,#rn-ask .cu-tick-box{width:20px;height:20px;flex:none;border-radius:var(--r-mark,5px);border:2px solid rgba(var(--tint-rgb),.2);background:transparent none;display:flex;align-items:center;justify-content:center;margin-top:1px;}
     #auth-modal .cu-tick-lbl,#rn-ask .cu-tick-lbl{font-size:var(--fs-13,13px);font-weight:var(--fw-label,600);line-height:1.45;}
     #auth-modal .cu-tick-row,#rn-ask .cu-tick-row{display:flex;gap:10px;cursor:pointer;margin:6px 0 10px;user-select:none;}
@@ -530,12 +530,12 @@
     :is(.cu-rm-box,.cu-tick-box){color:var(--acink);} /* the tick, drawn in currentColor */
     body.snd96 :is(.cu-rm-box,.cu-tick-box){color:#04150c;} /* National Day's boxes fill with a light lime */
     /* Remember me is a native checkbox (2026-12-08): it lies unseen over the drawn box, which follows :checked. */
-    #auth-modal .cu-rm-row{position:relative;min-height:44px;color:var(--muted-l);}
-    #auth-modal .cu-rm-cb{position:absolute;inset-inline-start:0;top:50%;width:20px;height:20px;margin:-10px 0 0;padding:0;opacity:0;cursor:pointer;}
-    #auth-modal .cu-rm-cb:checked+.cu-rm-box{border-color:var(--green);background:var(--green);}
-    #auth-modal .cu-rm-cb:not(:checked)+.cu-rm-box svg{display:none;}
-    #auth-modal .cu-rm-cb:focus-visible+.cu-rm-box{outline:2px solid var(--green);outline-offset:2px;}
-    #auth-modal .cu-rm-cb:checked~.cu-lbl13{color:var(--text);}
+    :is(#auth-modal,#pin-modal) .cu-rm-row{position:relative;min-height:44px;color:var(--muted-l);}
+    :is(#auth-modal,#pin-modal) .cu-rm-cb{position:absolute;inset-inline-start:0;top:50%;width:20px;height:20px;margin:-10px 0 0;padding:0;opacity:0;cursor:pointer;}
+    :is(#auth-modal,#pin-modal) .cu-rm-cb:checked+.cu-rm-box{border-color:var(--green);background:var(--green);}
+    :is(#auth-modal,#pin-modal) .cu-rm-cb:not(:checked)+.cu-rm-box svg{display:none;}
+    :is(#auth-modal,#pin-modal) .cu-rm-cb:focus-visible+.cu-rm-box{outline:2px solid var(--green);outline-offset:2px;}
+    :is(#auth-modal,#pin-modal) .cu-rm-cb:checked~.cu-lbl13{color:var(--text);}
     /* Sign in: the dial-code picker beside the email-or-mobile box shows only for a number typed without its code. */
     #auth-modal .auth-id-row select[hidden]{display:none;}
     #auth-modal .cu-tick-on,#rn-ask .cu-tick-on{border-color:var(--green);background:var(--green);}

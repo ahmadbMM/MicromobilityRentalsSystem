@@ -6853,7 +6853,7 @@
   "bizCardTimesSub": "Ang blangkong field ay gagamit ng value na nakakulay-abo.",
   "bizCollect": "Simula ng pagkuha ng bisikleta (minuto bago ang ride)",
   "bizOverdue": "Overdue ang ride pagkalipas ng (minuto)",
-  "bizIdle": "I-lock ang staff app kapag walang galaw (minuto)",
+  "bizIdle": "Mag-sign out kapag walang galaw, kung walang Tandaan ako (minuto)",
   "bizPinHold": "Tagal ng PIN approval (segundo, hanggang 270)",
   "bizRgLow": "Kailangan ng dahilan ang rating na ganito o mas mababa",
   "bizCardFit": "Sukat",

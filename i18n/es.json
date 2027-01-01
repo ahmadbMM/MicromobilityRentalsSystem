@@ -6853,7 +6853,7 @@
   "bizCardTimesSub": "Un campo vacío usa el valor que aparece en gris.",
   "bizCollect": "La recogida de bicis empieza (minutos antes de la salida)",
   "bizOverdue": "Una salida se considera atrasada después de (minutos)",
-  "bizIdle": "Bloquear la app del personal tras inactividad (minutos)",
+  "bizIdle": "Cerrar sesión tras inactividad, sin Recordarme (minutos)",
   "bizPinHold": "Una aprobación con PIN dura (segundos, hasta 270)",
   "bizRgLow": "Una valoración igual o inferior a esta puntuación necesita un motivo",
   "bizCardFit": "Ajuste",
