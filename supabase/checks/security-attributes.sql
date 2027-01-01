@@ -24,6 +24,7 @@ with expected(fname, want_definer, note) as (values
   ('staff_water_preset_save', true, 'session water: a preset; admins (20270101120000)'),
   ('staff_water_preset_delete', true, 'session water: a preset removed; admins (20270101120000)'),
   ('staff_water_stock_item', true, 'session water: a brand and size counted in Inventory; _staff_mod(inventory) (20270101120000)'),
+  ('_member_since', true, 'member card: the day they joined; no client execute (20270101170000)'),
   ('_mcard_code', true, 'member card: an account''s code, made the first time; no client execute (20270101150000)'),
   ('_mcard_data', true, 'member card: what it prints; no client execute (20270101150000)'),
   ('_mcard_log', true, 'member card: a scan written down; no client execute (20270101150000)'),

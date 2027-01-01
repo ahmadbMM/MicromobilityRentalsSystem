@@ -81,7 +81,8 @@ how a deploy is checked without a booking.
   `MMM-<16 hex>` is the card's own; `staff_member_card` answers the ticket code of that member's booking of the day and the scanner reads
   on as if the ticket had been scanned (`_mcScan`). Admins, the owner, managers and the front desk get the whole account instead
   (`staff_card_view`, staff part `mcard`): today first, unpaid, Check in, Add product, Add locker; each scan is kept a year (`mcard_scans`).
-  A replaced card, or one whose holder left the community, says so and opens nothing. Volunteers and the Bike crew cannot use it. tests/wallet-updates.spec.ts, tests/member-card.spec.ts.
+  A replaced card, or one whose holder left the community, says so and opens nothing.
+  Member since is `_member_since`: the earliest of the first Saturday Social Ride ridden, the application's approval and the Community tag. Volunteers and the Bike crew cannot use it. tests/wallet-updates.spec.ts, tests/member-card.spec.ts.
 
 ## Tickets and Wallet passes in their event's colours (2026-10-06)
 
