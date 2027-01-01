@@ -184,12 +184,12 @@ test.describe('@customer:bookings self check-in on the Saturday ride ticket', ()
     // the location alone: no code goes with it
     await pop.locator('.sr3m-loc').click();
     await expect.poll(() => w.find((x) => x.t === 'customer_sat_selfci')?.body).toMatchObject({ p_id: 'c1', p_booking: uuid(1), p_code: null, p_lat: 21.5, p_lng: 39.17 });
-    await expect(page.locator('#sr3m-msg')).toHaveText('You’re not at the meeting point yet. Please see the staff at the table.');
+    await expect(page.locator('#sr3m-msg')).toHaveText('You’re not at the meeting point yet. Please head to the staff.');
     await expect(pop.locator('.sr3m-loc')).toBeVisible(); // both ways again
     // the scan: no camera in the test browser, so it says so and offers both again; the code is then fed as a scan would
     await page.evaluate(`navigator.mediaDevices&&(navigator.mediaDevices.getUserMedia=()=>Promise.reject(new Error('no')))`);
     await pop.locator('.sr3m-scan').click();
-    await expect(page.locator('#sr3m-msg')).toHaveText('The camera could not open. Please see the staff at the table.');
+    await expect(page.locator('#sr3m-msg')).toHaveText('The camera could not open. Please head to the staff.');
     await expect(pop.locator('.sr3m-scan')).toBeVisible();
     w.length = 0;
     await page.evaluate(`_sr3mGo('MM-SAT-AB12CD34')`);
@@ -208,7 +208,7 @@ test.describe('@customer:bookings self check-in on the Saturday ride ticket', ()
     await page.route('**/rest/v1/rpc/customer_sat_selfci', (r) => r.fulfill({ json: { ok: true, at: new Date().toISOString() } }));
     await btn(page).click();
     await page.locator('#confirm-modal .sr3m-loc').click();
-    await expect(page.locator('#sr3m-msg')).toHaveText('You’re checked in. Collect your bike at the table.');
+    await expect(page.locator('#sr3m-msg')).toHaveText('You’re checked in. Please head to the staff.');
     await expect(btn(page)).toHaveCount(0);
   });
 });
@@ -230,13 +230,13 @@ test.describe('@customer:bookings the Saturday posters\' links', () => {
   const msg = (page: Page) => page.locator('#confirm-modal #sr3m-msg');
   test('a member is checked in by the code alone (no position asked), and the code leaves the address', async ({ page }) => {
     const w = await open(page, CI);
-    await expect(msg(page)).toHaveText('You’re checked in. Collect your bike at the table.');
+    await expect(msg(page)).toHaveText('You’re checked in. Please head to the staff.');
     expect(w.find((x) => x.t === 'customer_sat_selfci')?.body).toMatchObject({ p_id: 'c1', p_booking: uuid(3), p_code: 'MM-SAT-AB12CD34', p_lat: null, p_lng: null });
     expect(page.url()).not.toContain('satci');
   });
   test('a non-member is sent to the staff and nothing is checked in', async ({ page }) => {
     const w = await open(page, CI, { member: false });
-    await expect(msg(page)).toHaveText('Please head to the staff at the table to get checked in.');
+    await expect(msg(page)).toHaveText('Please head to the staff to get checked in.');
     expect(w.some((x) => x.t === 'customer_sat_selfci')).toBe(false);
   });
   test('signed out: members sign in, everyone else goes to the staff', async ({ page }) => {
@@ -247,10 +247,24 @@ test.describe('@customer:bookings the Saturday posters\' links', () => {
     await page.locator('#sr3m-acts button').click();
     await expect(page.locator('#auth-modal .auth-backdrop')).toBeVisible();
   });
-  test('a member with no approved place is sent to the staff', async ({ page }) => {
+  test('a place still waiting for approval, and no booking today, each say so', async ({ page }) => {
     const w = await open(page, CI, { mine: { approval: 'pending' } });
-    await expect(msg(page)).toHaveText('We couldn’t check you in here. Please see the staff at the table.', { timeout: 15000 });
+    await expect(msg(page)).toHaveText('Your place isn’t approved yet. Please head to the staff.', { timeout: 15000 });
+    await open(page, CI, { none: true });
+    await expect(msg(page)).toHaveText('You have no booking for a Saturday ride today. Please head to the staff.', { timeout: 15000 });
+    await open(page, CI, { mine: { approval: 'rejected' } });
+    await expect(msg(page)).toHaveText('We couldn’t check you in here. Please head to the staff.', { timeout: 15000 });
     expect(w.some((x) => x.t === 'customer_sat_selfci')).toBe(false);
+  });
+  test('a lost connection offers Try again, which sends the same code', async ({ page }) => {
+    const sent: Row[] = [];
+    await open(page, 'none=1');
+    await page.route('**/rest/v1/rpc/customer_sat_selfci', (r) => { sent.push(r.request().postDataJSON() as Row); return sent.length === 1 ? r.abort() : r.fulfill({ json: { ok: true, at: new Date().toISOString() } }); });
+    await page.goto('/my-bookings?' + CI);
+    await expect(msg(page)).toHaveText('No connection. Check your internet and try again.');
+    await page.locator('#sr3m-acts button', { hasText: 'Try again' }).click();
+    await expect(msg(page)).toHaveText('You’re checked in. Please head to the staff.');
+    expect(sent.map((x) => x.p_code)).toEqual(['MM-SAT-AB12CD34', 'MM-SAT-AB12CD34']);
   });
   test('the rating opens while the ride is still on, bike question included, and is asked once', async ({ page }) => {
     const w = await open(page, 'rate=saturday', { mine: { status: 'active' } });

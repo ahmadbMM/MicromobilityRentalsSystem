@@ -147,7 +147,8 @@ phone is the device used mostly and the ipad". Migration 20261212010000 (the sec
   The website does the same (lib/rating.ts).
 - The posters' links (2026-12-15), read by the phone's own camera: `/my-bookings?satci=<poster code>` checks a member in as the
   ticket's Check in does (window and code decided by `customer_sat_selfci`; the code alone is enough, no position asked), sends a non-member to the staff, and
-  signed out says both with Sign in; `/my-bookings?rate=saturday` opens the rating of the account's latest Saturday ride of
+  signed out says both with Sign in. A place not approved yet and no booking today each say so, a lost connection has Try
+  again, and every message says to head to the staff, never to a table (the owner, 2027-01-01); `/my-bookings?rate=saturday` opens the rating of the account's latest Saturday ride of
   the last 7 days from the check-in on, the ride closed or not, once per ride. `_readSatLink` (boot) -> `_satLink` (rider part
   selfci). `/my-bookings?route=saturday` opens the Saturday ride's standing route for anyone (route-page.js, slug `SAT_RT`:
   the Google Maps link in the track's `map`, the GPX file for Garmin, "added soon" until the section's editors set it (`staff_sat_poster_route_save`, 20261215120000) under Poster route in

@@ -411,7 +411,7 @@ test.describe('@customer:bookings the ride\'s own self check-in window on the ti
       'rpc:sat_selfci_window': SETTING, 'rpc:customer_sat_selfci': { ok: false, error: 'window', f: '06:30', t: '07:45' } });
     await loginCustomer(page, { id: 'c1', name: 'Sara Haddad', gender: 'female' });
     await page.goto('/my-bookings?satci=MM-SAT-AB12CD34');
-    await expect(page.locator('#confirm-modal #sr3m-msg')).toHaveText('Self check-in is open from 6:30 AM to 7:45 AM. Please see the staff at the table.');
+    await expect(page.locator('#confirm-modal #sr3m-msg')).toHaveText('Self check-in is open from 6:30 AM to 7:45 AM. Please head to the staff.');
   });
   test('two rides today: the poster checks in the one that is open now', async ({ page }) => {
     const EVE = TODAY + '-2', b2 = { ...booking, id: 'b0000002-0000-4000-8000-000000000001', session_id: EVE, queue_num: 1 };
